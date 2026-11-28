@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T09:20:48.661Z",
+  "generatedAt": "2026-11-28T14:26:39.350Z",
   "complete": true,
   "errors": [],
   "inventory": {
@@ -161,9 +161,9 @@
         "name": "mermaid",
         "path": "app/package.json",
         "field": "devDependencies",
-        "declared": "12.3.0",
-        "effective": "12.3.0",
-        "resolved": "12.3.0",
+        "declared": "12.4.0",
+        "effective": "12.4.0",
+        "resolved": "12.4.0",
         "kind": "workspace"
       },
       {
@@ -260,8 +260,8 @@
         "name": "mermaid",
         "path": "fixtures/plugin-smoke/package.json",
         "field": "dependencies",
-        "declared": "12.3.0",
-        "effective": "12.3.0",
+        "declared": "12.4.0",
+        "effective": "12.4.0",
         "resolved": null,
         "kind": "standalone fixture"
       },
@@ -287,8 +287,8 @@
         "name": "mermaid",
         "path": "lib/bpmn-plugin/package.json",
         "field": "peerDependencies",
-        "declared": "12.3.0",
-        "effective": "12.3.0",
+        "declared": "12.4.0",
+        "effective": "12.4.0",
         "resolved": null,
         "kind": "peer contract"
       },
@@ -1232,7 +1232,7 @@
         "16.4.2"
       ],
       "mermaid": [
-        "12.3.0"
+        "12.4.0"
       ],
       "minimatch": [
         "10.2.5"
@@ -6537,7 +6537,7 @@
         "9": "9.4.3",
         "10": "10.9.8",
         "11": "11.17.2",
-        "12": "12.3.0"
+        "12": "12.4.0"
       },
       "source": "https://registry.npmjs.org/mermaid"
     },
@@ -6874,7 +6874,7 @@
         "5": "5.2.18",
         "6": "6.0.23",
         "7": "7.0.39",
-        "8": "8.5.33"
+        "8": "8.5.34"
       },
       "source": "https://registry.npmjs.org/postcss"
     },
@@ -7873,7 +7873,7 @@
     "selectedLine": "3.11.18",
     "source": "https://www.python.org/downloads/"
   },
-  "sourceCommit": "a124428b0c7278f6f07b1c4e0fa130c162aa099d",
+  "sourceCommit": "b0e1479880bc9e2a6ce7947477bb3b4fcc49d2a3",
   "auditNode": "v26.13.1",
   "sourceDirty": true
 }
