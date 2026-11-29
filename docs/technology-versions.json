@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T14:26:39.350Z",
+  "generatedAt": "2026-11-29T09:21:00.033Z",
   "complete": true,
   "errors": [],
   "inventory": {
@@ -153,8 +153,8 @@
         "path": "app/package.json",
         "field": "devDependencies",
         "declared": "catalog:",
-        "effective": "1.82.0",
-        "resolved": "1.82.0",
+        "effective": "1.83.0",
+        "resolved": "1.83.0",
         "kind": "workspace"
       },
       {
@@ -1218,7 +1218,7 @@
         "4.18.1"
       ],
       "lucide-react": [
-        "1.82.0"
+        "1.83.0"
       ],
       "lz-string": [
         "1.5.0"
@@ -1439,7 +1439,7 @@
       "drizzle-orm": "^0.45.2",
       "fflate": "0.8.3",
       "framer-motion": "^13.1.1",
-      "lucide-react": "1.82.0",
+      "lucide-react": "1.83.0",
       "react": "19.3.1",
       "react-dom": "19.3.1",
       "tailwind-merge": "3.7.1",
@@ -1871,8 +1871,8 @@
         "8": "8.1.4"
       },
       "matureByMajor": {
-        "7": "7.29.15",
-        "8": "8.1.3"
+        "7": "7.29.16",
+        "8": "8.1.4"
       },
       "source": "https://registry.npmjs.org/%40babel%2Fgenerator"
     },
@@ -1954,8 +1954,8 @@
         "8": "8.1.4"
       },
       "matureByMajor": {
-        "7": "7.29.15",
-        "8": "8.1.3"
+        "7": "7.29.16",
+        "8": "8.1.4"
       },
       "source": "https://registry.npmjs.org/%40babel%2Fruntime"
     },
@@ -1988,8 +1988,8 @@
         "8": "8.1.4"
       },
       "matureByMajor": {
-        "7": "7.29.15",
-        "8": "8.1.3"
+        "7": "7.29.16",
+        "8": "8.1.4"
       },
       "source": "https://registry.npmjs.org/%40babel%2Ftraverse"
     },
@@ -6419,17 +6419,17 @@
       "source": "https://registry.npmjs.org/lodash-es"
     },
     "lucide-react": {
-      "latest": "1.83.0",
-      "latestTag": "1.83.0",
-      "published": "2026-11-28T06:13:25.289Z",
+      "latest": "1.84.0",
+      "latestTag": "1.84.0",
+      "published": "2026-11-29T06:11:17.425Z",
       "engines": {},
       "stableByMajor": {
         "0": "0.577.0",
-        "1": "1.83.0"
+        "1": "1.84.0"
       },
       "matureByMajor": {
         "0": "0.577.0",
-        "1": "1.82.0"
+        "1": "1.83.0"
       },
       "source": "https://registry.npmjs.org/lucide-react"
     },
@@ -7601,7 +7601,7 @@
         "5": "5.28.4",
         "6": "6.29.1",
         "7": "7.30.2",
-        "8": "8.13.1"
+        "8": "8.14.0"
       },
       "source": "https://registry.npmjs.org/undici-types"
     },
@@ -7769,7 +7769,7 @@
         "5": "5.2.8",
         "6": "6.2.7",
         "7": "7.5.14",
-        "8": "8.23.0"
+        "8": "8.23.1"
       },
       "source": "https://registry.npmjs.org/ws"
     },
@@ -7873,7 +7873,7 @@
     "selectedLine": "3.11.18",
     "source": "https://www.python.org/downloads/"
   },
-  "sourceCommit": "b0e1479880bc9e2a6ce7947477bb3b4fcc49d2a3",
+  "sourceCommit": "5bc07af26b1eb825211ccccce0202947965d69e6",
   "auditNode": "v26.13.1",
   "sourceDirty": true
 }
