@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T09:26:55.948Z",
+  "generatedAt": "2026-12-01T09:29:36.102Z",
   "complete": true,
   "errors": [],
   "inventory": {
@@ -923,7 +923,7 @@
         "1.5.1"
       ],
       "brace-expansion": [
-        "5.1.0"
+        "5.1.2"
       ],
       "buffer-crc32": [
         "1.0.0"
@@ -1339,7 +1339,7 @@
         "0.28.0"
       ],
       "source-map-js": [
-        "1.2.4"
+        "1.3.0"
       ],
       "std-env": [
         "4.3.0"
@@ -1533,8 +1533,8 @@
       "picomatch@<2.3.2": ">=2.3.2",
       "picomatch@>=4.0.0 <4.0.4": ">=4.0.4",
       "postcss@<8.5.10": ">=8.5.10",
-      "brace-expansion": "5.1.0",
-      "source-map-js": "1.2.4",
+      "brace-expansion": "5.1.2",
+      "source-map-js": "1.3.0",
       "dompurify": "3.5.0",
       "lodash-es": "4.18.1",
       "uuid": "11.1.1",
@@ -1716,39 +1716,39 @@
     "nodeLines": [
       {
         "path": ".github/workflows/ci.yml",
-        "version": "26.13.1"
+        "version": "26.14.0"
       },
       {
         "path": ".github/workflows/ci.yml",
-        "version": "26.13.1"
+        "version": "26.14.0"
       },
       {
         "path": ".github/workflows/ci.yml",
-        "version": "26.13.1"
+        "version": "26.14.0"
       },
       {
         "path": ".github/workflows/coordinated-dependency-updates.yml",
-        "version": "26.13.1"
+        "version": "26.14.0"
       },
       {
         "path": ".github/workflows/coordinated-dependency-updates.yml",
-        "version": "26.13.1"
+        "version": "26.14.0"
       },
       {
         "path": ".github/workflows/deploy-gh-pages.yml",
-        "version": "26.13.1"
+        "version": "26.14.0"
       },
       {
         "path": ".github/workflows/mermaid-release-watch.yml",
-        "version": "26.13.1"
+        "version": "26.14.0"
       },
       {
         "path": ".github/workflows/publish-npm.yml",
-        "version": "26.13.1"
+        "version": "26.14.0"
       },
       {
         "path": ".github/workflows/technology-version-audit.yml",
-        "version": "26.13.1"
+        "version": "26.14.0"
       }
     ],
     "packageManager": "pnpm@11.29.0",
@@ -2311,12 +2311,12 @@
       "source": "https://registry.npmjs.org/%40mermaid-js%2Fparser"
     },
     "@oxc-project/types": {
-      "latest": "0.160.0",
-      "latestTag": "0.160.0",
-      "published": "2026-11-23T10:51:20.243Z",
+      "latest": "0.161.0",
+      "latestTag": "0.161.0",
+      "published": "2026-11-30T10:07:20.737Z",
       "engines": {},
       "stableByMajor": {
-        "0": "0.160.0"
+        "0": "0.161.0"
       },
       "matureByMajor": {
         "0": "0.160.0"
@@ -4301,17 +4301,17 @@
       "source": "https://registry.npmjs.org/balanced-match"
     },
     "bare-events": {
-      "latest": "2.10.1",
-      "latestTag": "2.10.1",
-      "published": "2026-11-30T08:52:56.165Z",
+      "latest": "2.10.2",
+      "latestTag": "2.10.2",
+      "published": "2026-11-30T09:30:49.809Z",
       "engines": {},
       "stableByMajor": {
         "1": "1.3.0",
-        "2": "2.10.1"
+        "2": "2.10.2"
       },
       "matureByMajor": {
         "1": "1.3.0",
-        "2": "2.9.2"
+        "2": "2.10.1"
       },
       "source": "https://registry.npmjs.org/bare-events"
     },
@@ -4332,7 +4332,7 @@
         "1": "1.13.3",
         "2": "2.3.5",
         "3": "3.1.1",
-        "4": "4.8.7"
+        "4": "4.8.8"
       },
       "source": "https://registry.npmjs.org/bare-fs"
     },
@@ -4440,7 +4440,7 @@
         "2": "2.1.8",
         "3": "3.0.10",
         "4": "4.0.1",
-        "5": "5.1.0"
+        "5": "5.1.2"
       },
       "source": "https://registry.npmjs.org/brace-expansion"
     },
@@ -5681,9 +5681,9 @@
       "source": "https://registry.npmjs.org/elkjs"
     },
     "enhanced-resolve": {
-      "latest": "5.27.0",
-      "latestTag": "5.27.0",
-      "published": "2026-11-12T15:35:34.751Z",
+      "latest": "5.27.1",
+      "latestTag": "5.27.1",
+      "published": "2026-11-30T19:26:11.026Z",
       "engines": {
         "node": ">=10.13.0"
       },
@@ -5692,7 +5692,7 @@
         "2": "2.3.0",
         "3": "3.4.1",
         "4": "4.5.0",
-        "5": "5.27.0"
+        "5": "5.27.1"
       },
       "matureByMajor": {
         "0": "0.9.1",
@@ -6419,13 +6419,13 @@
       "source": "https://registry.npmjs.org/lodash-es"
     },
     "lucide-react": {
-      "latest": "1.84.0",
-      "latestTag": "1.84.0",
-      "published": "2026-11-29T06:11:17.425Z",
+      "latest": "1.85.0",
+      "latestTag": "1.85.0",
+      "published": "2026-12-01T06:14:13.455Z",
       "engines": {},
       "stableByMajor": {
         "0": "0.577.0",
-        "1": "1.84.0"
+        "1": "1.85.0"
       },
       "matureByMajor": {
         "0": "0.577.0",
@@ -6462,9 +6462,9 @@
       "source": "https://registry.npmjs.org/magic-string"
     },
     "marked": {
-      "latest": "18.3.0",
-      "latestTag": "18.3.0",
-      "published": "2026-11-24T02:52:39.598Z",
+      "latest": "18.4.0",
+      "latestTag": "18.4.0",
+      "published": "2026-11-30T17:06:49.936Z",
       "engines": {
         "node": ">= 20"
       },
@@ -6487,7 +6487,7 @@
         "15": "15.0.12",
         "16": "16.4.2",
         "17": "17.0.6",
-        "18": "18.3.0"
+        "18": "18.4.0"
       },
       "matureByMajor": {
         "0": "0.8.2",
@@ -6542,9 +6542,9 @@
       "source": "https://registry.npmjs.org/mermaid"
     },
     "minimatch": {
-      "latest": "11.0.9",
-      "latestTag": "11.0.9",
-      "published": "2026-11-16T21:52:08.927Z",
+      "latest": "11.0.10",
+      "latestTag": "11.0.10",
+      "published": "2026-11-30T19:39:15.988Z",
       "engines": {
         "node": "20 || >=22"
       },
@@ -6557,7 +6557,7 @@
         "8": "8.0.7",
         "9": "9.0.9",
         "10": "10.2.6",
-        "11": "11.0.9"
+        "11": "11.0.10"
       },
       "matureByMajor": {
         "3": "3.1.5",
@@ -6699,7 +6699,7 @@
       },
       "matureByMajor": {
         "0": "0.2.11",
-        "1": "1.9.0"
+        "1": "1.10.0"
       },
       "source": "https://registry.npmjs.org/package-manager-detector"
     },
@@ -6788,7 +6788,7 @@
     },
     "pnpm": {
       "latest": "12.25.1",
-      "latestTag": "12.23.0",
+      "latestTag": "12.25.1",
       "published": "2026-11-29T22:38:43.670Z",
       "engines": {
         "node": ">=18"
@@ -6815,7 +6815,7 @@
         "9": "9.15.9",
         "10": "10.34.9",
         "11": "11.29.0",
-        "12": "12.24.0"
+        "12": "12.25.1"
       },
       "source": "https://registry.npmjs.org/pnpm"
     },
@@ -7269,7 +7269,7 @@
       },
       "matureByMajor": {
         "0": "0.6.2",
-        "1": "1.2.4"
+        "1": "1.3.0"
       },
       "source": "https://registry.npmjs.org/source-map-js"
     },
@@ -7344,15 +7344,15 @@
       "source": "https://registry.npmjs.org/stylis"
     },
     "tailwind-merge": {
-      "latest": "3.7.1",
-      "latestTag": "3.7.1",
-      "published": "2026-11-19T23:08:45.734Z",
+      "latest": "3.7.2",
+      "latestTag": "3.7.2",
+      "published": "2026-11-30T23:17:09.690Z",
       "engines": {},
       "stableByMajor": {
         "0": "0.9.0",
         "1": "1.14.0",
         "2": "2.6.2",
-        "3": "3.7.1"
+        "3": "3.7.2"
       },
       "matureByMajor": {
         "0": "0.9.0",
@@ -7863,9 +7863,9 @@
     }
   },
   "node": {
-    "latest": "v26.13.1",
-    "lts": "v26.13.1",
-    "selectedLine": "v24.22.3",
+    "latest": "v26.14.0",
+    "lts": "v26.14.0",
+    "selectedLine": "v24.23.0",
     "source": "https://nodejs.org/dist/index.json"
   },
   "python": {
@@ -7873,7 +7873,7 @@
     "selectedLine": "3.11.18",
     "source": "https://www.python.org/downloads/"
   },
-  "sourceCommit": "0a30b8553c046b07de496e408b60de34b57dcc91",
-  "auditNode": "v26.13.1",
+  "sourceCommit": "0c719976ba4ecc073020b4ba40001076ce7b66be",
+  "auditNode": "v26.14.0",
   "sourceDirty": true
 }
