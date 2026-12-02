@@ -23,7 +23,7 @@
     "README.md"
   ],
   "peerDependencies": {
-    "mermaid": "12.4.0"
+    "mermaid": "12.4.1"
   },
   "keywords": [
     "mermaid",

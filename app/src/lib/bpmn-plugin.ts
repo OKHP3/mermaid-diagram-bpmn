@@ -52,7 +52,7 @@ import {
 // Add `mermaid` as a devDependency pinned to this version when running
 // the plugin integration tests.
 // ---------------------------------------------------------------------------
-export const MERMAID_VERSION_TARGET = '12.4.0';
+export const MERMAID_VERSION_TARGET = '12.4.1';
 
 // ---------------------------------------------------------------------------
 // Shared DiagramDB instance
