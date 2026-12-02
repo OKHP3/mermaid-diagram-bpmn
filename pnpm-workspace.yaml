@@ -24,10 +24,10 @@ catalog:
   drizzle-orm: ^0.45.2
   fflate: 0.8.3
   framer-motion: ^13.1.1
-  lucide-react: 1.84.0
+  lucide-react: 1.85.0
   react: 19.3.1
   react-dom: 19.3.1
-  tailwind-merge: 3.7.1
+  tailwind-merge: 3.7.2
   tailwindcss: 4.3.5
   tsx: 4.23.15
   vite: 8.4.0
