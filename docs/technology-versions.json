@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T16:35:37.590Z",
+  "generatedAt": "2026-12-03T09:29:25.118Z",
   "complete": true,
   "errors": [],
   "inventory": {
@@ -8,9 +8,9 @@
         "name": "@playwright/test",
         "path": "app/package.json",
         "field": "devDependencies",
-        "declared": "1.65.1",
-        "effective": "1.65.1",
-        "resolved": "1.65.1",
+        "declared": "1.65.2",
+        "effective": "1.65.2",
+        "resolved": "1.65.2",
         "kind": "workspace"
       },
       {
@@ -108,8 +108,8 @@
         "path": "app/package.json",
         "field": "devDependencies",
         "declared": "catalog:",
-        "effective": "6.3.0",
-        "resolved": "6.3.0",
+        "effective": "6.3.1",
+        "resolved": "6.3.1",
         "kind": "workspace"
       },
       {
@@ -153,8 +153,8 @@
         "path": "app/package.json",
         "field": "devDependencies",
         "declared": "catalog:",
-        "effective": "1.85.0",
-        "resolved": "1.85.0",
+        "effective": "1.86.0",
+        "resolved": "1.86.0",
         "kind": "workspace"
       },
       {
@@ -189,8 +189,8 @@
         "path": "app/package.json",
         "field": "devDependencies",
         "declared": "catalog:",
-        "effective": "3.7.2",
-        "resolved": "3.7.2",
+        "effective": "3.7.3",
+        "resolved": "3.7.3",
         "kind": "workspace"
       },
       {
@@ -216,8 +216,8 @@
         "path": "app/package.json",
         "field": "devDependencies",
         "declared": "catalog:",
-        "effective": "8.4.0",
-        "resolved": "8.4.0",
+        "effective": "8.4.1",
+        "resolved": "8.4.1",
         "kind": "workspace"
       },
       {
@@ -279,8 +279,8 @@
         "path": "lib/bpmn-plugin/package.json",
         "field": "devDependencies",
         "declared": "catalog:",
-        "effective": "8.4.0",
-        "resolved": "8.4.0",
+        "effective": "8.4.1",
+        "resolved": "8.4.1",
         "kind": "workspace"
       },
       {
@@ -578,7 +578,7 @@
         "0.160.0"
       ],
       "@playwright/test": [
-        "1.65.1"
+        "1.65.2"
       ],
       "@replit/vite-plugin-cartographer": [
         "0.6.1"
@@ -638,7 +638,8 @@
         "1.3.4"
       ],
       "@rolldown/pluginutils": [
-        "1.0.1"
+        "1.0.1",
+        "1.1.1"
       ],
       "@tailwindcss/node": [
         "4.3.5"
@@ -863,7 +864,7 @@
         "2.0.0"
       ],
       "@vitejs/plugin-react": [
-        "6.3.0"
+        "6.3.1"
       ],
       "@vitest/mocker": [
         "5.1.2"
@@ -1218,7 +1219,7 @@
         "4.18.1"
       ],
       "lucide-react": [
-        "1.85.0"
+        "1.86.0"
       ],
       "lz-string": [
         "1.5.0"
@@ -1268,10 +1269,10 @@
         "4.0.7"
       ],
       "playwright-core": [
-        "1.65.1"
+        "1.65.2"
       ],
       "playwright": [
-        "1.65.1"
+        "1.65.2"
       ],
       "points-on-curve": [
         "0.2.0"
@@ -1283,7 +1284,7 @@
         "6.0.10"
       ],
       "postcss": [
-        "8.5.33"
+        "8.5.34"
       ],
       "prettier": [
         "3.10.1"
@@ -1355,7 +1356,7 @@
         "4.4.0"
       ],
       "tailwind-merge": [
-        "3.7.2"
+        "3.7.3"
       ],
       "tailwindcss": [
         "4.3.5"
@@ -1403,7 +1404,7 @@
         "1.0.2"
       ],
       "vite": [
-        "8.4.0"
+        "8.4.1"
       ],
       "vitest": [
         "5.1.2"
@@ -1433,19 +1434,19 @@
       "@types/node": "26.6.11",
       "@types/react": "19.3.3",
       "@types/react-dom": "19.3.0",
-      "@vitejs/plugin-react": "6.3.0",
+      "@vitejs/plugin-react": "6.3.1",
       "class-variance-authority": "^0.7.1",
       "clsx": "2.1.1",
       "drizzle-orm": "^0.45.2",
       "fflate": "0.8.3",
       "framer-motion": "^13.1.1",
-      "lucide-react": "1.85.0",
+      "lucide-react": "1.86.0",
       "react": "19.3.1",
       "react-dom": "19.3.1",
-      "tailwind-merge": "3.7.2",
+      "tailwind-merge": "3.7.3",
       "tailwindcss": "4.3.5",
       "tsx": "4.23.15",
-      "vite": "8.4.0",
+      "vite": "8.4.1",
       "wouter": "^3.13.0",
       "zod": "^4.4.3"
     },
@@ -1843,15 +1844,15 @@
       "source": "https://registry.npmjs.org/%40antfu%2Finstall-pkg"
     },
     "@babel/code-frame": {
-      "latest": "8.0.6",
-      "latestTag": "8.0.6",
-      "published": "2026-09-18T13:47:35.800Z",
+      "latest": "8.1.5",
+      "latestTag": "8.1.5",
+      "published": "2026-12-02T16:43:14.634Z",
       "engines": {
         "node": "^22.18.0 || >=24.11.0"
       },
       "stableByMajor": {
-        "7": "7.29.7",
-        "8": "8.0.6"
+        "7": "7.29.17",
+        "8": "8.1.5"
       },
       "matureByMajor": {
         "7": "7.29.7",
@@ -1860,15 +1861,15 @@
       "source": "https://registry.npmjs.org/%40babel%2Fcode-frame"
     },
     "@babel/generator": {
-      "latest": "8.1.4",
-      "latestTag": "8.1.4",
-      "published": "2026-11-27T19:35:47.181Z",
+      "latest": "8.1.5",
+      "latestTag": "8.1.5",
+      "published": "2026-12-02T16:43:45.976Z",
       "engines": {
         "node": "^22.18.0 || >=24.11.0"
       },
       "stableByMajor": {
-        "7": "7.29.16",
-        "8": "8.1.4"
+        "7": "7.29.17",
+        "8": "8.1.5"
       },
       "matureByMajor": {
         "7": "7.29.16",
@@ -1877,15 +1878,15 @@
       "source": "https://registry.npmjs.org/%40babel%2Fgenerator"
     },
     "@babel/helper-globals": {
-      "latest": "8.0.6",
-      "latestTag": "8.0.6",
-      "published": "2026-09-18T13:48:34.041Z",
+      "latest": "8.1.5",
+      "latestTag": "8.1.5",
+      "published": "2026-12-02T16:42:47.380Z",
       "engines": {
         "node": "^22.18.0 || >=24.11.0"
       },
       "stableByMajor": {
-        "7": "7.29.7",
-        "8": "8.0.6"
+        "7": "7.29.17",
+        "8": "8.1.5"
       },
       "matureByMajor": {
         "7": "7.29.7",
@@ -1894,15 +1895,15 @@
       "source": "https://registry.npmjs.org/%40babel%2Fhelper-globals"
     },
     "@babel/helper-string-parser": {
-      "latest": "8.1.3",
-      "latestTag": "8.1.3",
-      "published": "2026-11-20T17:25:18.390Z",
+      "latest": "8.1.5",
+      "latestTag": "8.1.5",
+      "published": "2026-12-02T16:42:51.321Z",
       "engines": {
         "node": "^22.18.0 || >=24.11.0"
       },
       "stableByMajor": {
-        "7": "7.29.15",
-        "8": "8.1.3"
+        "7": "7.29.17",
+        "8": "8.1.5"
       },
       "matureByMajor": {
         "7": "7.29.15",
@@ -1911,15 +1912,15 @@
       "source": "https://registry.npmjs.org/%40babel%2Fhelper-string-parser"
     },
     "@babel/helper-validator-identifier": {
-      "latest": "8.0.6",
-      "latestTag": "8.0.6",
-      "published": "2026-09-18T13:50:38.494Z",
+      "latest": "8.1.5",
+      "latestTag": "8.1.5",
+      "published": "2026-12-02T16:42:55.558Z",
       "engines": {
         "node": "^22.18.0 || >=24.11.0"
       },
       "stableByMajor": {
-        "7": "7.29.7",
-        "8": "8.0.6"
+        "7": "7.29.17",
+        "8": "8.1.5"
       },
       "matureByMajor": {
         "7": "7.29.7",
@@ -1928,15 +1929,15 @@
       "source": "https://registry.npmjs.org/%40babel%2Fhelper-validator-identifier"
     },
     "@babel/parser": {
-      "latest": "8.1.3",
-      "latestTag": "8.1.3",
-      "published": "2026-11-20T17:26:02.259Z",
+      "latest": "8.1.5",
+      "latestTag": "8.1.5",
+      "published": "2026-12-02T16:43:40.927Z",
       "engines": {
         "node": "^22.18.0 || >=24.11.0"
       },
       "stableByMajor": {
-        "7": "7.29.15",
-        "8": "8.1.3"
+        "7": "7.29.17",
+        "8": "8.1.5"
       },
       "matureByMajor": {
         "7": "7.29.15",
@@ -1945,13 +1946,13 @@
       "source": "https://registry.npmjs.org/%40babel%2Fparser"
     },
     "@babel/runtime": {
-      "latest": "8.1.4",
-      "latestTag": "8.1.4",
-      "published": "2026-11-27T19:41:25.719Z",
+      "latest": "8.1.5",
+      "latestTag": "8.1.5",
+      "published": "2026-12-02T16:43:04.202Z",
       "engines": {},
       "stableByMajor": {
-        "7": "7.29.16",
-        "8": "8.1.4"
+        "7": "7.29.17",
+        "8": "8.1.5"
       },
       "matureByMajor": {
         "7": "7.29.16",
@@ -1960,15 +1961,15 @@
       "source": "https://registry.npmjs.org/%40babel%2Fruntime"
     },
     "@babel/template": {
-      "latest": "8.1.2",
-      "latestTag": "8.1.2",
-      "published": "2026-11-11T19:54:58.278Z",
+      "latest": "8.1.5",
+      "latestTag": "8.1.5",
+      "published": "2026-12-02T16:43:50.359Z",
       "engines": {
         "node": "^22.18.0 || >=24.11.0"
       },
       "stableByMajor": {
-        "7": "7.29.7",
-        "8": "8.1.2"
+        "7": "7.29.17",
+        "8": "8.1.5"
       },
       "matureByMajor": {
         "7": "7.29.7",
@@ -1977,15 +1978,15 @@
       "source": "https://registry.npmjs.org/%40babel%2Ftemplate"
     },
     "@babel/traverse": {
-      "latest": "8.1.4",
-      "latestTag": "8.1.4",
-      "published": "2026-11-27T19:35:35.163Z",
+      "latest": "8.1.5",
+      "latestTag": "8.1.5",
+      "published": "2026-12-02T16:43:59.510Z",
       "engines": {
         "node": "^22.18.0 || >=24.11.0"
       },
       "stableByMajor": {
-        "7": "7.29.16",
-        "8": "8.1.4"
+        "7": "7.29.17",
+        "8": "8.1.5"
       },
       "matureByMajor": {
         "7": "7.29.16",
@@ -1994,15 +1995,15 @@
       "source": "https://registry.npmjs.org/%40babel%2Ftraverse"
     },
     "@babel/types": {
-      "latest": "8.1.3",
-      "latestTag": "8.1.3",
-      "published": "2026-11-20T17:26:00.593Z",
+      "latest": "8.1.5",
+      "latestTag": "8.1.5",
+      "published": "2026-12-02T16:43:23.353Z",
       "engines": {
         "node": "^22.18.0 || >=24.11.0"
       },
       "stableByMajor": {
-        "7": "7.29.15",
-        "8": "8.1.3"
+        "7": "7.29.17",
+        "8": "8.1.5"
       },
       "matureByMajor": {
         "7": "7.29.15",
@@ -2334,7 +2335,7 @@
         "1": "1.65.2"
       },
       "matureByMajor": {
-        "1": "1.65.1"
+        "1": "1.65.2"
       },
       "source": "https://registry.npmjs.org/%40playwright%2Ftest"
     },
@@ -4022,7 +4023,7 @@
         "3": "3.1.0",
         "4": "4.7.0",
         "5": "5.2.0",
-        "6": "6.3.0"
+        "6": "6.3.1"
       },
       "source": "https://registry.npmjs.org/%40vitejs%2Fplugin-react"
     },
@@ -4400,7 +4401,7 @@
       "matureByMajor": {
         "0": "0.3.8",
         "1": "1.2.4",
-        "2": "2.5.8"
+        "2": "2.6.0"
       },
       "source": "https://registry.npmjs.org/bare-url"
     },
@@ -6419,17 +6420,17 @@
       "source": "https://registry.npmjs.org/lodash-es"
     },
     "lucide-react": {
-      "latest": "1.86.0",
-      "latestTag": "1.86.0",
-      "published": "2026-12-02T06:14:09.829Z",
+      "latest": "1.87.0",
+      "latestTag": "1.87.0",
+      "published": "2026-12-03T06:14:59.971Z",
       "engines": {},
       "stableByMajor": {
         "0": "0.577.0",
-        "1": "1.86.0"
+        "1": "1.87.0"
       },
       "matureByMajor": {
         "0": "0.577.0",
-        "1": "1.85.0"
+        "1": "1.86.0"
       },
       "source": "https://registry.npmjs.org/lucide-react"
     },
@@ -6765,7 +6766,7 @@
       },
       "matureByMajor": {
         "0": "0.18.0",
-        "1": "1.65.1"
+        "1": "1.65.2"
       },
       "source": "https://registry.npmjs.org/playwright"
     },
@@ -6782,7 +6783,7 @@
       },
       "matureByMajor": {
         "0": "0.18.0",
-        "1": "1.65.1"
+        "1": "1.65.2"
       },
       "source": "https://registry.npmjs.org/playwright-core"
     },
@@ -6815,7 +6816,7 @@
         "9": "9.15.9",
         "10": "10.34.9",
         "11": "11.29.0",
-        "12": "12.25.1"
+        "12": "12.26.0"
       },
       "source": "https://registry.npmjs.org/pnpm"
     },
@@ -6908,9 +6909,9 @@
       "source": "https://registry.npmjs.org/postcss-selector-parser"
     },
     "prettier": {
-      "latest": "3.10.1",
-      "latestTag": "3.10.1",
-      "published": "2026-11-12T07:06:22.298Z",
+      "latest": "3.10.2",
+      "latestTag": "3.10.2",
+      "published": "2026-12-03T08:35:33.572Z",
       "engines": {
         "node": ">=14"
       },
@@ -6918,7 +6919,7 @@
         "0": "0.22.0",
         "1": "1.19.1",
         "2": "2.8.8",
-        "3": "3.10.1"
+        "3": "3.10.2"
       },
       "matureByMajor": {
         "0": "0.22.0",
@@ -7358,7 +7359,7 @@
         "0": "0.9.0",
         "1": "1.14.0",
         "2": "2.6.2",
-        "3": "3.7.2"
+        "3": "3.7.3"
       },
       "source": "https://registry.npmjs.org/tailwind-merge"
     },
@@ -7600,7 +7601,7 @@
         "0": "0.0.1",
         "5": "5.28.4",
         "6": "6.29.1",
-        "7": "7.30.2",
+        "7": "7.30.3",
         "8": "8.14.0"
       },
       "source": "https://registry.npmjs.org/undici-types"
@@ -7656,7 +7657,7 @@
         "5": "5.4.21",
         "6": "6.4.6",
         "7": "7.3.8",
-        "8": "8.4.0"
+        "8": "8.4.1"
       },
       "source": "https://registry.npmjs.org/vite"
     },
@@ -7873,7 +7874,7 @@
     "selectedLine": "3.11.18",
     "source": "https://www.python.org/downloads/"
   },
-  "sourceCommit": "fb65358d8858974a942ba96e7822710b579de9b6",
+  "sourceCommit": "64440d64ea663015c52f12806983a546494eb311",
   "auditNode": "v26.14.0",
   "sourceDirty": true
 }
