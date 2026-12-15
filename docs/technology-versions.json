@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T01:39:11.310Z",
+  "generatedAt": "2026-12-15T06:42:53.049Z",
   "complete": true,
   "errors": [],
   "inventory": {
@@ -305,9 +305,9 @@
         "name": "prettier",
         "path": "package.json",
         "field": "devDependencies",
-        "declared": "3.10.2",
-        "effective": "3.10.2",
-        "resolved": "3.10.2",
+        "declared": "3.10.3",
+        "effective": "3.10.3",
+        "resolved": "3.10.3",
         "kind": "workspace"
       },
       {
@@ -1286,7 +1286,7 @@
         "8.5.34"
       ],
       "prettier": [
-        "3.10.2"
+        "3.10.3"
       ],
       "pretty-format": [
         "27.5.1"
@@ -1597,65 +1597,65 @@
       ],
       "pnpm/action-setup": [
         {
-          "ref": "v6.1.0",
+          "ref": "v6.1.1",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "ref": "v6.1.0",
+          "ref": "v6.1.1",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "ref": "v6.1.0",
+          "ref": "v6.1.1",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "ref": "v6.1.0",
+          "ref": "v6.1.1",
           "path": ".github/workflows/coordinated-dependency-updates.yml"
         },
         {
-          "ref": "v6.1.0",
+          "ref": "v6.1.1",
           "path": ".github/workflows/deploy-gh-pages.yml"
         },
         {
-          "ref": "v6.1.0",
+          "ref": "v6.1.1",
           "path": ".github/workflows/publish-npm.yml"
         }
       ],
       "actions/setup-node": [
         {
-          "ref": "v7.1.0",
+          "ref": "v7.2.0",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "ref": "v7.1.0",
+          "ref": "v7.2.0",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "ref": "v7.1.0",
+          "ref": "v7.2.0",
           "path": ".github/workflows/ci.yml"
         },
         {
-          "ref": "v7.1.0",
+          "ref": "v7.2.0",
           "path": ".github/workflows/coordinated-dependency-updates.yml"
         },
         {
-          "ref": "v7.1.0",
+          "ref": "v7.2.0",
           "path": ".github/workflows/coordinated-dependency-updates.yml"
         },
         {
-          "ref": "v7.1.0",
+          "ref": "v7.2.0",
           "path": ".github/workflows/deploy-gh-pages.yml"
         },
         {
-          "ref": "v7.1.0",
+          "ref": "v7.2.0",
           "path": ".github/workflows/mermaid-release-watch.yml"
         },
         {
-          "ref": "v7.1.0",
+          "ref": "v7.2.0",
           "path": ".github/workflows/publish-npm.yml"
         },
         {
-          "ref": "v7.1.0",
+          "ref": "v7.2.0",
           "path": ".github/workflows/technology-version-audit.yml"
         }
       ],
@@ -2312,12 +2312,12 @@
       "source": "https://registry.npmjs.org/%40mermaid-js%2Fparser"
     },
     "@oxc-project/types": {
-      "latest": "0.162.0",
-      "latestTag": "0.162.0",
-      "published": "2026-12-07T10:08:31.508Z",
+      "latest": "0.163.0",
+      "latestTag": "0.163.0",
+      "published": "2026-12-14T11:47:25.542Z",
       "engines": {},
       "stableByMajor": {
-        "0": "0.162.0"
+        "0": "0.163.0"
       },
       "matureByMajor": {
         "0": "0.162.0"
@@ -3585,17 +3585,17 @@
       "source": "https://registry.npmjs.org/%40types%2Fnode"
     },
     "@types/react": {
-      "latest": "19.3.3",
-      "latestTag": "19.3.3",
-      "published": "2026-11-25T14:37:51.670Z",
+      "latest": "19.3.4",
+      "latestTag": "19.3.4",
+      "published": "2026-12-14T16:42:26.724Z",
       "engines": {},
       "stableByMajor": {
         "0": "0.14.57",
         "15": "15.7.38",
-        "16": "16.14.71",
-        "17": "17.0.94",
-        "18": "18.3.32",
-        "19": "19.3.3"
+        "16": "16.14.72",
+        "17": "17.0.95",
+        "18": "18.3.33",
+        "19": "19.3.4"
       },
       "matureByMajor": {
         "0": "0.14.57",
@@ -4277,9 +4277,9 @@
       "source": "https://registry.npmjs.org/b4a"
     },
     "balanced-match": {
-      "latest": "5.0.0",
-      "latestTag": "5.0.0",
-      "published": "2026-10-16T17:24:59.672Z",
+      "latest": "5.0.1",
+      "latestTag": "5.0.1",
+      "published": "2026-12-14T15:25:03.805Z",
       "engines": {
         "node": "20 || >=22"
       },
@@ -4289,7 +4289,7 @@
         "2": "2.0.0",
         "3": "3.0.1",
         "4": "4.0.4",
-        "5": "5.0.0"
+        "5": "5.0.1"
       },
       "matureByMajor": {
         "0": "0.4.2",
@@ -5738,21 +5738,21 @@
       "source": "https://registry.npmjs.org/entities"
     },
     "es-module-lexer": {
-      "latest": "3.0.5",
-      "latestTag": "3.0.5",
-      "published": "2026-11-16T07:30:02.232Z",
+      "latest": "3.0.6",
+      "latestTag": "3.0.6",
+      "published": "2026-12-14T05:22:48.188Z",
       "engines": {},
       "stableByMajor": {
         "0": "0.10.5",
         "1": "1.7.0",
         "2": "2.3.2",
-        "3": "3.0.5"
+        "3": "3.0.6"
       },
       "matureByMajor": {
         "0": "0.10.5",
         "1": "1.7.0",
         "2": "2.3.2",
-        "3": "3.0.5"
+        "3": "3.0.6"
       },
       "source": "https://registry.npmjs.org/es-module-lexer"
     },
@@ -6216,9 +6216,9 @@
       "source": "https://registry.npmjs.org/jiti"
     },
     "js-tokens": {
-      "latest": "10.0.2",
-      "latestTag": "10.0.2",
-      "published": "2026-11-26T12:49:53.227Z",
+      "latest": "10.0.3",
+      "latestTag": "10.0.3",
+      "published": "2026-12-14T18:41:00.928Z",
       "engines": {},
       "stableByMajor": {
         "0": "0.4.1",
@@ -6231,7 +6231,7 @@
         "7": "7.0.0",
         "8": "8.0.3",
         "9": "9.0.1",
-        "10": "10.0.2"
+        "10": "10.0.3"
       },
       "matureByMajor": {
         "0": "0.4.1",
@@ -6422,13 +6422,13 @@
       "source": "https://registry.npmjs.org/lodash-es"
     },
     "lucide-react": {
-      "latest": "1.91.0",
-      "latestTag": "1.91.0",
-      "published": "2026-12-12T06:14:49.619Z",
+      "latest": "1.92.0",
+      "latestTag": "1.92.0",
+      "published": "2026-12-15T06:13:50.175Z",
       "engines": {},
       "stableByMajor": {
         "0": "0.577.0",
-        "1": "1.91.0"
+        "1": "1.92.0"
       },
       "matureByMajor": {
         "0": "0.577.0",
@@ -6450,13 +6450,13 @@
       "source": "https://registry.npmjs.org/lz-string"
     },
     "magic-string": {
-      "latest": "1.4.5",
-      "latestTag": "1.4.5",
-      "published": "2026-10-27T05:36:50.800Z",
+      "latest": "1.5.0",
+      "latestTag": "1.5.0",
+      "published": "2026-12-15T05:24:32.784Z",
       "engines": {},
       "stableByMajor": {
         "0": "0.30.21",
-        "1": "1.4.5"
+        "1": "1.5.0"
       },
       "matureByMajor": {
         "0": "0.30.21",
@@ -6465,9 +6465,9 @@
       "source": "https://registry.npmjs.org/magic-string"
     },
     "marked": {
-      "latest": "18.4.1",
-      "latestTag": "18.4.1",
-      "published": "2026-12-08T04:21:45.955Z",
+      "latest": "18.4.2",
+      "latestTag": "18.4.2",
+      "published": "2026-12-15T03:30:52.131Z",
       "engines": {
         "node": ">= 20"
       },
@@ -6490,7 +6490,7 @@
         "15": "15.0.12",
         "16": "16.4.2",
         "17": "17.0.6",
-        "18": "18.4.1"
+        "18": "18.4.2"
       },
       "matureByMajor": {
         "0": "0.8.2",
@@ -6911,9 +6911,9 @@
       "source": "https://registry.npmjs.org/postcss-selector-parser"
     },
     "prettier": {
-      "latest": "3.10.2",
-      "latestTag": "3.10.2",
-      "published": "2026-12-03T08:35:33.572Z",
+      "latest": "3.10.3",
+      "latestTag": "3.10.3",
+      "published": "2026-12-14T03:00:08.820Z",
       "engines": {
         "node": ">=14"
       },
@@ -6921,13 +6921,13 @@
         "0": "0.22.0",
         "1": "1.19.1",
         "2": "2.8.8",
-        "3": "3.10.2"
+        "3": "3.10.3"
       },
       "matureByMajor": {
         "0": "0.22.0",
         "1": "1.19.1",
         "2": "2.8.8",
-        "3": "3.10.2"
+        "3": "3.10.3"
       },
       "source": "https://registry.npmjs.org/prettier"
     },
@@ -7635,9 +7635,9 @@
       "source": "https://registry.npmjs.org/util-deprecate"
     },
     "vite": {
-      "latest": "8.4.2",
-      "latestTag": "8.4.2",
-      "published": "2026-12-08T08:02:45.290Z",
+      "latest": "8.4.3",
+      "latestTag": "8.4.3",
+      "published": "2026-12-14T09:25:51.959Z",
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       },
@@ -7649,7 +7649,7 @@
         "5": "5.4.21",
         "6": "6.4.6",
         "7": "7.3.8",
-        "8": "8.4.2"
+        "8": "8.4.3"
       },
       "matureByMajor": {
         "0": "0.20.10",
@@ -7876,7 +7876,7 @@
     "selectedLine": "3.11.18",
     "source": "https://www.python.org/downloads/"
   },
-  "sourceCommit": "7ecb41480d3e6e1862f274116e982a9c9ba33ee3",
+  "sourceCommit": "38a95e158c763a425383c9decea73854df904cb2",
   "auditNode": "v26.15.0",
   "sourceDirty": true
 }
