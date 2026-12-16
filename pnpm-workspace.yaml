@@ -16,7 +16,7 @@ catalog:
   '@tailwindcss/vite': 4.3.5
   '@tanstack/react-query': ^5.90.21
   '@types/node': 26.6.12
-  '@types/react': 19.3.3
+  '@types/react': 19.3.4
   '@types/react-dom': 19.3.0
   '@vitejs/plugin-react': 6.3.1
   class-variance-authority: ^0.7.1
@@ -30,7 +30,7 @@ catalog:
   tailwind-merge: 3.7.3
   tailwindcss: 4.3.5
   tsx: 4.23.16
-  vite: 8.4.2
+  vite: 8.4.3
   wouter: ^3.13.0
   zod: ^4.4.3
 
