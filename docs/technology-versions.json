@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T19:28:51.960Z",
+  "generatedAt": "2026-12-17T15:50:24.760Z",
   "complete": true,
   "errors": [],
   "inventory": {
@@ -153,8 +153,8 @@
         "path": "app/package.json",
         "field": "devDependencies",
         "declared": "catalog:",
-        "effective": "1.92.0",
-        "resolved": "1.92.0",
+        "effective": "1.93.0",
+        "resolved": "1.93.0",
         "kind": "workspace"
       },
       {
@@ -923,7 +923,7 @@
         "1.5.1"
       ],
       "brace-expansion": [
-        "5.1.4"
+        "5.1.5"
       ],
       "buffer-crc32": [
         "1.0.0"
@@ -1218,7 +1218,7 @@
         "4.18.1"
       ],
       "lucide-react": [
-        "1.92.0"
+        "1.93.0"
       ],
       "lz-string": [
         "1.5.0"
@@ -1439,7 +1439,7 @@
       "drizzle-orm": "^0.45.2",
       "fflate": "0.8.4",
       "framer-motion": "^13.1.1",
-      "lucide-react": "1.92.0",
+      "lucide-react": "1.93.0",
       "react": "19.3.1",
       "react-dom": "19.3.1",
       "tailwind-merge": "3.7.3",
@@ -1533,7 +1533,7 @@
       "picomatch@<2.3.2": ">=2.3.2",
       "picomatch@>=4.0.0 <4.0.4": ">=4.0.4",
       "postcss@<8.5.10": ">=8.5.10",
-      "brace-expansion": "5.1.4",
+      "brace-expansion": "5.1.5",
       "source-map-js": "1.3.0",
       "dompurify": "3.5.1",
       "happy-dom>ws": "8.23.0",
@@ -2391,7 +2391,7 @@
       },
       "matureByMajor": {
         "0": "0.0.0",
-        "1": "1.5.0"
+        "1": "1.5.1"
       },
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-android-arm-eabi"
     },
@@ -2406,7 +2406,7 @@
         "1": "1.5.1"
       },
       "matureByMajor": {
-        "1": "1.5.0"
+        "1": "1.5.1"
       },
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-android-arm64"
     },
@@ -2423,7 +2423,7 @@
       },
       "matureByMajor": {
         "0": "0.15.1",
-        "1": "1.5.0"
+        "1": "1.5.1"
       },
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-darwin-arm64"
     },
@@ -2440,7 +2440,7 @@
       },
       "matureByMajor": {
         "0": "0.15.1",
-        "1": "1.5.0"
+        "1": "1.5.1"
       },
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-darwin-x64"
     },
@@ -2457,7 +2457,7 @@
       },
       "matureByMajor": {
         "0": "0.15.1",
-        "1": "1.5.0"
+        "1": "1.5.1"
       },
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-freebsd-x64"
     },
@@ -2474,7 +2474,7 @@
       },
       "matureByMajor": {
         "0": "0.15.1",
-        "1": "1.5.0"
+        "1": "1.5.1"
       },
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-arm-gnueabihf"
     },
@@ -2491,7 +2491,7 @@
       },
       "matureByMajor": {
         "0": "0.15.1",
-        "1": "1.5.0"
+        "1": "1.5.1"
       },
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-arm64-gnu"
     },
@@ -2508,7 +2508,7 @@
       },
       "matureByMajor": {
         "0": "0.15.1",
-        "1": "1.5.0"
+        "1": "1.5.1"
       },
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-arm64-musl"
     },
@@ -2525,7 +2525,7 @@
       },
       "matureByMajor": {
         "0": "0.0.0",
-        "1": "1.5.0"
+        "1": "1.5.1"
       },
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-ppc64-gnu"
     },
@@ -2542,7 +2542,7 @@
       },
       "matureByMajor": {
         "0": "0.0.0",
-        "1": "1.5.0"
+        "1": "1.5.1"
       },
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-s390x-gnu"
     },
@@ -2559,7 +2559,7 @@
       },
       "matureByMajor": {
         "0": "0.15.1",
-        "1": "1.5.0"
+        "1": "1.5.1"
       },
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-x64-gnu"
     },
@@ -2576,7 +2576,7 @@
       },
       "matureByMajor": {
         "0": "0.15.1",
-        "1": "1.5.0"
+        "1": "1.5.1"
       },
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-x64-musl"
     },
@@ -2591,7 +2591,7 @@
         "1": "1.5.1"
       },
       "matureByMajor": {
-        "1": "1.5.0"
+        "1": "1.5.1"
       },
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-openharmony-arm64"
     },
@@ -2608,7 +2608,7 @@
       },
       "matureByMajor": {
         "0": "0.15.1",
-        "1": "1.5.0"
+        "1": "1.5.1"
       },
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-wasm32-wasi"
     },
@@ -2625,7 +2625,7 @@
       },
       "matureByMajor": {
         "0": "0.15.1",
-        "1": "1.5.0"
+        "1": "1.5.1"
       },
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-win32-arm64-msvc"
     },
@@ -2642,7 +2642,7 @@
       },
       "matureByMajor": {
         "0": "0.15.1",
-        "1": "1.5.0"
+        "1": "1.5.1"
       },
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-win32-x64-msvc"
     },
@@ -2789,13 +2789,13 @@
       "source": "https://registry.npmjs.org/%40tailwindcss%2Fvite"
     },
     "@tanstack/react-query": {
-      "latest": "5.108.7",
-      "latestTag": "5.108.7",
-      "published": "2026-12-08T08:32:09.611Z",
+      "latest": "5.108.8",
+      "latestTag": "5.108.8",
+      "published": "2026-12-17T14:59:06.332Z",
       "engines": {},
       "stableByMajor": {
         "4": "4.44.0",
-        "5": "5.108.7"
+        "5": "5.108.8"
       },
       "matureByMajor": {
         "4": "4.44.0",
@@ -4277,9 +4277,9 @@
       "source": "https://registry.npmjs.org/b4a"
     },
     "balanced-match": {
-      "latest": "5.0.1",
-      "latestTag": "5.0.1",
-      "published": "2026-12-14T15:25:03.805Z",
+      "latest": "5.0.2",
+      "latestTag": "5.0.2",
+      "published": "2026-12-17T09:29:18.599Z",
       "engines": {
         "node": "20 || >=22"
       },
@@ -4289,7 +4289,7 @@
         "2": "2.0.0",
         "3": "3.0.1",
         "4": "4.0.4",
-        "5": "5.0.1"
+        "5": "5.0.2"
       },
       "matureByMajor": {
         "0": "0.4.2",
@@ -4421,9 +4421,9 @@
       "source": "https://registry.npmjs.org/base64-js"
     },
     "brace-expansion": {
-      "latest": "5.1.5",
-      "latestTag": "5.1.5",
-      "published": "2026-12-16T10:23:47.655Z",
+      "latest": "5.1.6",
+      "latestTag": "5.1.6",
+      "published": "2026-12-17T09:29:18.668Z",
       "engines": {
         "node": "20 || >=22"
       },
@@ -4433,7 +4433,7 @@
         "2": "2.1.8",
         "3": "3.0.10",
         "4": "4.0.1",
-        "5": "5.1.5"
+        "5": "5.1.6"
       },
       "matureByMajor": {
         "0": "0.0.0",
@@ -4441,7 +4441,7 @@
         "2": "2.1.8",
         "3": "3.0.10",
         "4": "4.0.1",
-        "5": "5.1.4"
+        "5": "5.1.5"
       },
       "source": "https://registry.npmjs.org/brace-expansion"
     },
@@ -6422,17 +6422,17 @@
       "source": "https://registry.npmjs.org/lodash-es"
     },
     "lucide-react": {
-      "latest": "1.93.0",
-      "latestTag": "1.93.0",
-      "published": "2026-12-16T06:11:14.248Z",
+      "latest": "1.94.0",
+      "latestTag": "1.94.0",
+      "published": "2026-12-17T06:11:32.083Z",
       "engines": {},
       "stableByMajor": {
         "0": "0.577.0",
-        "1": "1.93.0"
+        "1": "1.94.0"
       },
       "matureByMajor": {
         "0": "0.577.0",
-        "1": "1.92.0"
+        "1": "1.93.0"
       },
       "source": "https://registry.npmjs.org/lucide-react"
     },
@@ -6450,13 +6450,13 @@
       "source": "https://registry.npmjs.org/lz-string"
     },
     "magic-string": {
-      "latest": "1.5.0",
-      "latestTag": "1.5.0",
-      "published": "2026-12-15T05:24:32.784Z",
+      "latest": "1.5.1",
+      "latestTag": "1.5.1",
+      "published": "2026-12-17T03:23:05.068Z",
       "engines": {},
       "stableByMajor": {
         "0": "0.30.21",
-        "1": "1.5.0"
+        "1": "1.5.1"
       },
       "matureByMajor": {
         "0": "0.30.21",
@@ -6516,11 +6516,11 @@
       "source": "https://registry.npmjs.org/marked"
     },
     "mermaid": {
-      "latest": "12.4.1",
-      "latestTag": "12.4.1",
-      "published": "2026-12-01T15:51:37.815Z",
+      "latest": "13.0.0",
+      "latestTag": "13.0.0",
+      "published": "2026-12-16T20:52:04.687Z",
       "engines": {
-        "node": ">=22.12.0"
+        "node": ">=20"
       },
       "stableByMajor": {
         "0": "0.5.8",
@@ -6530,7 +6530,8 @@
         "9": "9.4.3",
         "10": "10.9.8",
         "11": "11.17.2",
-        "12": "12.4.1"
+        "12": "12.4.1",
+        "13": "13.0.0"
       },
       "matureByMajor": {
         "0": "0.5.8",
@@ -6790,9 +6791,9 @@
       "source": "https://registry.npmjs.org/playwright-core"
     },
     "pnpm": {
-      "latest": "12.29.0",
+      "latest": "12.30.1",
       "latestTag": "12.29.0",
-      "published": "2026-12-10T00:47:55.497Z",
+      "published": "2026-12-17T08:34:04.570Z",
       "engines": {
         "node": ">=18"
       },
@@ -6806,7 +6807,7 @@
         "9": "9.15.9",
         "10": "10.34.10",
         "11": "11.29.1",
-        "12": "12.29.0"
+        "12": "12.30.1"
       },
       "matureByMajor": {
         "3": "3.8.1",
@@ -7174,7 +7175,7 @@
       },
       "matureByMajor": {
         "0": "0.15.1",
-        "1": "1.5.0"
+        "1": "1.5.1"
       },
       "source": "https://registry.npmjs.org/rolldown"
     },
@@ -7772,7 +7773,7 @@
         "5": "5.2.9",
         "6": "6.2.8",
         "7": "7.5.15",
-        "8": "8.23.2"
+        "8": "8.23.3"
       },
       "source": "https://registry.npmjs.org/ws"
     },
@@ -7855,9 +7856,9 @@
       "source": "https://github.com/actions/upload-artifact/releases/tag/v7.0.2"
     },
     "actions/upload-pages-artifact": {
-      "latest": "v5.0.0",
-      "published": "2026-04-10T18:22:59Z",
-      "source": "https://github.com/actions/upload-pages-artifact/releases/tag/v5.0.0"
+      "latest": "v5.0.1",
+      "published": "2026-12-17T06:33:19Z",
+      "source": "https://github.com/actions/upload-pages-artifact/releases/tag/v5.0.1"
     },
     "pnpm/action-setup": {
       "latest": "v6.1.1",
@@ -7866,8 +7867,8 @@
     }
   },
   "node": {
-    "latest": "v26.15.0",
-    "lts": "v26.15.0",
+    "latest": "v26.15.1",
+    "lts": "v26.15.1",
     "selectedLine": "v24.24.0",
     "source": "https://nodejs.org/dist/index.json"
   },
@@ -7876,7 +7877,7 @@
     "selectedLine": "3.11.18",
     "source": "https://www.python.org/downloads/"
   },
-  "sourceCommit": "9fb8f425f2de1ba7d6f62c81a4e2742121f44165",
+  "sourceCommit": "859a624ec2774efa451541e7e177bc6bf5def1af",
   "auditNode": "v26.15.0",
   "sourceDirty": true
 }
