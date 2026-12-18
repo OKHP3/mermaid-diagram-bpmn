@@ -107,6 +107,15 @@ project references; publication status remains unverified. This was an
 automated source comparison, not a human review or confirmation that no
 publication exists.
 
+**Automated source recheck, 2026-12-18.** On December 17, GitHub recorded
+the `legacy` label on [Mermaid issue #7699](https://github.com/mermaid-js/mermaid/issues/7699)
+at 09:13:35 UTC and its removal at 23:59:56 UTC. The removal changed the
+issue timestamp to `2026-12-17T23:59:56Z`. The issue remains open with the
+same six labels and eight comments as in the November 24 review. The
+fingerprints of both examples from the issue author still match. The issue
+and comments contain no DOI or preprint link for the cited DFKI paper.
+Its publication status remains unverified.
+
 ### 1.4 Implications for bpmn-beta
 
 - The competitive whitespace is real: no tool combines (a) text-first DSL, (b) BPMN-shaped rendering, (c) no XML, (d) no bpmn-js dependency, and (e) Mermaid-idiom readability.
