@@ -71,20 +71,10 @@ vi.mock('wouter', () => ({
   useParams:   () => ({ skillId: 'okhp3-process-intake-and-scope' }),
 }));
 
-// Mermaid — Playground imports it; stub so no real renderer runs
-const mockMermaidRender = vi.fn().mockResolvedValue({ svg: '<svg role="img" xmlns="http://www.w3.org/2000/svg"></svg>' });
-vi.mock('mermaid', () => ({
-  default: {
-    initialize:              vi.fn(),
-    registerExternalDiagrams: vi.fn().mockResolvedValue(undefined),
-    render:                  mockMermaidRender,
-  },
-}));
-
 // bpmn-plugin
 vi.mock('@/lib/bpmn-plugin', () => ({
   bpmnPlugin:            { id: 'bpmn-beta', detector: () => false, loader: async () => ({}) },
-  MERMAID_VERSION_TARGET: '12.4.1',
+  MERMAID_VERSION_TARGET: '13.0.0',
 }));
 
 // bpmn-renderer — avoid full parse pipeline in the Playground a11y test

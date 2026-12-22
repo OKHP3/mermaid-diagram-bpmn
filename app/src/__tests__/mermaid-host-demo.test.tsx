@@ -1,37 +1,11 @@
 /**
- * mermaid-host-demo.test.tsx
- *
- * Tests the MermaidHostDemo page component.
- *
- * Test approach:
- *   mermaid is mocked so tests run in the vitest/happy-dom environment without
- *   requiring the real mermaid rendering pipeline.  The real integration between
- *   bpmn-plugin.ts and mermaid is covered by bpmn-plugin-integration.test.ts.
- *
- *   Key assertions:
- *   1. mermaid.initialize() is called WITHOUT securityLevel: 'loose'.
- *      This confirms the production page does not rely on the happy-dom workaround.
- *   2. mermaid.registerExternalDiagrams() is called with bpmnPlugin.
- *   3. mermaid.render() is called for both corpus examples.
- *   4. SVG content returned by render() is injected into the DOM.
- *   5. If registration throws, the error panel is shown rather than a blank page.
- *   6. If a single render() throws, the error is shown inline in that panel only.
- *
- * Why this test uses a mock instead of real mermaid:
- *   In the happy-dom environment, mermaid's DOMPurify step re-parses SVG through
- *   happy-dom's HTML parser, which drops all SVG children after <defs>. Without
- *   securityLevel:'loose', a real mermaid.render() call would return an SVG with
- *   no visible content in this environment.  The mock bypasses this limitation so
- *   the component's orchestration logic can be tested in isolation.
- *
- *   The real rendering WITHOUT securityLevel:'loose' is demonstrated by visiting
- *   /mermaid-host-demo in a real browser.
+ * Host demo orchestration with a mocked Mermaid browser API.
  *
  * @vitest-environment happy-dom
  */
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
 // ── Mock declarations (must use vi.hoisted so they are available inside the ──
 // ── vi.mock() factory, which is hoisted to the top of the file by Vitest).  ──
@@ -42,7 +16,7 @@ const { mockInitialize, mockRegisterExternalDiagrams, mockRender } = vi.hoisted(
   mockRender: vi.fn(),
 }));
 
-vi.mock('mermaid', () => ({
+vi.mock('mermaid/slim', () => ({
   default: {
     initialize: mockInitialize,
     registerExternalDiagrams: mockRegisterExternalDiagrams,
@@ -109,10 +83,13 @@ function makeIntermediateEventSvgStub(id: string): string {
 
 function setupHappyMocks() {
   mockRegisterExternalDiagrams.mockResolvedValue(undefined);
-  mockRender.mockImplementation((id: string) => {
+  mockRender.mockImplementation((id: string, _source: string, options?: { format: string }) => {
     // demo-error-case uses intentionally invalid source → render throws
     if (id === 'demo-error-case') {
       return Promise.reject(new Error('Line 2: pools cannot be nested'));
+    }
+    if (options?.format === 'ascii') {
+      return Promise.resolve({ text: '[s1] start | Request received\n[s1] --> [t1]' });
     }
     return Promise.resolve({
       svg: id === 'demo-intermediate-event'
@@ -137,19 +114,13 @@ describe('MermaidHostDemo — initialization', () => {
     await waitFor(() => expect(mockInitialize).toHaveBeenCalledOnce());
   });
 
-  it(
-    // Primary Phase 3 contract check: the production page must NOT pass
-    // securityLevel:'loose'. The test confirms this at the call-site level.
-    'mermaid.initialize() is NOT called with securityLevel:"loose"',
-    async () => {
-      render(<MermaidHostDemo />);
-      await waitFor(() => expect(mockInitialize).toHaveBeenCalledOnce());
-
-      const [initArg] = mockInitialize.mock.calls[0] as [Record<string, unknown>];
-      expect(initArg).toBeDefined();
-      expect(initArg.securityLevel).not.toBe('loose');
-    },
-  );
+  it('initializes Mermaid with its default strict security level', async () => {
+    render(<MermaidHostDemo />);
+    await waitFor(() => expect(mockInitialize).toHaveBeenCalledWith({
+      startOnLoad: false,
+      theme: 'default',
+    }));
+  });
 
   it('calls mermaid.registerExternalDiagrams() with bpmnPlugin', async () => {
     render(<MermaidHostDemo />);
@@ -162,34 +133,13 @@ describe('MermaidHostDemo — initialization', () => {
   });
 });
 
-describe('MermaidHostDemo — install snippet', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
+describe('MermaidHostDemo installation', () => {
+  it('links to plugin installation under the site base path', () => {
     setupHappyMocks();
-  });
-
-  it('shows a published npm badge and the exact Mermaid version target', () => {
     render(<MermaidHostDemo />);
 
-    expect(screen.getByTestId('host-demo-npm-status-badge').textContent).toContain('published on npm');
-    expect(screen.getByTestId('host-demo-install').textContent).toContain('Works with Mermaid 99.99.99');
-  });
-
-  it('copies the install command and confirms the copy', async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.defineProperty(navigator, 'clipboard', {
-      value: { writeText },
-      configurable: true,
-      writable: true,
-    });
-    render(<MermaidHostDemo />);
-
-    fireEvent.click(screen.getByTestId('host-demo-install-copy-btn'));
-
-    await waitFor(() => {
-      expect(writeText).toHaveBeenCalledWith('npm install @okhp3/mermaid-diagram-bpmn mermaid');
-      expect(screen.getByTestId('host-demo-install-copy-btn').textContent).toContain('copied');
-    });
+    const link = within(screen.getByTestId('host-demo-install')).getByRole('link', { name: 'Plugin installation' });
+    expect(link.getAttribute('href')).toBe(`${import.meta.env.BASE_URL}plugin`);
   });
 });
 
@@ -226,6 +176,30 @@ describe('MermaidHostDemo — diagram rendering', () => {
       const el = document.querySelector('[data-testid="svg-output-demo-linear"] .bpmn-task');
       expect(el).not.toBeNull();
     });
+  });
+
+  it('opens and copies the native process text for a rendered diagram', async () => {
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined);
+    try {
+      render(<MermaidHostDemo />);
+      const panel = await screen.findByTestId('svg-output-demo-linear');
+      const details = panel.closest('[data-testid="diagram-panel-demo-linear"]')?.querySelector('details');
+      expect(details).not.toBeNull();
+      await act(async () => {
+        details!.open = true;
+        fireEvent(details!, new Event('toggle'));
+      });
+
+      const text = await screen.findByText(/Request received/);
+      expect(mockRender).toHaveBeenCalledWith('demo-linear-text', expect.stringContaining('bpmn-beta'), { format: 'ascii' });
+      await act(async () => {
+        fireEvent.click(screen.getByRole('button', { name: 'Copy process text' }));
+      });
+      await screen.findByText('Process text copied.');
+      expect(writeText).toHaveBeenCalledWith(text.textContent);
+    } finally {
+      writeText.mockRestore();
+    }
   });
 
   it('injects bpmn-event class from linear diagram SVG into DOM', async () => {

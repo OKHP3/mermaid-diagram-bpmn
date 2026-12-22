@@ -38,7 +38,7 @@ test("dispatches at the maturity boundary and avoids repeating an existing candi
   );
   assert.equal(
     releaseState(metadata, releases, "12.2.0", "12.3.0", 24, now).status,
-    "candidate-awaiting-review",
+    "candidate-on-branch",
   );
   assert.equal(
     releaseState(metadata, releases, "12.3.0", undefined, 24, now).dispatch,

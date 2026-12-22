@@ -4,8 +4,7 @@ This document is the authoritative definition of what constitutes a complete, re
 
 **Current evidence baseline:** 2026-08-22 — [Maturity Evidence Baseline](maturity-evidence-baseline-2026-08-22.md). This record distinguishes supported, provisional, disputed, and blocked claims; passing a version checklist does not establish external adoption.
 
-**Current application test total:** 846 passing tests as of 2026-08-23. This
-maintained live total is separate from dated release baselines below.
+See the [release checklist](../app/docs/release-checklist.md) for the maintained application test count. Earlier evidence describes the versions tested at that time.
 
 **Authority scope.** This file supersedes all per-PRD release-state claims. The PRD lineage is:
 PRD-03 (audit directive, archived) → PRD-04 (plugin convergence, archived) → PRD-05 (Phase A executed; Phases B–E remain as forward guidance) → **PRD-06 (product convergence, current active cycle)**.
@@ -118,12 +117,12 @@ Machine-checkable quality gates for the skill suite.
 Wire the prototype to Mermaid's external diagram API.
 Completed 2026-08-04 via PRD-04. See `docs/mermaid-compatibility.md` for the full evidence record.
 
-- [x] `registerExternalDiagrams()` integration — detector, parser, DB accessor, renderer all registered
-  _(current verification: `bpmn-plugin-integration.test.ts` exercises real `mermaid@12.4.1`; runs in the CI gate)_
+- [x] Mermaid plugin integration with a detector, parse diagnostics, custom layout, SVG and process text
+  _(current verification: `bpmn-plugin-integration.test.ts` exercises real `mermaid@13.0.0`; runs in the CI gate)_
 - [x] Theme variable binding — `getStyles()` reads live Mermaid theme vars at render time
   _(verified: `bpmn-plugin-integration.test.ts` — "FR-018: live theme-variable binding" describe block)_
 - [x] Plugin entry point (`@okhp3/mermaid-diagram-bpmn`) exported from package
-  _(verified: `lib/bpmn-plugin/package.json` `exports` map; `scripts/run-plugin-smoke.mjs` — 12/12 smoke assertions on clean install)_
+  _(verified: `lib/bpmn-plugin/package.json` `exports` map; `scripts/run-plugin-smoke.mjs` — 18 packed consumer checks without a browser shim)_
 - [x] Demo page shows live Mermaid-rendered `bpmn-beta` output
   _(verified: `/mermaid-host-demo` route in public app; `mermaid-host-demo.test.tsx` component tests)_
 
@@ -176,7 +175,7 @@ Prepare for external contribution and Mermaid engagement.
 - [x] Package published to npm at `@okhp3/mermaid-diagram-bpmn`
   _Published 2026-08-06: `@okhp3/mermaid-diagram-bpmn@0.1.1` — exports map (ESM + CJS + types), `files` allowlist, `sideEffects: false`. Smoke test (12/12) CI-gated in `publish-npm.yml`. Confirmed live: `npm view @okhp3/mermaid-diagram-bpmn` returns `0.1.1`._
 - [x] Works when loaded from a browser CDN via native ESM against the tested Mermaid build
-  _Current exact pair `mermaid@12.4.1` + `@okhp3/mermaid-diagram-bpmn@0.1.1` is covered by `app/public/browser-cdn-example.html`, browser E2E, and `pnpm run check:browser-cdn`. See `docs/mermaid-compatibility.md` for dated evidence. Legacy `<script>` tags and arbitrary versions remain unsupported._
+  _Current source pair `mermaid@13.0.0` + `@okhp3/mermaid-diagram-bpmn@0.2.0` uses the locally built module in `app/public/browser-cdn-example.html`. The npm 0.1.1 release requires a legacy host. See `docs/mermaid-compatibility.md` for evidence._
 - [x] At least 3 illustrative real-world process examples contributed (not purchase-approval)
   _Employee onboarding, Quote to Order, and Support Ticket Triage are browser-verified corpus fixtures; see `docs/capability-ledger.md` for supported/deferred semantics and evidence boundaries._
 - [x] Mermaid issue **#7699** engaged with prototype link — comment posted 2026-08-05: https://github.com/mermaid-js/mermaid/issues/7699#issuecomment-5196155299

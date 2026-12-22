@@ -2,26 +2,30 @@
 
 ## Current vendor pins
 
-Current adapter target: `mermaid@12.4.1`.
-Current CDN target: `mermaid@12.4.1` with the published plugin 0.1.1.
+Current adapter target: `mermaid@13.0.0`.
+Current CDN target: `mermaid@13.0.0` with the local `bpmn-plugin.mjs` asset.
 
-Verified November 3, 2026: [main CI run 41567449202](https://github.com/OKHP3/mermaid-diagram-bpmn/actions/runs/41567449202)
-passed 868 unit tests, 12 packed-plugin assertions, 93 Chromium, 88 Firefox,
-88 WebKit cases, and 62 visual comparisons. The browser matrix ran on Linux;
-native Windows/macOS and assistive-technology coverage are not implied.
-The published plugin remains 0.1.1; its original exported build target is
-distinct from this repository's rebuilt source package and tested CDN pairing.
+## Mermaid 13 migration, December 22, 2026
 
-The app manifest is canonical. The source target, exact peer contract, standalone
-fixture, browser example, and generated release manifest move together.
-An update is a candidate until its full CI run passes. The daily updater opens
-a review PR only after explicit CI, including three browsers and visual checks.
-It does not publish new plugin bytes to npm or merge unreviewed candidates.
+| Distribution | Host | What to use |
+| --- | --- | --- |
+| 0.2.0 source candidate | 13.0.0 | Build and pack the checkout, or use the [browser example](../app/public/browser-cdn-example.html) with its neighboring generated module. |
+| Published npm 0.1.1 | 12.4.1 | Pin the legacy pair. The published peer range predates the API change and permits an incompatible major. |
 
-Mermaid 12 requires ES2024-capable browsers (including Safari 17.4+) and Node
-22.12 or newer. Bundled consumers import the `mermaid` package. Production
-browser examples keep strict security. The happy-dom source/packed tests use
-loose security only for that DOM harness's SVG limitations.
+The [v13 migration guide](https://mermaid.ai/open-source/config/migration.html) replaces the v12 parser and renderer contract. The [failed update](https://github.com/OKHP3/mermaid-diagram-bpmn/actions/runs/51116539067/job/157850625765) identified the missing plugin parse function. Updating a version constant alone leaves the old loader unusable.
+
+The new adapter implements the [diagram plugin interface](https://mermaid.ai/open-source/community/plugin-makers-guide.html). Each parse returns a serializable model, source ranges and diagnostics. Layout reuses the workbench engine. A render receives its own theme and writes escaped text and geometry through Mermaid's SVG writer. Directional polygons and paths replace marker references. Pool headers read horizontally. The text format lists participants, steps and connectors for review. It does not replace the editable DSL.
+
+- The real host suite registers through both public APIs, renders all ten canonical examples, and checks labels, accessibility metadata, themed output, process text and recovery after an error.
+- The packed consumer runs under Node without browser globals or a DOM shim. Its 18 checks cover ESM, the CommonJS plugin export, the exact host, SVG output, escaped labels and process text.
+- The host demo uses `mermaid/slim` with default strict security. The CDN sample uses the full pinned browser ESM distribution and a same-origin plugin from the same checkout. Run the production build before previewing it.
+- The source build and browser example do not publish new bytes to npm. Stock Markdown hosts need explicit plugin support. There is no claim of upstream inclusion, executable semantics or complete BPMN coverage.
+
+Local Windows verification used Node 26.15.1 and pnpm 12.30.1. All 87 focused Playwright cases passed across Chromium, Firefox and WebKit under the Pages subpath. This evidence covers the host demo, installation path, first visits and CDN success and failure. Linux CI, user studies and manual assistive-technology observations have separate evidence requirements.
+
+## Earlier evidence
+
+The [November 3 CI run](https://github.com/OKHP3/mermaid-diagram-bpmn/actions/runs/41567449202) and the sections below describe earlier versions. Their counts, build targets, DOM workarounds and security settings apply to those runs only.
 
 ## November 3, 2026 migration evidence
 

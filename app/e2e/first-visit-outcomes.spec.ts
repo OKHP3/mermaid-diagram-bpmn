@@ -59,8 +59,8 @@ test.describe('First-visit outcome evaluation — desktop', () => {
       await page.getByText('Project details, capabilities, and developer resources', { exact: true }).click();
       await page.getByTestId('button-plugin-demo').click();
       await expect(page).toHaveURL(/mermaid-host-demo/);
-      await expect(page.getByTestId('host-demo-install')).toBeVisible();
-      await expect(page.getByTestId('host-demo-npm-status-badge')).toContainText('published on npm');
+      const installLink = page.getByTestId('host-demo-install').getByRole('link', { name: 'Plugin installation' });
+      await expect(installLink).toBeVisible();
       await expect(page.getByTestId('version-metadata')).toContainText('strict');
       await expect(page.getByTestId('svg-output-demo-linear').locator('svg')).toBeVisible({
         timeout: 30_000,
@@ -68,6 +68,9 @@ test.describe('First-visit outcome evaluation — desktop', () => {
       await expect(page.getByTestId('version-metadata')).toContainText(
         '9 rendered · 1 expected error',
       );
+      await installLink.click();
+      await expect(page).toHaveURL(/\/plugin$/);
+      await expect(page.getByRole('heading', { name: 'Plugin Installation' })).toBeVisible();
     });
   });
 

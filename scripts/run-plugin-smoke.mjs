@@ -48,6 +48,10 @@ function run(cmd, args, cwd) {
     });
     return;
   }
+  if (cmd === 'pnpm' && /(?:^|[/\\])pnpm(?:\.exe)?$/.test(process.env.npm_execpath ?? '')) {
+    execFileSync(process.env.npm_execpath, args, { cwd, stdio: VERBOSE ? 'inherit' : 'pipe' });
+    return;
+  }
   if (cmd === 'pnpm' && process.platform === 'win32') {
     throw new Error('Run this check with pnpm run plugin:smoke so the pinned CLI is available.');
   }
@@ -62,7 +66,7 @@ console.log(`  ${GREEN}✔${RESET} Build complete`);
 // ── 2. Clean old tarballs in fixture dir ─────────────────────────────────────
 step('Clean old tarballs');
 const oldTarballs = existsSync(FIXTURE_DIR)
-  ? readdirSync(FIXTURE_DIR).filter(f => f.endsWith('.tgz'))
+  ? readdirSync(FIXTURE_DIR).filter(f => /^okhp3-mermaid-diagram-bpmn-[\d.]+\.tgz$/.test(f))
   : [];
 for (const t of oldTarballs) {
   rmSync(join(FIXTURE_DIR, t));

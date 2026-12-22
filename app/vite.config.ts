@@ -1,10 +1,57 @@
-import { defineConfig } from "vite";
+import { build, defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import { createRequire } from "node:module";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
+
+const browserPluginFile = "bpmn-plugin.mjs";
+
+async function buildBrowserPlugin(): Promise<string> {
+  const result = await build({
+    configFile: path.resolve(import.meta.dirname, "../lib/bpmn-plugin/vite.config.ts"),
+    logLevel: "warn",
+    build: { write: false },
+  });
+  const bundle = (Array.isArray(result) ? result : [result]).find(
+    (output) => "output" in output && output.output.some((file) => file.fileName === "index.mjs"),
+  );
+  if (bundle && "output" in bundle && bundle.output.length === 1) {
+    const [entry] = bundle.output;
+    if (entry.type === "chunk" && entry.isEntry && !entry.imports.length && !entry.dynamicImports.length) {
+      return entry.code;
+    }
+  }
+  throw new Error("Expected one self-contained BPMN plugin ES module");
+}
+
+function browserPluginAsset(): Plugin {
+  return {
+    name: "bpmn-browser-plugin-asset",
+    configureServer(server) {
+      const modulePath = `${server.config.base}${browserPluginFile}`;
+      server.middlewares.use(async (request, response, next) => {
+        if (request.url?.split("?")[0] !== modulePath || !["GET", "HEAD"].includes(request.method ?? "")) {
+          next();
+          return;
+        }
+
+        try {
+          const source = await buildBrowserPlugin();
+          response.setHeader("Content-Type", "application/javascript; charset=utf-8");
+          response.setHeader("Cache-Control", "no-store");
+          response.end(source);
+        } catch (error) {
+          next(error);
+        }
+      });
+    },
+    async generateBundle() {
+      this.emitFile({ type: "asset", fileName: browserPluginFile, source: await buildBrowserPlugin() });
+    },
+  };
+}
 
 export default defineConfig(async ({ command }) => {
   // PORT is only used for the dev server; fall back to 3000 if not set (e.g. during CI builds).
@@ -36,28 +83,20 @@ export default defineConfig(async ({ command }) => {
       tailwindcss(),
       ...(command === "serve" ? [runtimeErrorOverlay()] : []),
       ...replitPlugins,
+      browserPluginAsset(),
       {
         name: "mermaid-bundled-license-notices",
         apply: "build",
         generateBundle() {
           const appRequire = createRequire(import.meta.url);
-          const mermaidRequire = createRequire(appRequire.resolve("mermaid"));
-          const notices = ["BPMN for Mermaid: bundled dependency notices", ""];
-          for (const [name, file, source] of [
-            ["khroma", "license", "https://github.com/fabiospampinato/khroma"],
-            ["elkjs", "LICENSE.md", "https://github.com/kieler/elkjs"],
-          ]) {
-            let directory = path.dirname(mermaidRequire.resolve(name));
-            while (!existsSync(path.join(directory, "package.json"))) {
-              const parent = path.dirname(directory);
-              if (parent === directory) throw new Error(`Missing ${name} license manifest`);
-              directory = parent;
-            }
-            const manifest = JSON.parse(readFileSync(path.join(directory, "package.json"), "utf8"));
-            if (manifest.name !== name) throw new Error(`Unexpected ${name} license manifest`);
-            notices.push(`${name}@${manifest.version}`, `Source: ${source}`, "Unmodified vendor dependency; source and license available at the link above.",
-              readFileSync(path.join(directory, file), "utf8"), "");
-          }
+          const manifestPath = appRequire.resolve("mermaid/package.json");
+          const directory = path.dirname(manifestPath);
+          const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+          const notices = [
+            `mermaid@${manifest.version} | https://github.com/mermaid-js/mermaid`,
+            readFileSync(path.join(directory, "LICENSE"), "utf8"),
+            readFileSync(path.join(directory, "THIRD_PARTY_NOTICES"), "utf8"),
+          ];
           this.emitFile({ type: "asset", fileName: "third-party-notices.txt", source: notices.join("\n") });
         },
       },
@@ -79,7 +118,7 @@ export default defineConfig(async ({ command }) => {
     // the Vite dev server prevents the preview proxy from timing out while it
     // first transforms this large dependency after opening the Host Demo route.
     optimizeDeps: {
-      include: ["mermaid"],
+      include: ["mermaid/slim"],
     },
     server: {
       port,

@@ -1,6 +1,6 @@
 {
   "name": "@okhp3/mermaid-diagram-bpmn",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "bpmn-beta diagram type plugin for Mermaid — readable, text-first BPMN process notation",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -23,7 +23,7 @@
     "README.md"
   ],
   "peerDependencies": {
-    "mermaid": "12.4.1"
+    "mermaid": "13.0.0"
   },
   "keywords": [
     "mermaid",

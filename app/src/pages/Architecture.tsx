@@ -39,10 +39,10 @@ const MODULES: Module[] = [
   },
   {
     name: "Shape Library",
-    file: "shapes/",
+    file: "bpmn-shapes.ts",
     responsibility: "Individual shape drawing functions for every BPMN element: events, tasks, gateways, markers, pools, lanes.",
     status: "prototype",
-    notes: "MVP shapes implemented inline in bpmn-renderer.tsx. Will be extracted into a dedicated module per shape family."
+    notes: "The React renderer and Mermaid adapter share geometry and label limits."
   },
   {
     name: "Layout Engine",
@@ -217,15 +217,15 @@ export default function Architecture() {
         <p className="text-xs text-muted-foreground leading-relaxed">
           Mermaid supports external diagram types registered via <code className="font-mono bg-muted px-1 py-0.5 rounded">mermaid.registerExternalDiagrams()</code>.
           The <code className="font-mono bg-muted px-1 py-0.5 rounded">bpmn-beta</code> plugin
-          registers a detector, parser, DB accessor, and renderer — matching the internal diagram type contract — without requiring changes to the Mermaid core codebase.
+          uses a separate model for each render. Mermaid 13 supplies the SVG writer and theme. A text view lists participants, tasks and connections.
           Upstream inclusion can be proposed after the syntax, renderer, and test suite are stable.
         </p>
         <div className="flex flex-wrap gap-2 mt-3 text-[10px] font-mono">
           <span className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
-            source-verified — registerExternalDiagrams + mermaid.render() tested in CI
+            Source build · strict SVG and process text
           </span>
           <span className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
-            published — @okhp3/mermaid-diagram-bpmn@0.1.1 · 12/12 smoke assertions
+            Legacy npm 0.1.1 · Mermaid 12.4.1
           </span>
         </div>
       </div>
@@ -244,7 +244,7 @@ export default function Architecture() {
             ["BpmnDb", "Parser-independent representation of nodes, flows, pools, lanes, and metadata. Renderer-independent — supports future parser and layout backends without rewriting downstream layers."],
             ["Layout engine", "Deterministic placement in flat or pool/lane mode. Not yet mature, but establishes the pipeline and demonstrates a workable, extensible layout path."],
             ["SVG renderer", "Draws BPMN-correct visual shapes directly in React — no bpmn-js runtime dependency. Accessible SVG with role, title, and desc."],
-            ["Playground", "Proof that non-developers can use the system. Live editor, example selector, parse error detection, status ribbon, pan/zoom — a complete authoring and validation environment."],
+            ["Playground", "Analysts can edit examples, inspect errors, pan, zoom and recover drafts. User testing is still needed."],
             ["Docs & contribution framework", "Roadmap, DSL reference, architecture docs, and a progressive contribution path toward Mermaid External Diagram API packaging."],
           ].map(([name, desc], i) => (
             <li key={name} className="flex gap-3 text-xs">

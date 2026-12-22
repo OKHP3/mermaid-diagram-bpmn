@@ -269,8 +269,8 @@ for (const [filePath, fileLabel, required] of MERMAID_CITATION_SOURCES) {
 
 // ── Check 3: Plugin version citations ─────────────────────────────────────────
 //
-// Every "@okhp3/mermaid-diagram-bpmn@X.Y.Z" occurrence in public doc files
-// must match the version in lib/bpmn-plugin/package.json.
+// Current source citations must match the package manifest. Dated publication
+// records in the historical ledger, roadmap and checklist keep their npm version.
 //
 // Intentionally excluded: app/docs/decisions.md and app/docs/as-built-prd.md
 // (historical changelog records — their @X.Y.Z strings are correct for the
@@ -299,7 +299,10 @@ for (const [filePath, fileLabel, required] of PLUGIN_CITATION_SOURCES) {
   const text = readRequired(filePath, fileLabel);
   const hits = findAll(text, /@okhp3\/mermaid-diagram-bpmn@(\d+\.\d+\.\d+)/);
   for (const { value, line } of hits) {
-    if (value !== PLUGIN_VERSION) {
+    const publishedRecord = [VERSION_DOC_PATH, LEDGER_PATH, ROADMAP_PATH].includes(filePath)
+      && value === '0.1.1'
+      && /published|npm prerequisite/i.test(text.split('\n')[line - 1]);
+    if (!publishedRecord && value !== PLUGIN_VERSION) {
       fail(
         fileLabel,
         line,

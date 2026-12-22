@@ -1,28 +1,30 @@
 import { useEffect, useState } from "react";
-import { ExternalLink, Copy, Check, AlertCircle } from "lucide-react";
+import { ExternalLink, Copy, Check } from "lucide-react";
 import { MERMAID_VERSION_TARGET } from "@/lib/bpmn-plugin";
 import { trackEvent } from "@/lib/analytics";
+import releaseManifest from "../../public/release-manifest.json";
 
 // ── npm publication status ────────────────────────────────────────────────────
-// Confirmed published: npm view @okhp3/mermaid-diagram-bpmn returns 0.1.1.
-// Set to true once independently re-verified (see version-checklist.md V0.9).
-const NPM_PUBLISHED = true;
-const NPM_VERSION = "0.1.1";
+const LEGACY_NPM_VERSION = "0.1.1";
+const LEGACY_MERMAID_VERSION = "12.4.1";
+const LEGACY_PACKAGES = `@okhp3/mermaid-diagram-bpmn@${LEGACY_NPM_VERSION} mermaid@${LEGACY_MERMAID_VERSION}`;
+const SOURCE_VERSION = releaseManifest.pluginVersion;
+const BASE_URL = import.meta.env.BASE_URL;
 
 // ── Known limits ──────────────────────────────────────────────────────────────
 
 const KNOWN_LIMITS = [
   {
     id: "no-xml",
-    label: "DSL only — no BPMN XML",
+    label: "DSL only",
     detail:
       "The plugin parses bpmn-beta text. It cannot import or export BPMN 2.0.2 XML (.bpmn files) or graphical interchange (BPMNDI).",
   },
   {
     id: "node-subset",
-    label: "Supported node types (subset of BPMN 2.0.2)",
+    label: "Descriptive BPMN subset",
     detail:
-      "start, end, task (plain / user / service / script / subprocess), XOR gateway, OR gateway, intermediate events (timer, message). Not yet supported: collapsed sub-processes, data objects, message flows between pools, boundary events, call activities.",
+      "Use plain start, intermediate, and end events, task markers, exclusive, parallel, and inclusive gateways, and collapsed subprocesses. Declare cross-pool message flows at the top level. Typed event markers, boundary events, call activities, data objects, and expanded subprocess blocks are outside the supported subset.",
   },
   {
     id: "single-level-pools",
@@ -37,16 +39,16 @@ const KNOWN_LIMITS = [
       "Node positions are computed automatically. Manual coordinate overrides are not part of the DSL.",
   },
   {
-    id: "security-level",
-    label: "Test environments need securityLevel: 'loose'",
+    id: "descriptive",
+    label: "Descriptive diagrams",
     detail:
-      "jsdom and happy-dom drop SVG children after a <defs> block. Initialise Mermaid with securityLevel: 'loose' in those environments. Real browsers do not need this — the default ('strict') works correctly.",
+      "Process execution and workflow automation are outside the scope of the DSL.",
   },
   {
     id: "cdn-contract",
     label: "Browser CDN path is narrowly supported",
     detail:
-      "The tested no-bundler path uses native ESM with mermaid@12.4.1 and @okhp3/mermaid-diagram-bpmn@0.1.1 from jsDelivr. Legacy script tags, CommonJS loading, other Mermaid versions, and arbitrary loaders are outside the contract.",
+      "The browser example uses native ES modules with mermaid@13.0.0 from jsDelivr and the BPMN plugin built from source.",
   },
 ] as const;
 
@@ -125,7 +127,7 @@ function Section({
 
 export default function PluginInstallation() {
   useEffect(() => {
-    document.title = "Plugin Installation — BPMN for Mermaid";
+    document.title = "Plugin Installation | BPMN for Mermaid";
   }, []);
 
   return (
@@ -137,77 +139,101 @@ export default function PluginInstallation() {
         <h1 className="text-3xl font-bold text-foreground mb-3">Plugin Installation</h1>
         <p className="text-muted-foreground leading-relaxed">
           Use <code className="font-mono text-sm bg-muted px-1.5 py-0.5 rounded">bpmn-beta</code> diagrams
-          in your own Mermaid installation. Three lines of setup code.
+          in your own Mermaid installation.
         </p>
       </header>
 
       {/* ── Install ─────────────────────────────────────────────────────────── */}
       <Section title="Install" testId="section-install">
-        {/* npm publication status badge */}
-        <div
-          className="flex items-center gap-2 mb-4"
-          data-testid="npm-status-badge"
-        >
-          {NPM_PUBLISHED ? (
-            <>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-[11px] font-mono text-emerald-700 dark:text-emerald-300">
-                <Check size={10} />
-                published · {NPM_VERSION}
-              </span>
-              <a
-                href="https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[11px] text-primary hover:underline underline-offset-2 inline-flex items-center gap-1"
-              >
-                npmjs.com <ExternalLink size={9} />
-              </a>
-            </>
-          ) : (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] font-mono text-amber-700 dark:text-amber-300">
-              <AlertCircle size={10} />
-              pre-release — not yet on npm
-            </span>
-          )}
-        </div>
+        <h3 className="mb-2 font-semibold text-foreground">Build for Mermaid {MERMAID_VERSION_TARGET}</h3>
+        <p className="mb-3 text-sm text-muted-foreground">
+          Build and pack the unreleased plugin {SOURCE_VERSION} from the root of your repository checkout.
+        </p>
+        <CodeBlock
+          testId="code-build-source"
+          code={`pnpm install --frozen-lockfile
+pnpm plugin:build
+pnpm --dir lib/bpmn-plugin pack`}
+        />
+        <p className="my-3 text-sm text-muted-foreground">
+          From your own project, install the tarball from <code>lib/bpmn-plugin</code> in the checkout.
+          Substitute the path to your checkout before running the command.
+        </p>
+        <CodeBlock
+          testId="code-install"
+          code={`npm install --save-exact mermaid@13.0.0 "<path-to-checkout>/lib/bpmn-plugin/okhp3-mermaid-diagram-bpmn-${SOURCE_VERSION}.tgz"`}
+          onCopy={() => trackEvent("plugin-copy")}
+        />
 
-        {NPM_PUBLISHED ? (
-          <CodeBlock
-            language="bash"
-            testId="code-install"
-            code={`npm install --save-exact @okhp3/mermaid-diagram-bpmn@${NPM_VERSION} mermaid@12.4.1`}
-            onCopy={() => trackEvent('plugin-copy')}
-          />
-        ) : (
-          <div className="rounded-lg border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/20 px-4 py-3 text-sm">
-            <p className="text-amber-900 dark:text-amber-200 leading-relaxed">
-              The package is not yet published to npm. Clone the repository and
-              build locally, or check back after the npm release.
-            </p>
-          </div>
-        )}
-
+        <h3 className="mt-6 mb-2 font-semibold text-foreground">Published npm release for Mermaid {LEGACY_MERMAID_VERSION}</h3>
+        <p className="mb-3 text-sm text-muted-foreground" data-testid="npm-status-badge">
+          Use the legacy pair for the published{" "}
+          <a
+            href={`https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn/v/${LEGACY_NPM_VERSION}`}
+            className="text-primary hover:underline"
+          >
+            plugin {LEGACY_NPM_VERSION} on npm
+          </a>.
+        </p>
+        <CodeBlock
+          testId="code-install-legacy"
+          code={`npm install --save-exact ${LEGACY_PACKAGES}`}
+          onCopy={() => trackEvent("plugin-copy")}
+        />
         <p className="mt-3 text-sm text-muted-foreground">
-          Or with pnpm:{" "}
-          <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">
-            pnpm add --save-exact @okhp3/mermaid-diagram-bpmn@{NPM_VERSION} mermaid@12.4.1
-          </code>
+          For pnpm, run{" "}
+          <code className="font-mono text-xs">pnpm add --save-exact {LEGACY_PACKAGES}</code>.
         </p>
       </Section>
 
+      <Section title="Use in a browser" testId="section-browser">
+        <p className="mb-3 text-sm text-muted-foreground">
+          Save the plugin as <code>bpmn-plugin.mjs</code> beside your HTML page and serve both over HTTP or HTTPS.
+          For a local build, copy <code>lib/bpmn-plugin/dist/index.mjs</code> to that filename after running <code>pnpm plugin:build</code>.
+        </p>
+        <ul className="mb-4 space-y-2 text-sm">
+          <li>
+            <a href={`${BASE_URL}bpmn-plugin.mjs`} download className="text-primary hover:underline">
+              Download the BPMN plugin ES module
+            </a>
+          </li>
+          <li>
+            <a href={`${BASE_URL}browser-cdn-example.html`} className="text-primary hover:underline">
+              Open the standalone browser example
+            </a>
+          </li>
+        </ul>
+        <CodeBlock
+          language="html"
+          testId="code-browser"
+          code={`<pre class="mermaid">bpmn-beta
+start s1 "Request received"
+task:user t1 "Review request"
+s1 --> t1</pre>
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.esm.min.mjs';
+  import { bpmnPlugin } from './bpmn-plugin.mjs';
+
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
+  await mermaid.registerExternalDiagrams([bpmnPlugin]);
+  await mermaid.run();
+</script>`}
+        />
+      </Section>
+
       {/* ── Register and render ──────────────────────────────────────────────── */}
-      <Section title="Register and render" testId="section-register">
+      <Section title="Register with Mermaid 13" testId="section-register">
         <p className="text-sm text-muted-foreground mb-4">
           Call{" "}
           <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">registerExternalDiagrams</code>{" "}
-          once before Mermaid processes any content. After that, any{" "}
-          <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">bpmn-beta</code> code fence
-          is handled automatically.
+          once, then call <code>mermaid.run()</code> to render{" "}
+          <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">bpmn-beta</code> source
+          in elements with the <code>mermaid</code> class.
         </p>
         <CodeBlock
           language="typescript"
           testId="code-register"
-          code={`import mermaid from 'mermaid';
+          code={`import mermaid from 'mermaid/slim';
 import { bpmnPlugin } from '@okhp3/mermaid-diagram-bpmn';
 
 mermaid.initialize({ startOnLoad: false });
@@ -217,16 +243,16 @@ await mermaid.run();`}
       </Section>
 
       {/* ── Render explicitly ────────────────────────────────────────────────── */}
-      <Section title="Render explicitly" testId="section-render">
+      <Section title="Render SVG or process text" testId="section-render">
         <p className="text-sm text-muted-foreground mb-4">
           Use{" "}
           <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">mermaid.render()</code>{" "}
-          when you need the SVG string directly.
+          to obtain SVG for display or plain process text for review and copying.
         </p>
         <CodeBlock
           language="typescript"
           testId="code-render"
-          code={`const { svg } = await mermaid.render('my-diagram', \`
+          code={`const source = \`
 bpmn-beta
 accTitle: Purchase Approval
 accDescr: A simple approval flow.
@@ -241,28 +267,29 @@ s1 --> t1
 t1 --> g1
 g1 --> e1 : "yes"
 g1 --> e2 : "no"
-\`);
+\`;
 
-document.getElementById('output')!.innerHTML = svg;`}
+const { svg } = await mermaid.render('purchase-approval', source);
+document.getElementById('output')!.innerHTML = svg;
+
+const { text } = await mermaid.render('purchase-approval-text', source, { format: 'ascii' });
+console.log(text);`}
         />
       </Section>
 
       {/* ── Browser-verified demo ────────────────────────────────────────────── */}
       <Section title="Browser-verified demo" testId="section-demo">
         <p className="text-sm text-muted-foreground mb-3 leading-relaxed">
-          The host demo page renders two real{" "}
+          The host demo page renders{" "}
           <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">bpmn-beta</code>{" "}
           diagrams through{" "}
           <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">mermaid.registerExternalDiagrams()</code>{" "}
           and{" "}
           <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">mermaid.render()</code>{" "}
-          in this browser — not through{" "}
-          <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">BpmnRenderer</code>. No{" "}
-          <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">securityLevel: 'loose'</code>.
-          It is the public proof that the plugin works under Mermaid's default security configuration.
+          in this browser with Mermaid's strict security configuration.
         </p>
         <a
-          href="/mermaid-host-demo"
+          href={`${BASE_URL}mermaid-host-demo`}
           className="inline-flex items-center gap-2 forge-btn-primary"
           data-testid="link-host-demo"
         >
@@ -275,7 +302,7 @@ document.getElementById('output')!.innerHTML = svg;`}
         <p className="text-sm text-muted-foreground mb-4">
           The plugin exports{" "}
           <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">MERMAID_VERSION_TARGET</code>{" "}
-          — the Mermaid version this release is validated against. You can assert it in your tests:
+          with the exact Mermaid version it targets. Use this value to check your installed host version in tests.
         </p>
         <CodeBlock
           language="typescript"
@@ -296,9 +323,14 @@ expect(installedMermaidVersion).toBe(MERMAID_VERSION_TARGET); // '${MERMAID_VERS
             </thead>
             <tbody>
               <tr className="border-t border-border">
-                <td className="px-4 py-2.5 text-foreground">0.1.x</td>
+                <td className="px-4 py-2.5 text-foreground">{SOURCE_VERSION}</td>
                 <td className="px-4 py-2.5 text-foreground">mermaid@{MERMAID_VERSION_TARGET}</td>
-                <td className="px-4 py-2.5 text-emerald-600 dark:text-emerald-400 text-xs">source-verified</td>
+                <td className="px-4 py-2.5 text-emerald-600 dark:text-emerald-400 text-xs">source-verified, unreleased</td>
+              </tr>
+              <tr className="border-t border-border">
+                <td className="px-4 py-2.5 text-foreground">{LEGACY_NPM_VERSION}</td>
+                <td className="px-4 py-2.5 text-foreground">mermaid@{LEGACY_MERMAID_VERSION}</td>
+                <td className="px-4 py-2.5 text-muted-foreground text-xs">legacy npm release</td>
               </tr>
             </tbody>
           </table>
@@ -327,8 +359,7 @@ expect(installedMermaidVersion).toBe(MERMAID_VERSION_TARGET); // '${MERMAID_VERS
       {/* ── Known limits ─────────────────────────────────────────────────────── */}
       <Section title="Known limits" testId="section-known-limits">
         <p className="text-sm text-muted-foreground mb-4 leading-relaxed">
-          The following constraints apply in v0.1.x. They are intentional scope decisions, not bugs.
-          Each is tracked in{" "}
+          Track plugin limits and planned changes in{" "}
           <a
             href="https://github.com/OKHP3/mermaid-diagram-bpmn/issues"
             target="_blank"
@@ -354,27 +385,11 @@ expect(installedMermaidVersion).toBe(MERMAID_VERSION_TARGET); // '${MERMAID_VERS
         </ul>
       </Section>
 
-      {/* ── Security level note ───────────────────────────────────────────────── */}
-      <Section title="Security level note" testId="section-security">
-        <div className="rounded-lg border border-amber-200 dark:border-amber-900/50 bg-amber-50 dark:bg-amber-950/20 px-4 py-3 text-sm">
-          <p className="text-amber-900 dark:text-amber-200 leading-relaxed">
-            <strong>Testing note:</strong> In{" "}
-            <code className="font-mono text-xs bg-amber-100 dark:bg-amber-900/40 px-1 py-0.5 rounded">jsdom</code>{" "}
-            or{" "}
-            <code className="font-mono text-xs bg-amber-100 dark:bg-amber-900/40 px-1 py-0.5 rounded">happy-dom</code>{" "}
-            test environments, initialise Mermaid with{" "}
-            <code className="font-mono text-xs bg-amber-100 dark:bg-amber-900/40 px-1 py-0.5 rounded">
-              securityLevel: 'loose'
-            </code>
-            . These environments' HTML parsers drop SVG children after a{" "}
-            <code className="font-mono text-xs">&lt;defs&gt;</code> block; DOMPurify (Mermaid's
-            default sanitizer) re-parses SVG through the same parser and strips shape elements.
-            With <code className="font-mono text-xs">'loose'</code>, Mermaid skips DOMPurify and
-            returns the SVG string produced by{" "}
-            <code className="font-mono text-xs">DOMParser(image/svg+xml)</code>, which preserves
-            all elements. This is not needed in real browsers.
-          </p>
-        </div>
+      <Section title="Browser security" testId="section-security">
+        <p className="text-sm text-muted-foreground">
+          The host demo uses Mermaid 13&apos;s default strict security level. The standalone browser example sets{" "}
+          <code className="font-mono text-xs">securityLevel: 'strict'</code> explicitly.
+        </p>
       </Section>
 
       {/* ── Resources ─────────────────────────────────────────────────────────── */}
@@ -418,8 +433,8 @@ expect(installedMermaidVersion).toBe(MERMAID_VERSION_TARGET); // '${MERMAID_VERS
               desc: "How to contribute code, diagrams, or documentation",
             },
             {
-              href: "https://mermaid.js.org/config/externalDiagrams.html",
-              label: "Mermaid: External Diagrams",
+              href: "https://mermaid.js.org/community/plugin-makers-guide.html",
+              label: "Mermaid plugin maker's guide",
               external: true,
               desc: "Mermaid's official guide to registerExternalDiagrams()",
             },
@@ -432,7 +447,7 @@ expect(installedMermaidVersion).toBe(MERMAID_VERSION_TARGET); // '${MERMAID_VERS
           ].map((link) => (
             <li key={link.href} data-testid={`resource-${link.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
               <a
-                href={link.href}
+                href={link.external ? link.href : `${BASE_URL}${link.href.slice(1)}`}
                 target={link.external ? "_blank" : undefined}
                 rel={link.external ? "noopener noreferrer" : undefined}
                 className="inline-flex items-center gap-1.5 text-primary hover:underline font-medium"

@@ -43,9 +43,13 @@ jobs:
         with:
           node-version-file: .node-version
       - name: Select mature stable vendor pins, including future Mermaid majors
+        id: pins
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           node --test scripts/update-vendor-pins.test.mjs scripts/sync-mermaid-target.test.mjs scripts/release-manifest-state.test.mjs
           node scripts/update-vendor-pins.mjs --write
+          echo "mermaid=$(node -p 'require("./app/package.json").devDependencies.mermaid')" >> "$GITHUB_OUTPUT"
           node scripts/sync-mermaid-target.mjs
           node scripts/generate-manifest.mjs
       # Install the newly selected package manager and LTS, not the old versions.
@@ -54,11 +58,15 @@ jobs:
         with:
           node-version-file: .node-version
           cache: pnpm
-      - name: Regenerate workspace and isolated consumer lockfiles
-        run: |
-          pnpm install --no-frozen-lockfile
-          pnpm run plugin:smoke
-          pnpm run vendor:check
+      - name: Regenerate the workspace lockfile
+        id: workspace_lockfile
+        run: pnpm install --no-frozen-lockfile
+      - name: Run the packaged plugin smoke test in the isolated consumer
+        id: plugin_smoke
+        run: pnpm run plugin:smoke
+      - name: Check the synchronized vendor pins
+        id: vendor_check
+        run: pnpm run vendor:check
       - name: Determine whether a candidate remains to be tested
         id: candidate
         run: |
@@ -81,6 +89,7 @@ jobs:
           fi
           git push origin "HEAD:refs/heads/$BRANCH"
       - name: Dispatch and wait for complete CI on this exact candidate
+        id: candidate_ci
         if: steps.candidate.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
@@ -95,8 +104,8 @@ jobs:
             sleep 5
           done
           test -n "$run_id" || { echo "CI dispatch was not found for $sha"; exit 1; }
-          gh run watch "$run_id" --repo "$REPOSITORY" --exit-status
           echo "CANDIDATE_CI_URL=https://github.com/$REPOSITORY/actions/runs/$run_id" >> "$GITHUB_ENV"
+          gh run watch "$run_id" --repo "$REPOSITORY" --exit-status
       - name: Open a review PR only after successful CI
         if: steps.candidate.outputs.changed == 'true'
         env:
@@ -114,4 +123,20 @@ jobs:
             gh pr edit "$number" --repo "$REPOSITORY" --title "chore(deps): coordinate exact stable vendor pins" --body-file "$RUNNER_TEMP/vendor-update-pr.md"
           else
             gh pr create --repo "$REPOSITORY" --base main --head "$BRANCH" --title "chore(deps): coordinate exact stable vendor pins" --body-file "$RUNNER_TEMP/vendor-update-pr.md"
+          fi
+      - name: Summarize a blocked vendor candidate
+        if: failure() && steps.pins.outputs.mermaid != ''
+        env:
+          MERMAID_VERSION: ${{ steps.pins.outputs.mermaid }}
+          FAILED_GATE: >-
+            ${{ steps.pins.outcome == 'failure' && 'Vendor pin synchronization'
+              || steps.workspace_lockfile.outcome == 'failure' && 'Workspace lockfile regeneration'
+              || steps.plugin_smoke.outcome == 'failure' && 'The packaged plugin smoke test'
+              || steps.vendor_check.outcome == 'failure' && 'Vendor pin verification'
+              || steps.candidate_ci.outcome == 'failure' && 'Exact-candidate CI dispatch or validation'
+              || 'A coordinated update step' }}
+        run: |
+          printf '## Vendor candidate with Mermaid %s blocked\n\n%s failed. See the job logs for details.\n' "$MERMAID_VERSION" "$FAILED_GATE" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$CANDIDATE_CI_URL" ]; then
+            printf '\n[Candidate CI run](%s)\n' "$CANDIDATE_CI_URL" >> "$GITHUB_STEP_SUMMARY"
           fi

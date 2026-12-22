@@ -8,13 +8,12 @@ A contributor-facing prototype and documentation workspace for a Mermaid-native 
 
 ## Run & Operate
 
-Use `corepack pnpm` in Replit to invoke the exact `packageManager` declared in
-the root manifest. The provider's Nix pnpm 10.26.1 launcher was observed looping
-while trying to bootstrap pnpm 11.28.10. Corepack resolved the declared version.
-The artifact's development/build commands and post-merge install use Corepack
-so reopening the workspace does not depend on a temporary shell workaround.
-For a non-interactive first install after a package-manager migration, use
-`CI=true corepack pnpm install --frozen-lockfile`.
+Use `bash scripts/replit-pnpm.sh` in place of `pnpm` below. The launcher reads
+the exact package manager from the root manifest and uses npm's cache. The
+first run requires registry access. Older Corepack versions look for a
+JavaScript entry point that native pnpm 12 no longer ships. Check the version
+with `bash scripts/replit-pnpm.sh --version`. For an unattended installation,
+run `CI=true bash scripts/replit-pnpm.sh install --frozen-lockfile`.
 
 - `pnpm run typecheck` — full typecheck across all packages
 - `pnpm run build` — typecheck + build all packages

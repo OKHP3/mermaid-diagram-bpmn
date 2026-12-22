@@ -142,7 +142,7 @@ const SYNTAXES = [
         "Separate community work includes @derari's prototype and @filipsajdak's draft BPMN PR series",
         "The tiered syntax and its normalization rules are still proposed, not specified",
         "The original detailed form remains attribute-heavy for advanced elements",
-        `Issue is open and marked Status: Approved; automated source check ${sourceBaseline.reviewedAt}`,
+        `Issue #7699 is ${sourceBaseline.issue.state}. Labels as of ${sourceBaseline.reviewedAt} include ${sourceBaseline.issue.labels.join(", ")}.`,
     ],
   },
   {
@@ -555,10 +555,9 @@ export default function SyntaxComparison() {
               The series is tracked in{" "}
               <a href="https://github.com/mermaid-js/mermaid/issues/8160" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                 Mermaid issue #8160
-              </a>. Its diagram and syntax documentation PRs (#8166 and #8167) remain open drafts
-              against develop as of September 17. The contributor acknowledges this project's
-              published plugin; that acknowledgment does not establish maintainer endorsement
-              or settle the core-versus-plugin direction.
+              </a>. The tracking issue closed on December 12, 2026. The diagram and syntax
+              documentation pull requests (#8166 and #8167) remained open on December 22.
+              Mermaid maintainers have yet to adopt this project's grammar.
             </p>
           </div>
           <div className="p-4 rounded-lg border border-border bg-card">

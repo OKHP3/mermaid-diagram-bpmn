@@ -5,7 +5,7 @@ router = "application"
 deploymentTarget = "autoscale"
 
 [deployment.postBuild]
-args = ["corepack", "pnpm", "store", "prune"]
+args = ["bash", "scripts/replit-pnpm.sh", "store", "prune"]
 env = { "CI" = "true" }
 
 [workflows]

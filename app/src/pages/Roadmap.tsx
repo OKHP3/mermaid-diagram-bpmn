@@ -86,7 +86,7 @@ const VERSION_LADDER: VersionStep[] = [
     status: "done",
     shippedDate: "2026-08-04",
     deliverables: [
-      "registerExternalDiagrams() integration — detector, parser, DB, renderer all registered (mermaid@11.4.1 verified)",
+      "Mermaid 13 registration, parsing, custom layout, SVG and process text",
       "Theme variable binding — getStyles() reads live Mermaid themeVariables at render time (FR-018)",
       "Plugin entry point exported from @okhp3/mermaid-diagram-bpmn package (npm publication tracked in V0.9)",
       "Host demo page (/mermaid-host-demo) — live Mermaid-rendered bpmn-beta output, no securityLevel:loose",
@@ -251,8 +251,7 @@ const CONTRIBUTION_STEPS: { n: string; title: string; body: React.ReactNode; sta
     status: "done",
     body: (
       <>
-        Implement mermaid-diagram-bpmn as a registerExternalDiagrams() plugin. Add detector, loader,
-        and plugin entry point. Parser, renderer, layout, shape library, styles, accessibility.{" "}
+        The source plugin uses the Mermaid 13 API. The published package uses the earlier API.{" "}
         <span className="text-muted-foreground">
           Evidence:{" "}
           <Link href="/mermaid-host-demo" className="text-primary hover:underline underline-offset-2">
@@ -345,7 +344,7 @@ const READINESS_STEPS: ReadinessStep[] = [
   {
     icon: Puzzle,
     title: "Mermaid External Diagram API",
-    current: "registerExternalDiagrams() integration complete (V0.6) — all 4 modules registered and exercised against real mermaid@11.4.1 in bpmn-plugin-integration.test.ts. Plugin published as @okhp3/mermaid-diagram-bpmn@0.1.1.",
+    current: "The source adapter supports Mermaid 13 SVG and process text. The published npm 0.1.1 package uses the legacy API.",
     target: "Upstream core inclusion — formal PR to mermaid-js/mermaid proposing bpmn-beta as a native diagram type (V1.0 target).",
     status: "done",
   },

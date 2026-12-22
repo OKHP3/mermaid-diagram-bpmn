@@ -19,47 +19,139 @@ export function compareVersions(a, b) {
 }
 const unique = (values) => [...new Set(values)].sort();
 
-// Extract only pnpm v9 block-map fields. Unsupported identities fail explicitly.
-export function parseLockfile(text) {
-  if (!/^lockfileVersion: ['"]?9\.0['"]?\s*$/m.test(text))
-    throw new Error(
-      "Unsupported lockfile format; expected pnpm lockfileVersion 9.0",
+// Read the block maps emitted by pnpm in the sections used by the inventory.
+function lockEntries(lines, context) {
+  const entries = new Map();
+  let entry;
+  for (const line of lines) {
+    if (entry && line.startsWith("  ")) {
+      entry.lines.push(line.slice(2));
+      continue;
+    }
+    const match = line.match(
+      /^('(?:[^']|'')*'|"(?:[^"\\]|\\.)*"|[^\s'"].*?):(?:[ \t]+(.*))?$/,
     );
-  const importers = {},
-    packages = {};
-  let section, importer, field, name;
-  for (const line of text.split(/\r?\n/)) {
-    if (/^\S/.test(line)) section = line.split(":")[0];
-    const key = line.match(/^  (\S.*):\s*$/);
-    if (section === "packages" && key) {
-      const id = unquote(key[1]);
-      const match = id.match(/^(.+)@(\d+\.\d+\.\d+[^()]*)$/);
-      if (!match) throw new Error(`Unsupported lockfile package: ${id}`);
-      (packages[match[1]] ??= []).push(match[2]);
-    }
-    if (section !== "importers") continue;
-    if (key) {
-      importer = unquote(key[1]);
-      importers[importer] = {};
-      field = undefined;
-    }
-    const group = line.match(/^    (\w+):\s*$/);
-    if (group) {
-      field = group[1];
-      importers[importer][field] = {};
-    }
-    const dep = line.match(/^      (\S.*):\s*$/);
-    if (dep && fields.includes(field)) {
-      name = unquote(dep[1]);
-      importers[importer][field][name] = {};
-    }
-    const value = line.match(/^        (specifier|version): (.+)$/);
-    if (value && fields.includes(field))
-      importers[importer][field][name][value[1]] = unquote(value[2]);
+    if (!match) throw new Error(`Malformed lockfile map in ${context}`);
+    const key = unquote(match[1]);
+    if (entries.has(key))
+      throw new Error(`Duplicate lockfile key "${key}" in ${context}`);
+    entry = { value: (match[2] ?? "").trimEnd(), lines: [] };
+    entries.set(key, entry);
   }
-  if (!Object.keys(importers).length || !Object.keys(packages).length)
-    throw new Error("Empty lockfile inventory");
-  return { importers, packages };
+  return entries;
+}
+
+function lockMap(entry, context) {
+  if (entry?.value === "{}" && !entry.lines.length) return new Map();
+  if (entry?.value === "" && entry.lines.length)
+    return lockEntries(entry.lines, context);
+  throw new Error(`Malformed lockfile map in ${context}`);
+}
+
+function parseLockDocument(lines, context) {
+  const document = lockEntries(lines, context);
+  const format = document.get("lockfileVersion");
+  if (!format || unquote(format.value) !== "9.0" || format.lines.length)
+    throw new Error(
+      `Unsupported lockfile format in ${context}. Expected lockfileVersion 9.0.`,
+    );
+  if (!document.has("importers") || !document.has("packages"))
+    throw new Error(`Empty lockfile inventory in ${context}`);
+  const importers = lockMap(document.get("importers"), `${context} importers`);
+  const packages = lockMap(document.get("packages"), `${context} packages`);
+  if (!importers.has(".") || !packages.size)
+    throw new Error(`Empty lockfile inventory in ${context}`);
+
+  const resolutions = new Map();
+  for (const [id, entry] of packages) {
+    const match = id.match(
+      /^((?:@[\w.~-]+\/)?[\w.~-]+)@(\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?)$/,
+    );
+    if (!match)
+      throw new Error(`Unsupported lockfile package "${id}" in ${context}`);
+    lockMap(entry, `${context} package "${id}"`);
+    if (!resolutions.has(match[1])) resolutions.set(match[1], []);
+    resolutions.get(match[1]).push(match[2]);
+  }
+
+  for (const [path, entry] of importers) {
+    const groups = lockMap(entry, `${context} importer "${path}"`);
+    for (const [field, group] of groups) {
+      if (!fields.includes(field) && field !== "packageManagerDependencies") {
+        groups.delete(field);
+        continue;
+      }
+      const dependencies = lockMap(
+        group,
+        `${context} importer "${path}" ${field}`,
+      );
+      for (const [name, dependency] of dependencies) {
+        const location = `${context} importer "${path}" dependency "${name}"`;
+        const attributes = lockMap(dependency, location);
+        const specifier = attributes.get("specifier");
+        const version = attributes.get("version");
+        if (
+          !specifier?.value ||
+          !version?.value ||
+          specifier.lines.length ||
+          version.lines.length
+        )
+          throw new Error(`Malformed lockfile dependency in ${location}`);
+        dependencies.set(name, {
+          specifier: unquote(specifier.value),
+          version: unquote(version.value),
+        });
+      }
+      groups.set(field, Object.fromEntries(dependencies));
+    }
+    importers.set(path, Object.fromEntries(groups));
+  }
+  return { importers: Object.fromEntries(importers), packages: resolutions };
+}
+
+export function parseLockfile(text) {
+  const documents = text
+    .replace(/^\uFEFF/, "")
+    .split(/^---[ \t]*(?:#.*)?\r?$/m)
+    .map((part) =>
+      part
+        .split(/\r?\n/)
+        .filter((line) => line.trim() && !line.trimStart().startsWith("#")),
+    );
+  if (documents.length > 1 && !documents[0].length) documents.shift();
+  if (documents.length > 2)
+    throw new Error("Unsupported lockfile document count");
+
+  const app = parseLockDocument(documents.at(-1), "application document");
+  if (
+    Object.values(app.importers).some(
+      (importer) => importer.packageManagerDependencies,
+    )
+  )
+    throw new Error("Expected a separate application lockfile document for pnpm");
+
+  const locked = app.packages;
+  let packageManager = null;
+  if (documents.length === 2) {
+    const toolchain = parseLockDocument(documents[0], "toolchain document");
+    const pnpm = toolchain.importers["."].packageManagerDependencies?.pnpm;
+    if (
+      Object.keys(toolchain.importers).length !== 1 ||
+      !pnpm ||
+      !isStable(pnpm.version) ||
+      pnpm.specifier !== pnpm.version ||
+      !toolchain.packages.get("pnpm")?.includes(pnpm.version)
+    )
+      throw new Error("Invalid pnpm declaration in the toolchain lockfile document");
+    packageManager = `pnpm@${pnpm.version}`;
+    for (const [name, versions] of toolchain.packages)
+      locked.set(name, [...new Set([...(locked.get(name) ?? []), ...versions])]);
+  }
+  return {
+    importers: app.importers,
+    packages: Object.fromEntries(locked),
+    packageManager,
+  };
 }
 export function blockMap(text, block) {
   const result = {};
@@ -73,7 +165,23 @@ export function blockMap(text, block) {
   return result;
 }
 export function collectInventory(files, readFile) {
+  const packageManager = JSON.parse(readFile("package.json")).packageManager;
+  const pnpmPin =
+    typeof packageManager === "string" &&
+    /^pnpm@(\d+)\.\d+\.\d+$/.exec(packageManager);
+  if (!pnpmPin)
+    throw new Error("Expected an exact stable pnpm pin in package.json");
   const lock = parseLockfile(readFile("pnpm-lock.yaml"));
+  const expectsToolchain = Number(pnpmPin[1]) >= 12;
+  if (expectsToolchain && !lock.packageManager)
+    throw new Error("The declared pnpm pin requires a toolchain lockfile document");
+  if (
+    lock.packageManager &&
+    (!expectsToolchain || lock.packageManager !== packageManager)
+  )
+    throw new Error(
+      `Package manager declaration drift between package.json and pnpm-lock.yaml (${packageManager} versus ${lock.packageManager})`,
+    );
   const workspace = readFile("pnpm-workspace.yaml");
   const catalog = blockMap(workspace, "catalog");
   const overrides = blockMap(workspace, "overrides");
@@ -145,7 +253,6 @@ export function collectInventory(files, readFile) {
       nodeLines.push({ path, version: readFile(match[1]).trim() });
   }
   const replit = readFile(".replit");
-  const packageManager = JSON.parse(readFile("package.json")).packageManager;
   const unusedCatalog = Object.entries(catalog).filter(
     ([name]) =>
       !declarations.some((d) => d.name === name && d.declared === "catalog:"),
@@ -383,7 +490,7 @@ export function formatReport(report) {
     "",
     `Source commit: ${report.sourceCommit ?? "fixture"}; inventory inputs: ${report.sourceDirty ? "working tree contains local edits" : "clean or test fixture"}; completeness: **${report.complete ? "PASS" : "INCOMPLETE"}**.`,
     "",
-    "Generated by `pnpm run technology:check`. Application versions come from the working copy of the tracked lockfile, not the local installation. Every registry identity in the lockfile is included, including optional platform packages. This does not mean every package ships in the browser.",
+    "Generated by `pnpm run technology:check`. Locked versions come from the working copy of the tracked lockfile. The inventory covers application dependencies, locked pnpm tooling, and optional platform packages.",
     "",
     "Latest stable is the highest dated, nondeprecated x.y.z release. Prereleases and future publication dates are excluded. JSON records also include the npm latest tag, Node engine requirements, and publication dates. Latest does not prove compatibility. Sources are publisher registry records, the Node release index, Python release page, and action repositories.",
     "",
@@ -440,13 +547,13 @@ export function formatReport(report) {
         d.kind === "local artifact" ? "Local project artifact" : latest(d.name),
       ]),
     ),
-    "## Catalog entries not consumed through catalog:",
+    "## Unused workspace catalog entries",
     "",
     ...table(
       ["Package", "Catalog declaration", "Latest stable"],
       i.unusedCatalog.map(([name, range]) => [link(name), range, latest(name)]),
     ),
-    "These entries do not establish application use. A package may still occur transitively or be declared without its catalog entry.",
+    "A listed package may still be declared directly or appear as a transitive dependency.",
     "",
     "## GitHub Actions",
     "",
@@ -470,7 +577,7 @@ export function formatReport(report) {
     `- Node: retain the selected compatibility major until a migration passes. Bring local and Replit runtimes to ${report.node?.selectedLine ?? "UNKNOWN"} when each host supports it; the latest upstream LTS is ${report.node?.lts ?? "UNKNOWN"}.`,
     `- Python: Replit offers the ${i.replitPython} module; its upstream patch reference is ${report.python?.selectedLine ?? "UNKNOWN"}. Evaluate ${report.python?.latest ?? "UNKNOWN"} separately against skill scripts and available Replit modules.`,
     "- GitHub Actions: Dependabot prepares version PRs. Inspect major runtime changes before merging.",
-    "- npm: use the candidates below through Dependabot, retain the maturity window, regenerate with the declared pnpm, and require CI before merging. A registry latest tag can differ from the highest stable release; inspect that difference before selecting a version.",
+    "- The coordinated updater proposes npm changes after the release maturity window and regenerates the lockfile with the declared pnpm. CI validates the proposed changes before merge.",
     "",
     ...table(
       ["Direct workspace package", "Locked", "Latest stable", "Disposition"],
@@ -501,7 +608,7 @@ export function formatReport(report) {
     ),
     "## Complete locked npm package graph",
     "",
-    `${Object.keys(i.locked).length} package names; ${Object.values(i.locked).flat().length} versions. Includes direct, transitive, test, development, and optional platform dependencies. Update transitives through their parents and lockfile, not by independently replacing every row with its latest major.`,
+    `The lockfile records ${Object.keys(i.locked).length} package names and ${Object.values(i.locked).flat().length} versions across the application and any locked pnpm tooling. Update transitive dependencies through their parents and the lockfile.`,
     "",
     ...table(
       ["Package", "All locked versions", "Latest stable"],

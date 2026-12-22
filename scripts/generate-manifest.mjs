@@ -60,14 +60,14 @@ const EVIDENCE_TIERS = [
   },
   {
     id: 'mermaid-integration',
-    claim: 'Mermaid source adapter tested via real mermaid.render()',
+    claim: 'Historical Mermaid 12 integration',
     evidence:
       'Mermaid 12.2.0 source integration and 12 packed-plugin smoke assertions passed in CI run 41567449202, November 3, 2026',
     tier: 'supported',
   },
   {
     id: 'e2e-browser',
-    claim: 'Plugin renders in Chromium, Firefox, and WebKit on Linux',
+    claim: 'Historical Mermaid 12 browser checks on Linux',
     evidence:
       'CI run 41567449202 passed 93 Chromium, 88 Firefox, and 88 WebKit browser cases on November 3, 2026; native Windows/macOS and assistive technology remain separate',
     tier: 'browser-verified',
@@ -95,7 +95,7 @@ const EVIDENCE_TIERS = [
   },
   {
     id: 'npm-published',
-    claim: 'Package published to npm registry',
+    claim: 'Legacy 0.1.1 package published to npm registry',
     evidence:
       'npm registry version endpoint returned HTTP 200 for 0.1.1 and packed install smoke passed 12/12 on 2026-08-22',
     tier: 'supported',

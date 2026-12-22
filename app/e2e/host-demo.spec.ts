@@ -1,18 +1,8 @@
 /**
  * host-demo.spec.ts
  *
- * Real-browser E2E suite for the Mermaid Host Demo page (Task #209).
- *
- * What this proves (beyond the happy-dom integration test):
- *   - bpmn-beta diagrams render correctly through mermaid.registerExternalDiagrams()
- *     and mermaid.render() in real Chromium, Firefox, and WebKit browser DOMs.
- *   - Default securityLevel ('strict') is used — no securityLevel:'loose' workaround.
- *   - All five required coverage areas pass: flat flow, gateway, pool/lane,
- *     cross-pool message flow, and graceful error handling.
- *
- * Evidence tier: browser-verified across all three major browser engines
- * (replaces "source-verified" for the plugin integration claim in
- * docs/capability-ledger.md).
+ * Exercises BPMN rendering, accessibility, SVG downloads, and error reporting
+ * through the strict Mermaid host demo in Chromium, Firefox, and WebKit.
  */
 
 import { test, expect, type Page } from '@playwright/test';
@@ -58,10 +48,9 @@ test.describe('Host demo — metadata panel', () => {
     await expect(page.locator('[data-testid="version-metadata"]')).toBeVisible();
   });
 
-  test('security level badge shows strict (default) — not loose', async ({ page }) => {
+  test('security level badge shows strict', async ({ page }) => {
     const metadata = page.locator('[data-testid="version-metadata"]');
     await expect(metadata).toContainText('strict');
-    await expect(metadata).not.toContainText("loose");
   });
 
   test('environment badge shows real browser DOM', async ({ page }) => {
@@ -69,7 +58,6 @@ test.describe('Host demo — metadata panel', () => {
   });
 
   test('plugin target badge shows the Mermaid version', async ({ page }) => {
-    // Format: "mermaid@11.x.x"
     const metadata = page.locator('[data-testid="version-metadata"]');
     await expect(metadata).toContainText(/mermaid@\d+\.\d+\.\d+/);
   });
@@ -86,15 +74,34 @@ test.describe('Host demo — flat flow diagram (01-linear-process.mmd)', () => {
     await expect(page.locator('[data-testid="error-demo-linear"]')).not.toBeVisible();
   });
 
-  test('SVG contains bpmn-* CSS classes — shape elements are present', async ({ page }) => {
+  test('SVG exposes the diagram name and description to assistive technology', async ({ page }) => {
     await expectSvgRendered(page, 'demo-linear');
-    const svg = page.locator('[data-testid="svg-output-demo-linear"] svg');
-    // bpmn-* classes are added by bpmn-plugin's draw() function
-    const hasBpmnClass = await svg.evaluate((el) =>
-      el.querySelector('[class*="bpmn-"]') !== null,
-    );
-    expect(hasBpmnClass, 'SVG should contain elements with bpmn-* CSS classes').toBe(true);
+    const svg = page.getByTestId('svg-output-demo-linear').getByRole('img', { name: 'Simple Linear Process' });
+    await expect(svg).toBeVisible();
+    await expect(svg).toHaveAccessibleDescription('A single user task between a start event and an end event.');
+    await expect(svg.locator('.bpmn-task')).toHaveCount(1);
   });
+});
+
+test('process text shows the native Mermaid text rendering and can be copied', async ({ page, browserName }) => {
+  await loadDemoPage(page);
+  const panel = page.getByTestId('diagram-panel-demo-linear');
+  const summary = panel.locator('summary').filter({ hasText: 'Process text' });
+  const text = panel.locator('pre[id="demo-linear-text"]');
+  await expect(summary).toBeVisible();
+  await expect(text).toBeHidden();
+  await summary.click();
+  await expect(text).toBeVisible();
+  await expect(text).toContainText('Simple Linear Process');
+  await expect(text).toContainText('[t1] user | Submit Request');
+  await expect(text).toContainText('[s1] --> [t1]');
+  const copy = panel.getByRole('button', { name: 'Copy process text' });
+  await expect(copy).toBeEnabled();
+  if (browserName === 'chromium') {
+    await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+    await copy.click();
+    await expect(panel.getByRole('status')).toHaveText('Process text copied.');
+  }
 });
 
 // ── Intermediate event export ─────────────────────────────────────────────────
@@ -120,11 +127,12 @@ test.describe('Host demo — intermediate event SVG export', () => {
 
     const exportedPath = await download.path();
     expect(exportedPath, 'intermediate-event SVG download should be readable').toBeTruthy();
-    const exportedSvg = readFileSync(exportedPath!, 'utf8');
-
-    expect(exportedSvg).toContain('Validated');
-    expect(exportedSvg.match(/r="18" class="bpmn-event"/g)).toHaveLength(2);
-    expect(exportedSvg).toContain('r="13" class="bpmn-event"');
+    const radii = await page.evaluate(markup => {
+      const root = new DOMParser().parseFromString(markup, 'image/svg+xml');
+      const label = Array.from(root.querySelectorAll('g > text')).find(text => text.textContent === 'Validated');
+      return Array.from(label?.parentElement?.querySelectorAll('circle.bpmn-event') ?? [], circle => circle.getAttribute('r'));
+    }, readFileSync(exportedPath!, 'utf8'));
+    expect(radii).toEqual(['18', '13']);
   });
 });
 
@@ -146,23 +154,30 @@ test.describe('Host demo — collapsed subprocess SVG export', () => {
 
     const exportedPath = await download.path();
     expect(exportedPath, 'collapsed-subprocess SVG download should be readable').toBeTruthy();
-    const exportedSvg = readFileSync(exportedPath!, 'utf8');
-    const rect = /<rect x="(-?\d+(?:\.\d+)?)" y="(-?\d+(?:\.\d+)?)" width="120" height="60" rx="6" class="bpmn-task"/.exec(exportedSvg);
-
-    expect(rect, 'exported subprocess should retain its task-sized rounded rectangle').not.toBeNull();
-    expect(exportedSvg).toContain('Process Order');
-    expect(exportedSvg.match(/class="bpmn-subprocess-marker"/g)).toHaveLength(2);
-
-    const left = Number(rect![1]);
-    const top = Number(rect![2]);
-    const centerX = left + 60;
-    const markerY = top + 51;
-    expect(exportedSvg).toContain(
-      `x1="${centerX - 5}" y1="${markerY}" x2="${centerX + 5}" y2="${markerY}" class="bpmn-subprocess-marker"`,
-    );
-    expect(exportedSvg).toContain(
-      `x1="${centerX}" y1="${markerY - 5}" x2="${centerX}" y2="${markerY + 5}" class="bpmn-subprocess-marker"`,
-    );
+    const subprocess = await page.evaluate(markup => {
+      const root = new DOMParser().parseFromString(markup, 'image/svg+xml');
+      const rect = root.querySelector('rect.bpmn-task');
+      if (!rect) return null;
+      const [left, top, width, height, radius] = ['x', 'y', 'width', 'height', 'rx']
+        .map(name => Number(rect.getAttribute(name)));
+      const centerX = left + width / 2;
+      const markerY = top + height - 9;
+      const markers = rect.parentElement?.querySelectorAll('line.bpmn-subprocess-marker') ?? [];
+      const markerOffsets = Array.from(markers, line => [
+        Number(line.getAttribute('x1')) - centerX,
+        Number(line.getAttribute('y1')) - markerY,
+        Number(line.getAttribute('x2')) - centerX,
+        Number(line.getAttribute('y2')) - markerY,
+      ]);
+      return { width, height, radius, markerOffsets, label: rect.parentElement?.querySelector('text')?.textContent };
+    }, readFileSync(exportedPath!, 'utf8'));
+    expect(subprocess).toEqual({
+      width: 120,
+      height: 60,
+      radius: 6,
+      markerOffsets: [[-5, 0, 5, 0], [0, -5, 0, 5]],
+      label: 'Process Order',
+    });
   });
 });
 
@@ -176,13 +191,13 @@ test.describe('Host demo — gateway diagram (02-gateway-decision.mmd)', () => {
     await expect(page.locator('[data-testid="error-demo-gateway"]')).not.toBeVisible();
   });
 
-  test('gateway SVG contains bpmn-* classes', async ({ page }) => {
+  test('gateway SVG shows both decisions and the default-flow slash', async ({ page }) => {
     await expectSvgRendered(page, 'demo-gateway');
     const svg = page.locator('[data-testid="svg-output-demo-gateway"] svg');
-    const hasBpmnClass = await svg.evaluate((el) =>
-      el.querySelector('[class*="bpmn-"]') !== null,
-    );
-    expect(hasBpmnClass).toBe(true);
+    await expect(svg.locator('polygon.bpmn-gateway')).toHaveCount(1);
+    await expect(svg.locator('.bpmn-flow-conditional')).toHaveCount(2);
+    await expect(svg.locator('.bpmn-flow-default')).toHaveCount(1);
+    await expect(svg.locator('.bpmn-slash')).toHaveCount(1);
   });
 });
 
@@ -216,13 +231,11 @@ test.describe('Host demo — cross-pool message flow (06-cross-pool-collaboratio
     await expect(page.locator('[data-testid="error-demo-cross-pool"]')).not.toBeVisible();
   });
 
-  test('cross-pool SVG is non-empty and contains bpmn-* classes', async ({ page }) => {
+  test('cross-pool SVG shows three message flows with open arrowheads', async ({ page }) => {
     await expectSvgRendered(page, 'demo-cross-pool');
     const svg = page.locator('[data-testid="svg-output-demo-cross-pool"] svg');
-    const hasBpmnClass = await svg.evaluate((el) =>
-      el.querySelector('[class*="bpmn-"]') !== null,
-    );
-    expect(hasBpmnClass).toBe(true);
+    await expect(svg.locator('path.bpmn-flow-message')).toHaveCount(3);
+    await expect(svg.locator('polygon.bpmn-arrow-open')).toHaveCount(3);
   });
 });
 
@@ -250,9 +263,9 @@ test.describe('Host demo — non-purchase process corpus', () => {
 test.describe('Host demo — error case (invalid bpmn-beta source)', () => {
   test.beforeEach(async ({ page }) => { await loadDemoPage(page); });
 
-  test('error panel appears for invalid source — no crash', async ({ page }) => {
-    // The demo page renders an intentionally invalid source as the last entry.
+  test('error panel shows the parser diagnostic for nested pools', async ({ page }) => {
     await expectErrorPanel(page, 'demo-error-case');
+    await expect(page.getByTestId('error-demo-error-case')).toContainText('pools cannot be nested');
   });
 
   test('error panel does not crash the page — other diagrams still render', async ({ page }) => {

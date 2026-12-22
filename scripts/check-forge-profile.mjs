@@ -125,8 +125,9 @@ function cssClassProp(css, selector, property) {
 
 // ─── Load files ───────────────────────────────────────────────────────────────
 
-const profileText     = readSource(PROFILE_REL,                        'FORGE_PROFILE_OVERRIDE');
-const diagProfileText = readSource(DIAGRAM_PROFILE_REL,                'DIAGRAM_PROFILE_OVERRIDE');
+// Normalize checkout line endings for the line-based YAML patterns below.
+const profileText     = readSource(PROFILE_REL, 'FORGE_PROFILE_OVERRIDE').replace(/\r\n/g, '\n');
+const diagProfileText = readSource(DIAGRAM_PROFILE_REL, 'DIAGRAM_PROFILE_OVERRIDE').replace(/\r\n/g, '\n');
 const forgeCss        = readSource('app/src/styles/forge-tokens.css',  'FORGE_TOKENS_CSS_OVERRIDE');
 const indexCss        = readSource('app/src/index.css',                'INDEX_CSS_OVERRIDE');
 

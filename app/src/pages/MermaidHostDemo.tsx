@@ -1,25 +1,6 @@
-/**
- * MermaidHostDemo.tsx
- *
- * PRD-04 O3 — Real-browser Mermaid host proof.
- *
- * This page renders bpmn-beta diagrams through real mermaid.registerExternalDiagrams()
- * and mermaid.render() calls — NOT through BpmnRenderer.  It is the public proof that
- * the plugin works in a live browser DOM under Mermaid's default security configuration
- * (no securityLevel: 'loose').
- *
- * Why securityLevel: 'loose' is NOT needed here:
- *   The integration test (bpmn-plugin-integration.test.ts) uses securityLevel: 'loose'
- *   because happy-dom's HTML parser drops SVG children after <defs>, and DOMPurify
- *   re-parses via the same parser.  In a real browser the HTML parser correctly assigns
- *   the SVG namespace to children of an SVG element, so DOMPurify does not strip anything.
- *   The draw() function in bpmn-plugin.ts uses DOMParser(image/svg+xml) — an XML parser —
- *   which is immune to the HTML parser bug in all environments.
- */
-
 import { useState, useEffect } from 'react';
-import { Check, Copy, Download, ExternalLink } from 'lucide-react';
-import mermaid from 'mermaid';
+import { Copy, Download } from 'lucide-react';
+import mermaid from 'mermaid/slim';
 import { bpmnPlugin, MERMAID_VERSION_TARGET } from '@/lib/bpmn-plugin';
 import example01 from '../../examples/01-linear-process.mmd?raw';
 import example02 from '../../examples/02-gateway-decision.mmd?raw';
@@ -50,7 +31,6 @@ subprocess sp1 "Process Order"
 end e1 "Done"
 s1 --> sp1
 sp1 --> e1`;
-const INSTALL_COMMAND = 'npm install @okhp3/mermaid-diagram-bpmn mermaid';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -65,7 +45,12 @@ interface DiagramResult {
 type DemoState =
   | { phase: 'idle' }
   | { phase: 'loading' }
-  | { phase: 'ready'; diagrams: DiagramResult[]; mermaidVersion: string }
+  | { phase: 'ready'; diagrams: DiagramResult[] }
+  | { phase: 'error'; message: string };
+
+type ProcessTextState =
+  | { phase: 'idle' | 'loading' }
+  | { phase: 'ready'; text: string }
   | { phase: 'error'; message: string };
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -89,73 +74,6 @@ function Badge({ label, value, ok }: { label: string; value: string; ok?: boolea
   );
 }
 
-function InstallSnippet() {
-  const [copied, setCopied] = useState(false);
-
-  function copyInstallCommand() {
-    navigator.clipboard.writeText(INSTALL_COMMAND).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    });
-  }
-
-  return (
-    <section
-      className="mb-8 rounded-lg border border-border bg-muted/30 overflow-hidden"
-      data-testid="host-demo-install"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-2.5 bg-muted/40 border-b border-border">
-        <span className="text-xs font-mono text-muted-foreground/70 uppercase tracking-widest">
-          Install
-        </span>
-        <div className="flex items-center gap-2">
-          <span
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-[11px] font-mono text-emerald-700 dark:text-emerald-300"
-            data-testid="host-demo-npm-status-badge"
-          >
-            <Check size={10} aria-hidden="true" />
-            published on npm
-          </span>
-          <a
-            href="https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-[11px] text-primary hover:underline underline-offset-2 inline-flex items-center gap-1"
-          >
-            npmjs.com <ExternalLink size={9} aria-hidden="true" />
-          </a>
-        </div>
-      </div>
-      <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-muted/20">
-        <span className="text-[10px] font-mono text-muted-foreground/60 uppercase tracking-widest">
-          bash
-        </span>
-        <button
-          type="button"
-          onClick={copyInstallCommand}
-          className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground/60 hover:text-foreground transition-colors"
-          aria-label="Copy install command to clipboard"
-          data-testid="host-demo-install-copy-btn"
-        >
-          {copied ? <Check size={11} aria-hidden="true" /> : <Copy size={11} aria-hidden="true" />}
-          {copied ? 'copied' : 'copy'}
-        </button>
-      </div>
-      <div className="px-4 py-3 space-y-1">
-        <pre className="text-[12px] font-mono text-foreground leading-relaxed whitespace-pre-wrap">
-          <code>
-            <span className="text-muted-foreground/50 select-none">$ </span>
-            {INSTALL_COMMAND}
-          </code>
-        </pre>
-        <p className="text-[11px] text-muted-foreground/60 mt-1">
-          Works with Mermaid {MERMAID_VERSION_TARGET} · peer dependency · MIT licence
-        </p>
-      </div>
-    </section>
-  );
-}
-
 function downloadSvg(result: DiagramResult) {
   if (!result.svg) return;
 
@@ -169,6 +87,57 @@ function downloadSvg(result: DiagramResult) {
   anchor.click();
   document.body.removeChild(anchor);
   URL.revokeObjectURL(url);
+}
+
+function ProcessText({ id, source }: { id: string; source: string }) {
+  const [state, setState] = useState<ProcessTextState>({ phase: 'idle' });
+  const [copyStatus, setCopyStatus] = useState('');
+
+  async function renderText() {
+    setState({ phase: 'loading' });
+    try {
+      const { text } = await mermaid.render(`${id}-text`, source, { format: 'ascii' });
+      setState({ phase: 'ready', text });
+    } catch (error) {
+      setState({ phase: 'error', message: String(error) });
+    }
+  }
+
+  async function copyText(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyStatus('Process text copied.');
+    } catch {
+      setCopyStatus('Clipboard unavailable. Select the process text to copy it.');
+    }
+  }
+
+  return (
+    <details
+      className="border-t border-border bg-muted/20 px-4 py-3"
+      onToggle={(event) => {
+        if (event.currentTarget.open && state.phase === 'idle') void renderText();
+      }}
+    >
+      <summary className="cursor-pointer text-sm font-medium text-foreground">Process text</summary>
+      {state.phase === 'loading' && <p role="status" className="mt-3 text-sm text-muted-foreground">Rendering process text…</p>}
+      {state.phase === 'error' && (
+        <p role="alert" className="mt-3 text-sm text-destructive">Could not render process text. {state.message}</p>
+      )}
+      {state.phase === 'ready' && (
+        <>
+          <pre id={`${id}-text`} className="mt-3 whitespace-pre-wrap break-words text-xs text-foreground">{state.text}</pre>
+          <div className="mt-3 flex flex-wrap items-center gap-3">
+            <button type="button" className="forge-btn-outline inline-flex items-center gap-2" onClick={() => void copyText(state.text)}>
+              <Copy size={13} aria-hidden="true" />
+              Copy process text
+            </button>
+            <p role="status" className="text-sm text-muted-foreground">{copyStatus}</p>
+          </div>
+        </>
+      )}
+    </details>
+  );
 }
 
 function DiagramPanel({ result }: { result: DiagramResult }) {
@@ -237,6 +206,7 @@ function DiagramPanel({ result }: { result: DiagramResult }) {
           <span className="text-xs font-mono text-muted-foreground/40">rendering…</span>
         )}
       </div>
+      {result.svg && <ProcessText id={result.id} source={result.source} />}
     </div>
   );
 }
@@ -252,31 +222,11 @@ export default function MermaidHostDemo() {
     async function run() {
       setState({ phase: 'loading' });
       try {
-        // ── Mermaid initialization ──────────────────────────────────────────
-        //
-        // IMPORTANT: No securityLevel: 'loose' here.  This is the production
-        // configuration.  The plugin works correctly in a real browser DOM with
-        // Mermaid's default security level.  See docs/mermaid-compatibility.md
-        // for the full evidence record and the test-environment note explaining
-        // why securityLevel:'loose' is needed in happy-dom but not here.
         mermaid.initialize({
           startOnLoad: false,
           theme: 'default',
-          // securityLevel is intentionally omitted — Mermaid's default ('strict')
-          // is used.  Real browser DOM handles SVG namespace correctly.
         });
-
-        // Type cast: BpmnDb.getAccTitle() returns string|undefined, but Mermaid's
-        // DiagramDB interface requires string. The plugin is verified at runtime by
-        // bpmn-plugin-integration.test.ts. This cast is safe.
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        await mermaid.registerExternalDiagrams([bpmnPlugin as any]);
-
-        // Resolve the installed mermaid version for the metadata panel.
-        // mermaid doesn't expose a clean version() API, but the package.json
-        // version is accessible via a dynamic import in Node; in the browser
-        // we use MERMAID_VERSION_TARGET as the validated reference.
-        const mermaidVersion = MERMAID_VERSION_TARGET;
+        await mermaid.registerExternalDiagrams([bpmnPlugin]);
 
         // ── Render corpus examples covering all required E2E types ──────────
         // Flat flow, subprocess, gateway, pool/lane, cross-pool message flow,
@@ -306,7 +256,7 @@ export default function MermaidHostDemo() {
         );
 
         if (!cancelled) {
-          setState({ phase: 'ready', diagrams: results, mermaidVersion });
+          setState({ phase: 'ready', diagrams: results });
         }
       } catch (err) {
         if (!cancelled) {
@@ -319,14 +269,15 @@ export default function MermaidHostDemo() {
     return () => { cancelled = true; };
   }, []);
 
+  const unexpectedFailures = state.phase === 'ready'
+    ? state.diagrams.filter(d => d.id === 'demo-error-case' ? !d.error : Boolean(d.error)).length
+    : 0;
+
   return (
     <div className="max-w-4xl mx-auto px-6 py-10">
 
       {/* ── Header ─────────────────────────────────────────────────────────── */}
       <header className="mb-8">
-        <div className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-2">
-          PRD-04 O3 — Real-browser host proof
-        </div>
         <h1 className="text-2xl font-bold text-foreground mb-2">
           Mermaid Host Demo
         </h1>
@@ -336,13 +287,15 @@ export default function MermaidHostDemo() {
           <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">mermaid.registerExternalDiagrams()</code>{' '}
           and{' '}
           <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">mermaid.render()</code>{' '}
-          in this browser — not through <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">BpmnRenderer</code>.
-          No <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">securityLevel: &apos;loose&apos;</code>.
+          in this browser with Mermaid&apos;s default strict security level. Open Process text below a diagram to see its text rendering.
         </p>
       </header>
 
-      {/* ── Install snippet ─────────────────────────────────────────────────── */}
-      <InstallSnippet />
+      <div className="mb-8" data-testid="host-demo-install">
+        <a className="forge-btn-primary inline-flex" href={`${import.meta.env.BASE_URL}plugin`}>
+          Plugin installation
+        </a>
+      </div>
 
       {/* ── Version metadata ────────────────────────────────────────────────── */}
       <div
@@ -354,11 +307,11 @@ export default function MermaidHostDemo() {
           <Badge
             label="render status"
             value={
-              state.diagrams.every(d => !d.error)
-                ? 'all diagrams rendered'
-                : `${state.diagrams.filter(d => !d.error).length} rendered · ${state.diagrams.filter(d => d.error).length} expected error`
+              unexpectedFailures
+                ? `${unexpectedFailures} unexpected result(s)`
+                : `${state.diagrams.length - 1} rendered · 1 expected error`
             }
-            ok={state.diagrams.every(d => !d.error)}
+            ok={unexpectedFailures === 0}
           />
         )}
         {state.phase === 'loading' && (
@@ -414,23 +367,14 @@ export default function MermaidHostDemo() {
       {/* ── Evidence note ─────────────────────────────────────────────────── */}
       <div className="mt-10 pt-6 border-t border-border">
         <p className="text-xs text-muted-foreground/60 leading-relaxed max-w-2xl">
-          <strong className="text-muted-foreground">What this proves:</strong>{' '}
-          The plugin adapter works under Mermaid&apos;s default security configuration in a real
-          browser DOM — not just in a happy-dom test environment with{' '}
-          <code className="font-mono text-[11px] bg-muted px-1 py-0.5 rounded">securityLevel: &apos;loose&apos;</code>.
-          {' '}The SVG content above is produced by{' '}
-          <code className="font-mono text-[11px] bg-muted px-1 py-0.5 rounded">mermaid.render()</code>{' '}
-          — every shape, flow, and label comes through Mermaid&apos;s full pipeline (detector →
-          parser → layout → draw → DOMPurify). See{' '}
           <a
             href="https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/mermaid-compatibility.md"
             target="_blank"
             rel="noopener noreferrer"
             className="text-primary hover:underline"
           >
-            docs/mermaid-compatibility.md
-          </a>{' '}
-          for the evidence record.
+            Mermaid compatibility and verification
+          </a>
         </p>
       </div>
     </div>

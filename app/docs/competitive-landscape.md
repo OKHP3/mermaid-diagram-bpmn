@@ -67,7 +67,7 @@ Key facts about the proposal:
 - **Title:** "Add Native BPMN 2.0 Support to Mermaid.js"
 - **Filed by:** GitHub user `andreas-emrich` (DFKI IWi group, Saarland Informatics Campus)
 - **Backing paper:** Emrich, A., Hollax, J. (2025), "Domain-Specific Languages for Business Process Modeling: Mermaid Diagrams for BPMN", DFKI — **still described in the issue as in preparation. The repeatable source check records the issue's current evidence but cannot prove that the paper has no DOI or preprint; reviewed 2026-08-22.**
-- **Maintainer engagement:** The issue is open and labelled **Status: Approved**. On 2026-05-28, Mermaid collaborator @knsv suggested merging it with #2623; the issue contains subsequent community discussion.
+- **Maintainer engagement**. The issue is open and marked `needs: decision`. On 2026-05-28, Mermaid collaborator @knsv suggested merging it with #2623. Community discussion followed.
 - **Element ambition:** start/end events with all subtypes, tasks (send/receive/user/manual/service/script/business rule), all gateways (exclusive/parallel/inclusive/event-based/complex), intermediate events, sequence/message flows, subprocesses (expanded/collapsed), call activities, pools, lanes, boundary events
 - **Implementation status:** The later author update describes local detector, parser, renderer, and shape work, but the DFKI author has not linked a public implementation or pull request. The issue does link a separate community prototype by [@derari](https://derari.github.io/mermaid-bpmn/editor.html), posted on 2026-07-25.
 
@@ -89,7 +89,7 @@ is contributor recognition, not maintainer endorsement or a decision about core
 integration versus external plugins. The contributor also flags a potential
 `bpmn-beta` detector collision if native support ships in
 [#2623](https://github.com/mermaid-js/mermaid/issues/2623#issuecomment-5615197016).
-The project's declared and locked Mermaid target is 12.4.1; this source review does not
+The project's declared and locked Mermaid target is 13.0.0; this source review does not
 extend that compatibility claim. The older dated observations below remain
 historical; they do not describe the current number of competing implementations.
 The public comparison now links this series. The DFKI author's examples remain
@@ -115,6 +115,13 @@ same six labels and eight comments as in the November 24 review. The
 fingerprints of both examples from the issue author still match. The issue
 and comments contain no DOI or preprint link for the cited DFKI paper.
 Its publication status remains unverified.
+
+**Source review, 2026-12-22.** [#7699](https://github.com/mermaid-js/mermaid/issues/7699)
+now carries only `diagram: new` and `needs: decision`. Both author example
+fingerprints are unchanged. The separate [tracker](https://github.com/mermaid-js/mermaid/issues/8160)
+closed on December 12. Its [diagram](https://github.com/mermaid-js/mermaid/pull/8166)
+and [documentation](https://github.com/mermaid-js/mermaid/pull/8167) pull requests
+remain open. No upstream decision adopting this project's grammar was found.
 
 ### 1.4 Implications for bpmn-beta
 
@@ -205,7 +212,7 @@ This claim is **well-supported**. Multiple independent sources frame BPMN as the
 
 Per the mermaid-js DeepWiki (indexed 16 May 2026) and the mermaid.js.org diagram-syntax reference, the native diagram types are: **flowchart, sequenceDiagram, classDiagram, stateDiagram(-v2), erDiagram, gantt, journey, pie, requirementDiagram, gitGraph, C4 (C4Context et al.), mindmap, timeline, sankey, xychart-beta, block, quadrantChart, packet, kanban, architecture-beta, treemap, radar, and Ishikawa (added 2024–2025)**.
 
-**BPMN is absent from this list.** Issue #2623 (BPMN support, opened in the issue tracker because "Mermaid is now supported in Notion") and issue #660 (the earlier 2018 BPMN attempt) confirm that BPMN has been requested multiple times over many years and never landed. The competing proposal #7699 (May 2026) is open and marked Status: Approved, reviewed 2026-08-22.
+**BPMN is absent from this list.** Issues #2623 and #660 document past requests for native BPMN support. Proposal #7699 remains open and awaiting a decision as of December 22, 2026.
 
 ### 3.4 Mermaid adoption claims
 
@@ -261,7 +268,7 @@ No public statement from Mermaid Chart explicitly mentions BPMN. However:
 
 Honest assessment:
 
-- #7699 is open and marked **Status: Approved**. Mermaid collaborator @knsv suggested merging it with #2623 on 2026-05-28, so it should not be characterized as unreviewed or still in Triage.
+- #7699 remains open and awaits a decision. Mermaid collaborator @knsv suggested merging it with #2623 on 2026-05-28.
 - Two competing proposals for the same diagram type *can* be merged or chosen between by maintainers. The DFKI author has since proposed a Mermaid-like simple layer as well as a detailed layer, so syntax is an evolving comparison rather than a fixed contrast.
 - The DFKI author describes local prototype work in the issue but does not link a public implementation or pull request. #7699 does link a separate [@derari community prototype](https://derari.github.io/mermaid-bpmn/editor.html).
 - The cited Emrich & Hollax 2025 paper remains unavailable publicly as of the 2026-08-20 review and cannot be cited as peer-reviewed support today.

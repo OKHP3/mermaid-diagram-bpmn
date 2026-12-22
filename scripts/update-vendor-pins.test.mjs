@@ -1,12 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { selectStable, selectRuntime, planUpdates } from './update-vendor-pins.mjs';
+import { MERMAID_RELEASES_URL } from './watch-mermaid-release.mjs';
 
 const now = Date.parse('2026-11-03T00:00:00Z');
 const old = '2026-10-01T00:00:00Z';
 const metadata = (versions) => ({
   versions: Object.fromEntries(versions.map((v) => [v, {}])),
   time: Object.fromEntries(versions.map((v) => [v, old])),
+});
+const mermaidRelease = (version, published_at = old) => ({
+  tag_name: `mermaid@${version}`,
+  published_at,
+  html_url: `https://github.com/mermaid-js/mermaid/releases/tag/mermaid%40${version}`,
+  draft: false,
+  prerelease: false,
 });
 test('excludes prereleases, deprecated, undated, future, and immature releases', () => {
   const data = metadata(['1.2.3', '2.0.0-beta.1', '3.0.0', '4.0.0', '5.0.0', '6.0.0']);
@@ -46,6 +54,7 @@ function fixture() {
   const lookups = [];
   const get = async (url) => {
     lookups.push(url);
+    if (url === MERMAID_RELEASES_URL) return [mermaidRelease('12.2.0')];
     if (url.includes('nodejs.org')) return [{ version: 'v26.13.0', date: old, lts: 'Lithium' }];
     if (url.includes('python.org')) return [{ name: 'Python 3.15.2', release_date: old, is_published: true, pre_release: false }];
     const name = decodeURIComponent(url.split('/').at(-1));
@@ -86,4 +95,25 @@ test('does not downgrade a newer exact pin inside the maturity window', async ()
   const plan = await planUpdates(Object.keys(f.files), (p) => f.files[p], f.get, policy, now);
   const result = JSON.parse(plan.output.get('app/package.json') ?? f.files['app/package.json']);
   assert.equal(result.devDependencies.mermaid, '12.3.0');
+});
+
+test('waits for both publishers before advancing the Mermaid major', async () => {
+  const f = fixture();
+  const data = metadata(['12.2.0', '13.0.0']);
+  data.time['13.0.0'] = '2026-11-01T23:00:00Z';
+  const releases = [mermaidRelease('12.2.0'), mermaidRelease('13.0.0', '2026-11-02T01:00:00Z')];
+  const get = (url) => {
+    if (url === 'https://registry.npmjs.org/mermaid') return data;
+    if (url === MERMAID_RELEASES_URL) return releases;
+    return f.get(url);
+  };
+  const planAt = (time) => planUpdates(Object.keys(f.files), (p) => f.files[p], get, policy, time);
+  const early = await planAt(now);
+  const mature = await planAt(Date.parse('2026-11-03T01:00:00Z'));
+  for (const [file, field] of [['app/package.json', 'devDependencies'], ['fixtures/plugin-smoke/package.json', 'dependencies']]) {
+    assert.equal(JSON.parse(early.output.get(file))[field].mermaid, '12.2.0');
+    assert.equal(JSON.parse(mature.output.get(file))[field].mermaid, '13.0.0');
+  }
+  releases.pop();
+  await assert.rejects(planAt(now), /13\.0\.0 has no matching stable Mermaid GitHub release/);
 });

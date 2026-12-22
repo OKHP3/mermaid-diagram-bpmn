@@ -8,21 +8,17 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { compareVersions, isStable } from "./technology-inventory.mjs";
 
-export function releaseState(
+export const MERMAID_RELEASES_URL =
+  "https://api.github.com/repos/mermaid-js/mermaid/releases?per_page=100";
+
+export function selectMermaidReleases(
   metadata,
   releases,
-  current,
-  candidate,
   ageHours,
   now = Date.now(),
 ) {
-  if (
-    !isStable(current) ||
-    (candidate && !isStable(candidate)) ||
-    !Number.isFinite(ageHours) ||
-    ageHours < 0
-  )
-    throw new Error("Invalid release policy or pinned version");
+  if (!Number.isFinite(ageHours) || ageHours < 0)
+    throw new Error("Invalid release maturity policy");
   const published = Object.keys(metadata.versions ?? {})
     .filter(
       (v) =>
@@ -58,38 +54,54 @@ export function releaseState(
       (v) => vendor.has(v) && releaseTime(v) + ageHours * 3_600_000 <= now,
     )
     .at(-1);
+  const describe = (version) => ({
+    version,
+    publishedAt: new Date(releaseTime(version)).toISOString(),
+    eligibleAt: new Date(releaseTime(version) + ageHours * 3_600_000).toISOString(),
+    releaseUrl: vendor.get(version).html_url,
+  });
+  return { latest: describe(latest), eligible: eligible ? describe(eligible) : null };
+}
+
+export function releaseState(
+  metadata,
+  releases,
+  current,
+  candidate,
+  ageHours,
+  now = Date.now(),
+) {
+  if (!isStable(current) || (candidate && !isStable(candidate)))
+    throw new Error("Invalid pinned version");
+  const { latest, eligible } = selectMermaidReleases(metadata, releases, ageHours, now);
   const dispatch = Boolean(
     eligible &&
-    compareVersions(eligible, current) > 0 &&
-    (!candidate || compareVersions(eligible, candidate) > 0),
+    compareVersions(eligible.version, current) > 0 &&
+    (!candidate || compareVersions(eligible.version, candidate) > 0),
   );
   const status = dispatch
     ? "ready-for-candidate"
-    : compareVersions(latest, current) <= 0
+    : compareVersions(latest.version, current) <= 0
       ? "current"
-      : candidate && compareVersions(candidate, latest) >= 0
-        ? "candidate-awaiting-review"
+      : candidate && compareVersions(candidate, latest.version) >= 0
+        ? "candidate-on-branch"
         : "waiting-for-maturity";
   return {
     checkedAt: new Date(now).toISOString(),
     current,
     candidate: candidate ?? null,
-    latest,
-    eligible: eligible ?? null,
-    latestPublishedAt: new Date(releaseTime(latest)).toISOString(),
-    latestEligibleAt: new Date(
-      releaseTime(latest) + ageHours * 3_600_000,
-    ).toISOString(),
+    latest: latest.version,
+    eligible: eligible?.version ?? null,
+    latestPublishedAt: latest.publishedAt,
+    latestEligibleAt: latest.eligibleAt,
     status,
     dispatch,
-    latestReleaseUrl: vendor.get(latest).html_url,
+    latestReleaseUrl: latest.releaseUrl,
     dispatchTarget: dispatch
       ? {
-          version: eligible,
-          eligibleAt: new Date(
-            releaseTime(eligible) + ageHours * 3_600_000,
-          ).toISOString(),
-          releaseUrl: vendor.get(eligible).html_url,
+          version: eligible.version,
+          eligibleAt: eligible.eligibleAt,
+          releaseUrl: eligible.releaseUrl,
         }
       : null,
   };
@@ -120,10 +132,7 @@ if (
     );
     const [metadata, releases] = await Promise.all([
       getJson("https://registry.npmjs.org/mermaid"),
-      getJson(
-        "https://api.github.com/repos/mermaid-js/mermaid/releases?per_page=100",
-        true,
-      ),
+      getJson(MERMAID_RELEASES_URL, true),
     ]);
     const result = releaseState(
       metadata,

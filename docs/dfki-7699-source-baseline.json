@@ -6,15 +6,11 @@
     "title": "Add Native BPMN 2.0 Support to Mermaid.js",
     "state": "open",
     "stateReason": null,
-    "updatedAt": "2026-12-17T23:59:56Z",
+    "updatedAt": "2026-12-22T09:33:55Z",
     "author": "andreas-emrich",
     "labels": [
-      "Contributor needed",
-      "Required Grooming",
-      "Status: Approved",
-      "Triage: AI Classified",
-      "Type: Enhancement",
-      "Type: New Diagram"
+      "diagram: new",
+      "needs: decision"
     ]
   },
   "authorExamples": {
@@ -39,6 +35,6 @@
       }
     ]
   },
-  "reviewedAt": "2026-12-18",
+  "reviewedAt": "2026-12-22",
   "limitation": "This source check cannot prove that the cited DFKI paper has no DOI or preprint."
 }

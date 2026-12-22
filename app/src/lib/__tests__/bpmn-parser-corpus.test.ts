@@ -35,11 +35,14 @@ for (const file of mmdFiles) {
   describe(`snapshot: ${file}`, () => {
     it('parses to a stable DB state', () => {
       const db = parse(loadExample(file));
+      for (const lane of db.getLanes()) {
+        expect(loadExample(file).split('\n')[lane.sourceLine! - 1].trim()).toMatch(new RegExp(`^lane\\s+${lane.id}\\s`));
+      }
       expect({
         nodes: omitSourceLines(db.getNodes()),
         flows: omitSourceLines(db.getFlows()),
         pools: omitSourceLines(db.getPools()),
-        lanes: db.getLanes(),
+        lanes: omitSourceLines(db.getLanes()),
         accTitle: db.getAccTitle(),
         accDescription: db.getAccDescription(),
       }).toMatchSnapshot();
