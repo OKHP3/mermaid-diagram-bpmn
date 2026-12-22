@@ -33,6 +33,10 @@ describe("SyntaxComparison — reviewed competitive surface", () => {
     }
 
     expect(pageText).toContain(`automated source check ${sourceBaseline.reviewedAt}`);
+    expect(pageText).toContain(`Issue #7699 is ${sourceBaseline.issue.state}`);
+    for (const label of sourceBaseline.issue.labels) {
+      expect(pageText).toContain(`“${label}”`);
+    }
     expect(pageText).toContain(`automated source recheck on ${sourceBaseline.reviewedAt}`);
     expect(container.querySelector('a[href="https://github.com/mermaid-js/mermaid/issues/8160"]')).not.toBeNull();
     expect(pageText).toContain("does not establish maintainer endorsement");

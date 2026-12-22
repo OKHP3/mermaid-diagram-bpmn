@@ -142,7 +142,7 @@ const SYNTAXES = [
         "Separate community work includes @derari's prototype and @filipsajdak's draft BPMN PR series",
         "The tiered syntax and its normalization rules are still proposed, not specified",
         "The original detailed form remains attribute-heavy for advanced elements",
-        `Issue #7699 is ${sourceBaseline.issue.state}. Labels as of ${sourceBaseline.reviewedAt} include ${sourceBaseline.issue.labels.join(", ")}.`,
+        `Issue #7699 is ${sourceBaseline.issue.state}. The automated source check ${sourceBaseline.reviewedAt} found the labels ${sourceBaseline.issue.labels.map(label => `“${label}”`).join(" and ")}.`,
     ],
   },
   {
@@ -557,7 +557,7 @@ export default function SyntaxComparison() {
                 Mermaid issue #8160
               </a>. The tracking issue closed on December 12, 2026. The diagram and syntax
               documentation pull requests (#8166 and #8167) remained open on December 22.
-              Mermaid maintainers have yet to adopt this project's grammar.
+              The contributor's acknowledgment of this project does not establish maintainer endorsement.
             </p>
           </div>
           <div className="p-4 rounded-lg border border-border bg-card">
