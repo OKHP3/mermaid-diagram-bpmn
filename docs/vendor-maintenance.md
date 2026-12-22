@@ -25,7 +25,9 @@ also be dispatched manually. It maintains one candidate branch and review PR.
 4. Use the later of the npm and official GitHub release times for Mermaid on both schedules. Synchronize Mermaid's source target, exact source-package peer declaration,
    fixture, CDN example/tests, current documentation, and release manifest.
    Historical evidence is excluded from synchronization and covered by tests.
-5. Install and build the packed-plugin fixture to regenerate its isolated
+5. Refresh transitive resolutions within their parent ranges with
+   `pnpm -r update --depth Infinity --lockfile-only --no-save`. Use a frozen
+   install to verify that lockfile. Install and build the packed-plugin fixture to regenerate its isolated
    lockfile, then commit the candidate and workspace lockfile. The fixture's
    local-tarball lockfile remains ignored under the existing repository policy;
    its direct vendor versions are exact and every CI run rebuilds the fixture.

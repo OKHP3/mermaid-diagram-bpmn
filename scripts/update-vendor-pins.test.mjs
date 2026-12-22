@@ -80,6 +80,16 @@ test('coordinates workspace and standalone pins without touching unused entries 
   assert.equal(plan.output.get('.python-version'), '3.15.2\n');
   assert.ok(!f.lookups.some((url) => url.includes('unused') || url.includes('plugin.tgz')));
 });
+test('updates only the selected child major in parent-specific overrides', async () => {
+  const f = fixture();
+  f.files['pnpm-workspace.yaml'] += "  happy-dom>ws: 8.23.0\n  'other>ws': 7.5.0\n  'ws@>=7': ^7.5.0\n";
+  const get = url => url.endsWith('/ws') ? metadata(['7.5.1', '8.23.4', '9.0.0']) : f.get(url);
+  const plan = await planUpdates(Object.keys(f.files), p => f.files[p], get, policy, now);
+  const workspace = plan.output.get('pnpm-workspace.yaml');
+  assert.match(workspace, /happy-dom>ws: 8\.23\.4/);
+  assert.match(workspace, /'other>ws': 7\.5\.1/);
+  assert.match(workspace, /'ws@>=7': \^7\.5\.0/);
+});
 test('a failed registry request rejects the plan before any file writes', async () => {
   const f = fixture();
   const before = structuredClone(f.files);

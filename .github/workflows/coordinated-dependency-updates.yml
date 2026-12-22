@@ -60,7 +60,9 @@ jobs:
           cache: pnpm
       - name: Regenerate the workspace lockfile
         id: workspace_lockfile
-        run: pnpm install --no-frozen-lockfile
+        run: |
+          pnpm -r update --depth Infinity --lockfile-only --no-save
+          pnpm install --frozen-lockfile
       - name: Run the packaged plugin smoke test in the isolated consumer
         id: plugin_smoke
         run: pnpm run plugin:smoke
