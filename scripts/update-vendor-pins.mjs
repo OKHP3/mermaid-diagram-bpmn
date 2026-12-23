@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { blockMap, compareVersions, isStable } from './technology-inventory.mjs';
+import { MERMAID_RELEASES_URL, selectMermaidReleases } from './watch-mermaid-release.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const fields = ['dependencies', 'devDependencies', 'optionalDependencies'];
@@ -65,9 +66,16 @@ export async function planUpdates(files, read, getJson, policy, now = Date.now()
   }
   // Pinned security overrides advance within their selected major only.
   const overrides = blockMap(workspace, 'overrides');
-  const pinnedOverrides = Object.entries(overrides).filter(([name, value]) =>
-    /^(?:@[^/]+\/)?[a-z\d._-]+$/.test(name) && isStable(value));
-  for (const [name] of pinnedOverrides) names.add(name);
+  const pinnedOverrides = new Map();
+  const packageName = /^(?:@[a-z\d._-]+\/)?[a-z\d._-]+$/;
+  for (const [selector, value] of Object.entries(overrides)) {
+    const parts = selector.split('>');
+    if (!isStable(value) || parts.length > 2 || !parts.every(part => packageName.test(part))) continue;
+    // pnpm's parent>child override selects a child package within one parent.
+    const child = parts.at(-1);
+    pinnedOverrides.set(selector, child);
+    names.add(child);
+  }
   const metadata = new Map();
   const queue = [...names];
   await Promise.all(Array.from({ length: Math.min(6, queue.length) }, async () => {
@@ -76,11 +84,21 @@ export async function planUpdates(files, read, getJson, policy, now = Date.now()
       metadata.set(name, await getJson(`https://registry.npmjs.org/${encodeURIComponent(name)}`));
     }
   }));
-  for (const name of names) selected.set(name, selectStable(metadata.get(name), {
-    now, ageHours: policy.minimumReleaseAgeHours,
-    ...(name === 'pnpm' ? { major: policy.pnpmMajor } :
-      name === '@types/node' ? { major: Number(nodeVersion.split('.')[0]) } : {}),
-  }));
+  for (const name of names) {
+    const data = metadata.get(name);
+    if (name === 'mermaid') {
+      const releases = await getJson(MERMAID_RELEASES_URL);
+      const { eligible } = selectMermaidReleases(data, releases, policy.minimumReleaseAgeHours, now);
+      if (!eligible) throw new Error('No mature stable Mermaid release from both publishers');
+      selected.set(name, eligible.version);
+    } else {
+      selected.set(name, selectStable(data, {
+        now, ageHours: policy.minimumReleaseAgeHours,
+        ...(name === 'pnpm' ? { major: policy.pnpmMajor } :
+          name === '@types/node' ? { major: Number(nodeVersion.split('.')[0]) } : {}),
+      }));
+    }
+  }
   function record(name, old, version) {
     const current = old.replace(/^[~^]/, '');
     if (isStable(current) && compareVersions(version, current) < 0) {
@@ -112,9 +130,9 @@ export async function planUpdates(files, read, getJson, policy, now = Date.now()
     let version;
     if (section === 'catalog' && activeCatalog.has(name)) {
       version = record(name, catalog[name], selected.get(name));
-    } else if (section === 'overrides' && pinnedOverrides.some(([key]) => key === name)) {
+    } else if (section === 'overrides' && pinnedOverrides.has(name)) {
       const old = overrides[name];
-      const candidate = selectStable(metadata.get(name), {
+      const candidate = selectStable(metadata.get(pinnedOverrides.get(name)), {
         now, ageHours: policy.minimumReleaseAgeHours, major: Number(old.split('.')[0]),
       });
       version = record(`override:${name}`, old, candidate);
@@ -134,7 +152,11 @@ export async function planUpdates(files, read, getJson, policy, now = Date.now()
 }
 
 async function fetchJson(url) {
-  const response = await fetch(url, { signal: AbortSignal.timeout(30_000) });
+  const token = process.env.GITHUB_TOKEN;
+  const response = await fetch(url, {
+    signal: AbortSignal.timeout(30_000),
+    headers: url === MERMAID_RELEASES_URL && token ? { Authorization: `Bearer ${token}` } : {},
+  });
   if (!response.ok) throw new Error(`${url}: HTTP ${response.status}`);
   return response.json();
 }

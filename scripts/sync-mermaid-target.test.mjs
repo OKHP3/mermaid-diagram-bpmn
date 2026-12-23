@@ -39,7 +39,9 @@ test('a Windows checkout does not create false version drift from line endings',
   assert.equal(synchronizationPlan(file => read(file).replace(/\r?\n/g, '\r\n')).size, 0);
 });
 
-test('a missing fixture test dependency fails before silently deleting its pin', () => {
-  assert.throws(() => synchronizationPlan(file => file === 'app/package.json'
-    ? JSON.stringify({devDependencies:{mermaid:'12.2.0'}}) : read(file)), /happy-dom fixture pin/);
+test('the packed consumer has no DOM shim and follows the source tarball', () => {
+  const fixture = JSON.parse(read('fixtures/plugin-smoke/package.json'));
+  const plugin = JSON.parse(read('lib/bpmn-plugin/package.json'));
+  assert.deepEqual(Object.keys(fixture.dependencies).sort(), [plugin.name, 'mermaid']);
+  assert.equal(fixture.dependencies[plugin.name], `file:okhp3-mermaid-diagram-bpmn-${plugin.version}.tgz`);
 });

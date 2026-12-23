@@ -1,60 +1,12 @@
 #!/usr/bin/env node
-/**
- * smoke.mjs — Plugin smoke test
- *
- * Verifies that @okhp3/mermaid-diagram-bpmn, installed from the packed .tgz
- * artifact, works end-to-end with a real mermaid.render() call.
- *
- * Run via: node scripts/run-plugin-smoke.mjs (from repo root)
- * Do NOT run this file directly — the package must be installed first.
- *
- * Test environment notes:
- *   - happy-dom provides DOMParser / document / window for mermaid.render().
- *   - securityLevel:'loose' is required in happy-dom: its HTML parser drops
- *     SVG children after <defs>; DOMPurify (mermaid's default) re-parses
- *     through the same parser and strips <g> nodes. With 'loose', mermaid
- *     skips DOMPurify and returns the SVG produced by DOMParser(image/svg+xml).
- *   - Dynamic import() is used so globals are set up before mermaid loads.
- */
+// Exercise the installed package in plain Node with no DOM shim.
+import { createRequire } from 'node:module';
+import mermaid from 'mermaid';
+import { bpmnPlugin, MERMAID_VERSION_TARGET } from '@okhp3/mermaid-diagram-bpmn';
 
-import { Window } from 'happy-dom';
-
-// ── 1. DOM polyfill ──────────────────────────────────────────────────────────
-// Must be set up before dynamically importing mermaid, so mermaid picks
-// up the global document / window on first load.
-
-const happiWindow = new Window({ url: 'https://smoke.test.local/' });
-
-// Set required DOM globals.  Some (navigator, location) are read-only getters
-// on globalThis in Node.js 24+; use Object.defineProperty for those.
-const safeSet = (key, value) => {
-  const desc = Object.getOwnPropertyDescriptor(globalThis, key);
-  if (desc && !desc.writable && !desc.set) {
-    Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
-  } else {
-    globalThis[key] = value;
-  }
-};
-
-safeSet('window',       happiWindow);
-safeSet('document',     happiWindow.document);
-safeSet('DOMParser',    happiWindow.DOMParser);
-safeSet('CSSStyleSheet', happiWindow.CSSStyleSheet);
-safeSet('navigator',    happiWindow.navigator);
-safeSet('location',     happiWindow.location);
-safeSet('customElements', happiWindow.customElements);
-
-// ── 2. Dynamic imports (after globals are set) ───────────────────────────────
-
-const { default: mermaid } = await import('mermaid');
-const { bpmnPlugin, MERMAID_VERSION_TARGET } = await import('@okhp3/mermaid-diagram-bpmn');
-
-// ── 3. Setup ─────────────────────────────────────────────────────────────────
-
-mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'loose' });
-await mermaid.registerExternalDiagrams([bpmnPlugin]);
-
-// ── 4. Corpus fixtures ───────────────────────────────────────────────────────
+const require = createRequire(import.meta.url);
+mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
+await mermaid.registerPlugins([bpmnPlugin]);
 
 const LINEAR_PROCESS = `bpmn-beta
 accTitle: Simple Linear Process
@@ -132,7 +84,9 @@ function assertContains(label, haystack, needle) {
 
 // Version pin
 console.log('\n── MERMAID_VERSION_TARGET ──');
-assert('MERMAID_VERSION_TARGET is a semver string', /^\d+\.\d+\.\d+$/.test(MERMAID_VERSION_TARGET), true);
+assert('host version matches the installed plugin target', MERMAID_VERSION_TARGET, require('mermaid/package.json').version);
+assert('no browser document', typeof document, 'undefined');
+assert('CommonJS exposes the same plugin', require('@okhp3/mermaid-diagram-bpmn').bpmnPlugin.id, bpmnPlugin.id);
 
 // Flat diagram
 console.log('\n── Linear process (flat diagram) ──');
@@ -141,7 +95,10 @@ assert('svg is a non-empty string', typeof svgLinear === 'string' && svgLinear.l
 assertContains('SVG contains bpmn-task', svgLinear, 'bpmn-task');
 assertContains('SVG contains bpmn-event', svgLinear, 'bpmn-event');
 assertContains('SVG contains bpmn-flow-sequence', svgLinear, 'bpmn-flow-sequence');
-assertContains('SVG contains embedded <style>', svgLinear, '<style>');
+assertContains('SVG has accessible metadata', svgLinear, 'Simple Linear Process');
+assertContains('SVG has a theme', svgLinear, 'fill=');
+const literal = await mermaid.render('smoke-label', 'bpmn-beta\ntask t "A & B <tag>"');
+assertContains('writer escapes literal text', literal.svg, 'A &amp; B &lt;tag&gt;');
 
 // Pool/lane diagram
 console.log('\n── Purchase order approval (pool/lane diagram) ──');
@@ -152,6 +109,10 @@ assertContains('SVG contains bpmn-lane', svgPO, 'bpmn-lane');
 assertContains('SVG contains bpmn-task', svgPO, 'bpmn-task');
 assertContains('SVG contains bpmn-flow-conditional (yes/no branches)', svgPO, 'bpmn-flow-conditional');
 assertContains('SVG contains bpmn-gateway', svgPO, 'bpmn-gateway');
+
+const { text } = await mermaid.render('smoke-text', PURCHASE_ORDER, { format: 'ascii' });
+assertContains('text output includes participant and task', text, 'Manager | user | Review PO Request');
+assertContains('text output includes the decision branch', text, '[g1] --> [t4] no');
 
 // ── 6. Summary ───────────────────────────────────────────────────────────────
 

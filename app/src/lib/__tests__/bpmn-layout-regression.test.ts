@@ -234,3 +234,100 @@ describe('layoutGraph — edge cases', () => {
     expect(layout.nodes[0].x).toBe(110); // single node at level 0
   });
 });
+
+describe('layoutGraph with rework loops', () => {
+  it('ranks the forward path and routes the labeled return above it', () => {
+    const db = parse(`bpmn-beta
+xor decision "Approved?"
+task:user review "Review"
+start request "Received"
+end approved "Approved"
+decision --> review: "Revise"
+decision --> approved: "Approve"
+request --> review
+review --> decision`);
+
+    const layout = layoutGraph(db);
+    expect(layoutGraph(db)).toEqual(layout);
+    expect(layout.nodes.map(({ id, x }) => [id, x])).toEqual([
+      ['request', 110],
+      ['review', 310],
+      ['decision', 510],
+      ['approved', 710],
+    ]);
+    expect(layout.edges).toHaveLength(4);
+    const [feedback, , , forward] = layout.edges;
+    expect(feedback).toMatchObject({ from: 'decision', to: 'review' });
+    expect(feedback.points).toHaveLength(4);
+    expect(feedback.points[1].y).toBeLessThan(-30);
+    expect(forward.points).toHaveLength(2);
+
+    const stacked = layoutGraph(parse(`bpmn-beta
+start s "Received"
+task d "Log request"
+task a "Review"
+task b "Revise"
+s --> d
+s --> a
+a --> b
+b --> a`));
+    const obstacle = stacked.nodes.find(node => node.id === 'd')!;
+    const returnPath = stacked.edges.find(edge => edge.from === 'b' && edge.to === 'a')!.points;
+    expect(returnPath).toHaveLength(8);
+    expect(returnPath[3].y).toBe(returnPath[4].y);
+    for (let index = 1; index < returnPath.length; index++) {
+      const start = returnPath[index - 1];
+      const end = returnPath[index];
+      const crossesObstacle =
+        Math.min(start.x, end.x) < obstacle.x + obstacle.width / 2 &&
+        Math.max(start.x, end.x) > obstacle.x - obstacle.width / 2 &&
+        Math.min(start.y, end.y) < obstacle.y + obstacle.height / 2 &&
+        Math.max(start.y, end.y) > obstacle.y - obstacle.height / 2;
+      expect(crossesObstacle).toBe(false);
+    }
+  });
+
+  it('keeps a lane cycle without an entry and its self loop inside the lane', () => {
+    const layout = layoutGraph(parse(`bpmn-beta
+pool p "Process" {
+  lane l "Review" {
+    task check "Check"
+    task retry "Retry"
+    check --> retry
+    retry --> check
+    retry ==> retry
+  }
+}`));
+    expect(layout.nodes[0].x).toBeLessThan(layout.nodes[1].x);
+    const [, feedback, self] = layout.edges;
+    expect(feedback.points).toHaveLength(4);
+    expect(self.points).toHaveLength(4);
+    expect(self.points[0]).not.toEqual(self.points[3]);
+    const [lane] = layout.lanes;
+    for (const { x, y } of [...feedback.points, ...self.points]) {
+      expect(x).toBeGreaterThan(lane.x + lane.headerWidth);
+      expect(x).toBeLessThan(lane.x + lane.width);
+      expect(y).toBeGreaterThan(lane.y);
+      expect(y).toBeLessThan(lane.y + lane.height);
+    }
+  });
+
+  it('uses valid node identifiers as data and ignores flows with missing endpoints', () => {
+    const layout = layoutGraph(parse(`bpmn-beta
+start __proto__ "Start"
+task constructor "Review"
+end toString "End"
+__proto__ --> constructor
+constructor --> toString
+constructor --> valueOf`));
+    expect(layout.nodes.map(({ id, x }) => [id, x])).toEqual([
+      ['__proto__', 110],
+      ['constructor', 310],
+      ['toString', 510],
+    ]);
+    expect(layout.edges).toHaveLength(2);
+    expect(layout.edges.every(({ points }) => points.every(({ x, y }) =>
+      Number.isFinite(x) && Number.isFinite(y),
+    ))).toBe(true);
+  });
+});

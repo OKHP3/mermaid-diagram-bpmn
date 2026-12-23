@@ -32,15 +32,37 @@ packages:
 snapshots:
   '@scope/tool@1.2.3(peer@2.0.0)': {}
 `;
-function fixture() {
+const toolchainLock = `lockfileVersion: '9.0'
+importers:
+  .:
+    configDependencies: {}
+    packageManagerDependencies:
+      pnpm:
+        specifier: 12.30.1
+        version: 12.30.1
+packages:
+  pnpm@12.30.1:
+    resolution: {integrity: example}
+  '@pnpm/exe.win32-x64@12.30.1':
+    resolution: {integrity: example}
+snapshots:
+  pnpm@12.30.1:
+    optionalDependencies:
+      '@pnpm/exe.win32-x64': 12.30.1
+  '@pnpm/exe.win32-x64@12.30.1':
+    optional: true
+`;
+const dualLock = `---\n${toolchainLock}\n---\n${lock}`;
+
+function fixture({ lockfile = lock, packageManager = "pnpm@11.29.1" } = {}) {
   return {
-    "pnpm-lock.yaml": lock,
+    "pnpm-lock.yaml": lockfile,
     "pnpm-workspace.yaml":
       "catalog:\n  '@scope/tool': ^1.2.0\n  unused: ^1.0.0\noverrides:\n  'parent>child': '-'\n",
     "package.json": JSON.stringify({
       name: "test",
       version: "1.0.0",
-      packageManager: "pnpm@10.26.1",
+      packageManager,
       devDependencies: { "@scope/tool": "catalog:" },
     }),
     "fixtures/plugin-smoke/package.json": JSON.stringify({
@@ -55,8 +77,8 @@ function fixture() {
     "skills/tool/script.py": "import json",
   };
 }
-const inventory = () => {
-  const f = fixture();
+const inventory = (options) => {
+  const f = fixture(options);
   return collectInventory(Object.keys(f), (path) => f[path]);
 };
 test("extracts scoped packages, all resolutions, and ignores nested fields and snapshots", () => {
@@ -68,6 +90,81 @@ test("extracts scoped packages, all resolutions, and ignores nested fields and s
   assert.equal(
     parsed.importers["."].devDependencies["@scope/tool"].specifier,
     "catalog:",
+  );
+});
+test("includes locked pnpm tooling and resolves workspace declarations in a dual lockfile", () => {
+  const i = inventory({
+    lockfile: dualLock.replaceAll("\n", "\r\n"),
+    packageManager: "pnpm@12.30.1",
+  });
+  assert.equal(i.declarations[0].resolved, "1.2.3");
+  assert.deepEqual(i.locked, {
+    "@scope/tool": ["1.2.3"],
+    peer: ["2.0.0", "1.9.0"],
+    pnpm: ["12.30.1"],
+    "@pnpm/exe.win32-x64": ["12.30.1"],
+  });
+});
+test("requires a supported application document when a toolchain document is present", () => {
+  assert.throws(
+    () => parseLockfile(`---\n${toolchainLock}`),
+    /Expected a separate application lockfile document/,
+  );
+  assert.throws(
+    () => parseLockfile(`---\n${toolchainLock}---\n`),
+    /Unsupported lockfile format in application document/,
+  );
+  assert.throws(
+    () => parseLockfile(dualLock.replace(lock, lock.replace("9.0", "10.0"))),
+    /Unsupported lockfile format in application document/,
+  );
+  assert.throws(
+    () => parseLockfile(dualLock.replace(lock, lock.split("packages:")[0])),
+    /Empty lockfile inventory in application document/,
+  );
+  assert.throws(
+    () =>
+      parseLockfile(dualLock.replace("        version: 1.2.3(peer@2.0.0)\n", "")),
+    /Malformed lockfile dependency in application document/,
+  );
+  assert.throws(
+    () => parseLockfile(dualLock.replace("  'peer@1.9.0':", "  'peer@2.0.0':")),
+    /Duplicate lockfile key .* in application document packages/,
+  );
+  assert.throws(
+    () => parseLockfile(`${dualLock}---\n${lock}`),
+    /Unsupported lockfile document count/,
+  );
+});
+test("requires the toolchain specifier, resolution, and manifest pnpm pin to agree", () => {
+  assert.throws(
+    () => inventory({ packageManager: "pnpm@12.30.1" }),
+    /requires a toolchain lockfile document/,
+  );
+  assert.throws(
+    () => inventory({ lockfile: dualLock, packageManager: "pnpm@12.30.2" }),
+    /Package manager declaration drift/,
+  );
+  assert.throws(
+    () => inventory({ lockfile: dualLock }),
+    /Package manager declaration drift/,
+  );
+  assert.throws(
+    () => inventory({ lockfile: dualLock, packageManager: "pnpm@^12.30.1" }),
+    /Expected an exact stable pnpm pin/,
+  );
+  assert.throws(
+    () => inventory({ packageManager: ["pnpm@11.29.1"] }),
+    /Expected an exact stable pnpm pin/,
+  );
+  assert.throws(
+    () =>
+      parseLockfile(dualLock.replace("specifier: 12.30.1", "specifier: 12.30.2")),
+    /Invalid pnpm declaration/,
+  );
+  assert.throws(
+    () => parseLockfile(dualLock.replace("  pnpm@12.30.1:", "  pnpm@12.30.2:")),
+    /Invalid pnpm declaration/,
   );
 });
 test("unsupported or empty lockfiles fail instead of reporting no dependencies", () => {
@@ -158,10 +255,10 @@ test("registry failures retain evidence gaps and never become an up-to-date pass
   assert.match(formatReport(report), /INCOMPLETE/);
   assert.match(formatReport(report), /UNKNOWN/);
 });
-test("successful audit checks all sources while excluding local tarballs", async () => {
+test("successful audit checks both lockfile documents while excluding local tarballs", async () => {
   const requested = [];
   const report = await audit(
-    inventory(),
+    inventory({ lockfile: dualLock, packageManager: "pnpm@12.30.1" }),
     async (url) => {
       requested.push(url);
       if (url.includes("nodejs.org"))
@@ -181,6 +278,8 @@ test("successful audit checks all sources while excluding local tarballs", async
   assert.equal(report.complete, true);
   assert.equal(report.python.latest, "3.14.7");
   assert.equal(report.node.lts, "v24.5.0");
+  assert.ok(report.npm["@scope/tool"]);
+  assert.ok(report.npm["@pnpm/exe.win32-x64"]);
   assert.equal(
     requested.some((url) => url.includes("local.tgz")),
     false,
@@ -250,5 +349,8 @@ test("current repository includes every tracked manifest, lockfile identity, and
     (d) => d.name === "mermaid" && d.path === "app/package.json",
   );
   assert.ok(i.locked.mermaid.includes(appMermaid.resolved));
+  const pnpmVersion = i.packageManager.split("@")[1];
+  assert.ok(i.locked.pnpm.includes(pnpmVersion));
+  assert.ok(i.locked["@pnpm/exe.win32-x64"].includes(pnpmVersion));
   assert.ok(i.actions["actions/cache"]);
 });

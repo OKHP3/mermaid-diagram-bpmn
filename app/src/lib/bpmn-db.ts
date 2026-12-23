@@ -32,17 +32,14 @@ export interface BpmnLane {
   id: string;
   label: string;
   poolId: string;
+  sourceLine?: number;
 }
 
 /**
  * Typed diagram store for bpmn-beta diagrams.
  *
- * Implements the Mermaid DiagramDB interface so the class can be used
- * directly as the `db` field in a DiagramDefinition (registerExternalDiagrams).
- *
- * Required DiagramDB methods (from mermaid/src/diagram-api/types.ts):
- *   clear, setAccTitle, getAccTitle, setAccDescription, getAccDescription,
- *   setDiagramTitle, getDiagramTitle, setDiagramId, bindFunctions, getConfig
+ * Shared by the React workbench and the Mermaid 13 adapter. The adapter
+ * serializes this data into a plain model for the host pipeline.
  */
 export class BpmnDb {
   private _nodes: BpmnNode[] = [];

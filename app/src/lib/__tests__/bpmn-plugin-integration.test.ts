@@ -1,40 +1,32 @@
 /**
  * bpmn-plugin-integration.test.ts
  *
- * Integration test: proves bpmn-plugin.ts works against a real mermaid.render()
- * call, not just a TypeScript compiler check.
+ * Exercises the adapter through Mermaid's public registration and rendering APIs.
+ * Covers the pinned host version, the canonical corpus, and adapter-specific
+ * rendering behavior.
  *
- * This is the test that satisfies PRD-03 §3 Definition of Done items 1–5:
- *   1. mermaid installed at MERMAID_VERSION_TARGET
- *   2. registerExternalDiagrams + render() called against real corpus files
- *   3. SVG contains expected bpmn-* classes, no thrown errors
- *   4. Theme-variable binding exercised (styles() provider supplies themeVars)
- *
- * Runs in happy-dom so document/getElementById are available for draw().
+ * Uses happy-dom to inspect the SVG returned by the strict Mermaid host.
  *
  * @vitest-environment happy-dom
  */
 
 import { describe, it, expect, beforeAll } from 'vitest';
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
-// Real mermaid — pinned at MERMAID_VERSION_TARGET
-import mermaid from 'mermaid';
+import { createMermaid } from 'mermaid';
 import { bpmnPlugin, MERMAID_VERSION_TARGET } from '../bpmn-plugin';
+import { DETECTOR_KEY } from '../bpmn-detector';
+import { parse } from '../bpmn-parser';
+import { truncateLabel } from '../bpmn-shapes';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
+const EXAMPLES_DIR = resolve(__dirname, '../../../examples');
+const corpusFiles = readdirSync(EXAMPLES_DIR).filter(file => file.endsWith('.mmd')).sort();
 
-const LINEAR_PROCESS = readFileSync(
-  resolve(__dirname, '../../../examples/01-linear-process.mmd'),
-  'utf-8',
-);
-
-const PURCHASE_ORDER = readFileSync(
-  resolve(__dirname, '../../../examples/08-purchase-order-approval.mmd'),
-  'utf-8',
-);
+const LINEAR_PROCESS = readFileSync(resolve(EXAMPLES_DIR, '01-linear-process.mmd'), 'utf-8');
+const mermaid = createMermaid();
 
 const ANNOTATION = `bpmn-beta
 start s1 "Start"
@@ -59,26 +51,9 @@ end e1 "Done"
 s1 --> sp1
 sp1 --> e1`;
 
-// ---------------------------------------------------------------------------
-// Setup: initialise mermaid once for all tests in this file
-//
-// securityLevel: 'loose' is required in happy-dom test environments.
-// happy-dom's HTML parser drops all SVG children after a <defs> element
-// when parsing inside an SVG context. DOMPurify (mermaid's default sanitizer)
-// re-parses the output SVG string through the same HTML parser, which strips
-// all <g> nodes for flows and shapes. With securityLevel:'loose' mermaid skips
-// DOMPurify and returns the SVG string that draw() injected via DOMParser
-// (image/svg+xml), which correctly preserves all elements. This is not a
-// security bypass for production — mermaid.render() in a real browser uses the
-// real browser DOM where DOMPurify handles SVG content correctly.
-// ---------------------------------------------------------------------------
 beforeAll(async () => {
-  mermaid.initialize({
-    startOnLoad: false,
-    theme: 'default',
-    securityLevel: 'loose',
-  });
-  await mermaid.registerExternalDiagrams([bpmnPlugin]);
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
+  await mermaid.registerPlugins([bpmnPlugin]);
 });
 
 // ---------------------------------------------------------------------------
@@ -90,7 +65,7 @@ describe('MERMAID_VERSION_TARGET', () => {
     expect(MERMAID_VERSION_TARGET).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
-  it('matches the installed mermaid package version', async () => {
+  it('matches the installed mermaid package version', () => {
     // Dynamically resolve the installed mermaid package.json to verify
     // the devDependency pin matches MERMAID_VERSION_TARGET.
     const pkgPath = resolve(__dirname, '../../../node_modules/mermaid/package.json');
@@ -99,89 +74,123 @@ describe('MERMAID_VERSION_TARGET', () => {
   });
 });
 
-// ---------------------------------------------------------------------------
-// 01-linear-process.mmd — flat diagram (no pools/lanes)
-// ---------------------------------------------------------------------------
-describe('mermaid.render() — 01-linear-process.mmd', () => {
-  it('renders without throwing', async () => {
-    const { svg } = await mermaid.render('test-linear-process', LINEAR_PROCESS);
-    expect(typeof svg).toBe('string');
-    expect(svg.length).toBeGreaterThan(100);
+describe('Mermaid external host corpus', () => {
+  it.each(corpusFiles)('renders the BPMN model for %s', async (file) => {
+    const source = readFileSync(resolve(EXAMPLES_DIR, file), 'utf-8');
+    const model = parse(source);
+    const nodes = model.getNodes();
+    const pools = model.getPools();
+    const lanes = model.getLanes();
+    const flows = model.getFlows();
+    const id = `test-corpus-${file.slice(0, -4)}`;
+    const { diagramType, svg } = await mermaid.render(id, source);
+    const svgDocument = new DOMParser().parseFromString(svg, 'image/svg+xml');
+    const root = svgDocument.documentElement;
+
+    expect(diagramType).toBe(DETECTOR_KEY);
+    expect(root.localName).toBe('svg');
+    expect(root.getAttribute('id')).toBe(id);
+    expect(root.querySelectorAll('rect.bpmn-pool')).toHaveLength(pools.length);
+    expect(root.querySelectorAll('rect.bpmn-lane')).toHaveLength(lanes.length);
+    expect(root.querySelectorAll('rect.bpmn-task')).toHaveLength(
+      nodes.filter(node => node.kind === 'task' || node.kind === 'subprocess').length,
+    );
+    expect(root.querySelectorAll('polygon.bpmn-gateway')).toHaveLength(
+      nodes.filter(node => node.kind === 'gateway').length,
+    );
+    expect(root.querySelectorAll('circle.bpmn-event, circle.bpmn-event-start-inner, circle.bpmn-event-end')).toHaveLength(
+      2 * nodes.filter(node => node.kind === 'event').length,
+    );
+
+    const flowElements = root.querySelectorAll('[class^="bpmn-flow-"]');
+    const flowClasses = Array.from(flowElements, element => element.getAttribute('class')).sort();
+    expect(flowClasses).toEqual(flows.map(flow => flow.kind === 'association'
+      ? 'bpmn-flow--association'
+      : `bpmn-flow-${flow.kind}`).sort());
+    expect(root.querySelectorAll('polygon.bpmn-arrow')).toHaveLength(
+      flows.filter(flow => flow.kind !== 'message' && flow.kind !== 'association').length,
+    );
+    expect(root.querySelectorAll('polygon.bpmn-arrow-open')).toHaveLength(
+      flows.filter(flow => flow.kind === 'message').length,
+    );
+    expect(root.querySelectorAll('.bpmn-slash')).toHaveLength(
+      flows.filter(flow => flow.kind === 'default').length,
+    );
+
+    const labels = Array.from(root.querySelectorAll('g > text'), element => element.textContent).sort();
+    const nodeLabels = nodes.map(({ kind, label }) => (
+      kind === 'task' || kind === 'subprocess' || kind === 'note' ? truncateLabel(label) : label ?? ''
+    ));
+    const participantLabels = [...pools, ...lanes].map(participant => participant.label);
+    const flowLabels = flows.flatMap(flow => flow.label ? [flow.label] : []);
+    expect(labels).toEqual([...nodeLabels, ...participantLabels, ...flowLabels].sort());
+
+    const prepared = await mermaid.prepare(source);
+    for (const lane of lanes) {
+      const id = `lane:${lane.id}`;
+      const entry = prepared.parse.ast.children?.find(node => node.id === id);
+      expect(entry?.type).toBe('lane');
+      expect(source.slice(entry!.range.start, entry!.range.end)).toContain(lane.label);
+      expect(root.querySelector(`[data-ast="${id}"] rect.bpmn-lane`)).not.toBeNull();
+    }
+    const titleIds = root.getAttribute('aria-labelledby')?.split(/\s+/) ?? [];
+    const descriptionIds = root.getAttribute('aria-describedby')?.split(/\s+/) ?? [];
+    expect(titleIds.map(ref => svgDocument.getElementById(ref)?.textContent)).toContain(model.getAccTitle());
+    expect(descriptionIds.map(ref => svgDocument.getElementById(ref)?.textContent))
+      .toContain(model.getAccDescription());
   });
 
-  it('SVG contains bpmn-task class', async () => {
-    const { svg } = await mermaid.render('test-linear-task', LINEAR_PROCESS);
-    expect(svg).toContain('bpmn-task');
-  });
-
-  it('SVG contains bpmn-event class', async () => {
-    const { svg } = await mermaid.render('test-linear-event', LINEAR_PROCESS);
-    expect(svg).toContain('bpmn-event');
-  });
-
-  it('SVG contains bpmn-flow-sequence class', async () => {
-    const { svg } = await mermaid.render('test-linear-flow', LINEAR_PROCESS);
-    expect(svg).toContain('bpmn-flow-sequence');
-  });
-
-  it('SVG contains embedded <style> block from getStyles()', async () => {
-    const { svg } = await mermaid.render('test-linear-styles', LINEAR_PROCESS);
-    expect(svg).toContain('<style>');
-    expect(svg).toContain('bpmn-event');
+  it('also registers the diagram using registerExternalDiagrams', async () => {
+    const externalHost = createMermaid();
+    externalHost.initialize({ startOnLoad: false, securityLevel: 'strict' });
+    await externalHost.registerExternalDiagrams([bpmnPlugin]);
+    const { diagramType, svg } = await externalHost.render('test-external-registration', LINEAR_PROCESS);
+    expect(diagramType).toBe(DETECTOR_KEY);
+    expect(svg).toContain('Submit Request');
   });
 });
 
-// ---------------------------------------------------------------------------
-// 08-purchase-order-approval.mmd — pool + lane diagram
-// ---------------------------------------------------------------------------
-describe('mermaid.render() — 08-purchase-order-approval.mmd', () => {
-  it('renders without throwing', async () => {
-    const { svg } = await mermaid.render('test-purchase-order', PURCHASE_ORDER);
-    expect(typeof svg).toBe('string');
-    expect(svg.length).toBeGreaterThan(100);
-  });
-
-  it('SVG contains bpmn-pool class', async () => {
-    const { svg } = await mermaid.render('test-po-pool', PURCHASE_ORDER);
-    expect(svg).toContain('bpmn-pool');
-  });
-
-  it('SVG contains bpmn-lane class', async () => {
-    const { svg } = await mermaid.render('test-po-lane', PURCHASE_ORDER);
-    expect(svg).toContain('bpmn-lane');
-  });
-
-  it('SVG contains bpmn-task class', async () => {
-    const { svg } = await mermaid.render('test-po-task', PURCHASE_ORDER);
-    expect(svg).toContain('bpmn-task');
-  });
-
-  it('SVG contains bpmn-flow-conditional class (yes/no branches)', async () => {
-    const { svg } = await mermaid.render('test-po-flow', PURCHASE_ORDER);
-    expect(svg).toContain('bpmn-flow-conditional');
-  });
-
-  it('SVG contains bpmn-gateway class', async () => {
-    const { svg } = await mermaid.render('test-po-gateway', PURCHASE_ORDER);
-    expect(svg).toContain('bpmn-gateway');
-  });
-
-  it('SVG contains the visible annotation shape and folded corner', async () => {
+describe('Mermaid external host annotation rendering', () => {
+  it('renders the folded note and a dashed association without an arrowhead', async () => {
     const { svg } = await mermaid.render('test-annotation', ANNOTATION);
-    expect(svg).toContain('class="bpmn-annotation"');
-    expect(svg).toContain('class="bpmn-annotation-fold"');
-    expect(svg).toContain('See SLA policy');
+    const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
+    expect(root.querySelector('path.bpmn-annotation + path.bpmn-annotation-fold + text')?.textContent)
+      .toBe('See SLA policy');
+    const association = root.querySelector('path.bpmn-flow--association');
+    expect(association?.getAttribute('d')?.match(/[Mm]/g)?.length).toBeGreaterThan(1);
+    expect(association?.parentElement?.querySelector('.bpmn-arrow, .bpmn-arrow-open')).toBeNull();
+  });
+});
+
+describe('Mermaid external host text', () => {
+  it('preserves literal punctuation and markup-like text in labels', async () => {
+    const source = `bpmn-beta
+accTitle: R&D <QA> process
+start s1 "R&D <QA>"
+task t1 "Review A > B"
+s1 --> t1`;
+    const { svg } = await mermaid.render('test-literal-labels', source);
+    const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
+    expect(root.querySelector('title')?.textContent).toBe('R&D <QA> process');
+    expect(Array.from(root.querySelectorAll('g > text'), element => element.textContent))
+      .toEqual(['R&D <QA>', 'Review A > B']);
+    expect(root.querySelector('qa')).toBeNull();
   });
 
-  it('SVG preserves association connector class and dash pattern without an arrow marker', async () => {
-    const { svg } = await mermaid.render('test-association', ANNOTATION);
-
-    expect(svg).toMatch(
-      /class="bpmn-flow--association"[^>]*stroke-dasharray="2 3"/,
-    );
-    expect(svg).not.toMatch(
-      /class="bpmn-flow--association"[^>]*marker-(?:start|end)=/,
-    );
+  it('renders participants, branches, and message flows in the text format', async () => {
+    const source = readFileSync(resolve(EXAMPLES_DIR, '06-cross-pool-collaboration.mmd'), 'utf-8');
+    const { diagramType, text } = await mermaid.render('test-cross-pool-text', source, { format: 'ascii' });
+    expect(diagramType).toBe(DETECTOR_KEY);
+    expect(text.split('\n')).toEqual(expect.arrayContaining([
+      'Cross-Pool Vendor Collaboration',
+      '[t2] Company / Procurement | send | Send PO to Vendor',
+      '[t3] Vendor / Vendor Operations | receive | Receive Purchase Order',
+      '[g1] --> [t5] yes',
+      '[g1] --> [t6] no',
+      '[t2] ~~> [t3]',
+      '[t5] ~~> [t7]',
+      '[t6] ~~> [t7]',
+    ]));
   });
 });
 
@@ -189,14 +198,14 @@ describe('mermaid.render() — 08-purchase-order-approval.mmd', () => {
 // Intermediate event — plain double-ring rendering through Mermaid's plugin
 // path, independent of the React renderer snapshots.
 // ---------------------------------------------------------------------------
-describe("mermaid.render() — intermediate event", () => {
-  it("emits the plain double-ring SVG for an intermediate event", async () => {
-    const { svg } = await mermaid.render("test-intermediate-event", INTERMEDIATE_EVENT);
-
-    expect(svg).toContain('class="bpmn-event"');
-    expect(svg.match(/r="18" class="bpmn-event"/g)).toHaveLength(2);
-    expect(svg).toContain('r="13" class="bpmn-event"');
-    expect(svg).toContain("Validated");
+describe('Mermaid external host intermediate event', () => {
+  it('emits the plain double-ring SVG for an intermediate event', async () => {
+    const { svg } = await mermaid.render('test-intermediate-event', INTERMEDIATE_EVENT);
+    const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
+    const eventLabel = Array.from(root.querySelectorAll('g > text'))
+      .find(element => element.textContent === 'Validated');
+    const rings = eventLabel?.parentElement?.querySelectorAll('circle.bpmn-event') ?? [];
+    expect(Array.from(rings, ring => ring.getAttribute('r'))).toEqual(['18', '13']);
   });
 });
 
@@ -204,83 +213,93 @@ describe("mermaid.render() — intermediate event", () => {
 // Collapsed subprocess — task footprint and centered plus marker through
 // Mermaid's plugin path, independent of the React renderer snapshots.
 // ---------------------------------------------------------------------------
-describe("mermaid.render() — collapsed subprocess", () => {
-  it("emits a task-sized rounded rectangle with a centered plus marker", async () => {
-    const { svg } = await mermaid.render("test-collapsed-subprocess", COLLAPSED_SUBPROCESS);
-    const rect = /<rect x="(-?\d+(?:\.\d+)?)" y="(-?\d+(?:\.\d+)?)" width="120" height="60" rx="6" class="bpmn-task">/.exec(svg);
+describe('Mermaid external host collapsed subprocess', () => {
+  it('emits a task-sized rounded rectangle with a centered plus marker', async () => {
+    const { svg } = await mermaid.render('test-collapsed-subprocess', COLLAPSED_SUBPROCESS);
+    const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
+    const rect = root.querySelector('rect.bpmn-task');
+    expect(rect?.getAttribute('width')).toBe('120');
+    expect(rect?.getAttribute('height')).toBe('60');
+    expect(rect?.getAttribute('rx')).toBe('6');
+    expect(rect?.parentElement?.querySelector('text')?.textContent).toBe('Process Order');
 
-    expect(rect).not.toBeNull();
-    expect(svg.match(/class="bpmn-subprocess-marker"/g)).toHaveLength(2);
-    expect(svg).toContain("Process Order");
-
-    const left = Number(rect![1]);
-    const top = Number(rect![2]);
+    const left = Number(rect?.getAttribute('x'));
+    const top = Number(rect?.getAttribute('y'));
     const centerX = left + 60;
     const markerY = top + 51;
-
-    expect(svg).toContain(
-      `x1="${centerX - 5}" y1="${markerY}" x2="${centerX + 5}" y2="${markerY}" class="bpmn-subprocess-marker"`,
-    );
-    expect(svg).toContain(
-      `x1="${centerX}" y1="${markerY - 5}" x2="${centerX}" y2="${markerY + 5}" class="bpmn-subprocess-marker"`,
-    );
+    const markers = rect?.parentElement?.querySelectorAll('line.bpmn-subprocess-marker') ?? [];
+    const endpoints = Array.from(markers, line => ['x1', 'y1', 'x2', 'y2'].map(name => Number(line.getAttribute(name))));
+    expect(endpoints).toEqual([
+      [centerX - 5, markerY, centerX + 5, markerY],
+      [centerX, markerY - 5, centerX, markerY + 5],
+    ]);
   });
 });
 
-// ---------------------------------------------------------------------------
-// FR-018: Theme-variable binding
-//
-// When mermaid is configured with a theme, the styles() provider receives
-// themeVariables. Those are cached and used by draw() to embed resolved
-// colors in the SVG <defs><style>. This test verifies the binding is live
-// (not a static hard-coded fallback).
-// ---------------------------------------------------------------------------
-describe('FR-018: live theme-variable binding', () => {
-  it('SVG embeds a <style> block containing color values from resolved theme', async () => {
-    // Re-initialise with a known theme so themeVariables are predictable.
-    // securityLevel:'loose' required — see beforeAll comment above.
-    mermaid.initialize({ startOnLoad: false, theme: 'default', securityLevel: 'loose' });
-    const { svg } = await mermaid.render('test-theme-vars', LINEAR_PROCESS);
-    // The <style> block must be present and non-empty.
-    expect(svg).toContain('<style>');
-    // It should contain at least one CSS property value (fill, stroke, etc.)
-    expect(svg).toMatch(/fill\s*:/);
-    expect(svg).toMatch(/stroke\s*:/);
-  });
-
-  it('styles() provider is wired to getStyles(buildMermaidTheme())', async () => {
-    // Verify the plugin's loader exposes a styles function.
-    const loaded = await bpmnPlugin.loader();
-    expect(typeof loaded.diagram.styles).toBe('function');
-    // Calling it with a sample themeVariables object should return a CSS string.
-    const css = (loaded.diagram.styles as (o?: Record<string, string>) => string)({
-      primaryColor: '#ff0000',
-      lineColor: '#00ff00',
+describe('Mermaid external host theme variables', () => {
+  it('keeps custom colors local to each rendering of the same source', async () => {
+    const customColor = '#883366';
+    const customRender = mermaid.render('test-custom-theme', LINEAR_PROCESS, {
+      config: { theme: 'base', themeVariables: { primaryColor: customColor } },
     });
-    expect(css).toContain('#ff0000');
-    expect(css).toContain('#00ff00');
+    const defaultRender = mermaid.render('test-default-theme', LINEAR_PROCESS);
+    const [custom, defaults] = await Promise.all([customRender, defaultRender]);
+    expect(custom.svg.toLowerCase()).toContain(customColor);
+    expect(defaults.svg.toLowerCase()).not.toContain(customColor);
   });
 });
 
-// ---------------------------------------------------------------------------
-// TD-004: Parser errors show an inline message, not a blank preview
-//
-// Verifies that BpmnRenderer's error boundary is in place; this is a
-// regression guard so blank-preview behaviour cannot silently regress.
-// ---------------------------------------------------------------------------
-describe('TD-004: parse errors produce a diagnostic, not silence', () => {
-  it('mermaid.render() throws or returns non-empty SVG for an invalid diagram', async () => {
-    // An invalid diagram should either throw a descriptive error (not a silent
-    // blank) or be rejected by the detector so mermaid never calls draw().
-    const badSource = 'bpmn-beta\n}}}invalid{{{';
-    try {
-      const { svg } = await mermaid.render('test-bad-source', badSource);
-      // If it doesn't throw, the SVG should at minimum be non-empty
-      // (error state rendered inline).
-      expect(typeof svg).toBe('string');
-    } catch (err) {
-      // A thrown error is also acceptable — confirms errors are surfaced, not swallowed.
-      expect(err).toBeTruthy();
+describe('Mermaid external host error recovery', () => {
+  it('rejects malformed BPMN and renders a corrected diagram with the same ID', async () => {
+    const id = 'test-bpmn-recovery';
+    const prior = await mermaid.render(id, LINEAR_PROCESS);
+    expect(prior.svg).toContain('Simple Linear Process');
+
+    const malformed = 'bpmn-beta\naccTitle: Rejected BPMN\n}';
+    await expect(mermaid.render(id, malformed)).rejects.toThrow(/Line 3: unexpected }/);
+
+    const corrected = `bpmn-beta
+accTitle: Corrected BPMN
+start s1 "Restart"
+end e1 "Resolved"
+s1 --> e1`;
+    const { svg } = await mermaid.render(id, corrected);
+    const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
+    expect(root.querySelector('title')?.textContent).toBe('Corrected BPMN');
+    expect(Array.from(root.querySelectorAll('g > text'), element => element.textContent)).toEqual(['Restart', 'Resolved']);
+    expect(root.querySelector('line.bpmn-flow-sequence + polygon.bpmn-arrow')).not.toBeNull();
+  });
+});
+
+describe('Mermaid host limits and rework', () => {
+  it('routes a return and a self loop without losing the exit', async () => {
+    const source = `bpmn-beta
+start s "Open"
+task:user a "Check"
+xor b "Complete?"
+end e "Done"
+s --> a
+a --> a: "retry"
+a --> b
+b --> a: "revise"
+b --> e: "yes"`;
+    const { svg } = await mermaid.render('rework', source);
+    const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
+    expect(root.querySelectorAll('polyline.bpmn-flow-conditional')).toHaveLength(2);
+    expect(root.querySelectorAll('.bpmn-arrow')).toHaveLength(5);
+    expect(root.textContent).toContain('revise');
+    expect(svg).not.toMatch(/NaN|Infinity/);
+  });
+
+  it('honors per-render limits on nodes and edges', async () => {
+    for (const limits of [{ maxNodes: 2 }, { maxEdges: 1 }]) {
+      await expect(mermaid.render('limited', LINEAR_PROCESS, { config: { limits } })).rejects.toMatchObject({ code: 'LIMIT' });
     }
+  });
+
+  it('retains physical error lines after front matter', async () => {
+    const source = '---\ntitle: Review\n---\nbpmn-beta\n  }';
+    await expect(mermaid.render('preamble', source)).rejects.toThrow(/Line 5: unexpected/);
+    expect(await mermaid.parse(source, { suppressErrors: true })).toBe(false);
   });
 });

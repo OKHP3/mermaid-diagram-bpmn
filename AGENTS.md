@@ -46,16 +46,14 @@ plugin or BPMN execution platform.
   outside the implemented scope. Hash bindings detect mismatches, not authenticity.
 - Pools, lanes, message flows, task markers, gateways, accessibility metadata,
   and multiple example diagrams are represented in the current source.
-- `app/src/lib/bpmn-plugin.ts` is an adapter source file. End-to-end validation
-  against a live Mermaid `registerExternalDiagrams()` and `mermaid.render()`
-  host is verified by `app/src/lib/__tests__/bpmn-plugin-integration.test.ts`,
-  which runs real `mermaid@12.4.1` against two corpus examples and is a
-  merge-blocking CI check. See `docs/mermaid-compatibility.md` for the full
-  evidence record. The package boundary exists under `lib/bpmn-plugin`, with a
-  clean-install fixture in `fixtures/plugin-smoke`. The real-browser host demo
-  uses strict security; its coverage is in `app/e2e/host-demo.spec.ts`. The
-  happy-dom integration harness uses loose security for its SVG parser limits.
-  Verify the relevant test results before making a compatibility claim.
+- `app/src/lib/bpmn-plugin.ts` implements Mermaid's DOM-free DiagramPlugin API.
+  It uses the host SVG writer and supports review text through the ASCII format.
+  `app/src/lib/__tests__/bpmn-plugin-integration.test.ts` is a CI check
+  which runs real `mermaid@13.0.0` against the canonical corpus. Both the
+  application and packed consumer use strict mode. The browser example pairs
+  a pinned CDN host with the locally built module. The published 0.1.1 plugin
+  uses the legacy API. Check `docs/mermaid-compatibility.md` before making
+  compatibility or publication claims.
 - The 15 source skills and five evaluation suites are present. Generated skill
   and context copies are present under `app/public/`.
 - The application is intended to be static and browser-only. GitHub Pages is
@@ -150,9 +148,9 @@ bpmn-beta text
   -> SVG
 ```
 
-The source-level Mermaid adapter in `bpmn-plugin.ts` reuses the detector,
-parser, database, layout, and styles contracts while producing imperative SVG
-for Mermaid's external diagram API. The React playground renderer and the
+The Mermaid adapter in `bpmn-plugin.ts` reuses the detector, parser, database,
+layout and shared geometry. It emits checked SVG primitives and text using a
+separate model and theme for each render. The React playground renderer and the
 Mermaid adapter are separate output paths over the same model pipeline.
 
 The parser source and the formal DSL reference are the authorities for syntax:
@@ -170,7 +168,7 @@ introduce flowchart metadata syntax as bpmn-beta syntax.
 The declared and checked-in stack is:
 
 - Current stable Node LTS pinned in `.node-version` for CI; Replit provides Node 24
-- Supported pnpm version pinned exactly in the root `packageManager`
+- pnpm 12 pinned in the root `packageManager` with separate toolchain and application lockfile documents
 - TypeScript, React, and Vite pinned exactly in manifests and the workspace catalog
 - Tailwind CSS 4 through the Vite plugin
 - wouter for client-side routing
@@ -193,9 +191,9 @@ Manifests and the lockfile take precedence over dated prose version lists.
 
 Run from the repository root after dependencies are installed:
 
-In Replit, use `corepack pnpm` for the commands below. The provider's older
-pnpm launcher can loop while bootstrapping the declared newer version. The
-Replit artifact and post-merge hook use Corepack; see `replit.md`.
+In Replit, substitute `bash scripts/replit-pnpm.sh` for `pnpm` below. The
+artifact and post-merge hook use npm to launch the exact native pnpm version
+from the root manifest. See `replit.md` for the first install.
 
 ```bash
 pnpm install

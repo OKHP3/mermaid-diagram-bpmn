@@ -1,3 +1,3 @@
 #!/bin/bash
 set -e
-CI=true corepack pnpm install --frozen-lockfile
+CI=true bash scripts/replit-pnpm.sh install --frozen-lockfile

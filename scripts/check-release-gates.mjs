@@ -47,6 +47,11 @@ const mermaidFindings = Object.values(audit.advisories ?? {})
   }));
 const source = read("app/src/lib/bpmn-plugin.ts");
 const renderer = read("app/src/lib/bpmn-renderer.tsx");
+const writerBoundary = {
+  writerText: /\bw\.text\(/.test(source),
+  writerRoot: /\bw\.open\(['"]svg['"]/.test(source),
+  domFree: !/\b(?:innerHTML|outerHTML|insertAdjacentHTML|DOMParser|document|window)\b/.test(source),
+};
 const comparisonEvidence = checkComparisonEvidence(read("app/src/pages/SyntaxComparison.tsx"));
 const browserEvidence = process.env.RELEASE_BROWSER_EVIDENCE ?? "linux/chromium";
 const browserStatus = browserEvidence.includes("firefox") && browserEvidence.includes("webkit")
@@ -62,7 +67,7 @@ const gates = [
     interpretation: "Critical or high advisories block publication; moderate and low advisories remain visible.",
     escalation: "Upgrade or replace the affected dependency, then rerun the report.",
     evidence: vulnerabilities,
-    limitation: mermaidFindings.length ? `Mermaid remains pinned at 12.4.1 with ${mermaidFindings.length} advisory findings; review before changing the tested compatibility pair.` : null,
+    limitation: mermaidFindings.length ? `Mermaid remains pinned at 13.0.0 with ${mermaidFindings.length} advisory findings; review before changing the tested compatibility pair.` : null,
   },
   {
     id: "licenses",
@@ -86,11 +91,11 @@ const gates = [
   {
     id: "svg-safety",
     owner: "Renderer maintainers",
-    status: source.includes("image/svg+xml") && source.includes("escapeXml") ? "pass" : "fail",
+    status: Object.values(writerBoundary).every(Boolean) ? "pass" : "fail",
     command: "pnpm run test",
-    interpretation: "SVG is parsed in the SVG namespace and interpolated labels are XML-escaped.",
+    interpretation: "The DOM-free adapter uses Mermaid’s SVG writer for elements and escaped text. Host integration tests check literal labels.",
     escalation: "Block release and add a browser regression for any unsafe injection path.",
-    evidence: { namespaceParser: source.includes("image/svg+xml"), xmlEscaping: source.includes("escapeXml") },
+    evidence: writerBoundary,
   },
   {
     id: "accessibility",

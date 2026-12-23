@@ -14,7 +14,7 @@ This repository contains three related assets:
 
 ## Current status
 
-**Technical prototype shipped. Plugin package published; maturity and adoption gates remain in progress.**
+**The Mermaid 13 adapter is available from source. The published 0.1.1 package uses the legacy plugin API.**
 
 | Area | Status |
 |---|---|
@@ -23,9 +23,9 @@ This repository contains three related assets:
 | Direct SVG renderer, no `bpmn-js` runtime dependency | Working |
 | Pool and lane containment | Experimental |
 | Message flows | Experimental |
-| Mermaid External Diagram adapter | **`@okhp3/mermaid-diagram-bpmn@0.1.1`** — published to npm, source- and browser-tested against `mermaid@12.4.1` |
+| Mermaid External Diagram adapter | `@okhp3/mermaid-diagram-bpmn@0.2.0` source build, browser-tested against `mermaid@13.0.0` |
 | Langium grammar | Roadmap |
-| Full Mermaid `getStyles` / theme-variable integration | Source-verified for the supported adapter path |
+| Live theme variables and plain text output | Covered by strict host tests |
 | Upstream Mermaid core PR | Future, after v1.0 stabilizes |
 
 `bpmn-beta` is not yet a production Mermaid plugin, not a full BPMN 2.0 implementation, not an executable BPMN engine, and not a BPMN XML round-trip tool.
@@ -45,33 +45,33 @@ SVG export, source downloads, and all developer and skill routes remain availabl
 
 ### Mermaid integration
 
-```bash
-npm install @okhp3/mermaid-diagram-bpmn
-npm install mermaid          # peer dependency
+Build the 0.2.0 candidate from this checkout with the Node and pnpm versions declared in the repository.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run plugin:build
+pnpm --dir lib/bpmn-plugin pack
 ```
+
+Install the tarball and its exact peer in your consuming project. See the [package guide](lib/bpmn-plugin/README.md) for the install command and browser example. For the existing npm release, pair plugin 0.1.1 with Mermaid 12.4.1. It cannot render on the new host.
 
 ```typescript
 import mermaid from 'mermaid';
 import { bpmnPlugin } from '@okhp3/mermaid-diagram-bpmn';
 
-mermaid.initialize({ startOnLoad: false });
-await mermaid.registerExternalDiagrams([bpmnPlugin]);
-await mermaid.run();
-```
-
-Or render explicitly:
-
-```typescript
-const { svg } = await mermaid.render('my-diagram', `
-bpmn-beta
-start  s1  "Begin"
-task:user  t1  "Review"
-end    e1  "Done"
+mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
+await mermaid.registerPlugins([bpmnPlugin]);
+const source = `bpmn-beta
+start s1 "Begin"
+task:user t1 "Review"
+end e1 "Done"
 s1 --> t1
-t1 --> e1
-`);
-document.getElementById('output').innerHTML = svg;
+t1 --> e1`;
+const { svg } = await mermaid.render('review', source);
+const { text } = await mermaid.render('review-text', source, { format: 'ascii' });
 ```
+
+The host demo lets readers copy a text view of the participants, tasks and connections. Use the original `.mmd` source to edit or recreate the diagram.
 
 See the [Plugin Setup page](https://okhp3.github.io/mermaid-diagram-bpmn/plugin) for the full guide including version compatibility, testing notes, and DSL reference links.
 

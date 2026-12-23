@@ -15,10 +15,10 @@
  *       pnpm run brand:check:test
  */
 
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
@@ -30,6 +30,11 @@ const script    = resolve(__dirname, 'check-forge-profile.mjs');
 
 const REAL_FORGE_TOKENS = resolve(root, 'app/src/styles/forge-tokens.css');
 const REAL_INDEX_CSS    = resolve(root, 'app/src/index.css');
+const tempFiles = [];
+
+after(() => {
+  for (const path of tempFiles) rmSync(path, { force: true });
+});
 
 /** Spawn the check script and return { exitCode, stdout }. */
 function runCheck(env = {}) {
@@ -48,6 +53,7 @@ function runCheck(env = {}) {
 function writeTmp(content, suffix = '.css') {
   const path = join(tmpdir(), `bpmn-brand-test-${randomBytes(6).toString('hex')}${suffix}`);
   writeFileSync(path, content, 'utf-8');
+  tempFiles.push(path);
   return path;
 }
 
@@ -56,6 +62,18 @@ function writeTmp(content, suffix = '.css') {
 test('exits 0 with real forge-tokens.css and index.css (no drift)', () => {
   const { exitCode } = runCheck();
   assert.equal(exitCode, 0, 'brand:check should exit 0 with the real source files');
+});
+
+test('checks all grid sizes with CRLF profile fixtures', () => {
+  const profile = readFileSync(resolve(root, 'brand-styles/profiles/okhp3-forge.yaml'), 'utf-8');
+  const diagramProfile = readFileSync(resolve(root, 'brand-styles/profiles/okhp3-forge-diagram.yaml'), 'utf-8');
+  const { exitCode, stdout } = runCheck({
+    FORGE_PROFILE_OVERRIDE: writeTmp(profile.replace(/\r?\n/g, '\r\n'), '.yaml'),
+    DIAGRAM_PROFILE_OVERRIDE: writeTmp(diagramProfile.replace(/\r?\n/g, '\r\n'), '.yaml'),
+  });
+
+  assert.equal(exitCode, 0, stdout);
+  assert.doesNotMatch(stdout, /could not extract expected value from profile/);
 });
 
 // ─── 2. Drift in forge-tokens.css ────────────────────────────────────────────

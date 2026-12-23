@@ -22,7 +22,7 @@
  * Backing evidence files:
  *   app/src/lib/__tests__/bpmn-plugin-integration.test.ts  — Mermaid integration test
  *   app/src/__tests__/mermaid-host-demo.test.tsx           — browser host test (no loose)
- *   fixtures/plugin-smoke/smoke.mjs                        — clean-install smoke (12 assertions)
+ *   fixtures/plugin-smoke/smoke.mjs                        — DOM-free packed consumer
  *   app/examples/01-linear-process.mmd                     — flat diagram corpus
  *   app/examples/08-purchase-order-approval.mmd            — pool/lane corpus
  */
@@ -260,7 +260,7 @@ export const PLUGIN_CAPABILITIES: PluginCapability[] = [
     id: 'plugin-package',
     label: '@okhp3/mermaid-diagram-bpmn package',
     tier: 'packaged',
-    evidence: 'fixtures/plugin-smoke/smoke.mjs — 12/12 smoke assertions pass on clean install',
+    evidence: 'fixtures/plugin-smoke/smoke.mjs checks the installed tarball with a real host in Node.',
     note: 'npm pack produces dist/index.mjs, dist/index.cjs, dist/index.d.ts, dist/index.d.cts',
   },
   {
@@ -273,14 +273,13 @@ export const PLUGIN_CAPABILITIES: PluginCapability[] = [
     id: 'real-browser-default-security',
     label: 'Component does not pass securityLevel:"loose" to mermaid.initialize()',
     tier: 'implemented',
-    evidence: 'mermaid-host-demo.test.tsx — mocked unit test asserts init call omits securityLevel:"loose". Live route /mermaid-host-demo confirms real-browser rendering manually. Automated Playwright E2E is deferred (task #185).',
-    note: 'Tier is "implemented" (mocked unit test, not real mermaid.render()). Automated real-browser E2E would upgrade this to browser-verified.',
+    evidence: 'app/e2e/host-demo.spec.ts checks real SVG, metadata, process text and downloads in the browser.',
   },
   {
     id: 'theme-variable-binding',
     label: 'Live theme-variable binding (FR-018)',
     tier: 'source-verified',
-    evidence: 'bpmn-plugin-integration.test.ts — "FR-018: live theme-variable binding" describe block',
+    evidence: 'bpmn-plugin-integration.test.ts checks concurrent renders with independent theme variables.',
   },
 ];
 

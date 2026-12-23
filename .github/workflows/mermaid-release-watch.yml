@@ -40,7 +40,12 @@ jobs:
         if: steps.release.outputs.dispatch == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run coordinated-dependency-updates.yml --repo "$GITHUB_REPOSITORY" --ref main
+        run: |
+          run_url="$(gh workflow run coordinated-dependency-updates.yml --repo "$GITHUB_REPOSITORY" --ref main)"
+          if [ -n "$run_url" ]; then
+            printf '%s\n' "$run_url"
+            printf '\n[Coordinated compatibility run](%s)\n' "$run_url" >> "$GITHUB_STEP_SUMMARY"
+          fi
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:

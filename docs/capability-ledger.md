@@ -1,13 +1,11 @@
 # Capability Ledger
 
-**Current baseline:** 2026-08-22 — see [Maturity Evidence Baseline](maturity-evidence-baseline-2026-08-22.md)
+**Historical baseline:** 2026-08-22 — see [Maturity Evidence Baseline](maturity-evidence-baseline-2026-08-22.md)
 **Historical baselines:** 2026-08-04, 2026-08-06, 2026-08-07, and 2026-08-20 remain below for dated context.
 **Verified by:** PRD-04 Phase 0 baseline run (Task #178)  
 **Environment:** Linux (Replit), pnpm 10.26.1, Node.js 24
 
-**Current application test total:** 846 passing tests as of 2026-08-23. This is the
-maintained live total; dated counts in the evidence records below describe the
-run that produced each historical baseline.
+**Current source build** · `@okhp3/mermaid-diagram-bpmn@0.2.0` targets the new Mermaid 13 plugin API. The [compatibility record](mermaid-compatibility.md) separates this build from the npm release. See the [release checklist](../app/docs/release-checklist.md) for the current test count. Dated entries below keep their original package versions and results.
 
 All commands were run from a clean `pnpm install` on the current checkout.
 No results were assumed from prior session notes.

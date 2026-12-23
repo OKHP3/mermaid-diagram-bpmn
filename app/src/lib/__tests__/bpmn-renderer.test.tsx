@@ -50,6 +50,20 @@ s1 --> t1
 t1 --> e1
 t1 --- n1`;
 
+it('renders a labeled self loop with an arrow and a separate forward flow', () => {
+  const { container, getByText } = render(<BpmnRenderer source={`bpmn-beta
+task review "Review"
+end done "Done"
+review --> review: "Retry"
+review --> done`} />);
+  const loop = container.querySelector('polyline.bpmn-flow-conditional');
+  expect(loop?.getAttribute('points')?.split(' ')).toHaveLength(4);
+  expect(loop?.getAttribute('marker-end')).toBe('url(#arrowhead)');
+  expect(loop?.getAttribute('fill')).toBe('none');
+  expect(getByText('Retry').parentElement).toBe(loop?.parentElement);
+  expect(container.querySelectorAll('line.bpmn-flow-sequence')).toHaveLength(1);
+});
+
 describe('BpmnRenderer — interactive behaviour', () => {
   beforeEach(() => {
     mockNavigate.mockReset();

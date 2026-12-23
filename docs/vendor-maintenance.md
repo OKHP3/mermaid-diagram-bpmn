@@ -22,10 +22,12 @@ also be dispatched manually. It maintains one candidate branch and review PR.
    official release indexes. CI reads `.node-version` and `.python-version`.
    Node types follow that LTS major. The selected pnpm version is exact in
    `packageManager` and is installed before regenerating lockfiles.
-4. Synchronize Mermaid's source target, exact source-package peer declaration,
+4. Use the later of the npm and official GitHub release times for Mermaid on both schedules. Synchronize Mermaid's source target, exact source-package peer declaration,
    fixture, CDN example/tests, current documentation, and release manifest.
    Historical evidence is excluded from synchronization and covered by tests.
-5. Install and build the packed-plugin fixture to regenerate its isolated
+5. Refresh transitive resolutions within their parent ranges with
+   `pnpm -r update --depth Infinity --lockfile-only --no-save`. Use a frozen
+   install to verify that lockfile. Install and build the packed-plugin fixture to regenerate its isolated
    lockfile, then commit the candidate and workspace lockfile. The fixture's
    local-tarball lockfile remains ignored under the existing repository policy;
    its direct vendor versions are exact and every CI run rebuilds the fixture.
@@ -36,6 +38,8 @@ also be dispatched manually. It maintains one candidate branch and review PR.
    are retried on the next run. Conflicting branches fail for maintainer review;
    history is never force-pushed. No update is automatically merged or published
    to npm. Merging the reviewed PR triggers the normal validated Pages workflow.
+
+A blocked update names the selected Mermaid version and failing stage in the job summary. When GitHub CLI returns a dispatch URL, the watch summary links directly to the coordinated run.
 
 The **Mermaid release detection** workflow runs hourly at minute 23 and can be
 manually dispatched. It compares stable, dated, nondeprecated npm releases with
@@ -68,53 +72,30 @@ run**; they are additional to the explicit CI already linked in the PR. The
 repository must allow Actions to create pull requests. The updater uses scoped
 contents, pull-request, and Actions write permissions and does not approve PRs.
 
-## Supported-runtime exceptions, reviewed November 2, 2026
+## Runtime decisions reviewed December 22, 2026
 
-| Component | Selected policy | Reason / follow-through |
+| Component | Selection | Follow-through |
 | --- | --- | --- |
-| pnpm | Latest stable 11.x (11.28.10 at review) | pnpm 12.17.0 is newer, but its two-document lockfile currently prevents GitHub dependency-graph security alerts. Review GitHub support before changing `pnpmMajor` in `.github/vendor-update-policy.json`; test the lock parser and both operating systems. |
-| Replit Node | Provider module `nodejs-24`, observed 24.22.1 | Replit Free exposes Node 20/22/24, not 26. Node 24 remains supported LTS and meets Mermaid 12 requirements. CI uses the current LTS, initially 26.13.0. Recheck module availability monthly and after a provider change. |
-| Replit Python | Provider module `python-3.11` | Replit exposes modules through 3.13; none is currently in the Python bugfix-support phase. Python is maintenance tooling only. CI tests the current stable Python, initially 3.15.2. Recheck provider availability monthly; do not describe the Replit runtime as upgraded. |
-| Fresh releases | Wait 24 hours | At review, Tailwind 4.3.4, plugin-react 6.2.1, and Vitest 5.1.0 were too new. The next eligible daily candidate selects them automatically after maturity and must pass full CI. |
-| Host OS, Nix, browsers | Provider/Playwright-managed | Do not independently replace Playwright's browser revisions or claim unobserved native package versions. Reinstall the browsers selected by the pinned Playwright release. |
-
-This is an update proposal system with explicit compatibility gates. A passing
-package lookup is not evidence of runtime compatibility, successful deployment,
-or publication of a new npm package. Review the exception table monthly and
-when a CI run fails; no premium Replit mode is required by this workflow.
+| pnpm | 12.30.1 | GitHub now reads the application document of pnpm 12 lockfiles. The inventory validates both the package manager and application documents. Use the declared native pnpm or a recent Corepack with pnpm 12 support. Corepack 0.34.2 looks for an obsolete pnpm.cjs entry. |
+| Node and Python | 26.15.1 LTS and 3.15.3 in CI | Replit declares Node 24, Python 3.11 and stable-25_05. Confirm available modules and test the provider environment before changing them. Python is maintenance-only. |
+| Maturity | 24 hours | At review, plugin-react 6.4.0 and lucide-react 1.95.0 were too new. Select newly eligible versions on the next coordinated run. |
+| Browsers and system dependencies | Playwright and provider managed | Install the revisions selected by Playwright. Keep native platform and manual accessibility evidence separate. |
 
 Sources: [Mermaid releases](https://github.com/mermaid-js/mermaid/releases),
 [Node support](https://nodejs.org/en/about/previous-releases),
 [Python support](https://devguide.python.org/versions/),
-[GitHub pnpm support limitation](https://docs.github.com/en/code-security/reference/supply-chain-security/supported-ecosystems-and-repositories),
+[GitHub pnpm support](https://docs.github.com/en/code-security/reference/supply-chain-security/supported-ecosystems-and-repositories),
 [GitHub workflow triggers](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow).
 
 ## Local maintenance
 
-### License evidence after the pnpm 11 migration
+### License and dependency checks
 
-The release gate scans all workspace dependencies with `licenses list
---recursive --json`. This static application's runtime imports are declared in
-`devDependencies`; `--prod` at the workspace root would silently omit them.
-Empty or malformed scans fail. The package-manager gate compares the actual
-running version with the exact manifest declaration instead of an old constant.
+Scan every workspace dependency with `pnpm licenses list --recursive --json`. The application imports runtime libraries declared as development dependencies. Empty and malformed license scans fail. The release gate verifies the running package manager against the exact manifest pin.
 
-Mermaid bundles `elkjs` under EPL-2.0, an approved weak-copyleft license in this
-project's release policy. `khroma@2.1.0` lacks SPDX metadata, but its installed
-`license` file is MIT; the gate verifies the reviewed file's SHA-256. Every
-production build includes `third-party-notices.txt` with both installed vendor
-license texts and upstream source locations. These libraries are unmodified.
-For `elkjs@0.12.1`, the publisher declares `EPL-2.0 OR GPL-3.0-or-later`.
-The gate selects the already approved EPL-2.0 alternative only for that exact
-package, version and expression, and verifies every installed `LICENSE.md`
-against SHA-256 `637e81f4a1b6b4079535c499fca05e238cf7605c1ff5b76d60d7da7ce96700c9`.
-The installed file matches the publisher's
-[release source license](https://github.com/kieler/elkjs/blob/624ae90aa37110033a8af59c5ccbb292708b4317/LICENSE.md)
-and [manifest](https://github.com/kieler/elkjs/blob/624ae90aa37110033a8af59c5ccbb292708b4317/package.json).
-Changed bytes, versions, missing files and unreviewed expressions still block
-release. This does not add GPL-only or AND expressions to the allowed licenses.
-Sources: [ELK license](https://github.com/kieler/elkjs/blob/master/LICENSE.md)
-and [Khroma license](https://github.com/fabiospampinato/khroma/blob/master/license).
+Mermaid 13 supplies its own `LICENSE` and `THIRD_PARTY_NOTICES`. The build emits both files together as `third-party-notices.txt`. The old ELK and Khroma exceptions have been removed. Neither library occurs in the current graph.
+
+The workspace pins the existing transitive selector parser to 6.1.6 and minimatch to 11.0.20 for [the selector parser advisory](https://github.com/advisories/GHSA-rj75-hqrm-r3gf) and the minimatch [glob](https://github.com/advisories/GHSA-g3hv-75wg-m249) and [escaping](https://github.com/advisories/GHSA-c859-jr93-m5j4) advisories. Retest Tailwind typography and skill archiving when their parents change.
 
 Three Replit Vite tools have missing license metadata. The gate records their
 exact reviewed versions separately, and the Vite configuration includes them
@@ -139,8 +120,4 @@ Run full CI before merge. On Windows, use `pnpm run plugin:smoke` so child
 processes inherit the selected package manager. The plugin declaration-copy
 step uses Node APIs and does not require Unix `cp`.
 
-In Replit, prefix these commands with `corepack`: its Nix pnpm 10 launcher was
-observed looping during the pnpm 11 migration. Corepack invokes the declared
-version directly. Replit's artifact commands and post-merge hook use this path;
-the hook sets `CI=true` for unattended replacement of the generated dependency
-directory during a package-manager migration. No paid Agent mode is needed.
+Replit uses `bash scripts/replit-pnpm.sh`. Verify that it reports the exact manifest pin before starting a migration. The older bundled launcher can fail on native pnpm packages. The post-merge hook sets `CI=true` for unattended dependency restoration.

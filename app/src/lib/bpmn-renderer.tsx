@@ -319,34 +319,46 @@ function renderFlow(flow: BpmnFlow, layout: BpmnLayout) {
   const toNode = layout.nodes.find(n => n.id === flow.target);
   if (!layoutEdge || !fromNode || !toNode) return null;
 
-  const start = layoutEdge.points[0];
-  const end = layoutEdge.points[1];
-  const dx = end.x - start.x;
-  const dy = end.y - start.y;
-  const dist = Math.sqrt(dx * dx + dy * dy);
-  if (dist === 0) return null;
-
-  const fromRadius = Math.max(fromNode.width, fromNode.height) / 2;
-  const toRadius = Math.max(toNode.width, toNode.height) / 2;
-  const p1 = { x: start.x + dx * (fromRadius / dist), y: start.y + dy * (fromRadius / dist) };
-  const p2 = { x: end.x - dx * (toRadius / dist), y: end.y - dy * (toRadius / dist) };
-  const midX = (p1.x + p2.x) / 2;
-  const midY = (p1.y + p2.y) / 2;
-
   const isMessage = flow.kind === 'message';
   const isDefault = flow.kind === 'default';
   const isAssociation = flow.kind === 'association';
+  const edgeProps = {
+    className: isAssociation ? 'bpmn-flow--association' : `bpmn-flow-${flow.kind}`,
+    strokeWidth: 1.8,
+    strokeDasharray: isAssociation ? '2 3' : undefined,
+    markerEnd: isAssociation ? undefined : (isMessage ? 'url(#arrowhead-msg)' : 'url(#arrowhead)'),
+    markerStart: isDefault ? 'url(#slash-marker)' : undefined,
+  };
+
+  let graphic: React.ReactNode;
+  let midX: number;
+  let midY: number;
+  if (layoutEdge.points.length > 2) {
+    const trackIndex = layoutEdge.points.length / 2;
+    const trackStart = layoutEdge.points[trackIndex - 1];
+    const trackEnd = layoutEdge.points[trackIndex];
+    midX = (trackStart.x + trackEnd.x) / 2;
+    midY = trackStart.y;
+    graphic = <polyline points={layoutEdge.points.map(p => `${p.x},${p.y}`).join(' ')} fill="none" {...edgeProps} />;
+  } else {
+    const [start, end] = layoutEdge.points;
+    const dx = end.x - start.x;
+    const dy = end.y - start.y;
+    const dist = Math.sqrt(dx * dx + dy * dy);
+    if (dist === 0) return null;
+
+    const fromRadius = Math.max(fromNode.width, fromNode.height) / 2;
+    const toRadius = Math.max(toNode.width, toNode.height) / 2;
+    const p1 = { x: start.x + dx * (fromRadius / dist), y: start.y + dy * (fromRadius / dist) };
+    const p2 = { x: end.x - dx * (toRadius / dist), y: end.y - dy * (toRadius / dist) };
+    midX = (p1.x + p2.x) / 2;
+    midY = (p1.y + p2.y) / 2;
+    graphic = <line x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y} {...edgeProps} />;
+  }
 
   return (
     <g key={`flow-${flow.id}`}>
-      <line
-        x1={p1.x} y1={p1.y} x2={p2.x} y2={p2.y}
-        className={isAssociation ? 'bpmn-flow--association' : `bpmn-flow-${flow.kind}`}
-        strokeWidth={1.8}
-        strokeDasharray={isAssociation ? '2 3' : undefined}
-        markerEnd={isAssociation ? undefined : (isMessage ? 'url(#arrowhead-msg)' : 'url(#arrowhead)')}
-        markerStart={isDefault ? 'url(#slash-marker)' : undefined}
-      />
+      {graphic}
       {flow.label && (
         <text x={midX} y={midY - 8} textAnchor="middle" fontSize="10" className="bpmn-text-muted">
           {flow.label}

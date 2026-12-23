@@ -10,15 +10,23 @@ Write readable process models as a Markdown code fence. No XML. No bpmn-js runti
 
 ---
 
-## Install
+## Install the source build
 
-```bash
-npm install --save-exact @okhp3/mermaid-diagram-bpmn@0.1.1
-# peer dependency
-npm install --save-exact mermaid@12.4.1
+This guide covers the 0.2.0 candidate for Mermaid 13. The npm release 0.1.1 uses the older API. For that release, keep Mermaid at 12.4.1.
+
+From a checkout of BPMN for Mermaid, run
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run plugin:build
+pnpm --dir lib/bpmn-plugin pack
 ```
 
----
+In your consuming project, replace the path below with the actual tarball path.
+
+```sh
+npm install --save-exact mermaid@13.0.0 /path/to/lib/bpmn-plugin/okhp3-mermaid-diagram-bpmn-0.2.0.tgz
+```
 
 ## Usage
 
@@ -27,14 +35,14 @@ import mermaid from 'mermaid';
 import { bpmnPlugin } from '@okhp3/mermaid-diagram-bpmn';
 
 mermaid.initialize({ startOnLoad: false });
-await mermaid.registerExternalDiagrams([bpmnPlugin]);
+await mermaid.registerPlugins([bpmnPlugin]);
 await mermaid.run();
 ```
 
 Or render explicitly:
 
 ```typescript
-const { svg } = await mermaid.render('my-diagram', `
+const source = `
 bpmn-beta
 accTitle: Purchase Approval
 accDescr: A simple purchase approval flow.
@@ -47,43 +55,32 @@ end    e2  "Rejected"
 
 s1 --> t1
 t1 --> g1
-g1 --> e1 : "yes"
-g1 --> e2 : "no"
-`);
-
-document.getElementById('output').innerHTML = svg;
+g1 --> e1: "yes"
+g1 --> e2: "no"
+`;
+const { svg } = await mermaid.render('my-diagram', source);
+const { text } = await mermaid.render('process-review', source, { format: 'ascii' });
+console.log(text);
 ```
 
 ### Browser CDN (native ESM)
 
-For a no-bundler proof, use the exact tested pair below in a modern browser:
+Place the built `dist/index.mjs` beside the HTML file as `bpmn-plugin.mjs`. Serve both files over HTTP. The application build supplies this module beside `browser-cdn-example.html`.
 
 ```html
 <script type="module">
   const [{ default: mermaid }, { bpmnPlugin }] = await Promise.all([
-    import('https://cdn.jsdelivr.net/npm/mermaid@12.4.1/+esm'),
-    import('https://cdn.jsdelivr.net/npm/@okhp3/mermaid-diagram-bpmn@0.1.1/dist/index.mjs'),
+    import('https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.esm.min.mjs'),
+    import('./bpmn-plugin.mjs'),
   ]);
   mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
-  await mermaid.registerExternalDiagrams([bpmnPlugin]);
+  await mermaid.registerPlugins([bpmnPlugin]);
   const { svg } = await mermaid.render('my-diagram', 'bpmn-beta\nstart s1 "Begin"\nend e1 "Done"\ns1 --> e1');
   document.getElementById('output').innerHTML = svg;
 </script>
 ```
 
-This is a supported proof for `mermaid@12.4.1` with
-`@okhp3/mermaid-diagram-bpmn@0.1.1`, using native browser ESM and the default
-strict Mermaid security boundary. The plugin must load after Mermaid
-registration is available; the example registers it explicitly before
-rendering. Other Mermaid releases, CommonJS `<script>` tags, legacy browsers,
-and arbitrary script-loader environments are outside this contract. A failed
-network import or render should be surfaced to the page as an error rather than
-silently treated as a successful diagram.
-
-The repository contains the standalone proof at
-`app/public/browser-cdn-example.html`. The repeatable
-`pnpm run check:browser-cdn` gate verifies the exact URLs and their HTTP
-responses.
+The example uses `mermaid@13.0.0` and the local plugin module under strict security. The browser tests cover CDN failure, rendering and the same-origin plugin response. Node callers can render SVG and text directly without a document or DOM shim. Choose `mermaid/slim` for a host that only needs explicitly registered diagrams.
 
 ---
 
@@ -99,7 +96,7 @@ responses.
 | AND gateway | `and <id> "<label>"` | `and g2 "Split"` |
 | OR gateway | `or <id> "<label>"` | `or g3 "Branch"` |
 | Sequence flow | `<from> --> <to>` | `s1 --> t1` |
-| Labeled flow | `<from> --> <to> : "<label>"` | `g1 --> e1 : "yes"` |
+| Labeled flow | `<from> --> <to>: "<label>"` | `g1 --> e1: "yes"` |
 | Pool | `pool <id> "<label>" { ... }` | see below |
 | Lane | `lane <id> "<label>" { ... }` | inside a pool |
 
@@ -130,15 +127,15 @@ pool order "Order Process" {
 
 | Plugin version | Mermaid target |
 |---|---|
-| 0.1.x | `mermaid@12.4.1` |
+| 0.2.0 source candidate | `mermaid@13.0.0` |
 
 The current repository build exports `MERMAID_VERSION_TARGET` for version-pin
 assertions. The previously published 0.1.1 package retains its original build
-target; the tested CDN pairing above does not republish that package.
+target and requires the legacy host API.
 
 ```typescript
 import { MERMAID_VERSION_TARGET } from '@okhp3/mermaid-diagram-bpmn';
-console.log(MERMAID_VERSION_TARGET); // '12.4.1'
+console.log(MERMAID_VERSION_TARGET); // '13.0.0'
 ```
 
 ---

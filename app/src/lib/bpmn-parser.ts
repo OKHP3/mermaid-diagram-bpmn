@@ -77,7 +77,7 @@ export function parse(source: string): BpmnDb {
       if (currentLaneRef) throw new ParseError(`Line ${sourceLine}: nested lanes are not supported`, sourceLine, 'NESTED_LANE');
       const laneId = laneMatch[1];
       const laneLabel = laneMatch[2];
-      db.addLane({ id: laneId, label: laneLabel, poolId: pool.id });
+      db.addLane({ id: laneId, label: laneLabel, poolId: pool.id, sourceLine });
       const poolObj = db.getPools().find(p => p.id === pool.id);
       if (poolObj) poolObj.laneIds.push(laneId);
       currentLaneRef = { type: 'lane', id: laneId };

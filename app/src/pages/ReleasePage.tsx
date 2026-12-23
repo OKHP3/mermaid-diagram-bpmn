@@ -146,7 +146,7 @@ export default function ReleasePage() {
         </h1>
         <p className="mt-2 text-sm text-muted-foreground max-w-2xl">
           Machine-generated reference for package versions, compatibility targets, source commit,
-          and capability evidence tiers. Regenerated from canonical sources on every build; CI
+          and dated evidence. The npm release 0.1.1 uses the legacy API. CI
           fails if this file diverges from{" "}
           <code className="font-mono text-xs bg-muted px-1 py-0.5 rounded">
             lib/bpmn-plugin/package.json
@@ -169,14 +169,14 @@ export default function ReleasePage() {
           id="identity-heading"
           className="forge-eyebrow mb-4"
         >
-          Package identity
+          Source package identity
         </h2>
         <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-5">
           <MetaField icon={Package} label="Package">
             {m.pluginPackage}
           </MetaField>
 
-          <MetaField icon={Package} label="Plugin version">
+          <MetaField icon={Package} label="Source plugin version">
             {m.pluginVersion}
           </MetaField>
 

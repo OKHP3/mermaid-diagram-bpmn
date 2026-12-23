@@ -483,3 +483,12 @@ test('validate-content exits 1 when Home.tsx contains the retired "first standar
     `output should mention the banned phrase; got:\n${outputCaps}`,
   );
 });
+
+test('a legacy npm version cannot masquerade as the current source pair', () => {
+  const old = readFileSync(REAL_VERSION_DOC, 'utf-8').replace(
+    /Current source pair .*?@okhp3\/mermaid-diagram-bpmn@\d+\.\d+\.\d+/,
+    'Current source pair @okhp3/mermaid-diagram-bpmn@0.1.1',
+  );
+  const { exitCode } = runValidator({ CONTENT_VERSION_DOC_OVERRIDE: writeTmp(old, '.md') });
+  assert.equal(exitCode, 1);
+});

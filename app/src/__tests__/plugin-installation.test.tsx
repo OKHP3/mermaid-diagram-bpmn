@@ -6,13 +6,12 @@
  * Scope:
  *   - All main sections are present
  *   - Copy button is present on every code block with correct aria-label
- *   - npm publication status badge is rendered and shows published state
+ *   - Source and legacy npm installations use their own version pairs
+ *   - Browser installation uses the downloadable ES module and the exact CDN pin
  *   - Host-demo link is present and labeled as browser-verified
  *   - Known limits section lists all five expected limits
  *   - Version compatibility table shows the exact MERMAID_VERSION_TARGET
  *   - Resources section includes GitHub repo, issue tracker, and CONTRIBUTING link
- *   - Page does not use "npm install" language when NPM_PUBLISHED is false
- *     (tested indirectly via the status badge content)
  *
  * @vitest-environment happy-dom
  */
@@ -48,9 +47,9 @@ describe("PluginInstallation — section presence", () => {
     expect(screen.getByTestId("section-install")).not.toBeNull();
   });
 
-  it("renders the Register and render section", () => {
+  it("renders the Mermaid 13 registration section", () => {
     setup();
-    expect(screen.getByTestId("section-register")).not.toBeNull();
+    expect(screen.getByTestId("code-register").textContent).toContain("import mermaid from 'mermaid/slim'");
   });
 
   it("renders the Browser-verified demo section", () => {
@@ -107,25 +106,35 @@ describe("PluginInstallation — copy buttons", () => {
 
 // ── npm publication status badge ──────────────────────────────────────────────
 
-describe("PluginInstallation — npm status badge", () => {
-  it("renders the npm status badge", () => {
+describe("PluginInstallation installation paths", () => {
+  it("identifies the published npm release as the legacy plugin", () => {
     setup();
-    expect(screen.getByTestId("npm-status-badge")).not.toBeNull();
+    const legacy = screen.getByRole("link", { name: "plugin 0.1.1 on npm" });
+    expect(legacy.getAttribute("href")).toContain("/v/0.1.1");
+    expect(screen.getByTestId("code-install-legacy").querySelector("code")?.textContent).toBe(
+      "npm install --save-exact @okhp3/mermaid-diagram-bpmn@0.1.1 mermaid@12.4.1",
+    );
   });
 
-  it("badge shows 'published' state when NPM_PUBLISHED is true", () => {
+  it("installs the source tarball with the current exact Mermaid pin", () => {
     setup();
-    const badge = screen.getByTestId("npm-status-badge");
-    // The badge text should contain 'published' when live
-    expect(badge.textContent!.toLowerCase()).toContain("published");
+    expect(screen.getByTestId("code-build-source").textContent).toContain("pnpm plugin:build");
+    const command = screen.getByTestId("code-install").querySelector("code")?.textContent;
+    expect(command).toContain(`npm install --save-exact mermaid@${MERMAID_VERSION_TARGET} `);
+    expect(command).toContain("/lib/bpmn-plugin/okhp3-mermaid-diagram-bpmn-");
+    expect(command).toMatch(/\.tgz"$/);
   });
 
-  it("both published install commands save exact pins for the tested Mermaid target", () => {
+  it("uses the standalone ES module and an exact Mermaid CDN pin for the browser", () => {
     setup();
-    const section = screen.getByTestId("section-install");
-    expect(section.textContent).toMatch(/npm install --save-exact @okhp3\/mermaid-diagram-bpmn@\d+\.\d+\.\d+ mermaid@/);
-    expect(section.textContent).toMatch(/pnpm add --save-exact @okhp3\/mermaid-diagram-bpmn@\d+\.\d+\.\d+ mermaid@/);
-    expect(section.textContent?.split(`mermaid@${MERMAID_VERSION_TARGET}`).length).toBe(3);
+    const download = screen.getByRole("link", { name: "Download the BPMN plugin ES module" });
+    expect(download.hasAttribute("download")).toBe(true);
+    expect(download.getAttribute("href")).toBe(`${import.meta.env.BASE_URL}bpmn-plugin.mjs`);
+    const example = screen.getByRole("link", { name: "Open the standalone browser example" });
+    expect(example.getAttribute("href")).toBe(`${import.meta.env.BASE_URL}browser-cdn-example.html`);
+    const snippet = screen.getByTestId("code-browser").querySelector("code")?.textContent;
+    expect(snippet).toContain("import { bpmnPlugin } from './bpmn-plugin.mjs'");
+    expect(snippet).toContain(`mermaid@${MERMAID_VERSION_TARGET}/dist/mermaid.esm.min.mjs`);
   });
 });
 
@@ -201,9 +210,10 @@ describe("PluginInstallation — known limits", () => {
     expect(screen.getByTestId("known-limit-auto-layout")).not.toBeNull();
   });
 
-  it("'security-level' limit is present", () => {
+  it("describes the plugin's scope and strict browser security", () => {
     setup();
-    expect(screen.getByTestId("known-limit-security-level")).not.toBeNull();
+    expect(screen.getByTestId("known-limit-descriptive")).not.toBeNull();
+    expect(screen.getByTestId("section-security").textContent).toContain("strict");
   });
 
   it("known limits section links to the issue tracker", () => {
