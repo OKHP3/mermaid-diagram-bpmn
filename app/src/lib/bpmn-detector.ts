@@ -1,15 +1,15 @@
-// DiagramDetector contract: (text: string, config?: MermaidConfig) => boolean
-// The config parameter is accepted but unused — detection is purely text-based.
+/** The diagram id that `mermaid.detectType()` returns. */
 export const DETECTOR_KEY = 'BPMNDiagram';
 
-export function detect(text: string, _config?: Record<string, unknown>): boolean {
-  const stripped = text
-    .replace(/^---[\s\S]*?---\n?/, '')
-    .replace(/%%\{[\s\S]*?\}%%\n?/g, '')
-    .replace(/%%[^\n]*\n?/g, '')
-    .split('\n')
-    .map(l => l.trim())
-    .filter(l => l.length > 0);
-
-  return stripped[0] === 'bpmn-beta';
+/**
+ * Whether `text` is a bpmn-beta diagram: its first statement is the keyword,
+ * with an optional direction after it. Front matter, directives and comments
+ * before it are skipped.
+ */
+export function detect(text: string, _config?: Readonly<Record<string, unknown>>): boolean {
+  const body = text
+    .replace(/^\s*---\s*\n[\s\S]*?\n\s*---\s*(?:\n|$)/, '')
+    .replace(/%%\{[\s\S]*?\}%%/g, '');
+  const first = body.split('\n').map(line => line.trim()).find(line => line && !line.startsWith('%%'));
+  return first !== undefined && /^bpmn-beta(?:\s+(?:LR|RL|TB|TD|BT))?\s*(?:%%.*)?$/.test(first);
 }

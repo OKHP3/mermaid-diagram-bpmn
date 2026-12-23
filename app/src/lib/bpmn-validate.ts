@@ -39,7 +39,17 @@ export type ValidationErrorCode =
   /** A sequence/conditional/default flow connects nodes that belong to different pools. */
   | 'CROSS_POOL_SEQUENCE_FLOW'
   /** A gateway simultaneously acts as a split (>1 out) and a join (>1 in). */
-  | 'UNBALANCED_GATEWAY';
+  | 'UNBALANCED_GATEWAY'
+  /** A message flow connects two elements of one participant (BPMN 2.0.2, 9.4). */
+  | 'MESSAGE_FLOW_SAME_POOL'
+  /** A message flow starts or ends at a gateway (BPMN 2.0.2, table 7.4). */
+  | 'MESSAGE_FLOW_ON_GATEWAY'
+  /** A sequence flow crosses the border of an expanded sub-process (BPMN 2.0.2, 7.6.1). */
+  | 'FLOW_CROSSES_SUBPROCESS'
+  /** A sequence flow enters a start event or a boundary event. */
+  | 'START_EVENT_INFLOW'
+  /** A sequence flow leaves an end event. */
+  | 'END_EVENT_OUTFLOW';
 
 // ── Error type ────────────────────────────────────────────────────────────────
 
@@ -52,6 +62,8 @@ export interface ValidationError {
   readonly nodeId?: string;
   /** ID of the offending flow, when the error is flow-scoped. */
   readonly flowId?: string;
+  /** The id that nothing declares, for UNDEFINED_NODE_REF. */
+  readonly missingId?: string;
   /**
    * 1-based physical source line where the offending node or flow was declared.
    * Populated whenever the underlying `BpmnNode` or `BpmnFlow` carries a
@@ -98,22 +110,19 @@ type ValidationRule = (db: BpmnDb) => ValidationError[];
  */
 const ruleUndefinedNodeRef: ValidationRule = (db) => {
   const nodeIds = new Set(db.getNodes().map(n => n.id));
+  const poolIds = new Set(db.getPools().filter(pool => !pool.implicit).map(pool => pool.id));
   const errors: ValidationError[] = [];
 
   for (const flow of db.getFlows()) {
-    if (!nodeIds.has(flow.source)) {
+    // A message may be addressed to a participant as a whole.
+    const known = (id: string) => nodeIds.has(id) || (flow.kind === 'message' && poolIds.has(id));
+    for (const [role, id] of [['source', flow.source], ['target', flow.target]] as const) {
+      if (known(id)) continue;
       errors.push({
         code: 'UNDEFINED_NODE_REF',
-        message: `Flow references undefined source node "${flow.source}". Check that every node ID in a flow line is declared before use.`,
+        message: `Flow references undefined ${role} node "${id}". Check that every node ID in a flow line is declared before use.`,
         flowId: flow.id,
-        line: flow.sourceLine,
-      });
-    }
-    if (!nodeIds.has(flow.target)) {
-      errors.push({
-        code: 'UNDEFINED_NODE_REF',
-        message: `Flow references undefined target node "${flow.target}". Check that every node ID in a flow line is declared before use.`,
-        flowId: flow.id,
+        missingId: id,
         line: flow.sourceLine,
       });
     }
@@ -143,7 +152,8 @@ const ruleOrphanNode: ValidationRule = (db) => {
   const hasOutflow = new Set(connectingFlows.map(f => f.source));
 
   return db.getNodes()
-    .filter(n => !hasInflow.has(n.id) && !hasOutflow.has(n.id))
+    // A boundary event is connected by the activity it sits on.
+    .filter(n => n.attachedTo === undefined && !hasInflow.has(n.id) && !hasOutflow.has(n.id))
     .map(n => ({
       code: 'ORPHAN_NODE' as const,
       message: `Node "${n.label || n.id}" (${n.kind}) has no incoming or outgoing flows and is disconnected from the process. Connect it to the flow or remove it.`,
@@ -223,6 +233,50 @@ const ruleUnbalancedGateway: ValidationRule = (db) => {
   return errors;
 };
 
+/**
+ * Where BPMN allows connectors to start and end.
+ *
+ * Each of these draws, but a BPMN reader or tool would reject it, so the author
+ * should know. Section numbers refer to the OMG specification in `standards/`.
+ */
+const ruleConnections: ValidationRule = (db) => {
+  const byId = new Map(db.getNodes().map(n => [n.id, n]));
+  const errors: ValidationError[] = [];
+  const name = (id: string) => byId.get(id)?.label || id;
+
+  for (const flow of db.getFlows()) {
+    const src = byId.get(flow.source);
+    const tgt = byId.get(flow.target);
+    const add = (code: ValidationErrorCode, message: string) =>
+      errors.push({ code, message, flowId: flow.id, line: flow.sourceLine });
+
+    if (flow.kind === 'message') {
+      const from = src?.poolId ?? (src ? undefined : flow.source);
+      const to = tgt?.poolId ?? (tgt ? undefined : flow.target);
+      if (from !== undefined && from === to) {
+        add('MESSAGE_FLOW_SAME_POOL', `Message flow from "${name(flow.source)}" to "${name(flow.target)}" stays inside one pool. Use a sequence flow (-->) within a participant.`);
+      }
+      const gateway = [src, tgt].find(n => n?.kind === 'gateway');
+      if (gateway) {
+        add('MESSAGE_FLOW_ON_GATEWAY', `Message flows cannot connect to gateway "${name(gateway.id)}". Send or receive the message with a task or an event.`);
+      }
+      continue;
+    }
+    if (!SEQUENCE_KINDS.has(flow.kind) || !src || !tgt) continue;
+    if (src.parentId !== tgt.parentId) {
+      add('FLOW_CROSSES_SUBPROCESS', `Sequence flow from "${name(flow.source)}" to "${name(flow.target)}" crosses a sub-process border. Connect the sub-process itself.`);
+    }
+    if (tgt.kind === 'event' && (tgt.position === 'start' || tgt.attachedTo !== undefined)) {
+      add('START_EVENT_INFLOW', `${tgt.position === 'start' ? 'Start' : 'Boundary'} event "${name(flow.target)}" has an incoming sequence flow. Nothing can flow into it.`);
+    }
+    if (src.kind === 'event' && src.position === 'end') {
+      add('END_EVENT_OUTFLOW', `End event "${name(flow.source)}" has an outgoing sequence flow. Use an intermediate event if the process continues.`);
+    }
+  }
+
+  return errors;
+};
+
 // ── Rule registry ─────────────────────────────────────────────────────────────
 
 const RULES: ValidationRule[] = [
@@ -230,6 +284,7 @@ const RULES: ValidationRule[] = [
   ruleOrphanNode,
   ruleCrossPoolSequenceFlow,
   ruleUnbalancedGateway,
+  ruleConnections,
 ];
 
 // ── Public API ────────────────────────────────────────────────────────────────

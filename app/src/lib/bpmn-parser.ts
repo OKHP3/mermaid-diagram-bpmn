@@ -1,160 +1,754 @@
-import { BpmnDb, BpmnNode } from './bpmn-db';
+/**
+ * bpmn-parser.ts
+ *
+ * Reads bpmn-beta text into a `BpmnDb`.
+ *
+ * The rule that shapes this file: every line is either understood or reported.
+ * A process diagram that silently loses a step is worse than one that does not
+ * draw, so an unrecognized line is an error with a position and, where one is
+ * likely, the correction. Parsing continues after an error, so an author sees
+ * every problem at once.
+ *
+ * Two spellings of the same keyword are in use: this project's (`task:user t1`,
+ * braces, `~~>`) and the one proposed for Mermaid core in issue #8160
+ * (`user task t1`, indentation, `-.->`). Both are read. See DEC-027.
+ */
+
+import { BpmnDb } from './bpmn-db';
+import type { BpmnFlow, BpmnNode, EventTrigger } from './bpmn-db';
 import { ParseError } from './bpmn-error';
+import type { ParseErrorCode } from './bpmn-error';
 export { BpmnDb } from './bpmn-db';
 export { ParseError } from './bpmn-error';
 export type { ParseErrorCode } from './bpmn-error';
-export type { BpmnNode, BpmnFlow, BpmnPool, BpmnLane } from './bpmn-db';
+export type { BpmnNode, BpmnFlow, BpmnPool, BpmnLane, BpmnGroup, EventTrigger } from './bpmn-db';
 
-type ContextEntry = { type: 'pool'; id: string } | { type: 'lane'; id: string };
+// ── Vocabulary ────────────────────────────────────────────────────────────────
 
-const NODE_PATTERN = /^(start|end|intermediate|subprocess|task(?::[a-zA-Z]+)?|xor|or|and|note)\s+([a-zA-Z0-9_]+)\s+"([^"]*)"$/;
-const POOL_PATTERN = /^pool\s+([a-zA-Z0-9_]+)\s+"([^"]*)"\s*\{?$/;
-const LANE_PATTERN = /^lane\s+([a-zA-Z0-9_]+)\s+"([^"]*)"\s*\{?$/;
-const COND_FLOW_PATTERN = /^([a-zA-Z0-9_]+)\s+-->\s+([a-zA-Z0-9_]+):\s+"([^"]*)"$/;
-const SEQ_FLOW_PATTERN = /^([a-zA-Z0-9_]+)\s+-->\s+([a-zA-Z0-9_]+)$/;
-const DEF_FLOW_PATTERN = /^([a-zA-Z0-9_]+)\s+==>\s+([a-zA-Z0-9_]+)$/;
-const MSG_FLOW_PATTERN = /^([a-zA-Z0-9_]+)\s+~~>\s+([a-zA-Z0-9_]+)$/;
-const ASSOCIATION_FLOW_PATTERN = /^([a-zA-Z0-9_]+)\s+---\s+([a-zA-Z0-9_]+)$/;
+type Position = 'start' | 'intermediate' | 'throw' | 'boundary' | 'end';
 
-export function parse(source: string): BpmnDb {
+/** Which positions draw each trigger (BPMN 2.0.2, table 10.93). */
+export const EVENT_TRIGGERS: Readonly<Record<EventTrigger, readonly Position[]>> = {
+  message: ['start', 'intermediate', 'throw', 'boundary', 'end'],
+  timer: ['start', 'intermediate', 'boundary'],
+  conditional: ['start', 'intermediate', 'boundary'],
+  signal: ['start', 'intermediate', 'throw', 'boundary', 'end'],
+  error: ['boundary', 'end'],
+  escalation: ['throw', 'boundary', 'end'],
+  link: ['intermediate', 'throw'],
+  terminate: ['end'],
+  cancel: ['boundary', 'end'],
+  compensation: ['throw', 'boundary', 'end'],
+  multiple: ['start', 'intermediate', 'throw', 'boundary', 'end'],
+  'parallel-multiple': ['start', 'intermediate', 'boundary'],
+};
+
+export const TASK_TYPES = ['user', 'service', 'script', 'send', 'receive', 'manual', 'rule'] as const;
+export const DATA_ROLES = ['input', 'output', 'collection'] as const;
+
+const TASK_ALIASES: Readonly<Record<string, string>> = {
+  businessrule: 'rule', 'business-rule': 'rule', business_rule: 'rule',
+};
+
+type Declares =
+  | { block: 'pool' | 'lane' | 'group' }
+  | { kind: 'event'; at: Position }
+  | { kind: Exclude<BpmnNode['kind'], 'event'>; subtype?: string };
+
+/** Every word that can start a declaration. */
+export const KEYWORDS: Readonly<Record<string, Declares>> = {
+  pool: { block: 'pool' }, lane: { block: 'lane' }, group: { block: 'group' },
+  start: { kind: 'event', at: 'start' }, end: { kind: 'event', at: 'end' },
+  intermediate: { kind: 'event', at: 'intermediate' }, throw: { kind: 'event', at: 'throw' },
+  boundary: { kind: 'event', at: 'boundary' },
+  task: { kind: 'task' }, subprocess: { kind: 'subprocess' }, call: { kind: 'call' },
+  xor: { kind: 'gateway', subtype: 'xor' }, and: { kind: 'gateway', subtype: 'and' },
+  or: { kind: 'gateway', subtype: 'or' }, 'event-gateway': { kind: 'gateway', subtype: 'event' },
+  complex: { kind: 'gateway', subtype: 'complex' },
+  note: { kind: 'note' }, data: { kind: 'data' }, store: { kind: 'store' },
+  'data-input': { kind: 'data', subtype: 'input' }, 'data-output': { kind: 'data', subtype: 'output' },
+  'data-collection': { kind: 'data', subtype: 'collection' }, 'data-store': { kind: 'store' },
+};
+const lookup = (word: string) => (Object.hasOwn(KEYWORDS, word) ? KEYWORDS[word] : undefined);
+
+/** Words people reach for from other notations, and what to write instead. */
+const HINTS: Readonly<Record<string, string>> = {
+  gateway: 'xor (exclusive), and (parallel) or or (inclusive)', exclusive: 'xor', decision: 'xor', parallel: 'and', inclusive: 'or', fork: 'and', join: 'and',
+  activity: 'task', process: 'subprocess', step: 'task', usertask: 'task:user', servicetask: 'task:service',
+  event: 'start, intermediate or end', catch: 'intermediate', annotation: 'note', participant: 'pool', actor: 'pool',
+  swimlane: 'lane', database: 'store', document: 'data', stop: 'end', finish: 'end', begin: 'start',
+};
+
+// ── Results ───────────────────────────────────────────────────────────────────
+
+/** A problem in the source. Offsets are UTF-16 positions in the text given to the parser. */
+export interface SourceIssue {
+  severity: 'error' | 'warning';
+  code: ParseErrorCode;
+  message: string;
+  line: number;
+  start: number;
+  end: number;
+}
+
+export type TokenKind = 'keyword' | 'type' | 'id' | 'label' | 'operator' | 'brace' | 'text' | 'comment' | 'invalid';
+export interface SourceToken { kind: TokenKind; start: number; end: number }
+
+/** An id where it is written, for editors: definitions, references and rename. */
+export interface SourceSymbol {
+  name: string;
+  kind: 'node' | 'pool' | 'lane' | 'group';
+  role: 'def' | 'ref';
+  start: number;
+  end: number;
+}
+
+export interface SourceBlock { id: string; type: string; start: number; end: number }
+
+export interface ParsedSource {
+  db: BpmnDb;
+  issues: SourceIssue[];
+  tokens: SourceToken[];
+  symbols: SourceSymbol[];
+  /** Source span of every statement, by element or flow id. A block spans to its close. */
+  spans: SourceBlock[];
+}
+
+// ── Lexing one line ───────────────────────────────────────────────────────────
+
+type FlowKind = 'sequence' | 'default' | 'message' | 'association' | 'directed';
+interface Piece { text: string; start: number; end: number }
+type Lexeme = Piece & (
+  | { type: 'word' | 'open' | 'close' | 'colon' | 'junk' }
+  | { type: 'label'; closed: boolean }
+  | { type: 'flow'; flow: FlowKind; label?: Piece }
+);
+
+const WORD = /[\p{L}\p{N}_]+(?:-[\p{L}\p{N}_]+)*/uy;
+const OPERATORS: readonly (readonly [RegExp, FlowKind])[] = [
+  [/-\.+->/y, 'message'],
+  [/~~+>/y, 'message'],
+  [/==+>/y, 'default'],
+  [/--+>/y, 'sequence'],
+  [/\.\.+>/y, 'directed'],
+  [/---+(?![->])/y, 'association'],
+  [/\.\.\.+/y, 'association'],
+];
+const LABELED_FLOW = /--\s+(\S.*?)\s+--+>/y;
+const QUOTES: Readonly<Record<string, string>> = { '"': '"', "'": "'", '\u201c': '\u201d', '\u201d': '\u201d' };
+
+function at(pattern: RegExp, text: string, index: number): RegExpExecArray | null {
+  pattern.lastIndex = index;
+  return pattern.exec(text);
+}
+
+const unquote = (piece: Piece): Piece => {
+  const quoted = /^(["'\u201c])(.*)(["'\u201d])$/.exec(piece.text);
+  return quoted ? { ...piece, text: quoted[2] } : piece;
+};
+
+/** Mermaid's `#quot;` style entities, so a label can hold a double quote. */
+const decode = (text: string) => text
+  .replace(/\\(["'])/g, '$1')
+  .replace(/[#&](quot|amp|lt|gt|apos|\d{1,6});/g, (whole, name: string) => {
+    const named: Record<string, string> = { quot: '"', amp: '&', lt: '<', gt: '>', apos: "'" };
+    const code = Number(name);
+    return named[name] ?? (code > 31 && code <= 0x10ffff ? String.fromCodePoint(code) : whole);
+  });
+
+function lexLine(text: string, base: number, tokens: SourceToken[]): Lexeme[] {
+  const out: Lexeme[] = [];
+  const push = (lexeme: Lexeme) => out.push(lexeme);
+  let i = 0;
+  while (i < text.length) {
+    const char = text[i];
+    if (/\s/.test(char)) { i++; continue; }
+    if (text.startsWith('%%', i)) {
+      tokens.push({ kind: 'comment', start: base + i, end: base + text.length });
+      break;
+    }
+    const closing = QUOTES[char];
+    if (closing) {
+      let end = i + 1;
+      while (end < text.length && text[end] !== closing && !(closing === '\u201d' && text[end] === '"')) {
+        end += text[end] === '\\' ? 2 : 1;
+      }
+      const closed = end < text.length;
+      const stop = Math.min(text.length, closed ? end + 1 : end);
+      push({ type: 'label', text: decode(text.slice(i + 1, closed ? end : text.length)), closed, start: base + i, end: base + stop });
+      i = stop;
+      continue;
+    }
+    const word = at(WORD, text, i);
+    if (word) {
+      push({ type: 'word', text: word[0], start: base + i, end: base + i + word[0].length });
+      i += word[0].length;
+      continue;
+    }
+    if (char === '{' || char === '}') {
+      push({ type: char === '{' ? 'open' : 'close', text: char, start: base + i, end: base + i + 1 });
+      i++;
+      continue;
+    }
+    if (char === ':') {
+      push({ type: 'colon', text: char, start: base + i, end: base + i + 1 });
+      i++;
+      // After a flow, the rest of the line is its label, quoted or not.
+      if (out.some(lexeme => lexeme.type === 'flow')) {
+        const rest = /^(\s*)(["'\u201c].*?["'\u201d](?=\s*(?:%%.*)?$)|.*?)\s*(%%.*)?$/.exec(text.slice(i))!;
+        const start = i + rest[1].length;
+        if (rest[2]) {
+          const quote = QUOTES[rest[2][0]];
+          const closed = !quote || (rest[2].length > 1 && /["'\u201d]$/.test(rest[2]));
+          const body = unquote({ text: rest[2], start: base + start, end: base + start + rest[2].length });
+          push({ ...body, type: 'label', text: decode(body.text), closed });
+        }
+        if (rest[3]) tokens.push({ kind: 'comment', start: base + text.length - rest[3].length, end: base + text.length });
+        break;
+      }
+      continue;
+    }
+    const labeled = at(LABELED_FLOW, text, i);
+    if (labeled) {
+      const labelStart = i + labeled[0].indexOf(labeled[1], 2);
+      const label = unquote({ text: labeled[1], start: base + labelStart, end: base + labelStart + labeled[1].length });
+      push({ type: 'flow', flow: 'sequence', text: labeled[0], start: base + i, end: base + i + labeled[0].length, label: { ...label, text: decode(label.text) } });
+      i += labeled[0].length;
+      continue;
+    }
+    const operator = OPERATORS.flatMap(([pattern, flow]) => {
+      const match = at(pattern, text, i);
+      return match ? [{ text: match[0], flow }] : [];
+    })[0];
+    if (operator) {
+      const start = i;
+      i += operator.text.length;
+      const pipe = at(/\|([^|]*)\|/y, text, i);
+      let label: Piece | undefined;
+      if (pipe) {
+        const raw = unquote({ text: pipe[1].trim(), start: base + i + 1, end: base + i + 1 + pipe[1].length });
+        label = { ...raw, text: decode(raw.text) };
+        i += pipe[0].length;
+      }
+      push({ type: 'flow', flow: operator.flow, text: operator.text, start: base + start, end: base + i, label });
+      continue;
+    }
+    const junk = at(/[^\s\w"'{}:]+|./uy, text, i)!;
+    push({ type: 'junk', text: junk[0], start: base + i, end: base + i + junk[0].length });
+    i += junk[0].length;
+  }
+  return out;
+}
+
+// ── Suggestions ───────────────────────────────────────────────────────────────
+
+function distance(a: string, b: string): number {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) {
+      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    row = next;
+  }
+  return row[b.length];
+}
+
+/** The candidate closest to `word`, when it is close enough to be a typo. */
+export function closest(word: string, candidates: Iterable<string>): string | undefined {
+  const typed = word.toLowerCase();
+  let best: string | undefined;
+  let score = Math.max(1, Math.floor(typed.length / 3)) + 1;
+  for (const candidate of candidates) {
+    const d = distance(typed, candidate.toLowerCase());
+    if (d < score) { best = candidate; score = d; }
+  }
+  return best;
+}
+
+const oneOf = (words: readonly string[]) =>
+  words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} or ${words[words.length - 1]}`;
+
+// ── Parser ────────────────────────────────────────────────────────────────────
+
+interface Context {
+  type: 'pool' | 'lane' | 'group' | 'subprocess';
+  id: string;
+  indent: number;
+  /** Closed by `}`. Without it, the block ends where the indentation does. */
+  braces: boolean;
+  line: number;
+  open: Piece;
+  span: SourceBlock;
+}
+
+const IMPLICIT_POOL = 'process';
+
+/** Reads the whole text. Never throws: every problem is in `issues`. */
+export function parseSource(source: string): ParsedSource {
   const db = new BpmnDb();
-  const lines = source
-    .split('\n')
-    .map((raw, index) => ({ text: raw.trim(), sourceLine: index + 1 }))
-    .filter(({ text }) => text.length > 0 && !text.startsWith('%%'));
+  const issues: SourceIssue[] = [];
+  const tokens: SourceToken[] = [];
+  const symbols: SourceSymbol[] = [];
+  const spans: SourceBlock[] = [];
+  const stack: Context[] = [];
+  /** Activities a following, deeper line may attach a boundary event to. */
+  let hosts: { id: string; indent: number }[] = [];
+  const declared = new Map<string, number>();
+  const counters = new Map<string, number>();
+  const boundaries: { node: BpmnNode; host?: Lexeme; line: number; at: Piece }[] = [];
+  let flows = 0;
+  let headerSeen = false;
+  let headerMissing = false;
+  let line = 0;
 
-  const contextStack: ContextEntry[] = [];
-  let flowCounter = 0;
-  // Keep direct references so context lookups stay O(1) per parsed line. These
-  // are parser-local (rather than module-global) to keep concurrent parse calls
-  // independent.
-  let currentPoolRef: ContextEntry | undefined;
-  let currentLaneRef: ContextEntry | undefined;
+  const report = (code: ParseErrorCode, message: string, span: { start: number; end: number }, severity: SourceIssue['severity'] = 'error', on = line) =>
+    issues.push({ severity, code, message, line: on, start: span.start, end: span.end });
+  const paint = (kind: TokenKind, span?: { start: number; end: number }) => {
+    if (span) tokens.push({ kind, start: span.start, end: span.end });
+  };
+  const inside = (type: Context['type']) => stack.findLast(context => context.type === type);
+  const close = (context: Context, end: number) => { context.span.end = Math.max(context.span.end, end); };
 
-  for (const { text: line, sourceLine } of lines) {
-
-    if (line === 'bpmn-beta' || line === '{') continue;
-
-    if (line.startsWith('accTitle:')) {
-      db.setAccTitle(line.slice('accTitle:'.length).trim());
-      continue;
+  /** Records an id, or reports the clash and returns false. */
+  function claim(space: string, piece: Piece, kind: SourceSymbol['kind']): boolean {
+    const key = `${space}\0${piece.text}`;
+    const first = declared.get(key);
+    symbols.push({ name: piece.text, kind, role: 'def', start: piece.start, end: piece.end });
+    paint('id', piece);
+    if (first !== undefined) {
+      report('DUPLICATE_ID', `The id "${piece.text}" is already used on line ${first}. Ids must be unique.`, piece);
+      return false;
     }
-    if (line.startsWith('accDescr:')) {
-      db.setAccDescription(line.slice('accDescr:'.length).trim());
-      continue;
-    }
+    declared.set(key, line);
+    return true;
+  }
 
-    if (line === '}') {
-      if (contextStack.length === 0) {
-        throw new ParseError(`Line ${sourceLine}: unexpected } — no open block`, sourceLine, 'UNEXPECTED_CLOSE_BRACE');
+  function generatedId(keyword: string): string {
+    const n = (counters.get(keyword) ?? 0) + 1;
+    counters.set(keyword, n);
+    return `${keyword}-${n}`;
+  }
+
+  function flowStatement(items: Lexeme[], span: Piece) {
+    const colon = items.findIndex(item => item.type === 'colon');
+    const chain = colon < 0 ? items : items.slice(0, colon);
+    const suffix = colon < 0 ? undefined : items[colon + 1];
+    if (colon >= 0 && !suffix) {
+      report('INVALID_FLOW', 'Write the label after the colon, for example: g1 --> t1: "yes".', items[colon]);
+    }
+    if (suffix?.type === 'label') {
+      paint('label', suffix);
+      if (!suffix.closed) report('UNTERMINATED_LABEL', 'This label has no closing quote.', suffix);
+    }
+    const hops: { from: Lexeme; op: Lexeme & { type: 'flow' }; to: Lexeme }[] = [];
+    for (let i = 1; i < chain.length; i += 2) {
+      const [from, op, to] = [chain[i - 1], chain[i], chain[i + 1]];
+      if (from?.type !== 'word' || op.type !== 'flow' || to?.type !== 'word') {
+        const wrong = op.type !== 'flow' ? op : from?.type !== 'word' ? from : to ?? op;
+        report('INVALID_FLOW', flowAdvice(chain, wrong), wrong ?? span);
+        return;
       }
-      const closedContext = contextStack.pop();
-      if (closedContext?.type === 'lane') {
-        currentLaneRef = undefined;
-      } else {
-        currentPoolRef = undefined;
+      hops.push({ from, op, to });
+    }
+    hops.forEach(({ from, op, to }, index) => {
+      for (const end of index ? [to] : [from, to]) {
+        paint('id', end);
+        symbols.push({ name: end.text, kind: 'node', role: 'ref', start: end.start, end: end.end });
       }
-      continue;
-    }
-
-    const poolMatch = line.match(POOL_PATTERN);
-    if (poolMatch) {
-      if (currentPoolRef) {
-        throw new ParseError(`Line ${sourceLine}: pools cannot be nested`, sourceLine, 'NESTED_POOL');
+      paint('operator', op);
+      const last = index === hops.length - 1;
+      const label = op.label?.text || (last && suffix?.type === 'label' ? suffix.text : undefined);
+      const kind: BpmnFlow['kind'] = op.flow === 'directed' ? 'association'
+        : op.flow === 'sequence' && label ? 'conditional' : op.flow;
+      if (kind === 'message' && stack.some(context => context.braces)) {
+        report('MESSAGE_FLOW_INSIDE_BLOCK',
+          'Message flows (~~>) must be declared at the top level, not inside a pool or lane block.', op);
+        return;
       }
-      const poolId = poolMatch[1];
-      const poolLabel = poolMatch[2];
-      db.addPool({ id: poolId, label: poolLabel, laneIds: [], sourceLine });
-      currentPoolRef = { type: 'pool', id: poolId };
-      contextStack.push(currentPoolRef);
-      continue;
-    }
+      const flow: BpmnFlow = { id: `f${++flows}`, source: from.text, target: to.text, kind, sourceLine: line };
+      if (label) flow.label = label;
+      if (op.flow === 'directed') flow.directed = true;
+      db.addFlow(flow);
+      spans.push({ id: flow.id, type: flow.kind, start: span.start, end: span.end });
+    });
+  }
 
-    const laneMatch = line.match(LANE_PATTERN);
-    if (laneMatch) {
-      const pool = currentPoolRef;
-      if (!pool) throw new ParseError(`Line ${sourceLine}: lane must be inside a pool block`, sourceLine, 'LANE_OUTSIDE_POOL');
-      if (currentLaneRef) throw new ParseError(`Line ${sourceLine}: nested lanes are not supported`, sourceLine, 'NESTED_LANE');
-      const laneId = laneMatch[1];
-      const laneLabel = laneMatch[2];
-      db.addLane({ id: laneId, label: laneLabel, poolId: pool.id, sourceLine });
-      const poolObj = db.getPools().find(p => p.id === pool.id);
-      if (poolObj) poolObj.laneIds.push(laneId);
-      currentLaneRef = { type: 'lane', id: laneId };
-      contextStack.push(currentLaneRef);
-      continue;
-    }
+  function flowAdvice(chain: Lexeme[], wrong: Lexeme | undefined): string {
+    const before = wrong && chain[chain.indexOf(wrong) - 1];
+    if (before?.type === 'word' && /^[[({]/.test(wrong!.text)) return `Declare ${before.text} on its own line, for example: task ${before.text} "Label". Then connect the ids.`;
+    if (wrong?.type === 'label') return 'Flows connect ids, not labels. Declare the element first, then use its id here.';
+    if (wrong?.type === 'junk') return `"${wrong.text}" is not a flow operator. Use --> for sequence, ==> for default, ~~> for message or --- for association.`;
+    if (wrong?.type === 'flow') return `This flow has no ${chain[0] === wrong ? 'source' : 'target'}. Write: source --> target.`;
+    if (wrong?.type === 'word') return 'Write one flow per arrow: source --> target.';
+    return 'Write a flow as: source --> target, with an optional label: source --> target: "label".';
+  }
 
-    const nodeMatch = line.match(NODE_PATTERN);
-    if (nodeMatch) {
-      const typeStr = nodeMatch[1];
-      const nodeId = nodeMatch[2];
-      const label = nodeMatch[3];
-      const pool = currentPoolRef;
-      const lane = currentLaneRef;
+  function openBlock(type: Context['type'], id: string, indent: number, braces: boolean, span: SourceBlock, open: Piece) {
+    stack.push({ type, id, indent, braces, line, open, span });
+  }
 
-      let kind: BpmnNode['kind'];
-      let subtype: string | undefined;
-      let position: BpmnNode['position'];
-
-      if (typeStr === 'start') {
-        kind = 'event'; position = 'start';
-      } else if (typeStr === 'end') {
-        kind = 'event'; position = 'end';
-      } else if (typeStr === 'intermediate') {
-        kind = 'event'; position = 'intermediate';
-      } else if (typeStr === 'subprocess') {
-        kind = 'subprocess';
-      } else if (typeStr.startsWith('task')) {
-        kind = 'task';
-        subtype = typeStr.includes(':') ? typeStr.split(':')[1] : undefined;
-      } else if (typeStr === 'note') {
-        kind = 'note';
-      } else {
-        kind = 'gateway'; subtype = typeStr;
+  function declaration(items: Lexeme[], indent: number, span: Piece) {
+    let rest = items;
+    let keyword = rest[0];
+    let subtype: Lexeme | undefined;
+    // `user task t1`: the type may come first, as proposed in #8160.
+    if (rest[1]?.type === 'word' && rest[1].text === 'task' && taskType(keyword.text)) {
+      subtype = keyword;
+      keyword = rest[1];
+      rest = rest.slice(2);
+    } else {
+      rest = rest.slice(1);
+      if (rest[0]?.type === 'colon') {
+        if (rest[1]?.type !== 'word') {
+          report('UNKNOWN_SUBTYPE', `Write a type after the colon, for example: ${keyword.text === 'task' ? 'task:user' : 'start:timer'}.`, rest[0]);
+          return;
+        }
+        subtype = rest[1];
+        rest = rest.slice(2);
       }
-
-      db.addNode({
-        id: nodeId, kind, subtype, position, label,
-        laneId: lane?.id, poolId: pool?.id,
-        sourceLine,
-      });
-      continue;
     }
+    const declares = lookup(keyword.text)!;
+    paint('keyword', keyword);
+    if (subtype) paint('type', subtype);
 
-    const condMatch = line.match(COND_FLOW_PATTERN);
-    if (condMatch) {
-      db.addFlow({ id: `f${++flowCounter}`, source: condMatch[1], target: condMatch[2], kind: 'conditional', label: condMatch[3], sourceLine });
-      continue;
-    }
-
-    const seqMatch = line.match(SEQ_FLOW_PATTERN);
-    if (seqMatch) {
-      db.addFlow({ id: `f${++flowCounter}`, source: seqMatch[1], target: seqMatch[2], kind: 'sequence', sourceLine });
-      continue;
-    }
-
-    const defMatch = line.match(DEF_FLOW_PATTERN);
-    if (defMatch) {
-      db.addFlow({ id: `f${++flowCounter}`, source: defMatch[1], target: defMatch[2], kind: 'default', sourceLine });
-      continue;
-    }
-
-    const msgMatch = line.match(MSG_FLOW_PATTERN);
-    if (msgMatch) {
-      if (contextStack.length > 0) {
-        throw new ParseError(`Line ${sourceLine}: message flows (~~>) must be declared at the top level, not inside a pool or lane block`, sourceLine, 'MESSAGE_FLOW_INSIDE_BLOCK');
+    // `start message s1 "..."`: the trigger may be a word of its own.
+    if ('kind' in declares && declares.kind === 'event' && !subtype && rest[0]?.type === 'word') {
+      const word = rest[0].text;
+      if (Object.hasOwn(EVENT_TRIGGERS, word) || word === 'none') {
+        if (rest[1]?.type === 'word' && rest[1].text !== 'on') {
+          paint('type', rest[0]);
+          subtype = rest[0];
+          rest = rest.slice(1);
+        } else if (rest[1]?.type === 'label') {
+          report('TRIGGER_READ_AS_ID', `"${word}" is read as this event's id. To give it a ${word} trigger, write ${keyword.text}:${word} followed by an id.`, rest[0], 'warning');
+        }
       }
-      db.addFlow({ id: `f${++flowCounter}`, source: msgMatch[1], target: msgMatch[2], kind: 'message', sourceLine });
-      continue;
     }
 
-    const associationMatch = line.match(ASSOCIATION_FLOW_PATTERN);
-    if (associationMatch) {
-      db.addFlow({ id: `f${++flowCounter}`, source: associationMatch[1], target: associationMatch[2], kind: 'association', sourceLine });
-      continue;
+    let id: Piece | undefined;
+    if (rest[0]?.type === 'word' && !(rest[0].text === 'on' && rest[1]?.type === 'word')) {
+      id = rest[0];
+      rest = rest.slice(1);
+    }
+    let label: Piece | undefined;
+    if (rest[0]?.type === 'label') {
+      label = rest[0];
+      paint('label', rest[0]);
+      if (!rest[0].closed) report('UNTERMINATED_LABEL', 'This label has no closing quote.', rest[0]);
+      rest = rest.slice(1);
+    }
+    let host: Lexeme | undefined;
+    const boundary = 'kind' in declares && declares.kind === 'event' && declares.at === 'boundary';
+    if (boundary && rest[0]?.type === 'word' && rest[0].text === 'on' && rest[1]?.type === 'word') {
+      paint('keyword', rest[0]);
+      host = rest[1];
+      rest = rest.slice(2);
+      // `boundary:timer b1 on t1 "2 days"` reads as well as the label-first order.
+      if (!label && rest[0]?.type === 'label') {
+        label = rest[0];
+        paint('label', rest[0]);
+        rest = rest.slice(1);
+      }
+    }
+    const nonInterrupting = boundary && rest[0]?.type === 'word' && rest[0].text === 'non-interrupting';
+    if (nonInterrupting) { paint('keyword', rest[0]); rest = rest.slice(1); }
+    const brace = rest[0]?.type === 'open' ? rest[0] : undefined;
+    if (brace) { paint('brace', brace); rest = rest.slice(1); }
+    // `pool p "P" { }` on one line.
+    const closed = brace && rest[0]?.type === 'close' ? rest[0] : undefined;
+    if (closed) { paint('brace', closed); rest = rest.slice(1); }
+    if (rest.length) {
+      const extra = { start: rest[0].start, end: rest[rest.length - 1].end };
+      const words = source.slice(extra.start, extra.end);
+      paint('invalid', extra);
+      report('UNEXPECTED_TEXT', !label && rest[0].type === 'word'
+        ? `Put the label in double quotes: ${keyword.text}${id ? ` ${id.text}` : ''} "${words}".`
+        : `Unexpected text after this statement: ${words}`, extra);
+    }
+
+    if ('block' in declares) {
+      if (subtype) report('UNKNOWN_SUBTYPE', `A ${keyword.text} has no types.`, subtype);
+      container(declares.block, id, label, indent, brace, closed, keyword, span);
+      return;
+    }
+    element(declares, keyword, subtype, id, label, host, nonInterrupting, indent, brace, closed, span);
+  }
+
+  function container(type: 'pool' | 'lane' | 'group', id: Piece | undefined, label: Piece | undefined, indent: number, brace: Lexeme | undefined, closed: Lexeme | undefined, keyword: Piece, span: Piece) {
+    let pool = inside('pool');
+    let implicit = false;
+    if (type === 'pool' && stack.length) {
+      report('NESTED_POOL', 'A pool cannot be nested inside another block. Pools must be at the top level.', keyword);
+    } else if (type === 'lane') {
+      if (inside('lane')) report('NESTED_LANE', 'Nested lanes are not supported. Lanes are one level deep.', keyword);
+      else if (!pool) {
+        if (brace) report('LANE_OUTSIDE_POOL', 'A lane must be inside a pool block: pool p1 "Name" { lane l1 "Role" { ... } }.', keyword);
+        else implicit = true;
+      }
+    }
+    const name = id?.text ?? generatedId(type);
+    const text = label?.text ?? id?.text ?? '';
+    if (id) claim(type === 'lane' ? `lane:${pool?.id ?? IMPLICIT_POOL}` : type === 'pool' ? 'pool' : 'node', id, type);
+    const block: SourceBlock = { id: name, type, start: span.start, end: closed?.end ?? span.end };
+    spans.push(block);
+    if (type === 'pool') db.addPool({ id: name, label: text, laneIds: [], sourceLine: line });
+    else if (type === 'group') db.addGroup({ id: name, label: text, parentId: inside('subprocess')?.id, sourceLine: line });
+    else {
+      if (implicit && !db.getPools().some(p => p.implicit)) {
+        db.addPool({ id: IMPLICIT_POOL, label: '', laneIds: [], implicit: true, sourceLine: line });
+      }
+      const poolId = pool?.id ?? IMPLICIT_POOL;
+      db.addLane({ id: name, label: text, poolId, sourceLine: line });
+      db.getPools().find(p => p.id === poolId)?.laneIds.push(name);
+    }
+    if (!closed) openBlock(type, name, indent, !!brace, block, brace ?? keyword);
+  }
+
+  function element(declares: Extract<Declares, { kind: string }>, keyword: Piece, subtype: Lexeme | undefined, id: Piece | undefined, label: Piece | undefined, host: Lexeme | undefined, nonInterrupting: boolean, indent: number, brace: Lexeme | undefined, closed: Lexeme | undefined, span: Piece) {
+    const name = id?.text ?? generatedId(keyword.text);
+    if (id && !claim('node', id, 'node')) return;
+    if (!id) declared.set(`node\0${name}`, line);
+    const pool = inside('pool');
+    const lane = inside('lane');
+    const node: BpmnNode = {
+      id: name, kind: declares.kind, subtype: undefined, position: undefined,
+      // An event or gateway needs no name, so its id is not shown in place of one.
+      label: label?.text ?? (declares.kind === 'event' || declares.kind === 'gateway' ? '' : id?.text ?? ''),
+      laneId: lane?.id, poolId: pool?.id ?? (lane ? IMPLICIT_POOL : undefined), sourceLine: line,
+    };
+    const parent = inside('subprocess');
+    const group = inside('group');
+    if (parent) node.parentId = parent.id;
+    if (group) node.groupId = group.id;
+    if (declares.kind === 'event') {
+      node.position = declares.at === 'throw' || declares.at === 'boundary' ? 'intermediate' : declares.at;
+      if (declares.at === 'throw') node.throwing = true;
+      if (subtype && subtype.text !== 'none') node.subtype = trigger(subtype, declares.at);
+      if (declares.at === 'boundary') {
+        if (nonInterrupting) node.nonInterrupting = true;
+        boundaries.push({ node, host, line, at: keyword });
+        node.attachedTo = host?.text ?? hosts.findLast(candidate => candidate.indent < indent)?.id;
+        if (host) {
+          paint('id', host);
+          symbols.push({ name: host.text, kind: 'node', role: 'ref', start: host.start, end: host.end });
+        }
+      }
+    } else if (declares.kind === 'task') {
+      if (subtype) {
+        node.subtype = taskType(subtype.text);
+        if (!node.subtype) {
+          const guess = closest(subtype.text, TASK_TYPES);
+          report('UNKNOWN_SUBTYPE', `There is no "${subtype.text}" task. ${guess ? `Did you mean task:${guess}?` : `Use ${oneOf(TASK_TYPES)}.`}`, subtype);
+        }
+      }
+    } else {
+      node.subtype = declares.subtype;
+      if (subtype) {
+        if (declares.kind === 'data' && (DATA_ROLES as readonly string[]).includes(subtype.text)) node.subtype = subtype.text;
+        else report('UNKNOWN_SUBTYPE', declares.kind === 'data' ? `There is no "${subtype.text}" data object. Use ${oneOf(DATA_ROLES)}.` : `"${keyword.text}" has no "${subtype.text}" type.`, subtype);
+      }
+    }
+    db.addNode(node);
+    const block: SourceBlock = { id: name, type: node.kind, start: span.start, end: closed?.end ?? span.end };
+    spans.push(block);
+    if (node.kind === 'task' || node.kind === 'subprocess' || node.kind === 'call') hosts.push({ id: name, indent });
+    if (node.kind === 'subprocess') {
+      if (!closed) openBlock('subprocess', name, indent, !!brace, block, brace ?? keyword);
+    } else if (brace) {
+      report('UNEXPECTED_TEXT', `Only pool, lane, group and subprocess can open a block. Remove { after this ${keyword.text}.`, brace);
+      if (!closed) openBlock('group', name, indent, true, block, brace);
     }
   }
 
+  function trigger(word: Lexeme, position: Position): string | undefined {
+    if (!Object.hasOwn(EVENT_TRIGGERS, word.text)) {
+      const guess = closest(word.text, Object.keys(EVENT_TRIGGERS));
+      report('UNKNOWN_SUBTYPE', `There is no "${word.text}" event. ${guess ? `Did you mean ${guess}?` : `Use ${oneOf(Object.keys(EVENT_TRIGGERS).filter(name => EVENT_TRIGGERS[name as EventTrigger].includes(position)))}.`}`, word);
+      return undefined;
+    }
+    const allowed = EVENT_TRIGGERS[word.text as EventTrigger];
+    if (!allowed.includes(position)) {
+      report('TRIGGER_NOT_ALLOWED', `BPMN does not draw a ${word.text} trigger on ${/^[aeiou]/.test(position) ? 'an' : 'a'} ${position} event. It belongs on: ${allowed.join(', ')}.`, word);
+      return undefined;
+    }
+    return word.text;
+  }
+
+  function unknown(items: Lexeme[], span: Piece) {
+    paint('invalid', span);
+    const first = items[0];
+    const second = items[1];
+    if (first.type === 'word' && /^[[({]/.test(second?.text ?? '')) {
+      report('UNKNOWN_STATEMENT', `Declare the element with a keyword and a quoted label, for example: task ${first.text} "Label".`, span);
+      return;
+    }
+    if (first.type === 'word' && second?.type === 'junk' && items[2]) {
+      report('INVALID_FLOW', `"${second.text}" is not a flow operator. Use --> for sequence, ==> for default, ~~> for message or --- for association.`, second);
+      return;
+    }
+    const lower = first.text.toLowerCase();
+    const guess = lookup(lower) ? lower : HINTS[lower] ?? closest(first.text, Object.keys(KEYWORDS));
+    report('UNKNOWN_STATEMENT', first.type === 'word'
+      ? `"${first.text}" is not a bpmn-beta keyword.${guess ? ` Did you mean ${guess}?` : ''}`
+      : `This line is not a bpmn-beta statement: ${span.text}`, first.type === 'word' ? first : span);
+  }
+
+  // Front matter, directives and `accDescr { ... }` can span lines.
+  let skipTo: RegExp | undefined;
+  let description: { lines: string[]; start: number; line: number } | undefined;
+  let offset = 0;
+  for (const raw of source.split('\n')) {
+    line++;
+    const base = offset;
+    offset += raw.length + 1;
+    const text = raw.replace(/\r$/, '');
+    const body = text.trim();
+    const indent = text.length - text.trimStart().length;
+    const span: Piece = { text: body, start: base + indent, end: base + indent + body.length };
+    if (skipTo) {
+      if (skipTo.test(body)) skipTo = undefined;
+      continue;
+    }
+    if (description) {
+      const end = body.indexOf('}');
+      if (body) paint('text', span);
+      if (end < 0) { description.lines.push(body); continue; }
+      description.lines.push(body.slice(0, end).trim());
+      db.setAccDescription(description.lines.filter(Boolean).join('\n'));
+      description = undefined;
+      continue;
+    }
+    if (!body) continue;
+    if (!headerSeen && body === '---') { skipTo = /^---$/; continue; }
+    if (body.startsWith('%%{') && !body.includes('}%%')) { skipTo = /\}%%/; continue; }
+    if (body.startsWith('%%')) { paint('comment', span); continue; }
+
+    if (!headerSeen) {
+      headerSeen = true;
+      const header = /^bpmn-beta(?:\s+(LR|RL|TB|TD|BT))?\s*(?:%%.*)?$/.exec(body);
+      if (header) {
+        paint('keyword', { start: span.start, end: span.start + 9 });
+        if (header[1] && header[1] !== 'LR') {
+          report('DIRECTION_IGNORED', `Only left to right is drawn. ${header[1]} is ignored.`, span, 'warning');
+        }
+        continue;
+      }
+      headerMissing = true;
+      report('MISSING_HEADER', 'The first line must be bpmn-beta.', span);
+      if (/^bpmn\b/i.test(body)) continue;
+    } else if (body === 'bpmn-beta') continue;
+
+    const directive = /^(accTitle|accDescr)\s*:\s*(.*)$/.exec(body);
+    if (directive) {
+      paint('keyword', { start: span.start, end: span.start + directive[1].length });
+      if (directive[2]) paint('text', { start: span.end - directive[2].length, end: span.end });
+      if (directive[1] === 'accTitle') db.setAccTitle(directive[2]);
+      else db.setAccDescription(directive[2]);
+      continue;
+    }
+    const block = /^accDescr\s*\{\s*(.*)$/.exec(body);
+    if (block) {
+      paint('keyword', { start: span.start, end: span.start + 8 });
+      const end = block[1].indexOf('}');
+      if (end >= 0) db.setAccDescription(block[1].slice(0, end).trim());
+      else description = { lines: [block[1]], start: span.start, line };
+      continue;
+    }
+
+    const items = lexLine(text, base, tokens);
+    if (!items.length) continue;
+    const first = items[0];
+    if (first.type === 'word' && first.text === 'title' && items[1] && items[1].type !== 'flow' && items[1].type !== 'junk') {
+      paint('keyword', first);
+      paint('text', { start: items[1].start, end: items[items.length - 1].end });
+      db.setDiagramTitle(unquote({ ...first, text: source.slice(items[1].start, items[items.length - 1].end) }).text);
+      continue;
+    }
+
+    // A block without braces ends at the first line that is not indented under it,
+    // unless this line is its opening brace.
+    if (first.type === 'open' && items.length === 1) {
+      const top = stack[stack.length - 1];
+      paint('brace', first);
+      if (top && !top.braces) { top.braces = true; top.open = first; }
+      else report('UNEXPECTED_TEXT', 'This { does not follow a pool, lane, group or subprocess.', first);
+      continue;
+    }
+    while (stack.length && !stack[stack.length - 1].braces && indent <= stack[stack.length - 1].indent) {
+      stack.pop();
+    }
+    hosts = hosts.filter(host => host.indent < indent);
+    for (const context of stack) if (!context.braces) close(context, span.end);
+
+    if (first.type === 'close') {
+      while (stack.length && !stack[stack.length - 1].braces) stack.pop();
+      paint('brace', first);
+      const context = stack.pop();
+      if (context) close(context, first.end);
+      else report('UNEXPECTED_CLOSE_BRACE', 'unexpected } because no block is open.', first);
+      if (items.length > 1) report('UNEXPECTED_TEXT', 'Put } on a line of its own.', { start: items[1].start, end: items[items.length - 1].end });
+      continue;
+    }
+    if (items.some(item => item.type === 'flow')) {
+      if (first.type === 'word' && lookup(first.text) && items[1]?.type !== 'flow') {
+        paint('invalid', span);
+        report('INVALID_FLOW', 'Declare elements on their own lines, then connect their ids.', span);
+      } else flowStatement(items, span);
+      continue;
+    }
+    if (first.type === 'word' && (lookup(first.text) || (taskType(first.text) && items[1]?.text === 'task'))) {
+      declaration(items, indent, span);
+      continue;
+    }
+    if (!headerMissing || line > 1) unknown(items, span);
+  }
+
+  for (const context of stack) {
+    if (context.braces) {
+      report('UNCLOSED_BLOCK', `This ${context.type} is never closed. Add } on its own line after its last element.`, context.open, 'error', context.line);
+    }
+  }
+  if (description) report('UNCLOSED_BLOCK', 'accDescr { is never closed. Add } after the description.', { start: description.start, end: description.start + 8 }, 'error', description.line);
+  if (!headerSeen && source.trim()) report('MISSING_HEADER', 'The first line must be bpmn-beta.', { start: 0, end: 0 }, 'error', 1);
+
+  const activities = new Map(db.getNodes().map(node => [node.id, node]));
+  for (const { parentId } of db.getNodes()) {
+    const parent = parentId === undefined ? undefined : activities.get(parentId);
+    if (parent) parent.expanded = true;
+  }
+  for (const { node, host, line: on, at: where } of boundaries) {
+    const target = node.attachedTo === undefined ? undefined : activities.get(node.attachedTo);
+    if (target && (target.kind === 'task' || target.kind === 'subprocess' || target.kind === 'call')) {
+      Object.assign(node, { laneId: target.laneId, poolId: target.poolId, parentId: target.parentId });
+      continue;
+    }
+    report('BOUNDARY_WITHOUT_HOST', host
+      ? `"${host.text}" is not a task, subprocess or call. A boundary event attaches to an activity.`
+      : `A boundary event needs an activity to sit on: boundary:timer ${node.id} on t1 "2 days".`, host ?? where, 'error', on);
+    node.attachedTo = undefined;
+  }
+
+  issues.sort((a, b) => a.start - b.start);
+  tokens.sort((a, b) => a.start - b.start);
+  return { db, issues, tokens, symbols, spans };
+}
+
+function taskType(word: string): string | undefined {
+  const name = TASK_ALIASES[word.toLowerCase()] ?? word;
+  return (TASK_TYPES as readonly string[]).includes(name) ? name : undefined;
+}
+
+/**
+ * Reads the text and returns the model, or throws a `ParseError` for the first
+ * error. Use `parseSource` to get every issue without an exception.
+ */
+export function parse(source: string): BpmnDb {
+  const { db, issues } = parseSource(source);
+  const error = issues.find(issue => issue.severity === 'error');
+  if (error) {
+    const column = error.start - (source.lastIndexOf('\n', error.start - 1) + 1) + 1;
+    throw new ParseError(`Line ${error.line}: ${error.message}`, error.line, error.code, column);
+  }
   return db;
 }

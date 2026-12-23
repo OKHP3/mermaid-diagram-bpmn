@@ -13,13 +13,25 @@
 // Error codes
 // ---------------------------------------------------------------------------
 
-/** Structured error codes emitted by the bpmn-beta parser. */
+/** Structured codes for everything the bpmn-beta parser reports. */
 export type ParseErrorCode =
+  | 'MISSING_HEADER'            // the first statement is not bpmn-beta
+  | 'UNKNOWN_STATEMENT'         // a line that is neither an element nor a flow
+  | 'UNEXPECTED_TEXT'           // extra text after a complete statement
+  | 'UNKNOWN_SUBTYPE'           // a task type, data role or trigger that does not exist
+  | 'TRIGGER_NOT_ALLOWED'       // a trigger that BPMN does not draw at this position
+  | 'UNTERMINATED_LABEL'        // a label with no closing quote
+  | 'INVALID_FLOW'              // a flow with a missing or malformed end
+  | 'DUPLICATE_ID'              // an id that is already taken
+  | 'BOUNDARY_WITHOUT_HOST'     // a boundary event attached to nothing
+  | 'UNCLOSED_BLOCK'            // { without a matching }
   | 'UNEXPECTED_CLOSE_BRACE'    // } without a matching open block
-  | 'NESTED_POOL'               // pool declared inside another pool
-  | 'LANE_OUTSIDE_POOL'         // lane declared outside a pool block
+  | 'NESTED_POOL'               // pool declared inside another block
+  | 'LANE_OUTSIDE_POOL'         // lane block declared outside a pool block
   | 'NESTED_LANE'               // lane declared inside another lane
-  | 'MESSAGE_FLOW_INSIDE_BLOCK'; // ~~> flow inside a pool or lane block
+  | 'MESSAGE_FLOW_INSIDE_BLOCK' // ~~> flow inside a pool or lane block
+  | 'DIRECTION_IGNORED'         // warning: only left-to-right is drawn
+  | 'TRIGGER_READ_AS_ID';       // warning: `start message "..."` names the event "message"
 
 // ---------------------------------------------------------------------------
 // ParseError class
@@ -51,11 +63,7 @@ export class ParseError extends Error {
   /** 1-based line number where the error was detected. */
   readonly line: number;
 
-  /**
-   * 1-based column number.
-   * Currently always 1 — the parser is line-oriented and does not track
-   * intra-line byte offsets. Reserved for future Langium migration (TD-007).
-   */
+  /** 1-based column of the first character the error is about. */
   readonly column: number;
 
   /** Structured error code for programmatic handling. */

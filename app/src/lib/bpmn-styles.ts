@@ -1,3 +1,13 @@
+/**
+ * bpmn-styles.ts
+ *
+ * The workbench's stylesheet and themes. The rules are generated from the
+ * scene's `PAINT` table, so the workbench cannot drift from the Mermaid plugin.
+ */
+
+import { PAINT } from './bpmn-scene';
+import type { Ink } from './bpmn-scene';
+
 export interface BpmnThemeOptions {
   lineColor: string;
   mainBkg: string;
@@ -12,38 +22,24 @@ export interface BpmnThemeOptions {
 export function getStyles(options: BpmnThemeOptions): string {
   const fontFamily = options.fontFamily ?? "var(--app-font-sans, 'DM Sans', system-ui, sans-serif)";
   const monoFontFamily = options.monoFontFamily ?? "var(--app-font-mono, 'JetBrains Mono', monospace)";
-
+  const inks: Record<Ink, string> = {
+    none: 'none', node: options.mainBkg, border: options.nodeBorder, accent: options.primaryColor,
+    ink: options.textColor, line: options.lineColor, text: options.textColor, frame: options.nodeBorder,
+    header: options.clusterBkg, chip: options.mainBkg,
+  };
+  const rules = Object.entries(PAINT).map(([name, paint]) => {
+    const declarations = [`fill: ${inks[paint.fill ?? 'none']}`];
+    if (paint.stroke) declarations.push(`stroke: ${inks[paint.stroke]}`, `stroke-width: ${paint.width ?? 1}`);
+    if (paint.dash) declarations.push(`stroke-dasharray: ${paint.dash}`);
+    if (paint.round) declarations.push('stroke-linecap: round', 'stroke-linejoin: round');
+    if (paint.opacity) declarations.push(`opacity: ${paint.opacity}`);
+    if (/^bpmn-(text|title)/.test(name)) declarations.push(`font-family: ${name === 'bpmn-text-muted' ? monoFontFamily : fontFamily}`);
+    return `    .${name} { ${declarations.join('; ')}; }`;
+  });
   return `
-    .bpmn-event { fill: ${options.mainBkg}; stroke: ${options.nodeBorder}; stroke-width: 2; }
-    .bpmn-event-end { fill: ${options.primaryColor}; stroke: ${options.primaryColor}; stroke-width: 3; }
-    .bpmn-event-start-inner { fill: ${options.primaryColor}; opacity: 0.25; }
-    .bpmn-task { fill: ${options.mainBkg}; stroke: ${options.nodeBorder}; stroke-width: 1.5; }
+${rules.join('\n')}
     .bpmn-task-hover { fill: ${options.primaryColor}; fill-opacity: 0.12; stroke: ${options.primaryColor}; stroke-width: 2; pointer-events: none; }
     .bpmn-task-ext { fill: none; stroke: ${options.nodeBorder}; stroke-width: 2; stroke-dasharray: 5 3; pointer-events: none; }
-    .bpmn-task-marker { stroke: ${options.lineColor}; fill: none; stroke-width: 1.5; }
-    .bpmn-subprocess-marker { stroke: ${options.lineColor}; stroke-width: 1.5; stroke-linecap: round; }
-    .bpmn-task-text { fill: ${options.textColor}; }
-    .bpmn-gateway { fill: ${options.mainBkg}; stroke: ${options.lineColor}; stroke-width: 1.8; }
-    .bpmn-gateway-marker { stroke: ${options.lineColor}; fill: none; stroke-width: 2; stroke-linecap: round; }
-    .bpmn-gateway-or-marker { stroke: ${options.lineColor}; fill: none; stroke-width: 1.5; }
-    .bpmn-annotation { fill: ${options.mainBkg}; stroke: ${options.nodeBorder}; stroke-width: 1.5; }
-    .bpmn-annotation-fold { fill: none; stroke: ${options.nodeBorder}; stroke-width: 1.5; }
-    .bpmn-pool { fill: none; stroke: ${options.nodeBorder}; stroke-width: 1.5; }
-    .bpmn-pool-header { fill: ${options.clusterBkg}; stroke: ${options.nodeBorder}; stroke-width: 1.5; opacity: 0.7; }
-    .bpmn-lane { fill: none; stroke: ${options.nodeBorder}; stroke-width: 1; }
-    .bpmn-lane-header { fill: ${options.clusterBkg}; stroke: ${options.nodeBorder}; stroke-width: 1; opacity: 0.4; }
-    .bpmn-flow-sequence { stroke: ${options.lineColor}; opacity: 0.85; }
-    .bpmn-flow-conditional { stroke: ${options.lineColor}; opacity: 0.85; }
-    .bpmn-flow-default { stroke: ${options.lineColor}; opacity: 0.85; }
-    .bpmn-flow-message { stroke: ${options.lineColor}; opacity: 0.85; stroke-dasharray: 6 4; }
-    .bpmn-flow-association { stroke: ${options.nodeBorder}; opacity: 0.7; stroke-dasharray: 2 3; }
-    .bpmn-flow--association { stroke: ${options.nodeBorder}; opacity: 0.7; stroke-dasharray: 2 3; }
-    .bpmn-arrow { fill: ${options.lineColor}; }
-    .bpmn-arrow-open { fill: none; stroke: ${options.lineColor}; stroke-width: 1; }
-    .bpmn-slash { stroke: ${options.lineColor}; stroke-width: 1.5; }
-    .bpmn-text { fill: ${options.textColor}; font-family: ${fontFamily}; }
-    .bpmn-text-muted { fill: ${options.lineColor}; opacity: 0.7; font-family: ${monoFontFamily}; }
-    .bpmn-text-label { fill: ${options.textColor}; font-family: ${fontFamily}; font-weight: 600; }
   `;
 }
 
