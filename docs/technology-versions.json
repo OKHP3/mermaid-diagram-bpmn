@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T17:41:47.579Z",
+  "generatedAt": "2026-12-23T16:40:11.986Z",
   "complete": true,
   "errors": [],
   "inventory": {
@@ -108,8 +108,8 @@
         "path": "app/package.json",
         "field": "devDependencies",
         "declared": "catalog:",
-        "effective": "6.3.1",
-        "resolved": "6.3.1",
+        "effective": "6.4.0",
+        "resolved": "6.4.0",
         "kind": "workspace"
       },
       {
@@ -153,8 +153,8 @@
         "path": "app/package.json",
         "field": "devDependencies",
         "declared": "catalog:",
-        "effective": "1.94.0",
-        "resolved": "1.94.0",
+        "effective": "1.95.0",
+        "resolved": "1.95.0",
         "kind": "workspace"
       },
       {
@@ -838,7 +838,7 @@
         "7.1.2"
       ],
       "@vitejs/plugin-react": [
-        "6.3.1"
+        "6.4.0"
       ],
       "@vitest/mocker": [
         "5.1.2"
@@ -1027,7 +1027,7 @@
         "1.33.0"
       ],
       "lucide-react": [
-        "1.94.0"
+        "1.95.0"
       ],
       "lz-string": [
         "1.5.0"
@@ -1040,7 +1040,7 @@
         "13.0.0"
       ],
       "minimatch": [
-        "11.0.20"
+        "11.0.21"
       ],
       "modern-screenshot": [
         "4.7.0"
@@ -1151,7 +1151,7 @@
         "1.2.7"
       ],
       "tinybench": [
-        "6.2.5"
+        "6.2.6"
       ],
       "tinyexec": [
         "1.6.0"
@@ -1259,13 +1259,13 @@
       "@types/node": "26.6.12",
       "@types/react": "19.3.4",
       "@types/react-dom": "19.3.0",
-      "@vitejs/plugin-react": "6.3.1",
+      "@vitejs/plugin-react": "6.4.0",
       "class-variance-authority": "^0.7.1",
       "clsx": "2.1.1",
       "drizzle-orm": "^0.45.2",
       "fflate": "0.8.4",
       "framer-motion": "^13.1.1",
-      "lucide-react": "1.94.0",
+      "lucide-react": "1.95.0",
       "react": "19.3.1",
       "react-dom": "19.3.1",
       "tailwind-merge": "3.7.3",
@@ -1360,7 +1360,7 @@
       "picomatch@>=4.0.0 <4.0.4": ">=4.0.4",
       "postcss@<8.5.10": ">=8.5.10",
       "brace-expansion": "5.1.6",
-      "minimatch": "11.0.20",
+      "minimatch": "11.0.21",
       "postcss-selector-parser": "6.1.6",
       "source-map-js": "1.3.0",
       "dompurify": "3.5.2",
@@ -1883,12 +1883,12 @@
       "source": "https://registry.npmjs.org/%40esbuild%2Fwin32-x64"
     },
     "@isaacs/nonrecursive-glob-match": {
-      "latest": "1.1.9",
-      "latestTag": "1.1.9",
-      "published": "2026-12-18T04:59:38.026Z",
+      "latest": "1.1.10",
+      "latestTag": "1.1.10",
+      "published": "2026-12-22T20:34:49.835Z",
       "engines": {},
       "stableByMajor": {
-        "1": "1.1.9"
+        "1": "1.1.10"
       },
       "matureByMajor": {
         "1": "1.1.9"
@@ -2532,7 +2532,7 @@
         "0": "0.164.0"
       },
       "matureByMajor": {
-        "0": "0.163.0"
+        "0": "0.164.0"
       },
       "source": "https://registry.npmjs.org/%40oxc-project%2Ftypes"
     },
@@ -2815,15 +2815,15 @@
       "source": "https://registry.npmjs.org/%40replit%2Fvite-plugin-runtime-error-modal"
     },
     "@rolldown/binding-android-arm-eabi": {
-      "latest": "1.5.1",
-      "latestTag": "1.5.1",
-      "published": "2026-12-16T12:40:04.128Z",
+      "latest": "1.6.0",
+      "latestTag": "1.6.0",
+      "published": "2026-12-23T13:42:31.035Z",
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       },
       "stableByMajor": {
         "0": "0.0.0",
-        "1": "1.5.1"
+        "1": "1.6.0"
       },
       "matureByMajor": {
         "0": "0.0.0",
@@ -2832,14 +2832,14 @@
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-android-arm-eabi"
     },
     "@rolldown/binding-android-arm64": {
-      "latest": "1.5.1",
-      "latestTag": "1.5.1",
-      "published": "2026-12-16T12:40:28.795Z",
+      "latest": "1.6.0",
+      "latestTag": "1.6.0",
+      "published": "2026-12-23T13:41:51.931Z",
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       },
       "stableByMajor": {
-        "1": "1.5.1"
+        "1": "1.6.0"
       },
       "matureByMajor": {
         "1": "1.5.1"
@@ -2847,15 +2847,15 @@
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-android-arm64"
     },
     "@rolldown/binding-darwin-arm64": {
-      "latest": "1.5.1",
-      "latestTag": "1.5.1",
-      "published": "2026-12-16T12:40:21.440Z",
+      "latest": "1.6.0",
+      "latestTag": "1.6.0",
+      "published": "2026-12-23T13:42:43.935Z",
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       },
       "stableByMajor": {
         "0": "0.15.1",
-        "1": "1.5.1"
+        "1": "1.6.0"
       },
       "matureByMajor": {
         "0": "0.15.1",
@@ -2864,15 +2864,15 @@
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-darwin-arm64"
     },
     "@rolldown/binding-darwin-x64": {
-      "latest": "1.5.1",
-      "latestTag": "1.5.1",
-      "published": "2026-12-16T12:41:12.715Z",
+      "latest": "1.6.0",
+      "latestTag": "1.6.0",
+      "published": "2026-12-23T13:46:13.084Z",
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       },
       "stableByMajor": {
         "0": "0.15.1",
-        "1": "1.5.1"
+        "1": "1.6.0"
       },
       "matureByMajor": {
         "0": "0.15.1",
@@ -2881,15 +2881,15 @@
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-darwin-x64"
     },
     "@rolldown/binding-freebsd-x64": {
-      "latest": "1.5.1",
-      "latestTag": "1.5.1",
-      "published": "2026-12-16T12:40:58.038Z",
+      "latest": "1.6.0",
+      "latestTag": "1.6.0",
+      "published": "2026-12-23T13:42:55.549Z",
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       },
       "stableByMajor": {
         "0": "0.15.1",
-        "1": "1.5.1"
+        "1": "1.6.0"
       },
       "matureByMajor": {
         "0": "0.15.1",
@@ -2898,15 +2898,15 @@
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-freebsd-x64"
     },
     "@rolldown/binding-linux-arm-gnueabihf": {
-      "latest": "1.5.1",
-      "latestTag": "1.5.1",
-      "published": "2026-12-16T12:40:10.776Z",
+      "latest": "1.6.0",
+      "latestTag": "1.6.0",
+      "published": "2026-12-23T13:43:39.486Z",
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       },
       "stableByMajor": {
         "0": "0.15.1",
-        "1": "1.5.1"
+        "1": "1.6.0"
       },
       "matureByMajor": {
         "0": "0.15.1",
@@ -2915,15 +2915,15 @@
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-arm-gnueabihf"
     },
     "@rolldown/binding-linux-arm64-gnu": {
-      "latest": "1.5.1",
-      "latestTag": "1.5.1",
-      "published": "2026-12-16T12:40:13.329Z",
+      "latest": "1.6.0",
+      "latestTag": "1.6.0",
+      "published": "2026-12-23T13:41:37.027Z",
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       },
       "stableByMajor": {
         "0": "0.15.1",
-        "1": "1.5.1"
+        "1": "1.6.0"
       },
       "matureByMajor": {
         "0": "0.15.1",
@@ -2932,15 +2932,15 @@
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-arm64-gnu"
     },
     "@rolldown/binding-linux-arm64-musl": {
-      "latest": "1.5.1",
-      "latestTag": "1.5.1",
-      "published": "2026-12-16T12:40:21.868Z",
+      "latest": "1.6.0",
+      "latestTag": "1.6.0",
+      "published": "2026-12-23T13:42:45.729Z",
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       },
       "stableByMajor": {
         "0": "0.15.1",
-        "1": "1.5.1"
+        "1": "1.6.0"
       },
       "matureByMajor": {
         "0": "0.15.1",
@@ -2949,15 +2949,15 @@
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-arm64-musl"
     },
     "@rolldown/binding-linux-ppc64-gnu": {
-      "latest": "1.5.1",
-      "latestTag": "1.5.1",
-      "published": "2026-12-16T12:40:49.044Z",
+      "latest": "1.6.0",
+      "latestTag": "1.6.0",
+      "published": "2026-12-23T13:44:46.943Z",
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       },
       "stableByMajor": {
         "0": "0.0.0",
-        "1": "1.5.1"
+        "1": "1.6.0"
       },
       "matureByMajor": {
         "0": "0.0.0",
@@ -2966,15 +2966,15 @@
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-ppc64-gnu"
     },
     "@rolldown/binding-linux-s390x-gnu": {
-      "latest": "1.5.1",
-      "latestTag": "1.5.1",
-      "published": "2026-12-16T12:40:57.536Z",
+      "latest": "1.6.0",
+      "latestTag": "1.6.0",
+      "published": "2026-12-23T13:42:25.190Z",
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       },
       "stableByMajor": {
         "0": "0.0.0",
-        "1": "1.5.1"
+        "1": "1.6.0"
       },
       "matureByMajor": {
         "0": "0.0.0",
@@ -2983,15 +2983,15 @@
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-s390x-gnu"
     },
     "@rolldown/binding-linux-x64-gnu": {
-      "latest": "1.5.1",
-      "latestTag": "1.5.1",
-      "published": "2026-12-16T12:43:35.256Z",
+      "latest": "1.6.0",
+      "latestTag": "1.6.0",
+      "published": "2026-12-23T13:43:34.514Z",
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       },
       "stableByMajor": {
         "0": "0.15.1",
-        "1": "1.5.1"
+        "1": "1.6.0"
       },
       "matureByMajor": {
         "0": "0.15.1",
@@ -3000,15 +3000,15 @@
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-x64-gnu"
     },
     "@rolldown/binding-linux-x64-musl": {
-      "latest": "1.5.1",
-      "latestTag": "1.5.1",
-      "published": "2026-12-16T12:44:43.101Z",
+      "latest": "1.6.0",
+      "latestTag": "1.6.0",
+      "published": "2026-12-23T13:44:43.161Z",
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       },
       "stableByMajor": {
         "0": "0.15.1",
-        "1": "1.5.1"
+        "1": "1.6.0"
       },
       "matureByMajor": {
         "0": "0.15.1",
@@ -3017,14 +3017,14 @@
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-linux-x64-musl"
     },
     "@rolldown/binding-openharmony-arm64": {
-      "latest": "1.5.1",
-      "latestTag": "1.5.1",
-      "published": "2026-12-16T12:40:27.751Z",
+      "latest": "1.6.0",
+      "latestTag": "1.6.0",
+      "published": "2026-12-23T13:41:51.735Z",
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       },
       "stableByMajor": {
-        "1": "1.5.1"
+        "1": "1.6.0"
       },
       "matureByMajor": {
         "1": "1.5.1"
@@ -3032,15 +3032,15 @@
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-openharmony-arm64"
     },
     "@rolldown/binding-wasm32-wasi": {
-      "latest": "1.5.1",
-      "latestTag": "1.5.1",
-      "published": "2026-12-16T12:41:02.686Z",
+      "latest": "1.6.0",
+      "latestTag": "1.6.0",
+      "published": "2026-12-23T13:44:01.710Z",
       "engines": {
         "node": "^20.19.0 || ^22.13.0 || >=23.5.0"
       },
       "stableByMajor": {
         "0": "0.15.1",
-        "1": "1.5.1"
+        "1": "1.6.0"
       },
       "matureByMajor": {
         "0": "0.15.1",
@@ -3049,15 +3049,15 @@
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-wasm32-wasi"
     },
     "@rolldown/binding-win32-arm64-msvc": {
-      "latest": "1.5.1",
-      "latestTag": "1.5.1",
-      "published": "2026-12-16T12:44:07.354Z",
+      "latest": "1.6.0",
+      "latestTag": "1.6.0",
+      "published": "2026-12-23T13:44:00.508Z",
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       },
       "stableByMajor": {
         "0": "0.15.1",
-        "1": "1.5.1"
+        "1": "1.6.0"
       },
       "matureByMajor": {
         "0": "0.15.1",
@@ -3066,15 +3066,15 @@
       "source": "https://registry.npmjs.org/%40rolldown%2Fbinding-win32-arm64-msvc"
     },
     "@rolldown/binding-win32-x64-msvc": {
-      "latest": "1.5.1",
-      "latestTag": "1.5.1",
-      "published": "2026-12-16T12:40:48.208Z",
+      "latest": "1.6.0",
+      "latestTag": "1.6.0",
+      "published": "2026-12-23T13:43:48.389Z",
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       },
       "stableByMajor": {
         "0": "0.15.1",
-        "1": "1.5.1"
+        "1": "1.6.0"
       },
       "matureByMajor": {
         "0": "0.15.1",
@@ -3840,7 +3840,7 @@
         "3": "3.1.0",
         "4": "4.7.0",
         "5": "5.2.0",
-        "6": "6.3.1"
+        "6": "6.4.0"
       },
       "source": "https://registry.npmjs.org/%40vitejs%2Fplugin-react"
     },
@@ -5168,17 +5168,17 @@
       "source": "https://registry.npmjs.org/lightningcss-win32-x64-msvc"
     },
     "lucide-react": {
-      "latest": "1.95.0",
-      "latestTag": "1.95.0",
-      "published": "2026-12-22T06:12:02.856Z",
+      "latest": "1.96.0",
+      "latestTag": "1.96.0",
+      "published": "2026-12-23T06:14:59.177Z",
       "engines": {},
       "stableByMajor": {
         "0": "0.577.0",
-        "1": "1.95.0"
+        "1": "1.96.0"
       },
       "matureByMajor": {
         "0": "0.577.0",
-        "1": "1.94.0"
+        "1": "1.95.0"
       },
       "source": "https://registry.npmjs.org/lucide-react"
     },
@@ -5196,13 +5196,13 @@
       "source": "https://registry.npmjs.org/lz-string"
     },
     "magic-string": {
-      "latest": "1.5.2",
-      "latestTag": "1.5.2",
-      "published": "2026-12-21T00:36:30.089Z",
+      "latest": "1.5.3",
+      "latestTag": "1.5.3",
+      "published": "2026-12-23T03:30:21.298Z",
       "engines": {},
       "stableByMajor": {
         "0": "0.30.21",
-        "1": "1.5.2"
+        "1": "1.5.3"
       },
       "matureByMajor": {
         "0": "0.30.21",
@@ -5242,9 +5242,9 @@
       "source": "https://registry.npmjs.org/mermaid"
     },
     "minimatch": {
-      "latest": "11.0.21",
-      "latestTag": "11.0.21",
-      "published": "2026-12-21T19:19:17.078Z",
+      "latest": "11.0.22",
+      "latestTag": "11.0.22",
+      "published": "2026-12-22T20:45:28.755Z",
       "engines": {
         "node": "20 || >=22"
       },
@@ -5257,7 +5257,7 @@
         "8": "8.0.7",
         "9": "9.0.9",
         "10": "10.2.6",
-        "11": "11.0.21"
+        "11": "11.0.22"
       },
       "matureByMajor": {
         "3": "3.1.5",
@@ -5268,7 +5268,7 @@
         "8": "8.0.7",
         "9": "9.0.9",
         "10": "10.2.6",
-        "11": "11.0.20"
+        "11": "11.0.21"
       },
       "source": "https://registry.npmjs.org/minimatch"
     },
@@ -5742,17 +5742,17 @@
       "source": "https://registry.npmjs.org/readable-stream"
     },
     "readdir-glob": {
-      "latest": "4.0.0",
-      "latestTag": "4.0.0",
-      "published": "2026-11-09T20:08:35.237Z",
+      "latest": "4.0.1",
+      "latestTag": "4.0.1",
+      "published": "2026-12-23T13:53:48.620Z",
       "engines": {
         "node": ">=20"
       },
       "stableByMajor": {
         "1": "1.1.3",
         "2": "2.0.3",
-        "3": "3.0.0",
-        "4": "4.0.0"
+        "3": "3.0.1",
+        "4": "4.0.1"
       },
       "matureByMajor": {
         "1": "1.1.3",
@@ -5784,15 +5784,15 @@
       "source": "https://registry.npmjs.org/regexparam"
     },
     "rolldown": {
-      "latest": "1.5.1",
-      "latestTag": "1.5.1",
-      "published": "2026-12-16T12:51:09.596Z",
+      "latest": "1.6.0",
+      "latestTag": "1.6.0",
+      "published": "2026-12-23T13:56:00.660Z",
       "engines": {
         "node": "^20.19.0 || >=22.12.0"
       },
       "stableByMajor": {
         "0": "0.15.1",
-        "1": "1.5.1"
+        "1": "1.6.0"
       },
       "matureByMajor": {
         "0": "0.15.1",
@@ -6025,7 +6025,7 @@
         "3": "3.1.1",
         "4": "4.1.0",
         "5": "5.1.0",
-        "6": "6.2.5"
+        "6": "6.2.6"
       },
       "source": "https://registry.npmjs.org/tinybench"
     },
@@ -6413,7 +6413,7 @@
     "selectedLine": "3.11.18",
     "source": "https://www.python.org/downloads/"
   },
-  "sourceCommit": "eb1e3bf1acff8aafff804e8085f1b76088470bf0",
+  "sourceCommit": "087b3a3352011d39b6ec13d0443ec223503fa2fd",
   "auditNode": "v26.15.1",
   "sourceDirty": true
 }
