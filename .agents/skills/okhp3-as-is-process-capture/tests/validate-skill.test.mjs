@@ -43,7 +43,7 @@ const FILES = [
   'scripts/assign-step-ids.mjs',
   'assets/fixtures/as-is-process-example.yaml',
 ];
-for (const f of FILES) test(`exists: ${f}`, () => assert.ok(exists(f)));
+for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
 
 test('assignStepIds exports named function', async () => {
   const mod = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/assign-step-ids.mjs')).href);
@@ -57,6 +57,12 @@ test('assignStepIds returns { valid, errors, warnings, steps }', async () => {
   assert.ok(Array.isArray(result.errors));
   assert.ok(Array.isArray(result.steps));
   assert.equal(result.steps[0].id, 'act-001');
+});
+
+test('an empty id is replaced, not kept', async () => {
+  const { assignStepIds } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/assign-step-ids.mjs')).href);
+  const { steps } = assignStepIds([{ id: '', description: 'Review request' }, { id: null, description: 'Pay' }]);
+  assert.deepEqual(steps, [{ id: 'act-001', description: 'Review request' }, { id: 'act-002', description: 'Pay' }]);
 });
 
 test('package.json test script correct', () => {

@@ -7,6 +7,9 @@
  * Exports: scoreIntakeCompleteness(pir: object): { valid, errors[], warnings[], score, ready_for_narrative, breakdown }
  */
 
+import { loadDocument } from './parse-yaml-minimal.mjs';
+import { validatePir } from './validate-pir.mjs';
+
 // ─── Scoring weights ──────────────────────────────────────────────────────────
 
 const WEIGHTS = {
@@ -26,6 +29,21 @@ const WEIGHTS = {
 // Total: 100
 
 const HANDOFF_THRESHOLD = 70;
+
+/** What a section needs for full points (references/pir-schema.md). */
+const FULL_POINTS = {
+  process_name: 'a process_name',
+  elicitation_method: 'an elicitation_method',
+  trigger: 'trigger.description and trigger.event_type',
+  actors: 'at least 2 actors, with an initiator and a performer or approver',
+  inputs: 'at least 1 input with id and name',
+  outputs: 'at least 1 output with id and name',
+  steps: 'at least 3 steps, each with id, description and actor_role_id',
+  exceptions: 'at least 1 exception with id and description',
+  business_rules: 'at least 1 business rule with id and description',
+  systems: 'at least 1 system with a name',
+  controls: 'at least 1 control with id, type and description',
+};
 
 // ─── Scorer ───────────────────────────────────────────────────────────────────
 
@@ -63,7 +81,7 @@ export function scoreIntakeCompleteness(pir) {
   breakdown.elicitation_method = { earned: elicitScore, possible: WEIGHTS.elicitation_method };
   totalScore += elicitScore;
 
-  // trigger (10 pts) — full points only if both description and event_type are present
+  // trigger (10 pts): full points only if both description and event_type are present
   let triggerScore = 0;
   if (pir.trigger && typeof pir.trigger === 'object') {
     const hasDesc = isNonEmpty(pir.trigger.description);
@@ -72,13 +90,13 @@ export function scoreIntakeCompleteness(pir) {
       triggerScore = WEIGHTS.trigger;
     } else if (hasDesc || hasType) {
       triggerScore = Math.floor(WEIGHTS.trigger / 2);
-      warnings.push('trigger is partially populated — both description and event_type are needed for full points');
+      warnings.push('trigger is partially populated: both description and event_type are needed for full points');
     }
   }
   breakdown.trigger = { earned: triggerScore, possible: WEIGHTS.trigger };
   totalScore += triggerScore;
 
-  // actors (15 pts) — full points require ≥2 actors with initiator + performer/approver
+  // actors (15 pts): full points require ≥2 actors with initiator + performer/approver
   let actorScore = 0;
   if (isPopulatedArray(pir.actors, 1)) {
     const hasInitiator = pir.actors.some(a => a.type === 'initiator');
@@ -98,7 +116,7 @@ export function scoreIntakeCompleteness(pir) {
   breakdown.actors = { earned: actorScore, possible: WEIGHTS.actors };
   totalScore += actorScore;
 
-  // inputs (10 pts) — full points require ≥1 input with id and name
+  // inputs (10 pts): full points require ≥1 input with id and name
   let inputScore = 0;
   if (isPopulatedArray(pir.inputs, 1)) {
     const validInputs = pir.inputs.filter(i => isNonEmpty(i.id) && isNonEmpty(i.name));
@@ -111,7 +129,7 @@ export function scoreIntakeCompleteness(pir) {
   breakdown.inputs = { earned: inputScore, possible: WEIGHTS.inputs };
   totalScore += inputScore;
 
-  // outputs (10 pts) — full points require ≥1 output with id and name
+  // outputs (10 pts): full points require ≥1 output with id and name
   let outputScore = 0;
   if (isPopulatedArray(pir.outputs, 1)) {
     const validOutputs = pir.outputs.filter(o => isNonEmpty(o.id) && isNonEmpty(o.name));
@@ -124,15 +142,22 @@ export function scoreIntakeCompleteness(pir) {
   breakdown.outputs = { earned: outputScore, possible: WEIGHTS.outputs };
   totalScore += outputScore;
 
-  // steps (15 pts) — full points require ≥3 steps; partial for 1-2
+  // steps (15 pts): full points require ≥3 steps; partial for 1-2
   let stepScore = 0;
   if (isPopulatedArray(pir.steps, 1)) {
+    pir.steps.forEach((step, i) => {
+      const missing = ['id', 'description', 'actor_role_id'].filter(key => !isNonEmpty(step[key]));
+      if (missing.length) warnings.push(`steps[${i}] is not counted: it has no ${missing.join(' or ')}`);
+    });
     const validSteps = pir.steps.filter(s => isNonEmpty(s.id) && isNonEmpty(s.description) && isNonEmpty(s.actor_role_id));
     if (validSteps.length >= 3) {
       stepScore = WEIGHTS.steps;
     } else if (validSteps.length >= 1) {
       stepScore = Math.floor(WEIGHTS.steps * validSteps.length / 3);
-      warnings.push(`Only ${validSteps.length} valid step(s) found — at least 3 required for full points`);
+      warnings.push(`Only ${validSteps.length} valid step(s) found: at least 3 required for full points`);
+    }
+    if (stepScore < WEIGHTS.steps) {
+      warnings.push(`steps earned ${stepScore} of ${WEIGHTS.steps} points: a step counts when it has id, description and actor_role_id, and 3 are needed`);
     }
   } else {
     warnings.push('steps array is missing or empty');
@@ -140,7 +165,7 @@ export function scoreIntakeCompleteness(pir) {
   breakdown.steps = { earned: stepScore, possible: WEIGHTS.steps };
   totalScore += stepScore;
 
-  // exceptions (10 pts) — full points require ≥1 exception
+  // exceptions (10 pts): full points require ≥1 exception
   let exceptionScore = 0;
   if (isPopulatedArray(pir.exceptions, 1)) {
     const validExceptions = pir.exceptions.filter(e => isNonEmpty(e.id) && isNonEmpty(e.description));
@@ -148,12 +173,12 @@ export function scoreIntakeCompleteness(pir) {
       exceptionScore = WEIGHTS.exceptions;
     }
   } else {
-    warnings.push('exceptions array is missing or empty — exception paths should be captured');
+    warnings.push('exceptions array is missing or empty: exception paths should be captured');
   }
   breakdown.exceptions = { earned: exceptionScore, possible: WEIGHTS.exceptions };
   totalScore += exceptionScore;
 
-  // business_rules (10 pts) — full points require ≥1 rule
+  // business_rules (10 pts): full points require ≥1 rule
   let ruleScore = 0;
   if (isPopulatedArray(pir.business_rules, 1)) {
     const validRules = pir.business_rules.filter(r => isNonEmpty(r.id) && isNonEmpty(r.description));
@@ -161,12 +186,12 @@ export function scoreIntakeCompleteness(pir) {
       ruleScore = WEIGHTS.business_rules;
     }
   } else {
-    warnings.push('business_rules array is missing or empty — governing rules should be captured');
+    warnings.push('business_rules array is missing or empty: governing rules should be captured');
   }
   breakdown.business_rules = { earned: ruleScore, possible: WEIGHTS.business_rules };
   totalScore += ruleScore;
 
-  // systems (5 pts) — full points require ≥1 system with name
+  // systems (5 pts): full points require ≥1 system with name
   let systemScore = 0;
   if (isPopulatedArray(pir.systems, 1)) {
     const validSystems = pir.systems.filter(s => isNonEmpty(s.name));
@@ -179,10 +204,10 @@ export function scoreIntakeCompleteness(pir) {
   breakdown.systems = { earned: systemScore, possible: WEIGHTS.systems };
   totalScore += systemScore;
 
-  // controls (5 pts) — full points require ≥1 control
+  // controls (5 pts): full points require ≥1 control
   let controlScore = 0;
   if (isPopulatedArray(pir.controls, 1)) {
-    const validControls = pir.controls.filter(c => isNonEmpty(c.id) && isNonEmpty(c.description));
+    const validControls = pir.controls.filter(c => isNonEmpty(c.id) && isNonEmpty(c.type) && isNonEmpty(c.description));
     if (validControls.length >= 1) {
       controlScore = WEIGHTS.controls;
     }
@@ -192,14 +217,20 @@ export function scoreIntakeCompleteness(pir) {
   breakdown.controls = { earned: controlScore, possible: WEIGHTS.controls };
   totalScore += controlScore;
 
-  const ready = totalScore >= HANDOFF_THRESHOLD;
-  if (!ready) {
-    warnings.push(`Score ${totalScore} is below the handoff threshold of ${HANDOFF_THRESHOLD}. Address gaps before passing to okhp3-process-narrative.`);
+  for (const [section, { earned, possible }] of Object.entries(breakdown)) {
+    if (earned < possible) warnings.push(`${section} earned ${earned} of ${possible} points: full points need ${FULL_POINTS[section]}`);
+  }
+
+  // A score never makes a record ready that the validator rejects.
+  const problems = validatePir(pir).errors;
+  const ready = totalScore >= HANDOFF_THRESHOLD && !problems.length;
+  if (totalScore < HANDOFF_THRESHOLD) {
+    warnings.push(`Score ${totalScore} is below the handoff threshold of ${HANDOFF_THRESHOLD}. Address gaps before passing to okhp3-process-narrative-authoring.`);
   }
 
   return {
     valid: true,
-    errors: [],
+    errors: problems,
     warnings,
     score: totalScore,
     ready_for_narrative: ready,
@@ -209,25 +240,14 @@ export function scoreIntakeCompleteness(pir) {
 
 // ─── CLI ──────────────────────────────────────────────────────────────────────
 
-if (process.argv[1] && process.argv[1].endsWith('score-intake-completeness.mjs')) {
+if (process.argv[1]?.endsWith('score-intake-completeness.mjs')) {
   const file = process.argv[2];
   if (!file) {
     console.log('Usage: node scripts/score-intake-completeness.mjs <pir.yaml>');
     process.exit(0);
   }
-  const { readFileSync } = await import('node:fs');
-  const { resolve, dirname: pathDirname } = await import('node:path');
-  const { fileURLToPath: ftu } = await import('node:url');
-  const __cliDir = pathDirname(ftu(import.meta.url));
-  const { parseYaml } = await import(resolve(__cliDir, 'parse-yaml-minimal.mjs'));
   try {
-    const raw = readFileSync(resolve(file), 'utf8');
-    let pir;
-    try {
-      pir = parseYaml(raw);
-    } catch {
-      pir = JSON.parse(raw);
-    }
+    const pir = await loadDocument(file, ['pir_version', 'process_id', 'process_name', 'trigger', 'actors', 'steps']);
     const result = scoreIntakeCompleteness(pir);
     console.log(`Completeness Score: ${result.score}/100`);
     console.log(`Ready for Narrative: ${result.ready_for_narrative ? 'YES' : 'NO'}`);
@@ -239,6 +259,10 @@ if (process.argv[1] && process.argv[1].endsWith('score-intake-completeness.mjs')
     if (result.warnings.length > 0) {
       console.log(`\nWarnings (${result.warnings.length}):`);
       result.warnings.forEach(w => console.log(`  • ${w}`));
+    }
+    if (result.errors.length > 0) {
+      console.log('\nNot ready: validate-pir fails on this file:');
+      result.errors.forEach(e => console.log(`  • ${e}`));
     }
     process.exit(0);
   } catch (err) {

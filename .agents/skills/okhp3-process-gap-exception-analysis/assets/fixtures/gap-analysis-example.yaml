@@ -52,6 +52,6 @@ exception_catalog:
 summary:
   critical_count: 0
   major_count: 3
-  minor_count: 1
+  minor_count: 2
   observation_count: 0
   ready_for_future_state: true
