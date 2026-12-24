@@ -194,7 +194,7 @@ export const SKILLS: Skill[] = [
     layerLabel: "Visual Modeling",
     pipelineOrder: 6,
     description: "Generate visual models from the Process Narrative Specification. Use this skill when a complete PNS.md exists and a BPMN diagram, bpmn-beta rendering, or other visual representation is requested.",
-    purpose: "A modeled PNS contains all the semantic information needed for a visual process model. This skill reads PNS.md and generates a bpmn-beta diagram in a documented BPMN 2.0 descriptive subset, with swim lanes, gateways, sequence flows, and message flows derived directly from the narrative — not improvised.",
+    purpose: "A modeled PNS contains all the semantic information needed for a visual process model. This skill reads PNS.md and generates a bpmn-beta diagram in a documented BPMN 2.0 descriptive subset, with swim lanes, gateways, sequence flows, and message flows derived directly from the narrative, not improvised.",
     triggerPhrases: ["create a BPMN diagram", "visualise this process", "draw the swim lanes", "generate the bpmn-beta", "make a process diagram"],
     consumes: ["PNS.md [modeled]", "notation-preferences.md", "role-dictionary.md", "integration-registry.md"],
     produces: ["bpmn-beta.mmd (source of truth)", "process-model.svg (optional)", "optional DMN if ≥ 3 policy-logic gateway branches detected"],
