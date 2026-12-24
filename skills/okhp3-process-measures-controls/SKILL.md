@@ -7,6 +7,10 @@ metadata:
   bp_skill_version: "0.3.0"
   status: "recommended-extension"
   version: "0.3.0"
+  origin: "OKHP3/mermaid-diagram-bpmn"
+  author-github: "https://github.com/OKHP3"
+  in_scope: "Process performance measures, KPIs, targets, and compliance controls derived from a validated process narrative."
+  out_of_scope: "Unvalidated process redesign, operational control execution, legal certification, or unsupported target claims."
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-governance"
@@ -49,7 +53,7 @@ Define measurable process KPIs and structured compliance controls, enriching the
 
 ## Generation
 
-`node scripts/generate-measures-register.mjs pns.yaml --out-dir <folder>` writes `measures-register.yaml` and `controls-register.yaml` from the PNS `kpis[]` and `controls_and_compliance[]`. Without `--out-dir` it prints both as one YAML document. It refuses a PNS that has neither. It copies what the PNS holds. A missing `target` is written as `TBD`, and a missing category, control type or frequency as `not recorded`; fill these in by hand from what the user confirms.
+`node scripts/generate-measures-register.mjs pns.yaml --out-dir <folder>` writes measures-register.yaml and controls-register.yaml from the PNS `kpis[]` and `controls_and_compliance[]`. Without `--out-dir` it prints both as one YAML document. It refuses a PNS that has neither. It copies what the PNS holds. A missing `target` is written as `TBD`, and a missing category, control type or frequency as `not recorded`; fill these in by hand from what the user confirms.
 
 ---
 
@@ -68,7 +72,7 @@ Define measurable process KPIs and structured compliance controls, enriching the
 
 ### KPI schema
 
-Each KPI in `measures-register.yaml`:
+Each KPI in measures-register.yaml:
 - `kpi_id`: stable identifier (kpi-001, kpi-002, …)
 - `name`: human-readable label
 - `category`: from taxonomy above
@@ -94,7 +98,7 @@ Each KPI in `measures-register.yaml`:
 
 ### Control schema
 
-Each control in `controls-register.yaml`:
+Each control in controls-register.yaml:
 - `control_id`: stable identifier (ctrl-001, ctrl-002, …)
 - `type`: from COSO taxonomy above
 - `description`: what the control does
@@ -108,7 +112,7 @@ Each control in `controls-register.yaml`:
 
 ## Handoff Instruction
 
-Merge `measures-register.yaml` KPI entries back into `pns.yaml` `kpis[]` section. Merge `controls-register.yaml` entries into `pns.yaml` `controls_and_compliance[]`. Re-run `okhp3-process-validation-scoring` to verify score improves.
+Merge measures-register.yaml KPI entries back into pns.yaml `kpis[]` section. Merge controls-register.yaml entries into pns.yaml `controls_and_compliance[]`. Re-run `okhp3-process-validation-scoring` to verify score improves.
 
 ---
 
@@ -139,7 +143,7 @@ Load on demand:
 
 ## Evaluation and release status
 
-No `evals/evals.json` exists for this skill yet. Its output feeds back into the PNS, so it is indirectly touched by `evals/control-coverage/` because `evals/control-coverage/` checks the PNS, but nothing evaluates `measures-register.yaml` or `controls-register.yaml` directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/measures-register-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
+No evals/evals.json exists for this skill yet. Its output feeds back into the PNS, so it is indirectly touched by `evals/control-coverage/` because `evals/control-coverage/` checks the PNS, but nothing evaluates measures-register.yaml or controls-register.yaml directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/measures-register-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a sharper discovery-time boundary against the PNS's own inline `kpis[]` authoring. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 

@@ -7,6 +7,10 @@ metadata:
   bp_skill_version: "0.3.0"
   status: "core"
   version: "0.3.0"
+  origin: "OKHP3/mermaid-diagram-bpmn"
+  author-github: "https://github.com/OKHP3"
+  in_scope: "SIPOC process summaries derived from a validated process narrative."
+  out_of_scope: "Detailed stakeholder engagement planning, unvalidated process claims, implementation, or unrelated presentation work."
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-documentation"
@@ -94,7 +98,7 @@ Before generating, verify:
 
 ## Handoff Instruction
 
-Pass `sipoc.md` to `okhp3-publication-handoff-packaging` for bundle assembly.
+Pass sipoc.md to `okhp3-publication-handoff-packaging` for bundle assembly.
 
 The SIPOC is also a useful attachment for `okhp3-elicitation-interviews`: share it with stakeholders as a conversation starter before the workshop.
 
@@ -127,7 +131,7 @@ Load on demand:
 
 ## Evaluation and release status
 
-No `evals/evals.json` exists for this skill yet, and none of the five root-level `evals/` categories cover SIPOC output directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/sipoc-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
+No evals/evals.json exists for this skill yet, and none of the five root-level `evals/` categories cover SIPOC output directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/sipoc-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a discovery-time boundary against `okhp3-stakeholder-and-role-mapping` — both skills can answer "who's involved," but this one summarizes the process, not the engagement plan. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 

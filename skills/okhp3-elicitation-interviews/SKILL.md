@@ -7,6 +7,10 @@ metadata:
   bp_skill_version: "0.3.0"
   status: "core"
   version: "0.3.0"
+  origin: "OKHP3/mermaid-diagram-bpmn"
+  author-github: "https://github.com/OKHP3"
+  in_scope: "Structured interview and workshop question plans for filling known gaps in an existing process intake."
+  out_of_scope: "First-pass process discovery without a PIR, invented stakeholder answers, unauthorized recording, or unrelated facilitation."
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-analysis"
@@ -88,7 +92,7 @@ Generate a structured elicitation question plan and facilitate evidence-based pr
 
 ## Elicitation Notes Template
 
-No script writes `elicitation-notes.md`. Write it yourself during or after the session, with:
+No script writes elicitation-notes.md. Write it yourself during or after the session, with:
 - Session metadata (date, participants, facilitator, method)
 - Answers mapped to PIR sections
 - Verbatim quotes for business rules
@@ -99,7 +103,7 @@ No script writes `elicitation-notes.md`. Write it yourself during or after the s
 
 ## Handoff Instruction
 
-After elicitation, update `pir.yaml` and re-run `okhp3-process-intake-and-scope` scoring. When score ≥ 70, pass `pir.yaml` to `okhp3-stakeholder-and-role-mapping` and then `okhp3-process-narrative-authoring`.
+After elicitation, update pir.yaml and re-run `okhp3-process-intake-and-scope` scoring. When score ≥ 70, pass pir.yaml to `okhp3-stakeholder-and-role-mapping` and then `okhp3-process-narrative-authoring`.
 
 ---
 
@@ -130,7 +134,7 @@ Load on demand:
 
 ## Evaluation and release status
 
-No `evals/evals.json` exists for this skill yet, and none of the five root-level `evals/` categories cover elicitation output directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/question-plan-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
+No evals/evals.json exists for this skill yet, and none of the five root-level `evals/` categories cover elicitation output directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/question-plan-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a discovery-time boundary against `okhp3-process-intake-and-scope` (the two skills' triggers overlap on "help me ask about this process"). Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 

@@ -7,6 +7,10 @@ metadata:
   bp_skill_version: "0.3.0"
   status: "recommended-extension"
   version: "0.3.0"
+  origin: "OKHP3/mermaid-diagram-bpmn"
+  author-github: "https://github.com/OKHP3"
+  in_scope: "DMN-aligned decision tables and explicit business rules for process decision points."
+  out_of_scope: "Decision modeling below the stated gateway threshold, unrelated process redesign, unauthorized publication, or unsupported business claims."
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-documentation"
@@ -92,7 +96,7 @@ For each combination of input values, specify the output. Mark any unhandled com
 
 Every `decision_id` must match a `pns.decision_points[].id`. Every output value must match a `pns.decision_points[].outcomes[].label`.
 
-Run `node scripts/validate-decision-model.mjs decision-model.yaml pns.yaml`. With the PNS it checks `process_id`, the decision and activity IDs, and that each output value (other than `FAIL`) is an outcome of that decision. Always, under hit policy U, it rejects two rules that can both match, and under A two such rules with different outputs. It compares conditions as written: equal values, or one side left open (`any`, `-`, `*` or not given). It does not read ranges such as `<= 100` and `< 50`, and it does not check that the rules cover every input; check both by hand. It writes no files: write `decision-model.yaml` and `dmn-table.md` yourself.
+Run `node scripts/validate-decision-model.mjs decision-model.yaml pns.yaml`. With the PNS it checks `process_id`, the decision and activity IDs, and that each output value (other than `FAIL`) is an outcome of that decision. Always, under hit policy U, it rejects two rules that can both match, and under A two such rules with different outputs. It compares conditions as written: equal values, or one side left open (`any`, `-`, `*` or not given). It does not read ranges such as `<= 100` and `< 50`, and it does not check that the rules cover every input; check both by hand. It writes no files: write decision-model.yaml and dmn-table.md yourself.
 
 ---
 
@@ -115,9 +119,9 @@ Hit policy: **U** (Unique)
 
 ## Handoff Instruction
 
-Pass `decision-model.yaml` and `dmn-table.md` to `okhp3-publication-handoff-packaging` for bundle assembly.
+Pass decision-model.yaml and dmn-table.md to `okhp3-publication-handoff-packaging` for bundle assembly.
 
-Use `decision_id` values as gateway label annotations in the `bpmn-beta.mmd` diagram.
+Use `decision_id` values as gateway label annotations in the bpmn-beta.mmd diagram.
 
 ---
 
@@ -148,7 +152,7 @@ Load on demand:
 
 ## Evaluation and release status
 
-No `evals/evals.json` exists for this skill yet, and none of the five root-level `evals/` categories cover decision-model output directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/decision-model-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
+No evals/evals.json exists for this skill yet, and none of the five root-level `evals/` categories cover decision-model output directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/decision-model-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a sharper discovery-time boundary against inlining decisions in the PNS. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 

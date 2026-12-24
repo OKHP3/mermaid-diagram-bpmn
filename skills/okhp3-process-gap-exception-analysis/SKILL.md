@@ -7,6 +7,10 @@ metadata:
   bp_skill_version: "0.3.0"
   status: "core"
   version: "0.3.0"
+  origin: "OKHP3/mermaid-diagram-bpmn"
+  author-github: "https://github.com/OKHP3"
+  in_scope: "Evidence-based identification of process gaps, deviations, and undefined exception paths."
+  out_of_scope: "Solution design, future-state planning, invented causes, unauthorized remediation, or unsupported performance claims."
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-analysis"
@@ -39,7 +43,7 @@ Systematically identify gaps, deviations, and exception paths in a captured as-i
 
 ## When to use this skill
 
-- You have an `as-is-process.yaml` and want to identify improvement opportunities
+- You have an as-is-process.yaml and want to identify improvement opportunities
 - User asks where the current process fails, slows down, or creates risk
 - Preparing the input for `okhp3-future-state-change-strategy`
 - User needs a root cause analysis of a known process failure
@@ -125,9 +129,9 @@ For each exception found, record:
 
 ## Handoff Instruction
 
-Pass `gap-analysis.yaml` and `exception-catalog.yaml` to `okhp3-future-state-change-strategy` to prioritise gaps and design the target state.
+Pass gap-analysis.yaml and exception-catalog.yaml to `okhp3-future-state-change-strategy` to prioritise gaps and design the target state.
 
-Also use `exception-catalog.yaml` to enrich `exception_paths[]` in `okhp3-process-narrative-authoring`.
+Also use exception-catalog.yaml to enrich `exception_paths[]` in `okhp3-process-narrative-authoring`.
 
 ---
 
@@ -158,7 +162,7 @@ Load on demand:
 
 ## Evaluation and release status
 
-No `evals/evals.json` exists for this skill yet, and none of the five root-level `evals/` categories cover gap-analysis output directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/gap-analysis-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
+No evals/evals.json exists for this skill yet, and none of the five root-level `evals/` categories cover gap-analysis output directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/gap-analysis-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration and the script fallback instruction; the description already stated the solutions-vs-gaps boundary, so this pass moved that sentence earlier for discovery-time visibility rather than adding a new one. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 

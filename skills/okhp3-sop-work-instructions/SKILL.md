@@ -7,6 +7,10 @@ metadata:
   bp_skill_version: "0.3.0"
   status: "core"
   version: "0.3.0"
+  origin: "OKHP3/mermaid-diagram-bpmn"
+  author-github: "https://github.com/OKHP3"
+  in_scope: "SOPs and role-specific work instructions derived from a validated process narrative."
+  out_of_scope: "Unvalidated procedures, legal or regulatory certification, unrelated training content, or autonomous operational change."
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-documentation"
@@ -60,7 +64,7 @@ Generate a Standard Operating Procedure (SOP) and role-specific work instruction
 
 One paragraph each:
 - **Purpose**: what this SOP achieves and why it exists (from `babok_core_concepts.need`, or `process_box.criteria` when there is none)
-- **Scope**: the trigger, inputs, outputs and criteria as `pns.process_box` records them. The script does not read `scope-statement.md`; add exclusions from it by hand
+- **Scope**: the trigger, inputs, outputs and criteria as `pns.process_box` records them. The script does not read scope-statement.md; add exclusions from it by hand
 
 ### 3. Definitions
 
@@ -105,7 +109,7 @@ Table of document changes. From `pns.revision_history[]`.
 
 ## Work Instructions (Role-Specific)
 
-When `work-instructions.md` is requested, pass `--work-instructions work-instructions.md`. It has one section per role:
+When work-instructions.md is requested, pass `--work-instructions work-instructions.md`. It has one section per role:
 - Header: role name, activities they own
 - Numbered steps scoped to that role only
 - Decision points where their judgement is required
@@ -130,7 +134,7 @@ When `work-instructions.md` is requested, pass `--work-instructions work-instruc
 
 ## Handoff Instruction
 
-Pass `sop.md` and `work-instructions.md` to `okhp3-publication-handoff-packaging` for bundle assembly.
+Pass sop.md and work-instructions.md to `okhp3-publication-handoff-packaging` for bundle assembly.
 
 ---
 
@@ -161,7 +165,7 @@ Load on demand:
 
 ## Evaluation and release status
 
-No `evals/evals.json` exists for this skill yet, and none of the five root-level `evals/` categories cover SOP output directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/sop-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
+No evals/evals.json exists for this skill yet, and none of the five root-level `evals/` categories cover SOP output directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/sop-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a discovery-time boundary clarifying the relationship between this skill's embedded RACI summary and the standalone `okhp3-raci-governance-matrix` document. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 

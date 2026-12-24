@@ -7,6 +7,10 @@ metadata:
   bp_skill_version: "0.4.0"
   status: "core"
   version: "0.4.0"
+  origin: "OKHP3/mermaid-diagram-bpmn"
+  author-github: "https://github.com/OKHP3"
+  in_scope: "Mermaid-native bpmn-beta process models derived from a Process Narrative Specification."
+  out_of_scope: "Non-BPMN diagram authoring, unsupported renderer guarantees, production system changes, or unauthorized publication."
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-diagramming"
@@ -90,9 +94,9 @@ A skill is a written procedure, so it can be drawn like one. Draw it when the sk
 exceptions. A short list of steps in a row needs no diagram.
 
 - **Lanes** say who acts: the agent, a person, another system.
-- **`call`** is a step with a file of its own. The plus means "the steps are elsewhere", and in a skill that is
-  `references/step-<id>.md`, which the agent opens only when it gets there. **`task`** is a step that its label
-  explains.
+- **`call`** is a step with a file of its own. The plus means "the steps are elsewhere", and in a skill that is a
+  file under `references/`, named "step-" and the id of the call, which the agent opens only when it gets there.
+  **`task`** is a step that its label explains.
 - **`task:user`** is where the agent stops and waits for a person. Add a `boundary:timer` for what happens if
   nobody answers.
 - **`boundary:error`** is what to do when a step fails.
@@ -188,7 +192,7 @@ Rules:
 
 ## Handoff Instruction
 
-Pass `bpmn-beta.mmd` to `okhp3-publication-handoff-packaging` for bundle assembly. If ≥3 gateways, also pass `pns.yaml` to `okhp3-decision-model-authoring`.
+Pass bpmn-beta.mmd to `okhp3-publication-handoff-packaging` for bundle assembly. If ≥3 gateways, also pass pns.yaml to `okhp3-decision-model-authoring`.
 
 ---
 
@@ -226,7 +230,7 @@ Load on demand:
 
 The root-level `evals/bpmn-traceability/` category checks that each diagram parses and that each event, task, sub-process, call activity and gateway carries a `pns:` trace comment on the preceding line, with one fixture expected to pass and one expected to fail. It runs through `../../scripts/run-eval-suite.mjs`.
 
-No dedicated `evals/evals.json` exists in this skill's own package. Evidence status: `not-run` for task quality and skill uplift.
+No dedicated evals/evals.json exists in this skill's own package. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.4.0 adds the markers for repeated work and compensation, calls with contents, and the map of an agent skill with its check. Version 0.3.0 rewrote the syntax guidance and the scripts to match the current `bpmn-beta` language. Both are minor per the versioning table. Script behavior is covered by tests; task quality has not been re-benchmarked. Its reader follows the current app parser, and the normalize, lint and repair scripts refuse a diagram with no elements.
 
