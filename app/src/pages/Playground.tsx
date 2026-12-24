@@ -22,7 +22,7 @@ import {
 } from "@/lib/url-share";
 import { diagnose } from "@/lib/bpmn-diagnose";
 import type { Problem } from "@/lib/bpmn-diagnose";
-import { parseSource } from "@/lib/bpmn-parser";
+import { diagramBaseName } from "@/lib/download-name";
 import { trackEvent } from "@/lib/analytics";
 import { useWorkbenchDrafts, type WorkbenchDraft } from "@/hooks/useWorkbenchDrafts";
 import { WorkbenchDrafts } from "@/components/WorkbenchDrafts";
@@ -53,15 +53,6 @@ function computeInitialState(): { source: string; activeExample: string | null }
 
   const defaultEx = BPMN_EXAMPLES.find(e => e.id === DEFAULT_EXAMPLE_ID) || BPMN_EXAMPLES[0];
   return { source: defaultEx.source, activeExample: defaultEx.id };
-}
-
-/** Derive a safe filename slug from an example name or fall back to "diagram". */
-function toFilenameSlug(name: string): string {
-  return name
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-    || "diagram";
 }
 
 type WorkspaceView = "diagram" | "source" | "split";
@@ -559,8 +550,7 @@ export default function Playground({ processSession }: { processSession?: { sour
 
     const serializer = new XMLSerializer();
     const svgStr = serializer.serializeToString(exportSvg);
-    const slug = activeExampleDef ? toFilenameSlug(activeExampleDef.name) : "diagram";
-    const filename = `${slug}.svg`;
+    const filename = `${diagramBaseName(source, activeExampleDef?.name)}.svg`;
     const blob = new Blob([svgStr], { type: "image/svg+xml" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -582,12 +572,7 @@ export default function Playground({ processSession }: { processSession?: { sour
       downloadTimeoutRef.current = setTimeout(() => setDownloadState("idle"), 2000);
       return;
     }
-    let slug = activeExampleDef ? toFilenameSlug(activeExampleDef.name) : "diagram";
-    if (!activeExampleDef) {
-      const { db } = parseSource(source);
-      slug = toFilenameSlug(db.getDiagramTitle() || db.getAccTitle() || "diagram");
-    }
-    const filename = `${slug}.mmd`;
+    const filename = `${diagramBaseName(source, activeExampleDef?.name)}.mmd`;
     const blob = new Blob([source], { type: "text/plain" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
