@@ -1,0 +1,46 @@
+%% BPMN MIWG reference model A.4.1, CC BY 3.0, rewritten as text. See README.md.
+bpmn-beta
+pool p1 "Pool 1" {
+  lane l2 "Lane 1" {
+    end e3 "End Event 1"
+    start s4 "Start Event 1"
+    task t5 "Task 1"
+    task t6 "Task 2"
+  }
+  s4 --> t5
+  t5 --> t6
+  t6 --> e3
+}
+pool p7 "Pool 2" {
+  lane l8 "Lane 2" {
+    end e9 "End Event 2"
+    task t10 "Task 3"
+    subprocess sp11 "Expanded Sub-Process 1" {
+      start s12 "Start Event 3"
+      task t13 "Task 4"
+      end e14 "End Event 3"
+      s12 --> t13
+      t13 --> e14
+    }
+    task t15 "Task 5"
+    start s16 "Start Event 2"
+  }
+  lane l17 "Lane 3" {
+    end e18 "End Event 5"
+    subprocess sp19 "Expanded Sub-Process 2" {
+      start s20 "Start Event 4"
+      task t21 "Task 6"
+      end e22 "End Event 4"
+      s20 --> t21
+      t21 --> e22
+    }
+  }
+  sp19 --> e18
+  sp11 --> t15
+  t10 --> sp19
+  s16 --> t10
+  t10 --> sp11
+  t15 --> e9
+}
+t15 ~~> t6: "Message Flow 2"
+t5 ~~> t10: "Message Flow 1"

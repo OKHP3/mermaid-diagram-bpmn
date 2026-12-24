@@ -12,6 +12,7 @@ import example10 from '../../examples/10-support-ticket-triage.mmd?raw';
 import example11 from '../../examples/11-insurance-claim.mmd?raw';
 import example12 from '../../examples/12-payment-retry.mmd?raw';
 import example13 from '../../examples/13-event-based-gateway.mmd?raw';
+import example14 from '../../examples/14-refund-agent.mmd?raw';
 
 // ── Error-case fixture ────────────────────────────────────────────────────────
 // Intentionally invalid bpmn-beta source used to exercise the error render path.
@@ -247,6 +248,7 @@ export default function MermaidHostDemo() {
           { id: 'demo-insurance-claim', title: '11: Insurance claim', source: example11 },
           { id: 'demo-payment-retry', title: '12: Payment with retry', source: example12 },
           { id: 'demo-event-gateway', title: '13: Event-based gateway', source: example13 },
+          { id: 'demo-refund-agent', title: '14: Refund with an AI agent', source: example14 },
           { id: 'demo-error-case',     title: 'Error case: invalid source',   source: INVALID_SOURCE },
         ];
 

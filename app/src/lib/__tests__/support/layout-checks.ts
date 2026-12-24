@@ -6,9 +6,11 @@
  * diagrams have a few. The tests allow none in the shipped examples.
  */
 
+import { edgeMarkers } from '../../bpmn-db';
 import type { BpmnDb, BpmnNode } from '../../bpmn-db';
 import { labelRect } from '../../bpmn-layout';
 import type { BpmnLayout, BpmnLayoutEdge, BpmnLayoutNode, Point } from '../../bpmn-layout';
+import { BASE_FONT_SIZE, EDGE_MARKER, EDGE_MARKER_GAP } from '../../bpmn-shapes';
 
 interface Rect { x1: number; y1: number; x2: number; y2: number }
 const overlap = (a: Rect, b: Rect, slack: number) =>
@@ -16,9 +18,10 @@ const overlap = (a: Rect, b: Rect, slack: number) =>
 const shrink = (r: Rect, by: number): Rect => ({ x1: r.x1 + by, y1: r.y1 + by, x2: r.x2 - by, y2: r.y2 - by });
 const boxOf = (n: BpmnLayoutNode): Rect => ({ x1: n.x - n.width / 2, y1: n.y - n.height / 2, x2: n.x + n.width / 2, y2: n.y + n.height / 2 });
 const runOf = (p: Point, q: Point): Rect => ({ x1: Math.min(p.x, q.x), y1: Math.min(p.y, q.y), x2: Math.max(p.x, q.x), y2: Math.max(p.y, q.y) });
-const words = (text: string) => text.replace(/\s+/g, '');
+/** Without spaces and written line breaks, which wrapping may move or take. */
+const words = (text: string) => text.replace(/\\n|<br\s*\/?>|\s+/gi, '');
 
-export function inspect(db: BpmnDb, layout: BpmnLayout): { defects: string[]; flaws: string[] } {
+export function inspect(db: BpmnDb, layout: BpmnLayout, fontSize = BASE_FONT_SIZE): { defects: string[]; flaws: string[] } {
   const defects: string[] = [];
   const flaws: string[] = [];
   const nodes = db.getNodes();
@@ -73,6 +76,21 @@ export function inspect(db: BpmnDb, layout: BpmnLayout): { defects: string[]; fl
       if (nameA && nameB && overlap(nameA, nameB, 0.6)) defects.push(`the names of ${a.id} and ${b.id} overlap`);
     }
   });
+
+  // ── Markers at the lower edge of an activity ──
+  const [side, gap] = [EDGE_MARKER, EDGE_MARKER_GAP].map(size => (size * fontSize) / BASE_FONT_SIZE);
+  for (const box of layout.nodes) {
+    const count = edgeMarkers(byId.get(box.id)!).length;
+    if (!count) continue;
+    const half = (count * (side + gap) - gap) / 2;
+    const bottom = box.y + box.height / 2 - gap;
+    const markers: Rect = { x1: box.x - half, x2: box.x + half, y1: bottom - side, y2: bottom };
+    if (box.label && overlap(markers, labelRect(box.label), 0)) defects.push(`the name of ${box.id} is on its markers`);
+    for (const other of layout.nodes) {
+      const { parentId, attachedTo } = byId.get(other.id)!;
+      if ((parentId === box.id || attachedTo === box.id) && overlap(markers, boxOf(other), 0)) defects.push(`${other.id} covers the markers of ${box.id}`);
+    }
+  }
 
   // ── Connectors ──
   const round = (node: BpmnNode) => node.kind === 'event' || node.kind === 'gateway';

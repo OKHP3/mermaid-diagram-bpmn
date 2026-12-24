@@ -1,0 +1,41 @@
+%% BPMN MIWG reference model C.7.0, CC BY 3.0, rewritten as text. See README.md.
+bpmn-beta
+pool p1 "EU Bank" {
+  lane l2 "Hiring manager" {
+    start s3 "Job\nvacancy"
+    task:user t4 "Write\ndescription"
+    task:user t5 "Approve advertisement"
+    xor g6 "Advertisement approved?"
+    data d7 "Description"
+    data:input d8 "Role\nrequired"
+    data:output d9 "Advertisement\n[Approved]"
+  }
+  lane l10 "Recruitment" {
+    task:user t11 "Complete advertisement"
+    and g12
+    task:service t13 "Publish on\nhomepage"
+    task:rule t14 "Select\nother platforms"
+    and g15
+    end e16 "Vacancy\nadvertised"
+    task:service t17 "Publish on\nother platforms" parallel
+    data d18 "Advertisement"
+    data:collection d19 "Selected\nplatforms"
+  }
+  s3 --> t4
+  t4 --> t11
+  t11 --> t5
+  t5 --> g6
+  g6 --> t11: "No"
+  g6 --> g12: "Yes"
+  g12 --> t13
+  g12 --> t14
+  t13 --> g15
+  t14 --> t17
+  g15 --> e16
+  t17 --> g15
+}
+t4 ..> d7
+d18 ..> t5
+t5 ..> d9
+d7 ..> t11
+t11 ..> d18

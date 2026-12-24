@@ -16,7 +16,8 @@ export function seeded(seed: number): () => number {
 
 const WORDS = ('review approve request order customer invoice payment shipment contract check validate notify escalate '
   + 'archive supplier compliance internationalization of the and for team').split(' ');
-const KINDS = ['task', 'task:user', 'task:service', 'task:rule', 'xor', 'and', 'or', 'intermediate:timer', 'subprocess', 'call', 'end', 'end:error', 'event-gateway'];
+const KINDS = ['task', 'task:user', 'task:service', 'task:rule', 'xor', 'and', 'or', 'intermediate:timer', 'subprocess', 'call', 'call:user', 'end', 'end:error', 'event-gateway'];
+const MARKERS = ['loop', 'parallel', 'sequential', 'compensation', 'parallel compensation'];
 
 /**
  * One diagram with up to three pools, lanes, groups, expanded sub-processes,
@@ -31,30 +32,35 @@ export function randomDiagram(seed: number): string {
   const label = () => Array.from({ length: 1 + int(8) }, () => pick(WORDS)).join(' ');
   const lines = ['bpmn-beta'];
   const all: { id: string; pool: number }[] = [];
+  /** Elements inside expanded sub-processes, which only messages and associations reach from outside. */
+  const nested: typeof all = [];
   let count = 0;
 
   const element = (pool: number, first: boolean, indent: string) => {
     const kind = first && random() < 0.8 ? 'start' : pick(KINDS);
     const id = `n${count++}`;
-    const name = random() < 0.9 ? ` "${label()}"` : '';
-    if (kind === 'subprocess' && random() < 0.5) {
+    const activity = /^(task|subprocess|call)/.test(kind);
+    const name = `${random() < 0.9 ? ` "${label()}"` : ''}${activity && random() < 0.25 ? ` ${pick(MARKERS)}` : ''}`;
+    if ((kind === 'subprocess' || kind === 'call') && random() < 0.5) {
       const inner = Array.from({ length: 1 + int(5) }, (_, i) => `${id}_${i}`);
-      lines.push(`${indent}subprocess ${id}${name} {`);
+      lines.push(`${indent}${kind} ${id}${name} {`);
       for (const child of inner) lines.push(`${indent}  ${pick(['task', 'xor', 'task:user'])} ${child} "${label()}"`);
+      nested.push(...inner.map(child => ({ id: child, pool })));
       for (const _ of inner) {
         if (random() < 0.9) lines.push(`${indent}  ${pick(inner)} --> ${pick(inner)}${random() < 0.4 ? `: "${pick(WORDS)}"` : ''}`);
       }
       lines.push(`${indent}}`);
     } else lines.push(`${indent}${kind}${` ${id}`}${name}`);
     all.push({ id, pool });
-    if (/^(task|subprocess|call)/.test(kind) && random() < 0.15) {
+    for (let riders = activity && random() < 0.15 ? 1 + int(3) : 0; riders > 0; riders--) {
       const rider = `n${count++}`;
       lines.push(`${indent}boundary:${pick(['timer', 'error', 'message'])} ${rider} "${label()}" on ${id}`);
       all.push({ id: rider, pool });
     }
     if (random() < 0.12) {
       const artifact = `n${count++}`;
-      lines.push(`${indent}${pick(['note', 'data', 'store'])} ${artifact} "${label()}"`, `${indent}${artifact} ${pick(['---', '..>'])} ${id}`);
+      const partner = nested.length && random() < 0.3 ? nested[nested.length - 1].id : id;
+      lines.push(`${indent}${pick(['note', 'data', 'store'])} ${artifact} "${label()}"`, `${indent}${artifact} ${pick(['---', '..>'])} ${partner}`);
     }
   };
   const elements = (pool: number, total: number, indent: string) => {
@@ -69,6 +75,7 @@ export function randomDiagram(seed: number): string {
     for (let i = 0; i < rest; i++) element(pool, i === 0, indent);
   };
 
+  const loose: string[] = [];
   const pools = random() < 0.6 ? 1 + int(3) : 0;
   if (!pools) elements(-1, 1 + int(18), '');
   for (let p = 0; p < pools; p++) {
@@ -82,9 +89,14 @@ export function randomDiagram(seed: number): string {
         lines.push('  }');
       }
       if (random() < 0.2) elements(p, 1, '  ');
+      // Data outside the lanes, and a note outside the pool, belong to what they are connected to.
+      const own = all.filter(({ pool }) => pool === p);
+      if (own.length && random() < 0.2) lines.push(`  data d${p} "${label()}"`, `  ${pick(own).id} ..> d${p}`);
+      if (own.length && random() < 0.2) loose.push(`note r${p} "${label()}"`, `r${p} --- ${pick(own).id}`);
     }
     lines.push('}');
   }
+  lines.push(...loose);
   if (pools && random() < 0.2) elements(-1, 1 + int(3), '');
 
   const flows = all.length * (0.8 + random());
@@ -97,6 +109,12 @@ export function randomDiagram(seed: number): string {
   }
   if (pools > 1 && random() < 0.3) lines.push(`p0 ~~> p${pools - 1}${random() < 0.5 ? ': "between pools"' : ''}`);
   if (pools > 1 && all.length && random() < 0.3) lines.push(`${pick(all).id} ~~> p${int(pools)}: "msg"`);
+  if (pools > 1) for (const { id, pool } of nested) {
+    if (random() >= 0.3) continue;
+    const others = [...all, ...nested].filter(other => other.pool !== pool);
+    const other = others.length && random() < 0.8 ? pick(others).id : `p${(pool + 1) % pools}`;
+    lines.push(`${random() < 0.5 ? `${id} ~~> ${other}` : `${other} ~~> ${id}`}${random() < 0.5 ? `: "${pick(WORDS)}"` : ''}`);
+  }
   return lines.join('\n');
 }
 

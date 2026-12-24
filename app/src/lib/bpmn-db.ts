@@ -6,7 +6,7 @@ export type EventTrigger =
 export interface BpmnNode {
   id: string;
   kind: 'event' | 'task' | 'gateway' | 'subprocess' | 'call' | 'note' | 'data' | 'store';
-  /** Task type, gateway type, event trigger, or data role, depending on `kind`. */
+  /** Task type, gateway type, event trigger or data role, or the global task that a call runs. */
   subtype?: string;
   position?: 'start' | 'end' | 'intermediate';
   label?: string;
@@ -22,10 +22,40 @@ export interface BpmnNode {
   throwing?: boolean;
   /** Boundary event that lets its activity continue; the rings are dashed. */
   nonInterrupting?: boolean;
-  /** Sub-process written with a block; its contents are drawn inside it. */
+  /** Sub-process or call written with a block; its contents are drawn inside it. */
   expanded?: boolean;
+  /** The activity runs until it is done, or once for each item: all at once, or one after the other. */
+  repeat?: 'loop' | 'parallel' | 'sequential';
+  /** The activity undoes another one. It stands outside the flow, on an association. */
+  compensation?: boolean;
   /** 1-based physical source line where the node was declared, when parsed from DSL. */
   sourceLine?: number;
+}
+
+/** A task, a sub-process or a call: what repeats, and what a boundary event sits on. */
+export const isActivity = ({ kind }: Pick<BpmnNode, 'kind'>): boolean => kind === 'task' || kind === 'subprocess' || kind === 'call';
+
+/** The marker in the corner of an activity: its task type, or that of the global task it calls (10.3.6). */
+export const cornerMarker = ({ kind, subtype }: BpmnNode): string | undefined =>
+  (kind === 'task' || (kind === 'call' && subtype !== 'task') ? subtype : undefined);
+
+/** The markers at the lower edge of an activity, from left to right (BPMN 2.0.2, figures 10.9, 10.28 and 10.40). */
+export type EdgeMarker = 'loop' | 'parallel' | 'sequential' | 'compensation' | 'collapsed';
+export function edgeMarkers(node: BpmnNode): EdgeMarker[] {
+  if (!isActivity(node)) return [];
+  const collapsed = !node.expanded && (node.kind === 'subprocess' || (node.kind === 'call' && !node.subtype));
+  return [...(node.repeat ? [node.repeat] : []), ...(node.compensation ? ['compensation' as const] : []), ...(collapsed ? ['collapsed' as const] : [])];
+}
+
+const REPEATS = { loop: 'loop', parallel: 'parallel multi-instance', sequential: 'sequential multi-instance' } as const;
+/** What an activity is, in the standard's words: "user task, loop". */
+export function activityName(node: BpmnNode): string {
+  const type = node.subtype === 'rule' ? 'business rule' : node.subtype;
+  const frame = node.expanded ? 'expanded ' : '';
+  const what = node.kind === 'task' ? `${type ? `${type} ` : ''}task`
+    : node.kind === 'subprocess' ? `${frame}sub-process`
+      : type ? `call activity for a global ${type === 'task' ? '' : `${type} `}task` : `${frame}call activity`;
+  return [what, node.repeat && REPEATS[node.repeat], node.compensation && 'compensation'].filter(Boolean).join(', ');
 }
 
 export interface BpmnFlow {

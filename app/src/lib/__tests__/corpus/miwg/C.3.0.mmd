@@ -1,0 +1,31 @@
+%% BPMN MIWG reference model C.3.0, CC BY 3.0, rewritten as text. See README.md.
+bpmn-beta
+start:message s1 "Receive customer request"
+task:user t2 "Analyse customer request"
+task:user t3 "Replace fridge"
+end e4 "Fridge replaced"
+xor g5 "Service type"
+end e6 "Emergency repair completed"
+xor g7 "Service level"
+task:user t8 "Perform repair (standard level)"
+task:user t9 "Perform repair (premium level)"
+end e10 "Repair completed"
+xor g11 "Successful?"
+subprocess sp12 "Perform emergency repair"
+boundary:timer b13 "2 hours" on t9
+boundary:message b14 on t8
+t2 --> g5
+g5 --> t3: "Warranty"
+g5 --> sp12: "Emergency service"
+g5 --> g7: "Regular repair service"
+g7 --> t8: "Standard"
+g7 --> t9: "Premium"
+t8 --> e10
+t9 --> e10
+sp12 --> g11
+t3 --> e4
+g11 --> e6: "yes"
+g11 --> t3: "no"
+s1 --> t2
+b13 --> sp12
+b14 --> t9

@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { DATA_ROLES, EVENT_TRIGGERS, KEYWORDS, ParseError, TASK_TYPES, parse, parseSource } from '../bpmn-parser';
+import { ACTIVITY_MARKERS, DATA_ROLES, EVENT_TRIGGERS, GLOBAL_TASK_TYPES, KEYWORDS, ParseError, TASK_TYPES, parse, parseSource } from '../bpmn-parser';
 import type { BpmnDb } from '../bpmn-parser';
 import { seeded } from './support/random-diagram';
 
@@ -60,7 +60,12 @@ describe('a mistake is reported where it is, with a way to fix it', () => {
     ['a boundary event on a gateway', ['xor g1 "Ok?"', 'boundary:timer b1 on g1'], 'BOUNDARY_WITHOUT_HOST', 'g1', /not a task, subprocess or call/],
     ['a block that never closes', ['pool p1 "P" {', '  task t1 "Check"'], 'UNCLOSED_BLOCK', '{', /pool is never closed/],
     ['a brace that closes nothing', [START, '}'], 'UNEXPECTED_CLOSE_BRACE', '}', /no block is open/],
-    ['a block on an element that has none', ['task t1 "Check" {', '}'], 'UNEXPECTED_TEXT', '{', /Only pool, lane, group and subprocess/],
+    ['a block on an element that has none', ['task t1 "Check" {', '}'], 'UNEXPECTED_TEXT', '{', /Only pool, lane, group, subprocess and call/],
+    ['a block on a call of a task', ['call:user c1 "Check" {', '}'], 'UNEXPECTED_TEXT', '{', /write call without :user/],
+    ['a call of a task that is never global', ['call:send c1 "Notify"'], 'UNKNOWN_SUBTYPE', 'send', /task, user, manual, script or rule/],
+    ['an activity that repeats in two ways', ['task t1 "Check" loop parallel'], 'UNEXPECTED_TEXT', 'parallel', /Keep loop or parallel/],
+    ['a marker on an event', ['start s1 "Go" loop'], 'UNEXPECTED_TEXT', 'loop', /Unexpected text/],
+    ['a call that never closes', ['call c1 "Pay" {', '  task t1'], 'UNCLOSED_BLOCK', '{', /This call is never closed/],
     ['a pool in a pool', ['pool a "A" {', '  pool b "B" {', '  }', '}'], 'NESTED_POOL', 'pool', /top level/],
     ['a lane in a lane', ['pool a "A" {', '  lane b "B" {', '    lane c "C" {', '    }', '  }', '}'], 'NESTED_LANE', 'lane', /one level deep/],
     ['a styling statement', ['classDef red fill:#f00'], 'UNKNOWN_STATEMENT', 'classDef', /not a bpmn-beta keyword/],
@@ -222,6 +227,27 @@ describe('the vocabulary', () => {
     expect([node('call c "C"').kind, node('store s "S"').kind, node('data d "D"').kind]).toEqual(['call', 'store', 'data']);
   });
 
+  it('reads what a call runs: a process, or a task of a type', () => {
+    expect(node('call c "C"').subtype).toBeUndefined();
+    for (const type of GLOBAL_TASK_TYPES) expect(node(`call:${type} c "C"`)).toMatchObject({ kind: 'call', subtype: type });
+    expect(node('call:business-rule c "C"').subtype).toBe('rule');
+    const db = parse(doc('call c "C" {', '  start a', '  task b "B"', '  a --> b', '}', 'call d "D"'));
+    expect(db.getNodes().map(({ id, parentId, expanded }) => [id, parentId, expanded])).toEqual([['c', undefined, true], ['a', 'c', undefined], ['b', 'c', undefined], ['d', undefined, undefined]]);
+  });
+
+  it('reads the markers of an activity after its label, with or without a block', () => {
+    for (const word of ACTIVITY_MARKERS) {
+      for (const activity of ['task', 'task:user', 'subprocess', 'call', 'call:rule']) {
+        expect(node(`${activity} a "A" ${word}`), activity).toMatchObject(word === 'compensation' ? { compensation: true } : { repeat: word });
+      }
+    }
+    expect(node('task a "A" compensation sequential')).toMatchObject({ repeat: 'sequential', compensation: true });
+    expect(node('task a loop')).toMatchObject({ id: 'a', label: 'a', repeat: 'loop' });
+    expect([node('task loop "A"').id, node('task loop "A"').repeat]).toEqual(['loop', undefined]);
+    const db = parse(doc('subprocess s "S" parallel {', '  task b "B"', '}'));
+    expect(db.getNodes()[0]).toMatchObject({ id: 's', repeat: 'parallel', expanded: true });
+  });
+
   it('opens an expanded sub-process and a group with a block', () => {
     const db = parse(doc('subprocess s "S" {', '  start a', '  subprocess inner "Inner" {', '    task b "B"', '  }', '}', 'group g "G" {', '  task c "C"', '}', 'subprocess closed "Closed"'));
     const byId = new Map(db.getNodes().map(entry => [entry.id, entry]));
@@ -354,7 +380,7 @@ describe('the DSL specification', () => {
   const spec = readFileSync(resolve(EXAMPLES, '../docs/dsl-spec.md'), 'utf-8');
 
   it('lists every keyword', () => {
-    const missing = [...Object.keys(KEYWORDS), ...Object.keys(EVENT_TRIGGERS), ...TASK_TYPES, ...DATA_ROLES].filter(word => !spec.includes(word));
+    const missing = [...Object.keys(KEYWORDS), ...Object.keys(EVENT_TRIGGERS), ...TASK_TYPES, ...ACTIVITY_MARKERS, ...DATA_ROLES].filter(word => !spec.includes(word));
     expect(missing).toEqual([]);
   });
 

@@ -1,6 +1,7 @@
 import { useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { useLocation } from 'wouter';
+import { isActivity } from './bpmn-db';
 import { layoutGraph } from './bpmn-layout';
 import type { BpmnLayoutNode } from './bpmn-layout';
 import { parse } from './bpmn-parser';
@@ -123,7 +124,7 @@ export function BpmnRenderer({ source, nodeLinks, nodeTooltips, interactivityHin
     const overlay = (className: string) => (
       <rect x={n(box.x - box.width / 2)} y={n(box.y - box.height / 2)} width={n(box.width)} height={n(box.height)} rx={TASK_RX} className={className} />
     );
-    const activity = kinds.get(item.id) === 'task' || kinds.get(item.id) === 'subprocess' || kinds.get(item.id) === 'call';
+    const activity = isActivity({ kind: kinds.get(item.id)! });
     return (
       <g
         key={`node-${item.id}`}

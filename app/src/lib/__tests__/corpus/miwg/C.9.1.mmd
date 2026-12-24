@@ -1,0 +1,21 @@
+%% BPMN MIWG reference model C.9.1, CC BY 3.0, rewritten as text. See README.md.
+bpmn-beta
+pool p1 "Document Request" {
+  task:send t2 "Request document"
+  end e3 "Answer received"
+  task:send t4 "Send reminder email"
+  task:user t5 "Call customer"
+  task:receive t6 "Wait for answer"
+  end e7 "Document received"
+  start s8 "Document requested"
+  boundary:timer b9 "daily" on t6 non-interrupting
+  boundary:timer b10 "1 week" on t6
+  end e11 "Email sent"
+  t6 --> e7
+  b10 --> t5
+  b9 --> t4
+  t4 --> e11
+  t5 --> e3
+  t2 --> t6
+  s8 --> t2
+}

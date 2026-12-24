@@ -663,3 +663,71 @@ constructor --> valueOf`));
     ))).toBe(true);
   });
 });
+
+// ---------------------------------------------------------------------------
+// What the reference models of the BPMN MIWG uncovered (DEC-031)
+// ---------------------------------------------------------------------------
+describe('layoutGraph — connectors that reach into a sub-process', () => {
+  const draw = (...lines: string[]) => {
+    const db = parse(['bpmn-beta', ...lines].join('\n'));
+    const layout = layoutGraph(db);
+    expect(inspect(db, layout)).toEqual({ defects: [], flaws: [] });
+    const node = (id: string) => layout.nodes.find(entry => entry.id === id)!;
+    const edge = (from: string, to: string) => layout.edges.find(entry => entry.from === from && entry.to === to)!;
+    return { layout, node, edge };
+  };
+  const SHOP = ['pool shop "Shop" {', '  subprocess sp "Check Out" {', '    task pay "Pay"', '    task thank "Thank"', '    pay --> thank', '  }', '}'];
+
+  it('draws a message from an element inside to a whole pool', () => {
+    const { layout, node, edge } = draw(...SHOP, 'pool bank "Bank"', 'pay ~~> bank: "payment"');
+    const points = edge('pay', 'bank').points;
+    expect(points[0].y).toBeCloseTo(node('pay').y + node('pay').height / 2);
+    expect(points[points.length - 1].y).toBeCloseTo(layout.pools[1].y);
+  });
+
+  it('starts and ends a message at the elements, not at the border around them', () => {
+    const { node, edge } = draw(...SHOP, 'pool bank "Bank" {', '  subprocess inner "Clear" {', '    subprocess deep "Post" {', '      task book "Book"', '    }', '  }', '}', 'pay ~~> book');
+    const points = edge('pay', 'book').points;
+    expect(points[0].y).toBeCloseTo(node('pay').y + node('pay').height / 2);
+    expect(points[points.length - 1].y).toBeCloseTo(node('book').y - node('book').height / 2);
+  });
+
+  it('leads a note and data to the element inside, and a sequence flow to the border', () => {
+    const lines = ['subprocess sp "Check Out" {', '  task pay "Pay"', '}', 'note n "Cards only"', 'data d "Bill"', 'end e', 'sp --> e', 'n --- pay', 'pay ..> d'];
+    const { node, edge } = draw(...lines);
+    expect(edge('n', 'pay').points.at(-1)!.y).toBeCloseTo(node('pay').y - node('pay').height / 2);
+    expect(edge('pay', 'd').points[0].y).toBeCloseTo(node('pay').y + node('pay').height / 2);
+    const across = layoutGraph(parse(['bpmn-beta', ...lines.filter(line => line !== 'sp --> e'), 'pay --> e'].join('\n')));
+    const sp = across.nodes.find(({ id }) => id === 'sp')!;
+    expect(across.edges.find(({ from, to }) => from === 'pay' && to === 'e')!.points[0].x).toBeCloseTo(sp.x + sp.width / 2);
+  });
+
+  it('keeps boundary events and the name of the sub-process clear of such a connector', () => {
+    const { node, edge } = draw('pool a "Buyer"', ...SHOP.slice(0, 1), '  subprocess sp "Check Out and Send the Receipt by Mail" {', '    task pay "Pay"', '  }', '  boundary:timer b "1 day" on sp', '  task late "Remind"', '  b --> late', '}', 'pool bank "Bank"', 'a ~~> pay', 'pay ~~> bank');
+    const { label } = node('sp');
+    const inwards = edge('a', 'pay').points.at(-1)!.x;
+    expect(inwards < label!.x || inwards > label!.x + label!.width).toBe(true);
+    expect(Math.abs(edge('pay', 'bank').points[0].x - node('b').x)).toBeGreaterThan(node('b').width / 2);
+  });
+});
+
+describe('layoutGraph — notes and data without a lane', () => {
+  it('stand with the element they are connected to', () => {
+    const db = parse(['bpmn-beta', 'pool p "Shop" {', '  lane a "Sales" {', '    task t1 "Sell"', '  }', '  lane b "Stock" {', '    task t2 "Pick"', '  }', '  data d "Order"', '  data loose "Unused"', '}', 'note n "Fragile"', 't1 --> t2', 't1 ..> d', 'n --- t2'].join('\n'));
+    const layout = layoutGraph(db);
+    const inside = (id: string, laneId: string) => {
+      const [{ y }, lane] = [layout.nodes.find(node => node.id === id)!, layout.lanes.find(entry => entry.id === laneId)!];
+      return y > lane.y && y < lane.y + lane.height;
+    };
+    expect([inside('d', 'a'), inside('n', 'b')]).toEqual([true, true]);
+    // Without a connection nothing says where it belongs.
+    expect([inside('loose', 'a'), inside('loose', 'b')]).toEqual([false, false]);
+  });
+});
+
+describe('layoutGraph — long words', () => {
+  it('break after a hyphen or a slash before they break anywhere else', () => {
+    const [node] = layoutGraph(parse('bpmn-beta\ntask t "Start Non-Interrupting-Notifications/Reminders"')).nodes;
+    for (const line of node.label!.lines.slice(0, -1)) expect(line).toMatch(/[-/]$|^Start$/);
+  });
+});

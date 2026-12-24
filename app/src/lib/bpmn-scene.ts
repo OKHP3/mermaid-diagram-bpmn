@@ -12,10 +12,11 @@
  * get wrong.
  */
 
-import type { BpmnDb, BpmnFlow, BpmnNode } from './bpmn-db';
+import { activityName, cornerMarker, edgeMarkers, isActivity } from './bpmn-db';
+import type { BpmnDb, BpmnFlow, BpmnNode, EdgeMarker } from './bpmn-db';
 import { conditionsOf } from './bpmn-layout';
 import type { BpmnLayout, BpmnLayoutEdge, BpmnLayoutNode, LabelBox, Point } from './bpmn-layout';
-import { BASE_FONT_SIZE, EVENT_INNER_RADIUS, LINE_HEIGHT, SUBPROCESS_MARKER, TASK_MARKER_OFFSET, TASK_RX } from './bpmn-shapes';
+import { BASE_FONT_SIZE, EDGE_MARKER, EDGE_MARKER_GAP, EVENT_INNER_RADIUS, LINE_HEIGHT, TASK_MARKER_OFFSET, TASK_RX } from './bpmn-shapes';
 import { approximateWidth } from './bpmn-text';
 
 // ── Paint ─────────────────────────────────────────────────────────────────────
@@ -42,6 +43,7 @@ export const PAINT: Readonly<Record<string, Paint>> = {
   'bpmn-task': { fill: 'node', stroke: 'border', width: 1.6 },
   'bpmn-call': { fill: 'node', stroke: 'border', width: 4 },
   'bpmn-frame': { fill: 'none', stroke: 'border', width: 1.6 },
+  'bpmn-call-frame': { fill: 'none', stroke: 'border', width: 4 },
   'bpmn-event': { fill: 'node', stroke: 'border', width: 1.6 },
   'bpmn-event-inner': { fill: 'none', stroke: 'border', width: 1.4 },
   'bpmn-event-waiting': { fill: 'node', stroke: 'border', width: 1.6, dash: '5 3' },
@@ -126,10 +128,8 @@ export function nodeName(node: BpmnNode): string {
     const place = node.attachedTo ? 'boundary' : node.position === 'intermediate' && node.throwing ? 'intermediate throw' : node.position ?? 'intermediate';
     return `${sentence(trigger ? `${trigger} ${place}` : place)} event: ${label}`;
   }
-  if (node.kind === 'task') return `${node.subtype ? `${sentence(node.subtype === 'rule' ? 'business rule' : node.subtype)} task` : 'Task'}: ${label}`;
+  if (isActivity(node)) return `${sentence(activityName(node))}: ${label}`;
   if (node.kind === 'gateway') return `${GATEWAYS[node.subtype ?? ''] ?? 'Gateway'} gateway: ${label}`;
-  if (node.kind === 'subprocess') return `${node.expanded ? 'Expanded sub-process' : 'Sub-process'}: ${label}`;
-  if (node.kind === 'call') return `Call activity: ${label}`;
   if (node.kind === 'note') return `Annotation: ${label}`;
   if (node.kind === 'store') return `Data store: ${label}`;
   return `Data ${node.subtype ?? 'object'}: ${label}`;
@@ -260,6 +260,30 @@ function taskMarker(type: string | undefined, x: number, y: number, k: number): 
   }
 }
 
+/** Markers at the lower edge of an activity (10.3, figures 10.9 and 10.28). */
+function edgeMarker(type: EdgeMarker, x: number, y: number, k: number): Prim[] {
+  const bars = (across: boolean) => [-4, 0, 4].map((d): Prim => ({
+    tag: 'rect', cls: 'bpmn-marker-filled', x: x + (across ? -5 : d - 0.5) * k, y: y + (across ? d - 0.5 : -5) * k, width: (across ? 10 : 1) * k, height: (across ? 1 : 10) * k,
+  }));
+  switch (type) {
+    // A line that curls back on itself, with an arrowhead.
+    case 'loop': return [
+      { tag: 'path', cls: 'bpmn-subprocess-marker', d: [['M', x + 2.7 * k, y + 4.7 * k], ['A', 5.4 * k, 5.4 * k, 0, true, false, x - 3.1 * k, y + 4.4 * k]] },
+      lineAt('bpmn-subprocess-marker', x, y, k, [-6.9, 4.6, -3.1, 4.4, -4.2, 0.8]),
+    ];
+    // Three lines: upright for all at once, level for one after the other.
+    case 'parallel': return bars(false);
+    case 'sequential': return bars(true);
+    case 'compensation': return trigger('compensation', x + 0.4 * k, y, k * 0.8, false);
+    // A plus in a small square.
+    case 'collapsed': return [
+      { tag: 'rect', cls: 'bpmn-subprocess-marker', x: x - EDGE_MARKER * k / 2, y: y - EDGE_MARKER * k / 2, width: EDGE_MARKER * k, height: EDGE_MARKER * k },
+      lineAt('bpmn-subprocess-marker', x, y, k, [-4, 0, 4, 0]),
+      lineAt('bpmn-subprocess-marker', x, y, k, [0, -4, 0, 4]),
+    ];
+  }
+}
+
 function gatewayMarker(type: string | undefined, x: number, y: number, k: number): Prim[] {
   switch (type) {
     case 'xor': return [lineAt('bpmn-gateway-marker', x, y, k, [-6.5, -7.5, 6.5, 7.5]), lineAt('bpmn-gateway-marker', x, y, k, [6.5, -7.5, -6.5, 7.5])];
@@ -326,21 +350,14 @@ function drawNode(node: BpmnNode, box: BpmnLayoutNode, k: number): Prim[] {
       ...[0, 4.5 * k, 9 * k].map((dy): Prim => ({ tag: 'path', cls: 'bpmn-marker', d: arc(dy) })),
     );
   } else {
-    text = 'bpmn-text';
-    const frame = node.kind === 'subprocess' && node.expanded;
-    out.push({ tag: 'rect', cls: node.kind === 'call' ? 'bpmn-call' : frame ? 'bpmn-frame' : 'bpmn-task', x: left, y: top, width, height, rx: TASK_RX * k });
-    if (frame) text = 'bpmn-text-outer';
-    else if (node.kind === 'subprocess') {
-      // The plus stands in a small square at the bottom center (10.3.5).
-      const side = SUBPROCESS_MARKER * k;
-      const cy = bottom - side / 2 - 3 * k;
-      out.push(
-        { tag: 'rect', cls: 'bpmn-subprocess-marker', x: x - side / 2, y: cy - side / 2, width: side, height: side },
-        lineAt('bpmn-subprocess-marker', x, cy, k, [-4, 0, 4, 0]),
-        lineAt('bpmn-subprocess-marker', x, cy, k, [0, -4, 0, 4]),
-      );
-    }
-    if (node.kind === 'task') out.push(...taskMarker(node.subtype, left + TASK_MARKER_OFFSET * k, top + TASK_MARKER_OFFSET * k, k));
+    if (!node.expanded) text = 'bpmn-text';
+    const cls = node.kind === 'call' ? (node.expanded ? 'bpmn-call-frame' : 'bpmn-call') : node.expanded ? 'bpmn-frame' : 'bpmn-task';
+    out.push({ tag: 'rect', cls, x: left, y: top, width, height, rx: TASK_RX * k });
+    out.push(...taskMarker(cornerMarker(node), left + TASK_MARKER_OFFSET * k, top + TASK_MARKER_OFFSET * k, k));
+    // One group in the middle, whatever markers there are (10.3.3, 10.3.5).
+    const markers = edgeMarkers(node);
+    markers.forEach((marker, i) => out.push(...edgeMarker(marker,
+      x + (i - (markers.length - 1) / 2) * (EDGE_MARKER + EDGE_MARKER_GAP) * k, bottom - (EDGE_MARKER / 2 + EDGE_MARKER_GAP) * k, k)));
   }
   if (label) out.push(textOf(label, text));
   return out;

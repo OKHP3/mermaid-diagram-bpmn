@@ -28,8 +28,10 @@ export const TASK_RX = 8;
 /** Center of a task type marker, from the task's top left corner. */
 export const TASK_MARKER_OFFSET = 15;
 
-/** Side of the square that marks a collapsed sub-process. */
-export const SUBPROCESS_MARKER = 14;
+/** Side of a marker at the lower edge of an activity, such as the plus of a collapsed sub-process. */
+export const EDGE_MARKER = 14;
+/** Space between two of them, and between them and the border. */
+export const EDGE_MARKER_GAP = 3;
 
 export const DATA_WIDTH = 34;
 export const DATA_HEIGHT = 44;

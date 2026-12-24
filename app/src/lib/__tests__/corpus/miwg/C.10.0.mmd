@@ -1,0 +1,81 @@
+%% BPMN MIWG reference model C.10.0, CC BY 3.0, rewritten as text. See README.md.
+bpmn-beta
+pool p1 "Client"
+pool p2 "Travel Planning" {
+  lane l3 "Employee" {
+    task:user t4 "Record meeting details"
+    end e5 "Trip planned"
+    task:user t6 "Prepare confirmation email"
+    call t7 "Plan trip"
+    task:service t8 "Update employee's calendar"
+    intermediate:message t9 "Recieve meeting details"
+    task:send t10 "Send confirmation email"
+    store d11 "HR system"
+    data d12 "Hotel reservation"
+    data:collection d13 "Tickets"
+    data:output d14 "Hotel reservation"
+    data:output d15 "Tickets"
+  }
+  lane l16 "Project Office" {
+    end e17 "Client answered"
+    end e18 "No personnel available"
+    throw:message t19 "Notify client personel not available"
+    throw:message t20 "Answer client directly"
+    task:user t21 "Check client request"
+    start:message s22 "E-mail received"
+    task:user t23 "Check employee's availability"
+    xor g24 "On-site Meeting?"
+    xor g25 "Employee\navailable?"
+    store d26 "Calendar"
+    data d27 "On-site meeting"
+    data d28 "Identified\nemployee"
+    data:input d29 "Client request"
+  }
+  t20 --> e17
+  t8 --> t6
+  t23 --> g25
+  g24 --> t23: "Yes"
+  t7 --> t8
+  g25 --> t19: "No"
+  s22 --> t21
+  t19 --> e18
+  t9 --> t4
+  t4 --> e5
+  g25 --> t7: "Yes"
+  g24 --> t20: "No"
+  t6 --> t10
+  t10 --> t9
+  t21 --> g24
+}
+start s30
+task:user t31 "Request employee preferences"
+task:user t32 "Book trip"
+end e33
+data d34 "Preferred hotel and travel means"
+data:input d35 "Client request"
+data:output d36 "Hotel reservation"
+data:output d37 "Tickets"
+s30 --> t31
+t31 --> t32
+t32 --> e33
+d11 ..> t4
+d13 ..> t6
+d12 ..> t6
+d29 ..> t7
+t7 ..> d14
+t7 ..> d15
+t8 ..> d26
+d29 ..> t21
+t21 ..> d27
+d26 ..> t23
+t23 ..> d28
+d35 ..> t31
+t31 ..> d34
+d34 ..> t32
+t32 ..> d36
+t32 ..> d37
+p1 ~~> s22
+p1 ~~> t9
+t10 ~~> p1
+t20 ~~> p1
+t19 ~~> p1

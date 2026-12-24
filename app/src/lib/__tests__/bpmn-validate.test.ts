@@ -299,6 +299,19 @@ describe('validation rules: what may connect to what', () => {
     expect(on('task', ':compensation', 'b --- x')).toEqual([]);
   });
 
+  it('keeps a compensation activity out of the flow (10.7.1)', () => {
+    const undo = (...flows: string[]) => errorCodes(['bpmn-beta', 'task a', 'boundary:compensation b on a', 'task u "Undo" compensation', 'task z', 'a --> z', ...flows].join('\n'));
+    expect(undo('b ..> u')).toEqual([]);
+    expect(undo('b ..> u', 'u --> z')).toEqual(['COMPENSATION_IN_FLOW']);
+    expect(undo('b ..> u', 'a --> u')).toEqual(['COMPENSATION_IN_FLOW']);
+  });
+
+  it('names the border a sequence flow crosses', () => {
+    const crossing = (block: string) => validate(parse(`bpmn-beta\n${block} s {\n  task a\n}\ntask b\na --> b`)).find(({ code }) => code === 'FLOW_CROSSES_SUBPROCESS')?.message;
+    expect(crossing('subprocess')).toContain('Connect the sub-process itself');
+    expect(crossing('call')).toContain('Connect the call itself');
+  });
+
   it('lets events send and receive messages where BPMN does (table 7.4)', () => {
     for (const [from, to] of [
       ['task a', 'start:message b'], ['task a', 'intermediate:message b'], ['end:message a', 'task b'], ['throw:message a', 'task b'],

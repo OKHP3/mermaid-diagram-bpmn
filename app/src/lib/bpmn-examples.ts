@@ -11,6 +11,7 @@ import example08 from '../../examples/08-purchase-order-approval.mmd?raw';
 import example11 from '../../examples/11-insurance-claim.mmd?raw';
 import example12 from '../../examples/12-payment-retry.mmd?raw';
 import example13 from '../../examples/13-event-based-gateway.mmd?raw';
+import example14 from '../../examples/14-refund-agent.mmd?raw';
 
 export interface BpmnExample {
   id: string;
@@ -97,6 +98,12 @@ export const BPMN_EXAMPLES: BpmnExample[] = [
     name: 'Event-based gateway',
     description: 'A reply, a timeout or a cancellation: whichever happens first decides the path.',
     source: example13,
+  },
+  {
+    id: '14-refund-agent',
+    name: 'Refund with an AI agent',
+    description: 'An AI agent and a team lead in one process: skills as calls, a repeated check, a loop and an undo step.',
+    source: example14,
   },
 ];
 

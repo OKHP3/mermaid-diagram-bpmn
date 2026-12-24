@@ -1,0 +1,115 @@
+%% BPMN MIWG reference model C.4.0, CC BY 3.0, rewritten as text. See README.md.
+bpmn-beta
+pool p1 "Money Bank" {
+  lane l2 "HR Department" {
+    start s3 "Candidate accepted offer"
+    task:user t4 "Send\ncandidate Contract"
+    xor g5 "Contract terms accepted ?"
+    task:user t6 "Get signature on contract and notify responsible department"
+    task:user t7 "Review terms of contract"
+    and g8 "Non-exclusive Gateway"
+    task:user t9 "Inform employee of company policies"
+    task:user t10 "Introduce employee to company Mission, Vision and Values"
+    task:user t11 "Perform training for time reports sick leave and holidays"
+    task:user t12 "Register for medical insurance"
+    and g13 "Non-exclusive Gateway"
+    store d14 "Employee Details"
+  }
+  lane l15 "Responsible Department" {
+    task:user t16 "Request preparations for a new employee"
+    throw:signal t17 "New employee in department X"
+    task:user t18 "Introduce new employee to the team"
+    task:user t19 "Perform training for position"
+    and g20 "Non-exclusive Gateway"
+    intermediate:message t21 "Input from Payroll ready"
+    intermediate:message t22 "Input from Facilities ready"
+    intermediate:message t23 "Input from IT ready"
+    and g24 "Non-exclusive Gateway"
+    task:user t25 "Compile welcome package"
+    task:user t26 "Give employee welcome package"
+    end e27 "End Event"
+  }
+  s3 --> t4
+  t4 --> g5
+  g5 --> t6: "Yes"
+  g5 --> t7: "No"
+  t6 --> g8
+  g8 --> t9
+  t9 --> t10
+  t10 --> t11
+  t11 --> t12
+  t12 --> g13
+  g8 --> t16
+  t16 --> t17
+  t17 --> g13
+  g13 --> t18
+  t18 --> t19
+  t19 --> g20
+  g20 --> t23
+  g20 --> t21
+  g20 --> t22
+  t21 --> g24
+  t23 --> g24
+  t22 --> g24
+  g24 --> t25
+  t25 --> t26
+  t26 --> e27
+  t7 --> t4
+}
+pool p28 "IT" {
+  start:signal s29 "New\nemployee\nhired"
+  task:user t30 "Create domain account"
+  task:manual t31 "Prepare workstation"
+  task:user t32 "Assign required applications and permissions"
+  task:service t33 "Configure workstation"
+  task:user t34 "Prepare IT part of welcome package"
+  end:message e35 "Workstation and permissions ready"
+  store d36 "Employee Details"
+  store d37 "User Management"
+  note n38 "With PowerShell"
+  s29 --> t30
+  t30 --> t31
+  t31 --> t32
+  t32 --> t33
+  t33 --> t34
+  t34 --> e35
+}
+pool p39 "Payroll" {
+  start:signal s40 "New\nemployee\nhired"
+  task:user t41 "Validate provided information"
+  xor g42 "All necessary data available?"
+  task:manual t43 "Clarify missing points" loop
+  task:user t44 "Update payroll system"
+  end:message e45 "Payroll ready"
+  store d46 "Employee Details"
+  store d47 "Payroll system"
+  s40 --> t41
+  t41 --> g42
+  g42 --> t43: "No"
+  g42 --> t44: "Yes"
+  t43 --> t44
+  t44 --> e45
+}
+pool p48 "Facilities" {
+  start:signal s49 "New\nemployee\nhired"
+  task:manual t50 "Prepare\naccess\ncard"
+  task:user t51 "Configure access details"
+  end:message e52 "Access\ncard\nready"
+  store d53 "Employee Details"
+  s49 --> t50
+  t50 --> t51
+  t51 --> e52
+}
+t6 ..> d14
+d14 ..> t17
+t33 --- n38
+s29 ..> d36
+d36 ..> t30
+t30 ..> d37
+t32 ..> d37
+d37 ..> t33
+s40 ..> d46
+d46 ..> t41
+t44 ..> d47
+s49 ..> d53
+d53 ..> t51

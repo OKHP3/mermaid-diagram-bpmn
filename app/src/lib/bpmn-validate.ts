@@ -58,6 +58,8 @@ export type ValidationErrorCode =
   | 'BOUNDARY_EVENT_NO_OUTFLOW'
   /** A boundary event that BPMN does not allow there (BPMN 2.0.2, table 10.90 and 10.5.6). */
   | 'BOUNDARY_EVENT_MISUSED'
+  /** A compensation activity takes part in the flow (BPMN 2.0.2, 10.7.1). */
+  | 'COMPENSATION_IN_FLOW'
   /** An event-based gateway leads to something that does not wait for an event (BPMN 2.0.2, 10.6.6). */
   | 'EVENT_GATEWAY_TARGET'
   /** A default flow is the only way out of its source (BPMN 2.0.2, 8.4.13). */
@@ -284,7 +286,12 @@ const ruleConnections: ValidationRule = (db) => {
     }
     if (!SEQUENCE_KINDS.has(flow.kind) || !src || !tgt) continue;
     if (src.parentId !== tgt.parentId) {
-      add('FLOW_CROSSES_SUBPROCESS', `Sequence flow from "${name(flow.source)}" to "${name(flow.target)}" crosses a sub-process border. Connect the sub-process itself.`);
+      const border = byId.get(src.parentId ?? tgt.parentId!)?.kind === 'call' ? 'call' : 'sub-process';
+      add('FLOW_CROSSES_SUBPROCESS', `Sequence flow from "${name(flow.source)}" to "${name(flow.target)}" crosses a ${border} border. Connect the ${border} itself.`);
+    }
+    const handler = [src, tgt].find(n => n.compensation);
+    if (handler) {
+      add('COMPENSATION_IN_FLOW', `"${name(handler.id)}" undoes another activity, so it stands outside the flow. Lead to it from a boundary:compensation event with ..>.`);
     }
     if (tgt.kind === 'event' && (tgt.position === 'start' || tgt.attachedTo !== undefined)) {
       add('START_EVENT_INFLOW', `${tgt.position === 'start' ? 'Start' : 'Boundary'} event "${name(flow.target)}" has an incoming sequence flow. Nothing can flow into it.`);
