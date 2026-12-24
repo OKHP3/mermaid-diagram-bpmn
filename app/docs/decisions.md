@@ -369,3 +369,34 @@ loops and repeated work were missing, which led to DEC-030.
 **What this is not:** a conformance claim, or a result in the working group's own tests. Those compare BPMN XML,
 which this project neither reads nor writes. Three models need event sub-processes, and one needs vertical
 pools. The fixtures say so, and those gaps stay open.
+
+---
+
+## DEC-032: Four repositories, one owner for everything in them
+
+**Status:** Accepted (2026-12-23)
+
+`mermaid-diagram-bpmn`, `mermaid-theme-builder`, `skillz` and `first-diagram-is-a-liar` stay separate. What
+changes is that nothing is maintained in two of them.
+
+1. **A skill is edited in the repository that can prove it wrong.** The process skills need the `bpmn-beta`
+   parser, so they belong here. The styling skills need the theme code, so they belong in Theme Builder. The
+   `origin` field of each skill names that repository, and `docs/skill-ownership.md` has the list.
+2. **Everywhere else it is an exact copy.** What a catalog needs, such as `origin` or `in_scope`, is written at
+   the source. A copy that differs is then a mistake, and a script can find it: `check-skill-mirror.mjs` here,
+   and the ledger proposed in OKHP3/skillz#352 for all four repositories.
+3. **Code crosses a repository only as a published package.** Theme Builder draws `bpmn-beta` with the npm
+   package of this plugin, not with a copy of its source.
+4. **First Diagram is a finished publication.** It keeps its address and its license.
+
+**Why not one repository.** The two apps share almost no code: 2 identical source files. One repository would
+break 299 links on the website to the four repositories and 245 to their pages, because GitHub redirects
+neither after a merge, and npm's trusted publishing is bound to this repository. A failing check in one
+project would hold up the others.
+
+**Why not leave it as it was.** 27 skill folders in Skillz had a twin in the repository of the app they belong
+to. Without counting line endings, every pair differed, and 19 of the pairs carried the same version number.
+Someone who installed a skill could not know which one they had.
+
+**What would change this:** Mermaid ships its own BPMN diagram, or the two apps start to share real code. In
+either case the playground can move into Theme Builder.

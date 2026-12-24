@@ -37,6 +37,8 @@ in silence now fail with a message, which is the reason for the new minor versio
 - Warnings for diagrams that draw but break a rule of BPMN: messages to a gateway or to an event that cannot
   receive one, flows into data objects, boundary events that lead nowhere, default flows with no alternative.
 - The playground lists every error, takes you to each one, and keeps the last correct drawing while you type.
+- **A map for agent skills.** `okhp3-visual-process-modeling` 0.4.0 can draw a skill's workflow in its `SKILL.md`, and
+  `check-skill-map.mjs` fails when the drawing and the skill's step files no longer agree.
 - Four canonical examples: an insurance claim, a payment with a retry, an event-based gateway, and a refund
   that a person and an AI agent handle together.
 - A user guide in `docs/guide/`: quick start, the syntax with a drawing for each construct, embedding, process

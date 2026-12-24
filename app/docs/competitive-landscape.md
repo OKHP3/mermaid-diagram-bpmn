@@ -5,6 +5,19 @@
 > and DEC-025. The dated research and proposals below retain their historical
 > context; their Langium assumptions do not schedule a parser migration.
 
+## Update, 2026-12-23
+
+The rest of this page is the research of mid 2026. These points replace what it says about the same things.
+
+- **There is now a second BPMN plugin for Mermaid.** [`mermaid-bpmn`](https://github.com/derari/mermaid-bpmn) by Arian Treffer (first commit 2026-07-26, version 1.2.0) runs on Mermaid 11, draws a wide BPMN vocabulary, and reads and writes BPMN XML. The sentence below that no released tool does this is out of date.
+- **Mermaid may ship its own.** [#9252](https://github.com/mermaid-js/mermaid/issues/9252) specifies a first-party package with the keyword `bpmn-beta`. It is open, with no decision.
+- **Mermaid has a diagram for agent workflows.** `agentflow` has five shapes: flow, task, decision, input and connector. It has no people, roles, messages, approvals or waiting.
+- **Dates.** BPMN was requested in Mermaid in 2018 (#660) and 2022 (#2623). An early wrapper, `benjamen/mermaid-bpmn-plugin`, is from October 2025. This project's first BPMN code is from 2026-05-05, before `mermaid-bpmn` (2026-07-26) and before the pull requests for Mermaid itself (#8160, 2026-08-29). Do not call it the first attempt.
+- **Coverage is measured now,** on the 22 reference models of the BPMN Model Interchange Working Group. See [conformance.md](./conformance.md).
+- **Where this project stands apart** is in [the strategy](../../docs/strategy.md#where-mermaid-bpmn-and-agent-skills-meet-2026-12-23): the skills that find out what a process is, before anyone draws it.
+
+---
+
 ## TL;DR
 
 - **No released tool today lets you author BPMN-semantic diagrams in a readable, Mermaid-native text DSL without either BPMN XML or a heavyweight bpmn-js/modeler runtime.** That is the genuine, defensible whitespace bpmn-beta occupies — but the competing DFKI proposal (Mermaid issue #7699, filed 2026-05-02 by Andreas Emrich) targets the same gap with an evolving tiered syntax, so positioning must be sharp on working evidence and clarity, not just on "BPMN in Mermaid."

@@ -63,6 +63,23 @@ It is not a BPMN engine and does not read or write BPMN XML. The [maturity basel
 
 ---
 
+## Why this exists
+
+I didn't set out to build a product. I saw a gap and it needed fixing. People have asked for BPMN in Mermaid [since 2018](https://github.com/mermaid-js/mermaid/issues/660), and the [request from 2022](https://github.com/mermaid-js/mermaid/issues/2623) is still open. In May 2026 I started on it here.
+
+The notation was only one of the gaps. The missing visual templates looked like an even bigger miss to me, and [Mermaid Theme Builder](https://github.com/OKHP3/mermaid-theme-builder) is my answer to that. And the part I know best happens before there is anything to draw. Somebody has to ask the people who do the work what they do, in what order, and what happens when it goes wrong, and then write it down so that others can check it. The agent skills in this repository are for that, and they are the contribution I care about most.
+
+Jamie Hill, OverKill Hill P³
+
+| Repository | What it owns |
+|---|---|
+| **mermaid-diagram-bpmn** (this one) | The `bpmn-beta` language and plugin, and the skills that turn a conversation into a process record and a diagram |
+| [mermaid-theme-builder](https://github.com/OKHP3/mermaid-theme-builder) | How Mermaid diagrams look: palettes, theme code, and the skills for styling, repairing and publishing them |
+| [skillz](https://github.com/OKHP3/skillz) | The catalog where the skills can be found and installed. A skill that another repository owns is a copy there |
+| [first-diagram-is-a-liar](https://github.com/OKHP3/first-diagram-is-a-liar) | The essay and field guide this grew out of, kept as published |
+
+---
+
 ## Using the plugin
 
 For process owners and analysts, start in the [workbench](https://okhp3.github.io/mermaid-diagram-bpmn/playground).
