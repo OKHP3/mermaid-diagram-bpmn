@@ -692,11 +692,13 @@ function placePorts(lists: Port[][], flowLabels: Map<number, FlowLabel>, k: numb
 
 /**
  * Moves the connectors of a shape along its side where they would lie on those of a shape that
- * faces it. `open` holds the links that end at a pool: they cross the whole gap in front of it.
+ * faces it. `open` has the runs that end at a pool, with the line of that end: such a run crosses
+ * the whole gap in front of the pool.
  */
-function partPorts(groups: Port[][][], open: ReadonlySet<number>, k: number) {
-  const over = (segment: Segment) => (open.has(segment.link) ? 0.3 : 0);
-  const pass = (p: Segment, q: Segment) => p.a - over(p) < q.b + over(q) && q.a - over(q) < p.b + over(p);
+function partPorts(groups: Port[][][], open: ReadonlyMap<Segment, number>, k: number) {
+  const from = (run: Segment) => run.a - (open.get(run) === run.a ? 0.3 : 0);
+  const to = (run: Segment) => run.b + (open.get(run) === run.b ? 0.3 : 0);
+  const pass = (p: Segment, q: Segment) => from(p) < to(q) && from(q) < to(p);
   const lines = new Map<string, Segment[]>();
   for (const group of groups) {
     const segments = [...new Set(group.flat().map(entry => entry.segment))];
@@ -1036,7 +1038,11 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
 
   // ── Offsets: ports, then tracks ──
   for (const lists of facing) placePorts(lists, flowLabels, k);
-  partPorts(facing, new Set(poolLinks.map(link => link.index)), k);
+  partPorts(facing, new Map(poolLinks.flatMap(({ index }) => {
+    const path = paths.get(index);
+    const last = path?.segments[path.segments.length - 1];
+    return last?.vertical ? [[last, path!.route.points[path!.route.points.length - 1].y] as const] : [];
+  })), k);
   for (const { segments } of paths.values()) {
     segments.forEach((segment, i) => {
       for (const next of [segments[i - 1], segments[i + 1]]) {

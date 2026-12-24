@@ -59,6 +59,13 @@ const MODULES: Module[] = [
     notes: "React component with accessible, focusable nodes."
   },
   {
+    name: "Text Drawing",
+    file: "bpmn-ascii.ts",
+    responsibility: "Draw the process in characters, for terminals, code comments and pull requests.",
+    status: "in-progress",
+    notes: "Keeps the arrangement of the layout and finds new distances in character cells. The plugin and the playground share it."
+  },
+  {
     name: "Shape Library",
     file: "bpmn-shapes.ts",
     responsibility: "Shared dimensions for shapes.",
@@ -140,6 +147,7 @@ const REPO_SHAPE = `mermaid-diagram-bpmn/          (selected files)
         bpmn-router.ts       ← connector routing
         bpmn-text.ts         ← label wrapping
         bpmn-scene.ts        ← drawing primitives, PAINT
+        bpmn-ascii.ts        ← drawInCells(db, layout)
         bpmn-analyze.ts      ← shared diagnosis
         bpmn-plugin.ts       ← Mermaid 13 DiagramPlugin
         bpmn-language.ts     ← editor support
