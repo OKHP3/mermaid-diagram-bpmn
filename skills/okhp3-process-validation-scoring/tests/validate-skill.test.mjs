@@ -195,9 +195,12 @@ test('V9 passes for a structurally sound bpmn-beta diagram with pool/lane', asyn
   const { runValidationSuite } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/run-validation-suite.mjs')).href);
   const bpmn = [
     'bpmn-beta',
-    'pool Purchasing {',
-    '  lane Requester {',
-    '    start(S) --> task(Submit) --> end(E)',
+    'pool purchasing "Purchasing" {',
+    '  lane requester "Requester" {',
+    '    start s "Need identified"',
+    '    task t "Submit"',
+    '    end e "Done"',
+    '    s --> t --> e',
     '  }',
     '}',
   ].join('\n');

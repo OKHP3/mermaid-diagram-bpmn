@@ -8,6 +8,8 @@
  * Named exports: runValidationSuite(opts) → { valid, errors, warnings, report }
  */
 
+import { readBpmnBeta } from './bpmn-beta-reader.mjs';
+
 const BLOCKING_RULES = new Set(['V1', 'V2', 'V3', 'V5', 'V6', 'V8']);
 
 // ─── V1: PNS schema completeness ─────────────────────────────────────────────
@@ -143,26 +145,16 @@ function checkV8(pir) {
 }
 
 // ─── V9: BPMN structural soundness (warning) ─────────────────────────────────
-const BPMN_HEADER_RE = /^\s*bpmn-beta\b/m;
-const BPMN_NODE_RE = /\b(start|end|task|event|gateway)\b/i;
-const BPMN_FLOW_RE = /--?>|~~>/;
-
 function checkV9(bpmn) {
-  const warnings = [];
   if (!bpmn || typeof bpmn !== 'string' || bpmn.trim().length === 0) {
     return { rule: 'V9', severity: 'warning', status: 'warn', errors: [], warnings: ['V9: bpmn is empty or not a string'] };
   }
-  if (!BPMN_HEADER_RE.test(bpmn)) {
-    warnings.push('V9: bpmn-beta diagram is missing the "bpmn-beta" header keyword');
-  }
-  if (!BPMN_NODE_RE.test(bpmn)) {
-    warnings.push('V9: bpmn-beta diagram has no recognisable node types (start/end/task/event/gateway)');
-  }
-  if (!BPMN_FLOW_RE.test(bpmn)) {
-    warnings.push('V9: bpmn-beta diagram has no flow arrows (-->, ->>, ~~>)');
-  }
-  if (!bpmn.includes('lane ') && !bpmn.includes('pool ')) {
-    warnings.push('V9: bpmn-beta diagram has no pool or lane definitions — consider adding swimlanes');
+  const { issues, nodes, flows, pools, lanes } = readBpmnBeta(bpmn);
+  const warnings = issues.map(i => `V9: line ${i.line}: ${i.message}`);
+  if (nodes.length === 0) warnings.push('V9: bpmn-beta diagram has no elements');
+  if (flows.length === 0) warnings.push('V9: bpmn-beta diagram has no flows');
+  if (pools.length === 0 && lanes.length === 0) {
+    warnings.push('V9: bpmn-beta diagram has no pool or lane definitions; consider adding swimlanes');
   }
   return { rule: 'V9', severity: 'warning', status: warnings.length === 0 ? 'pass' : 'warn', errors: [], warnings };
 }

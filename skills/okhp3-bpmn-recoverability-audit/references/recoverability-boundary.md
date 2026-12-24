@@ -31,16 +31,19 @@ Three ratings are used:
 |---|---|---|
 | `trigger` | partial | Start event node and its label show that a trigger exists and give its short name, but the business-context sentence — why this is the correct trigger, its preconditions — is not diagram-native. |
 | `outputs[].name` / `.consumer` | partial | End event nodes give a terminal label; `.consumer` is only recoverable when an explicit message flow (`~~>`) names an external pool or lane as the target. Most diagrams don't carry this. |
-| `inputs[]`, `criteria`, `resources`, `responsibilities`, `risks` | no | No `bpmn-beta` element carries input-artifact provenance, success-criteria prose, named resources, accountability prose, or risk narrative. These are elicitation-only fields. |
+| `inputs[]` | partial | A `data:input` element names an input the author drew. Its source is not encoded. |
+| `criteria`, `resources`, `responsibilities`, `risks` | no | No `bpmn-beta` element carries success-criteria prose, named resources, accountability prose, or risk narrative. These are elicitation-only fields. |
 
 ## activity_sequence
 
 | Field | Recoverable? | Diagram signal / why not |
 |---|---|---|
-| `activities[].description` | yes | Task node label (`[Task Label]` / `task:user t1 "Label"`). |
+| `activities[].description` | yes | Task, sub-process or call activity label (`task:user t1 "Label"`). |
 | Activity order / sequence | yes | Sequence flow arrows (`-->`) directly encode execution order. |
 | `activities[].actor_role_id` | partial | Lane assignment names an owning lane, but mapping that lane name onto a validated `actor_role_id` from `role-dictionary.md` is an inference, not a structural guarantee. |
-| `activities[].inputs`, `.outputs`, `.systems`, `.preconditions`, `.postconditions` | no | Task node grammar carries only a label and a lane. Per-activity artifact flow, system touchpoints, and pre/postcondition prose have no dedicated grammar element. |
+| `activities[].inputs`, `.outputs` | partial | `data` and `store` elements joined to the activity with `..>`. Only what the author drew. |
+| `activities[].systems` | partial | A `store` joined to the activity. A task type such as `task:service` is a hint, not a system name. |
+| `activities[].preconditions`, `.postconditions` | no | Pre and postcondition prose has no `bpmn-beta` element. |
 
 ## roles_and_raci
 
@@ -53,7 +56,7 @@ Three ratings are used:
 
 | Field | Recoverable? | Diagram signal / why not |
 |---|---|---|
-| `description` | partial | A gateway condition label can carry a short rule statement, but only when the label itself states the rule rather than asking a bare question (e.g. `{Approved?}` gives no rule text at all). |
+| `description` | partial | A gateway condition label can carry a short rule statement, but only when the label itself states the rule rather than asking a bare question (e.g. `"Approved?"` gives no rule text at all). |
 | `source`, `rationale` | no | Policy citation and rationale prose have no `bpmn-beta` grammar element. |
 
 ## decision_points
@@ -68,14 +71,15 @@ Three ratings are used:
 
 | Field | Recoverable? | Diagram signal / why not |
 |---|---|---|
-| Existence of an exception path | partial | An error / intermediate-error event confirms that some exception handling exists and roughly where it attaches — weaker than a fully elicited exception register entry. |
-| `handling`, `escalation_path` | no | The handling procedure and escalation chain are prose fields with no dedicated `bpmn-beta` grammar; an error event marks that something happens, not what. |
+| Existence of an exception path | partial | A boundary event on an activity, or an error, escalation or cancel end event, shows that exception handling exists and where it attaches. Weaker than a fully elicited exception register entry. |
+| `handling` | partial | The steps that follow a boundary event show what runs next, not the procedure for doing it. |
+| `escalation_path` | no | The escalation chain is prose with no dedicated `bpmn-beta` element. |
 
 ## systems_and_integrations
 
 | Field | Recoverable? | Diagram signal / why not |
 |---|---|---|
-| `system_name`, `integration_type`, `activities_supported` | no | `bpmn-beta` has no system/tool node type. A system name occasionally appears inside a task label as an aside, but that is an unreliable textual inference, not a structural encoding, and must not be reported as recovered. |
+| `system_name`, `integration_type`, `activities_supported` | partial | A `store` element and its associations show data stores. Other systems and integration methods are not encoded, and a system name inside a task label is an unreliable inference that must not be reported as recovered. |
 
 ## kpis
 

@@ -6,7 +6,7 @@ Part of the **BP-SKILL v0.3 Business Process Agent Skill Suite** — a recommend
 
 ## What this skill does
 
-Parses an existing `bpmn-beta.mmd` diagram's own DSL text — pools, lanes, tasks, gateways, events, sequence flows, and message flows — and reconstructs the PNS sections that a diagram can actually support: activity sequence, decision points with labelled outcomes, process trigger and outputs, and lane-derived role ownership. Every PNS section the diagram cannot support (KPIs, controls, business-rule rationale, true RACI accountability) is emitted explicitly marked `unrecoverable_from_diagram: true` — never fabricated. Produces:
+Parses an existing `bpmn-beta.mmd` diagram's own DSL text — pools, lanes, activities, gateways, events, data, sequence flows, and message flows — and reconstructs the PNS sections that a diagram can actually support: activity sequence, decision points with labelled outcomes, process trigger and outputs, and lane-derived role ownership. Every PNS section the diagram cannot support (KPIs, controls, business-rule rationale, true RACI accountability) is emitted explicitly marked `unrecoverable_from_diagram: true` — never fabricated. Produces:
 
 - **`pns.yaml`** — machine-readable PNS, tagged `narrative_provenance: "diagram-derived"`
 - **`PNS.md`** — human-readable rendering of the same sections

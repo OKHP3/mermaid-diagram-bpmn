@@ -106,8 +106,8 @@
 
 **Checks:**
 - `bpmn-beta.mmd` file is present in the process artifacts directory
-- `validate-bpmn-beta.mjs` exits 0 on the file
-- Diagram contains at least one lane
+- Every line reads without errors or connection warnings (`validate-bpmn-beta.mjs` in `okhp3-visual-process-modeling` reports the same errors)
+- Diagram contains at least one pool or lane
 
 **Remediation:** Run `okhp3-visual-process-modeling` to generate the diagram.
 

@@ -6,7 +6,7 @@ compatibility: "Reading a bpmn-beta.mmd file and reconstructing the PNS sections
 metadata:
   bp_skill_version: "0.3.0"
   status: "recommended-extension"
-  version: "0.1.0"
+  version: "0.2.0"
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-diagramming"
@@ -52,16 +52,20 @@ A `bpmn-beta` diagram encodes real structure — tasks, gateways, lanes, flows �
 
 | bpmn-beta element | PNS field | Recoverable? |
 |---|---|---|
-| `start <id> "<label>"` | `process_box.trigger` | Yes |
-| `end <id> "<label>"` | `process_box.outputs[].name` | Partial — `consumer` is not encoded |
-| `task <id> "<label>"` / `task:<type>` | `activity_sequence.activities[]` | Partial — `id`/`description`/`actor_role_id` yes; `inputs`/`outputs`/pre/postconditions no |
-| `xor` / `or` gateway | `decision_points[]` | Partial — outcome labels yes; `criteria` (the actual rule) no |
-| `and` gateway (parallel) | **not emitted as a decision point** | A concurrency construct, not a business decision — see `references/reversal-mapping.md` |
-| `lane <id> "<name>"` | `roles_and_raci.roles[]`, `activities[].actor_role_id` | Yes — the one RACI fact a diagram genuinely encodes is who performs a task |
-| `event:error` | `exception_paths[].description` | Partial — description only |
-| `# pns:<id>` trace comment | recovered PNS ID for that node | Yes, when present (the convention `okhp3-visual-process-modeling` writes when generating a diagram) |
+| First top-level `start` | `process_box.trigger` | Yes |
+| Top-level `end` (not error, escalation or cancel) | `process_box.outputs[]` | Partial: `consumer` only when a message flow leaves the end event |
+| `task`, `subprocess`, `call` | `activity_sequence.activities[]` | Partial: `id`, `description`, `actor_role_id`, `activity_type`, `part_of`; pre and postconditions no |
+| Every event that is not on a boundary | `activity_sequence.events[]` | Yes: what it starts, waits for, emits or ends |
+| `boundary` events; error, escalation and cancel ends | `exception_paths[]` | Partial: trigger, activity and the steps that follow |
+| `xor`, `or`, `complex`, `event-gateway` | `decision_points[]` | Partial: outcomes yes; `criteria` (the actual rule) no |
+| `and` and joining gateways | **not decision points** | They split or join without choosing; their flows are kept |
+| Every flow, including messages and labels | `activity_sequence.flows[]` | Yes |
+| `data`, `store` | `activity_sequence.data_objects[]`, activity `inputs`/`outputs`; stores also `systems_and_integrations[]` | Partial: only what the author drew |
+| `note`, `group` | `activity_sequence.annotations[]`, `groups[]` | Yes |
+| `lane`, `pool` | `roles_and_raci.roles[]`, `actor_role_id` | Who performs a task; a pool without contents is an external participant |
+| `%% pns:<id>` trace comment | recovered PNS ID for that element | Yes, when present |
 
-Full field-by-field table, including flows and message flows, in `references/reversal-mapping.md`.
+Full field-by-field table in `references/reversal-mapping.md`.
 
 ---
 
@@ -86,7 +90,7 @@ The implicit default for any PNS produced the normal way (intake → elicitation
 Apply this contract on every run so the artifact is trustworthy and reusable:
 
 1. State the input evidence, assumptions, and unresolved questions before drafting. Never invent missing process facts, owners, controls, dates, or approvals.
-2. Preserve stable identifiers and source traceability. When transforming an upstream artifact, retain its IDs and cite the source field or section for each derived decision. When a `# pns:<id>` trace comment is present on a diagram node, use that recovered ID; only fall back to the diagram's own element ID when no trace comment exists.
+2. Preserve stable identifiers and source traceability. When transforming an upstream artifact, retain its IDs and cite the source field or section for each derived decision. When a `%% pns:<id>` trace comment is present on a diagram node, use that recovered ID; only fall back to the diagram's own element ID when no trace comment exists.
 3. Produce the declared artifact exactly, including required fields and valid values. Keep unsupported, uncertain, or not-applicable items explicit instead of silently omitting them. Concretely: **every PNS section you cannot derive from the diagram (KPIs and their formula/data_source, controls-and-compliance detail, business-rule rationale, and a true multi-role RACI) must still be present in the output, marked `unrecoverable_from_diagram: true` or left explicitly null with an inline note — never silently omitted, and never fabricated to fill the gap.**
 4. Validate the result with the bundled script or fixture when available. Report validation status, warnings, and any manual review still required.
 5. Stop and request the missing input when a boundary, approval authority, or safety-critical rule cannot be inferred. A partial artifact with clearly marked open questions is safer than a confident fabrication.
@@ -99,6 +103,7 @@ If `scripts/reverse-bpmn-beta.mjs` cannot run, walk the diagram by hand against 
 
 - **The V8 gate in `okhp3-process-validation-scoring` will fail for a diagram-derived PNS, by design.** That gate is `error` severity and requires a `pir.yaml` with `completeness_score >= 70` and `ready_for_narrative: true` (see `okhp3-process-validation-scoring/SKILL.md`). A diagram-derived PNS has no upstream `pir.yaml` — there was no intake stage — so V8 fails by construction, not because the reconstruction is defective. **Do not route a diagram-derived PNS through the standard `okhp3-process-validation-scoring` gate.** Instead hand it to the sibling `okhp3-bpmn-recoverability-audit` skill for a completeness assessment appropriate to a diagram-sourced artifact.
 - The normal narrative-authoring V1 and V3 checks will also fail against a fresh diagram-derived output when they require elicitation-backed concepts or confirmed accountability. This is disclosed here rather than worked around by inventing plausible-sounding narrative content.
+- A line the reader cannot read is listed in `source_diagram.parse_errors` and `open_questions`; the draft is then incomplete. Run the validator and fix the diagram first.
 - A diagram with no pool/lane structure (a flat process) yields a single placeholder role (`role-unassigned-lane`) for every activity — this is reported as a warning, not silently absorbed.
 - Multiple start events in one diagram are only partially handled: the first is used as `process_box.trigger`; the rest are recorded as an `open_questions` entry for a human to resolve.
 
@@ -106,18 +111,19 @@ If `scripts/reverse-bpmn-beta.mjs` cannot run, walk the diagram by hand against 
 
 ## Handoff instruction
 
-Pass the reconstructed `pns.yaml` to a human reviewer or to `okhp3-elicitation-interviews` to close the `open_questions` this skill raises — never straight to `okhp3-process-validation-scoring` (see Known limitations). Once genuinely elicited and validated (score ≥ 70/75 per the normal pipeline), the resulting `pns.yaml` can flow through the rest of the suite exactly as any other PNS would, including back through `okhp3-visual-process-modeling` for a clean, `# pns:`-traced regeneration of the diagram.
+Pass the reconstructed `pns.yaml` to a human reviewer or to `okhp3-elicitation-interviews` to close the `open_questions` this skill raises — never straight to `okhp3-process-validation-scoring` (see Known limitations). Once genuinely elicited and validated (score ≥ 70/75 per the normal pipeline), the resulting `pns.yaml` can flow through the rest of the suite exactly as any other PNS would, including back through `okhp3-visual-process-modeling` for a clean, `%% pns:`-traced regeneration of the diagram.
 
 ---
 
 ## References
 
 Load on demand:
-- `references/reversal-mapping.md`: complete bpmn-beta-element → PNS-field mapping table (inverse of `okhp3-visual-process-modeling`'s forward table), including the grammar-divergence note and the recommended (not-built-here) follow-up for richer round-tripping
+- `references/reversal-mapping.md`: complete bpmn-beta-element → PNS-field mapping table (inverse of `okhp3-visual-process-modeling`'s forward table), including how the diagram is read and the recommended (not-built-here) follow-up for richer round-tripping
 
 ## Scripts
 
-- `scripts/reverse-bpmn-beta.mjs`: parses a `.mmd` file per the DSL grammar the suite's real parser and real fixtures use; exports `parseBpmnBeta`, `reverseBpmnBeta`, `toYaml`, and `toMarkdown`. CLI usage: `node scripts/reverse-bpmn-beta.mjs <file.mmd> [--out-yaml pns.yaml] [--out-md PNS.md]`
+- `scripts/bpmn-beta-reader.mjs`: the dependency-free reader, identical to the copy in `okhp3-visual-process-modeling`
+- `scripts/reverse-bpmn-beta.mjs`: reads a `.mmd` file and builds the PNS; exports `parseBpmnBeta`, `reverseBpmnBeta`, `toYaml`, and `toMarkdown`. CLI usage: `node scripts/reverse-bpmn-beta.mjs <file.mmd> [--out-yaml pns.yaml] [--out-md PNS.md]`
 
 ## Assets
 
@@ -131,7 +137,7 @@ file presence, exported reversal behavior, and the diagram-derived fixture.
 Evidence status is `live` for structural/test correctness and `not-run` for a
 with-skill/without-skill uplift benchmark or protected release holdout.
 
-Version 0.1.0 is the initial release. This is a new skill, not a revision of an existing one, so it starts at 0.1.0 per this repository's versioning convention rather than any patch/minor/major bump.
+Version 0.2.0 reads the current `bpmn-beta` language and adds events, exception paths, data, annotations and flows to the draft. Classified minor per the versioning table.
 
 ---
 
