@@ -287,8 +287,8 @@ existing issues, not a claim to make in this repository.
    plain path through the channels between shapes, so a very large diagram gets less tidy, never stuck.
 5. **Advice has to be right.** Errors and warnings come from one function that the plugin, the editor facet
    and the workbench share. Only the workbench adds advice on style, and the canonical examples get none.
-   It used to call a join gateway and a pool without lanes mistakes, on five of the thirteen examples. Both
-   are ordinary BPMN. A rule that fires on a correct diagram teaches authors to ignore the others.
+   It used to call a join gateway and a pool without lanes mistakes, on four of the ten examples there were.
+   Both are ordinary BPMN. A rule that fires on a correct diagram teaches authors to ignore the others.
 
 **Rationale for writing the layout here:** Mermaid's `swimlane` layout is not a public contract for external
 plugins yet, and a dependency such as ELK would add far more code than this file. `AGENTS.md` also rules out
