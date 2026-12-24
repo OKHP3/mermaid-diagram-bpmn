@@ -154,6 +154,9 @@ jobs:
       - name: Test comparison evidence failure detection
         run: pnpm run check:comparison-evidence:test
 
+      - name: Test the score of the syntax proposed for Mermaid
+        run: pnpm run score:proposed-syntax:test
+
       - name: Test Roadmap response classification
         run: pnpm run check:roadmap-live-evidence:test
 

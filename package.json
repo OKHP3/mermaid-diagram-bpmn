@@ -36,6 +36,7 @@
     "check:roadmap-evidence:test": "node --test scripts/check-roadmap-evidence.test.mjs",
     "check:roadmap-live-evidence": "node scripts/check-roadmap-live-evidence.mjs",
     "check:roadmap-live-evidence:test": "node --test scripts/check-roadmap-live-evidence.test.mjs",
+    "score:proposed-syntax:test": "node --test scripts/score-proposed-syntax.test.mjs",
     "check:comparison-evidence": "node scripts/check-comparison-evidence.mjs",
     "check:comparison-evidence:test": "node --test scripts/check-comparison-evidence.test.mjs",
     "check:version-status": "node scripts/check-version-status.mjs",
