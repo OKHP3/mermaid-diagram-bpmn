@@ -63,14 +63,15 @@ function tokeniseLine(line: string): Token[] {
   return tokens;
 }
 
+// The panel is dark in both themes, so its colors are fixed.
 const TOKEN_COLORS: Record<TokenType, string> = {
-  key:        "hsl(var(--primary))",
-  value:      "hsl(var(--accent-foreground))",
-  punctuation:"hsl(var(--muted-foreground))",
-  comment:    "hsl(var(--muted-foreground) / 0.55)",
-  delimiter:  "hsl(var(--muted-foreground))",
-  string:     "hsl(210 70% 65%)",
-  plain:      "hsl(var(--foreground) / 0.8)",
+  key:        "hsl(25 63% 62%)",
+  value:      "var(--okh-forge-code-fg)",
+  punctuation:"rgba(212, 201, 181, 0.75)",
+  comment:    "rgba(212, 201, 181, 0.65)",
+  delimiter:  "rgba(212, 201, 181, 0.75)",
+  string:     "hsl(210 70% 72%)",
+  plain:      "var(--okh-forge-code-fg)",
 };
 
 export function SkillFrontmatterPreview({
@@ -94,11 +95,12 @@ export function SkillFrontmatterPreview({
           <div className="w-2.5 h-2.5 rounded-full bg-white/10" />
           <div className="w-2.5 h-2.5 rounded-full bg-white/10" />
         </div>
-        <span className="text-xs font-mono text-white/40">SKILL.md</span>
+        <span className="text-xs font-mono text-white/70">SKILL.md</span>
       </div>
 
       {/* Code block */}
       <pre
+        tabIndex={0}
         className="forge-code-panel p-4 text-xs leading-relaxed overflow-x-auto"
         style={{ margin: 0 }}
       >
@@ -112,7 +114,7 @@ export function SkillFrontmatterPreview({
           </div>
         ))}
         {!expanded && hasMore && (
-          <div style={{ color: "rgba(212,201,181,0.3)" }}>{"…"}</div>
+          <div style={{ color: "rgba(212, 201, 181, 0.65)" }}>{"…"}</div>
         )}
       </pre>
 

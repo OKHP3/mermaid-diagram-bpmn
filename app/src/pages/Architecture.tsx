@@ -177,7 +177,7 @@ export default function Architecture() {
 
       {/* Module table */}
       <div className="rounded-lg border border-border overflow-hidden mb-12">
-        <div className="overflow-x-auto">
+        <div tabIndex={0} className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/50">
@@ -223,7 +223,7 @@ export default function Architecture() {
           <div className="flex items-center gap-2 px-4 py-2.5 border-b border-border bg-muted/50">
             <span className="text-xs font-mono text-muted-foreground">mermaid-diagram-bpmn / directory structure</span>
           </div>
-          <pre className="p-4 text-xs font-mono text-foreground bg-card overflow-x-auto leading-relaxed whitespace-pre" data-testid="code-repo-shape">
+          <pre tabIndex={0} className="p-4 text-xs font-mono text-foreground bg-card overflow-x-auto leading-relaxed whitespace-pre" data-testid="code-repo-shape">
             {REPO_SHAPE}
           </pre>
         </div>

@@ -1,7 +1,5 @@
-import { parse } from "./bpmn-parser";
 import { detect } from "./bpmn-detector";
-import { lint } from "./bpmn-lint";
-import { validate } from "./bpmn-validate";
+import { diagnose } from "./bpmn-diagnose";
 
 /** PIR 0.1 uses the existing BP-SKILL contract. Empty values are discovery gaps,
  * not assertions. The envelope adds transport, scope and review context only. */
@@ -379,21 +377,25 @@ export function diagramCheck(source: string): {
 } {
   if (!source.trim())
     return { error: "No diagram supplied yet.", warnings: [] };
-  try {
-    if (!detect(source))
-      throw new Error(
-        "Expected bpmn-beta source. Other Mermaid diagrams and BPMN XML are not supported here.",
-      );
-    const db = parse(source);
-    if (!db.getNodes().length)
-      throw new Error("The diagram has no process nodes.");
+  if (!detect(source))
     return {
-      error: null,
-      warnings: [...lint(db), ...validate(db)].map((issue) => issue.message),
+      error:
+        "Expected bpmn-beta source. Other Mermaid diagrams and BPMN XML are not supported here.",
+      warnings: [],
     };
-  } catch (error) {
-    return { error: (error as Error).message, warnings: [] };
-  }
+  const {
+    errors: [first, ...more],
+    warnings,
+    labels,
+  } = diagnose(source);
+  if (!first && !labels.length)
+    return { error: "The diagram has no process nodes.", warnings: [] };
+  if (!first)
+    return { error: null, warnings: warnings.map(({ message }) => message) };
+  return {
+    error: `${first.line ? `Line ${first.line}: ` : ""}${first.message}${more.length ? ` (and ${more.length} more)` : ""}`,
+    warnings: [],
+  };
 }
 
 export function importProcessFile(

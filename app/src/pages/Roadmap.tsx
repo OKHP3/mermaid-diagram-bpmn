@@ -367,12 +367,12 @@ const STATUS_CONFIG = {
   experimental: {
     icon: FlaskConical,
     label: "Experimental",
-    pill: "text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800",
+    pill: "text-amber-800 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800",
   },
   planned: {
     icon: Clock,
     label: "Planned",
-    pill: "text-primary/80 bg-primary/8 border-primary/25",
+    pill: "text-primary bg-primary/8 border-primary/25",
   },
 };
 
@@ -551,7 +551,7 @@ export default function Roadmap() {
                     <p className="text-xs text-muted-foreground leading-relaxed">{step.current}</p>
                   </div>
                   <div className="px-4 py-3">
-                    <p className="forge-eyebrow mb-1.5 text-primary/60" style={{ fontSize: "0.6rem" }}>Target (contribution-ready)</p>
+                    <p className="forge-eyebrow mb-1.5 text-primary" style={{ fontSize: "0.6rem" }}>Target (contribution-ready)</p>
                     <p className="text-xs text-foreground leading-relaxed">{step.target}</p>
                   </div>
                 </div>

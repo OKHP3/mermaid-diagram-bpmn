@@ -167,7 +167,7 @@ t2 ~~> courier: "pickup request"`;
 function RefTable({ rows }: { rows: Row[] }) {
   return (
     <div className="rounded-lg border border-border overflow-hidden">
-      <div className="overflow-x-auto">
+      <div tabIndex={0} className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
             <tr className="border-b border-border bg-muted/50">
@@ -204,7 +204,7 @@ function CodeBlock({ title, code }: { title: string; code: string }) {
         </div>
         <span className="text-xs font-mono text-muted-foreground">{title}</span>
       </div>
-      <pre className="p-4 text-xs font-mono text-foreground bg-card overflow-x-auto leading-relaxed whitespace-pre">
+      <pre tabIndex={0} className="p-4 text-xs font-mono text-foreground bg-card overflow-x-auto leading-relaxed whitespace-pre">
         {code}
       </pre>
     </div>
@@ -269,7 +269,7 @@ export default function DslReference() {
           that BPMN does not draw in that position.
         </p>
         <div className="rounded-lg border border-border overflow-hidden">
-          <div className="overflow-x-auto">
+          <div tabIndex={0} className="overflow-x-auto">
             <table className="w-full text-xs" data-testid="table-triggers">
               <thead>
                 <tr className="border-b border-border bg-muted/50">

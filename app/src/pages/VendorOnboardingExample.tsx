@@ -125,18 +125,18 @@ export default function VendorOnboardingExample() {
 
         {/* Scenario strip */}
         <div className="rounded-xl border border-border bg-card px-5 py-4 max-w-3xl">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/60 mb-3">Scenario</p>
+          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-3">Scenario</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
             <div>
-              <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/50 mb-1">Process</p>
+              <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground mb-1">Process</p>
               <p className="font-semibold text-foreground">Vendor Onboarding — New Supplier Qualification</p>
             </div>
             <div>
-              <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/50 mb-1">Scope</p>
+              <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground mb-1">Scope</p>
               <p className="text-muted-foreground">Vendor nomination to signed supplier agreement and active ERP record</p>
             </div>
             <div>
-              <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/50 mb-1">Process ID</p>
+              <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground mb-1">Process ID</p>
               <p className="font-mono text-xs text-foreground/80">PROC-2025-211</p>
             </div>
           </div>

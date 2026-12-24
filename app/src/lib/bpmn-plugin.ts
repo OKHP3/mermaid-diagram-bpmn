@@ -223,7 +223,7 @@ const render: Plugin['render'] = (model, layout, ctx, w) => {
   const kinds = new Map(model.flows.map(flow => [flow.id, flow.kind as string]));
   for (const item of scene.items) {
     const type = item.kind === 'node' ? types.get(item.id) : item.kind === 'flow' ? kinds.get(item.id) : item.kind;
-    w.open('g', { 'data-id': item.id, 'data-ast': item.kind === 'title' ? undefined : `${type}:${item.id}`, 'aria-label': item.name || undefined });
+    w.open('g', { 'data-id': item.id, 'data-ast': item.kind === 'title' ? undefined : `${type}:${item.id}`, role: item.name ? 'img' : undefined, 'aria-label': item.name || undefined });
     for (const prim of item.prims) draw(w, prim, inks, fontSize / 13, item.kind);
     w.close();
   }

@@ -135,6 +135,16 @@ export function nodeName(node: BpmnNode): string {
   return `Data ${node.subtype ?? 'object'}: ${label}`;
 }
 
+const FLOWS: Readonly<Record<BpmnFlow['kind'], string>> = {
+  sequence: 'Sequence flow', conditional: 'Sequence flow', default: 'Default flow', message: 'Message flow', association: 'Association',
+};
+
+/** Such as "Default flow from Approved? to Notify Rejection: no". */
+function flowName(flow: BpmnFlow, labels: ReadonlyMap<string, string>): string {
+  const end = (id: string) => labels.get(id)?.trim() || id;
+  return `${FLOWS[flow.kind]} from ${end(flow.source)} to ${end(flow.target)}${flow.label ? `: ${flow.label}` : ''}`;
+}
+
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
 /** Points of a shape drawn around (0, 0), scaled and moved to (x, y). */
@@ -410,6 +420,7 @@ export function buildScene(db: BpmnDb, layout: BpmnLayout, fontSize = BASE_FONT_
   const flows = new Map(db.getFlows().map(item => [item.id, item]));
   const implicit = new Set(db.getPools().filter(pool => pool.implicit).map(pool => pool.id));
   const conditions = conditionsOf(db);
+  const labels = new Map([...db.getPools(), ...db.getNodes()].map(({ id, label }) => [id, label ?? '']));
   const items: SceneItem[] = [];
 
   for (const pool of layout.pools) {
@@ -435,7 +446,7 @@ export function buildScene(db: BpmnDb, layout: BpmnLayout, fontSize = BASE_FONT_
     const edges = layout.edges.filter(edge => edge.depth === level);
     for (const edge of edges) {
       const item = flows.get(edge.id)!;
-      items.push({ kind: 'flow', id: edge.id, name: item.label ?? '', prims: drawFlow(item, edge, conditions.has(item.id), k) });
+      items.push({ kind: 'flow', id: edge.id, name: flowName(item, labels), prims: drawFlow(item, edge, conditions.has(item.id), k) });
     }
     const boxes = layout.nodes.filter(node => node.depth === level);
     // Boundary events last: they sit on top of their activity's border.

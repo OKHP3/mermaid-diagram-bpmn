@@ -42,7 +42,7 @@ const PATH_CARDS = [
     id: "skills",
     layerColor: "#e6a03c", // forge amber — accent
     icon: GitBranch,
-    iconClass: "text-amber-600 dark:text-amber-400",
+    iconClass: "text-amber-800 dark:text-amber-400",
     audience: "Process analysts · AI toolers",
     heading: "15 agent skills for the full lifecycle",
     body: "BP-SKILL brings BABOK v3, BPMN 2.0.2, and BPM CBOK into portable SKILL.md files. Take a process from intake to publication with your AI agent.",
@@ -146,7 +146,7 @@ function PathCard({ card }: PathCardProps) {
       </Link>
 
       {/* Limitation */}
-      <p className="text-[11px] text-muted-foreground/60 flex items-start gap-1.5">
+      <p className="text-[11px] text-muted-foreground flex items-start gap-1.5">
         <XCircle size={11} className="shrink-0 mt-0.5" />
         {card.limitation}
       </p>
@@ -234,21 +234,21 @@ export default function Home() {
             >
               bpmn-beta
             </p>
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground/60 mb-4">
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-4">
               Standards-aware · Text-first · Git-native
             </p>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl mb-6">
               A Mermaid-native diagram type for business process modeling. Text-first, version-controllable,
               Markdown-compatible. Write BPMN the way you write flowcharts — then commit it.
               The process-structure and notation layer of the{" "}
-              <Link href="/about" className="text-primary underline underline-offset-2 hover:text-primary/80">
+              <Link href="/about" className="text-primary underline underline-offset-2 hover:text-primary">
                 OKHP³ Visual Language Stack
               </Link>.
             </p>
 
             {/* Project thesis card */}
             <div className="forge-card mb-6">
-              <p className="forge-eyebrow mb-2 text-primary/70">Project thesis</p>
+              <p className="forge-eyebrow mb-2 text-primary">Project thesis</p>
               <p className="text-sm text-foreground leading-relaxed">
                 Mermaid has a material diagram-type gap: BPMN 2.0 is not represented as a native syntax.
                 The credible path is not to force BPMN through{" "}
@@ -327,21 +327,21 @@ export default function Home() {
             icon={FlaskConical}
             label="Experimental"
             items={SUPPORT_MATRIX.experimental}
-            iconClass="text-amber-600 dark:text-amber-400"
+            iconClass="text-amber-800 dark:text-amber-400"
             headerClass="bg-amber-50/60 dark:bg-amber-900/20"
           />
           <MatrixCol
             icon={Clock}
             label="Deferred"
             items={SUPPORT_MATRIX.deferred}
-            iconClass="text-primary/70"
+            iconClass="text-primary"
             headerClass="bg-primary/5"
           />
           <MatrixCol
             icon={XCircle}
             label="Out of scope (v1)"
             items={SUPPORT_MATRIX.outOfScope}
-            iconClass="text-muted-foreground/60"
+            iconClass="text-muted-foreground"
             headerClass="bg-muted/50"
           />
         </div>
@@ -380,7 +380,7 @@ export default function Home() {
             {/* Right: pipeline snippet */}
             <div className="shrink-0 w-full lg:w-72">
               <div className="forge-card p-3 space-y-1.5">
-                <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/60 mb-2">
+                <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-2">
                   Pipeline overview
                 </p>
                 {[
@@ -393,11 +393,11 @@ export default function Home() {
                 ].map((row) => (
                   <div key={row.n} className="flex items-center gap-2.5">
                     <div className="w-1 h-5 rounded-full shrink-0 forge-layer-dot" style={{ "--layer-color": row.layer } as CSSProperties} />
-                    <span className="text-[9px] font-mono text-muted-foreground/50 shrink-0 w-4">{row.n}</span>
+                    <span className="text-[9px] font-mono text-muted-foreground shrink-0 w-4">{row.n}</span>
                     <span className="text-[10px] text-foreground font-medium leading-tight">{row.name}</span>
                   </div>
                 ))}
-                <p className="text-[9px] text-muted-foreground/40 pt-1 font-mono">+9 more skills …</p>
+                <p className="text-[9px] text-muted-foreground pt-1 font-mono">+9 more skills …</p>
               </div>
             </div>
           </div>
@@ -438,7 +438,7 @@ export default function Home() {
             that belong in Markdown, Git, documentation portals, architecture repositories, and AI workbenches.
           </p>
           <div className="rounded-lg border border-border overflow-hidden">
-            <div className="overflow-x-auto">
+            <div tabIndex={0} className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
                   <tr className="border-b border-border bg-muted/50">
@@ -496,6 +496,7 @@ export default function Home() {
               <span className="text-xs font-mono text-muted-foreground">approval.bpmn-beta</span>
             </div>
             <pre
+              tabIndex={0}
               className="p-4 text-xs font-mono text-foreground bg-card overflow-x-auto leading-relaxed whitespace-pre"
               data-testid="code-preview-home"
             >{`bpmn-beta

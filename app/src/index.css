@@ -87,7 +87,7 @@
   /* ---- Header — always-dark, never theme-responsive ------------- */
   --okh-header-bg:     #1c3a34;                    /* forge teal — was dark olive   */
   --okh-header-text:   #e5e7eb;                    /* neutral near-white            */
-  --okh-header-muted:  rgba(229, 231, 235, 0.52);  /* match new text base color     */
+  --okh-header-muted:  rgba(229, 231, 235, 0.7);   /* 5:1 on the header and on badges */
   --okh-header-border: rgba(255, 255, 255, 0.07);  /* was solid #2a3124             */
   --okh-header-active: var(--okh-forge-rust);
   --okh-header-hover:  rgba(255, 255, 255, 0.07);
@@ -105,18 +105,21 @@
 
   --primary:                 25 62% 47%;   /* rust-orange #c46a2c */
   --primary-foreground:       0  0% 100%;
+  --primary-text:            25 63% 35%;   /* rust for small text on paper, 5:1 */
+  --primary-solid:           25 63% 42%;   /* rust under small white text, 4.7:1 */
 
   --secondary:               38 22% 88%;
   --secondary-foreground:   222 47% 11%;
 
   --muted:                   38 20% 89%;
-  --muted-foreground:        33 18% 44%;
+  --muted-foreground:        33 18% 35%;   /* 5:1 on every light surface */
 
   --accent:                  36 70% 91%;   /* amber tint  #f7ecce */
   --accent-foreground:       19 60% 22%;   /* dark rust             */
   --accent-border:           36 50% 78%;
 
   --destructive:              0 78% 55%;
+  --destructive-text:         0 72% 42%;
   --destructive-foreground:   0  0% 100%;
 
   --border:                  38 28% 80%;
@@ -137,7 +140,9 @@
   --popover-foreground:     220 14% 92%;
 
   --primary:                 25 63% 58%;   /* #d4803a rust lightened  */
-  --primary-foreground:       0  0% 100%;
+  --primary-foreground:     224 30%  8%;   /* white would only reach 2.8:1 */
+  --primary-text:            25 63% 58%;
+  --primary-solid:           25 63% 58%;
 
   --secondary:              224 20% 15%;
   --secondary-foreground:   220 14% 92%;
@@ -150,6 +155,7 @@
   --accent-border:          224 20% 24%;
 
   --destructive:              0 62% 45%;
+  --destructive-text:         0 80% 70%;
   --destructive-foreground:   0  0% 100%;
 
   --border:                 224 20% 18%;
@@ -228,6 +234,16 @@
     background: var(--okh-header-bg);
     border-color: var(--okh-header-border);
   }
+
+  /* ---- Rust as text, and under text ------------------------------ */
+
+  /* The brand rust itself is for shapes and lines. It is too light for small text on paper. */
+  .text-primary,
+  .hover\:text-primary:hover,
+  .group:hover .group-hover\:text-primary { color: hsl(var(--primary-text)); }
+  .bg-primary.text-primary-foreground { background-color: hsl(var(--primary-solid)); }
+  .forge-code-panel .text-primary { color: hsl(25 63% 58%); }
+  .text-destructive { color: hsl(var(--destructive-text)); }
 
   /* ---- Header nav links ----------------------------------------- */
 
@@ -331,10 +347,10 @@
     color: var(--okh-header-text);
   }
 
-  /* ---- Footer Replit brand link (official Replit orange) -------- */
+  /* ---- Footer Replit brand link (Replit orange, lightened to 5:1) */
 
   .forge-footer-replit {
-    color: #F26207;
+    color: #ff8a3d;
     font-weight: 500;
     transition: opacity 150ms;
   }
@@ -343,10 +359,10 @@
     opacity: 0.8;
   }
 
-  /* ---- Footer Mermaid brand link (official Mermaid pink) --------- */
+  /* ---- Footer Mermaid brand link (Mermaid pink, lightened to 5:1)  */
 
   .forge-footer-mermaid {
-    color: #FF3670;
+    color: #ff7ba1;
     font-weight: 500;
     transition: opacity 150ms;
   }
@@ -456,10 +472,11 @@
 
   .forge-btn-primary {
     @apply inline-flex items-center gap-2 px-6 py-2.5 rounded-full
-           bg-primary text-primary-foreground
+           text-primary-foreground
            text-sm font-semibold
            hover:opacity-90 active:scale-95
            transition-all;
+    background-color: hsl(var(--primary-solid));
     box-shadow: var(--forge-shadow-sm);
   }
 
@@ -467,9 +484,10 @@
     @apply inline-flex items-center gap-2 px-6 py-2.5 rounded-full
            border-2 border-foreground/20 bg-card text-foreground
            text-sm font-semibold
-           hover:border-primary/50 hover:text-primary
+           hover:border-primary/50
            transition-colors;
   }
+  .forge-btn-outline:hover { color: hsl(var(--primary-text)); }
 
   .forge-btn-accent {
     @apply inline-flex items-center gap-2 px-5 py-2 rounded-full
@@ -493,7 +511,8 @@
 
   .forge-tab-active {
     @apply px-3 py-1 rounded-full text-xs font-medium
-           bg-primary text-primary-foreground;
+           text-primary-foreground;
+    background-color: hsl(var(--primary-solid));
     box-shadow: var(--forge-shadow-sm);
   }
 
@@ -543,13 +562,17 @@
 
   .forge-pipeline-end {
     background: rgba(119, 119, 119, 0.094);
-    color: #777;
+    color: hsl(var(--muted-foreground));
     border: 1px solid rgba(119, 119, 119, 0.188);
   }
 
   /* ---- Layer-color dynamic classes ------------------------------ *
    * Set --layer-color on the element or a container ancestor.       *
    * All forge-layer-* classes read var(--layer-color).              *
+   *                                                                 *
+   * The layer colors are mid-tones. As text they are mixed with the *
+   * ink of the theme, and under white text with black, so that both *
+   * reach 4.5:1.                                                    *
    * ---------------------------------------------------------------- */
 
   .forge-layer-dot {
@@ -559,26 +582,26 @@
   /* Tinted bg + color text — most common layer badge */
   .forge-layer-badge {
     background: color-mix(in srgb, var(--layer-color) 13%, transparent);
-    color: var(--layer-color);
+    color: color-mix(in srgb, var(--layer-color) 50%, hsl(var(--foreground)));
   }
 
   /* Tinted bg + color text + border — walkthrough table layer label */
   .forge-layer-badge--soft {
     background: color-mix(in srgb, var(--layer-color) 10%, transparent);
-    color: var(--layer-color);
+    color: color-mix(in srgb, var(--layer-color) 50%, hsl(var(--foreground)));
     border: 1px solid color-mix(in srgb, var(--layer-color) 21%, transparent);
   }
 
   /* Solid bg + white text — CORE badge, pipeline position highlight */
   .forge-layer-badge--filled {
-    background: var(--layer-color);
+    background: color-mix(in srgb, var(--layer-color) 72%, #000);
     color: white;
   }
 
   /* Dashed border + color text — EXTENSION badge */
   .forge-layer-badge--outlined {
     border: 1px dashed color-mix(in srgb, var(--layer-color) 35%, transparent);
-    color: var(--layer-color);
+    color: color-mix(in srgb, var(--layer-color) 50%, hsl(var(--foreground)));
   }
 
   /* 4px top border accent (SkillDetail header) */
@@ -595,13 +618,13 @@
 
   /* Text colored with layer color */
   .forge-layer-text {
-    color: var(--layer-color);
+    color: color-mix(in srgb, var(--layer-color) 50%, hsl(var(--foreground)));
   }
 
   /* Active layer-filter tab — overrides forge-tab with layer color */
   .forge-layer-tab-active {
     @apply px-3 py-1 rounded-full text-xs font-medium;
-    background: var(--layer-color);
+    background: color-mix(in srgb, var(--layer-color) 72%, #000);
     color: white;
     box-shadow: var(--forge-shadow-sm);
   }
@@ -689,7 +712,7 @@
 .analyst-process-path span { display: block; color: hsl(var(--muted-foreground)); font-size: 10px; letter-spacing: .06em; margin-bottom: 4px; }
 .analyst-process-path strong { font-size: 15px; font-weight: 550; }
 .analyst-process-arrow { color: hsl(var(--muted-foreground)); padding: 3px; }
-.analyst-decision { margin: 0 auto; padding: 12px 0; text-align: center; color: hsl(var(--primary)); font-size: 13px; }
+.analyst-decision { margin: 0 auto; padding: 12px 0; text-align: center; color: hsl(var(--primary-text)); font-size: 13px; }
 .analyst-decision::before { content: '↓'; display: block; margin-bottom: 6px; color: hsl(var(--muted-foreground)); }
 .analyst-outcomes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .analyst-outcomes p { border-top: 2px solid hsl(var(--border)); padding: 10px 8px; text-align: center; font-size: 13px; }

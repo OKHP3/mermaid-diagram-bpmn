@@ -192,6 +192,7 @@ export default function SkillsWalkthrough() {
           </p>
 
           <div
+            tabIndex={0}
             className="rounded-xl border border-border bg-card overflow-x-auto"
             style={{ minHeight: 180 }}
             data-testid="walkthrough-pipeline-diagram"
@@ -207,13 +208,13 @@ export default function SkillsWalkthrough() {
             </div>
           </div>
 
-          <p className="mt-3 text-[10px] font-mono text-muted-foreground/50">
+          <p className="mt-3 text-[10px] font-mono text-muted-foreground">
             bpmn-beta · accTitle: BP-SKILL v0.3 — 15-Skill Pipeline
           </p>
 
           {/* Legend */}
           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 items-center">
-            <span className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/50">
+            <span className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground">
               Border:
             </span>
             <div className="flex items-center gap-1.5">
@@ -246,7 +247,7 @@ export default function SkillsWalkthrough() {
 
           {/* PNS lifecycle chain — pills link to matching skill rows */}
           <div className="mb-8 p-4 rounded-xl border border-border bg-card/40">
-            <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/50 mb-3">
+            <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground mb-3">
               PNS.md lifecycle — click a pill to jump to the skill that sets it
             </p>
             <PnsLifecycleTracker withAnchors activeStatus={activeStatus} />
@@ -254,7 +255,7 @@ export default function SkillsWalkthrough() {
 
           {/* Desktop table */}
           <div className="hidden lg:block rounded-xl border border-border overflow-hidden">
-            <div className="overflow-x-auto">
+            <div tabIndex={0} className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
                   <tr className="border-b border-border bg-muted/60">
@@ -265,7 +266,7 @@ export default function SkillsWalkthrough() {
                     <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide w-48">Artifacts Produced</th>
                     <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide w-36">
                       PNS.md
-                      <span className="block text-[8px] font-normal normal-case tracking-normal text-muted-foreground/50 mt-0.5">lifecycle status</span>
+                      <span className="block text-[8px] font-normal normal-case tracking-normal text-muted-foreground mt-0.5">lifecycle status</span>
                     </th>
                     <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Next Downstream Skill(s)</th>
                   </tr>
@@ -358,7 +359,7 @@ export default function SkillsWalkthrough() {
                                 <li key={d.id}>
                                   <Link
                                     href={`/skills/${d.id}`}
-                                    className="inline-flex items-center gap-1 text-primary hover:underline underline-offset-2"
+                                    className="inline-flex items-center gap-1 min-h-6 text-primary hover:underline underline-offset-2"
                                   >
                                     <span
                                       className="text-[8px] font-mono forge-layer-text"
@@ -418,7 +419,7 @@ export default function SkillsWalkthrough() {
                   {/* Card body */}
                   <div className="px-4 py-3 grid grid-cols-1 gap-3">
                     <div>
-                      <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/60 mb-1">
+                      <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground mb-1">
                         Trigger
                       </p>
                       <p className="text-xs text-muted-foreground italic leading-relaxed">
@@ -426,7 +427,7 @@ export default function SkillsWalkthrough() {
                       </p>
                     </div>
                     <div>
-                      <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/60 mb-1">
+                      <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground mb-1">
                         Consumes
                       </p>
                       <p className="text-xs font-mono text-foreground/75 leading-relaxed">
@@ -434,7 +435,7 @@ export default function SkillsWalkthrough() {
                       </p>
                     </div>
                     <div>
-                      <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/60 mb-1">
+                      <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground mb-1">
                         Produces
                       </p>
                       <p className="text-xs font-mono text-foreground/75 leading-relaxed">
@@ -442,14 +443,14 @@ export default function SkillsWalkthrough() {
                       </p>
                     </div>
                     <div>
-                      <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/60 mb-1.5">
+                      <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground mb-1.5">
                         PNS.md Status
                       </p>
                       <PnsBadge skillId={skill.id} />
                     </div>
                     {downstream.length > 0 && (
                       <div>
-                        <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/60 mb-1">
+                        <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground mb-1">
                           Next Skill(s)
                         </p>
                         <div className="flex flex-wrap gap-1.5">
@@ -457,7 +458,7 @@ export default function SkillsWalkthrough() {
                             <Link
                               key={d.id}
                               href={`/skills/${d.id}`}
-                              className="inline-flex items-center gap-1 text-[10px] text-primary hover:underline underline-offset-2 font-medium"
+                              className="inline-flex items-center gap-1 min-h-6 text-[10px] text-primary hover:underline underline-offset-2 font-medium"
                             >
                               <span
                                 className="text-[8px] font-mono forge-layer-text"

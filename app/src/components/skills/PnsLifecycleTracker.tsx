@@ -77,7 +77,7 @@ export function PnsLifecycleTracker({ withAnchors = false, activeStatus, compact
                   : "hsl(var(--border))",
                 borderWidth: isActive ? "1.5px" : "1px",
                 color: skill
-                  ? "hsl(var(--primary))"
+                  ? "hsl(var(--primary-text))"
                   : "hsl(var(--muted-foreground))",
                 opacity: activeStatus && !isActive ? 0.45 : 1,
                 boxShadow: isActive
@@ -97,7 +97,7 @@ export function PnsLifecycleTracker({ withAnchors = false, activeStatus, compact
                   <button
                     type="button"
                     className="block w-full hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded-full"
-                    aria-label={`Jump to ${skill.displayName} in the table`}
+                    aria-label={`${state.status}: jump to ${skill.displayName} in the table`}
                     aria-current={isActive ? "step" : undefined}
                     onClick={() => scrollToSkillRow(state.setBy)}
                   >
@@ -111,10 +111,9 @@ export function PnsLifecycleTracker({ withAnchors = false, activeStatus, compact
                   className={`mt-1.5 ${nameTextClass} text-center leading-tight px-0.5 transition-colors duration-300`}
                   style={{
                     color: isActive
-                      ? "hsl(var(--primary))"
+                      ? "hsl(var(--primary-text))"
                       : "hsl(var(--muted-foreground))",
                     fontWeight: isActive ? 600 : undefined,
-                    opacity: activeStatus && !isActive ? 0.55 : 1,
                   }}
                 >
                   {skill ? skill.displayName : state.setBy}
@@ -123,7 +122,7 @@ export function PnsLifecycleTracker({ withAnchors = false, activeStatus, compact
               {/* Connector arrow */}
               {!isLast && (
                 <div className="flex items-start pt-[7px] shrink-0">
-                  <span className="text-muted-foreground/40 text-[10px] font-mono">→</span>
+                  <span className="text-muted-foreground text-[10px] font-mono">→</span>
                 </div>
               )}
             </div>
@@ -173,7 +172,7 @@ export function PnsLifecycleTracker({ withAnchors = false, activeStatus, compact
                   <button
                     type="button"
                     className="hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded"
-                    aria-label={`Jump to ${skill.displayName} in the table`}
+                    aria-label={`${state.status}: jump to ${skill.displayName} in the table`}
                     aria-current={isActive ? "step" : undefined}
                     onClick={() => scrollToSkillRow(state.setBy)}
                   >
@@ -181,8 +180,8 @@ export function PnsLifecycleTracker({ withAnchors = false, activeStatus, compact
                       className={`${pillTextClass} font-mono font-semibold transition-colors duration-300`}
                       style={{
                         color: isActive
-                          ? "hsl(var(--primary))"
-                          : "hsl(var(--primary) / 0.7)",
+                          ? "hsl(var(--primary-text))"
+                          : "hsl(var(--primary-text))",
                       }}
                     >
                       {state.status}
@@ -194,7 +193,7 @@ export function PnsLifecycleTracker({ withAnchors = false, activeStatus, compact
                     aria-current={isActive ? "step" : undefined}
                     style={{
                       color: skill
-                        ? "hsl(var(--primary))"
+                        ? "hsl(var(--primary-text))"
                         : "hsl(var(--muted-foreground))",
                     }}
                   >
@@ -205,7 +204,7 @@ export function PnsLifecycleTracker({ withAnchors = false, activeStatus, compact
                   className={`${nameTextClass} mt-0.5 transition-colors duration-300`}
                   style={{
                     color: isActive
-                      ? "hsl(var(--primary))"
+                      ? "hsl(var(--primary-text))"
                       : "hsl(var(--muted-foreground))",
                     fontWeight: isActive ? 600 : undefined,
                   }}

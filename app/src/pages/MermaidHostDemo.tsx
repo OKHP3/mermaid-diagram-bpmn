@@ -58,7 +58,7 @@ type ProcessTextState =
 function Badge({ label, value, ok }: { label: string; value: string; ok?: boolean }) {
   return (
     <div className="flex items-center gap-2 text-xs font-mono">
-      <span className="text-muted-foreground/60">{label}</span>
+      <span className="text-muted-foreground">{label}</span>
       <code
         className={`px-1.5 py-0.5 rounded text-[11px] ${
           ok === true
@@ -156,8 +156,8 @@ function DiagramPanel({ result }: { result: DiagramResult }) {
             type="button"
             onClick={() => downloadSvg(result)}
             disabled={!result.svg}
-            className="inline-flex items-center gap-1 text-[10px] font-mono text-muted-foreground/60 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 transition-colors"
-            aria-label={`Download ${result.title} as SVG`}
+            className="inline-flex items-center gap-1 text-[10px] font-mono text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 transition-colors"
+            aria-label={`Download SVG: ${result.title}`}
             data-testid={`button-export-svg-${result.id}`}
           >
             <Download size={11} aria-hidden="true" />
@@ -166,7 +166,7 @@ function DiagramPanel({ result }: { result: DiagramResult }) {
           <button
             type="button"
             onClick={() => setShowSource(s => !s)}
-            className="text-[10px] font-mono text-muted-foreground/60 hover:text-foreground transition-colors"
+            className="text-[10px] font-mono text-muted-foreground hover:text-foreground transition-colors"
           >
             {showSource ? 'hide source' : 'show source'}
           </button>
@@ -175,7 +175,7 @@ function DiagramPanel({ result }: { result: DiagramResult }) {
 
       {/* Source (collapsible) */}
       {showSource && (
-        <pre className="px-4 py-3 text-[11px] font-mono text-muted-foreground bg-muted/20 border-b border-border overflow-x-auto whitespace-pre">
+        <pre tabIndex={0} className="px-4 py-3 text-[11px] font-mono text-muted-foreground bg-muted/20 border-b border-border overflow-x-auto whitespace-pre">
           {result.source}
         </pre>
       )}
@@ -191,7 +191,7 @@ function DiagramPanel({ result }: { result: DiagramResult }) {
             <p className="text-xs font-mono text-destructive font-semibold mb-1">
               Render error
             </p>
-            <p className="text-xs font-mono text-destructive/80 whitespace-pre-wrap break-all">
+            <p className="text-xs font-mono text-destructive whitespace-pre-wrap break-all">
               {result.error}
             </p>
           </div>
@@ -203,7 +203,7 @@ function DiagramPanel({ result }: { result: DiagramResult }) {
             dangerouslySetInnerHTML={{ __html: result.svg }}
           />
         ) : (
-          <span className="text-xs font-mono text-muted-foreground/40">rendering…</span>
+          <span className="text-xs font-mono text-muted-foreground">rendering…</span>
         )}
       </div>
       {result.svg && <ProcessText id={result.id} source={result.source} />}
@@ -334,7 +334,7 @@ export default function MermaidHostDemo() {
           <p className="text-sm font-semibold text-destructive mb-2">
             Plugin registration failed
           </p>
-          <p className="text-xs font-mono text-destructive/80 whitespace-pre-wrap break-all">
+          <p className="text-xs font-mono text-destructive whitespace-pre-wrap break-all">
             {state.message}
           </p>
         </div>
@@ -366,7 +366,7 @@ export default function MermaidHostDemo() {
 
       {/* ── Evidence note ─────────────────────────────────────────────────── */}
       <div className="mt-10 pt-6 border-t border-border">
-        <p className="text-xs text-muted-foreground/60 leading-relaxed max-w-2xl">
+        <p className="text-xs text-muted-foreground leading-relaxed max-w-2xl">
           <a
             href="https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/mermaid-compatibility.md"
             target="_blank"

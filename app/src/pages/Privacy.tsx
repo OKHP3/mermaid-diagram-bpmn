@@ -93,7 +93,7 @@ export default function Privacy() {
             "No data sold or shared with third parties.",
           ].map((item) => (
             <li key={item} className="flex items-start gap-2">
-              <EyeOff size={12} className="shrink-0 mt-0.5 text-muted-foreground/50" />
+              <EyeOff size={12} className="shrink-0 mt-0.5 text-muted-foreground" />
               {item}
             </li>
           ))}

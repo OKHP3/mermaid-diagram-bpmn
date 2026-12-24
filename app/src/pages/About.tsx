@@ -81,7 +81,7 @@ export default function About() {
           >
             Read the canonical decision log
           </ExternalLinkAnchor>
-          <p className="mt-3 text-xs text-muted-foreground/70 leading-relaxed">
+          <p className="mt-3 text-xs text-muted-foreground leading-relaxed">
             Contributors: update <code className="font-mono">app/docs/decisions.md</code> when
             a decision changes; this page intentionally does not duplicate those records.
           </p>
@@ -94,7 +94,7 @@ export default function About() {
           Risk register
         </h2>
         <div className="rounded-lg border border-border overflow-hidden">
-          <div className="overflow-x-auto">
+          <div tabIndex={0} className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
@@ -133,11 +133,11 @@ export default function About() {
             the way to a styled, documented, published artifact.
           </p>
           <div className="font-mono text-xs leading-relaxed text-muted-foreground bg-muted/40 rounded px-4 py-3 border border-border">
-            <div>ReFolDec <span className="text-foreground/40">— recursive fold/unfold transformation theory</span></div>
-            <div className="pl-4">└─ <span className="text-primary font-semibold">BPMN for Mermaid</span> <span className="text-foreground/40">— process-structure and notation layer</span></div>
-            <div className="pl-10">└─ Mermaid Theme Builder <span className="text-foreground/40">— visual governance and renderer profiles</span></div>
-            <div className="mt-1">skillz / BP-SKILL <span className="text-foreground/40">— executable agent workflows for the process lifecycle</span></div>
-            <div>OverKill Hill <span className="text-foreground/40">— public narrative and routing surface</span></div>
+            <div>ReFolDec <span className="text-muted-foreground">— recursive fold/unfold transformation theory</span></div>
+            <div className="pl-4">└─ <span className="text-primary font-semibold">BPMN for Mermaid</span> <span className="text-muted-foreground">— process-structure and notation layer</span></div>
+            <div className="pl-10">└─ Mermaid Theme Builder <span className="text-muted-foreground">— visual governance and renderer profiles</span></div>
+            <div className="mt-1">skillz / BP-SKILL <span className="text-muted-foreground">— executable agent workflows for the process lifecycle</span></div>
+            <div>OverKill Hill <span className="text-muted-foreground">— public narrative and routing surface</span></div>
           </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
@@ -155,12 +155,12 @@ export default function About() {
                 "Publication — skillz packaging",
               ].map((step, i) => (
                 <li key={i} className="flex gap-2">
-                  <span className={`font-mono font-bold shrink-0 ${i >= 3 && i <= 5 ? "text-primary" : "text-muted-foreground/50"}`}>{i + 1}.</span>
+                  <span className={`font-mono font-bold shrink-0 ${i >= 3 && i <= 5 ? "text-primary" : "text-muted-foreground"}`}>{i + 1}.</span>
                   <span className={i >= 3 && i <= 5 ? "text-foreground" : ""}>{step}</span>
                 </li>
               ))}
             </ol>
-            <p className="text-xs text-muted-foreground/60 mt-3 border-t border-border pt-2">
+            <p className="text-xs text-muted-foreground mt-3 border-t border-border pt-2">
               This project owns steps 4–6. Steps 1–3 are BP-SKILL. Steps 7–8 are Mermaid Theme Builder and BP-SKILL respectively.
             </p>
           </div>
@@ -190,7 +190,7 @@ export default function About() {
           <strong className="text-foreground">BPMN descriptive diagrams for Markdown-first, Git-native, AI-assisted documentation workflows.</strong>
         </p>
         <div className="rounded-lg border border-border overflow-hidden">
-          <div className="overflow-x-auto">
+          <div tabIndex={0} className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
@@ -241,12 +241,12 @@ export default function About() {
             { label: "Layout is left to right only", intentional: false, note: "Placement is automatic on one column grid. There is no vertical layout and no manual positioning. Check large diagrams before relying on them." },
           ].map((item, i) => (
             <div key={i} className="flex items-start gap-3 p-4 rounded-lg border border-border bg-card">
-              <AlertTriangle size={13} className={`shrink-0 mt-0.5 ${item.intentional ? "text-primary/50" : "text-amber-600 dark:text-amber-400"}`} />
+              <AlertTriangle size={13} className={`shrink-0 mt-0.5 ${item.intentional ? "text-primary" : "text-amber-800 dark:text-amber-400"}`} />
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-xs font-semibold text-foreground">{item.label}</span>
                   {item.intentional && (
-                    <span className="text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary/70 border border-primary/20 font-mono">intentional</span>
+                    <span className="text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-mono">intentional</span>
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">{item.note}</p>

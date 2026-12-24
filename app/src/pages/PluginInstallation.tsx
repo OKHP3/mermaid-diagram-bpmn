@@ -82,12 +82,12 @@ function CodeBlock({
       data-testid={testId}
     >
       <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-muted/60">
-        <span className="text-[10px] font-mono text-muted-foreground/60 uppercase tracking-widest">
+        <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest">
           {language}
         </span>
         <button
           onClick={copy}
-          className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground/60 hover:text-foreground transition-colors"
+          className="flex items-center gap-1.5 text-[10px] font-mono text-muted-foreground hover:text-foreground transition-colors"
           aria-label="Copy code to clipboard"
           data-testid={testId ? `${testId}-copy-btn` : undefined}
         >
@@ -95,7 +95,7 @@ function CodeBlock({
           {copied ? "copied" : "copy"}
         </button>
       </div>
-      <pre className="overflow-x-auto p-4 text-sm font-mono text-foreground/90 leading-relaxed">
+      <pre tabIndex={0} className="overflow-x-auto p-4 text-sm font-mono text-foreground/90 leading-relaxed">
         <code>{code}</code>
       </pre>
     </div>
@@ -133,7 +133,7 @@ export default function PluginInstallation() {
   return (
     <div className="max-w-2xl mx-auto px-6 py-10">
       <header className="mb-10">
-        <div className="text-[10px] font-mono text-muted-foreground/50 uppercase tracking-widest mb-3">
+        <div className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-3">
           @okhp3/mermaid-diagram-bpmn
         </div>
         <h1 className="text-3xl font-bold text-foreground mb-3">Plugin Installation</h1>
@@ -368,7 +368,7 @@ mermaid-language-server --stdio
 // In your test suite:
 expect(installedMermaidVersion).toBe(MERMAID_VERSION_TARGET); // '${MERMAID_VERSION_TARGET}'`}
         />
-        <div className="mt-4 overflow-x-auto" data-testid="compat-table">
+        <div tabIndex={0} className="mt-4 overflow-x-auto" data-testid="compat-table">
           <table className="w-full text-sm font-mono border border-border rounded-md overflow-hidden">
             <thead className="bg-muted/60">
               <tr>
@@ -391,7 +391,7 @@ expect(installedMermaidVersion).toBe(MERMAID_VERSION_TARGET); // '${MERMAID_VERS
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-xs text-muted-foreground/70">
+        <p className="mt-3 text-xs text-muted-foreground">
           "source-verified" means the integration is confirmed by{" "}
           <code className="font-mono text-[11px] bg-muted px-1 py-0.5 rounded">
             bpmn-plugin-integration.test.ts

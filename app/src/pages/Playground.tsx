@@ -20,10 +20,9 @@ import {
   parseShareParams,
   SHARE_SOURCE_LIMIT,
 } from "@/lib/url-share";
-import { analyze } from "@/lib/bpmn-analyze";
+import { diagnose } from "@/lib/bpmn-diagnose";
+import type { Problem } from "@/lib/bpmn-diagnose";
 import { parseSource } from "@/lib/bpmn-parser";
-import { lint } from "@/lib/bpmn-lint";
-import { STYLE_ADVICE, validate } from "@/lib/bpmn-validate";
 import { trackEvent } from "@/lib/analytics";
 import { useWorkbenchDrafts, type WorkbenchDraft } from "@/hooks/useWorkbenchDrafts";
 import { WorkbenchDrafts } from "@/components/WorkbenchDrafts";
@@ -34,42 +33,6 @@ const MAX_SCALE = 8;
 const EDITOR_PADDING_PX = 16;
 const EDITOR_LINE_HEIGHT_PX = 23;
 const URL_SYNC_DEBOUNCE_MS = 400;
-
-interface Problem {
-  code: string;
-  message: string;
-  nodeId?: string;
-  /** 1-based source line. Absent when the problem is about the whole diagram. */
-  line?: number;
-  /** What to select in the editor, as offsets into the source. */
-  range?: { start: number; end: number };
-}
-
-/**
- * What is wrong with a source. Errors and rule warnings come from the function that the Mermaid
- * plugin uses, so a diagram that is fine here is fine there. Advice on style is added for authors.
- */
-function diagnose(source: string): { errors: Problem[]; warnings: Problem[]; labels: { id: string; label: string }[] } {
-  const { db, diagnostics } = analyze(source, 0);
-  const found = (wanted: "error" | "warning"): Problem[] => diagnostics
-    .filter(({ severity }) => severity === wanted)
-    .map(({ code, message, range }) => ({ code, message, range, line: source.slice(0, range.start).split(/\r\n?|\n/).length }));
-  const errors = found("error");
-  const nodes = db.getNodes();
-  if (!errors.length && !nodes.length && !db.getPools().length && source.trim().length > 10) {
-    errors.push({ code: "NO_NODES", message: 'No nodes found. Put each element on a line of its own, such as: task t1 "Check order"' });
-  }
-  if (errors.length) return { errors, warnings: [], labels: [] };
-  return {
-    errors,
-    warnings: [
-      ...found("warning"),
-      ...lint(db).map(({ code, message, nodeId, sourceLine }) => ({ code, message, nodeId, line: sourceLine })),
-      ...validate(db).filter(({ code }) => STYLE_ADVICE.has(code)),
-    ],
-    labels: nodes.map(node => ({ id: node.id, label: node.label || node.id })),
-  };
-}
 
 /**
  * Resolve examples synchronously during initialisation. Compressed source
@@ -764,7 +727,7 @@ export default function Playground({ processSession }: { processSession?: { sour
                     ? "Shareable link copied to clipboard"
                     : shareState === "toolong"
                       ? "Source is too large to share via URL — download the .mmd file instead"
-                      : "Copy shareable link to clipboard"
+                      : "Share: copy a link to the clipboard"
                 }
                 data-testid="button-share-url"
                 title="Copy shareable link"
@@ -867,7 +830,7 @@ export default function Playground({ processSession }: { processSession?: { sour
               {/* Lint warning badge — shown when there are advisory warnings but no hard parse error */}
               {warnings.length > 0 && (
                 <span
-                  className="flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400"
+                  className="flex items-center gap-1 text-xs text-amber-800 dark:text-amber-400"
                   data-testid="badge-lint-warnings"
                 >
                   <TriangleAlert size={11} />
@@ -889,11 +852,11 @@ export default function Playground({ processSession }: { processSession?: { sour
               data-testid="div-lint-warnings"
             >
               <div className="px-3 py-1.5 flex items-center gap-1.5 border-b border-amber-200/60 dark:border-amber-700/40">
-                <TriangleAlert size={11} className="text-amber-600 dark:text-amber-400 shrink-0" />
-                <span className="text-xs font-semibold text-amber-700 dark:text-amber-300 uppercase tracking-wide">
+                <TriangleAlert size={11} className="text-amber-800 dark:text-amber-400 shrink-0" />
+                <span className="text-xs font-semibold text-amber-800 dark:text-amber-300 uppercase tracking-wide">
                   {warnings.length === 1 ? "1 Warning" : `${warnings.length} Warnings`}
                 </span>
-                <span className="ml-1 text-xs text-amber-600/70 dark:text-amber-400/70 font-normal">
+                <span className="ml-1 text-xs text-amber-800 dark:text-amber-400 font-normal">
                   · diagram still renders
                 </span>
               </div>
@@ -916,7 +879,7 @@ export default function Playground({ processSession }: { processSession?: { sour
                           setActiveLintWarningLine(w.line!);
                           goTo(w);
                         }}
-                        className="shrink-0 rounded px-1 py-0.5 font-mono text-[10px] font-semibold text-amber-700 underline decoration-amber-500/70 underline-offset-2 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-amber-300 dark:hover:bg-amber-900/40"
+                        className="shrink-0 rounded px-1 py-0.5 font-mono text-[10px] font-semibold text-amber-800 underline decoration-amber-500/70 underline-offset-2 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-amber-300 dark:hover:bg-amber-900/40"
                         aria-label={`Go to line ${w.line} for ${w.code}`}
                         data-testid={`button-lint-warning-line-${w.code}-${w.nodeId ?? i}`}
                       >
@@ -1021,7 +984,7 @@ export default function Playground({ processSession }: { processSession?: { sour
             <span className="forge-eyebrow">Diagram preview</span>
             {hasErrors && drawn !== null && (
               <span
-                className="px-2 py-0.5 rounded-full border border-amber-300 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 text-xs font-medium"
+                className="px-2 py-0.5 rounded-full border border-amber-300 bg-amber-50 dark:bg-amber-900/20 text-amber-800 dark:text-amber-400 text-xs font-medium"
                 data-testid="badge-last-valid"
               >
                 Last version without errors
@@ -1046,8 +1009,8 @@ export default function Playground({ processSession }: { processSession?: { sour
               </button>
               <button
                 onClick={resetView}
-                title="Reset view"
-                aria-label="Reset view"
+                title="Fit to view"
+                aria-label="Fit to view"
                 className="p-1.5 rounded hover:bg-muted/70 text-muted-foreground hover:text-foreground transition-colors"
               >
                 <span className="flex items-center gap-1"><Maximize2 size={16} /><span className="text-xs">Fit</span></span>

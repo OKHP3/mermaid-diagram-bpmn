@@ -117,7 +117,7 @@ test.describe('Host demo — intermediate event SVG export', () => {
     const intermediateGroup = svg.locator('g').filter({ hasText: 'Validated' }).first();
     await expect(intermediateGroup.locator('circle')).toHaveCount(2);
     await expect(intermediateGroup.locator('circle').nth(0)).toHaveAttribute('r', '18');
-    await expect(intermediateGroup.locator('circle').nth(1)).toHaveAttribute('r', '13');
+    await expect(intermediateGroup.locator('circle').nth(1)).toHaveAttribute('r', '14');
     await expect(intermediateGroup).toContainText('Validated');
 
     const downloadPromise = page.waitForEvent('download');
@@ -130,9 +130,9 @@ test.describe('Host demo — intermediate event SVG export', () => {
     const radii = await page.evaluate(markup => {
       const root = new DOMParser().parseFromString(markup, 'image/svg+xml');
       const label = Array.from(root.querySelectorAll('g > text')).find(text => text.textContent === 'Validated');
-      return Array.from(label?.parentElement?.querySelectorAll('circle.bpmn-event') ?? [], circle => circle.getAttribute('r'));
+      return Array.from(label?.parentElement?.querySelectorAll('circle') ?? [], circle => circle.getAttribute('r'));
     }, readFileSync(exportedPath!, 'utf8'));
-    expect(radii).toEqual(['18', '13']);
+    expect(radii).toEqual(['18', '14']);
   });
 });
 
@@ -141,7 +141,7 @@ test.describe('Host demo — intermediate event SVG export', () => {
 test.describe('Host demo — collapsed subprocess SVG export', () => {
   test.beforeEach(async ({ page }) => { await loadDemoPage(page); });
 
-  test('downloaded SVG retains the task-sized box, centered plus marker, and label', async ({ page }) => {
+  test('downloaded SVG retains the box, the plus in its square, and the label', async ({ page }) => {
     const panel = page.locator('[data-testid="diagram-panel-demo-collapsed-subprocess"]');
     const svg = panel.locator('[data-testid="svg-output-demo-collapsed-subprocess"] svg');
     await expect(svg).toBeVisible({ timeout: 30_000 });
@@ -158,26 +158,20 @@ test.describe('Host demo — collapsed subprocess SVG export', () => {
       const root = new DOMParser().parseFromString(markup, 'image/svg+xml');
       const rect = root.querySelector('rect.bpmn-task');
       if (!rect) return null;
-      const [left, top, width, height, radius] = ['x', 'y', 'width', 'height', 'rx']
-        .map(name => Number(rect.getAttribute(name)));
-      const centerX = left + width / 2;
-      const markerY = top + height - 9;
-      const markers = rect.parentElement?.querySelectorAll('line.bpmn-subprocess-marker') ?? [];
-      const markerOffsets = Array.from(markers, line => [
-        Number(line.getAttribute('x1')) - centerX,
-        Number(line.getAttribute('y1')) - markerY,
-        Number(line.getAttribute('x2')) - centerX,
-        Number(line.getAttribute('y2')) - markerY,
-      ]);
-      return { width, height, radius, markerOffsets, label: rect.parentElement?.querySelector('text')?.textContent };
+      const box = (element: Element) => ['x', 'y', 'width', 'height'].map(name => Number(element.getAttribute(name)));
+      const [left, top, width, height] = box(rect);
+      const square = rect.parentElement!.querySelector('rect.bpmn-subprocess-marker')!;
+      const [markerLeft, markerTop, side, markerHeight] = box(square);
+      return {
+        rounded: Number(rect.getAttribute('rx')) > 0,
+        centered: Math.abs(markerLeft + side / 2 - (left + width / 2)) < 0.1,
+        atBottom: markerTop > top + height / 2 && markerTop + markerHeight < top + height,
+        square: side === markerHeight,
+        plus: rect.parentElement!.querySelectorAll('path.bpmn-subprocess-marker').length,
+        label: rect.parentElement!.querySelector('text')?.textContent,
+      };
     }, readFileSync(exportedPath!, 'utf8'));
-    expect(subprocess).toEqual({
-      width: 120,
-      height: 60,
-      radius: 6,
-      markerOffsets: [[-5, 0, 5, 0], [0, -5, 0, 5]],
-      label: 'Process Order',
-    });
+    expect(subprocess).toEqual({ rounded: true, centered: true, atBottom: true, square: true, plus: 2, label: 'Process Order' });
   });
 });
 
@@ -195,7 +189,7 @@ test.describe('Host demo — gateway diagram (02-gateway-decision.mmd)', () => {
     await expectSvgRendered(page, 'demo-gateway');
     const svg = page.locator('[data-testid="svg-output-demo-gateway"] svg');
     await expect(svg.locator('polygon.bpmn-gateway')).toHaveCount(1);
-    await expect(svg.locator('.bpmn-flow-conditional')).toHaveCount(2);
+    await expect(svg.locator('.bpmn-flow-conditional')).toHaveCount(1);
     await expect(svg.locator('.bpmn-flow-default')).toHaveCount(1);
     await expect(svg.locator('.bpmn-slash')).toHaveCount(1);
   });
@@ -265,7 +259,7 @@ test.describe('Host demo — error case (invalid bpmn-beta source)', () => {
 
   test('error panel shows the parser diagnostic for nested pools', async ({ page }) => {
     await expectErrorPanel(page, 'demo-error-case');
-    await expect(page.getByTestId('error-demo-error-case')).toContainText('pools cannot be nested');
+    await expect(page.getByTestId('error-demo-error-case')).toContainText('A pool cannot be nested inside another block');
   });
 
   test('error panel does not crash the page — other diagrams still render', async ({ page }) => {

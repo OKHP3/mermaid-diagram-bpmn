@@ -225,7 +225,7 @@ export function DependencyFlowDiagram() {
                   fontSize={8}
                   fontFamily="ui-monospace, monospace"
                   fontWeight="bold"
-                  style={{ fill: color, fillOpacity: 0.8 }}
+                  style={{ fill: `color-mix(in srgb, ${color} 50%, hsl(var(--foreground)))` }}
                 >
                   {order}
                 </text>
@@ -285,7 +285,7 @@ export function DependencyFlowDiagram() {
       </div>
 
       <div className="flex flex-wrap gap-x-4 gap-y-2 items-center">
-        <span className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/50">
+        <span className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground">
           Layer:
         </span>
         {PIPELINE_LAYERS.map((l) => (
@@ -299,19 +299,19 @@ export function DependencyFlowDiagram() {
             </span>
           </div>
         ))}
-        <span className="text-muted-foreground/20 text-[9px] font-mono">|</span>
-        <span className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/50">
+        <span className="text-muted-foreground text-[9px] font-mono">|</span>
+        <span className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground">
           Border:
         </span>
         <div className="flex items-center gap-1.5">
           <svg width="14" height="14" className="flex-shrink-0">
-            <rect x="1" y="1" width="12" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-muted-foreground/60" />
+            <rect x="1" y="1" width="12" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-muted-foreground" />
           </svg>
           <span className="text-[9px] text-muted-foreground font-mono">Core</span>
         </div>
         <div className="flex items-center gap-1.5">
           <svg width="14" height="14" className="flex-shrink-0">
-            <rect x="1" y="1" width="12" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 2" className="text-muted-foreground/60" />
+            <rect x="1" y="1" width="12" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 2" className="text-muted-foreground" />
           </svg>
           <span className="text-[9px] text-muted-foreground font-mono">Extension</span>
         </div>
@@ -319,7 +319,7 @@ export function DependencyFlowDiagram() {
 
       <div className="rounded-xl border border-border overflow-hidden">
         <div className="flex items-center justify-between px-3 py-2 bg-muted/30 border-b border-border">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/60">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
             Mermaid — paste into a Notion code block (language: Mermaid)
           </span>
           <div className="flex items-center gap-4">
@@ -327,13 +327,13 @@ export function DependencyFlowDiagram() {
               href="https://mermaid.live"
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1 text-[10px] text-primary/70 hover:text-primary transition-colors"
+              className="flex items-center gap-1 text-[10px] text-primary hover:text-primary transition-colors"
             >
               mermaid.live <ExternalLink size={9} />
             </a>
             <button
               onClick={handleCopy}
-              className="flex items-center gap-1 text-[10px] text-primary/70 hover:text-primary transition-colors"
+              className="flex items-center gap-1 text-[10px] text-primary hover:text-primary transition-colors"
             >
               {copied ? (
                 <Check size={10} className="text-green-500" />
@@ -344,7 +344,7 @@ export function DependencyFlowDiagram() {
             </button>
           </div>
         </div>
-        <pre className="text-[9px] font-mono p-3 overflow-x-auto text-muted-foreground/70 leading-relaxed max-h-40 bg-muted/10">
+        <pre tabIndex={0} className="text-[9px] font-mono p-3 overflow-x-auto text-muted-foreground leading-relaxed max-h-40 bg-muted/10">
           {MERMAID_CODE}
         </pre>
       </div>

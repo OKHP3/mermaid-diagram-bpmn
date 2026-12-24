@@ -171,7 +171,7 @@ describe("Agent Skills — Start Here expected artifact", () => {
   it("has a keyboard-focusable copy button with an accessible label", () => {
     const button = screen.getByTestId("button-copy-first-agent-prompt");
     expect(button.tagName).toBe("BUTTON");
-    expect(button.getAttribute("aria-label")).toBe("Copy first agent prompt to clipboard");
+    expect(button.getAttribute("aria-label")).toBe("Copy prompt for the first agent to the clipboard");
   });
 });
 

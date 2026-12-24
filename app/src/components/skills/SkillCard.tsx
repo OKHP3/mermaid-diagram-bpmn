@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { useState } from "react";
 import { Link } from "wouter";
 import { ArrowRight } from "lucide-react";
@@ -28,11 +29,12 @@ export function SkillCard({ skill }: SkillCardProps) {
     <div
       className="forge-card flex flex-col hover:shadow-md transition-all group"
       style={{
+        "--layer-color": layerColor,
         borderTopColor: layerColor,
         borderTopWidth: 4,
         padding: 0,
         overflow: "hidden",
-      }}
+      } as CSSProperties}
     >
       {/* Header row */}
       <div className="flex items-start justify-between px-4 pt-4 pb-2">
@@ -40,29 +42,26 @@ export function SkillCard({ skill }: SkillCardProps) {
           {/* Status badge */}
           {isCore ? (
             <span
-              className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider text-white"
-              style={{ background: layerColor }}
+              className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider forge-layer-badge--filled"
             >
               Core
             </span>
           ) : (
             <span
-              className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider border"
-              style={{ borderColor: layerColor, color: layerColor, borderStyle: "dashed" }}
+              className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider forge-layer-badge--outlined"
             >
               Extension
             </span>
           )}
           {/* Layer pill */}
           <span
-            className="text-[10px] font-mono px-1.5 py-0.5 rounded"
-            style={{ background: `${layerColor}18`, color: layerColor }}
+            className="text-[10px] font-mono px-1.5 py-0.5 rounded forge-layer-badge"
           >
             {layer?.label}
           </span>
         </div>
         {/* Pipeline order */}
-        <span className="text-[11px] font-mono font-semibold text-muted-foreground/50 tabular-nums">
+        <span className="text-[11px] font-mono font-semibold text-muted-foreground tabular-nums">
           {String(skill.pipelineOrder).padStart(2, "0")}/15
         </span>
       </div>
@@ -108,11 +107,11 @@ export function SkillCard({ skill }: SkillCardProps) {
         {/* Consumes / Produces */}
         <div className="grid grid-cols-1 gap-1 text-[10px]">
           <div className="flex gap-1.5">
-            <span className="font-mono text-muted-foreground/60 shrink-0 w-14">Consumes:</span>
+            <span className="font-mono text-muted-foreground shrink-0 w-14">Consumes:</span>
             <span className="text-foreground/80 leading-snug">{skill.consumes.slice(0, 2).join(", ")}{skill.consumes.length > 2 ? `, +${skill.consumes.length - 2}` : ""}</span>
           </div>
           <div className="flex gap-1.5">
-            <span className="font-mono text-muted-foreground/60 shrink-0 w-14">Produces:</span>
+            <span className="font-mono text-muted-foreground shrink-0 w-14">Produces:</span>
             <span className="text-foreground/80 leading-snug">{skill.produces.slice(0, 2).join(", ")}{skill.produces.length > 2 ? `, +${skill.produces.length - 2}` : ""}</span>
           </div>
         </div>

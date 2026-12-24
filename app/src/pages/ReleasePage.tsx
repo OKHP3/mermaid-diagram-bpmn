@@ -20,7 +20,7 @@ const TIER_META = {
     badge:
       "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 border-amber-300/60",
     dot: "bg-amber-400",
-    iconColor: "text-amber-600 dark:text-amber-400",
+    iconColor: "text-amber-800 dark:text-amber-400",
     description: "Evidence exists, but an important boundary or uncertainty remains.",
   },
   disputed: {
@@ -83,7 +83,7 @@ const TIER_META = {
     badge:
       "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 border-amber-300/60",
     dot: "bg-amber-400",
-    iconColor: "text-amber-600 dark:text-amber-400",
+    iconColor: "text-amber-800 dark:text-amber-400",
     description: "Requirement identified but not yet satisfied.",
   },
 } as const;
@@ -313,7 +313,7 @@ export default function ReleasePage() {
       </section>
 
       {/* ── Schema version note ──────────────────────────────────────────────── */}
-      <p className="text-xs text-muted-foreground/60 text-right font-mono">
+      <p className="text-xs text-muted-foreground text-right font-mono">
         manifest schema v{m.schemaVersion} · generated {m.generatedDate}
       </p>
     </div>

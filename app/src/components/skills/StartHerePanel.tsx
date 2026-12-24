@@ -115,12 +115,12 @@ function FirstAgentPrompt() {
     ? "First agent prompt copied to clipboard"
     : failed
       ? "Copy first agent prompt failed — try again"
-      : "Copy first agent prompt to clipboard";
+      : "Copy prompt for the first agent to the clipboard";
 
   return (
     <div className="pt-3 border-t border-border/70" data-testid="starter-agent-prompt">
       <div className="flex items-center justify-between gap-3 mb-2">
-        <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60">
+        <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
           First prompt to paste
         </p>
         <span className="sr-only" aria-live="polite">
@@ -172,7 +172,7 @@ export function StartHerePanel({ onBrowseAll }: StartHerePanelProps) {
         role="note"
         aria-label="Environment notice"
       >
-        <span className="text-amber-600 dark:text-amber-400 mt-0.5 shrink-0 text-base">⚠</span>
+        <span className="text-amber-800 dark:text-amber-400 mt-0.5 shrink-0 text-base">⚠</span>
         <p className="text-xs text-amber-800 dark:text-amber-300 leading-relaxed">
           <span className="font-semibold">Skills run in a compatible agent environment</span>{" "}
           (Claude Code, OpenAI Codex, GitHub Copilot, Gemini CLI, Cursor, VS Code, etc.) —
@@ -201,7 +201,7 @@ export function StartHerePanel({ onBrowseAll }: StartHerePanelProps) {
         >
           <div className="flex items-center gap-2">
             <span className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary shrink-0">1</span>
-            <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60">Recommended first skill</p>
+            <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Recommended first skill</p>
           </div>
           <div>
             <p className="text-sm font-semibold text-foreground">{STARTER_SKILL_NAME}</p>
@@ -230,7 +230,7 @@ export function StartHerePanel({ onBrowseAll }: StartHerePanelProps) {
         >
           <div className="flex items-center gap-2">
             <span className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary shrink-0">2</span>
-            <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60">Minimum context files</p>
+            <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Minimum context files</p>
           </div>
           <div className="flex flex-col gap-2">
             {STARTER_CONTEXT_FILES.map((f) => (
@@ -243,7 +243,7 @@ export function StartHerePanel({ onBrowseAll }: StartHerePanelProps) {
               </div>
             ))}
           </div>
-          <p className="text-[10px] text-muted-foreground/70 italic mt-auto pt-1">
+          <p className="text-[10px] text-muted-foreground italic mt-auto pt-1">
             Fill these in once. All 15 skills read them.
           </p>
         </div>
@@ -255,7 +255,7 @@ export function StartHerePanel({ onBrowseAll }: StartHerePanelProps) {
         >
           <div className="flex items-center gap-2">
             <span className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary shrink-0">3</span>
-            <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60">Your first outputs</p>
+            <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Your first outputs</p>
           </div>
           <div>
             <p className="text-sm font-semibold text-foreground">
@@ -265,7 +265,7 @@ export function StartHerePanel({ onBrowseAll }: StartHerePanelProps) {
               A process intake record and a scope statement. Review the boundaries, people, and desired outcome before describing the process in detail.
             </p>
           </div>
-          <p className="text-[10px] text-muted-foreground/70 italic mt-auto pt-1">
+          <p className="text-[10px] text-muted-foreground italic mt-auto pt-1">
             Later skills can develop the shared Process Narrative Specification (PNS.md).
           </p>
           <FirstAgentPrompt />
@@ -278,7 +278,7 @@ export function StartHerePanel({ onBrowseAll }: StartHerePanelProps) {
         >
           <div className="flex items-center gap-2">
             <span className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary shrink-0">4</span>
-            <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60">Download starter pack</p>
+            <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground">Download starter pack</p>
           </div>
           <div>
             <p className="text-sm font-semibold text-foreground">Everything in one ZIP</p>

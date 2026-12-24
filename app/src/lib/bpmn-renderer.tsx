@@ -161,7 +161,9 @@ export function BpmnRenderer({ source, nodeLinks, nodeTooltips, interactivityHin
         <title id={`${id}title`}>{title}</title>
         <desc id={`${id}desc`}>{description}</desc>
         <defs><style>{getStyles(LIGHT_THEME)}</style></defs>
-        {scene.items.map((item, i) => (item.kind === 'node' ? node(item) : <g key={`${item.kind}-${item.id}-${i}`}>{item.prims.map(shape)}</g>))}
+        {scene.items.map((item, i) => (item.kind === 'node' ? node(item) : (
+          <g key={`${item.kind}-${item.id}-${i}`} role={item.name ? 'img' : undefined} aria-label={item.name || undefined}>{item.prims.map(shape)}</g>
+        )))}
       </svg>
 
       {tooltipText && hoveredNode && (
@@ -176,20 +178,20 @@ export function BpmnRenderer({ source, nodeLinks, nodeTooltips, interactivityHin
           }}
           className="rounded-lg border border-border bg-card shadow-lg p-2.5"
         >
-          <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/60 mb-1.5">
+          <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground mb-1.5">
             Triggers when
           </p>
           <p className="text-[10px] italic text-foreground/75 leading-snug">
             "{tooltipText}"
           </p>
-          <p className="text-[9px] text-primary/70 mt-1.5 font-mono">
+          <p className="text-[9px] text-primary mt-1.5 font-mono">
             Click to view skill →
           </p>
         </div>
       )}
 
       {nodeLinks && interactivityHint !== false && (
-        <p className="mt-2 text-[10px] font-mono text-muted-foreground/50 text-center select-none">
+        <p className="mt-2 text-[10px] font-mono text-muted-foreground text-center select-none">
           {typeof interactivityHint === 'string' ? interactivityHint : 'Click any node to navigate'}
         </p>
       )}
