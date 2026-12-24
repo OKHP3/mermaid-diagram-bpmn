@@ -78,7 +78,7 @@ location /mermaid-diagram-bpmn/ {
 ## GitHub Actions workflow
 
 `.github/workflows/deploy-gh-pages.yml` is the source of truth for the steps. Publishing to npm is a
-separate, manually approved workflow: `.github/workflows/publish-npm.yml`.
+separate workflow, `.github/workflows/publish-npm.yml`. It starts when the owner publishes a GitHub Release.
 
 ---
 

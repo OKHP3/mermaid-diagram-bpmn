@@ -71,7 +71,8 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/okhp3/mermaid-diagram-bpmn.git"
+    "url": "git+https://github.com/OKHP3/mermaid-diagram-bpmn.git",
+    "directory": "lib/bpmn-plugin"
   },
   "homepage": "https://okhp3.github.io/mermaid-diagram-bpmn/",
   "scripts": {
