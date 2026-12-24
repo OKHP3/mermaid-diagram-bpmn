@@ -331,10 +331,13 @@ Every complete example in the guide is parsed by `guide-examples.test.ts`, so
 update the guide when the syntax changes. The figures in `docs/guide/figures/`
 are rendered from `docs/guide/examples/` through the built plugin.
 
-This repository is the origin of the BP-SKILL packages in `skills/`. Copies in
-`OKHP3/skillz` are mirrors. Edit a BP-SKILL package here, never in the mirror.
+This repository owns the 15 core BP-SKILL packages and the two reverse-direction
+extensions. Check ownership before editing supplemental packages. In particular,
+reconcile the extra files in `okhp3-recurring-task-capture` before syncing it.
 `docs/skill-ownership.md` lists which repository owns which skills and how to
-compare the two with `pnpm run check:skill-mirror`.
+compare the two with `pnpm run check:skill-mirror`. Add `--strict` to fail
+on differences in any existing copy, including changes confined to `SKILL.md`.
+Check missing packages separately against the intended distribution list.
 
 Text files are stored with LF line endings (`.gitattributes`). Do not commit
 CRLF: it changes file hashes and makes mirrored skills look different when
