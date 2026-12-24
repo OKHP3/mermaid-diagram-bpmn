@@ -13,6 +13,7 @@
  */
 
 import type { BpmnDb, BpmnFlow, BpmnNode } from './bpmn-db';
+import { conditionsOf } from './bpmn-layout';
 import type { BpmnLayout, BpmnLayoutEdge, BpmnLayoutNode, LabelBox, Point } from './bpmn-layout';
 import { BASE_FONT_SIZE, EVENT_INNER_RADIUS, LINE_HEIGHT, SUBPROCESS_MARKER, TASK_MARKER_OFFSET, TASK_RX } from './bpmn-shapes';
 import { approximateWidth } from './bpmn-text';
@@ -357,7 +358,7 @@ function rounded(points: Point[], radius: number): PathStep[] {
   return d;
 }
 
-function drawFlow(item: BpmnFlow, edge: BpmnLayoutEdge, source: BpmnNode | undefined, k: number): Prim[] {
+function drawFlow(item: BpmnFlow, edge: BpmnLayoutEdge, condition: boolean, k: number): Prim[] {
   const points = edge.points.map(point => ({ ...point }));
   if (points.length < 2) return [];
   const first = points[0];
@@ -381,9 +382,7 @@ function drawFlow(item: BpmnFlow, edge: BpmnLayoutEdge, source: BpmnNode | undef
     marks.push({ tag: 'circle', cls: 'bpmn-message-start', cx, cy, r: 4 * k });
     [start.x, start.y] = along(first, leave, 8 * k);
   }
-  const activity = source && (source.kind === 'task' || source.kind === 'subprocess' || source.kind === 'call');
-  if (item.kind === 'conditional' && activity) {
-    // A condition on a flow out of an activity shows a diamond. Out of a gateway it must not (8.4.13).
+  if (condition) {
     marks.push({ tag: 'polygon', cls: 'bpmn-condition', points: [first.x, first.y, ...along(first, leave, 8 * k, 4.6 * k), ...along(first, leave, 16 * k), ...along(first, leave, 8 * k, -4.6 * k)] });
     [start.x, start.y] = along(first, leave, 16 * k);
   }
@@ -410,6 +409,7 @@ export function buildScene(db: BpmnDb, layout: BpmnLayout, fontSize = BASE_FONT_
   const nodes = new Map(db.getNodes().map(node => [node.id, node]));
   const flows = new Map(db.getFlows().map(item => [item.id, item]));
   const implicit = new Set(db.getPools().filter(pool => pool.implicit).map(pool => pool.id));
+  const conditions = conditionsOf(db);
   const items: SceneItem[] = [];
 
   for (const pool of layout.pools) {
@@ -435,7 +435,7 @@ export function buildScene(db: BpmnDb, layout: BpmnLayout, fontSize = BASE_FONT_
     const edges = layout.edges.filter(edge => edge.depth === level);
     for (const edge of edges) {
       const item = flows.get(edge.id)!;
-      items.push({ kind: 'flow', id: edge.id, name: item.label ?? '', prims: drawFlow(item, edge, nodes.get(edge.from), k) });
+      items.push({ kind: 'flow', id: edge.id, name: item.label ?? '', prims: drawFlow(item, edge, conditions.has(item.id), k) });
     }
     const boxes = layout.nodes.filter(node => node.depth === level);
     // Boundary events last: they sit on top of their activity's border.

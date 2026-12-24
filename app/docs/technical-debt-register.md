@@ -1,7 +1,7 @@
 # Technical Debt Register — BPMN for Mermaid
 
 **Project:** BPMN for Mermaid
-**Last updated:** 2026-08-05
+**Last updated:** 2026-12-23
 **Source:** Prototype-to-Product Retrospective (`docs/prototype-to-product-retrospective.md`)
 
 Items are tracked here so future maintainers and AI agents do not re-create known issues.
@@ -17,7 +17,7 @@ Items are tracked here so future maintainers and AI agents do not re-create know
 | TD-005 | Testing | ~~No renderer snapshot tests~~ | ~~Visual regressions silently break SVG output~~ | **High** | Add Vitest SVG snapshots for all 5 corpus examples | Medium | **Resolved 2026-08-05** — `bpmn-renderer-snapshots.test.tsx` added: 5 snapshot tests (fixtures 01, 02, 04, 05, 08) and 2 structural-class presence tests. Snapshots pinned on first run and committed to `__snapshots__/`. Any shape, class, or geometry change now fails CI. |
 | TD-006 | Testing | ~~No layout regression tests~~ | ~~Node positions and pool widths can regress silently~~ | **High** | Assert layout dimensions for corpus examples | Medium | **Resolved 2026-08-05** — `bpmn-layout-regression.test.ts` added: 20 assertions covering flat layout positions (formula-derived: `cx = level*200+110`), dimension-by-kind (event 40×40, task 120×60, gateway 50×50), pool/lane structural properties (1 pool, 3 lanes, stacked without overlap, min lane height 100), and edge cases (empty diagram, single-node diagram). |
 | TD-007 | Deployment | ~~No test pre-gate in `.github/workflows/deploy-gh-pages.yml`~~ | ~~Broken code deploys to public URL~~ | **High** | Add `pnpm test` step before build and deploy | Small | **Resolved 2026-08-04** — typecheck, app tests, skill tests, and skill validation added as blocking steps before the build in `deploy-gh-pages.yml` |
-| TD-008 | Theming | `LIGHT_THEME` in `bpmn-styles.ts` uses CSS custom properties (`hsl(var(--foreground))`) that don't resolve in Mermaid's SVG context | Plugin always renders in static fallback theme, not user's active Mermaid theme | **High** | Use `buildMermaidTheme()` + `getConfig()` in plugin draw function (partially fixed — draw function already uses it; styles provider also uses it) | Small | **Partially resolved 2026-05-21** |
+| TD-008 | Theming | ~~`LIGHT_THEME` in `bpmn-styles.ts` uses CSS custom properties (`hsl(var(--foreground))`) that don't resolve in Mermaid's SVG context~~ | ~~Plugin always renders in static fallback theme, not user's active Mermaid theme~~ | **High** | Take colors from the host theme | Small | **Resolved 2026-12-23** (verified): the Mermaid 13 plugin reads `ctx.theme.color` and does not use the stylesheet. See `bpmn-plugin-integration.test.ts`: "keeps custom colors local to each rendering" and "carries both palettes for theme auto". |
 | TD-009 | Documentation | `docs/Roadmap.tsx` references Notion as canonical roadmap | OSS ground truth must be in repo; Notion is inaccessible to contributors | **High** | ~~Migrate to `docs/roadmap.md`; update `Roadmap.tsx` to remove Notion reference~~ | Small | **Resolved 2026-05-21** |
 | TD-010 | Data integrity | ~~Message-flow constraint enforcement (`~~>` must be at top level) added in parser but not enforced with a typed error type~~ | ~~Error messages are plain strings; tooling can't act on them~~ | **Medium** | Define `ParseError` type with `line`, `column`, `message`, `code` fields | Small | **Resolved 2026-08-05** — `bpmn-error.ts` created with `ParseError extends Error` (fields: `line`, `column`, `code`, `message`; codes: `UNEXPECTED_CLOSE_BRACE`, `NESTED_POOL`, `LANE_OUTSIDE_POOL`, `NESTED_LANE`, `MESSAGE_FLOW_INSIDE_BLOCK`). All five parser throw sites updated. `ParseError` re-exported from `bpmn-parser.ts` so callers can `instanceof`-check without a separate import. |
 | TD-011 | Testing | ~~No accessibility tests~~ | ~~ARIA attributes on SVG output not automatically verified~~ | **Medium** | Assert `role="img"`, `aria-labelledby`, `<title>`, `<desc>` in tests | Small | **Resolved 2026-08-20** — `bpmn-renderer.test.tsx` asserts root SVG image semantics, title/description metadata, and non-empty accessible names for every linked task button. |
@@ -27,6 +27,12 @@ Items are tracked here so future maintainers and AI agents do not re-create know
 | TD-015 | Performance | ~~`[...contextStack].reverse().find()` in parser inner loop~~ | ~~O(n²) for deeply nested pool/lane stacks~~ | **Low** | Maintain separate `currentPool` and `currentLane` pointers | Small | **Resolved 2026-08-20** — parser-local pool and lane references provide O(1) context lookup while the stack continues to validate scope and braces. |
 | TD-016 | UX polish | ~~Pan/zoom controls not discoverable on first visit~~ | ~~Users miss interaction on complex diagrams~~ | **Low** | Add first-visit tooltip or hint overlay | Small | **Resolved 2026-08-07** — Canvas hint now always visible (removed default-view-only condition); hint text updated to `scroll to zoom · drag or touch to pan · +/− keys`; keyboard zoom (+/=/0/arrows) and touch pan added in the same change. |
 | TD-017 | Accessibility | ~~Per-element `aria-label` on SVG node groups deferred~~ | ~~Screen readers cannot announce individual nodes~~ | **Low** | ~~Add `aria-label` to each shape group (`<g aria-label="task: Review Order">`)~~ | Large | **Resolved 2026-08-21** — the SVG root now exposes a labelled group rather than an atomic image, while every task, event, and gateway renders as a named group. Linked tasks retain one labelled button control, and visual descendants are hidden from the accessibility tree to avoid duplicate announcements. |
+
+---
+
+TD-002, TD-003 and TD-012 record the work as it was done. The Mermaid 13 port later replaced
+`registerExternalDiagrams()` and the separate drawing paths: both outputs now draw from
+`bpmn-scene.ts` (DEC-028).
 
 ---
 

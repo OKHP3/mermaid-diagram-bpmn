@@ -33,7 +33,7 @@
 
 | Requirement | What it means | Acceptance target |
 |---|---|---|
-| **Mermaid rendering compliance** | Output must render correctly in all Mermaid-compatible hosts (GitHub, Notion, live editor) | Plugin v1 target: render via `registerExternalDiagrams()`. Current state: standalone React app with direct SVG renderer and GitHub Pages playground. |
+| **Mermaid rendering compliance** | Output must render correctly in Mermaid hosts that load the plugin. Stock GitHub and Notion are not assumed to load it | `mermaid.registerPlugins()` and `mermaid.render()` on `mermaid@13.0.0`, plus the playground |
 | **BPMN notation compliance** | Every shape, marker, flow line, and gateway symbol must match this specification | Ongoing — all rendered elements must match the OMG BPMN 2.0.2 spec |
 
 A diagram that renders correctly but uses wrong BPMN notation is a failed document. A diagram that follows correct notation but fails to render is equally failed. Neither standard takes priority.
@@ -55,35 +55,27 @@ Including the spec in the repository means:
 
 `bpmn-beta` targets the **Descriptive Conformance Sub-Class** defined in BPMN 2.0.2 Section 2.1. This is the subset intended for human-readable process documentation — it excludes orchestration execution semantics, choreography, and conversation diagrams.
 
-| Descriptive subset element | BPMN 2.0.2 section | bpmn-beta status |
+| Element | BPMN 2.0.2 section | bpmn-beta status |
 |---|---|---|
-| None Start Event | 10.4.1 | ✅ Implemented (`start`) |
-| None End Event | 10.4.2 | ✅ Implemented (`end`) |
-| Abstract Task | 10.2.1 | ✅ Implemented (`task`) |
-| User Task | 10.3.4 | ✅ Implemented (`task:user`) |
-| Service Task | 10.3.5 | ✅ Implemented (`task:service`) |
-| Script Task | 10.3.6 | ✅ Implemented (`task:script`) |
-| Receive Task | 10.3.2 | ✅ Implemented (`task:receive`) |
-| Send Task | 10.3.1 | ✅ Implemented (`task:send`) |
-| Exclusive Gateway (XOR) | 13.1.2 | ✅ Implemented (`xor`) |
-| Parallel Gateway (AND) | 13.1.4 | ✅ Implemented (`and`) |
-| Inclusive Gateway (OR) | 13.1.3 | ✅ Implemented (`or`) |
-| Sequence Flow | 9.1 | ✅ Implemented (`-->`) |
-| Conditional Flow | 9.1.3 | ✅ Implemented (`source --> target: "label"`) |
-| Default Flow | 9.1.4 | ✅ Implemented (`==>`) |
-| Message Flow | 9.2 | 🟡 Experimental (`~~>`) |
-| Pool | 8.2 | 🟡 Experimental |
-| Lane | 8.3 | 🟡 Experimental |
-| Message Intermediate Event | 10.4.3 | 🔵 Planned |
-| Timer Start Event | 10.4.1 | 🔵 Planned |
-| Data Object | 10.6 | ⬜ Deferred |
-| Subprocess | 10.5 | ⬜ Deferred |
-| Call Activity | 10.5.3 | ⬜ Out of scope v1 |
-| Choreography | 11.x | ⬜ Out of scope |
-| Conversation | 12.x | ⬜ Out of scope |
-| Collaboration | 8.x | ⬜ Out of scope |
+| Start and End Events, with triggers | 10.5.2, 10.5.3, 10.5.5 | ✅ Implemented (`start`, `end`, `:trigger`) |
+| Intermediate and Boundary Events | 10.5.4 | ✅ Implemented (`intermediate`, `throw`, `boundary`) |
+| Tasks: abstract, user, service, script, send, receive, manual, business rule | 10.3.3 | ✅ Implemented (`task`, `task:<type>`) |
+| Sub-Process, collapsed and expanded | 10.3.5 | ✅ Implemented (`subprocess`) |
+| Call Activity | 10.3.6 | ✅ Implemented (`call`) |
+| Data Object, Input, Output, Collection, Store | 10.4.1 | ✅ Implemented (`data`, `store`) |
+| Gateways: exclusive, inclusive, parallel, complex, event-based | 10.6.2 to 10.6.6 | ✅ Implemented (`xor`, `or`, `and`, `complex`, `event-gateway`) |
+| Sequence Flow, conditional and default | 8.4.13 | ✅ Implemented (`-->`, `==>`) |
+| Message Flow | 9.4 | ✅ Implemented (`~~>`) |
+| Pool | 9.3 | ✅ Implemented (`pool`) |
+| Lane (one level) | 10.8 | ✅ Implemented (`lane`) |
+| Group, Text Annotation, Association | 8.4.1 | ✅ Implemented (`group`, `note`, `---`, `..>`) |
+| Event Sub-Process, Transaction | 10.3.5 | ⬜ Not implemented |
+| Loop, multi-instance and compensation activity markers | 10.3.8, 10.7 | ⬜ Not implemented |
+| Choreography, Conversation | 11, 9.5 | ⬜ Out of scope |
 
-Legend: ✅ Implemented · 🟡 Experimental · 🔵 Planned · ⬜ Deferred/Out of scope
+Legend: ✅ Implemented · ⬜ Not implemented or out of scope. Implemented means the element is read
+and drawn. It is not a conformance claim. The row-by-row comparison with Table 2.1 is in
+[`app/docs/conformance.md`](../docs/conformance.md).
 
 ---
 
@@ -93,39 +85,40 @@ When adding, modifying, or reviewing a rendered element, consult the relevant se
 
 | Topic | Spec section | What it defines |
 |---|---|---|
-| Flow objects overview | Chapter 9 | Sequence flow, message flow, association rules |
-| Events (start/end/intermediate) | Chapter 10 | Event types, markers, lifecycle |
-| Activities (tasks, subprocesses) | Chapter 10 | Task types, markers, boundary events |
-| Gateways | Chapter 13 | XOR/AND/OR symbols, routing semantics |
-| Swim lanes (pools/lanes) | Chapter 8 | Pool border rules, lane labels, participant identity |
+| Connection rules | 7.6 | Where sequence and message flows may start and end |
+| Artifacts and sequence flow | 8.4 | Annotations, groups, associations, conditions |
+| Collaboration | Chapter 9 | Pools, participants, message flows |
+| Activities | 10.3 | Task types, sub-processes, call activities |
+| Events | 10.5 | Event types, triggers, boundary events |
+| Gateways | 10.6 | Gateway markers and behavior |
+| Lanes | 10.8 | Lane borders and labels |
 | Descriptive conformance class | Section 2.1 | Official definition of the subset this project targets |
-| Shape notation appendix | Appendix B | Visual reference for all markers and shapes |
 
 ---
 
 ## Notation compliance rules
 
-These rules apply to every element rendered by `bpmn-renderer.tsx`:
+These rules apply to every element drawn by `bpmn-scene.ts`, which both the plugin and the playground use:
 
-1. **Start events** — thin single-line circle, no fill marker for "None" type (spec 10.4.1)
-2. **End events** — thick single-line circle (spec 10.4.2)
-3. **Tasks** — rounded rectangle; type marker in top-left corner (spec 10.2)
-4. **Exclusive gateway** — diamond shape with an X marker (spec 13.1.2)
-5. **Parallel gateway** — diamond shape with a + marker (spec 13.1.4)
-6. **Inclusive gateway** — diamond shape with an O (circle) marker (spec 13.1.3)
-7. **Default flow** — slash marker on the *source* end of the sequence flow line (spec 9.1.4)
-8. **Message flow** — dashed line with open arrowhead (spec 9.2)
-9. **Sequence flow** — solid line with filled arrowhead (spec 9.1)
-10. **Pool** — rectangular container with a horizontal header on the left (vertical text) or top (spec 8.2)
-11. **Lane** — horizontal subdivision of a pool with a label (spec 8.3)
+1. **Start events**: one thin ring; no marker for the "None" type (10.5.2)
+2. **Intermediate and boundary events**: two thin rings; dashed when non-interrupting (10.5.4)
+3. **End events**: one thick ring; markers are filled (10.5.3)
+4. **Activities**: rounded rectangle; task type marker in the top left corner (10.3.3); a call activity has a thick border (10.3.6)
+5. **Gateways**: diamond with X, plus, circle, asterisk, or a pentagon in two rings (10.6)
+6. **Default flow**: slash on the source end of the sequence flow (8.4.13)
+7. **Conditional flow**: small diamond at the source when it leaves an activity, never a gateway (8.4.13)
+8. **Message flow**: dashed line, open circle at the start, open arrowhead (9.4)
+9. **Sequence flow**: solid line with filled arrowhead (8.4.13)
+10. **Pool**: rectangle whose name is set apart by a line (9.3)
+11. **Lane**: subdivision of a pool with a label and no separating line for the name (10.8)
 
-Any deviation from these rules in a PR must cite a specific rationale and a `docs/decisions.md` entry.
+Any deviation from these rules in a PR must cite a specific rationale and a `app/docs/decisions.md` entry.
 
 ---
 
 ## Accessing the specification
 
-The PDF included at `artifacts/mermaid-diagram-bpmn/standards/omg-bpmn-2.0.2-formal-specification.pdf` is the full formal specification. It is publicly available from OMG at no cost:
+The PDF included at `app/standards/omg-bpmn-2.0.2-formal-specification.pdf` is the full formal specification. It is publicly available from OMG at no cost:
 
 - Direct PDF download: https://www.omg.org/spec/BPMN/2.0.2/PDF
 - Specification home: https://www.omg.org/spec/BPMN/

@@ -7,7 +7,7 @@
  * Evidence tiers (in ascending order of verification strength):
  *   packaged        — built .tgz artifact verified in a clean-install smoke test
  *   source-verified — verified via real mermaid.render() in happy-dom integration tests
- *   implemented     — implemented in the React playground (BpmnRenderer); not integration-tested
+ *   implemented    : unit-tested; no Mermaid host assertion of its own
  *   experimental    — works in playground; stability caveats apply
  *   deferred        — on the roadmap; work not yet started
  *   out-of-scope    — explicitly excluded from v1
@@ -66,10 +66,10 @@ export interface PluginCapability {
  * Every BPMN element or feature that this project makes a public claim about.
  *
  * 'source-verified' items are those where bpmn-plugin-integration.test.ts
- * makes an explicit SVG class assertion (e.g. `expect(svg).toContain('bpmn-task')`).
+ * asserts on the SVG that a real Mermaid host produced.
  *
- * 'implemented' items work in the React playground (BpmnRenderer) and have unit
- * test coverage, but are not exercised by the Mermaid integration test.
+ * 'implemented' items are drawn by the scene code that the plugin and the
+ * playground share and have unit tests, but no Mermaid host test names them.
  */
 export const BPMN_CAPABILITIES: BpmnCapability[] = [
   // ── source-verified: asserted by bpmn-plugin-integration.test.ts ──────────
@@ -141,98 +141,171 @@ export const BPMN_CAPABILITIES: BpmnCapability[] = [
   },
   {
     id: 'pool-lane-layout',
-    label: 'Pool/lane-aware layout',
+    label: 'One column grid across pools and lanes',
     tier: 'source-verified',
-    evidence: 'bpmn-plugin-integration.test.ts — 08-purchase-order renders without throwing',
+    evidence: 'bpmn-plugin-integration.test.ts renders every file in app/examples; bpmn-layout-invariants.test.ts',
   },
 
-  // ── implemented: React playground only (unit-tested; not in Mermaid integration test) ─
-  {
-    id: 'task-script',
-    label: 'Script tasks (script marker)',
-    tier: 'implemented',
-    evidence: 'bpmn-parser.test.ts, bpmn-renderer.test.tsx',
-  },
-  {
-    id: 'task-receive',
-    label: 'Receive tasks (envelope marker)',
-    tier: 'implemented',
-    evidence: 'bpmn-parser.test.ts, bpmn-renderer.test.tsx',
-  },
-  {
-    id: 'task-send',
-    label: 'Send tasks (filled envelope)',
-    tier: 'implemented',
-    evidence: 'bpmn-parser.test.ts, bpmn-renderer.test.tsx',
-  },
+  // Added with the complete descriptive element set (DEC-026).
   {
     id: 'gateway-and',
-    label: 'AND gateways',
-    tier: 'implemented',
-    evidence: 'bpmn-parser.test.ts, bpmn-renderer.test.tsx',
-  },
-  {
-    id: 'gateway-or',
-    label: 'OR gateways',
-    tier: 'implemented',
-    evidence: 'bpmn-parser.test.ts, bpmn-renderer.test.tsx',
+    label: 'Parallel gateways (AND)',
+    tier: 'source-verified',
+    evidence: 'bpmn-plugin-integration.test.ts renders every file in app/examples',
   },
   {
     id: 'flow-default',
-    label: 'Default flow marker (==>)',
+    label: 'Default flows (==>)',
+    tier: 'source-verified',
+    evidence: 'bpmn-plugin-integration.test.ts renders every file in app/examples',
+  },
+  {
+    id: 'message-flows',
+    label: 'Message flows (~~>)',
+    tier: 'source-verified',
+    evidence: 'bpmn-plugin-integration.test.ts renders every file in app/examples',
+  },
+  {
+    id: 'task-send',
+    label: 'Send and receive tasks',
+    tier: 'source-verified',
+    evidence: 'bpmn-plugin-integration.test.ts renders every file in app/examples',
+  },
+  {
+    id: 'task-manual-rule',
+    label: 'Manual and business rule tasks',
+    tier: 'source-verified',
+    evidence: 'bpmn-plugin-integration.test.ts renders every file in app/examples',
+  },
+  {
+    id: 'intermediate-events',
+    label: 'Intermediate events',
+    tier: 'source-verified',
+    evidence: 'bpmn-plugin-integration.test.ts renders every file in app/examples',
+  },
+  {
+    id: 'boundary-events',
+    label: 'Boundary events, interrupting or not',
+    tier: 'source-verified',
+    evidence: 'bpmn-plugin-integration.test.ts renders every file in app/examples',
+  },
+  {
+    id: 'subprocesses',
+    label: 'Sub-processes, collapsed and expanded',
+    tier: 'source-verified',
+    evidence: 'bpmn-plugin-integration.test.ts renders every file in app/examples',
+  },
+  {
+    id: 'call-activities',
+    label: 'Call activities',
+    tier: 'source-verified',
+    evidence: 'bpmn-plugin-integration.test.ts renders every file in app/examples',
+  },
+  {
+    id: 'event-gateway',
+    label: 'Event-based gateways',
+    tier: 'source-verified',
+    evidence: 'bpmn-plugin-integration.test.ts renders every file in app/examples',
+  },
+  {
+    id: 'annotations',
+    label: 'Text annotations (note)',
+    tier: 'source-verified',
+    evidence: 'bpmn-plugin-integration.test.ts renders every file in app/examples',
+  },
+  {
+    id: 'associations',
+    label: 'Associations (--- and ..>)',
+    tier: 'source-verified',
+    evidence: 'bpmn-plugin-integration.test.ts renders every file in app/examples',
+  },
+  {
+    id: 'routing',
+    label: 'Orthogonal connectors routed around shapes',
+    tier: 'source-verified',
+    evidence: 'bpmn-plugin-integration.test.ts renders every file in app/examples',
+  },
+
+  // Drawn by the same scene code; not asserted one by one in a Mermaid host test.
+  {
+    id: 'task-script',
+    label: 'Script tasks',
     tier: 'implemented',
-    evidence: 'bpmn-parser.test.ts',
+    evidence: 'bpmn-parser-language.test.ts',
+  },
+  {
+    id: 'gateway-or-complex',
+    label: 'Inclusive and complex gateways',
+    tier: 'implemented',
+    evidence: 'bpmn-parser-language.test.ts, bpmn-layout-invariants.test.ts',
+  },
+  {
+    id: 'event-triggers',
+    label: 'All twelve event triggers, including throw events',
+    tier: 'implemented',
+    evidence: 'bpmn-parser-language.test.ts: every trigger at every position',
+  },
+  {
+    id: 'data',
+    label: 'Data objects, inputs, outputs, collections and stores',
+    tier: 'implemented',
+    evidence: 'bpmn-parser-language.test.ts',
+  },
+  {
+    id: 'groups',
+    label: 'Groups',
+    tier: 'implemented',
+    evidence: 'bpmn-parser-language.test.ts, bpmn-layout-invariants.test.ts',
   },
   {
     id: 'acc-title-descr',
-    label: 'accTitle / accDescr directives',
+    label: 'Title, accTitle and accDescr',
     tier: 'implemented',
-    evidence: 'bpmn-parser.test.ts — acc directives; corpus files include accTitle/accDescr',
+    evidence: 'bpmn-parser-language.test.ts',
   },
   {
-    id: 'auto-layout',
-    label: 'Auto left-to-right layout',
+    id: 'diagnostics',
+    label: 'Every unread line reported with line and column',
     tier: 'implemented',
-    evidence: 'bpmn-layout.test.ts',
+    evidence: 'bpmn-parser-language.test.ts',
   },
 
   // ── experimental ──────────────────────────────────────────────────────────
   {
-    id: 'message-flows',
-    label: 'Message flows (~~>)',
+    id: 'dsl-stability',
+    label: 'DSL syntax (may change before 1.0)',
     tier: 'experimental',
   },
   {
-    id: 'cross-pool-routing',
-    label: 'Cross-pool flow routing',
+    id: 'second-spelling',
+    label: 'Second spelling proposed in Mermaid issue #9252',
     tier: 'experimental',
   },
 
   // ── deferred ──────────────────────────────────────────────────────────────
   {
-    id: 'langium-grammar',
-    label: 'Formal Langium grammar',
+    id: 'event-subprocesses',
+    label: 'Event sub-processes and transactions',
     tier: 'deferred',
   },
   {
-    id: 'intermediate-events',
-    label: 'Plain intermediate events',
-    tier: 'source-verified',
-    evidence: 'bpmn-plugin-integration.test.ts: plain intermediate event renders a double ring',
-  },
-  {
-    id: 'event-markers',
-    label: 'Timer / message / error markers',
+    id: 'loop-markers',
+    label: 'Loop and multi-instance markers',
     tier: 'deferred',
   },
   {
-    id: 'deterministic-layout',
-    label: 'Deterministic pool/lane layout',
+    id: 'nested-lanes',
+    label: 'Nested lanes',
     tier: 'deferred',
   },
   {
-    id: 'parser-domain-rules',
-    label: 'Parser-enforced BPMN domain rules',
+    id: 'vertical-layout',
+    label: 'Vertical layout',
+    tier: 'deferred',
+  },
+  {
+    id: 'formal-grammar',
+    label: 'Formal core parser',
     tier: 'deferred',
   },
 
@@ -243,8 +316,6 @@ export const BPMN_CAPABILITIES: BpmnCapability[] = [
   { id: 'bpmnjs-runtime',       label: 'bpmn-js runtime dependency',      tier: 'out-of-scope' },
   { id: 'choreography',         label: 'Choreography diagrams',            tier: 'out-of-scope' },
   { id: 'conversation',         label: 'Conversation diagrams',            tier: 'out-of-scope' },
-  { id: 'event-subprocesses',   label: 'Event subprocesses',               tier: 'out-of-scope' },
-  { id: 'complex-gateways',     label: 'Complex gateways',                 tier: 'out-of-scope' },
 ];
 
 // ---------------------------------------------------------------------------
@@ -262,6 +333,24 @@ export const PLUGIN_CAPABILITIES: PluginCapability[] = [
     tier: 'packaged',
     evidence: 'fixtures/plugin-smoke/smoke.mjs checks the installed tarball with a real host in Node.',
     note: 'npm pack produces dist/index.mjs, dist/index.cjs, dist/index.d.ts, dist/index.d.cts',
+  },
+  {
+    id: 'register-plugins',
+    label: 'mermaid.registerPlugins() API',
+    tier: 'source-verified',
+    evidence: 'bpmn-plugin-integration.test.ts registers with registerPlugins and calls mermaid.render()',
+  },
+  {
+    id: 'lazy-and-script-tag',
+    label: 'Lazy entry, script-tag build and command line (0.2.0 source)',
+    tier: 'implemented',
+    evidence: 'fixtures/plugin-smoke/smoke.mjs checks the packed package',
+  },
+  {
+    id: 'editor-support',
+    label: 'Editor support through the Mermaid language service (0.2.0 source)',
+    tier: 'implemented',
+    evidence: 'bpmn-language.test.ts and the packed consumer',
   },
   {
     id: 'register-external-diagrams',
@@ -292,7 +381,7 @@ export const BPMN_MERMAID_VERIFIED = BPMN_CAPABILITIES.filter(
   c => c.tier === 'source-verified' || c.tier === 'packaged',
 );
 
-/** Items implemented in the React playground only (not Mermaid integration-tested). */
+/** Items with unit tests but no Mermaid host assertion of their own. */
 export const BPMN_PLAYGROUND_ONLY = BPMN_CAPABILITIES.filter(
   c => c.tier === 'implemented',
 );

@@ -23,9 +23,9 @@ s1 --> t1
 t1 --> t2
 t2 --> g1
 g1 --> t3: "yes"
-g1 --> t4: "no"
+g1 ==> t4: "no"
 t3 --> e1
-t4 ==> e2`;
+t4 --> e2`;
 
 // Verbatim from Andreas Emrich's 2026-05-24 comment on mermaid-js/mermaid#7699.
 // This is the author's later proposed simple/default layer, shown exactly as published.
@@ -120,8 +120,8 @@ const SYNTAXES = [
     ],
     tradeoffs: [
       "External plugin — not a core Mermaid diagram type yet",
-      "Hand-written prototype parser (Langium planned for v1)",
-      "Pool/lane layout is prototype-grade",
+      "Hand-written parser; the language may change before 1.0",
+      "Left-to-right layout only; 0.2.0 is not yet published",
     ],
   },
   {
@@ -213,7 +213,7 @@ const CAPABILITY_MATRIX = [
   {
     capability: "Renders in GitHub / Notion / Obsidian natively",
     notes: {
-      "bpmn-beta": "via external plugin",
+      "bpmn-beta": "only where the host loads the plugin",
       "dfki-7699": "no implementation yet",
       "derari": "via live external prototype",
       "plantuml": "GitLab / Confluence (not GitHub/Notion)",
@@ -223,7 +223,7 @@ const CAPABILITY_MATRIX = [
   {
     capability: "BPMN event circles (start / end / intermediate)",
     notes: {
-      "bpmn-beta": "✓ start, end (more planned)",
+      "bpmn-beta": "✓ start, intermediate, throw, boundary and end, with triggers",
       "dfki-7699": "proposed — original issue targets all subtypes",
       "derari": "✓ broad event vocabulary",
       "plantuml": "approximate via activity shapes",
@@ -233,7 +233,7 @@ const CAPABILITY_MATRIX = [
   {
     capability: "Gateway diamonds with BPMN markers (XOR / AND / OR)",
     notes: {
-      "bpmn-beta": "✓ xor, and, or",
+      "bpmn-beta": "✓ xor, and, or, event-based, complex",
       "dfki-7699": "proposed",
       "derari": "✓ exclusive / parallel gates",
       "plantuml": "if/else branching only",
@@ -243,7 +243,7 @@ const CAPABILITY_MATRIX = [
   {
     capability: "Task subtypes (user, service, script, send, receive)",
     notes: {
-      "bpmn-beta": "✓ task:user, task:service, task:script, task:send, task:receive",
+      "bpmn-beta": "✓ user, service, script, send, receive, manual, business rule",
       "dfki-7699": "proposed via optional detailed syntax",
       "derari": "✓ user, service, send, receive, and more",
       "plantuml": "not natively differentiated",
@@ -263,7 +263,7 @@ const CAPABILITY_MATRIX = [
   {
     capability: "Message flows between pools",
     notes: {
-      "bpmn-beta": "✓ ~~> operator (experimental)",
+      "bpmn-beta": "✓ ~~> operator",
       "dfki-7699": "proposed",
       "derari": "✓ pool-to-event links",
       "plantuml": "not native BPMN message flow",
@@ -486,7 +486,7 @@ export default function SyntaxComparison() {
           Capability matrix
         </h2>
         <p className="text-xs text-muted-foreground mb-6 max-w-2xl leading-relaxed">
-          Feature-by-feature comparison across all four notations.
+          Feature-by-feature comparison across all five notations.
           ✓ = supported. ✗ = not supported. All other cells describe the level or caveat.
         </p>
         <div className="rounded-lg border border-border overflow-hidden">
@@ -557,7 +557,11 @@ export default function SyntaxComparison() {
                 Mermaid issue #8160
               </a>. The tracking issue closed on December 12, 2026. The diagram and syntax
               documentation pull requests (#8166 and #8167) remained open on December 22.
-              The contributor's acknowledgment of this project does not establish maintainer endorsement.
+              The contributor's acknowledgment of this project does not establish maintainer endorsement. The same contributor later opened{" "}
+              <a href="https://github.com/mermaid-js/mermaid/issues/9252" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                issue #9252
+              </a>, which proposes a first-party Mermaid 13 BPMN diagram with the <code>bpmn-beta</code> keyword. It
+              was open and undecided on December 23, 2026. This project's parser also reads that spelling.
             </p>
           </div>
           <div className="p-4 rounded-lg border border-border bg-card">

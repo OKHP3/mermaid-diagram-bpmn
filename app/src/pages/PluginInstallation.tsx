@@ -24,7 +24,7 @@ const KNOWN_LIMITS = [
     id: "node-subset",
     label: "Descriptive BPMN subset",
     detail:
-      "Use plain start, intermediate, and end events, task markers, exclusive, parallel, and inclusive gateways, and collapsed subprocesses. Declare cross-pool message flows at the top level. Typed event markers, boundary events, call activities, data objects, and expanded subprocess blocks are outside the supported subset.",
+      "The source build draws events with triggers, boundary events, task types, sub-processes, call activities, five gateway kinds, data, notes, groups and message flows. Event sub-processes, transactions, loop and multi-instance markers and nested lanes are not supported. The npm 0.1.1 release covers much less.",
   },
   {
     id: "single-level-pools",
@@ -48,7 +48,7 @@ const KNOWN_LIMITS = [
     id: "cdn-contract",
     label: "Browser CDN path is narrowly supported",
     detail:
-      "The browser example uses native ES modules with mermaid@13.0.0 from jsDelivr and the BPMN plugin built from source.",
+      "The browser example uses native ES modules with mermaid@13.0.0 from jsDelivr and the BPMN plugin built from source. The source build also makes a script-tag file. Neither is on npm yet.",
   },
 ] as const;
 
@@ -173,7 +173,8 @@ pnpm --dir lib/bpmn-plugin pack`}
             className="text-primary hover:underline"
           >
             plugin {LEGACY_NPM_VERSION} on npm
-          </a>.
+          </a>. It does not work on Mermaid {MERMAID_VERSION_TARGET}: npm installs it without a warning,
+          and it then fails with <code className="font-mono text-xs">plugin.parse is not a function</code>.
         </p>
         <CodeBlock
           testId="code-install-legacy"
@@ -215,7 +216,7 @@ s1 --> t1</pre>
   import { bpmnPlugin } from './bpmn-plugin.mjs';
 
   mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
-  await mermaid.registerExternalDiagrams([bpmnPlugin]);
+  await mermaid.registerPlugins([bpmnPlugin]);
   await mermaid.run();
 </script>`}
         />
@@ -225,10 +226,11 @@ s1 --> t1</pre>
       <Section title="Register with Mermaid 13" testId="section-register">
         <p className="text-sm text-muted-foreground mb-4">
           Call{" "}
-          <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">registerExternalDiagrams</code>{" "}
+          <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">registerPlugins</code>{" "}
           once, then call <code>mermaid.run()</code> to render{" "}
           <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">bpmn-beta</code> source
-          in elements with the <code>mermaid</code> class.
+          in elements with the <code>mermaid</code> class. If Mermaid ships its own diagram with this keyword,
+          pass <code className="font-mono text-xs">{"{ replace: true }"}</code> as the second argument to keep this plugin.
         </p>
         <CodeBlock
           language="typescript"
@@ -237,7 +239,7 @@ s1 --> t1</pre>
 import { bpmnPlugin } from '@okhp3/mermaid-diagram-bpmn';
 
 mermaid.initialize({ startOnLoad: false });
-await mermaid.registerExternalDiagrams([bpmnPlugin]);
+await mermaid.registerPlugins([bpmnPlugin]);
 await mermaid.run();`}
         />
       </Section>
@@ -274,6 +276,60 @@ document.getElementById('output')!.innerHTML = svg;
 
 const { text } = await mermaid.render('purchase-approval-text', source, { format: 'ascii' });
 console.log(text);`}
+        />
+      </Section>
+
+      {/* ── Other ways to load ───────────────────────────────────────────────── */}
+      <Section title="Other ways to load it" testId="section-ways">
+        <p className="text-sm text-muted-foreground mb-4">
+          These come with the {SOURCE_VERSION} source build. The npm {LEGACY_NPM_VERSION} release does not have them.
+        </p>
+        <h3 className="mb-2 font-semibold text-foreground">Lazy entry</h3>
+        <p className="mb-3 text-sm text-muted-foreground">
+          A small entry that loads the rest with the first <code className="font-mono text-xs">bpmn-beta</code> diagram.
+        </p>
+        <CodeBlock
+          language="typescript"
+          testId="code-lazy"
+          code={`import mermaid from 'mermaid';
+import { bpmnLazy } from '@okhp3/mermaid-diagram-bpmn/lazy';
+
+await mermaid.registerPlugins([bpmnLazy]);`}
+        />
+        <h3 className="mt-6 mb-2 font-semibold text-foreground">Script tag</h3>
+        <p className="mb-3 text-sm text-muted-foreground">
+          Copy <code>lib/bpmn-plugin/dist/browser.js</code> beside your page and add it next to Mermaid's script.
+          There is nothing to register.
+        </p>
+        <CodeBlock
+          language="html"
+          testId="code-script-tag"
+          code={`<script src="https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.min.js"></script>
+<script src="./browser.js"></script>
+<pre class="mermaid">bpmn-beta
+start s1 "Begin"
+end e1 "Done"
+s1 --> e1</pre>`}
+        />
+        <h3 className="mt-6 mb-2 font-semibold text-foreground">Command line</h3>
+        <p className="mb-3 text-sm text-muted-foreground">
+          Mermaid's own command line loads the installed package by name. A file with a mistake ends with exit code 1.
+        </p>
+        <CodeBlock
+          testId="code-cli"
+          code={`npx mermaid render process.mmd --format svg --plugin @okhp3/mermaid-diagram-bpmn > process.svg`}
+        />
+        <h3 className="mt-6 mb-2 font-semibold text-foreground">Editors</h3>
+        <p className="mb-3 text-sm text-muted-foreground">
+          With Mermaid's language server and plugins allowed, an editor shows errors, hover, go to definition,
+          rename, completion, outline and highlighting for <code className="font-mono text-xs">bpmn-beta</code>.
+          Plugins are off by default.
+        </p>
+        <CodeBlock
+          testId="code-language-server"
+          code={`npm install --save-dev @mermaid-js/language-server
+mermaid-language-server --stdio
+# client setting: { "initializationOptions": { "mermaid": { "plugins": true } } }`}
         />
       </Section>
 
@@ -412,7 +468,7 @@ expect(installedMermaidVersion).toBe(MERMAID_VERSION_TARGET); // '${MERMAID_VERS
               href: "/mermaid-host-demo",
               label: "Live Host Demo",
               external: false,
-              desc: "Browser-verified proof of registerExternalDiagrams() in action",
+              desc: "The plugin running inside Mermaid in your browser",
             },
             {
               href: "https://github.com/OKHP3/mermaid-diagram-bpmn",
@@ -436,7 +492,7 @@ expect(installedMermaidVersion).toBe(MERMAID_VERSION_TARGET); // '${MERMAID_VERS
               href: "https://mermaid.js.org/community/plugin-makers-guide.html",
               label: "Mermaid plugin maker's guide",
               external: true,
-              desc: "Mermaid's official guide to registerExternalDiagrams()",
+              desc: "Mermaid's official guide to writing diagram plugins",
             },
             {
               href: "/release",

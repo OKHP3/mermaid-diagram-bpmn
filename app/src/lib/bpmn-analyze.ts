@@ -8,7 +8,7 @@
  */
 
 import { closest, parseSource } from './bpmn-parser.js';
-import { validate } from './bpmn-validate.js';
+import { STYLE_ADVICE, validate } from './bpmn-validate.js';
 
 export function analyze(source: string, bodyStart: number) {
   const whole = { start: bodyStart, end: source.length };
@@ -28,7 +28,7 @@ export function analyze(source: string, bodyStart: number) {
     for (const problem of validate(db)) {
       const span = spanOf.get(problem.flowId ?? problem.nodeId ?? '');
       // Style advice belongs in the workbench, not in a host's warnings.
-      if (problem.code === 'UNBALANCED_GATEWAY' || problem.code === 'ORPHAN_NODE') continue;
+      if (STYLE_ADVICE.has(problem.code)) continue;
       const missing = problem.missingId;
       const reference = missing !== undefined && span
         ? symbols.find(symbol => symbol.role === 'ref' && symbol.name === missing && symbol.start >= span.start && symbol.end <= span.end)

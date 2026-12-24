@@ -23,7 +23,7 @@ const PATH_CARDS = [
     heading: "Write BPMN as text",
     body: "Author process diagrams in a readable DSL. Commit them to Git, diff them in pull requests, render them in browser — no XML, no heavy modeler.",
     cta: { label: "Open Workbench", href: "/playground", testId: "button-open-playground-details" },
-    limitation: "Prototype parser — not production-grade.",
+    limitation: "Pre-1.0 language. Syntax may still change.",
     testId: "path-card-create",
   },
   {
@@ -35,7 +35,7 @@ const PATH_CARDS = [
     heading: "Add BPMN to your Mermaid setup",
     body: "Register bpmn-beta as an external plugin. BPMN shapes, gateways, and pools render alongside your existing flowcharts and sequence diagrams.",
     cta: { label: "See the Plugin Demo", href: "/mermaid-host-demo", testId: "button-plugin-demo" },
-    limitation: "External plugin — not core Mermaid yet. Manual registration required.",
+    limitation: "External plugin, not core Mermaid. Mermaid 13 needs a source build; the npm release needs Mermaid 12.4.1.",
     testId: "path-card-plugin",
   },
   {
@@ -84,7 +84,7 @@ const DISTINCTIONS = [
 
 const PRINCIPLES = [
   { icon: FileCode2, title: "Text-First", body: "Write BPMN as code. Version-control it, diff it, review it in pull requests. No proprietary file formats." },
-  { icon: GitBranch, title: "Mermaid-Native", body: "Follows Mermaid DSL conventions. Designed to render wherever Mermaid renders once registered as an external diagram plugin." },
+  { icon: GitBranch, title: "Mermaid-Native", body: "Follows Mermaid DSL conventions. Renders in Mermaid hosts that let you register an external plugin." },
   { icon: Layers, title: "Scoped Subset", body: "A documented BPMN 2.0 descriptive subset — not a full implementation. Clarity and usability over exhaustive compliance." },
   { icon: CheckCircle2, title: "Plugin-First Path", body: "Starts as an external plugin for fast iteration. Community discussion and upstream proposal come after validation." },
 ];
@@ -93,15 +93,16 @@ const RELATED_ISSUES = [
   { id: "#7699", title: "Native BPMN 2.0 support proposal", url: "https://github.com/mermaid-js/mermaid/issues/7699" },
   { id: "#2623", title: "BPMN support discussion", url: "https://github.com/mermaid-js/mermaid/issues/2623" },
   { id: "#660", title: "Older BPMN 2.0 diagram request", url: "https://github.com/mermaid-js/mermaid/issues/660" },
+  { id: "#9252", title: "Proposed first-party bpmn-beta package", url: "https://github.com/mermaid-js/mermaid/issues/9252" },
 ];
 
 // Support matrix is derived from the canonical capability registry.
 // Edit app/src/data/capability-registry.ts to change claims — do not hardcode here.
 const SUPPORT_MATRIX = {
-  // All source-verified + packaged items (verified against real mermaid.render())
+  // Source-verified and packaged items first (checked against real mermaid.render())
   implemented: [
     ...BPMN_MERMAID_VERIFIED.map(c => c.label),
-    // playground-only items follow (tested in BpmnRenderer, not in Mermaid integration test)
+    // items with unit tests but no Mermaid host assertion of their own
     ...BPMN_PLAYGROUND_ONLY.map(c => c.label),
   ],
   experimental: BPMN_EXPERIMENTAL.map(c => c.label),
@@ -311,7 +312,7 @@ export default function Home() {
             Current support
           </h2>
           <p className="mt-1.5 text-sm text-muted-foreground max-w-2xl">
-            What renders today (Mermaid-verified or React playground), what is experimental, what is deferred, and what is explicitly out of scope.
+            What the source renders today, what may still change, what is deferred, and what is out of scope. The published npm 0.1.1 package covers less.
           </p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -512,9 +513,9 @@ end e2 "Rejected"
 s1 --> t1
 t1 --> g1
 g1 --> t2: "yes"
-g1 --> t3: "no"
+g1 ==> t3: "no"
 t2 --> e1
-t3 ==> e2`}</pre>
+t3 --> e2`}</pre>
           </div>
         </div>
       </section>

@@ -69,6 +69,17 @@ describe('a mistake is reported where it is, with a way to fix it', () => {
     expect(parseSource(source).issues).toMatchObject([{ code: 'NESTED_TOO_DEEP', line: 22 }]);
   });
 
+  it('puts a boundary event on the border of its activity, wherever it is written', () => {
+    for (const lines of [
+      ['subprocess sp "X"', '  boundary:timer b on sp', 'end e', 'sp --> e', 'b --> e'],
+      ['subprocess sp "X" {', '  boundary:timer b on sp', '}', 'end e', 'sp --> e', 'b --> e'],
+    ]) {
+      const [sub, timer] = parseSource(doc(...lines)).db.getNodes();
+      expect(timer).toMatchObject({ attachedTo: 'sp', parentId: undefined });
+      expect(sub.expanded).toBeUndefined();
+    }
+  });
+
   it('finds every problem in one pass', () => {
     const { issues, db } = parseSource(doc('taks a "A"', 'task b "B"', 'b -> a', 'task b "Again"'));
     expect(issues.map(issue => [issue.line, issue.code])).toEqual([[2, 'UNKNOWN_STATEMENT'], [4, 'INVALID_FLOW'], [5, 'DUPLICATE_ID']]);
@@ -289,8 +300,18 @@ describe('the spelling proposed for Mermaid core gives the same model', () => {
   });
 });
 
-it('lists every keyword in the DSL specification', () => {
+describe('the DSL specification', () => {
   const spec = readFileSync(resolve(EXAMPLES, '../docs/dsl-spec.md'), 'utf-8');
-  const missing = [...Object.keys(KEYWORDS), ...Object.keys(EVENT_TRIGGERS), ...TASK_TYPES, ...DATA_ROLES].filter(word => !spec.includes(word));
-  expect(missing).toEqual([]);
+
+  it('lists every keyword', () => {
+    const missing = [...Object.keys(KEYWORDS), ...Object.keys(EVENT_TRIGGERS), ...TASK_TYPES, ...DATA_ROLES].filter(word => !spec.includes(word));
+    expect(missing).toEqual([]);
+  });
+
+  it('explains every error, warning and piece of advice', () => {
+    const codes = ['bpmn-error', 'bpmn-validate', 'bpmn-lint'].flatMap(file =>
+      [...readFileSync(resolve(EXAMPLES, `../src/lib/${file}.ts`), 'utf-8').matchAll(/^ {2}\| '([A-Z_]+)'/gm)].map(match => match[1]));
+    expect(codes.length).toBeGreaterThan(30);
+    expect(codes.filter(code => !spec.includes(`\`${code}\``))).toEqual([]);
+  });
 });

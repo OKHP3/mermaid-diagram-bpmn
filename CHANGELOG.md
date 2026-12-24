@@ -29,7 +29,9 @@ in silence now fail with a message, which is the reason for the new minor versio
   runs Mermaid's language server with plugins allowed.
 - Options under `bpmn`: `fontSize`, `rankSpacing`, `nodeSpacing` and `useMaxWidth`.
 - Text output for terminals and reviews (`--format ascii`).
-- Warnings for diagrams that draw but break a rule of BPMN, such as a message flow from a gateway.
+- Warnings for diagrams that draw but break a rule of BPMN: messages to a gateway or to an event that cannot
+  receive one, flows into data objects, boundary events that lead nowhere, default flows with no alternative.
+- The playground lists every error, takes you to each one, and keeps the last correct drawing while you type.
 - Three canonical examples: an insurance claim, a payment with a retry, and an event-based gateway.
 
 ### Changed
@@ -46,6 +48,7 @@ in silence now fail with a message, which is the reason for the new minor versio
 ### Fixed
 - Steps, flows and labels that disappeared without a message: misspelled keywords, single-dash arrows, labels
   written as `-->|yes|`, elements outside lanes, and messages to a pool.
+- Advice in the playground that called join gateways and pools without lanes mistakes.
 - Four canonical examples that showed incorrect BPMN: default flows leaving a task with only one way out, a
   message leaving a gateway, and service tasks that send messages.
 

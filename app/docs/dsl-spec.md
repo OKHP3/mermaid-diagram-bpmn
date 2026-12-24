@@ -173,8 +173,8 @@ s1 --> sp1 --> e1
 | Operator | Flow | Drawn as |
 |---|---|---|
 | `-->` | Sequence | Solid line, filled arrowhead |
-| `--> ...: "<label>"` | Conditional sequence | The same with its label, and a small diamond when it leaves an activity |
-| `==>` | Default sequence | The same with a slash at the start |
+| `--> ...: "<label>"` | Conditional sequence | The same with its label, and a small diamond when it is one of several ways out of an activity |
+| `==>` | Default sequence | The same with a slash at the start. The path when no condition on the others holds. |
 | `~~>` | Message | Dashed line, open circle at the start, open arrowhead |
 | `---` | Association | Dotted line |
 | `..>` | Association with a direction, for data | Dotted line, open arrowhead |
@@ -290,12 +290,20 @@ Colors come from the Mermaid theme, from the same variables as flowcharts.
 | `CROSS_POOL_SEQUENCE_FLOW` | A sequence flow between pools. Use `~~>`. |
 | `MESSAGE_FLOW_SAME_POOL` | A message within one pool. Use `-->`. |
 | `MESSAGE_FLOW_ON_GATEWAY` | A message to or from a gateway. Send it from a task or an event. |
+| `MESSAGE_FLOW_ON_EVENT` | A message to an event that cannot receive one, or from one that cannot send. `start:message`, `intermediate:message` and `boundary:message` receive. `throw:message` and `end:message` send. |
+| `FLOW_ON_ARTIFACT` | A sequence or message flow to data, a store or a note. Use `..>` for data and `---` for a note. |
 | `FLOW_CROSSES_SUBPROCESS` | A flow into or out of the middle of a sub-process |
 | `START_EVENT_INFLOW`, `END_EVENT_OUTFLOW` | A flow into a start or boundary event, or out of an end event |
+| `BOUNDARY_EVENT_NO_OUTFLOW` | A boundary event that nothing follows |
+| `EVENT_GATEWAY_TARGET` | An event-based gateway that leads to something other than a catching event or `task:receive` |
+| `DEFAULT_FLOW_ALONE`, `DEFAULT_FLOW_NOT_ALLOWED` | `==>` as the only way out, or out of an element that does not choose by condition |
 | `DIRECTION_IGNORED` | A direction other than left to right |
 | `TRIGGER_READ_AS_ID` | `start message "Order"` names the event "message" and gives it no trigger |
 
-The workbench adds advice on style, such as gateways that split and join at once.
+The workbench adds advice on style. The diagram is correct without following it: a process without a
+start or an end event (`NO_START_EVENT`, `NO_END_EVENT`), an element that nothing connects to
+(`ORPHAN_NODE`), a gateway that neither splits nor joins (`GATEWAY_SINGLE_OUTFLOW`), and one that does both
+(`UNBALANCED_GATEWAY`).
 
 ---
 
