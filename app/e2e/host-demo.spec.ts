@@ -19,7 +19,7 @@ async function loadDemoPage(page: Page) {
 
 /**
  * Wait for a specific diagram's SVG output to appear.
- * Uses a generous timeout because mermaid.registerExternalDiagrams() +
+ * Uses a generous timeout because mermaid.registerPlugins() +
  * mermaid.render() is async and depends on the browser's script parse time.
  */
 async function expectSvgRendered(page: Page, diagramId: string) {
@@ -268,7 +268,7 @@ test.describe('Host demo — error case (invalid bpmn-beta source)', () => {
   });
 
   test('no top-level registration error — only the per-diagram error panel shows', async ({ page }) => {
-    // The registration-error testid appears only when registerExternalDiagrams() itself throws.
+    // The registration-error testid appears only when registerPlugins() itself throws.
     await expect(page.locator('[data-testid="registration-error"]')).not.toBeVisible();
   });
 });

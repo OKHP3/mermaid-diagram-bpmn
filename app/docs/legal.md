@@ -41,7 +41,7 @@ The DSL keyword `bpmn-beta` is original to this project. "BPMN" as a term is wid
 
 ## 3. Relationship to Mermaid
 
-This project uses Mermaid's public `registerExternalDiagrams()` API to register the `bpmn-beta` diagram type as a third-party plugin. It does not fork, copy, or redistribute Mermaid source code.
+This project uses Mermaid's public plugin API (`registerPlugins()`) to register the `bpmn-beta` diagram type as a third-party plugin. It does not fork, copy, or redistribute Mermaid source code.
 
 The Mermaid library is published under the MIT License. Use of its public API does not require affiliation with or approval from the Mermaid maintainers.
 

@@ -1,8 +1,9 @@
 import { Link } from "wouter";
-import { useEffect, type CSSProperties } from "react";
+import { lazy, Suspense, useEffect, type CSSProperties } from "react";
 import { ArrowRight, GitBranch, FileCode2, Layers, CheckCircle2, CheckCheck, FlaskConical, Clock, XCircle, Users, Building2, Bot, BookOpen, GitPullRequest } from "lucide-react";
 import { StatusRibbon } from "@/components/StatusRibbon";
 import { ExternalLinkAnchor } from "@/components/ExternalLinkAnchor";
+import heroExample from "../../examples/08-purchase-order-approval.mmd?raw";
 import {
   BPMN_MERMAID_VERIFIED,
   BPMN_PLAYGROUND_ONLY,
@@ -10,6 +11,10 @@ import {
   BPMN_DEFERRED,
   BPMN_OUT_OF_SCOPE,
 } from "@/data/capability-registry";
+
+// ── The drawing at the top ───────────────────────────────────────────────────
+
+const BpmnRenderer = lazy(() => import("@/lib/bpmn-renderer").then(module => ({ default: module.BpmnRenderer })));
 
 // ── Path cards (above-the-fold chooser) ─────────────────────────────────────
 
@@ -198,17 +203,17 @@ export default function Home() {
           <h1 data-testid="heading-hero">Make the way work happens clear.</h1>
           <p>Start with a familiar process. See who does what, follow the decisions, and shape a diagram your team can review.</p>
           <div className="analyst-hero-actions">
-            <Link href="/playground?example=02-gateway&view=diagram" className="forge-btn-primary" data-testid="button-open-playground">Try purchase approval <ArrowRight size={17} /></Link>
+            <Link href="/playground?example=08-purchase-order-approval&view=diagram" className="forge-btn-primary" data-testid="button-open-playground">Try purchase approval <ArrowRight size={17} /></Link>
             <Link href="/playground?view=split" className="forge-btn-outline">Open editor</Link>
           </div>
           <p className="analyst-reassurance">No account required. Works in your browser. Keep your source and SVG.</p>
         </div>
-        <figure className="analyst-example" aria-label="Purchase approval illustration">
+        <figure className="analyst-example">
           <figcaption><span className="workbench-eyebrow">A familiar place to begin</span><h2>Purchase approval</h2><p>One request. A clear decision. A visible next step.</p></figcaption>
-          <ol className="analyst-process-path"><li><span>01 / REQUESTER</span><strong>Submit request</strong></li><li aria-hidden="true" className="analyst-process-arrow">↓</li><li><span>02 / APPROVER</span><strong>Review purchase</strong></li></ol>
-          <div className="analyst-decision"><span>Approved?</span></div>
-          <div className="analyst-outcomes"><p><span>YES</span>Process order</p><p><span>NO</span>Notify requester</p></div>
-          <p className="analyst-example-note">Illustrated overview. Open the example to explore the complete diagram.</p>
+          <div className="analyst-diagram" tabIndex={0}>
+            <Suspense fallback={null}><BpmnRenderer source={heroExample} /></Suspense>
+          </div>
+          <p className="analyst-example-note">Drawn from {heroExample.trim().split(/\s*\n\s*/).length} lines of text. <Link href="/playground?example=08-purchase-order-approval&view=split" className="text-primary underline underline-offset-2">See the text and change it</Link></p>
         </figure>
       </section>
       <section className="analyst-next" aria-label="Your next step">

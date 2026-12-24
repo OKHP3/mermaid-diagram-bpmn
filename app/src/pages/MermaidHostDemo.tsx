@@ -9,6 +9,9 @@ import example08 from '../../examples/08-purchase-order-approval.mmd?raw';
 import example07 from '../../examples/07-employee-onboarding.mmd?raw';
 import example09 from '../../examples/09-quote-to-order.mmd?raw';
 import example10 from '../../examples/10-support-ticket-triage.mmd?raw';
+import example11 from '../../examples/11-insurance-claim.mmd?raw';
+import example12 from '../../examples/12-payment-retry.mmd?raw';
+import example13 from '../../examples/13-event-based-gateway.mmd?raw';
 
 // ── Error-case fixture ────────────────────────────────────────────────────────
 // Intentionally invalid bpmn-beta source used to exercise the error render path.
@@ -226,22 +229,25 @@ export default function MermaidHostDemo() {
           startOnLoad: false,
           theme: 'default',
         });
-        await mermaid.registerExternalDiagrams([bpmnPlugin]);
+        await mermaid.registerPlugins([bpmnPlugin]);
 
         // ── Render corpus examples covering all required E2E types ──────────
         // Flat flow, subprocess, gateway, pool/lane, cross-pool message flow,
         // and error case.
         const DIAGRAMS = [
-          { id: 'demo-linear',         title: '01 — Flat flow',                source: example01 },
+          { id: 'demo-linear',         title: '01: Flat flow',                source: example01 },
           { id: 'demo-intermediate-event', title: 'Intermediate event',          source: INTERMEDIATE_EVENT_SOURCE },
           { id: 'demo-collapsed-subprocess', title: 'Collapsed subprocess',      source: COLLAPSED_SUBPROCESS_SOURCE },
-          { id: 'demo-gateway',        title: '02 — Gateway decision',         source: example02 },
-          { id: 'demo-purchase-order', title: '08 — Pool / lane collaboration', source: example08 },
-          { id: 'demo-cross-pool',     title: '06 — Cross-pool message flow',  source: example06 },
-          { id: 'demo-employee-onboarding', title: '07 — Employee onboarding', source: example07 },
-          { id: 'demo-quote-to-order', title: '09 — Quote to order', source: example09 },
-          { id: 'demo-support-ticket', title: '10 — Support ticket triage', source: example10 },
-          { id: 'demo-error-case',     title: 'Error case — invalid source',   source: INVALID_SOURCE },
+          { id: 'demo-gateway',        title: '02: Gateway decision',         source: example02 },
+          { id: 'demo-purchase-order', title: '08: Pool / lane collaboration', source: example08 },
+          { id: 'demo-cross-pool',     title: '06: Cross-pool message flow',  source: example06 },
+          { id: 'demo-employee-onboarding', title: '07: Employee onboarding', source: example07 },
+          { id: 'demo-quote-to-order', title: '09: Quote to order', source: example09 },
+          { id: 'demo-support-ticket', title: '10: Support ticket triage', source: example10 },
+          { id: 'demo-insurance-claim', title: '11: Insurance claim', source: example11 },
+          { id: 'demo-payment-retry', title: '12: Payment with retry', source: example12 },
+          { id: 'demo-event-gateway', title: '13: Event-based gateway', source: example13 },
+          { id: 'demo-error-case',     title: 'Error case: invalid source',   source: INVALID_SOURCE },
         ];
 
         const results: DiagramResult[] = await Promise.all(
@@ -284,7 +290,7 @@ export default function MermaidHostDemo() {
         <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
           Renders <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">bpmn-beta</code>{' '}
           diagrams through{' '}
-          <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">mermaid.registerExternalDiagrams()</code>{' '}
+          <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">mermaid.registerPlugins()</code>{' '}
           and{' '}
           <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">mermaid.render()</code>{' '}
           in this browser with Mermaid&apos;s default strict security level. Open Process text below a diagram to see its text rendering.

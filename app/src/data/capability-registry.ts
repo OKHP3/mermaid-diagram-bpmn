@@ -354,9 +354,9 @@ export const PLUGIN_CAPABILITIES: PluginCapability[] = [
   },
   {
     id: 'register-external-diagrams',
-    label: 'mermaid.registerExternalDiagrams() API',
+    label: 'mermaid.registerPlugins(), and the older registerExternalDiagrams()',
     tier: 'source-verified',
-    evidence: 'bpmn-plugin-integration.test.ts — registerExternalDiagrams + mermaid.render() called',
+    evidence: 'bpmn-plugin-integration.test.ts registers the plugin through both and renders with mermaid.render().',
   },
   {
     id: 'real-browser-default-security',

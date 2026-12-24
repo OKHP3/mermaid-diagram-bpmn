@@ -10,16 +10,16 @@ import { act, fireEvent, render, screen, waitFor, within } from '@testing-librar
 // ── Mock declarations (must use vi.hoisted so they are available inside the ──
 // ── vi.mock() factory, which is hoisted to the top of the file by Vitest).  ──
 
-const { mockInitialize, mockRegisterExternalDiagrams, mockRender } = vi.hoisted(() => ({
+const { mockInitialize, mockRegisterPlugins, mockRender } = vi.hoisted(() => ({
   mockInitialize: vi.fn(),
-  mockRegisterExternalDiagrams: vi.fn(),
+  mockRegisterPlugins: vi.fn(),
   mockRender: vi.fn(),
 }));
 
 vi.mock('mermaid/slim', () => ({
   default: {
     initialize: mockInitialize,
-    registerExternalDiagrams: mockRegisterExternalDiagrams,
+    registerPlugins: mockRegisterPlugins,
     render: mockRender,
   },
 }));
@@ -82,7 +82,7 @@ function makeIntermediateEventSvgStub(id: string): string {
 // ── Test helpers ──────────────────────────────────────────────────────────────
 
 function setupHappyMocks() {
-  mockRegisterExternalDiagrams.mockResolvedValue(undefined);
+  mockRegisterPlugins.mockResolvedValue(undefined);
   mockRender.mockImplementation((id: string, _source: string, options?: { format: string }) => {
     // demo-error-case uses intentionally invalid source → render throws
     if (id === 'demo-error-case') {
@@ -122,11 +122,11 @@ describe('MermaidHostDemo — initialization', () => {
     }));
   });
 
-  it('calls mermaid.registerExternalDiagrams() with bpmnPlugin', async () => {
+  it('calls mermaid.registerPlugins() with bpmnPlugin', async () => {
     render(<MermaidHostDemo />);
-    await waitFor(() => expect(mockRegisterExternalDiagrams).toHaveBeenCalledOnce());
+    await waitFor(() => expect(mockRegisterPlugins).toHaveBeenCalledOnce());
 
-    const [pluginArray] = mockRegisterExternalDiagrams.mock.calls[0] as [unknown[]];
+    const [pluginArray] = mockRegisterPlugins.mock.calls[0] as [unknown[]];
     expect(Array.isArray(pluginArray)).toBe(true);
     expect(pluginArray).toHaveLength(1);
     expect((pluginArray[0] as { id: string }).id).toBe('bpmn-beta');
@@ -149,11 +149,11 @@ describe('MermaidHostDemo — diagram rendering', () => {
     setupHappyMocks();
   });
 
-  it('calls mermaid.render() for all ten diagram entries', async () => {
+  it('calls mermaid.render() for every diagram entry', async () => {
     render(<MermaidHostDemo />);
     // The rendered demo catalog includes the collapsed subprocess regression
     // case in addition to the original examples and the error case.
-    await waitFor(() => expect(mockRender).toHaveBeenCalledTimes(10));
+    await waitFor(() => expect(mockRender).toHaveBeenCalledTimes(13));
 
     const renderIds = mockRender.mock.calls.map(([id]: [string]) => id);
     expect(new Set(renderIds)).toEqual(new Set([
@@ -164,6 +164,9 @@ describe('MermaidHostDemo — diagram rendering', () => {
       'demo-cross-pool',
       'demo-employee-onboarding',
       'demo-quote-to-order',
+      'demo-insurance-claim',
+      'demo-payment-retry',
+      'demo-event-gateway',
       'demo-support-ticket',
       'demo-collapsed-subprocess',
       'demo-error-case',
@@ -263,8 +266,8 @@ describe('MermaidHostDemo — error handling', () => {
     vi.clearAllMocks();
   });
 
-  it('shows registration error panel if registerExternalDiagrams throws', async () => {
-    mockRegisterExternalDiagrams.mockRejectedValue(
+  it('shows registration error panel if registerPlugins throws', async () => {
+    mockRegisterPlugins.mockRejectedValue(
       new Error('Failed to register: duplicate id'),
     );
 
@@ -278,7 +281,7 @@ describe('MermaidHostDemo — error handling', () => {
   });
 
   it('shows inline error panel for a single diagram if render() throws', async () => {
-    mockRegisterExternalDiagrams.mockResolvedValue(undefined);
+    mockRegisterPlugins.mockResolvedValue(undefined);
     mockRender.mockImplementation((id: string) => {
       if (id === 'demo-linear') {
         return Promise.reject(new Error('parse error: unexpected token'));
@@ -301,7 +304,7 @@ describe('MermaidHostDemo — error handling', () => {
   });
 
   it('does NOT show the registration error panel on successful render', async () => {
-    mockRegisterExternalDiagrams.mockResolvedValue(undefined);
+    mockRegisterPlugins.mockResolvedValue(undefined);
     mockRender.mockResolvedValue({ svg: makeSvgStub('demo-linear') });
 
     render(<MermaidHostDemo />);

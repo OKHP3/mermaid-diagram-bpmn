@@ -339,7 +339,7 @@ mermaid-language-server --stdio
           The host demo page renders{" "}
           <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">bpmn-beta</code>{" "}
           diagrams through{" "}
-          <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">mermaid.registerExternalDiagrams()</code>{" "}
+          <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">mermaid.registerPlugins()</code>{" "}
           and{" "}
           <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">mermaid.render()</code>{" "}
           in this browser with Mermaid's strict security configuration.
