@@ -15,18 +15,19 @@
  *     governance/      RACI and governance matrix output
  *     publication/     final publication bundle
  *
- * The template is app/public/pns-template.yaml, so a scaffold always matches
- * the schema that validate-pns.mjs reads. --root defaults to this repository.
+ * The template is app/scripts/pns-template.mjs, the same source that the site
+ * publishes, so a scaffold matches the schema that validate-pns.mjs reads.
+ * --root defaults to this repository.
  */
 
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve, join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { pnsTemplate } from '../app/scripts/pns-template.mjs';
 
 const HERE      = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, '..');
 
-const TEMPLATE  = join(REPO_ROOT, 'app', 'public', 'pns-template.yaml');
 
 const args      = process.argv.slice(2);
 const rootFlag  = args.indexOf('--root');
@@ -59,12 +60,12 @@ const today   = new Date().toISOString().slice(0, 10);
 function setValue(source, key, value) {
   const line = new RegExp(`^${key}: ""`, 'm');
   if (!line.test(source)) {
-    throw new Error(`app/public/pns-template.yaml has no empty ${key} to fill in`);
+    throw new Error(`app/scripts/pns-template.mjs has no empty ${key} to fill in`);
   }
   return source.replace(line, `${key}: "${value}"`);
 }
 
-let pns = readFileSync(TEMPLATE, 'utf8');
+let pns = pnsTemplate;
 for (const [key, value] of [
   ['process_id', processId],
   ['created_date', today],
