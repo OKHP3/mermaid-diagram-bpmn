@@ -85,6 +85,7 @@ function storeOf(model: BpmnModel): BpmnDb {
   model.lanes.forEach(lane => db.addLane(lane));
   model.groups.forEach(group => db.addGroup(group));
   db.setDiagramTitle(model.title);
+  db.setAccTitle(model.accTitle);
   return db;
 }
 

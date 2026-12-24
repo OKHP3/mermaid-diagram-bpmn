@@ -1056,6 +1056,26 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
   }
   const inner = [...paths.values()].flatMap(path => path.segments).filter(segment => !segment.port);
   const portRuns = [...paths.values()].flatMap(path => path.segments).filter(segment => segment.port);
+  const portsOf = groupBy([...ports.values()].flatMap(list => list.map(entry => ({ list, entry }))), ({ entry }) => entry.segment);
+  /** Moves the end of a connector along its shape, by at least 8 to one side, to a place where nothing else runs. */
+  const nudge = (segment: Segment, way: number): boolean => {
+    let [least, most] = [-Infinity, Infinity];
+    for (const { list, entry: { box, side, kind } } of portsOf.get(segment)!) {
+      // Several connectors of one kind leave a round shape as one line.
+      if (isRound(box) && list.filter(entry => entry.kind === kind).length > 1) return false;
+      const base = box.host ? box.shift : 0;
+      const [from, to] = isRound(box) ? [base + 3 * k - box.w / 2, base + box.w / 2 - 3 * k] : freeSide(box, side, k);
+      [least, most] = [Math.max(least, from), Math.min(most, to)];
+    }
+    const rivals = portRuns.filter(run => run !== segment && run.vertical === segment.vertical && run.line === segment.line && run.a <= segment.b && segment.a <= run.b);
+    for (let step = 8 * k; step <= 24 * k; step += 2 * k) {
+      const offset = segment.offset + way * step;
+      if (offset < least || offset > most || rivals.some(run => Math.abs(run.offset - offset) < 6 * k)) continue;
+      segment.offset = offset;
+      return true;
+    }
+    return false;
+  };
   const tracksOn = (vertical: boolean) => {
     const widths = new Map<number, number>();
     for (const [line, runs] of groupBy(inner.filter(segment => segment.vertical === vertical), segment => segment.line)) {
@@ -1070,17 +1090,23 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
       }
       // Two connectors that trade rows inside one channel meet at one end whatever the
       // order of their tracks. Moving one end a little along its shape parts them.
+      const beside = (run: Segment, end: number) => {
+        const path = paths.get(run.link)!.segments;
+        const i = path.indexOf(run);
+        return [path[i - 1], path[i + 1]].find(next => next?.port && next.line === end);
+      };
       for (const p of runs) for (const q of runs) {
         if (p.track >= q.track || !collisions(p, q)) continue;
-        const path = paths.get(p.link)!.segments;
-        const i = path.indexOf(p);
-        for (const next of [path[i - 1], path[i + 1]]) {
-          if (!next?.port) continue;
-          const met = q.a === next.line ? q.exactA : q.b === next.line ? q.exactB : undefined;
-          if (met === undefined || Math.abs(met - next.offset) >= 2) continue;
-          next.offset += 8 * k;
-          if (next.line === p.a) p.exactA = next.offset;
-          else p.exactB = next.offset;
+        for (const [end, turn, exact] of [[p.a, p.turnA, p.exactA], [p.b, p.turnB, p.exactB]] as const) {
+          const meets = (other: number, bend: number, place?: number) => other === end && turn > 0 && bend < 0 && Math.abs(place! - exact!) < 2;
+          if (!meets(q.a, q.turnA, q.exactA) && !meets(q.b, q.turnB, q.exactB)) continue;
+          const [mine, other] = [beside(p, end), beside(q, end)];
+          const moved = [mine, other].find(next => next && (nudge(next, 1) || nudge(next, -1))) ?? mine ?? other;
+          if (!moved) continue;
+          if (moved.offset === exact) moved.offset += 8 * k;
+          const run = moved === mine ? p : q;
+          if (run.a === end) run.exactA = moved.offset;
+          else run.exactB = moved.offset;
         }
       }
       const width = at[count - 1];
@@ -1096,6 +1122,18 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
   };
   const columnTracks = tracksOn(true);
   const rowTracks = tracksOn(false);
+  // Two connectors that turn at the same place, one from each side, can lie on each other there. One moves to the
+  // side it turns to.
+  const corners = [...paths.values()].flatMap(({ segments }) => segments.length < 2 ? [] : segments.flatMap((run, i) => {
+    if (!run.port) return [];
+    const { line, offset } = segments[i ? i - 1 : 1];
+    return [{ run, line, offset, first: line === run.b, turn: portsOf.get(run)![0].entry.turn }];
+  }));
+  for (const meeting of groupBy(corners, ({ run, line }) => `${run.vertical} ${run.line} ${line}`).values()) {
+    for (const p of meeting) for (const q of meeting) {
+      if (p.first && !q.first && Math.abs(p.run.offset - q.run.offset) < 4 * k && p.offset > q.offset + 0.5) void (nudge(q.run, q.turn) || nudge(p.run, p.turn));
+    }
+  }
   const selfLoops = new Set(links.filter(link => link.from === link.to).flatMap(link => [2 * link.from.col, 2 * (link.from.col + 1)]));
 
   // ── Pixels: columns ──

@@ -364,6 +364,224 @@ describe('layoutGraph — the name of a branch', () => {
   });
 });
 
+/** Diagrams that once came out with flows on each other's lines, from pull requests #126 and #127. */
+const KNOWN_HARD: [string, string][] = [
+  ['handoffs that cross each other', `bpmn-beta
+task a "A"
+task b "B"
+task c "C"
+task d "D"
+a --> c
+a --> d
+b --> c`],
+  ['long wrapped flow names', `bpmn-beta
+start s "Request received"
+task a "Check"
+xor g "Approved?"
+task b "Pay"
+task c "Return to the requester"
+end e "Done"
+s --> a
+a --> g: "The request is approved only after the reviewer has checked all supporting documents and confirmed that the required budget is available"
+g --> b: "Yes, and the amount is inside the limit that the reviewer may approve alone"
+g --> c: "No, or the amount is above the limit and needs a second approval first"
+b --> e
+c --> a: "Resubmitted with the missing documents attached to the request"
+a --> a: "Ask for one more document before deciding"`],
+  ['return flows that meet in one channel', `bpmn-beta
+task n1 "n1"
+task n2 "n2"
+task n3 "n3"
+task n4 "n4"
+task n5 "n5"
+task n6 "n6"
+task n8 "n8"
+n1 --> n6
+n2 --> n3
+n3 --> n2
+n3 --> n4
+n4 --> n5
+n5 --> n3
+n5 --> n4
+n5 --> n6
+n6 --> n5
+n8 --> n3`],
+  ['gateways that send and receive on one side', `bpmn-beta
+pool p0 "Front office" {
+  start s "Start"
+  and g0 "Split"
+  and g1 "Again?"
+  xor g4 "Ask"
+  g0 --> g1
+  g1 --> g0
+  s --> g0
+  g0 --> g4
+}
+pool p1 "Back office" {
+  xor g5 "Answer"
+  task t "Record"
+  g5 --> t
+}
+g4 ~~> g5
+g5 ~~> g4`],
+  ['return flows that cross in one channel', `bpmn-beta
+xor n0 "Node 0"
+start n1 "Node 1"
+task n2 "Node 2"
+task n3 "Node 3"
+intermediate n4 "Node 4"
+xor n5 "Node 5"
+task:user n6 "Node 6"
+n2 --> n0
+n0 --> n4
+n3 --> n5
+n6 --> n4
+n1 --> n4: "c4"
+n5 --> n3: "c5"
+n4 --> n1
+n3 --> n0: "c7"
+n1 --> n1
+n3 --> n6
+n0 --> n2`],
+  ['loops across lanes', `bpmn-beta
+pool p "Claims" {
+  lane a "Adjuster" {
+    start s "Claim filed"
+    task:user t1 "Assess claim"
+    xor g1 "Complete?"
+    task:user t2 "Decide payout"
+    end e "Closed"
+  }
+  lane b "Claimant" {
+    task:user t3 "Provide missing documents"
+    intermediate i1 "Documents sent"
+  }
+  lane c "Supervisor" {
+    task:user t4 "Approve large payout"
+    xor g2 "Approved?"
+  }
+  s --> t1
+  t1 --> g1
+  g1 --> t2: "yes"
+  g1 --> t3: "no"
+  t3 --> i1
+  i1 --> t1
+  t2 --> t4
+  t4 --> g2
+  g2 --> e: "yes"
+  g2 --> t2: "rework"
+}`],
+  ['skip flows around a fork', `bpmn-beta
+start s "Start"
+and f "Fork"
+task a "Alpha"
+task b "Beta"
+task c "Gamma"
+subprocess d "Delta subprocess with a long descriptive name"
+or j "Join"
+task z "Finish"
+end e "End"
+s --> f
+f --> a
+f --> b
+f --> c
+a --> d
+d --> j
+b --> j
+c --> j
+j --> z
+s --> z
+z --> e
+a --> z`],
+  ['messages in both directions on one task', `bpmn-beta
+accTitle: Vendor Onboarding - New Supplier Qualification
+accDescr: Procurement, Legal, and the vendor coordinate to qualify and activate a new supplier.
+
+pool procurement "Procurement" {
+  lane proc_officer "Procurement Officer" {
+    start s1 "Vendor Nominated"
+    task:user t1 "Capture Requirements"
+    task:user t2 "Send RFI to Vendor"
+    task:user t3 "Score Vendor Response"
+    task:user t7 "Issue Purchase Order"
+    end e1 "Vendor Active"
+  }
+  lane proc_mgr "Procurement Manager" {
+    task:user t6 "Review & Approve"
+  }
+  s1 --> t1
+  t1 --> t2
+  t2 --> t3
+  t3 --> t6
+  t7 --> e1
+}
+
+pool legal "Legal & Compliance" {
+  task:user t4 "Verify Compliance"
+  task:user t8 "Draft Supplier Agreement"
+}
+
+pool vendor "Vendor" {
+  task:user t5 "Submit RFI Response"
+  task:user t9 "Sign Agreement"
+}
+
+t1 ~~> t4
+t2 ~~> t5
+t5 ~~> t3
+t4 ~~> t6
+t6 ~~> t8
+t8 ~~> t9
+t9 ~~> t7`],
+  ['a collaboration of three pools', `bpmn-beta
+pool shop "Web Shop" {
+  lane sales "Sales" {
+    start s1 "Order placed"
+    task:user t1 "Check order"
+    xor g1 "In stock?"
+    task:send t2 "Request stock"
+    task:receive t3 "Receive stock notice"
+    and j1 "Ready"
+  }
+  lane wh "Warehouse" {
+    task:user t4 "Pick and pack"
+    task:send t5 "Book carrier"
+    end e1 "Shipped"
+  }
+  s1 --> t1
+  t1 --> g1
+  g1 --> j1: "yes"
+  g1 --> t2: "no"
+  t2 --> t3
+  t3 --> j1
+  j1 --> t4
+  t4 --> t5
+  t5 --> e1
+}
+pool supplier "Supplier" {
+  task:receive u1 "Receive stock request"
+  task:service u2 "Allocate stock"
+  task:send u3 "Confirm allocation"
+  u1 --> u2
+  u2 --> u3
+}
+pool carrier "Carrier" {
+  task:receive c1 "Receive booking"
+  end c2 "Pickup scheduled"
+  c1 --> c2
+}
+t2 ~~> u1
+u3 ~~> t3
+t5 ~~> c1`],
+];
+
+describe('layoutGraph — diagrams that once went wrong', () => {
+  it.each(KNOWN_HARD)('%s', (_, source) => {
+    const db = parse(source);
+    expect(inspect(db, layoutGraph(db))).toEqual({ defects: [], flaws: [] });
+  });
+});
+
 describe('layoutGraph — settings', () => {
   it('puts a limit on spacing that would make the drawing unusable', () => {
     const db = parse(fixture('01-linear-process.mmd'));

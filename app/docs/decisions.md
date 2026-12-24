@@ -313,6 +313,8 @@ for each element and one for each flow.
 - The type of a task stands on its border (`╭─ user ─╮`), events and gateways are signs such as `(timer)` and
   `<X>`, and `--charset ascii` replaces the line characters with `+-|`.
 - Names are printed whole. Tests hold this for every element of 600 random diagrams.
+- The first line is the `title`. Without one it is the `accTitle`, which a reader of plain text could not get
+  any other way.
 
 **Rationale:** Mermaid's own diagrams draw in this format, so a list was a surprise. A picture that survives in
 a commit message, a code comment or a chat is also the shortest way to show what the text describes. The idea

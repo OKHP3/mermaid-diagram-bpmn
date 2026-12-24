@@ -178,7 +178,8 @@ export function drawInCells(db: BpmnDb, layout: BpmnLayout, options: TextDrawing
   if (count > MOST_ITEMS || !(layout.nodes.length + layout.pools.length)) return undefined;
   const plan = new Plan(db, layout);
   const drawing = plan.solve() ? plan.draw(options) : undefined;
-  const title = printable(db.getDiagramTitle() ?? '').trim();
+  // A reader of the text has no other way to get the accessible title.
+  const title = printable(db.getDiagramTitle() || (db.getAccTitle() ?? '')).trim();
   if (drawing === undefined || !title) return drawing;
   const lines = options.maxWidth === undefined ? [title] : wrapText(title, options.maxWidth, 1, cellWidth).lines;
   const width = Math.max(...[...lines, ...drawing.split('\n')].map(cellWidth));

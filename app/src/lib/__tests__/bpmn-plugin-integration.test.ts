@@ -180,6 +180,14 @@ s1 --> t1`;
     expect(warnings).toEqual([]);
   });
 
+  it('prints a title above the drawing only when the source has one', async () => {
+    const steps = 'task a "A"\ntask b "B"\na --> b';
+    const top = async (source: string) => (await mermaid.render('test-text-top', source, { format: 'ascii' })).text.split('\n')[0].trim();
+    expect(await top(`bpmn-beta\n${steps}`)).toMatch(/^╭─/);
+    expect(await top(`bpmn-beta\naccTitle: Handoff\n${steps}`)).toBe('Handoff');
+    expect(await top(`bpmn-beta\ntitle Two steps\naccTitle: Handoff\n${steps}`)).toBe('Two steps');
+  });
+
   it('prints the title above the drawing, and keeps to 7-bit characters on request', async () => {
     const source = '---\ntitle: Two steps\n---\nbpmn-beta\ntask a "First"\ntask b "Second"\na --> b';
     const { text } = await mermaid.render('test-text-title', source, { format: 'ascii', ascii: { charset: 'ascii' } });

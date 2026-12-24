@@ -2,6 +2,7 @@
 
 exports[`drawing in character cells > 01-linear-process.mmd 1`] = `
 "
+      Simple Linear Process
         ╭─ user ─────────╮
  ( )───►│ Submit Request ├───►(●)
 Start   ╰────────────────╯    Done
@@ -10,6 +11,7 @@ Start   ╰────────────────╯    Done
 
 exports[`drawing in character cells > 02-gateway-decision.mmd 1`] = `
 "
+                           Purchase Request Approval
                ╭─ user ─────────╮ Approved?     ╭─ service ──────╮
      ( )──────►│ Review Request ├───►<X>─ yes ─►│ Issue Purchase ├────►(●)
 Request Raised ╰────────────────╯     /         │     Order      │ Order Issued
@@ -23,6 +25,7 @@ Request Raised ╰────────────────╯     /     
 
 exports[`drawing in character cells > 03-pool-lane-collaboration.mmd 1`] = `
 "
+                                         Purchase Order Collaboration
 ┌─ Buyer ────────────────────────────────────────────────────────────────────────────────────────────────────┐
 ├─ Requester ────────────────────────────────────────────────────────────────────────────────────────────────┤
 │                 ╭─ user ────╮                                                                              │
@@ -51,6 +54,7 @@ exports[`drawing in character cells > 03-pool-lane-collaboration.mmd 1`] = `
 
 exports[`drawing in character cells > 04-multi-event.mmd 1`] = `
 "
+                                              Order Fulfillment Process
              ╭─ user ─────────╮   Valid?        ╭─ service ───────╮ In Stock?     ╭─ service ─────╮
     ( )─────►│ Validate Order ├───►<X>─ valid ─►│ Check Inventory ├───►<X>─ yes ─►│ Pick and Pack ├─────────►(●)
 Order Placed ╰────────────────╯     │           ╰─────────────────╯     /         ╰───────────────╯     Order Shipped
@@ -66,6 +70,7 @@ Order Placed ╰────────────────╯     │     
 
 exports[`drawing in character cells > 05-parallel-split.mmd 1`] = `
 "
+             Parallel Task Processing
         Split   ╭─ service ──────╮    Join
   ( )───►<+>───►│      Run       ├───►<+>───►(●)
 Trigger   │     │ Background Job │     ▲   Complete
@@ -79,6 +84,7 @@ Trigger   │     │ Background Job │     ▲   Complete
 
 exports[`drawing in character cells > 06-cross-pool-collaboration.mmd 1`] = `
 "
+                                                        Cross-Pool Vendor Collaboration
 ┌─ Company ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
 ├─ Procurement ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │             ╭─ user ─────────╮    ╭─ send ────╮                                          ╭─ receive ────────╮    Response?                   │
@@ -108,6 +114,7 @@ exports[`drawing in character cells > 06-cross-pool-collaboration.mmd 1`] = `
 
 exports[`drawing in character cells > 07-employee-onboarding.mmd 1`] = `
 "
+                                                                               Employee Onboarding
 ┌─ Employee Onboarding ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
 ├─ HR ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │                                                    Background Check?              ╭─ user ──────╮                                                                              │
@@ -132,6 +139,7 @@ exports[`drawing in character cells > 07-employee-onboarding.mmd 1`] = `
 
 exports[`drawing in character cells > 08-purchase-order-approval.mmd 1`] = `
 "
+                                Purchase Order Approval
 ┌─ Purchase Order Process ────────────────────────────────────────────────────────────┐
 ├─ Requester ─────────────────────────────────────────────────────────────────────────┤
 │            ╭─ user ────╮                                                            │
@@ -155,6 +163,7 @@ exports[`drawing in character cells > 08-purchase-order-approval.mmd 1`] = `
 
 exports[`drawing in character cells > 09-quote-to-order.mmd 1`] = `
 "
+                                                                                                                  Quote to Order
 ┌─ Quote to Order ────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
 ├─ Sales Representative ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │                  ╭─ user ───────────────────╮    ╭─ user ───────────────────╮                                                                                    ╭─ user ──────────────╮                     ╭─ user ─────────────╮             │
@@ -185,6 +194,7 @@ exports[`drawing in character cells > 09-quote-to-order.mmd 1`] = `
 
 exports[`drawing in character cells > 10-support-ticket-triage.mmd 1`] = `
 "
+                                                                               Support Ticket Triage
 ┌─ Customer Support ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
 ├─ Customer ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┤
 │                                                                                                                                                 ╭─ receive ────╮                │
@@ -215,6 +225,7 @@ exports[`drawing in character cells > 10-support-ticket-triage.mmd 1`] = `
 
 exports[`drawing in character cells > 11-insurance-claim.mmd 1`] = `
 "
+                                                                                      Insurance Claim Handling
 ┌─ Policy Holder ───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┐
 │             ╭─ send ─────╮                                                                                                                                            Decision Received           │
 │     ( )────►│ File Claim ├──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────►((message))────►(●)      │
@@ -263,6 +274,7 @@ exports[`drawing in character cells > 11-insurance-claim.mmd 1`] = `
 
 exports[`drawing in character cells > 12-payment-retry.mmd 1`] = `
 "
+                                Card Payment with Retry
                         ┌─────────────────────────────────── retry ──────────────┐
                         ▼                                                        │
              ╭─ service ───────────────────────╮                                 │
@@ -283,6 +295,7 @@ Order Placed ╰((error))───────────────(┄timer�
 
 exports[`drawing in character cells > 13-event-based-gateway.mmd 1`] = `
 "
+                                        Quote Follow-Up
                 ╭─ send ─────╮ Wait for First                ╭─ user ───────────╮
       ( )──────►│ Send Quote ├─────►<⌂>──────►((message))───►│ Prepare Contract ├─────►(●)
 Quote Requested ╰────────────╯       │       Reply Received  ╰──────────────────╯ Contract Ready
