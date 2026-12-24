@@ -6,7 +6,7 @@ compatibility: "Reading the report and its recoverability table needs no special
 metadata:
   bp_skill_version: "0.3.0"
   status: "recommended-extension"
-  version: "0.2.0"
+  version: "0.3.0"
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-quality"
@@ -70,6 +70,8 @@ The full field-by-field table, with the reasoning behind every row, lives in `re
 
 ## Fidelity report contents
 
+`node scripts/audit-diagram-fidelity.mjs --pns pns.yaml > fidelity-report.yaml` writes the report. Fields that are present but all empty or null count as not populated.
+
 `fidelity-report.yaml` contains, at minimum:
 
 - `source_pns`: the audited PNS's `process_id` and `title`, and its `narrative_provenance` value
@@ -129,6 +131,8 @@ When `completeness_verdict: partial-diagram-derived`, pass `recommended_next_act
 The package includes `evals/evals.json` with development cases for ordinary diagram-derived input, the PIR boundary, and populated-but-unrecoverable fields. The maintainer-facing `tests/validate-skill.test.mjs` also checks the worked fixture's shape and enum values. These are structural and design-level checks, not an independently benchmarked task-quality result against a held-out set of real `bpmn-beta` diagrams and elicited counterparts. Evidence status: `not-run` for task quality and skill uplift; external holdout evaluation remains required before promotion.
 
 Version 0.2.0 updates the recoverability boundary for data, data stores and boundary events, which `bpmn-beta` now has. Classified minor per the versioning table. It was authored against the flat `pns.yaml` shape that `okhp3-bpmn-to-process-narrative` writes and `okhp3-process-validation-scoring` reads, not against `docs/pns-schema.md`'s separate `PNS.md`-with-Markdown-sections description, which this repository's own validators and fixtures do not follow. That discrepancy between the two schema descriptions is disclosed here rather than silently resolved. The package has no external regression benchmark yet; that limitation is disclosed, not implied away.
+
+Version 0.3.0: the command line prints YAML, and sections that hold only empty values are no longer called populated. Classified minor per the versioning table.
 
 ---
 

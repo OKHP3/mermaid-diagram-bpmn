@@ -52,42 +52,45 @@ Generate a standalone RACI matrix and governance responsibility document from a 
 
 - Iterates activities in sequence order
 - Joins RACI entries by `activity_id`
-- Returns `{ roles[], matrix[{ activity_id, description, R[], A, C[], I[] }] }`
-- Activities with no RACI entry appear with empty assignments (and a warning)
+- Prints `raci.md` as a Markdown table on stdout; redirect it to the file. The `generateRaci` export returns `{ roles[], matrix[{ activity_id, description, R[], A, C[], I[] }] }`
+- With `--governance governance-matrix.md` it also writes the governance matrix
+- Stops with exit code 1 and prints no table when an activity has no RACI entry, no **R**, not exactly one **A**, a duplicate entry, or a role that is not in `roles_and_raci.roles[]`
+
+```
+node scripts/generate-raci.mjs pns.yaml --governance governance-matrix.md > raci.md
+```
 
 ### Output format
 
 ```markdown
-## RACI Matrix — Purchase Order Approval
+## RACI Matrix: Purchase Order Approval (proc-purchase-approval)
 
 | Activity | Requester | Finance Manager | Procurement | Director |
-|---|---|---|---|---|
-| Submit PO Request | **R** | I | — | — |
-| Review PO | C | **R** | C | — |
-| Approve PO | I | — | — | **R/A** |
+| --- | --- | --- | --- | --- |
+| act-001: Submit PO Request | **R**/**A** | I | - | - |
+| act-002: Review PO | C | **R**/**A** | C | - |
+| act-003: Approve PO | I | - | - | **R**/**A** |
 ```
 
 ---
 
 ## Governance Matrix
 
-The governance matrix extends the RACI with:
-- **Escalation path**: who a role escalates to when a decision is beyond their authority
-- **Delegation rule**: conditions under which a role can delegate their responsibility
-- **Absence cover**: backup role when primary is unavailable
-- **Authority limit**: any financial or operational ceiling on the role's authority
-
-Derived from `pns.business_rules[]` and `pns.exception_paths[]`.
+`governance-matrix.md` has one row per role with these columns:
+- **Accountable for**: the activities the role is Accountable for
+- **Escalation path**: from the `exception_paths[]` the role owns
+- **Delegation rule** and **Absence cover**: the PNS holds neither, so the script writes "Not recorded". Fill them in by hand, only from what the user says
+- **Rules that may limit authority**: the `business_rules[]` that apply to those activities. Read them and keep the ones that are real limits
 
 ---
 
 ## Validation Rules
 
 Every RACI matrix must satisfy:
-- Each activity has exactly one **A** (Accountable)
-- Each activity has at least one **R** (Responsible)
-- No role appears as both R and A unless they are the process owner
-- All role IDs match entries in `roles_and_raci.roles[]`
+- Each activity has exactly one **A** (Accountable) (script)
+- Each activity has at least one **R** (Responsible) (script)
+- No role appears as both R and A unless they are the process owner (check by hand)
+- All role IDs match entries in `roles_and_raci.roles[]` (script)
 
 ---
 
@@ -130,7 +133,7 @@ Version 0.2.0 (this pass) added the `compatibility` declaration, the script fall
 
 Version 0.2.1 corrects the description of the root-level eval categories. Classified patch per the versioning table.
 
-Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read); the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. Classified minor per the versioning table.
+Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read); the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. The command line prints the Markdown table, writes the governance matrix with `--governance`, and stops on a RACI that breaks the one-A rule. Classified minor per the versioning table.
 
 ---
 

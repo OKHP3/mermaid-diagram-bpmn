@@ -47,6 +47,12 @@ Define measurable process KPIs and structured compliance controls, enriching the
 
 ---
 
+## Generation
+
+`node scripts/generate-measures-register.mjs pns.yaml --out-dir <folder>` writes `measures-register.yaml` and `controls-register.yaml` from the PNS `kpis[]` and `controls_and_compliance[]`. Without `--out-dir` it prints both as one YAML document. It refuses a PNS that has neither. It copies what the PNS holds; fill in the other fields below by hand from what the user confirms.
+
+---
+
 ## Measures Register Design
 
 ### KPI categories
@@ -139,7 +145,7 @@ Version 0.2.0 (this pass) added the `compatibility` declaration, the script fall
 
 Version 0.2.1 corrects the description of the root-level eval categories. Classified patch per the versioning table.
 
-Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read), and the command line now reads the whole file; the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. Classified minor per the versioning table.
+Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read), and the command line now reads the whole file; the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. The command line writes the two YAML files with `--out-dir` and refuses a PNS with nothing to register. Classified minor per the versioning table.
 
 ---
 

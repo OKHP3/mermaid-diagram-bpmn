@@ -60,6 +60,10 @@ Derive a structured stakeholder register from a validated PIR. The register maps
 | `notified` | Inform |
 | `system` | Monitor |
 
+An actor with no `type` gets `primary_role: unspecified`, no strategy and a warning. Set the type in the PIR; do not guess it.
+
+`node scripts/generate-stakeholder-register.mjs pir.yaml > stakeholder-register.yaml` prints the register as YAML.
+
 Each register entry contains:
 - `stakeholder_id`: from `actors[].role_id`
 - `name`: from `actors[].role_name`
@@ -80,7 +84,7 @@ After derivation, plot each stakeholder on the 2×2 grid:
 | **High Influence** | Keep Satisfied | Manage Closely |
 | **Low Influence** | Monitor | Keep Informed |
 
-Document the quadrant in `stakeholder_register.grid_position` for each entry.
+The script does not place anyone on the grid. Add `grid_position` to each entry by hand.
 
 ---
 
@@ -131,7 +135,7 @@ No `evals/evals.json` exists for this skill yet, and none of the five root-level
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a discovery-time boundary against `okhp3-sipoc-generation` (reciprocal to that skill's own boundary against this one). Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
-Version 0.3.0: the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. Classified minor per the versioning table.
+Version 0.3.0: the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. The command line prints YAML, and an actor without a type is no longer given an engagement strategy. Classified minor per the versioning table.
 
 ---
 

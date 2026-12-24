@@ -652,6 +652,11 @@ if (process.argv[1]?.endsWith('reverse-bpmn-beta.mjs')) {
       warnings.forEach((w) => console.log(`  [WARN] ${w}`));
     }
 
+    // A narrative made from part of a diagram, or from none, would look complete.
+    if (parseErrors.length || !pns.activity_sequence.activities.length) {
+      console.error(parseErrors.length ? 'ERROR: the diagram does not read; nothing was written' : 'ERROR: the diagram has no activities; nothing was written');
+      process.exit(1);
+    }
     if (outYaml) {
       writeFileSync(resolve(outYaml), toYaml(pns), 'utf8');
       console.log(`Wrote ${outYaml}`);

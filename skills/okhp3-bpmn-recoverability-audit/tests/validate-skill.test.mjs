@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parseYaml } from '../scripts/parse-yaml-minimal.mjs';
 
 const __dir = dirname(fileURLToPath(import.meta.url));
 const SKILL_ROOT = join(__dir, '..');
@@ -240,10 +241,10 @@ test('CLI audits the files it is given', () => {
   const pns = file('pns.yaml', 'process_id: proc-cli\nnarrative_provenance: diagram-derived\nactivity_sequence:\n  activities: [{id: a, description: One}, {id: b, description: Two}]\n');
   const alone = cli('--pns', pns);
   assert.equal(alone.status, 0, alone.stderr);
-  assert.equal(JSON.parse(alone.stdout).source_pns.process_id, 'proc-cli');
-  assert.equal(JSON.parse(alone.stdout).completeness_verdict, 'partial-diagram-derived');
+  assert.equal(parseYaml(alone.stdout).source_pns.process_id, 'proc-cli');
+  assert.equal(parseYaml(alone.stdout).completeness_verdict, 'partial-diagram-derived');
   const pir = file('pir.yaml', 'validation:\n  completeness_score: 90\n  ready_for_narrative: true\n');
-  assert.equal(JSON.parse(cli('--pns', pns, '--pir', pir).stdout).completeness_verdict, 'full');
+  assert.equal(parseYaml(cli('--pns', pns, '--pir', pir).stdout).completeness_verdict, 'full');
 });
 
 test('CLI exits 2 with a clear message for bad arguments and unreadable files', () => {

@@ -7,7 +7,7 @@
  * Exports: validatePir(pir: object): { valid, errors[], warnings[] }
  */
 
-import { loadFile } from './parse-yaml-minimal.mjs';
+import { loadDocument } from './parse-yaml-minimal.mjs';
 
 // ─── Field enums ──────────────────────────────────────────────────────────────
 
@@ -230,7 +230,7 @@ if (process.argv[1]?.endsWith('validate-pir.mjs')) {
     process.exit(0);
   }
   try {
-    const pir = await loadFile(file);
+    const pir = await loadDocument(file);
     const result = validatePir(pir);
     if (result.valid) {
       console.log('PIR Validation: PASS');

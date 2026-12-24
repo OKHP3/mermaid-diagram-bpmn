@@ -71,7 +71,7 @@ const SKILL_VERSIONS: Record<string, string> = {
   "okhp3-process-intake-and-scope": "0.3.0",
   "okhp3-stakeholder-and-role-mapping": "0.3.0",
   "okhp3-elicitation-interviews": "0.3.0",
-  "okhp3-as-is-process-capture": "0.2.1",
+  "okhp3-as-is-process-capture": "0.3.0",
   "okhp3-process-narrative-authoring": "0.3.0",
   "okhp3-visual-process-modeling": "0.3.0",
   "okhp3-process-gap-exception-analysis": "0.3.0",

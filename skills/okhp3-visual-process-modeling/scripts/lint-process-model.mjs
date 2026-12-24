@@ -139,6 +139,11 @@ if (process.argv[1]?.endsWith('lint-process-model.mjs')) {
       }
       try {
         const code = readFileSync(resolve(file), 'utf8');
+        const read = readBpmnBeta(code);
+        const unread = read.issues.filter((issue) => issue.severity === 'error');
+        if (unread.length || !read.nodes.length) {
+          throw new Error(unread.length ? `the diagram does not read, so it was not scored: line ${unread[0].line}: ${unread[0].message}` : `${file} has no bpmn-beta elements to score`);
+        }
         const { score, issues } = lintProcessModel(code);
         console.log(`Process Model Quality Score: ${score}/100`);
         if (issues.length === 0) {

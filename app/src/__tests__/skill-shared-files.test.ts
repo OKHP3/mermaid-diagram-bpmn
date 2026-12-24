@@ -6,7 +6,11 @@ import { describe, expect, it } from 'vitest';
 
 const skills = resolve(dirname(fileURLToPath(import.meta.url)), '../../../skills');
 
-describe.each(['parse-yaml-minimal.mjs', 'pns-shape.mjs'])('copies of %s', (file) => {
+describe.each([
+  'parse-yaml-minimal.mjs', 'write-yaml-minimal.mjs', 'pns-shape.mjs',
+  // The validation suite runs these itself, so it holds its own copies.
+  'validate-pir.mjs', 'score-intake-completeness.mjs', 'validate-pns.mjs', 'score-pns-quality.mjs',
+])('copies of %s', (file) => {
   const copies = readdirSync(skills).map(name => resolve(skills, name, 'scripts', file)).filter(existsSync);
 
   it('exist and are identical', () => {

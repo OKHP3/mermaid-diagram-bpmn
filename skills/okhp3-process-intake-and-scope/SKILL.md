@@ -146,7 +146,7 @@ Record all unresolved gaps as `open_questions`: do not assume answers.
 
 1. Produce `pir.yaml` using `assets/fixtures/intake-purchase-approval.yaml` as the schema reference
 2. Run `scripts/score-intake-completeness.mjs` to compute `completeness_score` and `ready_for_narrative`
-3. Produce `scope-statement.md` summarising process name, trigger, boundary, exclusions, and success criteria
+3. Write `scope-statement.md` yourself (no script produces it), summarising process name, trigger, boundary, exclusions, and success criteria
 
 ---
 
@@ -179,7 +179,7 @@ Load on demand:
 
 ## Scripts
 
-- `scripts/generate-pir.mjs`: scaffolds a blank PIR YAML from a brief process description
+- `scripts/generate-pir.mjs`: scaffolds a blank PIR YAML; `--out pir.yaml` writes it to a file and never overwrites one
 - `scripts/validate-pir.mjs`: schema completeness and type validation
 - `scripts/score-intake-completeness.mjs`: 0–100 weighted completeness score
 
@@ -197,7 +197,7 @@ Version 0.2.0 (this pass) added the `compatibility` declaration, per-script fall
 
 Version 0.2.1 corrects the description of the root-level eval categories. Classified patch per the versioning table.
 
-Version 0.3.0: the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. Classified minor per the versioning table.
+Version 0.3.0: the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. `generate-pir.mjs --out` writes the file, and the score explains which steps and fields earned no points. Classified minor per the versioning table.
 
 ---
 

@@ -73,6 +73,7 @@ if (process.argv[1]?.endsWith('repair-bpmn-beta.mjs')) {
     }
     try {
       const result = repairBpmnBeta(readFileSync(file, 'utf8'));
+      if (!readBpmnBeta(result.repaired).nodes.length) throw new Error(`${file} has no bpmn-beta elements to repair`);
       console.log(`Repairs applied: ${result.repairs_applied.length}`);
       result.repairs_applied.forEach((r) => console.log(`  ${r}`));
       if (result.valid) {

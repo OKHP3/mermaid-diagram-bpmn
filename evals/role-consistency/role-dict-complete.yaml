@@ -1,6 +1,7 @@
 pns_version: "0.1"
 process_id: proc-pa-001
 process_name: Purchase Approval Process
+department: Finance
 process_owner_role_id: manager
 version: "1.0"
 status: modeled

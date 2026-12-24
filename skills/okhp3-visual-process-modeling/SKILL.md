@@ -135,6 +135,8 @@ c1 ~~> vendor: "purchase order"
 
 Rules:
 - The first line is `bpmn-beta`
+- A flow label ends its line; an arrow inside a label needs double quotes
+- A boundary event needs a trigger; `error`, `cancel` and `compensation` have no `non-interrupting` form
 - Each element is declared once as `keyword[:type] id "label"`; flows connect ids
 - `pool id "Label" { }` holds lanes; `lane id "Label" { }` stands inside a pool
 - A pool without braces is a participant whose process is not shown
@@ -199,7 +201,7 @@ The root-level `evals/bpmn-traceability/` category checks that each diagram pars
 
 No dedicated `evals/evals.json` exists in this skill's own package. Evidence status: `not-run` for task quality and skill uplift.
 
-Version 0.3.0 rewrote the syntax guidance and the scripts to match the current `bpmn-beta` language. Classified minor per the versioning table. Script behavior is covered by tests; task quality has not been re-benchmarked.
+Version 0.3.0 rewrote the syntax guidance and the scripts to match the current `bpmn-beta` language. Classified minor per the versioning table. Script behavior is covered by tests; task quality has not been re-benchmarked. Its reader follows the current app parser, and the normalize, lint and repair scripts refuse a diagram with no elements.
 
 ---
 

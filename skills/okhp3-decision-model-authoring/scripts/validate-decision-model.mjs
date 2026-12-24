@@ -8,7 +8,7 @@
  * Named exports: validateDecisionModel(dm, pns?) → { valid, errors, warnings, rules_fired }
  */
 
-import { loadFile } from './parse-yaml-minimal.mjs';
+import { loadDocument } from './parse-yaml-minimal.mjs';
 import { normalizePns } from './pns-shape.mjs';
 
 const VALID_HIT_POLICIES = ['U', 'F', 'A', 'C', 'R', 'O'];
@@ -38,6 +38,10 @@ export function validateDecisionModel(dm, input) {
     return { valid: false, errors, warnings, rules_fired };
   }
   rules_fired.push('DM-1: decisions array non-empty');
+
+  if (pns && dm.process_id !== pns.process_id) {
+    errors.push(`DM-6: process_id "${dm.process_id ?? ''}" is not the PNS's process_id "${pns.process_id ?? ''}"`);
+  }
 
   // DM-2: Required fields per decision
   for (const d of decisions) {
@@ -82,6 +86,18 @@ export function validateDecisionModel(dm, input) {
       rules_fired.push(`DM-5: ${id} has ${rules.length} rule(s)`);
     }
 
+    // DM-7: under U and A, the same conditions cannot give two different results
+    if (d.hit_policy === 'U' || d.hit_policy === 'A') {
+      const canonical = (map) => JSON.stringify(Object.entries(map ?? {}).map(([k, v]) => [k, String(v).trim()]).sort());
+      const seen = new Map();
+      for (const r of rules) {
+        const first = seen.get(canonical(r.conditions));
+        if (first && canonical(first.output) !== canonical(r.output)) {
+          errors.push(`DM-7: ${id} rules ${first.rule_id ?? first.id} and ${r.rule_id ?? r.id} have the same conditions and different outputs under hit policy ${d.hit_policy}`);
+        } else if (!first) seen.set(canonical(r.conditions), r);
+      }
+    }
+
     // DM-6: PNS traceability (if PNS provided)
     if (pns) {
       const pnsDecisions = Array.isArray(pns.decision_points) ? pns.decision_points : [];
@@ -90,6 +106,14 @@ export function validateDecisionModel(dm, input) {
         errors.push(`DM-6: decision_id "${d.decision_id}" not found in pns.decision_points[]`);
       } else if (d.decision_id) {
         rules_fired.push(`DM-6: ${d.decision_id} traced to PNS decision_points`);
+        const outcomes = new Set((pnsDecisions.find(p => p.id === d.decision_id).outcomes || []).map(o => String(o?.label ?? '').trim()));
+        const values = [
+          ...outputs.flatMap(o => (Array.isArray(o.values) ? o.values : [])),
+          ...rules.flatMap(r => Object.values(r.output ?? {})),
+        ].map(v => String(v).trim());
+        for (const value of new Set(values)) {
+          if (value !== 'FAIL' && !outcomes.has(value)) errors.push(`DM-6: ${d.decision_id} output "${value}" is not an outcome of that decision point in the PNS`);
+        }
       }
 
       const pnsActivities = Array.isArray(pns.activity_sequence?.activities)
@@ -118,7 +142,7 @@ if (process.argv[1]?.endsWith('validate-decision-model.mjs')) {
     process.exit(1);
   }
   try {
-    const result = validateDecisionModel(await loadFile(filePath), pnsPath && await loadFile(pnsPath));
+    const result = validateDecisionModel(await loadDocument(filePath), pnsPath && await loadDocument(pnsPath));
     for (const w of result.warnings) console.warn('WARN:', w);
     for (const e of result.errors) console.error('ERROR:', e);
     if (!result.valid) process.exit(1);

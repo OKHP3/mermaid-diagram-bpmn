@@ -37,7 +37,13 @@ const ACTIVITIES = ['task', 'subprocess', 'call'];
 const SEQUENCE = ['sequence', 'conditional', 'default'];
 const ARTIFACTS = ['data', 'store', 'note'];
 
-const WORD = /[\p{L}\p{N}_]+(?:-[\p{L}\p{N}_]+)*/uy;
+/** A word: letters of any script with their combining marks and joiners, digits, `_` and inner hyphens. */
+const PART = '[\\p{L}\\p{N}_][\\p{L}\\p{M}\\p{N}_\\u200c\\u200d]*';
+const WORD = new RegExp(`${PART}(?:-${PART})*`, 'uy');
+/** An arrow in a label that has no quotes is the next flow, not text. */
+const ARROW = /--+>|==+>|~~+>|\.\.+>|-\.+->|---/;
+/** Boundary events that BPMN has no non-interrupting form of. */
+const ALWAYS_SOLID = ['error', 'cancel', 'compensation'];
 const OPERATORS = [
   [/-\.+->/y, 'other', '~~>'],
   [/~~+>/y, 'message'],
@@ -48,7 +54,7 @@ const OPERATORS = [
   [/\.\.\.+/y, 'other', '---'],
 ];
 const LABELED_FLOW = /--\s+(\S.*?)\s+--+>/y;
-const QUOTES = { '"': '"', "'": "'", '\u201c': '\u201d', '\u201d': '\u201d' };
+const QUOTES = { '"': '"', "'": "'", '\u201c': '\u201d', '\u201d': '\u201d', '\u2018': '\u2019', '\u2019': '\u2019' };
 
 /** Throwing events send, catching ones receive, and both need a trigger that says so. */
 const carriesMessage = ({ position, throwing, subtype }, way) => (position === 'end' || (position === 'intermediate' && !!throwing)) === (way === 'out')
@@ -58,7 +64,8 @@ const match = (pattern, text, index) => {
   pattern.lastIndex = index;
   return pattern.exec(text);
 };
-const unquote = (text) => /^(["'\u201c])(.*)(["'\u201d])$/s.exec(text)?.[2] ?? text;
+const unquote = (text) => /^(["'\u2018\u201c])(.*)(["'\u2019\u201d])$/s.exec(text)?.[2] ?? text;
+const withArticle = (word) => `${/^[aeiou]/.test(word) ? 'an' : 'a'} ${word}`;
 const decode = (text) => text
   .replace(/\\(["'])/g, '$1')
   .replace(/\\n|<br\s*\/?>/gi, '\n')
@@ -79,8 +86,12 @@ function lex(text) {
     const closing = QUOTES[char];
     if (closing) {
       let end = i + 1;
-      while (end < text.length && text[end] !== closing && !(closing === '\u201d' && text[end] === '"')) {
-        end += text[end] === '\\' ? 2 : 1;
+      // An apostrophe inside a word does not close a single-quoted label.
+      while (end < text.length) {
+        const next = text[end];
+        if ((next === closing || (closing === '\u201d' && next === '"'))
+          && !((closing === "'" || closing === '\u2019') && /^[\p{L}\p{N}]/u.test(text.slice(end + 1)))) break;
+        end += next === '\\' ? 2 : 1;
       }
       const closed = end < text.length;
       out.push({ type: 'label', text: decode(text.slice(i + 1, closed ? end : text.length)), closed });
@@ -93,13 +104,13 @@ function lex(text) {
     if (char === ':') {
       out.push({ type: ':', text: char });
       i++;
-      // After a flow, the rest of the line is its label, quoted or not.
+      // After a flow comes its label. Without quotes it takes the rest of the line.
       if (out.some((item) => item.type === 'flow')) {
-        const rest = /^\s*(["'\u201c].*?["'\u201d](?=\s*(?:%%.*)?$)|.*?)\s*(?:%%.*)?$/s.exec(text.slice(i))[1];
-        if (rest) {
-          const closed = !QUOTES[rest[0]] || (rest.length > 1 && /["'\u201d]$/.test(rest));
-          out.push({ type: 'label', text: decode(unquote(rest)), closed });
-        }
+        const start = i + /^\s*/.exec(text.slice(i))[0].length;
+        if (QUOTES[text[start]]) { i = start; continue; }
+        const comment = text.indexOf('%%', start);
+        const words = (comment < 0 ? text.slice(start) : text.slice(start, comment)).trimEnd();
+        if (words) out.push({ type: 'label', text: decode(words), closed: true, bare: true });
         break;
       }
       continue;
@@ -150,7 +161,7 @@ export function readBpmnBeta(source) {
   let headerSeen = false;
   let frontTitle = null;
   let trace = null;
-  let skipTo = null;
+  let inDirective = false;
   let inFrontMatter = false;
   let description = null;
   /** A block written without braces holds nothing, so nothing may be indented under it. */
@@ -247,13 +258,14 @@ export function readBpmnBeta(source) {
       if (keyword === 'throw') node.throwing = true;
       if (subtype && subtype !== 'none') {
         if (!TRIGGERS[subtype]) report('UNKNOWN_SUBTYPE', `There is no "${subtype}" event. Use one of: ${Object.keys(TRIGGERS).join(', ')}.`);
-        else if (!TRIGGERS[subtype].includes(keyword)) report('TRIGGER_NOT_ALLOWED', `BPMN does not draw a ${subtype} trigger on a ${keyword} event. It belongs on: ${TRIGGERS[subtype].join(', ')}.`);
+        else if (!TRIGGERS[subtype].includes(keyword)) report('TRIGGER_NOT_ALLOWED', `BPMN does not draw ${withArticle(subtype)} trigger on ${withArticle(keyword)} event. It belongs on: ${TRIGGERS[subtype].join(', ')}.`);
         else node.subtype = subtype;
       }
       if (boundary) {
         node.boundary = true;
         node.attachedTo = host;
         if (nonInterrupting) node.nonInterrupting = true;
+        if (nonInterrupting && ALWAYS_SOLID.includes(node.subtype)) report('TRIGGER_NOT_ALLOWED', `BPMN has no non-interrupting ${node.subtype} event. Remove non-interrupting.`);
       }
     } else if (keyword === 'task' && subtype) {
       const type = TASK_ALIASES[subtype.toLowerCase()] ?? subtype;
@@ -283,40 +295,79 @@ export function readBpmnBeta(source) {
     const chain = colon < 0 ? items : items.slice(0, colon);
     const suffix = colon < 0 ? undefined : items[colon + 1];
     if (colon >= 0 && !suffix) report('INVALID_FLOW', 'Write the label after the colon, for example: g1 --> t1: "yes".');
-    if (suffix && !suffix.closed) report('UNTERMINATED_LABEL', 'This label has no closing quote.');
     const bad = chain.length < 3 || chain.length % 2 === 0
       || chain.some((item, i) => item.type !== (i % 2 ? 'flow' : 'word'));
     if (bad) return report('INVALID_FLOW', 'Declare elements on their own lines, then write flows as: source --> target: "label".');
+    if (suffix?.type === 'label') {
+      const extra = items.slice(colon + 2);
+      if (!suffix.closed) report('UNTERMINATED_LABEL', 'This label has no closing quote.');
+      else if ((suffix.bare && ARROW.test(suffix.text)) || extra.some((item) => item.type === 'flow')) {
+        report('INVALID_FLOW', 'A label ends its flow. Write the next flow on a new line.');
+      } else if (extra.length) report('UNEXPECTED_TEXT', `Unexpected text after this label: ${extra.map((item) => item.text).join(' ')}`);
+    }
     for (let i = 1; i < chain.length; i += 2) {
       const op = chain[i];
       if (op.flow === 'other') { report('OTHER_SPELLING', `Write ${op.instead} instead of ${op.text}.`); continue; }
-      const label = op.label || (i === chain.length - 2 ? suffix?.text : undefined);
+      const last = i === chain.length - 2;
+      if (last && op.label && suffix?.type === 'label' && suffix.text) report('INVALID_FLOW', 'This flow has two labels. Keep one.');
+      const label = op.label || (last && suffix?.type === 'label' ? suffix.text : undefined);
       const kind = op.flow === 'directed' ? 'association' : op.flow === 'sequence' && label ? 'conditional' : op.flow;
       if (kind === 'message' && stack.length) return report('MESSAGE_FLOW_INSIDE_BLOCK', 'Message flows (~~>) go at the top level, outside every block.');
       flows.push({ source: chain[i - 1].text, target: chain[i + 1].text, kind, label: label || undefined, directed: op.flow === 'directed' || undefined, line });
     }
   }
 
-  for (const text of String(source).split(/\r\n?|\n/)) {
+  /** A second title or description replaces the first, which the author should know. */
+  const once = (name) => {
+    const first = declared.get(`line\0${name}`);
+    if (first !== undefined) warn('REPEATED_LINE', `This replaces the ${name} on line ${first}.`);
+    declared.set(`line\0${name}`, line);
+  };
+
+  const rows = String(source).split(/\r\n?|\n/);
+  for (const raw of rows) {
     line++;
-    const body = text.trim();
-    const indent = text.length - text.trimStart().length;
-    if (skipTo) {
-      if (skipTo.test(body)) { skipTo = null; inFrontMatter = false; } else if (inFrontMatter) {
-        const front = /^title:\s*(.+)$/.exec(body);
-        if (front) frontTitle = unquote(front[1].trim());
+    let text = raw;
+    /** Leaves out the start of the line, so what follows on it is still read. */
+    const skip = (to) => { text = ' '.repeat(to) + raw.slice(to); };
+    if (inFrontMatter) {
+      if (/^title:\s/.test(raw)) {
+        const value = raw.slice(6).trim();
+        const quoted = /^"([^"]*)"|^'([^']*)'/.exec(value);
+        frontTitle = quoted ? quoted[1] ?? quoted[2] : value.split(/\s#/, 1)[0].trimEnd();
       }
+      if (raw.trim() === '---') inFrontMatter = false;
       continue;
+    }
+    if (inDirective) {
+      const end = raw.indexOf('}%%');
+      if (end < 0) continue;
+      inDirective = false;
+      skip(end + 3);
     }
     if (description) {
-      const end = body.indexOf('}');
-      description.push(end < 0 ? body : body.slice(0, end).trim());
-      if (end >= 0) { meta.accDescr = decode(description.filter(Boolean).join('\n')); description = null; }
-      continue;
+      const end = raw.indexOf('}');
+      if (end < 0) { description.push(raw.trim()); continue; }
+      description.push(raw.slice(0, end).trim());
+      meta.accDescr = decode(description.filter(Boolean).join('\n'));
+      description = null;
+      skip(end + 1);
     }
+    // A directive is removed wherever it stands, and the rest of its line is read.
+    for (let found = /^\s*%%\{/.exec(text); found; found = /^\s*%%\{/.exec(text)) {
+      const end = raw.indexOf('}%%', found[0].length - 3);
+      if (end < 0) {
+        const later = rows.slice(line).join('\n');
+        const [close, next] = [later.indexOf('}%%'), later.indexOf('%%{')];
+        if (close >= 0 && (next < 0 || close < next)) inDirective = true;
+        else warn('UNCLOSED_DIRECTIVE', 'This %%{ is never closed with }%%, so the line is read as a comment.');
+      }
+      skip(end < 0 ? raw.length : end + 3);
+    }
+    const body = text.trim();
+    const indent = text.length - text.trimStart().length;
     if (!body) continue;
-    if (!headerSeen && body === '---') { skipTo = /^---$/; inFrontMatter = true; continue; }
-    if (body.startsWith('%%{') && !body.includes('}%%')) { skipTo = /\}%%/; continue; }
+    if (!headerSeen && body === '---') { inFrontMatter = true; continue; }
     if (body.startsWith('%%')) {
       trace = /^%%\s*pns:(\S+)$/.exec(body)?.[1] ?? trace;
       continue;
@@ -330,7 +381,7 @@ export function readBpmnBeta(source) {
       }
       report('MISSING_HEADER', 'The first line must be bpmn-beta.');
       if (/^bpmn\b/i.test(body)) continue;
-    } else if (body === 'bpmn-beta') continue;
+    } else if (body === 'bpmn-beta') { warn('REPEATED_LINE', 'The diagram has already started, so this line is ignored. Put a second diagram in a file of its own.'); continue; }
 
     const hashTrace = /^#\s*pns:(\S+)$/.exec(body);
     if (hashTrace) {
@@ -339,16 +390,20 @@ export function readBpmnBeta(source) {
       continue;
     }
     const directive = /^(accTitle|accDescr)\s*:\s*(.*)$/.exec(body);
-    if (directive) { meta[directive[1]] = decode(directive[2]); continue; }
+    if (directive) { once(directive[1]); meta[directive[1]] = decode(directive[2]); continue; }
     const block = /^accDescr\s*\{\s*(.*)$/.exec(body);
     if (block) {
+      once('accDescr');
       const end = block[1].indexOf('}');
-      if (end >= 0) meta.accDescr = decode(block[1].slice(0, end).trim());
-      else description = [block[1]];
+      if (end < 0) { description = [block[1]]; continue; }
+      meta.accDescr = decode(block[1].slice(0, end).trim());
+      const rest = block[1].slice(end + 1).trim();
+      if (rest && !rest.startsWith('%%')) report('UNEXPECTED_TEXT', `Unexpected text after this statement: ${rest}`);
       continue;
     }
     const title = /^title(?:\s*:\s*|\s+|$)/.exec(body);
     if (title && !OPERATORS.some(([pattern]) => match(pattern, body, title[0].length)) && !match(LABELED_FLOW, body, title[0].length)) {
+      once('title');
       meta.title = decode(unquote(body.slice(title[0].length).replace(/(^|\s)%%.*$/, '').trim()));
       continue;
     }
@@ -434,7 +489,8 @@ export function readBpmnBeta(source) {
       }
       if (flow.kind === 'message') {
         const from = src ? src.poolId : flow.source;
-        if (from !== undefined && from === (tgt ? tgt.poolId : flow.target)) warn('MESSAGE_FLOW_SAME_POOL', `The message from "${name(flow.source)}" to "${name(flow.target)}" stays inside one pool. Use -->.`, at);
+        // Elements outside every pool belong to one process, whose pool is not drawn.
+        if (from === (tgt ? tgt.poolId : flow.target)) warn('MESSAGE_FLOW_SAME_POOL', `The message from "${name(flow.source)}" to "${name(flow.target)}" stays inside one ${from === undefined ? 'process' : 'pool'}. Use -->.`, at);
         const gateway = [src, tgt].find((n) => n?.kind === 'gateway');
         if (gateway) warn('MESSAGE_FLOW_ON_GATEWAY', `A message flow cannot connect to gateway "${name(gateway.id)}". Use a task or an event.`, at);
         if (src?.kind === 'event' && !carriesMessage(src, 'out')) warn('MESSAGE_FLOW_ON_EVENT', `Event "${name(src.id)}" cannot send a message. Only throw:message and end:message can.`, at);
@@ -442,7 +498,7 @@ export function readBpmnBeta(source) {
         continue;
       }
       if (!SEQUENCE.includes(flow.kind) || !src || !tgt) continue;
-      if (src.poolId && tgt.poolId && src.poolId !== tgt.poolId) warn('CROSS_POOL_SEQUENCE_FLOW', `The sequence flow from "${name(src.id)}" to "${name(tgt.id)}" crosses pools. Use ~~>.`, at);
+      if (src.poolId !== tgt.poolId) warn('CROSS_POOL_SEQUENCE_FLOW', `The sequence flow from "${name(src.id)}" to "${name(tgt.id)}" crosses pools. Use ~~>.`, at);
       if (src.parentId !== tgt.parentId) warn('FLOW_CROSSES_SUBPROCESS', `The flow from "${name(src.id)}" to "${name(tgt.id)}" crosses a sub-process border. Connect the sub-process itself.`, at);
       if (tgt.kind === 'event' && (tgt.position === 'start' || tgt.attachedTo !== undefined)) warn('START_EVENT_INFLOW', `Nothing can flow into the ${tgt.position === 'start' ? 'start' : 'boundary'} event "${name(tgt.id)}".`, at);
       if (src.kind === 'event' && src.position === 'end') warn('END_EVENT_OUTFLOW', `End event "${name(src.id)}" has an outgoing sequence flow.`, at);
@@ -464,6 +520,15 @@ export function readBpmnBeta(source) {
       const out = flows.filter((f) => f.source === node.id && f.kind !== 'message');
       if (node.kind !== 'note' && node.attachedTo === undefined && !connected.has(node.id)) {
         warn('ORPHAN_NODE', `"${node.label || node.id}" (${node.kind}) is not connected to anything.`, at);
+      }
+      if (node.attachedTo !== undefined) {
+        const wrong = !node.subtype ? 'has no trigger, so nothing sets it off. Write boundary:timer or another trigger.'
+          : node.subtype === 'cancel' && byId.get(node.attachedTo)?.kind !== 'subprocess' ? 'can only sit on a sub-process.'
+            : node.subtype === 'compensation' && out.some((f) => SEQUENCE.includes(f.kind)) ? 'leads to its handler with ---, not with a sequence flow.' : null;
+        if (wrong) {
+          warn('BOUNDARY_EVENT_MISUSED', `Boundary event "${node.label || node.id}" ${wrong}`, at);
+          continue;
+        }
       }
       // Compensation leads to its handler by an association, or stands alone.
       if (node.attachedTo !== undefined && node.subtype !== 'compensation' && !out.length) {

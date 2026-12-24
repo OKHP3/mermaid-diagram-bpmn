@@ -1,13 +1,14 @@
 pns_version: "0.1"
 process_id: proc-onboard-001
 process_name: New Employee System Access Provisioning
+department: Finance
 process_owner_role_id: it-manager
 version: "1.0"
 status: modeled
 babok_core_concepts:
   change: IT onboarding requires a repeatable and audited system access provisioning workflow.
   need: A structured provisioning process that ensures new employees receive correct access on day one.
-  solution: A two-step provisioning workflow where HR triggers and IT executes access setup in the identity system.
+  solution: A three-step provisioning workflow where HR triggers, IT executes and IT confirms access setup in the identity system.
   stakeholders: HR administrators, IT provisioning team, new employees, and IT security team.
   value: Consistent access provisioning reduces first-day delays and eliminates manual follow-up requests.
   context: All new employee system access must be provisioned through the approved identity management platform.
@@ -32,6 +33,9 @@ sections:
       - id: act-002
         description: Create user account and assign access profile in the identity management platform.
         actor_role_id: it-provisioner
+      - id: act-003
+        description: Confirm working access with the hiring manager and close the starter request.
+        actor_role_id: it-provisioner
   roles_and_raci:
     roles:
       - role_id: hr-admin
@@ -49,6 +53,13 @@ sections:
         informed:
           - it-provisioner
       - activity_id: act-002
+        responsible:
+          - it-provisioner
+        accountable: it-manager
+        consulted: []
+        informed:
+          - hr-admin
+      - activity_id: act-003
         responsible:
           - it-provisioner
         accountable: it-manager

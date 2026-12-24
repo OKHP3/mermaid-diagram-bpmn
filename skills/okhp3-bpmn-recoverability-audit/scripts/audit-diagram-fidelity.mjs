@@ -13,8 +13,18 @@
  * Named export: auditDiagramFidelity({ pns, pir }) -> { valid, errors, warnings, report }
  */
 
-import { loadFile } from './parse-yaml-minimal.mjs';
+import { loadDocument } from './parse-yaml-minimal.mjs';
+import { toYaml } from './write-yaml-minimal.mjs';
 import { normalizePns } from './pns-shape.mjs';
+
+/**
+ * Whether anything is filled in. A map of nulls, blanks and "no" answers is still
+ * empty, and so is one that only says what could not be recovered.
+ */
+const MARKERS = new Set(['unrecoverable_from_diagram', 'note']);
+const hasContent = (value) => (value && typeof value === 'object'
+  ? Object.entries(value).some(([key, entry]) => !MARKERS.has(key) && hasContent(entry))
+  : value !== undefined && value !== null && value !== false && value !== '');
 
 // ─── Per-section "is there real content here" checks ────────────────────────
 // Keyed narrowly (section.subfield) so two rows in the same pns.yaml section
@@ -39,11 +49,14 @@ const SECTION_POPULATED_CHECKS = {
     !!a?.preconditions || !!a?.postconditions
   ),
   'roles_and_raci.roles': (pns) => (pns?.roles_and_raci?.roles || []).length > 0,
+  // The reversal's own lane placeholders, questions and history line are not claims.
   'roles_and_raci.raci': (pns) => (pns?.roles_and_raci?.raci_matrix || []).some(e =>
-    !!e?.accountable ||
-    (Array.isArray(e?.responsible) && e.responsible.length > 0) ||
-    (Array.isArray(e?.consulted) && e.consulted.length > 0) ||
-    (Array.isArray(e?.informed) && e.informed.length > 0)
+    e?.accountable_confidence !== 'inferred_from_lane_placeholder' && (
+      !!e?.accountable ||
+      (Array.isArray(e?.responsible) && e.responsible.length > 0) ||
+      (Array.isArray(e?.consulted) && e.consulted.length > 0) ||
+      (Array.isArray(e?.informed) && e.informed.length > 0)
+    )
   ),
   'business_rules.description': (pns) => (pns?.business_rules || []).some(r => !!r?.description),
   'business_rules.source': (pns) => (pns?.business_rules || []).some(r => !!r?.source || !!r?.rationale),
@@ -55,10 +68,10 @@ const SECTION_POPULATED_CHECKS = {
   'systems_and_integrations.core': (pns) => (pns?.systems_and_integrations || []).length > 0,
   'kpis.core': (pns) => (pns?.kpis || []).length > 0,
   'controls_and_compliance.core': (pns) => (pns?.controls_and_compliance || []).length > 0,
-  'open_questions.core': (pns) => (pns?.open_questions || []).length > 0,
-  'babok_core_concepts.core': (pns) => !!(pns?.babok_core_concepts && Object.values(pns.babok_core_concepts).some(v => !!v)),
-  'revision_history.core': (pns) => (pns?.revision_history || []).length > 0,
-  'validation.core': (pns) => !!(pns?.validation && Object.keys(pns.validation).length > 0),
+  'open_questions.core': (pns) => (pns?.open_questions || []).some(q => !String(q?.id ?? '').startsWith('oq-diagram-')),
+  'babok_core_concepts.core': (pns) => hasContent(pns?.babok_core_concepts),
+  'revision_history.core': (pns) => (pns?.revision_history || []).some(r => !String(r?.author_role ?? '').startsWith('okhp3-bpmn-to-process-narrative')),
+  'validation.core': (pns) => hasContent(pns?.validation),
 };
 
 // ─── The recoverability boundary table ───────────────────────────────────────
@@ -300,7 +313,7 @@ export function auditDiagramFidelity({ pns: input, pir } = {}) {
 const USAGE = 'Usage: node audit-diagram-fidelity.mjs --pns <pns.yaml> [--pir <pir.yaml>]';
 
 /**
- * Prints the report as JSON (which is also YAML) and warnings on stderr.
+ * Prints fidelity-report.yaml content and warnings on stderr.
  * Exit 0: audited. Exit 1: audit errors. Exit 2: bad arguments or an unreadable file.
  */
 async function main(argv) {
@@ -318,17 +331,16 @@ async function main(argv) {
   const opts = {};
   for (const [name, path] of Object.entries(paths)) {
     try {
-      opts[name] = await loadFile(path);
+      opts[name] = await loadDocument(path, name === 'pns'
+        ? ['pns_version', 'pns_schema_version', 'process_id', 'process_name', 'activity_sequence', 'sections']
+        : undefined);
     } catch (error) {
       stop(`Cannot read the --${name} file ${path}: ${error.message}`);
-    }
-    if (typeof opts[name] !== 'object' || !opts[name] || Array.isArray(opts[name])) {
-      stop(`The --${name} file ${path} does not hold a map of fields.`);
     }
   }
 
   const result = auditDiagramFidelity(opts);
-  console.log(JSON.stringify(result.report, null, 2));
+  process.stdout.write(toYaml(result.report));
   for (const w of result.warnings) console.error('WARN:', w);
   for (const e of result.errors) console.error('ERROR:', e);
   if (result.errors.length > 0) process.exitCode = 1;

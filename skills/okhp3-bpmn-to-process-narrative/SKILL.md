@@ -6,7 +6,7 @@ compatibility: "Reading a bpmn-beta.mmd file and reconstructing the PNS sections
 metadata:
   bp_skill_version: "0.3.0"
   status: "recommended-extension"
-  version: "0.2.0"
+  version: "0.2.1"
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-diagramming"
@@ -95,6 +95,8 @@ Apply this contract on every run so the artifact is trustworthy and reusable:
 4. Validate the result with the bundled script or fixture when available. Report validation status, warnings, and any manual review still required.
 5. Stop and request the missing input when a boundary, approval authority, or safety-critical rule cannot be inferred. A partial artifact with clearly marked open questions is safer than a confident fabrication.
 
+The script writes nothing when the diagram has errors or no activities.
+
 If `scripts/reverse-bpmn-beta.mjs` cannot run, walk the diagram by hand against `references/reversal-mapping.md` and state in the output that automated reversal was not run.
 
 ---
@@ -138,6 +140,8 @@ Evidence status is `live` for structural/test correctness and `not-run` for a
 with-skill/without-skill uplift benchmark or protected release holdout.
 
 Version 0.2.0 reads the current `bpmn-beta` language and adds events, exception paths, data, annotations and flows to the draft. Classified minor per the versioning table.
+
+Version 0.2.1: the script writes nothing for a diagram with errors or without activities. Classified patch per the versioning table.
 
 ---
 

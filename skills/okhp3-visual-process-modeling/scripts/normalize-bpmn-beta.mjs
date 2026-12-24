@@ -5,7 +5,7 @@
  * no id, label, flow or comment can be lost. A file with errors is left as it is.
  * No external dependencies. Run with: node scripts/normalize-bpmn-beta.mjs <in.mmd> [out.mmd]
  */
-
+import { readBpmnBeta } from './bpmn-beta-reader.mjs';
 import { validateBpmnBeta } from './validate-bpmn-beta.mjs';
 
 /**
@@ -61,6 +61,7 @@ if (process.argv[1]?.endsWith('normalize-bpmn-beta.mjs')) {
     }
     try {
       const code = readFileSync(file, 'utf8');
+      if (!readBpmnBeta(code).nodes.length) throw new Error(`${file} has no bpmn-beta elements to normalize`);
       const { normalized, changes } = normalizeBpmnBeta(code);
       console.log(changes.length ? changes.join('\n') : 'No changes needed. Diagram is already normalized.');
       if (outFile) {

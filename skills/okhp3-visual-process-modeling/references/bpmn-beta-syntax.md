@@ -36,6 +36,8 @@ g1 ==> e2: "no"
 
 - Ids are letters, digits, `_`, and `-` between them. Element ids are unique. Lane ids are unique within their pool.
 - Labels are in double quotes. Inside a label, `#quot;` is a double quote and `<br/>` is a line break.
+- A flow label ends its line: write the next flow on a new line, give a flow one label only, and quote a label that holds an arrow.
+- A second `bpmn-beta`, title or description is reported: the first is ignored or replaced.
 - Declare every element, then connect ids. A flow never holds a label or a shape in place of an id.
 
 ## Events
@@ -65,7 +67,7 @@ A trigger follows a colon, as in `start:timer`. BPMN does not allow every trigge
 | `multiple` | yes | yes | yes | yes | yes |
 | `parallel-multiple` | yes | yes | | yes | |
 
-A **boundary event** is how you show a timeout, an error or a cancellation on a task, sub-process or call activity. It names its activity after `on`. It stops the activity unless the line ends in `non-interrupting`. Nothing flows into it.
+A **boundary event** is how you show a timeout, an error or a cancellation on a task, sub-process or call activity. It names its activity after `on`. It stops the activity unless the line ends in `non-interrupting`, which `error`, `cancel` and `compensation` do not allow. Nothing flows into it. It needs a trigger; `cancel` sits only on a sub-process, and `compensation` leads to its handler with `---`.
 
 ```
 bpmn-beta
@@ -214,6 +216,8 @@ t2 ~~> courier: "pickup request"
 | `==>` out of an event, an `and` gateway or an `event-gateway` | `-->`. None of them chooses a path by condition. |
 | `~~>` to or from any other event | Receive with `start:message`, `intermediate:message` or `boundary:message`; send with `throw:message` or `end:message` |
 | `-->` or `~~>` to `data`, `store` or `note` | `..>` for data and stores, `---` for notes |
+| `boundary` without a trigger, `boundary:cancel` on a task, or `-->` out of `boundary:compensation` | Name a trigger; use `cancel` on a sub-process only; lead to a compensation handler with `---` |
+| `-->` from a pool to an element outside every pool, or `~~>` between two elements outside every pool | Put the element in a pool, or use `-->` within one process |
 | A boundary event that nothing follows | Add the flow for what happens then (not needed for `boundary:compensation`) |
 | An `event-gateway` leading to a gateway, a send or an ordinary task | A catching `intermediate` event or `task:receive` first |
 | `~~>` inside one pool | `-->` |

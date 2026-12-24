@@ -49,7 +49,7 @@ Generate a structured elicitation question plan and facilitate evidence-based pr
 
 ## Question Plan Generation
 
-`scripts/generate-question-plan.mjs` reads the PIR and generates targeted questions for each incomplete section.
+`node scripts/generate-question-plan.mjs pir.yaml > question-plan.yaml` reads the PIR and writes targeted questions for each incomplete section and each open question, whether it is written as a string or with a `question` field.
 
 ### Question categories
 
@@ -88,7 +88,7 @@ Generate a structured elicitation question plan and facilitate evidence-based pr
 
 ## Elicitation Notes Template
 
-The `elicitation-notes.md` output contains:
+No script writes `elicitation-notes.md`. Write it yourself during or after the session, with:
 - Session metadata (date, participants, facilitator, method)
 - Answers mapped to PIR sections
 - Verbatim quotes for business rules
@@ -134,7 +134,7 @@ No `evals/evals.json` exists for this skill yet, and none of the five root-level
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a discovery-time boundary against `okhp3-process-intake-and-scope` (the two skills' triggers overlap on "help me ask about this process"). Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
-Version 0.3.0: the command line reads the whole PIR. Before, it kept only the process ID and asked for everything again. Classified minor per the versioning table.
+Version 0.3.0: the command line reads the whole PIR. Before, it kept only the process ID and asked for everything again. The command line prints YAML and reads open questions written as plain strings. Classified minor per the versioning table.
 
 ---
 
