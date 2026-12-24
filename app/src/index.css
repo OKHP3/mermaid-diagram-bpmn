@@ -165,6 +165,8 @@
   body { @apply font-sans antialiased bg-background text-foreground; }
   h1, h2 { font-family: var(--app-font-display); }
   code, pre, textarea.code-area { font-family: var(--app-font-mono); }
+  /* The font would draw --> and ~~> as arrows. Readers have to see what to type. */
+  code, pre, textarea, .font-mono { font-variant-ligatures: none; }
 }
 
 /* ================================================================== *
@@ -215,6 +217,10 @@
 
   .forge-main {
     @apply flex-1 flex flex-col;
+  }
+  /* A centered page in a flex column is as wide as its content unless told otherwise. */
+  .forge-main > * {
+    width: 100%;
   }
 
   .forge-footer {

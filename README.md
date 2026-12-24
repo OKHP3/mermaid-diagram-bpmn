@@ -1,12 +1,12 @@
-# BPMN for Mermaid — bpmn-beta + BP-SKILL Agent Suite
+# BPMN for Mermaid: bpmn-beta and the BP-SKILL agent suite
 
 **Text-first. Standards-aware. Git-native.**
 
 This repository contains three related assets:
 
-1. **bpmn-beta** — a text-first DSL for BPMN process diagrams, designed as a Mermaid diagram-type contribution. No XML. No bpmn-js runtime dependency. Write process models as a Markdown code fence.
+1. **bpmn-beta**: a text-first DSL for BPMN process diagrams, drawn by a Mermaid 13 plugin. No XML and no BPMN runtime. Process models live next to your code and diff like it.
 
-2. **A React playground app** — live parser, SVG renderer, DSL reference, architecture notes, roadmap, Agent Skills browser, and individual skill detail pages. Deployed at [okhp3.github.io/mermaid-diagram-bpmn](https://okhp3.github.io/mermaid-diagram-bpmn/).
+2. **A playground app**: a live workbench, the DSL reference, worked examples, and the Agent Skills browser. Deployed at [okhp3.github.io/mermaid-diagram-bpmn](https://okhp3.github.io/mermaid-diagram-bpmn/).
 
 3. **BP-SKILL v0.3**: a 15-skill Business Process Agent Skill Suite packaged in the Agent Skills open standard. The repository also carries four supplemental packages outside the 15-skill pipeline. `bpmn-beta` is the visual output layer of a broader business process documentation methodology.
 
@@ -136,10 +136,10 @@ Paste this into the [live playground](https://okhp3.github.io/mermaid-diagram-bp
 
 BPMN for Mermaid is the **process-structure and notation layer** of the OKHP³ Visual Language Stack. Related components:
 
-- **ReFolDec** — recursive fold/unfold transformation theory; `bpmn-beta` is a concrete instance
-- **Mermaid Theme Builder** — visual governance, renderer profiles, and palette contracts for diagram output
-- **skillz / BP-SKILL** — executable agent workflows covering the full process lifecycle (this repo)
-- **OverKill Hill** — public narrative and routing surface for the stack
+- **ReFolDec**: recursive fold/unfold transformation theory; `bpmn-beta` is a concrete instance
+- **Mermaid Theme Builder**: visual governance, renderer profiles, and palette contracts for diagram output
+- **skillz / BP-SKILL**: executable agent workflows covering the full process lifecycle (this repo)
+- **OverKill Hill**: public narrative and routing surface for the stack
 
 See [docs/strategy.md](./docs/strategy.md#okhp³-visual-language-stack) for the full stack positioning, process lifecycle, and scope separations.
 
@@ -157,7 +157,6 @@ See [docs/strategy.md](./docs/strategy.md#okhp³-visual-language-stack) for the 
 | [Architecture](https://okhp3.github.io/mermaid-diagram-bpmn/architecture) | Parser, layout, drawing and plugin design |
 | [Roadmap](https://okhp3.github.io/mermaid-diagram-bpmn/roadmap) | What ships next |
 | [Replit dev surface](https://replit.com/t/overkill-hill/repls/BPMN-for-Mermaid) | Active development workspace |
-| [Notion book spine](https://www.notion.so/overkillhill/BPMN-for-Mermaid-bpmn-beta-Diagram-Type-Proposal-357812e0ced481c88b20d2eb493dc775) | PRD, DSL spec, decisions, and project tracker |
 | [Strategy doc](docs/strategy.md) | Positioning, thesis, upstream engagement plan |
 | [Version checklist](docs/version-checklist.md) | Completion criteria for each release |
 | [Technology inventory](docs/technology-inventory.md) | Current and latest stable technology versions |
@@ -213,31 +212,31 @@ BP-SKILL packages the business process documentation lifecycle as 15 core SKILL.
 ### The pipeline
 
 ```text
-LAYER 1 — DISCOVERY
+LAYER 1: DISCOVERY
   01 okhp3-process-intake-and-scope
   02 okhp3-stakeholder-and-role-mapping
   03 okhp3-elicitation-interviews
 
-LAYER 2 — NARRATIVE
+LAYER 2: NARRATIVE
   04 okhp3-as-is-process-capture
   05 okhp3-process-narrative-authoring
   07 okhp3-process-gap-exception-analysis
   08 okhp3-future-state-change-strategy
   10 okhp3-process-validation-scoring
 
-LAYER 3 — VISUAL AND DECISION MODELING
+LAYER 3: VISUAL AND DECISION MODELING
   06 okhp3-visual-process-modeling
   09 okhp3-decision-model-authoring
 
-LAYER 4 — OPERATIONAL
+LAYER 4: OPERATIONAL
   11 okhp3-process-measures-controls
   12 okhp3-sop-work-instructions
 
-LAYER 5 — GOVERNANCE
+LAYER 5: GOVERNANCE
   13 okhp3-raci-governance-matrix
   14 okhp3-sipoc-generation
 
-LAYER 6 — PUBLICATION
+LAYER 6: PUBLICATION
   15 okhp3-publication-handoff-packaging
 ```
 
@@ -295,14 +294,14 @@ pnpm --filter @workspace/mermaid-diagram-bpmn run skill:generate
 
 This project welcomes contributions in three areas:
 
-**bpmn-beta DSL** — syntax proposals, shape corrections, pool/lane improvements, and plugin compatibility work. Open an issue first for syntax changes because syntax stability is the gating concern for upstream Mermaid submission.
+**bpmn-beta DSL**: syntax proposals, shape corrections, pool/lane improvements, and plugin compatibility work. Open an issue first for syntax changes because syntax stability is the gating concern for upstream Mermaid submission.
 
-**BP-SKILL agent skills** — new skills, skill improvements, additional variable file schemas, and eval fixtures. Read [docs/bp-skill-contributing.md](./docs/bp-skill-contributing.md) before submitting.
+**BP-SKILL agent skills**: new skills, skill improvements, additional variable file schemas, and eval fixtures. Read [docs/bp-skill-contributing.md](./docs/bp-skill-contributing.md) before submitting.
 
-**React playground app** — UI improvements, new pages, accessibility improvements, and example coverage. Match the existing component patterns and styling tokens.
+**React playground app**: UI improvements, new pages, accessibility improvements, and example coverage. Match the existing component patterns and styling tokens.
 
 All contributions must pass `pnpm --filter @workspace/mermaid-diagram-bpmn run test`, `pnpm run typecheck`, and `pnpm build` before review.
 
 ## License
 
-MIT — see [LICENSE](./LICENSE).
+MIT. See [LICENSE](./LICENSE).

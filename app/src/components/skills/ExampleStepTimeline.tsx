@@ -62,7 +62,7 @@ export function ExampleStepTimeline({
 
             {/* Step card */}
             <div
-              className="flex-1 rounded-xl border border-border bg-card overflow-hidden mb-0"
+              className="flex-1 min-w-0 rounded-xl border border-border bg-card overflow-hidden mb-0"
               style={{ "--layer-color": layerColor } as CSSProperties}
             >
               {/* Card header */}
@@ -89,7 +89,7 @@ export function ExampleStepTimeline({
               {/* Card body */}
               <div className="divide-y divide-border">
                 {/* Trigger */}
-                <div className="px-4 py-3 grid grid-cols-[80px_1fr] sm:grid-cols-[100px_1fr] gap-x-4 gap-y-1 items-start">
+                <div className="px-4 py-3 grid grid-cols-[80px_minmax(0,1fr)] sm:grid-cols-[100px_minmax(0,1fr)] gap-x-4 gap-y-1 items-start">
                   <span className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/60 mt-0.5 shrink-0">Trigger</span>
                   <p className="text-xs text-muted-foreground italic leading-relaxed">
                     &ldquo;{step.triggerUsed}&rdquo;
@@ -97,7 +97,7 @@ export function ExampleStepTimeline({
                 </div>
 
                 {/* Input */}
-                <div className="px-4 py-3 grid grid-cols-[80px_1fr] sm:grid-cols-[100px_1fr] gap-x-4 items-start">
+                <div className="px-4 py-3 grid grid-cols-[80px_minmax(0,1fr)] sm:grid-cols-[100px_minmax(0,1fr)] gap-x-4 items-start">
                   <span className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/60 mt-0.5 shrink-0">Input</span>
                   <div>
                     <p className="text-[9px] font-mono text-muted-foreground/70 mb-1">{step.inputLabel}</p>
@@ -108,7 +108,7 @@ export function ExampleStepTimeline({
                 </div>
 
                 {/* Output */}
-                <div className="px-4 py-3 grid grid-cols-[80px_1fr] sm:grid-cols-[100px_1fr] gap-x-4 items-start">
+                <div className="px-4 py-3 grid grid-cols-[80px_minmax(0,1fr)] sm:grid-cols-[100px_minmax(0,1fr)] gap-x-4 items-start">
                   <span className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/60 mt-0.5 shrink-0">Output</span>
                   <div>
                     <p className="text-[9px] font-mono text-muted-foreground/70 mb-1">{step.outputLabel}</p>

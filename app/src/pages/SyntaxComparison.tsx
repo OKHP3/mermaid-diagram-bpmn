@@ -324,14 +324,14 @@ function CodeBlock({ label, tag, tagClass, code, lineCount, charCount }: {
 }) {
   return (
     <div className="rounded-lg border border-border overflow-hidden flex flex-col">
-      <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-border bg-muted/50">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-border bg-muted/50">
         <div className="flex items-center gap-2 min-w-0">
           <div className="flex gap-1.5 shrink-0">
             <div className="w-2.5 h-2.5 rounded-full bg-muted-foreground/30" />
             <div className="w-2.5 h-2.5 rounded-full bg-muted-foreground/30" />
             <div className="w-2.5 h-2.5 rounded-full bg-muted-foreground/30" />
           </div>
-          <span className="text-xs font-semibold text-foreground truncate">{label}</span>
+          <span className="text-xs font-semibold text-foreground">{label}</span>
         </div>
         <span className={`shrink-0 text-xs px-1.5 py-0.5 rounded border font-mono ${tagClass}`}>{tag}</span>
       </div>

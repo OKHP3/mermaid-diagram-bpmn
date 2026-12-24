@@ -52,8 +52,8 @@ export interface BpmnRendererProps {
    * - Pass `false` to suppress the hint entirely.
    */
   interactivityHint?: string | false;
-  /** Node IDs that should render with a dashed border (e.g. extension/optional skills). */
-  dottedNodeIds?: string[];
+  /** Activities outlined in the accent color. A dashed outline would mean an event sub-process. */
+  accentNodeIds?: string[];
 }
 
 function drawingOf(source: string) {
@@ -70,7 +70,7 @@ function drawingOf(source: string) {
   };
 }
 
-export function BpmnRenderer({ source, nodeLinks, nodeTooltips, interactivityHint, dottedNodeIds }: BpmnRendererProps) {
+export function BpmnRenderer({ source, nodeLinks, nodeTooltips, interactivityHint, accentNodeIds }: BpmnRendererProps) {
   const [, navigate] = useLocation();
   const [hoveredNode, setHoveredNode] = useState<string | null>(null);
   const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -143,7 +143,7 @@ export function BpmnRenderer({ source, nodeLinks, nodeTooltips, interactivityHin
         <g aria-hidden="true">
           {item.prims.map(shape)}
           {interactive && activity && hoveredNode === item.id && overlay('bpmn-task-hover')}
-          {activity && dottedNodeIds?.includes(item.id) && overlay('bpmn-task-ext')}
+          {activity && accentNodeIds?.includes(item.id) && overlay('bpmn-task-accent')}
         </g>
       </g>
     );

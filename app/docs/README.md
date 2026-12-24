@@ -2,7 +2,7 @@
 
 > **Status:** Contributor prototype. DSL unstable before 1.0. A documented BPMN 2.0 descriptive subset. No BPMN XML. No bpmn-js runtime.
 
-An external Mermaid diagram type for business process modeling. Text-first, version-controllable, Markdown-compatible. Write BPMN the way you write flowcharts: then commit it.
+An external Mermaid diagram type for business process modeling. Text-first, version-controllable, Markdown-compatible. Write BPMN the way you write flowcharts, then commit it.
 
 ---
 

@@ -11,8 +11,11 @@ import type { Ink } from './bpmn-scene';
 export interface BpmnThemeOptions {
   lineColor: string;
   mainBkg: string;
+  /** Outlines of events, activities, gateways and data. */
   nodeBorder: string;
   clusterBkg: string;
+  /** Outlines of pools and lanes. */
+  clusterBorder: string;
   textColor: string;
   primaryColor: string;
   fontFamily?: string;
@@ -24,7 +27,7 @@ export function getStyles(options: BpmnThemeOptions): string {
   const monoFontFamily = options.monoFontFamily ?? "var(--app-font-mono, 'JetBrains Mono', monospace)";
   const inks: Record<Ink, string> = {
     none: 'none', node: options.mainBkg, border: options.nodeBorder, accent: options.primaryColor,
-    ink: options.textColor, line: options.lineColor, text: options.textColor, frame: options.nodeBorder,
+    ink: options.textColor, line: options.lineColor, text: options.textColor, frame: options.clusterBorder,
     header: options.clusterBkg, chip: options.mainBkg,
   };
   const rules = Object.entries(PAINT).map(([name, paint]) => {
@@ -39,16 +42,19 @@ export function getStyles(options: BpmnThemeOptions): string {
   return `
 ${rules.join('\n')}
     .bpmn-task-hover { fill: ${options.primaryColor}; fill-opacity: 0.12; stroke: ${options.primaryColor}; stroke-width: 2; pointer-events: none; }
-    .bpmn-task-ext { fill: none; stroke: ${options.nodeBorder}; stroke-width: 2; stroke-dasharray: 5 3; pointer-events: none; }
+    .bpmn-task-accent { fill: none; stroke: ${options.primaryColor}; stroke-width: 2.4; pointer-events: none; }
   `;
 }
 
+// The outlines carry the meaning of a BPMN diagram, so they need the contrast of text
+// (WCAG 2.2, 1.4.11 asks for 3:1). The site's own border color has 1.4:1.
 // Used by the playground (CSS custom properties are resolved by Tailwind in the browser DOM).
 export const LIGHT_THEME: BpmnThemeOptions = {
   lineColor: 'hsl(var(--foreground))',
   mainBkg: 'hsl(var(--card))',
-  nodeBorder: 'hsl(var(--border))',
+  nodeBorder: 'hsl(var(--foreground))',
   clusterBkg: 'hsl(var(--muted))',
+  clusterBorder: 'hsl(var(--muted-foreground))',
   textColor: 'hsl(var(--foreground))',
   primaryColor: 'hsl(var(--primary))',
 };
@@ -58,8 +64,9 @@ export const LIGHT_THEME: BpmnThemeOptions = {
 export const EXPORT_THEME: BpmnThemeOptions = {
   lineColor: '#0f172a',
   mainBkg: '#f6f2ee',
-  nodeBorder: '#e9d4af',
+  nodeBorder: '#0f172a',
   clusterBkg: '#e9e4dd',
+  clusterBorder: '#84735b',
   textColor: '#0f172a',
   primaryColor: '#c46a2c',
   // Exports must not depend on the app's bundled DM Sans / JetBrains Mono
@@ -69,35 +76,3 @@ export const EXPORT_THEME: BpmnThemeOptions = {
   fontFamily: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif",
   monoFontFamily: "ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', 'Courier New', monospace",
 };
-
-// Fallback theme with concrete values for Mermaid's SVG context where CSS
-// custom properties defined by Tailwind are not available.
-export const MERMAID_FALLBACK_THEME: BpmnThemeOptions = {
-  primaryColor: '#111827',   /* near-black node fill  */
-  lineColor:    '#c46a2c',   /* rust-orange           */
-  mainBkg:      '#111827',   /* near-black — matches primaryColor, canonical sibling value */
-  nodeBorder:   '#c46a2c',   /* rust-orange border    */
-  clusterBkg:   '#0d1117',   /* deep workbench        */
-  textColor:    '#e5e7eb',   /* near-white text       */
-};
-
-/**
- * Build a BpmnThemeOptions object from Mermaid's themeVariables config block.
- *
- * Mermaid passes its resolved themeVariables to the diagram's `styles` provider.
- * The keys below match Mermaid's own theme variable names:
- *   https://mermaid.js.org/config/theming.html
- *
- * Falls back to MERMAID_FALLBACK_THEME values for any missing key.
- */
-export function buildMermaidTheme(themeVariables?: Record<string, string>): BpmnThemeOptions {
-  const v = themeVariables ?? {};
-  return {
-    primaryColor:  v['primaryColor']      ?? MERMAID_FALLBACK_THEME.primaryColor,
-    lineColor:     v['lineColor']         ?? v['edgeLabelBackground'] ?? MERMAID_FALLBACK_THEME.lineColor,
-    mainBkg:       v['mainBkg']           ?? v['primaryColor']        ?? MERMAID_FALLBACK_THEME.mainBkg,
-    nodeBorder:    v['nodeBorder']        ?? v['lineColor']           ?? MERMAID_FALLBACK_THEME.nodeBorder,
-    clusterBkg:    v['clusterBkg']        ?? MERMAID_FALLBACK_THEME.clusterBkg,
-    textColor:     v['textColor']         ?? v['primaryTextColor']    ?? MERMAID_FALLBACK_THEME.textColor,
-  };
-}

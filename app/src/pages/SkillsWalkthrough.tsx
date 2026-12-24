@@ -29,7 +29,7 @@ const PIPELINE_EXTENSION_NODE_IDS: string[] = SKILLS
 
 const PIPELINE_BPMN = `bpmn-beta
 accTitle: BP-SKILL v0.3 — 15-Skill Pipeline
-accDescr: Business process documentation lifecycle from intake to publication. Core skills use a solid border; extension skills use a dashed border. Click any skill node to open its detail page.
+accDescr: Business process documentation lifecycle from intake to publication. Core skills have a dark border; extension skills have an orange border. Click any skill node to open its detail page.
 
 start s0 "Process Request"
 task:user sk01 "01 · Intake & Scope"
@@ -202,7 +202,7 @@ export default function SkillsWalkthrough() {
                 nodeLinks={PIPELINE_NODE_LINKS}
                 nodeTooltips={PIPELINE_NODE_TOOLTIPS}
                 interactivityHint="Click any skill to open its detail page"
-                dottedNodeIds={PIPELINE_EXTENSION_NODE_IDS}
+                accentNodeIds={PIPELINE_EXTENSION_NODE_IDS}
               />
             </div>
           </div>
@@ -218,13 +218,13 @@ export default function SkillsWalkthrough() {
             </span>
             <div className="flex items-center gap-1.5">
               <svg width="14" height="14" className="flex-shrink-0" aria-hidden="true">
-                <rect x="1" y="1" width="12" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-muted-foreground/60" />
+                <rect x="1" y="1" width="12" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-foreground" />
               </svg>
               <span className="text-[9px] text-muted-foreground font-mono">Core</span>
             </div>
             <div className="flex items-center gap-1.5">
               <svg width="14" height="14" className="flex-shrink-0" aria-hidden="true">
-                <rect x="1" y="1" width="12" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 2" className="text-muted-foreground/60" />
+                <rect x="1" y="1" width="12" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="2" className="text-primary" />
               </svg>
               <span className="text-[9px] text-muted-foreground font-mono">Extension</span>
             </div>

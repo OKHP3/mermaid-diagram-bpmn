@@ -457,7 +457,7 @@ export default function Roadmap() {
                       {step.deliverables.map((d, j) => (
                         <li key={j} className="flex items-start gap-2 text-xs text-muted-foreground leading-relaxed">
                           <span className="shrink-0 mt-1.5 w-1 h-1 rounded-full bg-muted-foreground/30" />
-                          {d}
+                          <span className="min-w-0">{d}</span>
                         </li>
                       ))}
                     </ul>

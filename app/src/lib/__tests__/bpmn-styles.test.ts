@@ -1,11 +1,7 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, it, expect } from 'vitest';
-import {
-  getStyles,
-  buildMermaidTheme,
-  LIGHT_THEME,
-  MERMAID_FALLBACK_THEME,
-  type BpmnThemeOptions,
-} from '../bpmn-styles';
+import { EXPORT_THEME, LIGHT_THEME, getStyles, type BpmnThemeOptions } from '../bpmn-styles';
 
 // Concrete theme used across structural tests so changes to LIGHT_THEME
 // (which uses CSS custom properties) don't break assertion matching.
@@ -14,6 +10,7 @@ const CONCRETE_THEME: BpmnThemeOptions = {
   mainBkg:      '#111111',
   nodeBorder:   '#222222',
   clusterBkg:   '#333333',
+  clusterBorder: '#777777',
   textColor:    '#444444',
   primaryColor: '#555555',
 };
@@ -28,7 +25,7 @@ describe('getStyles — required class names', () => {
     '.bpmn-event-end',
     '.bpmn-task',
     '.bpmn-task-hover',
-    '.bpmn-task-ext',
+    '.bpmn-task-accent',
     '.bpmn-call',
     '.bpmn-frame',
     '.bpmn-group',
@@ -82,8 +79,9 @@ describe('getStyles — color values are applied', () => {
     expect(css).toContain(`fill: ${CONCRETE_THEME.mainBkg}`);
   });
 
-  it('uses nodeBorder for task and pool stroke', () => {
-    expect(css).toContain(`stroke: ${CONCRETE_THEME.nodeBorder}`);
+  it('uses nodeBorder for tasks and clusterBorder for pools', () => {
+    expect(css).toContain(`.bpmn-task { fill: ${CONCRETE_THEME.mainBkg}; stroke: ${CONCRETE_THEME.nodeBorder}`);
+    expect(css).toContain(`.bpmn-pool { fill: none; stroke: ${CONCRETE_THEME.clusterBorder}`);
   });
 
   it('uses clusterBkg for pool-header and lane-header fill', () => {
@@ -134,72 +132,48 @@ describe('getStyles with LIGHT_THEME', () => {
   });
 });
 
-// ── buildMermaidTheme ─────────────────────────────────────────────────────────
+// ── Contrast ──────────────────────────────────────────────────────────────────
 
-describe('buildMermaidTheme', () => {
-  it('falls back to MERMAID_FALLBACK_THEME when called with no arguments', () => {
-    const theme = buildMermaidTheme();
-    expect(theme).toEqual(MERMAID_FALLBACK_THEME);
+describe('outlines are easy to see', () => {
+  /** WCAG 2.2 relative luminance. */
+  const luminance = (rgb: number[]) => {
+    const [r, g, b] = rgb.map(value => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: number[], b: number[]) => {
+    const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (light + 0.05) / (dark + 0.05);
+  };
+  const fromHex = (hex: string) => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255);
+  const fromHsl = (h: number, s: number, l: number) => [0, 8, 4].map(n => {
+    const k = (n + h / 30) % 12;
+    return l / 100 - (s / 100) * Math.min(l / 100, 1 - l / 100) * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+  });
+  const css = readFileSync(resolve(__dirname, '../../index.css'), 'utf-8');
+  /** The values of a custom property, first for the light palette and then for the dark one. */
+  const palettes = (value: string) => {
+    const name = /var\((--[\w-]+)\)/.exec(value)![1];
+    return [...css.matchAll(new RegExp(`^\\s*${name}:\\s*([\\d.]+)\\s+([\\d.]+)%\\s+([\\d.]+)%`, 'gm'))].slice(0, 2)
+      .map(match => fromHsl(Number(match[1]), Number(match[2]), Number(match[3])));
+  };
+
+  it('on the site, in light and dark mode (3:1)', () => {
+    for (const key of ['nodeBorder', 'clusterBorder', 'lineColor', 'primaryColor'] as const) {
+      const [lines, papers] = [palettes(LIGHT_THEME[key]), palettes(LIGHT_THEME.mainBkg)];
+      expect(lines).toHaveLength(2);
+      lines.forEach((line, i) => expect(contrast(line, papers[i]), `${key} in palette ${i}`).toBeGreaterThanOrEqual(3));
+    }
   });
 
-  it('falls back to MERMAID_FALLBACK_THEME when called with empty object', () => {
-    const theme = buildMermaidTheme({});
-    expect(theme).toEqual(MERMAID_FALLBACK_THEME);
-  });
-
-  it('uses provided primaryColor', () => {
-    const theme = buildMermaidTheme({ primaryColor: '#abcdef' });
-    expect(theme.primaryColor).toBe('#abcdef');
-  });
-
-  it('uses provided lineColor', () => {
-    const theme = buildMermaidTheme({ lineColor: '#112233' });
-    expect(theme.lineColor).toBe('#112233');
-  });
-
-  it('uses provided mainBkg', () => {
-    const theme = buildMermaidTheme({ mainBkg: '#aaaaaa' });
-    expect(theme.mainBkg).toBe('#aaaaaa');
-  });
-
-  it('falls back mainBkg to primaryColor when mainBkg is absent', () => {
-    const theme = buildMermaidTheme({ primaryColor: '#facade' });
-    expect(theme.mainBkg).toBe('#facade');
-  });
-
-  it('falls back lineColor to edgeLabelBackground when lineColor is absent', () => {
-    const theme = buildMermaidTheme({ edgeLabelBackground: '#ededed' });
-    expect(theme.lineColor).toBe('#ededed');
-  });
-
-  it('falls back nodeBorder to lineColor when nodeBorder is absent', () => {
-    const theme = buildMermaidTheme({ lineColor: '#778899' });
-    expect(theme.nodeBorder).toBe('#778899');
-  });
-
-  it('falls back textColor to primaryTextColor when textColor is absent', () => {
-    const theme = buildMermaidTheme({ primaryTextColor: '#ffffff' });
-    expect(theme.textColor).toBe('#ffffff');
-  });
-
-  it('applies all provided values at once', () => {
-    const vars = {
-      primaryColor: '#111',
-      lineColor:    '#222',
-      mainBkg:      '#333',
-      nodeBorder:   '#444',
-      clusterBkg:   '#555',
-      textColor:    '#666',
-    };
-    const theme = buildMermaidTheme(vars);
-    expect(theme.primaryColor).toBe('#111');
-    expect(theme.lineColor).toBe('#222');
-    expect(theme.mainBkg).toBe('#333');
-    expect(theme.nodeBorder).toBe('#444');
-    expect(theme.clusterBkg).toBe('#555');
-    expect(theme.textColor).toBe('#666');
+  it('in a downloaded SVG (3:1), on its own fill and on white', () => {
+    for (const key of ['nodeBorder', 'clusterBorder', 'lineColor', 'primaryColor'] as const) {
+      for (const paper of [EXPORT_THEME.mainBkg, '#ffffff']) {
+        expect(contrast(fromHex(EXPORT_THEME[key]), fromHex(paper)), `${key} on ${paper}`).toBeGreaterThanOrEqual(3);
+      }
+    }
   });
 });
+
 // ── .bpmn-text-muted: labels on connectors stay readable ─────────────────────
 
 describe('getStyles — labels on connectors', () => {
