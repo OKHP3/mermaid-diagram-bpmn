@@ -247,8 +247,13 @@ export function auditDiagramFidelity({ pns: input, pir } = {}) {
   // ─── Completeness verdict ───────────────────────────────────────────────
   const activities = pns?.activity_sequence?.activities || [];
   const roles = pns?.roles_and_raci?.roles || [];
+  // An intake of another process says nothing about this one.
+  const pirBelongs = !pir?.process_id || !pns?.process_id || String(pir.process_id).trim() === String(pns.process_id).trim();
+  if (pir && !pirBelongs) {
+    warnings.push(`The pir.yaml is for process "${pir.process_id}" and the PNS for "${pns.process_id}", so the pir.yaml was not counted.`);
+  }
   const pirQualifies = !!(
-    pir && pir.validation &&
+    pir && pirBelongs && pir.validation &&
     typeof pir.validation.completeness_score === 'number' &&
     pir.validation.completeness_score >= 70 &&
     pir.validation.ready_for_narrative === true

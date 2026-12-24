@@ -262,3 +262,13 @@ test('CLI exits 2 with a clear message for bad arguments and unreadable files', 
     assert.match(run.stderr, message);
   }
 });
+
+test('an intake of another process does not count', async () => {
+  const { auditDiagramFidelity } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/audit-diagram-fidelity.mjs')).href);
+  const pir = (process_id) => ({ process_id, validation: { completeness_score: 100, ready_for_narrative: true } });
+  const other = auditDiagramFidelity({ pns: { process_id: 'proc-a' }, pir: pir('proc-b') });
+  assert.equal(other.report?.completeness_verdict ?? other.completeness_verdict, 'insufficient');
+  assert.ok(other.warnings.some((w) => w.includes('proc-b')));
+  const same = auditDiagramFidelity({ pns: { process_id: 'proc-a' }, pir: pir('proc-a') });
+  assert.equal(same.report?.completeness_verdict ?? same.completeness_verdict, 'full');
+});

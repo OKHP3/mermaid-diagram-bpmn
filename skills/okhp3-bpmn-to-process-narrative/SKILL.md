@@ -31,7 +31,7 @@ metadata:
 
 ## Purpose
 
-Reconstruct a Process Narrative Specification from an existing Mermaid-native `bpmn-beta` diagram. This is the exact structural mirror of `okhp3-visual-process-modeling` (which goes `pns.yaml -> bpmn-beta.mmd`), run in the opposite direction: `bpmn-beta.mmd -> pns.yaml`.
+Reconstruct a Process Narrative Specification from an existing Mermaid-native `bpmn-beta` diagram. This is the exact structural mirror of `okhp3-visual-process-modeling` (which goes from a pns.yaml to a bpmn-beta.mmd), run in the opposite direction.
 
 A `bpmn-beta` diagram encodes real structure — tasks, gateways, lanes, flows — but it does not encode why a business rule exists, what a KPI target is, who is truly accountable versus merely performing a task, or what controls govern the process. This skill recovers everything the diagram genuinely supports and marks everything it does not as explicit, never invented.
 
@@ -62,7 +62,7 @@ A `bpmn-beta` diagram encodes real structure — tasks, gateways, lanes, flows �
 | Every event that is not on a boundary | `activity_sequence.events[]` | Yes: what it starts, waits for, emits or ends |
 | `boundary` events; error, escalation and cancel ends | `exception_paths[]` | Partial: trigger, activity and the steps that follow |
 | `xor`, `or`, `complex`, `event-gateway` | `decision_points[]` | Partial: outcomes yes; `criteria` (the actual rule) no |
-| `and` and joining gateways | **not decision points** | They split or join without choosing; their flows are kept |
+| `and` and joining gateways | `activity_sequence.structural_gateways[]`, **not decision points** | Yes: type, and whether it splits or joins. Their flows are kept |
 | Every flow, including messages and labels | `activity_sequence.flows[]` | Yes |
 | `data`, `store` | `activity_sequence.data_objects[]`, activity `inputs`/`outputs`; stores also `systems_and_integrations[]` | Partial: only what the author drew |
 | `note`, `group` | `activity_sequence.annotations[]`, `groups[]` | Yes |

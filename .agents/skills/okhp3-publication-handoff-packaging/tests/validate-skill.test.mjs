@@ -44,7 +44,7 @@ const FILES = [
   'scripts/build-publication-bundle.mjs',
   'assets/fixtures/handoff-manifest-example.yaml',
 ];
-for (const f of FILES) test(`exists: ${f}`, () => assert.ok(exists(f)));
+for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
 
 test('buildPublicationBundle exports named function', async () => {
   const mod = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/build-publication-bundle.mjs')).href);

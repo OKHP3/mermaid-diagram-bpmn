@@ -3,8 +3,9 @@ process_id: proc-purchase-order-approval
 process_name: "Purchase Order Approval"
 process_description: "Requester submits a PO request. Manager reviews and approves or rejects. Procurement issues the PO on approval."
 process_owner: null
+version: 0.1.0
 department: null
-status: draft
+status: draft-intake
 created_date: 2026-12-23
 last_modified_date: 2026-12-23
 pir_ref: null
@@ -156,11 +157,11 @@ activity_sequence:
     - from: g1
       to: t3
       kind: conditional
-      label: yes
+      label: "yes"
     - from: g1
       to: t4
       kind: conditional
-      label: no
+      label: "no"
     - from: t3
       to: e1
       kind: sequence
@@ -169,6 +170,7 @@ activity_sequence:
       to: e2
       kind: sequence
       label: null
+  structural_gateways: []
   data_objects: []
   annotations: []
   groups: []
@@ -233,9 +235,9 @@ decision_points:
     activity_id: t2
     criteria: null
     outcomes:
-      - label: yes
+      - label: "yes"
         next_activity: t3
-      - label: no
+      - label: "no"
         next_activity: t4
     gateway_type: exclusive
     unrecoverable_from_diagram:

@@ -57,7 +57,7 @@ Each entry in `business_rules[]`:
 |---|---|---|---|
 | `id` | string | yes | Stable rule identifier (e.g. `rule-001`) |
 | `description` | string | yes | Rule statement |
-| `source` | enum | yes | `policy \| regulation \| contract \| practice` |
+| `source` | enum | recommended | `policy \| regulation \| contract \| practice` |
 
 ## Exception Fields
 
@@ -67,8 +67,38 @@ Each entry in `exceptions[]`:
 |---|---|---|---|
 | `id` | string | yes | Stable exception identifier (e.g. `exc-001`) |
 | `description` | string | yes | Exception description |
-| `trigger` | string | yes | What causes this exception |
-| `handling` | string | yes | Recovery procedure |
+| `trigger` | string | recommended | What causes this exception |
+| `handling` | string | recommended | Recovery procedure |
+
+## Input and Output Fields
+
+Each entry in `inputs[]` and `outputs[]`. At least one of each is required.
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Stable identifier (e.g. `inp-001`, `out-001`) |
+| `name` | string | yes | What is received or produced |
+| `source` / `consumer` | string | recommended | Who sends an input, who receives an output |
+
+## System Fields
+
+Each entry in `systems[]`:
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `name` | string | yes | System or tool name |
+| `role` | enum | no | `source \| destination \| processor \| notification` |
+| `integration_type` | enum | no | `manual \| api \| batch \| ui` |
+
+## Control Fields
+
+Each entry in `controls[]`:
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `id` | string | yes | Stable identifier (e.g. `ctrl-001`) |
+| `type` | enum | yes | `approval \| audit \| segregation \| validation` |
+| `description` | string | yes | What is checked and by whom |
 
 ## Validation Section
 

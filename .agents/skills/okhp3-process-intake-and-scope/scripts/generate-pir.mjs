@@ -7,6 +7,9 @@
  * Named exports: generatePir(options) → { valid, errors, warnings, pir }
  */
 
+import { writeFileSync } from 'node:fs';
+import { toYaml } from './write-yaml-minimal.mjs';
+
 /**
  * @param {object} options
  * @param {string} [options.processName] - Human-readable process name
@@ -65,49 +68,32 @@ export function generatePir(options = {}) {
 }
 
 // ─── CLI entrypoint ──────────────────────────────────────────────────────────
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
+if (process.argv[1]?.endsWith('generate-pir.mjs')) {
   const args = process.argv.slice(2);
-  const processName = args.find(a => !a.startsWith('--')) || '';
-  const result = generatePir({ processName });
+  const at = args.indexOf('--out');
+  const out = at < 0 ? undefined : args[at + 1];
+  if (at >= 0 && (!out || out.startsWith('--'))) {
+    console.error('Usage: node generate-pir.mjs [process-name] [--out pir.yaml]');
+    process.exit(1);
+  }
+  const rest = at < 0 ? args : args.filter((_, i) => i !== at && i !== at + 1);
+  const result = generatePir({ processName: rest.find(a => !a.startsWith('--')) || '' });
 
   if (!result.valid) {
     for (const e of result.errors) console.error('ERROR:', e);
     process.exit(1);
   }
+  for (const w of result.warnings) console.warn('WARN:', w);
 
-  if (result.warnings.length > 0) {
-    for (const w of result.warnings) console.warn('WARN:', w);
+  if (!out) process.stdout.write(toYaml(result.pir));
+  else {
+    try {
+      // An intake that someone has filled in is not replaced by a blank one.
+      writeFileSync(out, toYaml(result.pir), { flag: 'wx' });
+      console.log(`Wrote ${out}`);
+    } catch (error) {
+      console.error('ERROR:', error.code === 'EEXIST' ? `${out} already exists and was left as it is` : error.message);
+      process.exit(1);
+    }
   }
-
-  const lines = [
-    `pir_version: "${result.pir.pir_version}"`,
-    `process_id: ${result.pir.process_id}`,
-    `process_name: "${result.pir.process_name}"`,
-    `process_owner: ""`,
-    `department: ""`,
-    `elicitation_method: ""`,
-    `elicitation_date: ""`,
-    `elicited_by: ""`,
-    `status: draft`,
-    ``,
-    `trigger:`,
-    `  description: ""`,
-    `  event_type: ""`,
-    ``,
-    `actors: []`,
-    `inputs: []`,
-    `outputs: []`,
-    `steps: []`,
-    `exceptions: []`,
-    `business_rules: []`,
-    `systems: []`,
-    `controls: []`,
-    `open_questions: []`,
-    ``,
-    `validation:`,
-    `  completeness_score: null`,
-    `  ready_for_narrative: null`,
-  ];
-
-  console.log(lines.join('\n'));
 }

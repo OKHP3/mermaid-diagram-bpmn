@@ -43,7 +43,7 @@ const FILES = [
   'scripts/validate-decision-model.mjs',
   'assets/fixtures/decision-model-example.yaml',
 ];
-for (const f of FILES) test(`exists: ${f}`, () => assert.ok(exists(f)));
+for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
 
 test('validateDecisionModel exports named function', async () => {
   const mod = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/validate-decision-model.mjs')).href);
@@ -79,4 +79,14 @@ test('SKILL.md is status recommended-extension', () => {
 
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
+});
+
+test('conditions that differ only in case are different values, and output: "FAIL" is accepted', async () => {
+  const { validateDecisionModel } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/validate-decision-model.mjs')).href);
+  const rule = (rule_id, code, output) => ({ rule_id, conditions: { code }, output, annotation: 'x' });
+  const model = (rules) => ({ process_id: 'p', decisions: [{ decision_id: 'dp-1', decision_name: 'Route', activity_id: 'act-001', hit_policy: 'U',
+    inputs: [{ name: 'code', type: 'string' }], outputs: [{ name: 'route', values: ['A', 'B'] }], rules }] });
+  const pns = { process_id: 'p', activity_sequence: { activities: [{ id: 'act-001' }] }, decision_points: [{ id: 'dp-1', outcomes: [{ label: 'A' }, { label: 'B' }] }] };
+  assert.deepEqual(validateDecisionModel(model([rule('r1', 'US', { route: 'A' }), rule('r2', 'us', { route: 'B' }), rule('r3', 'XX', 'FAIL')]), pns).errors, []);
+  assert.ok(validateDecisionModel(model([rule('r1', 'ANY', { route: 'A' }), rule('r2', 'us', { route: 'B' })]), pns).errors.some((e) => e.startsWith('DM-7')));
 });

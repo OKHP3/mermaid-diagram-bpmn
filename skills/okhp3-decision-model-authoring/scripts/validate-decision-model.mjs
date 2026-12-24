@@ -90,11 +90,11 @@ export function validateDecisionModel(dm, input) {
     // DM-7: two rules that can both match. Conditions are compared as written:
     // equal values, or one side left open ("any", "-", "*" or not given).
     if (d.hit_policy === 'U' || d.hit_policy === 'A') {
-      const value = (rule, key) => String(rule.conditions?.[key] ?? 'any').trim().toLowerCase();
-      const open = (text) => ['any', '-', '*', ''].includes(text);
+      const value = (rule, key) => String(rule.conditions?.[key] ?? 'any').trim();
+      const open = (text) => ['any', '-', '*', ''].includes(text.toLowerCase());
       const together = (a, b) => Object.keys({ ...a.conditions, ...b.conditions })
         .every((key) => open(value(a, key)) || open(value(b, key)) || value(a, key) === value(b, key));
-      const output = (rule) => JSON.stringify(Object.entries(rule.output ?? {}).map(([k, v]) => [k, String(v).trim()]).sort());
+      const output = (rule) => (typeof rule.output === 'string' ? rule.output.trim() : JSON.stringify(Object.entries(rule.output ?? {}).map(([k, v]) => [k, String(v).trim()]).sort()));
       const name = (rule) => rule.rule_id ?? rule.id ?? `#${rules.indexOf(rule) + 1}`;
       rules.forEach((b, at) => {
         for (const a of rules.slice(0, at)) {
@@ -115,7 +115,8 @@ export function validateDecisionModel(dm, input) {
         const outcomes = new Set((pnsDecisions.find(p => p.id === d.decision_id).outcomes || []).map(o => String(o?.label ?? '').trim()));
         const values = [
           ...outputs.flatMap(o => (Array.isArray(o.values) ? o.values : [])),
-          ...rules.flatMap(r => Object.values(r.output ?? {})),
+          // A rule can say output: "FAIL" instead of a map of outputs.
+          ...rules.flatMap(r => (typeof r.output === 'object' ? Object.values(r.output ?? {}) : [r.output ?? 'FAIL'])),
         ].map(v => String(v).trim());
         for (const value of new Set(values)) {
           if (value !== 'FAIL' && !outcomes.has(value)) errors.push(`DM-6: ${d.decision_id} output "${value}" is not an outcome of that decision point in the PNS`);

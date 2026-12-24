@@ -2,17 +2,21 @@
 name: okhp3-decision-model-authoring
 description: "Author and validate decision models from PNS decision points using DMN-aligned rule tables. Use this skill when the PNS contains three or more gateway decision points that warrant a structured decision table; when the user asks to document business rules as decision logic, build a DMN table, or make decision criteria explicit. This is a recommended extension skill triggered automatically when okhp3-visual-process-modeling identifies three or more gateways. Do not use it for fewer than three decision points — document those inline in the PNS decision_points section instead. Produces a decision-model YAML and a human-readable DMN rule table."
 license: "MIT"
-compatibility: "Extracting decision points and drafting the table needs no special runtime. scripts/validate-decision-model.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, check hit-policy completeness and PNS traceability by hand against references/dmn-modeling-rules.md and say so in your output rather than presenting the result as machine-validated."
+compatibility: "Extracting decision points and drafting the table needs no special runtime. scripts/validate-decision-model.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, check hit policies and PNS traceability by hand against references/dmn-modeling-rules.md and say so in your output rather than presenting the result as machine-validated."
 metadata:
-  bp_skill_version: "0.3.0"
+  bp_skill_version: 0.3.0
   status: "recommended-extension"
-  version: "0.2.0"
+  version: "0.3.0"
+  origin: "OKHP3/mermaid-diagram-bpmn"
+  author-github: "https://github.com/OKHP3"
+  in_scope: "DMN-aligned decision tables and explicit business rules for process decision points."
+  out_of_scope: "Decision modeling below the stated gateway threshold, unrelated process redesign, unauthorized publication, or unsupported business claims."
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-documentation"
   standards_refs: "OMG DMN 1.4 (Decision Model and Notation); BABOK v3 §10.11 (Business Rules Analysis); BPM CBOK v4 §5.4 (Decision Modelling)"
-  produces: "decision-model.yaml, dmn-table.md"
-  consumes: "pns.yaml"
+  produces: decision-model.yaml, dmn-table.md
+  consumes: pns.yaml
   depends_on: "okhp3-process-narrative-authoring"
   tags: "decision-model, DMN, business-rules, decision-table, gateways, rule-table, process-logic"
   triggers: "decision table; DMN model; business rules table; document decision logic; decision model; rule table; three or more gateways; make the decision criteria explicit"
@@ -92,6 +96,8 @@ For each combination of input values, specify the output. Mark any unhandled com
 
 Every `decision_id` must match a `pns.decision_points[].id`. Every output value must match a `pns.decision_points[].outcomes[].label`.
 
+Run `node scripts/validate-decision-model.mjs decision-model.yaml pns.yaml`. With the PNS it checks `process_id`, the decision and activity IDs, and that each output value (other than `FAIL`) is an outcome of that decision. Always, under hit policy U, it rejects two rules that can both match, and under A two such rules with different outputs. It compares conditions as written: equal values, or one side left open (`any`, `-`, `*` or not given). It does not read ranges such as `<= 100` and `< 50`, and it does not check that the rules cover every input; check both by hand. It writes no files: write decision-model.yaml and dmn-table.md yourself.
+
 ---
 
 ## DMN Table Markdown Format
@@ -113,9 +119,9 @@ Hit policy: **U** (Unique)
 
 ## Handoff Instruction
 
-Pass `decision-model.yaml` and `dmn-table.md` to `okhp3-publication-handoff-packaging` for bundle assembly.
+Pass decision-model.yaml and dmn-table.md to `okhp3-publication-handoff-packaging` for bundle assembly.
 
-Use `decision_id` values as gateway label annotations in the `bpmn-beta.mmd` diagram.
+Use `decision_id` values as gateway label annotations in the bpmn-beta.mmd diagram.
 
 ---
 
@@ -129,7 +135,7 @@ Apply this contract on every run so the artifact is trustworthy and reusable:
 4. Validate the result with the bundled script or fixture when available. Report validation status, warnings, and any manual review still required.
 5. Stop and request the missing input when a boundary, approval authority, or safety-critical rule cannot be inferred. A partial artifact with clearly marked open questions is safer than a confident fabrication.
 
-If `scripts/validate-decision-model.mjs` cannot run, check hit-policy completeness and traceability by hand using `references/dmn-modeling-rules.md`, and state in the output that automated validation was not run.
+If `scripts/validate-decision-model.mjs` cannot run, check hit-policy completeness, overlaps and traceability by hand using `references/dmn-modeling-rules.md`, and state in the output that automated validation was not run.
 
 ## References
 
@@ -138,7 +144,7 @@ Load on demand:
 
 ## Scripts
 
-- `scripts/validate-decision-model.mjs`: validates decision model structure, hit policy completeness, and PNS traceability
+- `scripts/validate-decision-model.mjs`: validates decision model structure, rules that overlap under hit policy U or A, and PNS traceability when the PNS file is given as the second argument
 
 ## Assets
 
@@ -146,9 +152,11 @@ Load on demand:
 
 ## Evaluation and release status
 
-No `evals/evals.json` exists for this skill yet, and none of the five root-level `evals/` categories cover decision-model output directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/decision-model-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
+This package has no evaluation file yet, and none of the five root-level `evals/` categories cover decision-model output directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/decision-model-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a sharper discovery-time boundary against inlining decisions in the PNS. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
+
+Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read), and the command line reads the whole decision model. Before, it kept only the process ID and rejected every file. The script also rejects a wrong `process_id`, an output that is not a PNS outcome, and identical rules that disagree under hit policy U or A. Rules that overlap through an open condition are rejected too. Overlapping rules are reported; coverage of every input is not checked. Classified minor per the versioning table.
 
 ---
 
