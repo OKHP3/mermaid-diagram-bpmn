@@ -64,7 +64,7 @@ export function repairBpmnBeta(source) {
 
 // ─── CLI runner ───────────────────────────────────────────────────────────────
 
-if (process.argv[1] && process.argv[1].endsWith('repair-bpmn-beta.mjs')) {
+if (process.argv[1]?.endsWith('repair-bpmn-beta.mjs')) {
   import('node:fs').then(({ readFileSync, writeFileSync }) => {
     const file = process.argv[2];
     if (!file) {

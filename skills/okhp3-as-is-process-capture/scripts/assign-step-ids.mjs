@@ -91,7 +91,7 @@ export function assignStepIds(steps) {
 }
 
 // ─── CLI entrypoint ──────────────────────────────────────────────────────────
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
+if (process.argv[1]?.endsWith('assign-step-ids.mjs')) {
   const { readFileSync } = await import('node:fs');
   const filePath = process.argv[2];
   if (!filePath) {

@@ -252,7 +252,7 @@ export function validatePns(input) {
 }
 
 // ─── CLI runner ───────────────────────────────────────────────────────────────
-if (process.argv[1] && process.argv[1].endsWith('validate-pns.mjs')) {
+if (process.argv[1]?.endsWith('validate-pns.mjs')) {
   const file = process.argv[2];
   if (!file) {
     console.log('Usage: node scripts/validate-pns.mjs <pns.yaml>');

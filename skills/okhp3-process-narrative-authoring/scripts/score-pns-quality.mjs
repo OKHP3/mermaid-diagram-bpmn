@@ -174,7 +174,7 @@ export function scorePnsQuality(input) {
 }
 
 // ─── CLI runner ───────────────────────────────────────────────────────────────
-if (process.argv[1] && process.argv[1].endsWith('score-pns-quality.mjs')) {
+if (process.argv[1]?.endsWith('score-pns-quality.mjs')) {
   const file = process.argv[2];
   if (!file) {
     console.log('Usage: node scripts/score-pns-quality.mjs <pns.yaml>');

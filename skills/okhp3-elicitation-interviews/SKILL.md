@@ -6,7 +6,7 @@ compatibility: "Facilitation and note-taking need no special runtime. scripts/ge
 metadata:
   bp_skill_version: "0.3.0"
   status: "core"
-  version: "0.2.0"
+  version: "0.3.0"
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-analysis"
@@ -133,6 +133,8 @@ Load on demand:
 No `evals/evals.json` exists for this skill yet, and none of the five root-level `evals/` categories cover elicitation output directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/question-plan-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a discovery-time boundary against `okhp3-process-intake-and-scope` (the two skills' triggers overlap on "help me ask about this process"). Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
+
+Version 0.3.0: the command line reads the whole PIR. Before, it kept only the process ID and asked for everything again. Classified minor per the versioning table.
 
 ---
 

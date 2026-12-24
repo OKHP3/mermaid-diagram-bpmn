@@ -138,7 +138,7 @@ Load on demand:
 
 ## Scripts
 
-- `scripts/validate-decision-model.mjs`: validates decision model structure, hit policy completeness, and PNS traceability
+- `scripts/validate-decision-model.mjs`: validates decision model structure and hit policy completeness, and PNS traceability when the PNS file is given as the second argument
 
 ## Assets
 
@@ -150,7 +150,7 @@ No `evals/evals.json` exists for this skill yet, and none of the five root-level
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a sharper discovery-time boundary against inlining decisions in the PNS. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
-Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read). Classified minor per the versioning table.
+Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read), and the command line reads the whole decision model. Before, it kept only the process ID and rejected every file. Classified minor per the versioning table.
 
 ---
 

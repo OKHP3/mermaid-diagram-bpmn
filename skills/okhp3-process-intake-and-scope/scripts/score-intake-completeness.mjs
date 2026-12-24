@@ -7,6 +7,8 @@
  * Exports: scoreIntakeCompleteness(pir: object): { valid, errors[], warnings[], score, ready_for_narrative, breakdown }
  */
 
+import { loadFile } from './parse-yaml-minimal.mjs';
+
 // ─── Scoring weights ──────────────────────────────────────────────────────────
 
 const WEIGHTS = {
@@ -209,25 +211,14 @@ export function scoreIntakeCompleteness(pir) {
 
 // ─── CLI ──────────────────────────────────────────────────────────────────────
 
-if (process.argv[1] && process.argv[1].endsWith('score-intake-completeness.mjs')) {
+if (process.argv[1]?.endsWith('score-intake-completeness.mjs')) {
   const file = process.argv[2];
   if (!file) {
     console.log('Usage: node scripts/score-intake-completeness.mjs <pir.yaml>');
     process.exit(0);
   }
-  const { readFileSync } = await import('node:fs');
-  const { resolve, dirname: pathDirname } = await import('node:path');
-  const { fileURLToPath: ftu } = await import('node:url');
-  const __cliDir = pathDirname(ftu(import.meta.url));
-  const { parseYaml } = await import(resolve(__cliDir, 'parse-yaml-minimal.mjs'));
   try {
-    const raw = readFileSync(resolve(file), 'utf8');
-    let pir;
-    try {
-      pir = parseYaml(raw);
-    } catch {
-      pir = JSON.parse(raw);
-    }
+    const pir = await loadFile(file);
     const result = scoreIntakeCompleteness(pir);
     console.log(`Completeness Score: ${result.score}/100`);
     console.log(`Ready for Narrative: ${result.ready_for_narrative ? 'YES' : 'NO'}`);

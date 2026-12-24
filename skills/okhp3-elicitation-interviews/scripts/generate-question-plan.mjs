@@ -8,6 +8,8 @@
  * Named exports: generateQuestionPlan(pir) → { valid, errors, warnings, plan }
  */
 
+import { loadFile } from './parse-yaml-minimal.mjs';
+
 /**
  * @param {object} pir - Parsed PIR object (from pir.yaml)
  * @returns {{ valid: boolean, errors: string[], warnings: string[], plan: object }}
@@ -141,19 +143,19 @@ export function generateQuestionPlan(pir) {
 }
 
 // ─── CLI entrypoint ──────────────────────────────────────────────────────────
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
-  const { readFileSync } = await import('node:fs');
+if (process.argv[1]?.endsWith('generate-question-plan.mjs')) {
   const filePath = process.argv[2];
   if (!filePath) {
     console.error('Usage: node generate-question-plan.mjs <pir.yaml>');
     process.exit(1);
   }
-  const raw = readFileSync(filePath, 'utf8');
-  const pir = { process_id: raw.match(/process_id:\s*(\S+)/)?.[1] || '' };
-  const result = generateQuestionPlan(pir);
-  if (!result.valid) {
-    for (const e of result.errors) console.error('ERROR:', e);
+  try {
+    const result = generateQuestionPlan(await loadFile(filePath));
+    if (!result.valid) throw new Error(result.errors.join('; '));
+    for (const w of result.warnings) console.warn('WARN:', w);
+    console.log(JSON.stringify(result.plan, null, 2));
+  } catch (error) {
+    console.error('ERROR:', error.message);
     process.exit(1);
   }
-  console.log(JSON.stringify(result.plan, null, 2));
 }

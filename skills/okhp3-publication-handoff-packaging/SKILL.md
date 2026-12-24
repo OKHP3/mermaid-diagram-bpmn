@@ -6,7 +6,7 @@ compatibility: "Reviewing and distributing the bundle needs no special runtime. 
 metadata:
   bp_skill_version: "0.3.0"
   status: "core"
-  version: "0.2.0"
+  version: "0.3.0"
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-publication"
@@ -123,10 +123,9 @@ For ISO 9001 §7.5.3 document control:
 2. Inventory all artifacts in `process-artifacts/<process-id>/`
 3. Check required artifacts are present
 4. Compute SHA256 hashes for all present files
-5. Generate `MANIFEST.yaml` with artifact inventory and quality metadata
-6. Generate `APPROVALS.yaml` stub with `status: pending` for each required approver
-7. Report `missing_required[]`: must be empty for release
-8. Return `{ valid, errors, warnings, manifest_path, approvals_path }`
+5. Stop, name what is missing, and write nothing while a required artifact is missing or an approval is `rejected`
+6. Write `MANIFEST.yaml` with the artifact inventory and quality metadata
+7. Write an `APPROVALS.yaml` stub with `status: pending` for the process owner. Add the other approvers yourself. An existing `APPROVALS.yaml` is left as it is
 
 ---
 
@@ -175,6 +174,8 @@ Load on demand:
 No `evals/evals.json` exists for this skill yet, and none of the five root-level `evals/` categories cover bundle assembly directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/handoff-manifest-example.yaml`. This is the terminal step of the entire pipeline, so it inherits every upstream evidence gap this assessment documents. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration and the script fallback instruction, with an explicit warning against reporting fabricated hash values when the script cannot run. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
+
+Version 0.3.0: the command line writes `MANIFEST.yaml` and the `APPROVALS.yaml` stub. Before, it only printed a count. Classified minor per the versioning table.
 
 ---
 

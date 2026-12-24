@@ -15,6 +15,11 @@
  *   checkPnsStatusTransitionFromFile(pnsFilePath, proposedStatus) → Promise<same>
  */
 
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadFile } from './src/parse-yaml-minimal.mjs';
+
 /**
  * The canonical 9-state PNS lifecycle in order (BP-SKILL v0.2 spec — normative).
  * State names match the skill that sets each state:
@@ -119,10 +124,6 @@ export function checkPnsStatusTransition(current, proposed) {
  * @returns {Promise<{ valid: boolean, errors: string[], warnings: string[], current_status: string, proposed_status: string, source_file: string }>}
  */
 export async function checkPnsStatusTransitionFromFile(pnsFilePath, proposedStatus) {
-  const { readFileSync, existsSync } = await import('node:fs');
-  const { resolve, dirname } = await import('node:path');
-  const { fileURLToPath } = await import('node:url');
-  const here = dirname(fileURLToPath(import.meta.url));
   const absPath = resolve(pnsFilePath);
 
   if (!existsSync(absPath)) {
@@ -136,16 +137,7 @@ export async function checkPnsStatusTransitionFromFile(pnsFilePath, proposedStat
     };
   }
 
-  let pns;
-  const raw = readFileSync(absPath, 'utf8');
-  if (absPath.endsWith('.json')) {
-    pns = JSON.parse(raw);
-  } else {
-    const { parseYaml } = await import(
-      resolve(here, 'src/parse-yaml-minimal.mjs')
-    );
-    pns = parseYaml(raw);
-  }
+  const pns = await loadFile(absPath);
 
   const currentStatus = String(pns && pns.status ? pns.status : '').trim();
   if (!currentStatus) {
@@ -165,7 +157,7 @@ export async function checkPnsStatusTransitionFromFile(pnsFilePath, proposedStat
 
 // ─── CLI ──────────────────────────────────────────────────────────────────────
 
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const arg1 = process.argv[2];
   const arg2 = process.argv[3];
 

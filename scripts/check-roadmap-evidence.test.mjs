@@ -3,13 +3,14 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import {
   checkRoadmapEvidence,
   ROADMAP_SOURCE_PATH,
   REQUIRED_EVIDENCE,
 } from "./check-roadmap-evidence.mjs";
 
-const root = resolve(new URL("..", import.meta.url).pathname);
+const root = fileURLToPath(new URL("..", import.meta.url));
 
 test("the Roadmap keeps every required contribution evidence link", () => {
   const source = readFileSync(resolve(root, ROADMAP_SOURCE_PATH), "utf8");

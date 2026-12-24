@@ -6,7 +6,7 @@ compatibility: "Reading the as-is capture and classifying gaps needs no special 
 metadata:
   bp_skill_version: "0.3.0"
   status: "core"
-  version: "0.2.0"
+  version: "0.3.0"
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-analysis"
@@ -54,41 +54,42 @@ Systematically identify gaps, deviations, and exception paths in a captured as-i
 
 ## Gap Analysis Framework
 
-`scripts/analyze-gaps.mjs` analyses the as-is process for the following gap types:
+Look for the patterns below. `scripts/analyze-gaps.mjs` checks the ones marked "script". Review the as-is process yourself for the ones marked "you", and say in the output that you did.
 
 ### Type 1: Structural gaps
 
-| Pattern | Gap description |
-|---|---|
-| Step with no `actor_role_id` | Unowned activity |
-| No start event or end event | Missing process boundary |
-| Input with no `source` | Untraced input |
-| Output with no `consumer` | Undelivered output |
-| `business_rules` empty | Undocumented constraints |
+| Pattern | Gap description | Checked by |
+|---|---|---|
+| Step with no `actor_role_id` | Unowned activity | script |
+| Step with no `description` | Unknown activity | script |
+| No start event or end event | Missing process boundary | you |
+| Input with no `source` | Untraced input | you |
+| Output with no `consumer` | Undelivered output | you |
+| `business_rules` empty | Undocumented constraints | you |
 
 ### Type 2: Execution gaps
 
-| Pattern | Gap description |
-|---|---|
-| `capture_quality: low` on step | Poorly understood activity |
-| Step with `notes` containing "usually" or "sometimes" | Inconsistent execution |
-| Single person as sole performer across >50% of steps | Key-person dependency |
+| Pattern | Gap description | Checked by |
+|---|---|---|
+| `capture_quality: low` on step | Poorly understood activity | script |
+| Step with `notes` containing "usually" or "sometimes" | Inconsistent execution | you |
+| Single role as sole performer across >50% of steps | Key-person dependency | script (as a warning) |
 
 ### Type 3: Exception gaps
 
-| Pattern | Gap description |
-|---|---|
-| Decision point with no exception path | Unhandled failure branch |
-| Exception in PIR with no `handling` | Undefined recovery procedure |
-| Exception path with `owner_role_id` empty | Unowned error handling |
+| Pattern | Gap description | Checked by |
+|---|---|---|
+| Decision point with no exception path | Unhandled failure branch | you |
+| Exception in PIR with no `handling` | Undefined recovery procedure | script, when `exceptions[]` is in the as-is file |
+| Exception path with `owner_role_id` empty | Unowned error handling | you |
 
 ### Type 4: Compliance gaps
 
-| Pattern | Gap description |
-|---|---|
-| `controls` empty on process | No governance controls |
-| Approval step with no `approver` role | Missing segregation of duties |
-| High-risk exception with no escalation path | Escalation path undefined |
+| Pattern | Gap description | Checked by |
+|---|---|---|
+| `controls` empty on process | No governance controls | script |
+| Approval step with no `approver` role | Missing segregation of duties | you |
+| High-risk exception with no escalation path | Escalation path undefined | you |
 
 ---
 
@@ -143,7 +144,7 @@ Load on demand:
 
 ## Scripts
 
-- `scripts/analyze-gaps.mjs`: detects structural, execution, exception, and compliance gaps from as-is-process.yaml
+- `scripts/analyze-gaps.mjs`: reads as-is-process.yaml and prints the gaps, the exception catalog and the summary as JSON
 
 ## Assets
 
@@ -154,6 +155,8 @@ Load on demand:
 No `evals/evals.json` exists for this skill yet, and none of the five root-level `evals/` categories cover gap-analysis output directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/gap-analysis-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration and the script fallback instruction; the description already stated the solutions-vs-gaps boundary, so this pass moved that sentence earlier for discovery-time visibility rather than adding a new one. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
+
+Version 0.3.0: the command line reads the whole as-is file. Before, it kept only the process ID and reported on an empty process. The pattern tables say which checks the script makes. Classified minor per the versioning table.
 
 ---
 

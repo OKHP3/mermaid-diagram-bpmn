@@ -9,7 +9,8 @@
  */
 
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const FORBIDDEN_PATTERNS = [
   { pattern: 'BFS', label: 'employer abbreviation BFS' },
@@ -113,7 +114,7 @@ export function checkScopeFirewall(targetDir) {
   };
 }
 
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [, , targetDir] = process.argv;
   if (!targetDir) {
     console.log('Usage: node check-scope-firewall.mjs <target-directory>');

@@ -129,7 +129,7 @@ export function lintProcessModel(bpmnBetaCode) {
 
 // ─── CLI runner ───────────────────────────────────────────────────────────────
 
-if (process.argv[1] && process.argv[1].endsWith('lint-process-model.mjs')) {
+if (process.argv[1]?.endsWith('lint-process-model.mjs')) {
   import('node:fs').then(({ readFileSync }) => {
     import('node:path').then(({ resolve }) => {
       const file = process.argv[2];

@@ -11,6 +11,7 @@
 
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 
 export const ROADMAP_SOURCE_PATH = "app/src/pages/Roadmap.tsx";
 
@@ -61,7 +62,7 @@ export function checkRoadmapEvidence(source) {
 }
 
 function main() {
-  const root = resolve(new URL("..", import.meta.url).pathname);
+  const root = fileURLToPath(new URL("..", import.meta.url));
   let source;
   try {
     source = readFileSync(resolve(root, ROADMAP_SOURCE_PATH), "utf8");
@@ -90,6 +91,6 @@ function main() {
   );
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === resolve(new URL(import.meta.url).pathname)) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main();
 }

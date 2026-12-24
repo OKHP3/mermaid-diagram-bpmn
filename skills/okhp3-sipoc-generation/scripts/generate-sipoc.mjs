@@ -66,7 +66,7 @@ export function generateSipoc(input) {
 }
 
 // ─── CLI runner ───────────────────────────────────────────────────────────────
-if (process.argv[1] && process.argv[1].endsWith('generate-sipoc.mjs')) {
+if (process.argv[1]?.endsWith('generate-sipoc.mjs')) {
   const file = process.argv[2];
   if (!file) {
     console.log('Usage: node scripts/generate-sipoc.mjs <pns.yaml>');

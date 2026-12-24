@@ -5,8 +5,12 @@
  * from an as-is process YAML.
  *
  * Usage: node analyze-gaps.mjs <as-is-process.yaml>
+ * Prints gap-analysis content as JSON. It checks some of the patterns in SKILL.md
+ * (the table marks which). A person reviews the rest.
  * Named exports: analyzeGaps(asIs) → { valid, errors, warnings, gaps, exceptionCatalog, summary }
  */
+
+import { loadFile } from './parse-yaml-minimal.mjs';
 
 /**
  * @param {object} asIs - Parsed as-is-process.yaml object
@@ -119,14 +123,14 @@ export function analyzeGaps(asIs) {
   }
 
   const counts = { critical: 0, major: 0, minor: 0, observation: 0 };
-  for (const g of gaps) counts[g.severity] = (counts[g.severity] || 0) + 1;
+  for (const found of [...gaps, ...exceptionCatalog]) counts[found.severity] = (counts[found.severity] || 0) + 1;
 
   const summary = {
     critical_count: counts.critical,
     major_count: counts.major,
     minor_count: counts.minor,
     observation_count: counts.observation,
-    ready_for_future_state: counts.critical === 0,
+    ready_for_future_state: steps.length > 0 && counts.critical === 0,
   };
 
   return {
@@ -140,20 +144,28 @@ export function analyzeGaps(asIs) {
 }
 
 // ─── CLI entrypoint ──────────────────────────────────────────────────────────
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
-  const { readFileSync } = await import('node:fs');
+if (process.argv[1]?.endsWith('analyze-gaps.mjs')) {
+  const { basename } = await import('node:path');
   const filePath = process.argv[2];
   if (!filePath) {
     console.error('Usage: node analyze-gaps.mjs <as-is-process.yaml>');
     process.exit(1);
   }
-  const raw = readFileSync(filePath, 'utf8');
-  const asIs = { process_id: raw.match(/process_id:\s*(\S+)/)?.[1] || '', steps: [] };
-  const result = analyzeGaps(asIs);
-  if (!result.valid) {
-    for (const e of result.errors) console.error('ERROR:', e);
+  try {
+    const asIs = await loadFile(filePath);
+    const result = analyzeGaps(asIs);
+    if (!result.valid) throw new Error(result.errors.join('; '));
+    for (const w of result.warnings) console.warn('WARN:', w);
+    console.log(JSON.stringify({
+      gap_analysis_version: '0.1',
+      process_id: asIs.process_id || '',
+      source_artifact: basename(filePath),
+      gaps: result.gaps,
+      exception_catalog: result.exceptionCatalog,
+      summary: result.summary,
+    }, null, 2));
+  } catch (error) {
+    console.error('ERROR:', error.message);
     process.exit(1);
   }
-  for (const w of result.warnings) console.warn('WARN:', w);
-  console.log(JSON.stringify({ gaps: result.gaps, summary: result.summary }, null, 2));
 }

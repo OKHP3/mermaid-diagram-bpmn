@@ -6,7 +6,7 @@ compatibility: "Prioritising gaps and drafting the change strategy need no speci
 metadata:
   bp_skill_version: "0.3.0"
   status: "recommended-extension"
-  version: "0.2.0"
+  version: "0.3.0"
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-improvement"
@@ -150,6 +150,8 @@ Load on demand:
 No `evals/evals.json` exists for this skill yet, and none of the five root-level `evals/` categories cover future-state output directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/future-state-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a sharper discovery-time boundary against `okhp3-as-is-process-capture`. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
+
+Version 0.3.0: the command line reads the whole gap analysis. Before, it kept only the process ID and returned no change items. Classified minor per the versioning table.
 
 ---
 

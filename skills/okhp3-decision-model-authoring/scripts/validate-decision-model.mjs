@@ -3,10 +3,12 @@
  * validate-decision-model.mjs
  * Validates decision model structure, hit policy completeness, and PNS traceability.
  *
- * Usage: node validate-decision-model.mjs <decision-model.yaml>
+ * Usage: node validate-decision-model.mjs <decision-model.yaml> [pns.yaml]
+ * With a PNS it also checks that every decision and activity id exists there.
  * Named exports: validateDecisionModel(dm, pns?) → { valid, errors, warnings, rules_fired }
  */
 
+import { loadFile } from './parse-yaml-minimal.mjs';
 import { normalizePns } from './pns-shape.mjs';
 
 const VALID_HIT_POLICIES = ['U', 'F', 'A', 'C', 'R', 'O'];
@@ -109,20 +111,21 @@ export function validateDecisionModel(dm, input) {
 }
 
 // ─── CLI entrypoint ──────────────────────────────────────────────────────────
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
-  const { readFileSync } = await import('node:fs');
-  const filePath = process.argv[2];
+if (process.argv[1]?.endsWith('validate-decision-model.mjs')) {
+  const [filePath, pnsPath] = process.argv.slice(2);
   if (!filePath) {
-    console.error('Usage: node validate-decision-model.mjs <decision-model.yaml>');
+    console.error('Usage: node validate-decision-model.mjs <decision-model.yaml> [pns.yaml]');
     process.exit(1);
   }
-  const raw = readFileSync(filePath, 'utf8');
-  const dm = { decisions: [], process_id: raw.match(/process_id:\s*(\S+)/)?.[1] || '' };
-  const result = validateDecisionModel(dm);
-  if (!result.valid) {
+  try {
+    const result = validateDecisionModel(await loadFile(filePath), pnsPath && await loadFile(pnsPath));
+    for (const w of result.warnings) console.warn('WARN:', w);
     for (const e of result.errors) console.error('ERROR:', e);
+    if (!result.valid) process.exit(1);
+    console.log('PASS:', result.rules_fired.length, 'checks passed');
+    if (!pnsPath) console.log('Traceability to the PNS was not checked. Add the PNS file to check it.');
+  } catch (error) {
+    console.error('ERROR:', error.message);
     process.exit(1);
   }
-  for (const w of result.warnings) console.warn('WARN:', w);
-  console.log('PASS:', result.rules_fired.length, 'checks passed');
 }

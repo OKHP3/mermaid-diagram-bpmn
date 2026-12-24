@@ -8,7 +8,6 @@
  * Named exports: runValidationSuite(opts) → { valid, errors, warnings, report }
  */
 
-import { fileURLToPath } from 'node:url';
 import { readBpmnBeta } from './bpmn-beta-reader.mjs';
 import { loadFile } from './parse-yaml-minimal.mjs';
 import { normalizePns } from './pns-shape.mjs';
@@ -298,4 +297,4 @@ async function main(argv) {
   if (result.errors.length > 0) process.exitCode = 1;
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main(process.argv.slice(2));
+if (process.argv[1]?.endsWith('run-validation-suite.mjs')) await main(process.argv.slice(2));

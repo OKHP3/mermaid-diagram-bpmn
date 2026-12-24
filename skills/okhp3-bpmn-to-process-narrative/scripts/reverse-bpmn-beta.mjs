@@ -35,7 +35,7 @@ function slugify(text) {
 }
 
 function todayIso() {
-  return new Date().toISOString().slice(0, 10);
+  return new Date().toLocaleDateString('sv-SE'); // the local date, as YYYY-MM-DD
 }
 
 /** Order elements by a walk from the start events, following boundary events and sub-process contents. */
@@ -618,7 +618,7 @@ export function toMarkdown(pns) {
 
 // ─── CLI runner ───────────────────────────────────────────────────────────────
 
-if (process.argv[1] && process.argv[1].endsWith('reverse-bpmn-beta.mjs')) {
+if (process.argv[1]?.endsWith('reverse-bpmn-beta.mjs')) {
   const { readFileSync, writeFileSync } = await import('node:fs');
   const { resolve } = await import('node:path');
 

@@ -52,7 +52,7 @@ export function normalizeBpmnBeta(bpmnBetaCode) {
 
 // ─── CLI runner ───────────────────────────────────────────────────────────────
 
-if (process.argv[1] && process.argv[1].endsWith('normalize-bpmn-beta.mjs')) {
+if (process.argv[1]?.endsWith('normalize-bpmn-beta.mjs')) {
   import('node:fs').then(({ readFileSync, writeFileSync }) => {
     const [file, outFile] = process.argv.slice(2);
     if (!file) {

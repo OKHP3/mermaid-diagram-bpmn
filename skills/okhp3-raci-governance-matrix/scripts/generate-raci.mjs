@@ -69,7 +69,7 @@ export function generateRaci(input) {
 }
 
 // ─── CLI runner ───────────────────────────────────────────────────────────────
-if (process.argv[1] && process.argv[1].endsWith('generate-raci.mjs')) {
+if (process.argv[1]?.endsWith('generate-raci.mjs')) {
   const file = process.argv[2];
   if (!file) {
     console.log('Usage: node scripts/generate-raci.mjs <pns.yaml>');

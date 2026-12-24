@@ -7,6 +7,8 @@
  * Exports: generateStakeholderRegister(pir: object): { valid, errors[], warnings[], register: object|null }
  */
 
+import { loadFile } from './parse-yaml-minimal.mjs';
+
 // ─── Engagement strategy derivation ──────────────────────────────────────────
 
 const ENGAGEMENT_STRATEGIES = {
@@ -87,7 +89,7 @@ export function generateStakeholderRegister(pir) {
     return { valid: false, errors, warnings, register: null };
   }
 
-  const now = new Date().toISOString().split('T')[0];
+  const now = new Date().toLocaleDateString('sv-SE'); // the local date, as YYYY-MM-DD
   const register = {
     stakeholder_register_version: '0.1',
     process_id: pir.process_id || '',
@@ -101,26 +103,15 @@ export function generateStakeholderRegister(pir) {
 
 // ─── CLI ──────────────────────────────────────────────────────────────────────
 
-if (process.argv[1] && process.argv[1].endsWith('generate-stakeholder-register.mjs')) {
+if (process.argv[1]?.endsWith('generate-stakeholder-register.mjs')) {
   const file = process.argv[2];
   if (!file) {
     console.log('Usage: node scripts/generate-stakeholder-register.mjs <pir.yaml>');
     console.log('Outputs the stakeholder register as JSON to stdout.');
     process.exit(0);
   }
-  const { readFileSync } = await import('node:fs');
-  const { resolve, dirname: pathDirname } = await import('node:path');
-  const { fileURLToPath: ftu } = await import('node:url');
-  const __cliDir = pathDirname(ftu(import.meta.url));
-  const { parseYaml } = await import(resolve(__cliDir, 'parse-yaml-minimal.mjs'));
   try {
-    const raw = readFileSync(resolve(file), 'utf8');
-    let pir;
-    try {
-      pir = parseYaml(raw);
-    } catch {
-      pir = JSON.parse(raw);
-    }
+    const pir = await loadFile(file);
     const result = generateStakeholderRegister(pir);
     if (!result.valid) {
       console.error('Error generating register:');

@@ -8,7 +8,6 @@
  * Named exports: generateSop(pns) → { valid, errors, warnings, sop }
  */
 
-import { fileURLToPath } from 'node:url';
 import { loadFile } from './parse-yaml-minimal.mjs';
 import { normalizePns } from './pns-shape.mjs';
 
@@ -187,7 +186,7 @@ export function generateSop(input) {
 }
 
 // ─── CLI entrypoint ──────────────────────────────────────────────────────────
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (process.argv[1]?.endsWith('generate-sop.mjs')) {
   const filePath = process.argv[2];
   if (!filePath) {
     console.error('Usage: node generate-sop.mjs <pns.yaml>');

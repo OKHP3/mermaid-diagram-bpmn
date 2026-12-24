@@ -49,7 +49,7 @@ export function validateBpmnBeta(bpmnBetaCode) {
 
 // ─── CLI runner ───────────────────────────────────────────────────────────────
 
-if (process.argv[1] && process.argv[1].endsWith('validate-bpmn-beta.mjs')) {
+if (process.argv[1]?.endsWith('validate-bpmn-beta.mjs')) {
   import('node:fs').then(({ readFileSync }) => {
     const file = process.argv[2];
     if (!file) {

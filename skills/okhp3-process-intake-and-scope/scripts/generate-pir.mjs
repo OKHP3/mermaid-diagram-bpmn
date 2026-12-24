@@ -65,7 +65,7 @@ export function generatePir(options = {}) {
 }
 
 // ─── CLI entrypoint ──────────────────────────────────────────────────────────
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
+if (process.argv[1]?.endsWith('generate-pir.mjs')) {
   const args = process.argv.slice(2);
   const processName = args.find(a => !a.startsWith('--')) || '';
   const result = generatePir({ processName });

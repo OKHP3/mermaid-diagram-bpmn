@@ -8,7 +8,6 @@
  * Named exports: generateMeasuresRegister(pns) → { valid, errors, warnings, measuresRegister, controlsRegister }
  */
 
-import { fileURLToPath } from 'node:url';
 import { loadFile } from './parse-yaml-minimal.mjs';
 import { normalizePns } from './pns-shape.mjs';
 
@@ -100,7 +99,7 @@ export function generateMeasuresRegister(input) {
 }
 
 // ─── CLI entrypoint ──────────────────────────────────────────────────────────
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+if (process.argv[1]?.endsWith('generate-measures-register.mjs')) {
   const filePath = process.argv[2];
   if (!filePath) {
     console.error('Usage: node generate-measures-register.mjs <pns.yaml>');

@@ -21,7 +21,10 @@
  *                                   # no explicit ref → id matched against both dp and br ids
  */
 
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { normalizePns } from '../skills/okhp3-process-narrative-authoring/scripts/pns-shape.mjs';
+import { loadFile } from './src/parse-yaml-minimal.mjs';
 
 /**
  * Build the set of valid PNS trace targets from a parsed PNS object.
@@ -147,22 +150,15 @@ export function validateDmnTraceability(dmn, pns) {
   return { valid: errors.length === 0, errors, warnings };
 }
 
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const [, , dmnFile, pnsFile] = process.argv;
   if (!dmnFile || !pnsFile) {
     console.log('Usage: node validate-dmn-traceability.mjs <decision-model.yaml> <pns.yaml>');
     console.log('Traces each DMN decision to a PNS decision_point or business_rule by id.');
     process.exit(0);
   }
-  const { readFileSync } = await import('node:fs');
-  const { resolve, dirname } = await import('node:path');
-  const { fileURLToPath } = await import('node:url');
-  const here = dirname(fileURLToPath(import.meta.url));
-  const { parseYaml } = await import(
-    resolve(here, 'src/parse-yaml-minimal.mjs')
-  );
-  const dmn = parseYaml(readFileSync(resolve(dmnFile), 'utf8'));
-  const pns = parseYaml(readFileSync(resolve(pnsFile), 'utf8'));
+  const dmn = await loadFile(dmnFile);
+  const pns = await loadFile(pnsFile);
   const result = validateDmnTraceability(dmn, pns);
   console.log(`DMN Traceability: ${result.valid ? 'PASS' : 'FAIL'}`);
   if (result.errors.length > 0) {

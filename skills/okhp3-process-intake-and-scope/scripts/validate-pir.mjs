@@ -7,6 +7,8 @@
  * Exports: validatePir(pir: object): { valid, errors[], warnings[] }
  */
 
+import { loadFile } from './parse-yaml-minimal.mjs';
+
 // ─── Field enums ──────────────────────────────────────────────────────────────
 
 const ELICITATION_METHODS = new Set(['interview', 'workshop', 'observation', 'document-analysis', 'survey']);
@@ -221,25 +223,14 @@ export function validatePir(pir) {
 
 // ─── CLI ──────────────────────────────────────────────────────────────────────
 
-if (process.argv[1] && process.argv[1].endsWith('validate-pir.mjs')) {
+if (process.argv[1]?.endsWith('validate-pir.mjs')) {
   const file = process.argv[2];
   if (!file) {
     console.log('Usage: node scripts/validate-pir.mjs <pir.yaml>');
     process.exit(0);
   }
-  const { readFileSync } = await import('node:fs');
-  const { resolve, dirname: pathDirname } = await import('node:path');
-  const { fileURLToPath: ftu } = await import('node:url');
-  const __cliDir = pathDirname(ftu(import.meta.url));
-  const { parseYaml } = await import(resolve(__cliDir, 'parse-yaml-minimal.mjs'));
   try {
-    const raw = readFileSync(resolve(file), 'utf8');
-    let pir;
-    try {
-      pir = parseYaml(raw);
-    } catch {
-      pir = JSON.parse(raw);
-    }
+    const pir = await loadFile(file);
     const result = validatePir(pir);
     if (result.valid) {
       console.log('PIR Validation: PASS');
