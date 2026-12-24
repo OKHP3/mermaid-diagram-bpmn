@@ -248,7 +248,7 @@ export default function Architecture() {
         </p>
         <div className="flex flex-wrap gap-2 mt-3 text-[10px] font-mono">
           <span className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
-            Source build · strict SVG and process text
+            npm 0.2.0 · Mermaid 13
           </span>
           <span className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
             Legacy npm 0.1.1 · Mermaid 12.4.1

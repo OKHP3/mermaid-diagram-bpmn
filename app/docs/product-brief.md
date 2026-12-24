@@ -2,7 +2,7 @@
 
 **Project:** BPMN for Mermaid (`mermaid-diagram-bpmn`)
 **Owner:** Jamie Hill / OverKill Hill P³
-**Status:** Contributor prototype. Version 0.2.0 is a source candidate and is not yet published
+**Status:** Contributor prototype. Version 0.2.0 is on npm, for Mermaid 13
 **Last updated:** 2026-12-23
 
 ---
@@ -80,11 +80,10 @@ bpmn-beta text → detect → parse → layout → scene → SVG or text
 - A Mermaid 13 `DiagramPlugin`, tested with a real host in the app test suite
 - A playground and documentation site on GitHub Pages
 - Canonical examples in `app/examples/`
-- Version 0.1.1 on npm, which uses the earlier Mermaid API and does not work on Mermaid 13
+- Version 0.2.0 on npm, for Mermaid 13. Version 0.1.1 uses the earlier Mermaid API and does not work there
 
 ## What is still missing
 
-- Publication of 0.2.0
 - A stable DSL (it may change before 1.0)
 - Event sub-processes, transactions, loop and multi-instance markers, nested lanes
 - Review of the notation by BPMN practitioners

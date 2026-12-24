@@ -21,18 +21,18 @@ This repository contains three related assets:
 
 ## Current status
 
-**The source targets `mermaid@13.0.0`. It is not yet published.** The npm release, 0.1.1, does not work on Mermaid 13: npm installs it without a warning, and it then fails with `plugin.parse is not a function`. Use Mermaid 12.4.1 with 0.1.1, or build 0.2.0 from this source.
+**Version 0.2.0 is on npm. It needs Mermaid 13.** The older 0.1.1 does not work there: npm installs it without a warning, and it then fails with `plugin.parse is not a function`. Use 0.1.1 only with Mermaid 12.4.1 or earlier.
 
 | Area | Status |
 |---|---|
 | Language | A documented BPMN 2.0 descriptive subset. Unstable before 1.0 |
 | Errors | Every line is read or reported, with line and column |
 | Layout | One column grid across pools and lanes, routed connectors, wrapped labels |
-| Mermaid plugin | 0.2.0 source candidate (`DiagramPlugin`), browser-tested against `mermaid@13.0.0` |
+| Mermaid plugin | 0.2.0 (`DiagramPlugin`), browser-tested against `mermaid@13.0.0` |
 | Output | SVG in the host theme, and the same process drawn in text characters |
-| Loading (0.2.0 source) | `registerPlugins`, lazy entry, script tag, `mermaid render --plugin` |
-| Editors (0.2.0 source) | Errors, hover, rename, completion and outline through Mermaid's language server, with plugins allowed |
-| npm | 0.1.1 published (legacy API). 0.2.0 not published |
+| Loading | `registerPlugins`, lazy entry, script tag, `mermaid render --plugin` |
+| Editors | Errors, hover, rename, completion and outline through Mermaid's language server, with plugins allowed |
+| npm | 0.2.0 for Mermaid 13. 0.1.1 for Mermaid 12.4.1 and earlier |
 | Upstream Mermaid | Not decided. See [#9252](https://github.com/mermaid-js/mermaid/issues/9252) |
 
 It is not a BPMN engine and does not read or write BPMN XML. The [maturity baseline of 2026-08-22](docs/maturity-evidence-baseline-2026-08-22.md) records an earlier version; it does not show external adoption.
@@ -65,15 +65,11 @@ SVG export, source downloads, and all developer and skill routes remain availabl
 
 ### Mermaid integration
 
-Build the 0.2.0 candidate from this checkout with the Node and pnpm versions declared in the repository.
-
 ```sh
-pnpm install --frozen-lockfile
-pnpm run plugin:build
-pnpm --dir lib/bpmn-plugin pack
+npm install mermaid@13 @okhp3/mermaid-diagram-bpmn
 ```
 
-Install the tarball next to Mermaid 13 in your own project. See the [package guide](lib/bpmn-plugin/README.md) for the install command and browser example. For the existing npm release, pair plugin 0.1.1 with Mermaid 12.4.1. It cannot render on Mermaid 13.
+The [package guide](lib/bpmn-plugin/README.md) has the other ways to load it, and how to build it from this source.
 
 ```typescript
 import mermaid from 'mermaid';

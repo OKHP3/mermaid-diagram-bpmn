@@ -1,8 +1,7 @@
 # BP-SKILL Adoption Blockers
 
-> **Scope:** this page covers the BP-SKILL suite. For the `bpmn-beta` plugin, the main blockers on
-> 2026-12-23 are: 0.2.0 is not published, the npm release 0.1.1 fails on Mermaid 13, stock GitHub and
-> Notion are not assumed to load external plugins, and the DSL may change before 1.0.
+> **Scope:** this page covers the BP-SKILL suite. For the `bpmn-beta` plugin, the main blockers are: stock
+> GitHub and Notion are not assumed to load external plugins, and the DSL may change before 1.0.
 
 A frank account of what makes BP-SKILL harder to adopt than a simple prompt template, and what BP-SKILL does about each blocker. Written for a technical evaluator or enterprise architect deciding whether to invest in BP-SKILL.
 

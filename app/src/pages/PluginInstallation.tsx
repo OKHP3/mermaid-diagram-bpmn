@@ -24,7 +24,7 @@ const KNOWN_LIMITS = [
     id: "node-subset",
     label: "Descriptive BPMN subset",
     detail:
-      "The source build draws events with triggers, boundary events, task types, sub-processes, call activities, five gateway kinds, data, notes, groups and message flows. Event sub-processes, transactions, loop and multi-instance markers and nested lanes are not supported. The npm 0.1.1 release covers much less.",
+      "The plugin draws events with triggers, boundary events, task types, sub-processes, call activities, five gateway kinds, data, notes, groups and message flows. Event sub-processes, transactions, loop and multi-instance markers and nested lanes are not supported. Version 0.1.1 covers much less.",
   },
   {
     id: "single-level-pools",
@@ -48,7 +48,7 @@ const KNOWN_LIMITS = [
     id: "cdn-contract",
     label: "Browser CDN path is narrowly supported",
     detail:
-      "The browser example uses native ES modules with mermaid@13.0.0 from jsDelivr and the BPMN plugin built from source. The source build also makes a script-tag file. Neither is on npm yet.",
+      "The browser example uses native ES modules with mermaid@13.0.0 from jsDelivr and a copy of the BPMN plugin beside the page. The package also has a script-tag file.",
   },
 ] as const;
 
@@ -145,9 +145,15 @@ export default function PluginInstallation() {
 
       {/* ── Install ─────────────────────────────────────────────────────────── */}
       <Section title="Install" testId="section-install">
-        <h3 className="mb-2 font-semibold text-foreground">Build for Mermaid {MERMAID_VERSION_TARGET}</h3>
+        <CodeBlock
+          testId="code-install"
+          code={`npm install mermaid@13.0.0 @okhp3/mermaid-diagram-bpmn@${SOURCE_VERSION}`}
+          onCopy={() => trackEvent("plugin-copy")}
+        />
+
+        <h3 className="mt-6 mb-2 font-semibold text-foreground">Build from source</h3>
         <p className="mb-3 text-sm text-muted-foreground">
-          Build and pack the unreleased plugin {SOURCE_VERSION} from the root of your repository checkout.
+          Build and pack the plugin from the root of your repository checkout.
         </p>
         <CodeBlock
           testId="code-build-source"
@@ -160,14 +166,14 @@ pnpm --dir lib/bpmn-plugin pack`}
           Substitute the path to your checkout before running the command.
         </p>
         <CodeBlock
-          testId="code-install"
+          testId="code-install-source"
           code={`npm install --save-exact mermaid@13.0.0 "<path-to-checkout>/lib/bpmn-plugin/okhp3-mermaid-diagram-bpmn-${SOURCE_VERSION}.tgz"`}
           onCopy={() => trackEvent("plugin-copy")}
         />
 
-        <h3 className="mt-6 mb-2 font-semibold text-foreground">Published npm release for Mermaid {LEGACY_MERMAID_VERSION}</h3>
+        <h3 className="mt-6 mb-2 font-semibold text-foreground">For Mermaid {LEGACY_MERMAID_VERSION} and earlier</h3>
         <p className="mb-3 text-sm text-muted-foreground" data-testid="npm-status-badge">
-          Use the legacy pair for the published{" "}
+          Use the older{" "}
           <a
             href={`https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn/v/${LEGACY_NPM_VERSION}`}
             className="text-primary hover:underline"
@@ -282,7 +288,7 @@ console.log(text);`}
       {/* ── Other ways to load ───────────────────────────────────────────────── */}
       <Section title="Other ways to load it" testId="section-ways">
         <p className="text-sm text-muted-foreground mb-4">
-          These come with the {SOURCE_VERSION} source build. The npm {LEGACY_NPM_VERSION} release does not have them.
+          These come with version {SOURCE_VERSION}. Version {LEGACY_NPM_VERSION} does not have them.
         </p>
         <h3 className="mb-2 font-semibold text-foreground">Lazy entry</h3>
         <p className="mb-3 text-sm text-muted-foreground">
@@ -298,14 +304,13 @@ await mermaid.registerPlugins([bpmnLazy]);`}
         />
         <h3 className="mt-6 mb-2 font-semibold text-foreground">Script tag</h3>
         <p className="mb-3 text-sm text-muted-foreground">
-          Copy <code>lib/bpmn-plugin/dist/browser.js</code> beside your page and add it next to Mermaid's script.
-          There is nothing to register.
+          Add it next to Mermaid's script. There is nothing to register.
         </p>
         <CodeBlock
           language="html"
           testId="code-script-tag"
           code={`<script src="https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.min.js"></script>
-<script src="./browser.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@okhp3/mermaid-diagram-bpmn@${SOURCE_VERSION}"></script>
 <pre class="mermaid">bpmn-beta
 start s1 "Begin"
 end e1 "Done"
@@ -380,7 +385,7 @@ console.log(MERMAID_VERSION_TARGET); // '${MERMAID_VERSION_TARGET}'`}
               <tr className="border-t border-border">
                 <td className="px-4 py-2.5 text-foreground">{SOURCE_VERSION}</td>
                 <td className="px-4 py-2.5 text-foreground">mermaid@{MERMAID_VERSION_TARGET}</td>
-                <td className="px-4 py-2.5 text-emerald-800 dark:text-emerald-400 text-xs">source-verified, unreleased</td>
+                <td className="px-4 py-2.5 text-emerald-800 dark:text-emerald-400 text-xs">source-verified, on npm</td>
               </tr>
               <tr className="border-t border-border">
                 <td className="px-4 py-2.5 text-foreground">{LEGACY_NPM_VERSION}</td>

@@ -23,7 +23,7 @@ An external Mermaid diagram type for business process modeling. Text-first, vers
 **Project type:** Open-source contribution concept, Mermaid diagram-type proposal, BPMN 2.0 descriptive subset renderer  
 **Repo:** [OKHP3/mermaid-diagram-bpmn](https://github.com/OKHP3/mermaid-diagram-bpmn)  
 **Live playground:** [okhp3.github.io/mermaid-diagram-bpmn](https://okhp3.github.io/mermaid-diagram-bpmn/)  
-**Status:** 0.2.0 source candidate, not yet published  
+**Status:** 0.2.0 on npm, before 1.0  
 **Created:** 2026-05-05
 
 ### Primary thesis

@@ -28,8 +28,8 @@ not a current production guarantee.
 ## Current status
 
 The project is a working prototype and documentation site, not a finished
-product or a BPMN execution platform. Version 0.2.0 is a source candidate and is
-not yet published. npm 0.1.1 uses the earlier Mermaid API and fails on Mermaid 13.
+product or a BPMN execution platform. Version 0.2.0 is on npm and needs
+Mermaid 13. Version 0.1.1 uses the earlier Mermaid API and fails on Mermaid 13.
 
 - The parser, `BpmnDb`, validation, layout, router, scene, React renderer,
   detector, and Mermaid plugin are present under `app/src/lib/`. Every source
@@ -58,8 +58,8 @@ not yet published. npm 0.1.1 uses the earlier Mermaid API and fails on Mermaid 1
   `app/src/lib/__tests__/bpmn-plugin-integration.test.ts` is a CI check
   which runs real `mermaid@13.0.0` against the canonical corpus. Both the
   application and packed consumer use strict mode. The browser example pairs
-  a pinned CDN host with the locally built module. The published 0.1.1 plugin
-  uses the legacy API. Check `docs/mermaid-compatibility.md` before making
+  a pinned CDN host with the locally built module. Version 0.1.1 uses the
+  legacy API. Check `docs/mermaid-compatibility.md` before making
   compatibility or publication claims.
 - The 15 source skills and five evaluation suites are present. Generated skill
   and context copies are present under `app/public/`.

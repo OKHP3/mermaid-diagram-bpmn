@@ -53,9 +53,9 @@ This entry describes the source. It is not a new maturity review, and the table 
 | Layout | One column grid across pools and lanes, routed connectors, wrapped labels, a limit on the search | `bpmn-layout-invariants.test.ts` |
 | Text output | The same arrangement in character cells, or a list where it is too wide | `bpmn-ascii.test.ts`, packed consumer |
 | Mermaid host | `mermaid@13.0.0` through `registerPlugins()` | `bpmn-plugin-integration.test.ts` |
-| Other ways in (0.2.0 source) | Lazy entry, script-tag build, command line, plugin discovery | Packed consumer |
-| Editors (0.2.0 source) | Errors, hover, definition, rename, completion, outline, highlighting through Mermaid's language server | `bpmn-language.test.ts`; [compatibility record](mermaid-compatibility.md) |
-| Published package | 0.1.1 fails on Mermaid 13. 0.2.0 is not published | npm; [compatibility record](mermaid-compatibility.md) |
+| Other ways in | Lazy entry, script-tag build, command line, plugin discovery | Packed consumer |
+| Editors | Errors, hover, definition, rename, completion, outline, highlighting through Mermaid's language server | `bpmn-language.test.ts`; [compatibility record](mermaid-compatibility.md) |
+| Published package | 0.2.0 for Mermaid 13. 0.1.1 fails there | npm; [compatibility record](mermaid-compatibility.md) |
 | Coverage | See the [coverage table](../app/docs/conformance.md) | Not a conformance claim |
 
 ## Current maturity verdict — 2026-08-22

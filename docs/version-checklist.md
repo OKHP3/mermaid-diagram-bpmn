@@ -136,7 +136,7 @@ Completed 2026-08-04 via PRD-04. See `docs/mermaid-compatibility.md` for the ful
   _(verified: `/mermaid-host-demo` route in public app; `mermaid-host-demo.test.tsx` component tests)_
 
 **Deferred from V0.6** (resolved narrowly in V0.9):
-- Native-ESM browser CDN proof is covered for the pinned version pair. _(2026-12-23: the 0.2.0 source also builds a script-tag file, checked by the packed consumer. It is not published)_
+- Native-ESM browser CDN proof is covered for the pinned version pair. _(2026-12-23: version 0.2.0 also has a script-tag file, checked by the packed consumer)_
 
 ---
 
@@ -191,7 +191,7 @@ Prepare for external contribution and Mermaid engagement.
 
 - [x] Package published to npm at `@okhp3/mermaid-diagram-bpmn`
   _Published 2026-08-06: `@okhp3/mermaid-diagram-bpmn@0.1.1` — exports map (ESM + CJS + types), `files` allowlist, `sideEffects: false`. Smoke test (12/12) CI-gated in `publish-npm.yml`. Confirmed live: `npm view @okhp3/mermaid-diagram-bpmn` returns `0.1.1`._
-  _Warning (2026-12-23): the published `@okhp3/mermaid-diagram-bpmn@0.1.1` does not work on Mermaid 13 (`plugin.parse is not a function`), though npm installs it without a warning. 0.2.0 is not published._
+  _Warning (2026-12-23): the published `@okhp3/mermaid-diagram-bpmn@0.1.1` does not work on Mermaid 13 (`plugin.parse is not a function`), though npm installs it without a warning. Version 0.2.0 replaces it._
 - [x] Works when loaded from a browser CDN via native ESM against the tested Mermaid build
   _Current source pair `mermaid@13.0.0` + `@okhp3/mermaid-diagram-bpmn@0.2.0` uses the locally built module in `app/public/browser-cdn-example.html`. The npm 0.1.1 release requires a legacy host. See `docs/mermaid-compatibility.md` for evidence._
 - [x] At least 3 illustrative real-world process examples contributed (not purchase-approval)
