@@ -191,7 +191,7 @@ Load on demand:
 
 ## Evaluation and release status
 
-The root-level `evals/bpmn-traceability/` category checks that each start, end, task and gateway declaration carries a `pns:` trace comment on the preceding line, with one fixture expected to pass and one expected to fail. It runs through `../../scripts/run-eval-suite.mjs`. That checker and its fixtures still use the older `# pns:` form, which the current parser rejects, so they test the tracing rule and not whether a diagram draws.
+The root-level `evals/bpmn-traceability/` category checks that each diagram parses and that each event, task, sub-process, call activity and gateway carries a `pns:` trace comment on the preceding line, with one fixture expected to pass and one expected to fail. It runs through `../../scripts/run-eval-suite.mjs`.
 
 No dedicated `evals/evals.json` exists in this skill's own package. Evidence status: `not-run` for task quality and skill uplift.
 
