@@ -93,6 +93,8 @@ export interface BpmnLayout {
 export interface LayoutOptions {
   /** Text width in pixels. Defaults to a table of Arial widths. */
   measure?: Measure;
+  /** The same for labels on connectors, when they are set in another font. */
+  measureFlowLabel?: Measure;
   /** Font size of element labels, in pixels. */
   fontSize?: number;
   /** Clear space between columns, in pixels at the base font size. */
@@ -163,12 +165,18 @@ interface Segment extends Run {
   offset: number;
   /** Attached to a port at its start or end, so its offset is the port's. */
   port: boolean;
+  /** Runs together with other connectors, so a label here could be any of theirs. */
+  shared?: boolean;
 }
 
 interface Path { segments: Segment[]; route: Route; reversed: boolean }
 
+/** A wrapped label of a connector. `lead` is the length its start mark takes. */
+interface FlowLabel { lines: string[]; width: number; height: number; lead: number }
+
 interface Style {
   measure: Measure;
+  measureFlowLabel: Measure;
   size: number;
   small: number;
   /** Scale of the shapes against `BASE_FONT_SIZE`. */
@@ -191,6 +199,7 @@ export function layoutGraph(db: BpmnDb, options: LayoutOptions = {}): BpmnLayout
   const k = size / BASE_FONT_SIZE;
   const style: Style = {
     measure: options.measure ?? approximateWidth,
+    measureFlowLabel: options.measureFlowLabel ?? options.measure ?? approximateWidth,
     size,
     small: size * 0.92,
     k,
@@ -788,7 +797,10 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
       // One point for each kind of connector, so an arrival never lies on a departure.
       const kinds = [...new Set(list.map(entry => entry.kind))];
       const base = box.host ? box.shift : 0;
-      for (const entry of list) entry.segment.offset = base + (kinds.indexOf(entry.kind) - (kinds.length - 1) / 2) * 10 * k;
+      for (const entry of list) {
+        entry.segment.offset = base + (kinds.indexOf(entry.kind) - (kinds.length - 1) / 2) * 10 * k;
+        entry.segment.shared = list.some(other => other !== entry && other.kind === entry.kind);
+      }
       continue;
     }
     if (list.length < 2) continue;
@@ -879,18 +891,23 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
   }
 
   // Room for flow labels, on the longest horizontal run of each connector.
-  const flowLabels = new Map<number, { lines: string[]; width: number; height: number }>();
+  const flowLabels = new Map<number, FlowLabel>();
   for (const link of [...links, ...poolLinks]) {
     if (!link.flow.label) continue;
-    const wrapped = wrapText(link.flow.label, 104 * k, small, measure);
-    flowLabels.set(link.index, { ...wrapped, height: wrapped.lines.length * small * LINE_HEIGHT });
+    const wrapped = wrapText(link.flow.label, 104 * k, small, style.measureFlowLabel);
+    // The marks at the start of a connector: a diamond, a circle, or a slash.
+    const source = boxes.get(link.flow.source)?.node.kind;
+    const activity = source === 'task' || source === 'subprocess' || source === 'call';
+    const lead = (link.flow.kind === 'conditional' && activity ? 18 : link.flow.kind === 'default' ? 16 : link.flow.kind === 'message' ? 10 : 0) * k;
+    flowLabels.set(link.index, { ...wrapped, height: wrapped.lines.length * small * LINE_HEIGHT, lead });
   }
   for (const link of links) {
     const label = flowLabels.get(link.index);
     const path = paths.get(link.index);
     if (!label || !path) continue;
     const runs = path.segments.filter(segment => !segment.vertical);
-    const room = runs.map(run => {
+    const alone = runs.filter(run => !run.shared);
+    const room = (alone.length ? alone : runs).map(run => {
       let length = 0;
       let widen = -1;
       for (let c = Math.ceil(run.a / 2); 2 * c <= run.b; c++) {
@@ -903,7 +920,7 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
         const line = columnLine(c);
         if (line > run.a && line < run.b) length += colLeft[c] + colRight[c];
         // From the center or border of the end shape to the edge of its column.
-        if (line === run.a) length += colRight[c] - (run === runs[0] && link.from.col === c && run.port ? link.from.w / 2 : 0);
+        if (line === run.a) length += colRight[c] - (run === path.segments[0] && link.from.col === c ? link.from.w / 2 : 0);
         if (line === run.b) length += colLeft[c] - (link.to.col === c && run.port ? link.to.w / 2 : 0);
       }
       return { run, length, widen };
@@ -912,7 +929,7 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     // Lines that cross the run in that channel leave only the part beside them.
     const crossed = inner.some(segment => segment.vertical && segment.line === 2 * room.widen && segment.link !== link.index
       && segment.a < room.run.line && segment.b > room.run.line);
-    const need = crossed ? 2 * label.width + ((columnTracks.get(2 * room.widen) ?? 0) + 44) * k : label.width + 26 * k;
+    const need = crossed ? 2 * label.width + ((columnTracks.get(2 * room.widen) ?? 0) + 44) * k : label.width + 26 * k + (room.run === path.segments[0] ? label.lead : 0);
     if (room.length >= need) continue;
     const half = 2 * room.widen === room.run.a || 2 * room.widen === room.run.b;
     channel[room.widen] += (need - room.length) * (half ? 2 : 1);
@@ -935,7 +952,7 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
       if (i === from) bandBox[line.band].y = y;
       const border = i === from || i === to;
       const base = result.hasPools || id !== undefined ? 14 * k : 6 * k;
-      const height = Math.max(border ? base : style.rowGap, tracks === undefined ? 0 : tracks * k + Math.max(20 * k, tallest && tallest + 14 * k)) + (rowPad.get(i) ?? 0);
+      const height = Math.max(border ? base : style.rowGap, tracks === undefined ? 0 : tracks * k + Math.max(32 * k, tallest && tallest + 14 * k)) + (rowPad.get(i) ?? 0);
       lineY[i] = y + height / 2;
       y += height;
       if (i === to) {
@@ -992,9 +1009,8 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
   const poolPairs = poolLinks.filter(link => !isBox(link.from) && !isBox(link.to) && link.from !== link.to);
   const pairRoom = poolPairs.map(link => Math.max(44 * k, (flowLabels.get(link.index)?.width ?? 0) + 24 * k));
   const beside = pairRoom.reduce((sum, room) => sum + room, 0);
-  // One that passes over another pool needs a margin of its own beside the elements there.
-  const passes = poolPairs.some(({ from, to }) => Math.abs(pools.indexOf(from as BpmnPool) - pools.indexOf(to as BpmnPool)) > 1);
-  const width = Math.max(passes ? x + beside : x, ...poolRows.map(row => (row.empty ? measure(row.pool.label, size, true) + 48 * k + 2 * beside : 0)));
+  // Beside elements, they get a margin of their own.
+  const width = Math.max(cells.length ? x + beside : x, ...poolRows.map(row => (row.empty ? measure(row.pool.label, size, true) + 48 * k + 2 * beside : 0)));
 
   // ── Frames ──
   for (const { pool, own, y: top, height: tall, empty, title } of poolRows) {
@@ -1184,7 +1200,7 @@ export function labelRect(label: LabelBox): Rect {
 }
 
 /** Puts each flow label on its connector where it covers the least. */
-function placeFlowLabels(layout: BpmnLayout, depth: number, labels: Map<number, { lines: string[]; width: number; height: number }>, links: { flow: BpmnFlow; index: number }[], style: Style) {
+function placeFlowLabels(layout: BpmnLayout, depth: number, labels: Map<number, FlowLabel>, links: { flow: BpmnFlow; index: number }[], style: Style) {
   const { k, small } = style;
   const taken: Rect[] = [];
   for (const node of layout.nodes) {
@@ -1212,16 +1228,17 @@ function placeFlowLabels(layout: BpmnLayout, depth: number, labels: Map<number, 
       const length = Math.abs(q.x - p.x) + Math.abs(q.y - p.y);
       const horizontal = p.y === q.y;
       const along = horizontal ? w : h;
-      // The arrowhead needs the last few pixels.
-      const usable = length - (i === edge.points.length - 1 ? 12 * k : 0);
+      // The arrowhead needs the last few pixels, and the start mark the first.
+      const lead = i === 1 ? label.lead : 0;
+      const usable = length - lead - (i === edge.points.length - 1 ? 12 * k : 0);
       for (const t of [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82]) {
-        const d = usable * t;
+        const d = lead + usable * t;
         const x = horizontal ? p.x + Math.sign(q.x - p.x) * d : p.x;
         const y = horizontal ? p.y : p.y + Math.sign(q.y - p.y) * d;
         const rect = { x1: x - w / 2, y1: y - h / 2, x2: x + w / 2, y2: y + h / 2 };
         let cost = (walked + d) * 0.02 + Math.abs(t - 0.5) * 4 + (horizontal ? 0 : 6);
         if (along + 8 * k > usable) cost += 40;
-        else if (d < along / 2 + 2 * k || usable - d < along / 2 + 2 * k) cost += 20;
+        else if (d - lead < along / 2 + 2 * k || lead + usable - d < along / 2 + 2 * k) cost += 20;
         for (const other of taken) cost += area(rect, other) * 0.6;
         // Hiding a piece of another connector is worse than sitting off center.
         for (const run of runs) if (run.edge !== edge && area(rect, run)) cost += 25;

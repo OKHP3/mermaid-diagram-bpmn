@@ -11,7 +11,8 @@ Statuses: **Accepted** · **Proposed** · **Pending** · **Resolved** · **Super
 
 ## DEC-001: Layout engine = coordinate-hint hybrid
 
-**Status:** Proposed (pending PoC validation)
+**Status:** Superseded by DEC-028 (2026-12-23). Placement is fully automatic. The `@[row,col]`
+hints below were never implemented.
 
 Default to row-major auto-placement within lanes; allow optional `@[row,col]` annotation per node to override placement.
 
@@ -211,3 +212,81 @@ and [upstream tracker #8160](https://github.com/mermaid-js/mermaid/issues/8160).
 The current runtime target remains Mermaid 11.17.2; Mermaid 12 guidance does
 not establish runtime compatibility. Theme cache isolation and the remaining
 core checklist must be reviewed if core work is separately approved.
+
+---
+
+## DEC-026: Complete the descriptive element set
+
+**Status:** Accepted (2026-12-23)
+
+The parser and the renderer cover the elements of the BPMN 2.0.2 Descriptive Conformance Sub-Class
+(table 2.1), plus the events and gateways that people expect beside them:
+
+- Triggers on start, intermediate and end events, throwing intermediate events, and boundary events,
+  both interrupting and non-interrupting.
+- Manual and business rule tasks, call activities, and expanded sub-processes.
+- Event-based and complex gateways.
+- Data objects, data inputs and outputs, collections, data stores, and groups.
+- Directed associations, and message flows to or from a whole pool.
+
+**Rationale:** PRD goal 1 is the Descriptive sub-class, but the PRD also listed data objects, stores and
+groups as v1 non-goals, and message and timer events were missing. Both cannot hold. Several of these
+elements were worse than missing: `task:manual` and `note` lines parsed and then drew without their
+notation. Boundary events are not in the Descriptive sub-class. They are here because a timeout or an
+error on a task is among the first things a real process needs.
+
+**Still out of scope:** event sub-processes, transactions, loop and multi-instance markers, nested
+lanes, BPMN XML and execution semantics.
+
+**Consequence:** The public claim does not change. It is "a documented BPMN 2.0 descriptive subset".
+This is not a conformance claim: BPMN conformance also covers attributes and interchange that a drawing
+does not have.
+
+---
+
+## DEC-027: Read both spellings of `bpmn-beta`
+
+**Status:** Accepted (2026-12-23)
+
+Mermaid issue #9252 (opened 2026-11-12, open as of 2026-12-23) proposes a first-party
+`@mermaid-js/diagram-bpmn` with the same `bpmn-beta` keyword and another spelling: `start message s1`,
+`user task t1`, indentation instead of braces, `-.->` for messages. No maintainer decision was visible.
+
+This parser reads both. Both give the same model, and a test holds them to that. This project's files,
+documentation and skills keep the spelling in sections 3 to 5 of the [DSL specification](./dsl-spec.md).
+
+**Rationale:** Two readers of one keyword that reject each other's files would harm every author. Reading
+both costs little, and a file written for the other one keeps working here whatever Mermaid decides.
+
+**Consequence if Mermaid ships its own:** A first-party diagram takes precedence over an external one with
+the same type. A host then has to register this plugin with `{ replace: true }` to keep using it, and the
+README must say so. The keyword stays `bpmn-beta` until there is a reason to change it.
+
+**Not decided here:** Whether to offer this implementation upstream. That is a conversation to have on the
+existing issues, not a claim to make in this repository.
+
+---
+
+## DEC-028: Report, never drop. One scene, two outputs
+
+**Status:** Accepted (2026-12-23)
+
+1. **The parser reports every line it does not understand.** Before this, unknown lines were skipped. A
+   misspelled `taks` or a single-dash arrow removed a step or a flow from the drawing with no message, and a
+   test fixture in this repository had such a line without anyone noticing. A diagram that quietly loses a
+   step is worse than one that does not draw.
+2. **Mistakes in BPMN are warnings, mistakes in the text are errors.** A sequence flow between two pools is
+   drawn and reported. A flow to an id that does not exist cannot be drawn, so it stops the drawing.
+3. **One scene.** `bpmn-scene.ts` decides what each element looks like. The Mermaid adapter and the workbench
+   both draw that scene, so they cannot disagree. They used to have separate drawing code, and they had
+   drifted apart.
+4. **One layout.** All pools and lanes share one column grid, so time reads left to right across the whole
+   diagram. Connectors are orthogonal and are routed around shapes. Labels wrap and make room for
+   themselves. The layout is a pure function: the same source always gives the same drawing.
+
+**Rationale for writing the layout here:** Mermaid's `swimlane` layout is not a public contract for external
+plugins yet, and a dependency such as ELK would add far more code than this file. `AGENTS.md` also rules out
+new dependencies without a request.
+
+**Consequence:** Sources that used to render with silent losses now fail with a message. That is a breaking
+change for files that relied on it, and the reason for the next minor version.

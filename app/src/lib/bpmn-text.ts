@@ -74,6 +74,9 @@ function greedy(text: string, limit: number, width: (s: string) => number): stri
   return lines;
 }
 
+/** Text width in a monospaced font, whose characters are all 0.6 em wide. */
+export const monospaceWidth: Measure = (text, size) => [...text].length * size * 0.6;
+
 /** Width of the widest word: the least room a label needs to stay whole. */
 export function longestWord(text: string, size: number, measure: Measure, bold = false): number {
   return Math.max(0, ...hardLines(text).flatMap(line => line.trim().split(/\s+/)).map(word => measure(word, size, bold)));

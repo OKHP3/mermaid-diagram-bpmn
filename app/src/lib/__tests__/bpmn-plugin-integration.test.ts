@@ -16,10 +16,10 @@ import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
 import { createMermaid } from 'mermaid';
+import type { MermaidError } from 'mermaid';
 import { bpmnPlugin, MERMAID_VERSION_TARGET } from '../bpmn-plugin';
 import { DETECTOR_KEY } from '../bpmn-detector';
 import { parse } from '../bpmn-parser';
-import { truncateLabel } from '../bpmn-shapes';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const EXAMPLES_DIR = resolve(__dirname, '../../../examples');
@@ -90,40 +90,36 @@ describe('Mermaid external host corpus', () => {
     expect(diagramType).toBe(DETECTOR_KEY);
     expect(root.localName).toBe('svg');
     expect(root.getAttribute('id')).toBe(id);
-    expect(root.querySelectorAll('rect.bpmn-pool')).toHaveLength(pools.length);
-    expect(root.querySelectorAll('rect.bpmn-lane')).toHaveLength(lanes.length);
-    expect(root.querySelectorAll('rect.bpmn-task')).toHaveLength(
-      nodes.filter(node => node.kind === 'task' || node.kind === 'subprocess').length,
-    );
-    expect(root.querySelectorAll('polygon.bpmn-gateway')).toHaveLength(
-      nodes.filter(node => node.kind === 'gateway').length,
-    );
-    expect(root.querySelectorAll('circle.bpmn-event, circle.bpmn-event-start-inner, circle.bpmn-event-end')).toHaveLength(
-      2 * nodes.filter(node => node.kind === 'event').length,
-    );
+    const count = (selector: string) => root.querySelectorAll(selector).length;
+    const of = (...kinds: string[]) => nodes.filter(node => kinds.includes(node.kind));
+    expect(count('rect.bpmn-pool')).toBe(pools.length);
+    expect(count('rect.bpmn-lane')).toBe(lanes.length);
+    expect(count('rect.bpmn-task')).toBe(of('task').length + of('subprocess').filter(node => !node.expanded).length);
+    expect(count('rect.bpmn-frame')).toBe(of('subprocess').filter(node => node.expanded).length);
+    expect(count('rect.bpmn-call')).toBe(of('call').length);
+    expect(count('polygon.bpmn-gateway')).toBe(of('gateway').length);
+    expect(count('path.bpmn-data')).toBe(of('data', 'store').length);
+    expect(count('path.bpmn-annotation')).toBe(of('note').length);
+    // One thin ring to start, two to continue, one thick ring to end.
+    const events = of('event');
+    const between = events.filter(node => node.position === 'intermediate');
+    expect(count('circle.bpmn-event-end')).toBe(events.filter(node => node.position === 'end').length);
+    expect(count('circle.bpmn-event') + count('circle.bpmn-event-waiting'))
+      .toBe(events.filter(node => node.position !== 'end').length);
+    expect(count('circle.bpmn-event-inner') + count('circle.bpmn-event-waiting-inner')).toBe(between.length);
 
-    const flowElements = root.querySelectorAll('[class^="bpmn-flow-"]');
-    const flowClasses = Array.from(flowElements, element => element.getAttribute('class')).sort();
-    expect(flowClasses).toEqual(flows.map(flow => flow.kind === 'association'
-      ? 'bpmn-flow--association'
-      : `bpmn-flow-${flow.kind}`).sort());
-    expect(root.querySelectorAll('polygon.bpmn-arrow')).toHaveLength(
-      flows.filter(flow => flow.kind !== 'message' && flow.kind !== 'association').length,
-    );
-    expect(root.querySelectorAll('polygon.bpmn-arrow-open')).toHaveLength(
-      flows.filter(flow => flow.kind === 'message').length,
-    );
-    expect(root.querySelectorAll('.bpmn-slash')).toHaveLength(
-      flows.filter(flow => flow.kind === 'default').length,
-    );
+    const flowClasses = Array.from(root.querySelectorAll('path[class^="bpmn-flow-"]'), element => element.getAttribute('class')).sort();
+    expect(flowClasses).toEqual(flows.map(flow => `bpmn-flow-${flow.kind}`).sort());
+    const messages = flows.filter(flow => flow.kind === 'message').length;
+    expect(count('polygon.bpmn-arrow')).toBe(flows.filter(flow => flow.kind !== 'message' && flow.kind !== 'association').length);
+    expect(count('polygon.bpmn-arrow-open')).toBe(messages);
+    expect(count('circle.bpmn-message-start')).toBe(messages);
+    expect(count('.bpmn-slash')).toBe(flows.filter(flow => flow.kind === 'default').length);
 
+    // Every label is in the drawing, whole and in the order of its words.
     const labels = Array.from(root.querySelectorAll('g > text'), element => element.textContent).sort();
-    const nodeLabels = nodes.map(({ kind, label }) => (
-      kind === 'task' || kind === 'subprocess' || kind === 'note' ? truncateLabel(label) : label ?? ''
-    ));
-    const participantLabels = [...pools, ...lanes].map(participant => participant.label);
-    const flowLabels = flows.flatMap(flow => flow.label ? [flow.label] : []);
-    expect(labels).toEqual([...nodeLabels, ...participantLabels, ...flowLabels].sort());
+    const expected = [...nodes, ...pools, ...lanes, ...flows].flatMap(({ label }) => (label ? [label] : []));
+    expect(labels).toEqual(expected.sort());
 
     const prepared = await mermaid.prepare(source);
     for (const lane of lanes) {
@@ -151,14 +147,13 @@ describe('Mermaid external host corpus', () => {
 });
 
 describe('Mermaid external host annotation rendering', () => {
-  it('renders the folded note and a dashed association without an arrowhead', async () => {
+  it('renders the note as an open bracket and the association as dots without an arrowhead', async () => {
     const { svg } = await mermaid.render('test-annotation', ANNOTATION);
     const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
-    expect(root.querySelector('path.bpmn-annotation + path.bpmn-annotation-fold + text')?.textContent)
-      .toBe('See SLA policy');
-    const association = root.querySelector('path.bpmn-flow--association');
-    expect(association?.getAttribute('d')?.match(/[Mm]/g)?.length).toBeGreaterThan(1);
-    expect(association?.parentElement?.querySelector('.bpmn-arrow, .bpmn-arrow-open')).toBeNull();
+    expect(root.querySelector('path.bpmn-annotation + text')?.textContent).toBe('See SLA policy');
+    const association = root.querySelector('path.bpmn-flow-association');
+    expect(association?.getAttribute('stroke-dasharray')).toBe('1,4');
+    expect(association?.parentElement?.querySelector('[class^="bpmn-arrow"]')).toBeNull();
   });
 });
 
@@ -204,8 +199,8 @@ describe('Mermaid external host intermediate event', () => {
     const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
     const eventLabel = Array.from(root.querySelectorAll('g > text'))
       .find(element => element.textContent === 'Validated');
-    const rings = eventLabel?.parentElement?.querySelectorAll('circle.bpmn-event') ?? [];
-    expect(Array.from(rings, ring => ring.getAttribute('r'))).toEqual(['18', '13']);
+    const rings = eventLabel?.parentElement?.querySelectorAll('circle') ?? [];
+    expect(Array.from(rings, ring => ring.getAttribute('r'))).toEqual(['18', '14']);
   });
 });
 
@@ -214,25 +209,21 @@ describe('Mermaid external host intermediate event', () => {
 // Mermaid's plugin path, independent of the React renderer snapshots.
 // ---------------------------------------------------------------------------
 describe('Mermaid external host collapsed subprocess', () => {
-  it('emits a task-sized rounded rectangle with a centered plus marker', async () => {
+  it('emits a task with a plus in a square at the bottom center', async () => {
     const { svg } = await mermaid.render('test-collapsed-subprocess', COLLAPSED_SUBPROCESS);
     const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
-    const rect = root.querySelector('rect.bpmn-task');
-    expect(rect?.getAttribute('width')).toBe('120');
-    expect(rect?.getAttribute('height')).toBe('60');
-    expect(rect?.getAttribute('rx')).toBe('6');
-    expect(rect?.parentElement?.querySelector('text')?.textContent).toBe('Process Order');
-
-    const left = Number(rect?.getAttribute('x'));
-    const top = Number(rect?.getAttribute('y'));
-    const centerX = left + 60;
-    const markerY = top + 51;
-    const markers = rect?.parentElement?.querySelectorAll('line.bpmn-subprocess-marker') ?? [];
-    const endpoints = Array.from(markers, line => ['x1', 'y1', 'x2', 'y2'].map(name => Number(line.getAttribute(name))));
-    expect(endpoints).toEqual([
-      [centerX - 5, markerY, centerX + 5, markerY],
-      [centerX, markerY - 5, centerX, markerY + 5],
-    ]);
+    const rect = root.querySelector('rect.bpmn-task')!;
+    const box = (element: Element) => {
+      const [x, y, width, height] = ['x', 'y', 'width', 'height'].map(name => Number(element.getAttribute(name)));
+      return { x, y, width, height, center: x + width / 2, bottom: y + height };
+    };
+    const task = box(rect);
+    expect(rect.parentElement?.querySelector('text')?.textContent).toBe('Process Order');
+    const square = box(rect.parentElement!.querySelector('rect.bpmn-subprocess-marker')!);
+    expect(square.width).toBe(square.height);
+    expect(square.center).toBeCloseTo(task.center, 1);
+    expect(task.bottom - square.bottom).toBeCloseTo(3, 1);
+    expect(rect.parentElement?.querySelectorAll('path.bpmn-subprocess-marker')).toHaveLength(2);
   });
 });
 
@@ -256,7 +247,7 @@ describe('Mermaid external host error recovery', () => {
     expect(prior.svg).toContain('Simple Linear Process');
 
     const malformed = 'bpmn-beta\naccTitle: Rejected BPMN\n}';
-    await expect(mermaid.render(id, malformed)).rejects.toThrow(/Line 3: unexpected }/);
+    await expect(mermaid.render(id, malformed)).rejects.toThrow(/line 3, column 1: unexpected }/);
 
     const corrected = `bpmn-beta
 accTitle: Corrected BPMN
@@ -267,7 +258,7 @@ s1 --> e1`;
     const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
     expect(root.querySelector('title')?.textContent).toBe('Corrected BPMN');
     expect(Array.from(root.querySelectorAll('g > text'), element => element.textContent)).toEqual(['Restart', 'Resolved']);
-    expect(root.querySelector('line.bpmn-flow-sequence + polygon.bpmn-arrow')).not.toBeNull();
+    expect(root.querySelector('path.bpmn-flow-sequence + polygon.bpmn-arrow')).not.toBeNull();
   });
 });
 
@@ -285,7 +276,7 @@ b --> a: "revise"
 b --> e: "yes"`;
     const { svg } = await mermaid.render('rework', source);
     const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
-    expect(root.querySelectorAll('polyline.bpmn-flow-conditional')).toHaveLength(2);
+    expect(root.querySelectorAll('path.bpmn-flow-conditional')).toHaveLength(3);
     expect(root.querySelectorAll('.bpmn-arrow')).toHaveLength(5);
     expect(root.textContent).toContain('revise');
     expect(svg).not.toMatch(/NaN|Infinity/);
@@ -299,7 +290,90 @@ b --> e: "yes"`;
 
   it('retains physical error lines after front matter', async () => {
     const source = '---\ntitle: Review\n---\nbpmn-beta\n  }';
-    await expect(mermaid.render('preamble', source)).rejects.toThrow(/Line 5: unexpected/);
+    await expect(mermaid.render('preamble', source)).rejects.toThrow(/line 5, column 3: unexpected/);
     expect(await mermaid.parse(source, { suppressErrors: true })).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// What a Mermaid 13 host expects of every plugin
+// ---------------------------------------------------------------------------
+describe('Mermaid 13 contract', () => {
+  const sources = corpusFiles.map(file => [file, readFileSync(resolve(EXAMPLES_DIR, file), 'utf-8')] as const);
+  const SMALL = 'bpmn-beta\nstart s "Go"\ntask:user t "Check"\nend e "Done"\ns --> t --> e';
+  const parsed = (svg: string) => new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
+
+  it.each(sources)('%s renders without a warning, and the same way twice', async (_file, source) => {
+    const host = async () => {
+      const instance = createMermaid();
+      instance.initialize({ deterministic: true });
+      await instance.registerPlugins([bpmnPlugin]);
+      return instance.render('same', source);
+    };
+    const [first, second] = [await host(), await host()];
+    expect(first.warnings).toEqual([]);
+    expect(first.svg).toBe(second.svg);
+  });
+
+  it.each(sources)('%s has a model that can cross a worker boundary', async (_file, source) => {
+    const { parse: result } = await mermaid.prepare(source);
+    expect(structuredClone(result.model)).toEqual(result.model);
+  });
+
+  it('reports every problem at its own position', async () => {
+    const problems = async (source: string) => {
+      const error = await mermaid.parse(source).then(() => undefined, caught => caught as MermaidError);
+      return error!.diagnostics.map(({ code, message, range }) => ({ code, message, text: source.slice(range.start, range.end) }));
+    };
+    expect((await problems('bpmn-beta\nstart s "Go"\ntaks:user t "Check"\nend e "Done"\ns -> t\nt --> e')).map(({ code, text }) => [code, text])).toEqual([
+      ['UNKNOWN_STATEMENT', 'taks'],
+      ['INVALID_FLOW', '->'],
+    ]);
+    const [missing] = await problems('bpmn-beta\nstart begin "Go"\nend e "Done"\nbegn --> e');
+    expect(missing).toMatchObject({ code: 'UNDEFINED_NODE_REF', text: 'begn' });
+    expect(missing.message).toContain('Did you mean begin?');
+  });
+
+  it('draws bad BPMN with a warning instead of refusing it', async () => {
+    const { warnings, svg } = await mermaid.render('warned', 'bpmn-beta\npool a "A" {\n  task x "X"\n}\npool b "B" {\n  task y "Y"\n}\nx --> y');
+    expect(warnings.map(warning => warning.code)).toEqual(['CROSS_POOL_SEQUENCE_FLOW']);
+    expect(parsed(svg).querySelector('path.bpmn-flow-sequence')).not.toBeNull();
+  });
+
+  it('reads its options and its title from front matter', async () => {
+    const wide = await mermaid.render('options', `---\ntitle: Quarterly check\nconfig:\n  bpmn:\n    rankSpacing: 120\n    fontSize: 20\n    useMaxWidth: false\n---\n${SMALL}`);
+    const plain = await mermaid.render('options', SMALL);
+    const root = parsed(wide.svg);
+    expect(root.querySelector('text.bpmn-title')?.textContent).toBe('Quarterly check');
+    expect(root.querySelector('title')?.textContent).toBe('Quarterly check');
+    expect(Number(root.getAttribute('width'))).toBeGreaterThan(plain.width + 200);
+    expect(root.querySelector('.bpmn-text')?.getAttribute('font-size')).toBe('20');
+    expect(parsed(plain.svg).getAttribute('width')).toBe('100%');
+  });
+
+  it('carries both palettes for theme auto, scoped to the diagram', async () => {
+    const { svg } = await mermaid.render(':r1:', SMALL, { config: { theme: 'auto' } });
+    const root = parsed(svg);
+    const scope = root.getAttribute('data-p');
+    const sheet = root.querySelector('style')?.textContent ?? '';
+    expect(scope).toMatch(/^p-[a-z0-9]+$/);
+    expect(sheet).toMatch(new RegExp(`^svg\\[data-p=${scope}\\]\\{.+\\}@media \\(prefers-color-scheme:dark\\)\\{svg\\[data-p=${scope}\\]\\{.+\\}\\}$`));
+    for (const name of new Set([...svg.matchAll(/(?:fill|stroke)="var\((--[\w-]+)/g)].map(match => match[1]))) {
+      expect(sheet, name).toContain(`${name}:`);
+    }
+    expect((await mermaid.render('fixed', SMALL)).svg).not.toContain('<style');
+  });
+
+  it('keeps hostile text as text, wherever it is written', async () => {
+    const payloads = ['</text></svg><script>alert(1)</script>', '\" onload=\"alert(1)', '<img src=x onerror=alert(1)>', 'javascript:alert(1)', '#60;script#62;', '&lt;b&gt;'];
+    for (const payload of payloads) {
+      const text = payload.replace(/"/g, '#quot;');
+      const source = `bpmn-beta\ntitle ${text}\naccTitle: ${text}\naccDescr: ${text}\npool p "${text}" {\n  lane l "${text}" {\n    group g "${text}" {\n      task t "${text}"\n    }\n    note n "${text}"\n    end e "${text}"\n  }\n}\nt --> e: "${text}"\nn --- t`;
+      const { svg } = await mermaid.render('hostile', source);
+      const tags = new Set([...svg.matchAll(/<([a-z]+)/gi)].map(match => match[1]));
+      expect([...tags].filter(tag => !['svg', 'title', 'desc', 'g', 'path', 'polygon', 'circle', 'rect', 'text', 'tspan'].includes(tag)), payload).toEqual([]);
+      const attributes = [...parsed(svg).querySelectorAll('*')].flatMap(element => element.getAttributeNames());
+      expect(attributes.filter(name => /^on|href/i.test(name)), payload).toEqual([]);
+    }
   });
 });

@@ -8,6 +8,7 @@ import { buildScene } from './bpmn-scene';
 import type { PathStep, Prim, SceneItem } from './bpmn-scene';
 import { TASK_RX } from './bpmn-shapes';
 import { getStyles, LIGHT_THEME } from './bpmn-styles';
+import { monospaceWidth } from './bpmn-text';
 
 const n = (value: number) => +value.toFixed(2);
 const pathData = (steps: PathStep[]) =>
@@ -57,7 +58,8 @@ export interface BpmnRendererProps {
 
 function drawingOf(source: string) {
   const db = parse(source);
-  const layout = layoutGraph(db);
+  // The stylesheet sets labels on connectors in the monospaced brand font.
+  const layout = layoutGraph(db, { measureFlowLabel: monospaceWidth });
   return {
     empty: db.getNodes().length === 0 && db.getPools().length === 0,
     title: db.getAccTitle() ?? (db.getDiagramTitle() || 'BPMN Diagram'),

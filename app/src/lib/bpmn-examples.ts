@@ -7,6 +7,10 @@ import example07 from '../../examples/07-employee-onboarding.mmd?raw';
 import example09 from '../../examples/09-quote-to-order.mmd?raw';
 import example10 from '../../examples/10-support-ticket-triage.mmd?raw';
 import example06 from '../../examples/06-cross-pool-collaboration.mmd?raw';
+import example08 from '../../examples/08-purchase-order-approval.mmd?raw';
+import example11 from '../../examples/11-insurance-claim.mmd?raw';
+import example12 from '../../examples/12-payment-retry.mmd?raw';
+import example13 from '../../examples/13-event-based-gateway.mmd?raw';
 
 export interface BpmnExample {
   id: string;
@@ -34,7 +38,7 @@ export const BPMN_EXAMPLES: BpmnExample[] = [
   {
     id: '03-pool-lane',
     name: 'Pool & lanes',
-    description: 'Two pools — Buyer and Supplier — exchanging a cross-pool message flow.',
+    description: 'A buyer sends an approved purchase order to a supplier as a message flow.',
     source: example03,
     experimental: true,
   },
@@ -57,7 +61,7 @@ export const BPMN_EXAMPLES: BpmnExample[] = [
     source: example07,
     experimental: true,
     supportedSemantics: ['pools and lanes', 'exclusive and parallel gateways', 'conditional sequence flows'],
-    deferredSemantics: ['boundary events', 'timer events', 'executable onboarding automation'],
+    deferredSemantics: ['executable onboarding automation'],
   },
   {
     id: '06-vendor-collaboration',
@@ -74,8 +78,8 @@ export const BPMN_EXAMPLES: BpmnExample[] = [
     description: 'Sales, management, and finance collaborate from customer inquiry through accepted or declined quote.',
     source: example09,
     experimental: true,
-    supportedSemantics: ['pools and lanes', 'exclusive gateways', 'conditional and default sequence flows'],
-    deferredSemantics: ['data objects', 'boundary events', 'ERP or CRM execution semantics'],
+    supportedSemantics: ['pools and lanes', 'exclusive gateways', 'conditional sequence flows'],
+    deferredSemantics: ['ERP or CRM execution semantics'],
   },
   {
     id: '10-support-ticket-triage',
@@ -84,7 +88,31 @@ export const BPMN_EXAMPLES: BpmnExample[] = [
     source: example10,
     experimental: true,
     supportedSemantics: ['pools and lanes', 'exclusive and parallel gateways', 'receive and service tasks'],
-    deferredSemantics: ['SLA timers', 'interrupting events', 'runtime queue and escalation behavior'],
+    deferredSemantics: ['runtime queue and escalation behavior'],
+  },
+  {
+    id: '08-purchase-order-approval',
+    name: 'Purchase order approval',
+    description: 'One pool with three lanes routes a purchase order to approval or rejection.',
+    source: example08,
+  },
+  {
+    id: '11-insurance-claim',
+    name: 'Insurance claim',
+    description: 'Three participants, a timer on a task, an expanded sub-process, a call activity, a data object and a note.',
+    source: example11,
+  },
+  {
+    id: '12-payment-retry',
+    name: 'Payment with retry',
+    description: 'An error that interrupts a task, a timer that does not, and a loop back to try again.',
+    source: example12,
+  },
+  {
+    id: '13-event-based-gateway',
+    name: 'Event-based gateway',
+    description: 'A reply, a timeout or a cancellation: whichever happens first decides the path.',
+    source: example13,
   },
 ];
 

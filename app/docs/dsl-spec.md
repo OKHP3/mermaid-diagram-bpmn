@@ -1,215 +1,329 @@
 # DSL Specification: bpmn-beta
 
-> **Stability:** Unstable — syntax may change before npm publication.
+> **Stability:** Unstable. Syntax may still change before v1.0. Changes are recorded in the
+> [decision log](./decisions.md).
+
+`bpmn-beta` describes a documented BPMN 2.0 descriptive subset. This page is the reference for
+what the parser reads. A test checks that every keyword appears here
+(`app/src/lib/__tests__/bpmn-parser-language.test.ts`).
 
 ---
 
-## 1. Lexical conventions
+## 1. The rule behind the language
 
-- **First line:** must be `bpmn-beta` (the detector key; `beta` belongs only here)
-- **IDs:** `[A-Za-z_][A-Za-z0-9_]*` — recommend short IDs (`s1`, `t1`, `g1`, `e1`)
-- **Labels:** double-quoted strings — `"My Label"`
-- **Comments:** `%% ...` (Mermaid standard)
-- **Directives:** Mermaid-standard frontmatter (`%%{ init: { ... } }%%`)
-- **Accessibility:** `accTitle: ...` and `accDescr: ...` on their own lines after the header
+**Every line is either understood or reported.** A line the parser does not recognize is an error
+with a line, a column and, where a likely correction exists, that correction. It is never skipped.
+One pass reports every problem in the file.
+
+```
+Line 3: "taks" is not a bpmn-beta keyword. Did you mean task?
+```
 
 ---
 
-## 2. Node declarations
-
-```
-<keyword> <id> "<label>"
-```
-
-### Event keywords
-
-| Keyword | BPMN shape | Notes |
-|---|---|---|
-| `start` | Start event (thin ring) | Filled inner circle |
-| `intermediate` | Intermediate event (double thin ring) | Plain catching/throwing point; event subtype decoration is not yet supported |
-| `end` | End event (thick ring) | Filled shape |
-
-### Task keywords
-
-| Keyword | BPMN shape | Marker |
-|---|---|---|
-| `task` | Generic task (rounded rect) | None |
-| `task:user` | User task | Person icon |
-| `task:service` | Service task | Gear icon |
-| `task:script` | Script task | Script icon |
-| `task:receive` | Receive task | Envelope icon |
-| `task:send` | Send task | Filled envelope icon |
-
-### Subprocess keywords
-
-| Keyword | BPMN shape | Marker |
-|---|---|---|
-| `subprocess` | Collapsed subprocess (rounded rect) | `+` marker at the bottom edge |
-
-Collapsed subprocesses use the same footprint as tasks and represent a nested process
-without expanding its child nodes. Expanded subprocess block syntax is not supported yet.
-
-### Gateway keywords
-
-| Keyword | BPMN shape | Marker |
-|---|---|---|
-| `xor` | Exclusive gateway | X marker |
-| `and` | Parallel gateway | + marker |
-| `or` | Inclusive gateway | O + marker |
-
----
-
-## 3. Flow operators
-
-```
-<source-id> <operator> <target-id>
-<source-id> <operator> <target-id>: "<label>"
-```
-
-| Operator | BPMN meaning | Notes |
-|---|---|---|
-| `-->` | Sequence flow | Standard arrow |
-| `--> : "condition"` | Conditional sequence flow | Label rendered mid-edge |
-| `==>` | Default sequence flow | Slash marker at source |
-| `~~>` | Message flow | Dashed open-arrow; cross-pool only |
-| `---` | Association | Connects annotations and data objects; dashed rendering is planned |
-
----
-
-## 4. Accessibility directives
+## 2. A file
 
 ```
 bpmn-beta
-accTitle: Purchase Order Approval
-accDescr: Manager reviews a purchase request and either approves or rejects it.
-```
-
-Both become `<title>` and `<desc>` inside the SVG and are referenced by `aria-labelledby`.
-
----
-
-## 5. Pool and lane blocks
-
-```
-pool <pool-id> "<Pool Label>" {
-  lane <lane-id> "<Lane Label>" {
-    <node declarations>
-    <sequence flows within lane>
-  }
-  <sequence flows within pool, crossing lanes>
-}
-```
-
-**Rules:**
-- Pools and lanes are optional. Diagrams without pools use flat auto-layout.
-- Lanes are one level deep only — nested lanes are not supported in v1.
-- Sequence flows that cross lanes must be declared inside the pool block (after the lane blocks).
-- Message flows (`~~>`) are cross-pool by definition and **must** be declared at the top level, outside any pool block.
-- Sequence flows must not cross pool boundaries — use message flows for that.
-
----
-
-## 6. Canonical examples
-
-### 6.1 Linear process (flat)
-
-```
-bpmn-beta
-accTitle: Document Approval
-accDescr: A simple linear approval process.
-
-start s1 "Request Received"
-task:user t1 "Review Document"
-task:service t2 "Send Notification"
-end e1 "Approved"
-
-s1 --> t1
-t1 --> t2
-t2 --> e1
-```
-
-### 6.2 Gateway decision (flat)
-
-```
-bpmn-beta
+title Purchase approval
 accTitle: Purchase Request Approval
-accDescr: Manager reviews and either approves or rejects.
+accDescr: A manager reviews a request and either approves or rejects it.
 
 start s1 "Request Raised"
 task:user t1 "Review Request"
 xor g1 "Approved?"
-task:service t2 "Issue Purchase Order"
-task:user t3 "Notify Rejection"
-end e1 "Order Issued"
+end e1 "Approved"
 end e2 "Rejected"
 
-s1 --> t1
-t1 --> g1
-g1 --> t2: "yes"
-g1 --> t3: "no"
-t2 --> e1
-t3 ==> e2
+s1 --> t1 --> g1
+g1 --> e1: "yes"
+g1 ==> e2: "no"
 ```
 
-### 6.3 Pool/lane collaboration (experimental rendering)
+- **First line:** `bpmn-beta`. Front matter, `%%{init: ...}%%` directives and comments may come before it.
+- **Statements:** one per line.
+- **Comments:** `%%` to the end of the line, on a line of its own or after a statement.
+- **Direction:** the diagram is always drawn left to right. `bpmn-beta LR` is accepted. Any other
+  direction gives a warning and is ignored.
 
-```
-bpmn-beta
-accTitle: Purchase Order Collaboration
-accDescr: Buyer and supplier pools exchange a purchase order via cross-pool message flow.
+### Ids and labels
 
-pool buyer "Buyer" {
-  lane req "Requester" {
-    start s1 "Need Identified"
-    task:user t1 "Submit PO Request"
-  }
-  lane mgr "Manager" {
-    task:user t2 "Review Request"
-    xor g1 "Approved?"
-    end e2 "Rejected"
-  }
-  s1 --> t1
-  t1 --> t2
-  t2 --> g1
-  g1 --> e2: "no"
-}
+- **Ids** are letters, digits, `_`, and `-` between them, in any script: `t1`, `check-stock`, `prüfung`.
+  They must be unique among elements. Lane ids must be unique within their pool.
+- **Labels** are in double quotes. Single and curly quotes also work.
+- Inside a label, `#quot;` or `\"` is a double quote, and `\n` or `<br/>` is a line break.
+  `#amp;`, `#lt;`, `#gt;` and numeric codes such as `#35;` also work.
+- Long labels wrap. They are never cut off.
+- Both are optional. An event or gateway without a label is drawn without one. Any other element
+  without a label shows its id.
 
-pool supplier "Supplier" {
-  task:receive t3 "Receive PO"
-  task t4 "Acknowledge PO"
-  end e1 "PO Acknowledged"
-  t3 --> t4
-  t4 --> e1
-}
+### Title and accessibility
 
-g1 ~~> t3
-```
-
-> **Note:** Pool/lane rendering is experimental. Cross-lane flow ordering and message flow routing are approximate in the current prototype.
+| Line | Effect |
+|---|---|
+| `title <text>` | Drawn above the diagram. A `title` in front matter wins. |
+| `accTitle: <text>` | The accessible name (`<title>` in the SVG) |
+| `accDescr: <text>` | The accessible description (`<desc>` in the SVG) |
+| `accDescr { <text> }` | The same, over several lines |
 
 ---
 
-## 7. Complete keyword reference
+## 3. Elements
 
-| Keyword | Category | v1 status |
+```
+<keyword>[:<type>] <id> "<label>"
+```
+
+### 3.1 Events
+
+| Keyword | Drawn as | Meaning |
 |---|---|---|
-| `bpmn-beta` | Header | Required (first line) |
-| `accTitle:` | Accessibility | Implemented |
-| `accDescr:` | Accessibility | Implemented |
-| `start` | Event | Implemented |
-| `end` | Event | Implemented |
-| `task` | Task | Implemented |
-| `task:user` | Task | Implemented |
-| `task:service` | Task | Implemented |
-| `task:script` | Task | Implemented |
-| `task:receive` | Task | Implemented |
-| `task:send` | Task | Implemented |
-| `xor` | Gateway | Implemented |
-| `and` | Gateway | Implemented |
-| `or` | Gateway | Implemented |
-| `-->` | Flow | Implemented |
-| `==>` | Flow | Implemented |
-| `~~>` | Flow | Experimental |
-| `---` | Association | Planned |
-| `pool` | Structure | Experimental |
-| `lane` | Structure | Experimental |
+| `start` | One thin ring | Where the process begins |
+| `intermediate` | Two thin rings, open marker | Waits for something to happen |
+| `throw` | Two thin rings, filled marker | Makes something happen |
+| `boundary` | Two rings on the border of an activity | Reacts to something while the activity runs |
+| `end` | One thick ring, filled marker | Where a path stops |
+
+An event can have a trigger: `start:timer s1 "Every night"`. BPMN does not allow every trigger in
+every position, and the parser reports the ones it does not:
+
+| Trigger | `start` | `intermediate` | `throw` | `boundary` | `end` |
+|---|:-:|:-:|:-:|:-:|:-:|
+| `message` | yes | yes | yes | yes | yes |
+| `timer` | yes | yes | | yes | |
+| `conditional` | yes | yes | | yes | |
+| `signal` | yes | yes | yes | yes | yes |
+| `error` | | | | yes | yes |
+| `escalation` | | | yes | yes | yes |
+| `link` | | yes | yes | | |
+| `terminate` | | | | | yes |
+| `cancel` | | | | yes | yes |
+| `compensation` | | | yes | yes | yes |
+| `multiple` | yes | yes | yes | yes | yes |
+| `parallel-multiple` | yes | yes | | yes | |
+
+**Boundary events** name their activity after `on`. They stop it, unless the line ends in
+`non-interrupting`, which draws dashed rings:
+
+```
+task:service t1 "Charge Card"
+boundary:error b1 "Card declined" on t1
+boundary:timer b2 "30 seconds" on t1 non-interrupting
+```
+
+### 3.2 Activities
+
+| Keyword | Marker |
+|---|---|
+| `task` | None |
+| `task:user` | Person |
+| `task:service` | Gear |
+| `task:script` | Script |
+| `task:send` | Filled envelope |
+| `task:receive` | Open envelope |
+| `task:manual` | Hand |
+| `task:rule` | Table (business rule) |
+| `subprocess` | A plus in a square: the contents are in another diagram |
+| `subprocess ... { }` | A frame around its contents |
+| `call` | Thick border: runs a process that is defined elsewhere |
+
+An expanded sub-process holds its own flow. Connect the sub-process itself, not an element inside it:
+
+```
+subprocess sp1 "Assess Damage" {
+  start a1
+  task:user a2 "Inspect Photos"
+  end a3
+  a1 --> a2 --> a3
+}
+s1 --> sp1 --> e1
+```
+
+### 3.3 Gateways
+
+| Keyword | Gateway | Marker |
+|---|---|---|
+| `xor` | Exclusive: one path | X |
+| `and` | Parallel: all paths | Plus |
+| `or` | Inclusive: one or more paths | Circle |
+| `event-gateway` | Event-based: the first event decides | Pentagon in two rings |
+| `complex` | Complex | Asterisk |
+
+### 3.4 Data and artifacts
+
+| Keyword | Drawn as |
+|---|---|
+| `data` | Page with a folded corner |
+| `data:input`, `data:output` | The same, with an open or a filled arrow |
+| `data:collection` | The same, with three bars |
+| `store` | Cylinder (data store) |
+| `note` | Open bracket with text (annotation) |
+| `group ... { }` | Dash-dot frame around the elements in the block. It has no effect on the flow. |
+
+---
+
+## 4. Flows
+
+```
+<id> <operator> <id>
+<id> <operator> <id>: "<label>"
+<id> --> <id> --> <id>
+```
+
+| Operator | Flow | Drawn as |
+|---|---|---|
+| `-->` | Sequence | Solid line, filled arrowhead |
+| `--> ...: "<label>"` | Conditional sequence | The same with its label, and a small diamond when it leaves an activity |
+| `==>` | Default sequence | The same with a slash at the start |
+| `~~>` | Message | Dashed line, open circle at the start, open arrowhead |
+| `---` | Association | Dotted line |
+| `..>` | Association with a direction, for data | Dotted line, open arrowhead |
+
+- Any flow can have a label. In a chain, the label belongs to the last flow.
+- A label can also stand on the arrow, as in Mermaid flowcharts: `g1 -->|yes| t1` or `g1 -- yes --> t1`.
+- Message flows connect participants, so they stand at the top level, outside every block with braces.
+  Either end can be a whole pool.
+
+---
+
+## 5. Pools and lanes
+
+```
+pool shop "Web Shop" {
+  lane sales "Sales" {
+    start s1 "Order Received"
+    task:user t1 "Check Order"
+  }
+  lane stock "Warehouse" {
+    task t2 "Pack Goods"
+    end e1 "Shipped"
+  }
+  s1 --> t1 --> t2 --> e1
+}
+
+pool courier "Courier"
+
+t2 ~~> courier: "pickup request"
+```
+
+- Pools stand at the top level. Lanes stand directly inside a pool, one level deep.
+- `pool courier "Courier"` without a block is a participant whose process is not shown.
+- Elements inside a pool but outside its lanes are drawn in a lane without a name.
+- Flows between lanes can stand anywhere inside the pool, or after it.
+
+---
+
+## 6. The other spelling
+
+A second spelling of `bpmn-beta` has been proposed for Mermaid itself
+([#8160](https://github.com/mermaid-js/mermaid/issues/8160),
+[#9252](https://github.com/mermaid-js/mermaid/issues/9252)). The parser reads both, and both give the
+same model, so a file written for either one draws here. See DEC-027.
+
+| This project | Also read |
+|---|---|
+| `start:message s1 "..."` | `start message s1 "..."` |
+| `task:user t1 "..."` | `user task t1 "..."` |
+| `data:input d1` | `data-input d1` (also `data-output`, `data-collection`, `data-store`) |
+| `pool p "P" {` ... `}` | `pool p "P"` with its contents indented under it |
+| `boundary:timer b1 "..." on t1` | `boundary timer b1 "..."` indented under the activity |
+| `a ~~> b` | `a -.-> b` |
+| `a --- b` | `a ... b` |
+| `a --> b: "yes"` | `a -- yes --> b` |
+
+Write the spelling in the left column in this repository's files. Braces can be mixed with
+indentation: a block that opens with `{` ends at its `}`, and any other ends where the indentation does.
+
+---
+
+## 7. Options
+
+Options go under `bpmn` in Mermaid's configuration or in front matter:
+
+```
+---
+title: Purchase approval
+config:
+  theme: neutral
+  bpmn:
+    rankSpacing: 60
+---
+bpmn-beta
+...
+```
+
+| Option | Default | Effect |
+|---|---|---|
+| `fontSize` | From the theme | Size of element labels in pixels. Shapes scale with it. |
+| `rankSpacing` | `36` | Least space between columns |
+| `nodeSpacing` | `22` | Least space between rows |
+| `useMaxWidth` | `true` | Scale down to the width of the page |
+
+Colors come from the Mermaid theme, from the same variables as flowcharts.
+
+---
+
+## 8. Errors and warnings
+
+**Errors** stop the drawing. Each has a code, a position and a message.
+
+| Code | Meaning |
+|---|---|
+| `MISSING_HEADER` | The first statement is not `bpmn-beta` |
+| `UNKNOWN_STATEMENT` | Not an element and not a flow |
+| `UNEXPECTED_TEXT` | Something after a complete statement |
+| `UNKNOWN_SUBTYPE` | No such task type, trigger or data role |
+| `TRIGGER_NOT_ALLOWED` | BPMN does not draw this trigger in this position |
+| `UNTERMINATED_LABEL` | A label without its closing quote |
+| `INVALID_FLOW` | A flow with a missing or malformed end |
+| `UNDEFINED_NODE_REF` | A flow to an id that nothing declares |
+| `DUPLICATE_ID` | An id that is already used |
+| `BOUNDARY_WITHOUT_HOST` | A boundary event that sits on no activity |
+| `UNCLOSED_BLOCK`, `UNEXPECTED_CLOSE_BRACE` | Braces that do not match |
+| `NESTED_POOL`, `NESTED_LANE`, `LANE_OUTSIDE_POOL`, `NESTED_TOO_DEEP` | A block where it cannot be |
+| `MESSAGE_FLOW_INSIDE_BLOCK` | `~~>` inside braces |
+
+**Warnings** come with a drawing. The source is readable, but a BPMN reader or tool would object:
+
+| Code | Meaning |
+|---|---|
+| `CROSS_POOL_SEQUENCE_FLOW` | A sequence flow between pools. Use `~~>`. |
+| `MESSAGE_FLOW_SAME_POOL` | A message within one pool. Use `-->`. |
+| `MESSAGE_FLOW_ON_GATEWAY` | A message to or from a gateway. Send it from a task or an event. |
+| `FLOW_CROSSES_SUBPROCESS` | A flow into or out of the middle of a sub-process |
+| `START_EVENT_INFLOW`, `END_EVENT_OUTFLOW` | A flow into a start or boundary event, or out of an end event |
+| `DIRECTION_IGNORED` | A direction other than left to right |
+| `TRIGGER_READ_AS_ID` | `start message "Order"` names the event "message" and gives it no trigger |
+
+The workbench adds advice on style, such as gateways that split and join at once.
+
+---
+
+## 9. What is not here
+
+These need a decision-log entry before any work starts: event sub-processes, transactions, loop and
+multi-instance markers, nested lanes, vertical layout, choreography and conversation diagrams, BPMN XML,
+and execution semantics.
+
+---
+
+## 10. Examples
+
+The files in [`app/examples/`](../examples) are the canonical examples. Every one of them is parsed,
+drawn and checked in the test suite.
+
+| File | Shows |
+|---|---|
+| `01-linear-process.mmd` | One path |
+| `02-gateway-decision.mmd` | A decision with a default path |
+| `03-pool-lane-collaboration.mmd` | Two pools and a message |
+| `04-multi-event.mmd` | Several decisions and ends |
+| `05-parallel-split.mmd` | A parallel split and join |
+| `06-cross-pool-collaboration.mmd` | Messages in both directions |
+| `07-employee-onboarding.mmd` | Three lanes working in parallel |
+| `08-purchase-order-approval.mmd` | One pool with three lanes |
+| `09-quote-to-order.mmd` | Three decisions across three lanes |
+| `10-support-ticket-triage.mmd` | Escalation in parallel |
+| `11-insurance-claim.mmd` | A timer on a task, an expanded sub-process, a call activity, data, a note and a participant without contents |
+| `12-payment-retry.mmd` | Interrupting and non-interrupting boundary events, and a loop |
+| `13-event-based-gateway.mmd` | Waiting for the first of three events |

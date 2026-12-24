@@ -56,12 +56,12 @@ task review "Review"
 end done "Done"
 review --> review: "Retry"
 review --> done`} />);
-  const loop = container.querySelector('polyline.bpmn-flow-conditional');
-  expect(loop?.getAttribute('points')?.split(' ')).toHaveLength(4);
-  expect(loop?.getAttribute('marker-end')).toBe('url(#arrowhead)');
-  expect(loop?.getAttribute('fill')).toBe('none');
-  expect(getByText('Retry').parentElement).toBe(loop?.parentElement);
-  expect(container.querySelectorAll('line.bpmn-flow-sequence')).toHaveLength(1);
+  const loop = container.querySelector('path.bpmn-flow-conditional');
+  // Out of the right side, over the top, and back in: three rounded corners or more.
+  expect(loop?.getAttribute('d')?.match(/Q/g)?.length).toBeGreaterThanOrEqual(3);
+  expect(loop?.parentElement?.querySelector('polygon.bpmn-arrow')).not.toBeNull();
+  expect(getByText('Retry').previousElementSibling?.getAttribute('class')).toBe('bpmn-chip');
+  expect(container.querySelectorAll('path.bpmn-flow-sequence')).toHaveLength(1);
 });
 
 describe('BpmnRenderer — interactive behaviour', () => {
@@ -142,11 +142,10 @@ describe('BpmnRenderer — interactive behaviour', () => {
     expect(queryByText(/when the task is ready to start/)).toBeNull();
   });
 
-  it('renders parsed notes as visible folded-corner annotations', () => {
+  it('renders parsed notes as an open bracket with their text', () => {
     const { container, getByText } = render(<BpmnRenderer source={ASSOCIATION_SOURCE} />);
 
     expect(container.querySelector('.bpmn-annotation')).not.toBeNull();
-    expect(container.querySelector('.bpmn-annotation-fold')).not.toBeNull();
     expect(getByText('See SLA policy')).toBeTruthy();
     expect(container.querySelector('[aria-label="Annotation: See SLA policy"]')).not.toBeNull();
   });
@@ -199,17 +198,29 @@ describe('BpmnRenderer — interactive behaviour', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/skills/my-task');
   });
 
-  it('renders an error message for invalid source', () => {
+  it('says what is wrong when the source does not parse', () => {
     const { getByText } = render(<BpmnRenderer source="not-valid-bpmn" />);
+    expect(getByText(/Line 1: The first line must be bpmn-beta/)).toBeTruthy();
+  });
+
+  it('says so when there is nothing to draw', () => {
+    const { getByText } = render(<BpmnRenderer source="bpmn-beta" />);
     expect(getByText(/No nodes parsed/)).toBeTruthy();
   });
 
-  it('renders association flows as dashed, marker-free connectors', () => {
+  it('renders association flows as dotted connectors without an arrowhead', () => {
     const { container } = render(<BpmnRenderer source={ASSOCIATION_SOURCE} />);
-    const association = container.querySelector('.bpmn-flow--association');
+    const association = container.querySelector('path.bpmn-flow-association');
     expect(association).not.toBeNull();
-    expect(association?.getAttribute('stroke-dasharray')).toBe('2 3');
-    expect(association?.getAttribute('marker-end')).toBeNull();
+    expect(association?.parentElement?.querySelector('[class^="bpmn-arrow"]')).toBeNull();
+    expect(container.querySelector('svg style')?.textContent).toMatch(/\.bpmn-flow-association \{[^}]*stroke-dasharray: 1 4/);
+  });
+
+  it('sizes the background of a flow label for the font it is drawn in', () => {
+    const { container } = render(<BpmnRenderer source={'bpmn-beta\nxor g "Ok?"\ntask t "Do it"\ng --> t: "millimeters"'} />);
+    const chip = container.querySelector('rect.bpmn-chip')!;
+    // 11 characters at 0.6 em of 11.96 px.
+    expect(Number(chip.getAttribute('width'))).toBeGreaterThan(11 * 0.6 * 11.9);
   });
 });
 

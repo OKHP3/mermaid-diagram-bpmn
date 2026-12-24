@@ -29,6 +29,7 @@ export type ParseErrorCode =
   | 'NESTED_POOL'               // pool declared inside another block
   | 'LANE_OUTSIDE_POOL'         // lane block declared outside a pool block
   | 'NESTED_LANE'               // lane declared inside another lane
+  | 'NESTED_TOO_DEEP'           // more levels of blocks than a drawing can show
   | 'MESSAGE_FLOW_INSIDE_BLOCK' // ~~> flow inside a pool or lane block
   | 'DIRECTION_IGNORED'         // warning: only left-to-right is drawn
   | 'TRIGGER_READ_AS_ID';       // warning: `start message "..."` names the event "message"

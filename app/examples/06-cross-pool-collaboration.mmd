@@ -28,8 +28,8 @@ pool vendor "Vendor" {
     task:receive t3 "Receive Purchase Order"
     task:user t4 "Review PO Terms"
     xor g1 "Acceptable?"
-    task:service t5 "Send Acceptance"
-    task:service t6 "Send Rejection Notice"
+    task:send t5 "Send Acceptance"
+    task:send t6 "Send Rejection Notice"
     end e3 "PO Processed"
   }
 

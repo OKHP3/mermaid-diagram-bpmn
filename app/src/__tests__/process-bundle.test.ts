@@ -17,7 +17,7 @@ import {
 import { buildHandoffFiles } from "@/lib/process-handoff-download";
 import { validatePir } from "../../../skills/okhp3-process-intake-and-scope/scripts/validate-pir.mjs";
 
-const validSource = 'bpmn-beta\nstart s "Start"\nend e "End"\nflow s -> e';
+const validSource = 'bpmn-beta\nstart s "Start"\nend e "End"\ns --> e';
 describe("process bundle contract", () => {
   it("accepts leading comments using the same header detector as the workbench", () => {
     const commented = `%% Process evidence\n\n${validSource}`;

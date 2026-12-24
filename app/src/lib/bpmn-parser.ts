@@ -134,7 +134,7 @@ const OPERATORS: readonly (readonly [RegExp, FlowKind])[] = [
   [/---+(?![->])/y, 'association'],
   [/\.\.\.+/y, 'association'],
 ];
-const LABELED_FLOW = /--\s+(\S.*?)\s+--+>/y;
+const LABELED_FLOW = /--\s+(\S.*?)\s+--+>/sy;
 const QUOTES: Readonly<Record<string, string>> = { '"': '"', "'": "'", '\u201c': '\u201d', '\u201d': '\u201d' };
 
 function at(pattern: RegExp, text: string, index: number): RegExpExecArray | null {
@@ -143,7 +143,7 @@ function at(pattern: RegExp, text: string, index: number): RegExpExecArray | nul
 }
 
 const unquote = (piece: Piece): Piece => {
-  const quoted = /^(["'\u201c])(.*)(["'\u201d])$/.exec(piece.text);
+  const quoted = /^(["'\u201c])(.*)(["'\u201d])$/s.exec(piece.text);
   return quoted ? { ...piece, text: quoted[2] } : piece;
 };
 
@@ -159,6 +159,7 @@ const decode = (text: string) => text
 function lexLine(text: string, base: number, tokens: SourceToken[]): Lexeme[] {
   const out: Lexeme[] = [];
   const push = (lexeme: Lexeme) => out.push(lexeme);
+  const lastArrow = text.lastIndexOf('-->');
   let i = 0;
   while (i < text.length) {
     const char = text[i];
@@ -195,7 +196,7 @@ function lexLine(text: string, base: number, tokens: SourceToken[]): Lexeme[] {
       i++;
       // After a flow, the rest of the line is its label, quoted or not.
       if (out.some(lexeme => lexeme.type === 'flow')) {
-        const rest = /^(\s*)(["'\u201c].*?["'\u201d](?=\s*(?:%%.*)?$)|.*?)\s*(%%.*)?$/.exec(text.slice(i))!;
+        const rest = /^(\s*)(["'\u201c].*?["'\u201d](?=\s*(?:%%.*)?$)|.*?)\s*(%%.*)?$/s.exec(text.slice(i))!;
         const start = i + rest[1].length;
         if (rest[2]) {
           const quote = QUOTES[rest[2][0]];
@@ -208,7 +209,7 @@ function lexLine(text: string, base: number, tokens: SourceToken[]): Lexeme[] {
       }
       continue;
     }
-    const labeled = at(LABELED_FLOW, text, i);
+    const labeled = i < lastArrow ? at(LABELED_FLOW, text, i) : null;
     if (labeled) {
       const labelStart = i + labeled[0].indexOf(labeled[1], 2);
       const label = unquote({ text: labeled[1], start: base + labelStart, end: base + labelStart + labeled[1].length });
@@ -233,7 +234,7 @@ function lexLine(text: string, base: number, tokens: SourceToken[]): Lexeme[] {
       push({ type: 'flow', flow: operator.flow, text: operator.text, start: base + start, end: base + i, label });
       continue;
     }
-    const junk = at(/[^\s\w"'{}:]+|./uy, text, i)!;
+    const junk = at(/[^\s\w"'{}:]+|./suy, text, i)!;
     push({ type: 'junk', text: junk[0], start: base + i, end: base + i + junk[0].length });
     i += junk[0].length;
   }
@@ -242,16 +243,18 @@ function lexLine(text: string, base: number, tokens: SourceToken[]): Lexeme[] {
 
 // ── Suggestions ───────────────────────────────────────────────────────────────
 
+/** Edits between two words. Swapping two neighboring letters counts as one. */
 function distance(a: string, b: string): number {
-  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  const rows = [Array.from({ length: b.length + 1 }, (_, i) => i)];
   for (let i = 1; i <= a.length; i++) {
-    const next = [i];
+    const row = [i];
     for (let j = 1; j <= b.length; j++) {
-      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      row[j] = Math.min(rows[i - 1][j] + 1, row[j - 1] + 1, rows[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], rows[i - 2][j - 2] + 1);
     }
-    row = next;
+    rows.push(row);
   }
-  return row[b.length];
+  return rows[a.length][b.length];
 }
 
 /** The candidate closest to `word`, when it is close enough to be a typo. */
@@ -283,6 +286,7 @@ interface Context {
 }
 
 const IMPLICIT_POOL = 'process';
+const MAX_NESTING = 20;
 
 /** Reads the whole text. Never throws: every problem is in `issues`. */
 export function parseSource(source: string): ParsedSource {
@@ -341,6 +345,10 @@ export function parseSource(source: string): ParsedSource {
       paint('label', suffix);
       if (!suffix.closed) report('UNTERMINATED_LABEL', 'This label has no closing quote.', suffix);
     }
+    if (chain.length < 2 || chain[0].type === 'flow') {
+      report('INVALID_FLOW', flowAdvice(chain, chain[0]), chain[0] ?? items[0]);
+      return;
+    }
     const hops: { from: Lexeme; op: Lexeme & { type: 'flow' }; to: Lexeme }[] = [];
     for (let i = 1; i < chain.length; i += 2) {
       const [from, op, to] = [chain[i - 1], chain[i], chain[i + 1]];
@@ -385,6 +393,8 @@ export function parseSource(source: string): ParsedSource {
   }
 
   function openBlock(type: Context['type'], id: string, indent: number, braces: boolean, span: SourceBlock, open: Piece) {
+    // Nobody can read a drawing this deep, and the layout works from the inside out.
+    if (stack.length === MAX_NESTING) report('NESTED_TOO_DEEP', `Blocks are nested more than ${MAX_NESTING} deep. Give the inner process a diagram of its own.`, open);
     stack.push({ type, id, indent, braces, line, open, span });
   }
 
@@ -576,7 +586,7 @@ export function parseSource(source: string): ParsedSource {
   }
 
   function unknown(items: Lexeme[], span: Piece) {
-    paint('invalid', span);
+    paint('invalid', { start: span.start, end: items[items.length - 1].end });
     const first = items[0];
     const second = items[1];
     if (first.type === 'word' && /^[[({]/.test(second?.text ?? '')) {
@@ -615,7 +625,7 @@ export function parseSource(source: string): ParsedSource {
       if (body) paint('text', span);
       if (end < 0) { description.lines.push(body); continue; }
       description.lines.push(body.slice(0, end).trim());
-      db.setAccDescription(description.lines.filter(Boolean).join('\n'));
+      db.setAccDescription(decode(description.lines.filter(Boolean).join('\n')));
       description = undefined;
       continue;
     }
@@ -626,7 +636,7 @@ export function parseSource(source: string): ParsedSource {
 
     if (!headerSeen) {
       headerSeen = true;
-      const header = /^bpmn-beta(?:\s+(LR|RL|TB|TD|BT))?\s*(?:%%.*)?$/.exec(body);
+      const header = /^bpmn-beta(?:\s+(LR|RL|TB|TD|BT))?\s*(?:%%.*)?$/s.exec(body);
       if (header) {
         paint('keyword', { start: span.start, end: span.start + 9 });
         if (header[1] && header[1] !== 'LR') {
@@ -639,32 +649,39 @@ export function parseSource(source: string): ParsedSource {
       if (/^bpmn\b/i.test(body)) continue;
     } else if (body === 'bpmn-beta') continue;
 
-    const directive = /^(accTitle|accDescr)\s*:\s*(.*)$/.exec(body);
+    const directive = /^(accTitle|accDescr)\s*:\s*(.*)$/s.exec(body);
     if (directive) {
       paint('keyword', { start: span.start, end: span.start + directive[1].length });
       if (directive[2]) paint('text', { start: span.end - directive[2].length, end: span.end });
-      if (directive[1] === 'accTitle') db.setAccTitle(directive[2]);
-      else db.setAccDescription(directive[2]);
+      if (directive[1] === 'accTitle') db.setAccTitle(decode(directive[2]));
+      else db.setAccDescription(decode(directive[2]));
       continue;
     }
-    const block = /^accDescr\s*\{\s*(.*)$/.exec(body);
+    const block = /^accDescr\s*\{\s*(.*)$/s.exec(body);
     if (block) {
       paint('keyword', { start: span.start, end: span.start + 8 });
       const end = block[1].indexOf('}');
-      if (end >= 0) db.setAccDescription(block[1].slice(0, end).trim());
+      if (end >= 0) db.setAccDescription(decode(block[1].slice(0, end).trim()));
       else description = { lines: [block[1]], start: span.start, line };
+      continue;
+    }
+
+    // The rest of a title line is the title, whatever it contains. `title --> x` is a flow.
+    const title = /^title(?:\s*:\s*|\s+|$)/.exec(body);
+    if (title && !OPERATORS.some(([pattern]) => at(pattern, body, title[0].length)) && !at(LABELED_FLOW, body, title[0].length)) {
+      const start = title[0].length;
+      const comment = body.slice(start - 1).search(/\s%%/);
+      const words = (comment < 0 ? body.slice(start) : body.slice(start, start + comment)).trimEnd();
+      paint('keyword', { start: span.start, end: span.start + 5 });
+      if (words) paint('text', { start: span.start + start, end: span.start + start + words.length });
+      if (comment >= 0) paint('comment', { start: span.start + start + comment, end: span.end });
+      db.setDiagramTitle(decode(unquote({ ...span, text: words }).text));
       continue;
     }
 
     const items = lexLine(text, base, tokens);
     if (!items.length) continue;
     const first = items[0];
-    if (first.type === 'word' && first.text === 'title' && items[1] && items[1].type !== 'flow' && items[1].type !== 'junk') {
-      paint('keyword', first);
-      paint('text', { start: items[1].start, end: items[items.length - 1].end });
-      db.setDiagramTitle(unquote({ ...first, text: source.slice(items[1].start, items[items.length - 1].end) }).text);
-      continue;
-    }
 
     // A block without braces ends at the first line that is not indented under it,
     // unless this line is its opening brace.
@@ -692,7 +709,7 @@ export function parseSource(source: string): ParsedSource {
     }
     if (items.some(item => item.type === 'flow')) {
       if (first.type === 'word' && lookup(first.text) && items[1]?.type !== 'flow') {
-        paint('invalid', span);
+        paint('invalid', { start: span.start, end: items[items.length - 1].end });
         report('INVALID_FLOW', 'Declare elements on their own lines, then connect their ids.', span);
       } else flowStatement(items, span);
       continue;

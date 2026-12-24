@@ -26,19 +26,27 @@ describe('getStyles — required class names', () => {
   const REQUIRED_CLASSES = [
     '.bpmn-event',
     '.bpmn-event-end',
-    '.bpmn-event-start-inner',
     '.bpmn-task',
     '.bpmn-task-hover',
     '.bpmn-task-ext',
-    '.bpmn-task-marker',
-    '.bpmn-task-text',
+    '.bpmn-call',
+    '.bpmn-frame',
+    '.bpmn-group',
+    '.bpmn-event-inner',
+    '.bpmn-event-waiting',
+    '.bpmn-marker',
+    '.bpmn-marker-filled',
+    '.bpmn-data',
+    '.bpmn-annotation',
+    '.bpmn-message-start',
+    '.bpmn-condition',
+    '.bpmn-text-outer',
     '.bpmn-gateway',
     '.bpmn-gateway-marker',
     '.bpmn-gateway-or-marker',
     '.bpmn-pool',
     '.bpmn-pool-header',
     '.bpmn-lane',
-    '.bpmn-lane-header',
     '.bpmn-flow-sequence',
     '.bpmn-flow-conditional',
     '.bpmn-flow-default',
@@ -192,32 +200,15 @@ describe('buildMermaidTheme', () => {
     expect(theme.textColor).toBe('#666');
   });
 });
-// ── .bpmn-text-muted — fill must be lineColor, not textColor ─────────────────
+// ── .bpmn-text-muted: labels on connectors stay readable ─────────────────────
 
-describe('getStyles — .bpmn-text-muted uses lineColor, not textColor', () => {
-  // CONCRETE_THEME has lineColor '#aabbcc' and textColor '#444444'.
-  // They are intentionally different so we can assert which one is used.
-  const css = getStyles(CONCRETE_THEME);
+describe('getStyles — labels on connectors', () => {
+  // lineColor and textColor differ here, so the assertion shows which one is used.
+  const mutedRule = getStyles(CONCRETE_THEME).match(/\.bpmn-text-muted\s*\{[^}]+\}/)?.[0] ?? '';
 
-  // Extract just the .bpmn-text-muted rule to avoid false positives from
-  // other rules that also reference lineColor.
-  const mutedRule = css.match(/\.bpmn-text-muted\s*\{[^}]+\}/)?.[0] ?? '';
-
-  it('.bpmn-text-muted rule is present', () => {
-    expect(mutedRule).not.toBe('');
-  });
-
-  it('.bpmn-text-muted fill is lineColor (#aabbcc), not textColor (#444444)', () => {
-    expect(mutedRule).toContain(`fill: ${CONCRETE_THEME.lineColor}`);
-    expect(mutedRule).not.toContain(`fill: ${CONCRETE_THEME.textColor}`);
-  });
-
-  it('.bpmn-text-muted contains opacity', () => {
-    expect(mutedRule).toContain('opacity');
-  });
-
-  it('.bpmn-text-muted opacity value is 0.7', () => {
-    expect(mutedRule).toContain('opacity: 0.7');
+  it('are drawn in the text color at full strength', () => {
+    expect(mutedRule).toContain(`fill: ${CONCRETE_THEME.textColor}`);
+    expect(mutedRule).not.toContain('opacity');
   });
 });
 

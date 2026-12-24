@@ -3,20 +3,10 @@
  *
  * Layout regression tests for bpmn-layout.ts (TD-006).
  *
- * These tests call layoutGraph() on real corpus fixtures and assert specific
- * node positions and pool/lane dimensions. The goal is to detect layout engine
- * regressions without pinning so tightly that intentional improvements always
- * fail.
- *
- * Design choices:
- *   - Assert positions and sizes derived from the layout algorithm constants
- *     (NODE_W=120, PAD_X=80, NODE_H=60, PAD_Y=50) so failures point clearly
- *     to a constant change.
- *   - Assert structural properties (node count, pool count, lane count) so
- *     any corpus file edit that adds/removes elements fails visibly.
- *   - For pool/lane layouts, assert dimensional constraints (min lane height,
- *     pool width ≥ content) rather than exact positions, since exact values
- *     depend on which nodes fall in which lane.
+ * These tests call layoutGraph() on known sources and assert the decisions a
+ * reader relies on: order in time, sizes by kind, lanes that stack, and where a
+ * return path goes. `bpmn-layout-invariants.test.ts` covers what must hold for
+ * every diagram. Exact coordinates are left to the snapshots.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -25,6 +15,7 @@ import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { parse } from '../bpmn-parser';
 import { layoutGraph } from '../bpmn-layout';
+import { inspect } from './support/layout-checks';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -71,30 +62,19 @@ describe('layoutGraph — flat: 01-linear-process', () => {
     expect(t1.x).toBeLessThan(e1.x);
   });
 
-  it('x positions match the layout formula (level * 200 + 110)', () => {
-    // Formula: cx = level * (NODE_W + PAD_X) + NODE_W/2 + 50
-    //                     = level * 200 + 60 + 50 = level * 200 + 110
-    const s1 = layout.nodes.find(n => n.id === 's1')!;
-    const t1 = layout.nodes.find(n => n.id === 't1')!;
-    const e1 = layout.nodes.find(n => n.id === 'e1')!;
-
-    expect(s1.x).toBe(110); // level 0: 0*200+110 = 110
-    expect(t1.x).toBe(310); // level 1: 1*200+110 = 310
-    expect(e1.x).toBe(510); // level 2: 2*200+110 = 510
+  it('keeps the steps of one path on one row, with a straight connector between them', () => {
+    expect(new Set(layout.nodes.map(n => n.y)).size).toBe(1);
+    for (const edge of layout.edges) expect(edge.points).toHaveLength(2);
   });
 
   it('assigns correct dimensions by node kind', () => {
-    const s1 = layout.nodes.find(n => n.id === 's1')!; // event
-    const t1 = layout.nodes.find(n => n.id === 't1')!; // task
-    const e1 = layout.nodes.find(n => n.id === 'e1')!; // event
-
-    // Events: 40×40; Tasks: 120×60; Gateways: 50×50
-    expect(s1.width).toBe(40);
-    expect(s1.height).toBe(40);
-    expect(t1.width).toBe(120);
-    expect(t1.height).toBe(60);
-    expect(e1.width).toBe(40);
-    expect(e1.height).toBe(40);
+    const size = (id: string) => {
+      const { width, height } = layout.nodes.find(n => n.id === id)!;
+      return { width, height };
+    };
+    expect(size('s1')).toEqual({ width: 36, height: 36 });
+    expect(size('t1')).toEqual({ width: 132, height: 64 });
+    expect(size('e1')).toEqual(size('s1'));
   });
 
   it('layout width is at least the rightmost node x + margin', () => {
@@ -103,17 +83,37 @@ describe('layoutGraph — flat: 01-linear-process', () => {
   });
 });
 
-describe('layoutGraph — annotation nodes', () => {
-  it('allocates compact dimensions for note shapes', () => {
-    const db = parse(`bpmn-beta
+describe('layoutGraph — labels', () => {
+  it('fits a note to its text and puts it beside what it annotates', () => {
+    const layout = layoutGraph(parse(`bpmn-beta
 start s1 "Start"
 note n1 "See SLA policy"
 end e1 "Done"
 s1 --> e1
-s1 --- n1`);
-    const note = layoutGraph(db).nodes.find(n => n.id === 'n1');
+s1 --- n1`));
+    const note = layout.nodes.find(n => n.id === 'n1')!;
+    const start = layout.nodes.find(n => n.id === 's1')!;
+    expect(note.label!.lines).toEqual(['See SLA policy']);
+    expect(note.width).toBeGreaterThan(note.label!.width);
+    expect(note.x).toBe(start.x);
+    expect(note.y).toBeLessThan(start.y);
+  });
 
-    expect(note).toMatchObject({ width: 100, height: 60 });
+  it('widens and then grows a task instead of cutting its label', () => {
+    const [short, long] = ['Check', 'Gather the customer requirements and confirm every product specification with the internationalization team']
+      .map(label => layoutGraph(parse(`bpmn-beta\ntask t1 "${label}"`)).nodes[0]);
+    expect(long.width).toBeGreaterThan(short.width);
+    expect(long.height).toBeGreaterThan(short.height);
+    expect(long.label!.lines.length).toBeGreaterThan(3);
+    expect(long.label!.lines.join(' ')).toBe('Gather the customer requirements and confirm every product specification with the internationalization team');
+  });
+
+  it('makes room between columns for the label of a flow', () => {
+    const gap = (label: string) => {
+      const { nodes } = layoutGraph(parse(`bpmn-beta\nxor g "Ok?"\ntask t "Do it"\ng --> t${label}`));
+      return nodes[1].x - nodes[0].x;
+    };
+    expect(gap(': "only when the amount is above the limit"')).toBeGreaterThan(gap('') + 40);
   });
 });
 
@@ -167,33 +167,41 @@ describe('layoutGraph — pool/lane: 08-purchase-order-approval', () => {
     expect(layout.pools[0].y).toBe(0);
   });
 
-  it('pool header width is a positive value (POOL_HEADER_W = 30)', () => {
-    expect(layout.pools[0].headerWidth).toBe(30);
+  it('gives the pool one name strip, wide enough for its rotated name', () => {
+    const [pool] = layout.pools;
+    expect(pool.text!.vertical).toBe(true);
+    expect(pool.headerWidth).toBeGreaterThan(pool.text!.height);
+    for (const lane of layout.lanes) expect(lane.x).toBe(pool.x + pool.headerWidth);
   });
 
   it('pool height equals the sum of its lane heights', () => {
     const pool = layout.pools[0];
     const totalLaneH = layout.lanes.reduce((sum, l) => sum + l.height, 0);
-    expect(pool.height).toBe(totalLaneH);
+    expect(pool.height).toBeCloseTo(totalLaneH, 6);
   });
 
-  it('each lane has a minimum height (MIN_LANE_H = 100)', () => {
+  it('each lane is tall enough for its contents and its name', () => {
     for (const lane of layout.lanes) {
-      expect(lane.height).toBeGreaterThanOrEqual(100);
+      expect(lane.height).toBeGreaterThanOrEqual(76);
+      expect(lane.text!.width).toBeLessThan(lane.height);
+      for (const node of db.getNodes().filter(n => n.laneId === lane.id)) {
+        const box = layout.nodes.find(n => n.id === node.id)!;
+        expect(box.y - box.height / 2).toBeGreaterThan(lane.y);
+        expect(box.y + box.height / 2).toBeLessThan(lane.y + lane.height);
+      }
     }
   });
 
-  it('each lane header width is 80 (LANE_HEADER_W)', () => {
-    for (const lane of layout.lanes) {
-      expect(lane.headerWidth).toBe(80);
-    }
+  it('reads left to right across lanes: no step stands left of the one before it', () => {
+    const x = new Map(layout.nodes.map(n => [n.id, n.x]));
+    for (const flow of db.getFlows()) expect(x.get(flow.target)!).toBeGreaterThan(x.get(flow.source)!);
   });
 
   it('lanes are vertically stacked within the pool (no overlap)', () => {
     const sorted = [...layout.lanes].sort((a, b) => a.y - b.y);
     for (let i = 0; i < sorted.length - 1; i++) {
       const bottom = sorted[i].y + sorted[i].height;
-      expect(bottom).toBe(sorted[i + 1].y);
+      expect(bottom).toBeCloseTo(sorted[i + 1].y, 6);
     }
   });
 
@@ -231,9 +239,21 @@ describe('layoutGraph — edge cases', () => {
     const layout = layoutGraph(db);
     expect(layout.nodes).toHaveLength(1);
     expect(layout.nodes[0].id).toBe('s1');
-    expect(layout.nodes[0].x).toBe(110); // single node at level 0
+    expect(layout.nodes[0].x).toBeGreaterThan(0);
+    expect(layout.nodes[0].x).toBeLessThan(layout.width);
   });
 });
+
+/** A return path that has to get past an element in the row above it. */
+const STACKED = `bpmn-beta
+start s "Received"
+task d "Log request"
+task a "Review"
+task b "Revise"
+s --> d
+s --> a
+a --> b
+b --> a`;
 
 describe('layoutGraph with rework loops', () => {
   it('ranks the forward path and routes the labeled return above it', () => {
@@ -249,42 +269,21 @@ review --> decision`);
 
     const layout = layoutGraph(db);
     expect(layoutGraph(db)).toEqual(layout);
-    expect(layout.nodes.map(({ id, x }) => [id, x])).toEqual([
-      ['request', 110],
-      ['review', 310],
-      ['decision', 510],
-      ['approved', 710],
-    ]);
+    const byX = [...layout.nodes].sort((a, b) => a.x - b.x).map(({ id }) => id);
+    expect(byX).toEqual(['request', 'review', 'decision', 'approved']);
+    // The drawing keeps the order of declaration, whatever the columns say.
+    expect(layout.nodes.map(({ id }) => id)).toEqual(['decision', 'review', 'request', 'approved']);
     expect(layout.edges).toHaveLength(4);
-    const [feedback, , , forward] = layout.edges;
+    const [feedback, forward] = layout.edges;
+    const top = Math.min(...layout.nodes.map(n => n.y - n.height / 2));
     expect(feedback).toMatchObject({ from: 'decision', to: 'review' });
     expect(feedback.points).toHaveLength(4);
-    expect(feedback.points[1].y).toBeLessThan(-30);
+    expect(feedback.points[1].y).toBeLessThan(top);
+    expect(feedback.label!.lines).toEqual(['Revise']);
     expect(forward.points).toHaveLength(2);
 
-    const stacked = layoutGraph(parse(`bpmn-beta
-start s "Received"
-task d "Log request"
-task a "Review"
-task b "Revise"
-s --> d
-s --> a
-a --> b
-b --> a`));
-    const obstacle = stacked.nodes.find(node => node.id === 'd')!;
-    const returnPath = stacked.edges.find(edge => edge.from === 'b' && edge.to === 'a')!.points;
-    expect(returnPath).toHaveLength(8);
-    expect(returnPath[3].y).toBe(returnPath[4].y);
-    for (let index = 1; index < returnPath.length; index++) {
-      const start = returnPath[index - 1];
-      const end = returnPath[index];
-      const crossesObstacle =
-        Math.min(start.x, end.x) < obstacle.x + obstacle.width / 2 &&
-        Math.max(start.x, end.x) > obstacle.x - obstacle.width / 2 &&
-        Math.min(start.y, end.y) < obstacle.y + obstacle.height / 2 &&
-        Math.max(start.y, end.y) > obstacle.y - obstacle.height / 2;
-      expect(crossesObstacle).toBe(false);
-    }
+    const stacked = layoutGraph(parse(STACKED));
+    expect(inspect(parse(STACKED), stacked)).toEqual({ defects: [], flaws: [] });
   });
 
   it('keeps a lane cycle without an entry and its self loop inside the lane', () => {
@@ -301,11 +300,11 @@ pool p "Process" {
     expect(layout.nodes[0].x).toBeLessThan(layout.nodes[1].x);
     const [, feedback, self] = layout.edges;
     expect(feedback.points).toHaveLength(4);
-    expect(self.points).toHaveLength(4);
-    expect(self.points[0]).not.toEqual(self.points[3]);
+    expect(self.points.length).toBeGreaterThanOrEqual(4);
+    expect(self.points[0]).not.toEqual(self.points[self.points.length - 1]);
     const [lane] = layout.lanes;
     for (const { x, y } of [...feedback.points, ...self.points]) {
-      expect(x).toBeGreaterThan(lane.x + lane.headerWidth);
+      expect(x).toBeGreaterThan(lane.x);
       expect(x).toBeLessThan(lane.x + lane.width);
       expect(y).toBeGreaterThan(lane.y);
       expect(y).toBeLessThan(lane.y + lane.height);
@@ -320,11 +319,10 @@ end toString "End"
 __proto__ --> constructor
 constructor --> toString
 constructor --> valueOf`));
-    expect(layout.nodes.map(({ id, x }) => [id, x])).toEqual([
-      ['__proto__', 110],
-      ['constructor', 310],
-      ['toString', 510],
-    ]);
+    expect(layout.nodes.map(({ id }) => id)).toEqual(['__proto__', 'constructor', 'toString']);
+    const [first, second, third] = layout.nodes.map(({ x }) => x);
+    expect(first).toBeLessThan(second);
+    expect(second).toBeLessThan(third);
     expect(layout.edges).toHaveLength(2);
     expect(layout.edges.every(({ points }) => points.every(({ x, y }) =>
       Number.isFinite(x) && Number.isFinite(y),

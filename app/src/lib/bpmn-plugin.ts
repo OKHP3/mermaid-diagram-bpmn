@@ -212,6 +212,21 @@ function draw(w: Writer, prim: Prim, inks: ReturnType<typeof inksOf>, k: number,
   }
 }
 
+/** The host's rule for a style scope: the id itself when it is a plain name, else a hash of it. */
+function styleScope(id: string): string {
+  if (/^[A-Za-z_][\w-]{0,63}$/.test(id)) return id;
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < id.length; i++) hash = Math.imul(hash ^ id.charCodeAt(i), 0x01000193);
+  return `p-${(hash >>> 0).toString(36)}`;
+}
+
+/** The two palettes of `theme: 'auto'`, which follows the reader's light or dark setting. */
+function autoSheet(scope: string, auto: NonNullable<ReturnType<Theme['autoDeclarations']>>) {
+  const block = (values: Readonly<Record<string, string>>) =>
+    `svg[data-p=${scope}]{${Object.entries(values).map(([name, value]) => `${name}:${value}`).join(';')}}`;
+  return `${block(auto.light)}@media (prefers-color-scheme:dark){${block(auto.dark)}}` as Parameters<Writer['styleSheet']>[0];
+}
+
 const render: Plugin['render'] = (model, layout, ctx, w) => {
   // The root declares the theme variables read before it opens.
   const inks = inksOf(ctx.theme);
@@ -224,13 +239,16 @@ const render: Plugin['render'] = (model, layout, ctx, w) => {
   const titleId = `${ctx.idPrefix}-title`;
   const descId = `${ctx.idPrefix}-desc`;
   const theme = ctx.theme.rootStyleText();
+  const auto = ctx.theme.autoDeclarations();
+  const scope = auto && styleScope(ctx.idPrefix);
   w.open('svg', {
     xmlns: 'http://www.w3.org/2000/svg', id: ctx.rootId, class: 'mermaid mermaid-bpmn',
     viewBox: [scene.x, scene.y, width, height], width: fluid ? '100%' as Attributes['width'] : width, height: fluid ? undefined : height,
-    role: 'img', 'aria-roledescription': 'bpmn', 'aria-labelledby': titleId, 'aria-describedby': descId,
-    'data-mermaid-version': ctx.version, 'font-family': font,
+    role: 'img', 'aria-roledescription': DETECTOR_KEY, 'aria-labelledby': titleId, 'aria-describedby': descId,
+    'data-mermaid-version': ctx.version, 'data-p': scope, 'font-family': font,
     style: (fluid ? `max-width:${width}px;${theme}` : theme) as Attributes['style'],
   });
+  if (auto && scope) w.styleSheet(autoSheet(scope, auto));
   w.open('title', { id: titleId });
   w.text(model.accTitle || model.title || 'BPMN diagram');
   w.close();
