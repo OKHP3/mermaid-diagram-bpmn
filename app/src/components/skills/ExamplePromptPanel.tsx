@@ -179,7 +179,7 @@ export function ExamplePromptPanel({ steps, downloadFilename, storageKey }: Exam
                 style={{
                   background: copied
                     ? "hsl(var(--primary) / 0.12)"
-                    : "hsl(var(--primary-solid))",
+                    : "hsl(var(--primary))",
                   color: copied ? "hsl(var(--primary-text))" : "hsl(var(--primary-foreground))",
                   borderColor: copied ? "hsl(var(--primary) / 0.4)" : "transparent",
                   border: copied ? "1px solid" : "1px solid transparent",

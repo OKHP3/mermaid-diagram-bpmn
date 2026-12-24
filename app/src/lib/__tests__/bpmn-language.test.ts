@@ -84,7 +84,7 @@ describe('hover', () => {
     expect(hover(`${HEAD}task:us^er t2`)).toContain('User task');
     expect(hover(`${HEAD}end:term^inate z`)).toBe('Terminate trigger. Allowed on: end.');
     expect(hover(`${HEAD}s1 =^=> t1`)).toContain('Default sequence flow');
-    expect(hover(`${HEAD}s1 --> t^1`)).toBe('**User task**: Review\n\nDeclared on line 4.');
+    expect(hover(`${HEAD}s1 --> t^1`)).toBe('**User task**: Review\n\nDeclared on line 4 of the diagram.');
     expect(hover(`${HEAD}s1 --> no^pe`)).toBe('`nope` is not declared.');
   });
 });

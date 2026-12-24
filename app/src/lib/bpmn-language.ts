@@ -297,7 +297,7 @@ export const bpmnLanguage = {
       if (!found || !def) return { range, contents: `\`${name}\` is not declared.` };
       const label = found[1].replace(/[\\`*_[\]<>]/g, '\\$&');
       const line = text.slice(0, def.range.start).split(/\r\n?|\n/).length;
-      return { range, contents: `**${found[0]}**${label ? `: ${label}` : ''}\n\nDeclared on line ${line}.` };
+      return { range, contents: `**${found[0]}**${label ? `: ${label}` : ''}\n\nDeclared on line ${line} of the diagram.` };
     }
     if (!at.token) return undefined;
     const { kind, range } = at.token;

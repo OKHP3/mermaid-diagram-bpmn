@@ -26,7 +26,8 @@ in silence now fail with a message, which is the reason for the new minor versio
 - **Ways to load it:** a lazy entry of half a kilobyte, a script-tag build, and a manifest, so that
   `mermaid render --plugin` and `@mermaid-js/plugin-autoload` find the package.
 - **Editor support:** mistakes while you type, completion, hover, rename and an outline, in any editor that
-  runs Mermaid's language server with plugins allowed.
+  runs Mermaid's language server with plugins allowed, for `.mmd` files and for diagrams inside Markdown.
+- **Names for screen readers** on every element and connector, such as "Sequence flow from Review request to Approved?".
 - Options under `bpmn`: `fontSize`, `rankSpacing`, `nodeSpacing` and `useMaxWidth`.
 - Text output for terminals and reviews (`--format ascii`).
 - Warnings for diagrams that draw but break a rule of BPMN: messages to a gateway or to an event that cannot
@@ -49,6 +50,7 @@ in silence now fail with a message, which is the reason for the new minor versio
 - Steps, flows and labels that disappeared without a message: misspelled keywords, single-dash arrows, labels
   written as `-->|yes|`, elements outside lanes, and messages to a pool.
 - Advice in the playground that called join gateways and pools without lanes mistakes.
+- Outlines, small text and buttons on the site that were too faint, and pages that scrolled sideways on a phone.
 - Four canonical examples that showed incorrect BPMN: default flows leaving a task with only one way out, a
   message leaving a gateway, and service tasks that send messages.
 

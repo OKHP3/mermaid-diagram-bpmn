@@ -45,6 +45,7 @@ Current versions and supported-runtime exceptions are recorded in
   - `bpmn-scene.ts`: drawing primitives and the `PAINT` class table
   - `bpmn-plugin.ts`: Mermaid 13 `DiagramPlugin`
   - `bpmn-language.ts`: editor support; `bpmn-analyze.ts`: diagnosis it shares with the plugin
+  - `bpmn-diagnose.ts`: every error and warning with its line, for the playground and the intake page
   - `bpmn-renderer.tsx`: `<BpmnRenderer source={…} />`, draws the scene
   - `bpmn-styles.ts`: playground stylesheet built from `PAINT`
   - `bpmn-examples.ts` — `BPMN_EXAMPLES[]` with `?raw` imports from `examples/`

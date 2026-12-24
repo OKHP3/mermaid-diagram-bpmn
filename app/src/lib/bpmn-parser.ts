@@ -135,6 +135,7 @@ const OPERATORS: readonly (readonly [RegExp, FlowKind])[] = [
   [/\.\.\.+/y, 'association'],
 ];
 const LABELED_FLOW = /--\s+(\S.*?)\s+--+>/sy;
+const FRONT_MATTER_END = /^---$/;
 const QUOTES: Readonly<Record<string, string>> = { '"': '"', "'": "'", '\u201c': '\u201d', '\u201d': '\u201d' };
 
 function at(pattern: RegExp, text: string, index: number): RegExpExecArray | null {
@@ -607,6 +608,8 @@ export function parseSource(source: string): ParsedSource {
 
   // Front matter, directives and `accDescr { ... }` can span lines.
   let skipTo: RegExp | undefined;
+  // A host reads front matter itself. Without one, its title is still the title.
+  let frontTitle = '';
   let description: { lines: string[]; start: number; line: number } | undefined;
   for (const { 0: whole, 1: text, index: base } of source.matchAll(/([^\r\n]*)(?:\r\n?|\n|$)/g)) {
     // The match after the last line break is empty, as is the one at the very end.
@@ -616,6 +619,11 @@ export function parseSource(source: string): ParsedSource {
     const indent = text.length - text.trimStart().length;
     const span: Piece = { text: body, start: base + indent, end: base + indent + body.length };
     if (skipTo) {
+      if (skipTo === FRONT_MATTER_END && /^title:\s/.test(text)) {
+        const value = text.slice(6).trim();
+        const quoted = /^"([^"]*)"|^'([^']*)'/.exec(value);
+        frontTitle = quoted ? quoted[1] ?? quoted[2] : value.split(/\s#/, 1)[0].trimEnd();
+      }
       if (skipTo.test(body)) skipTo = undefined;
       continue;
     }
@@ -629,7 +637,7 @@ export function parseSource(source: string): ParsedSource {
       continue;
     }
     if (!body) continue;
-    if (!headerSeen && body === '---') { skipTo = /^---$/; continue; }
+    if (!headerSeen && body === '---') { skipTo = FRONT_MATTER_END; continue; }
     if (body.startsWith('%%{') && !body.includes('}%%')) { skipTo = /\}%%/; continue; }
     if (body.startsWith('%%')) { paint('comment', span); continue; }
 
@@ -720,6 +728,7 @@ export function parseSource(source: string): ParsedSource {
     if (!headerMissing || line > 1) unknown(items, span);
   }
 
+  if (frontTitle) db.setDiagramTitle(frontTitle);
   for (const context of stack) {
     if (context.braces) {
       report('UNCLOSED_BLOCK', `This ${context.type} is never closed. Add } on its own line after its last element.`, context.open, 'error', context.line);

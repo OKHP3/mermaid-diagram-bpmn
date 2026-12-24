@@ -248,6 +248,16 @@ describe('the vocabulary', () => {
     expect(db.getDiagramTitle()).toBe('');
   });
 
+  it.each([
+    ['title: From the front', 'From the front'],
+    ['title: "Quoted: yes" # and a comment', 'Quoted: yes'],
+    ['title: Short # a YAML comment', 'Short'],
+    ['title:', 'In the body'],
+    ['config:\n  title: Not this one', 'In the body'],
+  ])('reads the title from front matter: %s', (matter, title) => {
+    expect(parse(`---\n${matter}\n---\nbpmn-beta\ntitle In the body\nstart s1 "Go"\n`).getDiagramTitle()).toBe(title);
+  });
+
   it('skips front matter, directives and comments without moving line numbers', () => {
     const source = '---\nconfig:\n  theme: dark\n---\n%%{init: {}}%%\n%% note\nbpmn-beta\ntask t "T" %% trailing\ntaks x';
     expect(parse(source.replace('\ntaks x', '')).getNodes()[0]).toMatchObject({ label: 'T', sourceLine: 8 });
@@ -257,6 +267,7 @@ describe('the vocabulary', () => {
   it('takes a long line in its stride', () => {
     const started = performance.now();
     for (const line of ['-- '.repeat(16000), 'a -- b '.repeat(7000), `title a${' '.repeat(50000)}b`, '"'.repeat(50000)]) parseSource(doc(line));
+    parseSource(`---\ntitle: a${' '.repeat(50000)}b\n---\nbpmn-beta`);
     // A few milliseconds each. The limit only catches a return to quadratic time.
     expect(performance.now() - started).toBeLessThan(1500);
   });

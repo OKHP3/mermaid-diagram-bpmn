@@ -104,9 +104,8 @@
   --popover-foreground:     222 47% 11%;
 
   --primary:                 25 62% 47%;   /* rust-orange #c46a2c */
-  --primary-foreground:       0  0% 100%;
+  --primary-foreground:     222 47% 11%;   /* as in Mermaid Theme Builder; white would only reach 3.9:1 */
   --primary-text:            25 63% 35%;   /* rust for small text on paper, 5:1 */
-  --primary-solid:           25 63% 42%;   /* rust under small white text, 4.7:1 */
 
   --secondary:               38 22% 88%;
   --secondary-foreground:   222 47% 11%;
@@ -140,9 +139,8 @@
   --popover-foreground:     220 14% 92%;
 
   --primary:                 25 63% 58%;   /* #d4803a rust lightened  */
-  --primary-foreground:     224 30%  8%;   /* white would only reach 2.8:1 */
+  --primary-foreground:     222 47% 11%;
   --primary-text:            25 63% 58%;
-  --primary-solid:           25 63% 58%;
 
   --secondary:              224 20% 15%;
   --secondary-foreground:   220 14% 92%;
@@ -235,13 +233,12 @@
     border-color: var(--okh-header-border);
   }
 
-  /* ---- Rust as text, and under text ------------------------------ */
+  /* ---- Rust as text --------------------------------------------- */
 
   /* The brand rust itself is for shapes and lines. It is too light for small text on paper. */
   .text-primary,
   .hover\:text-primary:hover,
   .group:hover .group-hover\:text-primary { color: hsl(var(--primary-text)); }
-  .bg-primary.text-primary-foreground { background-color: hsl(var(--primary-solid)); }
   .forge-code-panel .text-primary { color: hsl(25 63% 58%); }
   .text-destructive { color: hsl(var(--destructive-text)); }
 
@@ -472,11 +469,10 @@
 
   .forge-btn-primary {
     @apply inline-flex items-center gap-2 px-6 py-2.5 rounded-full
-           text-primary-foreground
+           bg-primary text-primary-foreground
            text-sm font-semibold
            hover:opacity-90 active:scale-95
            transition-all;
-    background-color: hsl(var(--primary-solid));
     box-shadow: var(--forge-shadow-sm);
   }
 
@@ -511,8 +507,7 @@
 
   .forge-tab-active {
     @apply px-3 py-1 rounded-full text-xs font-medium
-           text-primary-foreground;
-    background-color: hsl(var(--primary-solid));
+           bg-primary text-primary-foreground;
     box-shadow: var(--forge-shadow-sm);
   }
 

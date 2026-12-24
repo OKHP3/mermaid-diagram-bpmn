@@ -26,6 +26,7 @@ the source.
 
 Editors use a second path: `bpmn-analyze.ts` turns the parser's result into diagnostics and symbols.
 The plugin and `bpmn-language.ts`, the facet for Mermaid's language service, both use it.
+`bpmn-diagnose.ts` passes its result to the playground and the intake page, with the advice from `bpmn-lint.ts`.
 
 ---
 
