@@ -84,7 +84,19 @@ const { svg } = await mermaid.render('review', source);
 const { text } = await mermaid.render('review-text', source, { format: 'ascii' });
 ```
 
-The host demo lets readers copy a text view of the participants, tasks and connections. Use the original `.mmd` source to edit or recreate the diagram.
+The text format draws the same process in characters, for terminals, code comments and pull requests:
+
+```text
+           ╭─ user ─────────╮ Approved?
+   ( )────►│ Review request ├───►<X>─ yes ─►(●)
+Request in ╰────────────────╯     /       Approved
+                                  └ no ────►(●)
+                                          Rejected
+```
+
+Pass `ascii: { charset: 'ascii' }` for 7-bit characters. The playground copies this drawing with one button.
+
+Layout is automatic. All lanes and pools share one set of columns, so a handoff always reads left to right. Connectors run on horizontal and vertical lines and go around shapes. Labels wrap, and shapes grow to fit them. See [how it works](app/docs/architecture.md).
 
 Both `bpmn-beta` spellings are read (the one above and the indented one in [#9252](https://github.com/mermaid-js/mermaid/issues/9252)). If Mermaid ships its own diagram with this keyword, register this plugin with `mermaid.registerPlugins([bpmnPlugin], { replace: true })` to keep using it.
 

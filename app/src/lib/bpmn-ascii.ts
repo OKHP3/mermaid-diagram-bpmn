@@ -378,7 +378,9 @@ class Plan {
         if (labelled || !inLine || !within) continue;
         labelled = true;
         const words = label.lines.map(line => printable(line).trim());
-        const text = flat ? [` ${words.join(' ')} `] : words;
+        const whole = words.join(' ');
+        // On a level line, a short name becomes one row. A long one keeps its rows, with the line through the middle.
+        const text = !flat ? words : cellWidth(whole) <= 28 ? [` ${whole} `] : words.map(line => ` ${line} `);
         const place = flat ? { ...label, y: p.y, lines: text } : { ...label, x: p.x, lines: text };
         const span = this.addWords(text, place, `${flow.id} label`, [flow.id]);
         const [first, final] = flat ? [span.left, span.right] : [span.top, span.bottom];

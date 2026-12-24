@@ -180,6 +180,8 @@ Hardening before community exposure.
 - [x] SVG renderer snapshot tests — 5 corpus fixtures snapshotted via `BpmnRenderer`; any shape/class/geometry change now fails CI (TD-005 resolved 2026-08-05)
 - [x] Layout regression tests — 20 assertions on flat and pool/lane layouts; node positions formula-verified (TD-006 resolved 2026-08-05)
 - [x] Typed `ParseError` class with `line`, `column`, `code` fields; all 5 parser throw sites updated; re-exported from `bpmn-parser.ts` (TD-010 resolved 2026-08-05)
+- [x] Layout with one set of columns across lanes and pools, routed connectors and wrapped labels. Invariant tests replace the position formulas above, on the canonical examples and on 800 random diagrams (2026-12-23)
+- [x] Mermaid 13 text output draws the diagram in character cells (2026-12-23)
 
 ---
 

@@ -42,6 +42,7 @@ in silence now fail with a message, which is the reason for the new minor versio
   correction. One pass finds them all.
 - **New layout.** Time reads left to right across all lanes and pools. Connectors are orthogonal and go around
   shapes instead of through them. Labels wrap and are never cut off. A question and its answer run side by side.
+  Pools share one width, and their names read from bottom to top in a narrow header.
 - **Corrected notation:** one ring for start events, one thick ring for end events, a filled envelope for send
   tasks, a plain circle for inclusive gateways, an open bracket for notes, a circle at the start of a message.
 - The playground and the plugin draw from the same scene, so they always show the same diagram.

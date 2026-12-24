@@ -225,6 +225,12 @@ export const BPMN_CAPABILITIES: BpmnCapability[] = [
     tier: 'source-verified',
     evidence: 'bpmn-plugin-integration.test.ts renders every file in app/examples',
   },
+  {
+    id: 'text-output',
+    label: 'The drawing as text, in character cells',
+    tier: 'source-verified',
+    evidence: 'bpmn-plugin-integration.test.ts renders it through mermaid.render(); bpmn-ascii.test.ts pins every example',
+  },
 
   // Drawn by the same scene code; not asserted one by one in a Mermaid host test.
   {
