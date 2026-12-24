@@ -12,79 +12,107 @@ const MODULES: Module[] = [
   {
     name: "Detector",
     file: "bpmn-detector.ts",
-    responsibility: "Recognize the bpmn-beta header keyword and route diagrams to the correct diagram type handler.",
+    responsibility: "Recognize the bpmn-beta header and route the diagram to this plugin.",
     status: "in-progress",
-    notes: "Header keyword is bpmn-beta. DETECTOR_KEY = 'BPMNDiagram'. Registered via mermaid.registerExternalDiagrams()."
+    notes: "DETECTOR_KEY = 'BPMNDiagram'. Skips front matter, directives and comments."
   },
   {
     name: "Grammar / Parser",
     file: "bpmn-parser.ts",
-    responsibility: "Formal grammar definition and parser generation. Converts raw DSL text into a typed DiagramDB.",
+    responsibility: "Turn text into a typed model. Read or report every line.",
     status: "in-progress",
-    notes: "Hand-written line parser with stack-based block parsing for pools and lanes. Exports parse(source): BpmnDb. Target: Langium grammar for error recovery."
+    notes: "Hand-written. parseSource returns the model and all issues with line and column. Reads both bpmn-beta spellings."
   },
   {
     name: "DiagramDB",
     file: "bpmn-db.ts",
-    responsibility: "Normalize parsed AST into canonical BPMN graph: nodes, flows, pools, lanes, accessibility metadata.",
+    responsibility: "Hold the BPMN graph: nodes, flows, pools, lanes, groups and titles.",
     status: "in-progress",
-    notes: "Implemented as BpmnDb class with typed add/get methods. Supports nodes (kind/subtype/position), flows, pools, and lanes."
+    notes: "BpmnDb class with typed add and get methods."
   },
   {
-    name: "Renderer",
-    file: "bpmn-renderer.tsx",
-    responsibility: "Convert the laid-out graph into SVG output. Responsible for correct BPMN visual notation.",
+    name: "Validation",
+    file: "bpmn-validate.ts",
+    responsibility: "Warn about flows that break BPMN rules.",
     status: "in-progress",
-    notes: "Scratch SVG renderer in React. Handles events, tasks (user/service/script/receive/send), gateways, sequence/conditional/default/message flows, pools, and lanes."
-  },
-  {
-    name: "Shape Library",
-    file: "bpmn-shapes.ts",
-    responsibility: "Individual shape drawing functions for every BPMN element: events, tasks, gateways, markers, pools, lanes.",
-    status: "prototype",
-    notes: "The React renderer and Mermaid adapter share geometry and label limits."
+    notes: "For example a sequence flow between pools or a message on a gateway."
   },
   {
     name: "Layout Engine",
     file: "bpmn-layout.ts",
-    responsibility: "Automatic node positioning and flow routing. Handles left-to-right layout, branching, and pool/lane boundaries.",
+    responsibility: "Place elements and route connectors.",
     status: "in-progress",
-    notes: "Heuristic topological-level layout. Supports flat mode and pool/lane mode. BpmnLayout includes PoolLayout and LaneLayout structs."
+    notes: "One column grid across pools and lanes. bpmn-router.ts routes orthogonal connectors. bpmn-text.ts wraps labels."
+  },
+  {
+    name: "Scene",
+    file: "bpmn-scene.ts",
+    responsibility: "Decide what every element looks like.",
+    status: "in-progress",
+    notes: "One list of drawing primitives for both outputs. The PAINT table names the CSS classes."
+  },
+  {
+    name: "Renderer",
+    file: "bpmn-renderer.tsx",
+    responsibility: "Draw the scene as SVG in the playground.",
+    status: "in-progress",
+    notes: "React component with accessible, focusable nodes."
+  },
+  {
+    name: "Shape Library",
+    file: "bpmn-shapes.ts",
+    responsibility: "Shared dimensions for shapes.",
+    status: "in-progress",
+    notes: "Used by layout and scene."
+  },
+  {
+    name: "Mermaid Plugin",
+    file: "bpmn-plugin.ts",
+    responsibility: "Connect the pipeline to Mermaid 13.",
+    status: "in-progress",
+    notes: "DiagramPlugin with SVG and text output, registered with mermaid.registerPlugins()."
+  },
+  {
+    name: "Editor Support",
+    file: "bpmn-language.ts",
+    responsibility: "Give editors errors, hover, completion, rename, outline and highlighting.",
+    status: "in-progress",
+    notes: "A facet for Mermaid's language service. bpmn-analyze.ts holds the diagnosis it shares with the plugin."
   },
   {
     name: "Styles",
     file: "bpmn-styles.ts",
-    responsibility: "Integrate Mermaid theme variables (primaryColor, lineColor, nodeBorder, etc.) into SVG output.",
+    responsibility: "Build the playground stylesheet. In Mermaid, colors come from the host theme.",
     status: "in-progress",
-    notes: "getStyles(BpmnThemeOptions) emits a CSS block injected into SVG <defs>. All shapes use .bpmn-* class names. CSS vars for light/dark adaptation."
+    notes: "getStyles(BpmnThemeOptions) generates CSS from the PAINT table."
   },
   {
     name: "Accessibility",
-    file: "bpmn-renderer.tsx",
-    responsibility: "Support accTitle and accDescr directives. Emit aria-labelledby, role=img, and SVG title/desc elements.",
+    file: "bpmn-plugin.ts",
+    responsibility: "Support accTitle and accDescr. Name the diagram and its elements.",
     status: "in-progress",
-    notes: "Implemented in the MVP renderer via db.getAccTitle() and db.getAccDescription(). Expanding to per-element aria-labels is deferred."
+    notes: "SVG title and desc, aria-labelledby, role=img, and a label on each item. No screen reader study yet."
   },
   {
     name: "Examples",
     file: "examples/",
-    responsibility: "Canonical .mmd example files covering common process patterns. Used in docs, tests, and the playground.",
+    responsibility: "Canonical .mmd files for docs, tests and the playground.",
     status: "in-progress",
-    notes: "5 examples: 01-linear-process, 02-gateway-decision, 03-pool-lane-collaboration, 04-multi-event, 05-parallel-split. Imported via Vite ?raw."
+    notes: "13 examples in app/examples, imported with Vite ?raw."
   },
   {
     name: "Tests",
     file: "src/lib/__tests__/",
-    responsibility: "Parser unit tests, detector tests, renderer snapshot tests, visual regression tests, accessibility checks.",
+    responsibility: "Parser, layout, renderer and Mermaid host tests.",
     status: "in-progress",
-    notes: "Vitest infrastructure set up. Unit tests for Detector, DiagramDB, Parser. Corpus tests for all 5 example files."
+    notes: "Run pnpm test in app/. Browser tests are in app/e2e. No pixel comparison in this folder."
   },
   {
     name: "Docs",
     file: "src/pages/",
-    responsibility: "Syntax reference page, supported element matrix, limitations table, contributor guide, roadmap.",
+    responsibility: "Syntax reference, coverage table, roadmap and contributor guidance.",
     status: "in-progress",
-    notes: "This Replit prototype serves as the living docs workspace. Target: Mermaid docs site page format."
+    notes: "This site is the living documentation."
   },
 ];
 
@@ -100,39 +128,29 @@ const STATUS_LABELS: Record<Status, string> = {
   "in-progress": "In Progress",
 };
 
-const REPO_SHAPE = `mermaid-diagram-bpmn/
-  src/
-    lib/
-      bpmn-detector.ts       ← DETECTOR_KEY, detect()
-      bpmn-db.ts             ← BpmnDb class, BpmnNode, BpmnFlow, BpmnPool, BpmnLane
-      bpmn-parser.ts         ← parse(source): BpmnDb
-      bpmn-layout.ts         ← layoutGraph(db): BpmnLayout
-      bpmn-renderer.tsx      ← <BpmnRenderer source={...} />
-      bpmn-styles.ts         ← getStyles(BpmnThemeOptions): string
-      bpmn-examples.ts       ← BPMN_EXAMPLES[], ?raw imports
-      __tests__/
-        bpmn-detector.test.ts
-        bpmn-db.test.ts
-        bpmn-parser.test.ts
-        bpmn-parser-corpus.test.ts
-        corpus/README.md
-    pages/
-      Home.tsx
-      Playground.tsx
-      Architecture.tsx
-      DslReference.tsx
-      Roadmap.tsx
-      About.tsx
-    components/
-      Layout.tsx
-  examples/
-    01-linear-process.mmd
-    02-gateway-decision.mmd
-    03-pool-lane-collaboration.mmd
-    04-multi-event.mmd
-    05-parallel-split.mmd
-  README.md
-  LICENSE`;
+const REPO_SHAPE = `mermaid-diagram-bpmn/          (selected files)
+  app/
+    src/
+      lib/
+        bpmn-detector.ts     ← detect()
+        bpmn-parser.ts       ← parseSource(source), parse(source)
+        bpmn-db.ts           ← BpmnDb
+        bpmn-validate.ts     ← validate(db)
+        bpmn-layout.ts       ← layoutGraph(db)
+        bpmn-router.ts       ← connector routing
+        bpmn-text.ts         ← label wrapping
+        bpmn-scene.ts        ← drawing primitives, PAINT
+        bpmn-analyze.ts      ← shared diagnosis
+        bpmn-plugin.ts       ← Mermaid 13 DiagramPlugin
+        bpmn-language.ts     ← editor support
+        bpmn-renderer.tsx    ← <BpmnRenderer source={...} />
+        bpmn-styles.ts       ← getStyles(BpmnThemeOptions)
+        __tests__/
+      pages/                 ← site pages
+    examples/                ← canonical .mmd files
+    docs/                    ← DSL spec, decisions, coverage
+  lib/bpmn-plugin/           ← npm package source
+  skills/                    ← BP-SKILL packages`;
 
 export default function Architecture() {
   return (
@@ -215,7 +233,7 @@ export default function Architecture() {
       <div className="mt-8 p-5 rounded-lg border border-border bg-card">
         <p className="text-sm font-medium text-foreground mb-2">How it plugs into Mermaid</p>
         <p className="text-xs text-muted-foreground leading-relaxed">
-          Mermaid supports external diagram types registered via <code className="font-mono bg-muted px-1 py-0.5 rounded">mermaid.registerExternalDiagrams()</code>.
+          Mermaid 13 loads third-party diagrams registered with <code className="font-mono bg-muted px-1 py-0.5 rounded">mermaid.registerPlugins()</code>.
           The <code className="font-mono bg-muted px-1 py-0.5 rounded">bpmn-beta</code> plugin
           uses a separate model for each render. Mermaid 13 supplies the SVG writer and theme. A text view lists participants, tasks and connections.
           Upstream inclusion can be proposed after the syntax, renderer, and test suite are stable.
@@ -240,12 +258,12 @@ export default function Architecture() {
         <ol className="flex flex-col gap-2">
           {[
             ["DSL", "A readable, Mermaid-native bpmn-beta syntax — human-readable, Markdown-compatible, AI-generatable, and semantically richer than a generic flowchart."],
-            ["Parser", "Converts DSL text into a structured BPMN data model. Encodes BPMN-specific rules (e.g. message flows must be top-level) directly in the authoring language."],
+            ["Parser", "Converts DSL text into a structured BPMN data model. Reports every line it cannot read, and warns about flows that break BPMN rules."],
             ["BpmnDb", "Parser-independent representation of nodes, flows, pools, lanes, and metadata. Renderer-independent — supports future parser and layout backends without rewriting downstream layers."],
-            ["Layout engine", "Deterministic placement in flat or pool/lane mode. Not yet mature, but establishes the pipeline and demonstrates a workable, extensible layout path."],
-            ["SVG renderer", "Draws BPMN-correct visual shapes directly in React — no bpmn-js runtime dependency. Accessible SVG with role, title, and desc."],
+            ["Layout engine", "Deterministic placement on one column grid across pools and lanes, with routed connectors. Vertical layout is not supported."],
+            ["SVG output", "Draws BPMN-style shapes for the documented subset from one scene, with no bpmn-js runtime dependency. Accessible SVG with role, title, and desc."],
             ["Playground", "Analysts can edit examples, inspect errors, pan, zoom and recover drafts. User testing is still needed."],
-            ["Docs & contribution framework", "Roadmap, DSL reference, architecture docs, and a progressive contribution path toward Mermaid External Diagram API packaging."],
+            ["Docs & contribution framework", "Roadmap, DSL reference, architecture docs, and a progressive contribution path with a Mermaid 13 plugin."],
           ].map(([name, desc], i) => (
             <li key={name} className="flex gap-3 text-xs">
               <span className="font-mono text-primary font-bold shrink-0 w-4">{i + 1}.</span>

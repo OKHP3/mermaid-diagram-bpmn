@@ -42,9 +42,9 @@ end e2 "Rejected"
 s1 --> t1
 t1 --> g1
 g1 --> t2: "yes"
-g1 --> t3: "no"
+g1 ==> t3: "no"
 t2 --> e1
-t3 ==> e2`;
+t3 --> e2`;
 
 export default function PurchaseApprovalExample() {
   useEffect(() => {

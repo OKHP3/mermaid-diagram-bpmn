@@ -2,52 +2,59 @@
 
 ## Purpose
 
-Reusable prompt components for generating consistent `bpmn-beta` diagrams with AI assistants (GitHub Copilot, Claude, ChatGPT, Cursor, etc.). Functions like a template — same DSL rules, different process content.
+Reusable prompt parts for generating consistent `bpmn-beta` diagrams with AI assistants. The same
+language rules, different process content. The [DSL specification](./dsl-spec.md) is authoritative.
 
 ---
 
 ## Part 1: System Prompt Block
 
-Paste this into your AI assistant's system prompt or at the top of your conversation to establish `bpmn-beta` fluency:
+Paste this at the start of a conversation:
 
 ```
-You are generating Mermaid bpmn-beta diagrams. Follow these rules precisely:
+You are writing Mermaid bpmn-beta diagrams, a documented BPMN 2.0 descriptive subset.
+Follow these rules exactly. Every line must be understood by the parser; there are no other keywords.
 
 ## Header
-Every diagram must start with exactly: bpmn-beta
+The first line is: bpmn-beta
 
-## Node types
-start <id> "<label>"           — start event (circle)
-end <id> "<label>"             — end event (thick circle)
-task <id> "<label>"            — generic task (rounded rect)
-task:user <id> "<label>"       — user task (person marker)
-task:service <id> "<label>"    — service task (gear marker)
-task:script <id> "<label>"     — script task (script marker)
-task:receive <id> "<label>"    — receive task (envelope marker)
-task:send <id> "<label>"       — send task (filled envelope marker)
-xor <id> "<label>"             — exclusive gateway (diamond + X)
-and <id> "<label>"             — parallel gateway (diamond + +)
-or <id> "<label>"              — inclusive gateway (diamond + O)
+## Elements: <keyword>[:<type>] <id> "<label>"
+Events:     start, intermediate, throw, boundary, end
+Triggers:   :message :timer :conditional :signal :error :escalation :link :terminate
+            :cancel :compensation :multiple :parallel-multiple
+            (not every trigger is allowed in every position)
+Boundary:   boundary:<trigger> <id> "<label>" on <activityId> [non-interrupting]
+Tasks:      task, task:user, task:service, task:script, task:send, task:receive,
+            task:manual, task:rule
+Other:      subprocess (with or without a { } block), call
+Gateways:   xor, and, or, event-gateway, complex
+Data:       data, data:input, data:output, data:collection, store
+Artifacts:  note, group <id> "<label>" { }
 
-## Flow operators
-A --> B                        — sequence flow
-A -->|"condition"| B           — conditional flow with label
-A ==> B                        — default flow (slash marker on source)
-A ~~> B                        — message flow (dashed, top-level only)
+## Flows
+A --> B              sequence flow
+A --> B: "condition" conditional flow with a label
+A ==> B              default flow (use it on one outgoing flow of a xor or or gateway)
+A ~~> B              message flow between pools, outside every block
+A --- B              association
+A ..> B              association with a direction, for data
 
-## Pools and lanes (experimental)
+## Pools and lanes
 pool <id> "<label>" {
   lane <id> "<label>" {
     task <id> "<label>"
   }
 }
+pool <id> "<label>"          (a participant whose process is not shown)
 
 ## Rules
-- IDs must be unique lowercase identifiers (letters, digits, underscores)
-- Labels are quoted strings
-- Message flows (~~>) must be at the top level — never inside a pool or lane block
-- Lane nesting is one level deep only
-- Do not add any Mermaid init directives or theme blocks — bpmn-beta handles its own styling
+- Ids are unique. Letters, digits, "_" and "-" between them
+- Labels are in double quotes
+- Sequence flows stay inside one pool. Use ~~> between pools
+- A message never starts or ends on a gateway
+- Lanes nest one level deep
+- Connect an expanded sub-process itself, not an element inside it
+- Colors come from the Mermaid theme. Add no styling lines unless asked
 ```
 
 ---
@@ -64,20 +71,16 @@ Using bpmn-beta syntax, diagram: customer submits order, system validates it, wa
 **Expected output:**
 ```
 bpmn-beta
-start s1 "Order Received"
-task:receive t1 "Submit Order"
-task:service t2 "Validate Order"
-task t3 "Fulfil Order"
+start:message s1 "Order Received"
+task:service t1 "Validate Order"
+task:manual t2 "Fulfil Order"
 end e1 "Order Complete"
-s1 --> t1
-t1 --> t2
-t2 --> t3
-t3 --> e1
+s1 --> t1 --> t2 --> e1
 ```
 
 ---
 
-### Process with exclusive gateway
+### Exclusive gateway with a default flow
 
 **Prompt:**
 ```
@@ -92,18 +95,18 @@ task:user t1 "Check Eligibility"
 xor g1 "Eligible?"
 task t2 "Process Loan"
 task:send t3 "Send Rejection"
-end e1 "Process Complete"
-s1 --> t1
-t1 --> g1
-g1 -->|"yes"| t2
-g1 -->|"no"| t3
+end e1 "Loan Processed"
+end e2 "Application Rejected"
+s1 --> t1 --> g1
+g1 --> t2: "yes"
+g1 ==> t3: "no"
 t2 --> e1
-t3 --> e1
+t3 --> e2
 ```
 
 ---
 
-### Process with parallel gateway
+### Parallel gateway
 
 **Prompt:**
 ```
@@ -129,112 +132,94 @@ g2 --> e1
 
 ---
 
-### Process with pool and lane (experimental)
+### Two pools and a lane
 
 **Prompt:**
 ```
-Using bpmn-beta syntax, diagram a purchase order process with two lanes: Customer and Finance.
+Using bpmn-beta syntax, diagram a purchase order: a customer sends it, finance checks the budget and confirms.
 ```
 
 **Expected output:**
 ```
 bpmn-beta
-pool p1 "Purchase Order" {
-  lane l1 "Customer" {
-    start s1 "Submit PO"
-    task:user t1 "Review Confirmation"
-    end e1 "PO Complete"
-  }
-  lane l2 "Finance" {
-    task:service t2 "Validate Budget"
-    task t3 "Approve PO"
-  }
+pool customer "Customer" {
+  start s1 "Need Goods"
+  task:send t1 "Send Order"
+  intermediate:message i1 "Confirmation Received"
+  end e1 "Order Placed"
+  s1 --> t1 --> i1 --> e1
 }
-s1 --> t2
-t2 --> t3
-t3 --> t1
-t1 --> e1
+pool supplier "Supplier" {
+  lane finance "Finance" {
+    start:message s2 "Order Received"
+    task:service t2 "Check Budget"
+    task:send t3 "Send Confirmation"
+    end e2 "Confirmed"
+  }
+  s2 --> t2 --> t3 --> e2
+}
+t1 ~~> s2: "order"
+t3 ~~> i1: "confirmation"
 ```
 
 ---
 
 ## Part 3: Correction Prompts
 
-Use these when an AI assistant produces invalid `bpmn-beta` syntax:
+The parser reports each problem with a line, a column and often a correction. Paste the whole error
+report back to the assistant.
 
-### Fix: ID reuse
+### Fix: parser errors
 ```
-bpmn-beta IDs must be unique. You used "<id>" more than once. Rename duplicates with a numeric suffix (t1, t2, t3...).
-```
-
-### Fix: Message flow inside pool
-```
-bpmn-beta message flows (~~>) must be at the top level, not inside a pool or lane block. Move all ~~> lines outside the pool { } block.
+The bpmn-beta parser reported the problems below. Fix only those lines and return the whole diagram.
+<paste the report>
 ```
 
-### Fix: Wrong header
+### Fix: message flow inside a block
 ```
-The diagram must start with exactly: bpmn-beta
-Not "bpmn", not "BPMN", not "bpmn-diagram". Just: bpmn-beta
+Message flows (~~>) stand at the top level. Move every ~~> line after the closing brace of the pools.
 ```
 
-### Fix: Unsupported element
+### Fix: wrong header
 ```
-bpmn-beta does not support [element]. Supported elements are: start, end, task (and task:user/service/script/receive/send), xor, and, or.
-Do not use: subprocess, call activity, intermediate events, boundary events, data objects.
+The first statement must be: bpmn-beta
+```
+
+### Fix: element that does not exist
+```
+bpmn-beta has no [element]. Use only the keywords in the rules. Event sub-processes, transactions,
+loop and multi-instance markers, nested lanes, choreography and BPMN XML are not supported.
 ```
 
 ---
 
-## Part 4: Full System Prompt Template
+## Part 4: Short System Prompt
 
-For use in AI system prompts or editor extensions:
+For editor extensions:
 
 ```
 ## BPMN diagram syntax
 
-When the user asks for a business process diagram, use bpmn-beta syntax.
+When the user asks for a business process diagram, use bpmn-beta.
 
-Rules:
-1. Start every diagram with: bpmn-beta
-2. Use lowercase IDs with letters/digits/underscores (no spaces)
+1. First line: bpmn-beta
+2. Elements: start, intermediate, throw, boundary, end, task, subprocess, call, xor, and, or,
+   event-gateway, complex, data, store, note, group. Types go after a colon: task:user, start:timer
 3. Quote all labels
-4. Connect nodes with: --> (sequence), -->|"label"| (conditional), ==> (default), ~~> (message, top-level only)
-5. Available node types: start, end, task, task:user, task:service, task:script, task:receive, task:send, xor, and, or
-6. For swim lanes, use: pool <id> "<label>" { lane <id> "<label>" { ... } }
-7. Message flows go outside pool blocks
+4. Flows: -->, --> with : "label", ==> (default), ~~> (message, between pools, top level), ---, ..>
+5. Swim lanes: pool <id> "<label>" { lane <id> "<label>" { ... } }
 
 Example:
 bpmn-beta
 start s1 "Start"
 task t1 "Do Work"
 end e1 "Done"
-s1 --> t1
-t1 --> e1
-
-Do not add %%{init} blocks — bpmn-beta handles its own styling.
+s1 --> t1 --> e1
 ```
 
 ---
 
-## Reference: DSL Quick Card
+## Reference
 
-| Syntax | Produces |
-|---|---|
-| `bpmn-beta` | Required header |
-| `start s1 "Label"` | Start event |
-| `end e1 "Label"` | End event |
-| `task t1 "Label"` | Generic task |
-| `task:user t1 "Label"` | User task |
-| `task:service t1 "Label"` | Service task |
-| `xor g1 "Label"` | XOR gateway |
-| `and g1 "Label"` | AND gateway |
-| `or g1 "Label"` | OR gateway |
-| `A --> B` | Sequence flow |
-| `A -->|"yes"| B` | Conditional flow |
-| `A ==> B` | Default flow |
-| `A ~~> B` | Message flow (top-level) |
-| `pool p1 "Pool" { ... }` | Pool container |
-| `lane l1 "Lane" { ... }` | Lane (inside pool) |
-
-Full syntax reference: [DSL Reference page](https://okhp3.github.io/mermaid-diagram-bpmn/) or `docs/dsl-spec.md`
+The quick card is the rules block in Part 1. Full reference: the [DSL specification](./dsl-spec.md)
+and the [site](https://okhp3.github.io/mermaid-diagram-bpmn/dsl).

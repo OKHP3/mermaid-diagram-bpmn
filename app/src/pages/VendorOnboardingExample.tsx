@@ -69,11 +69,13 @@ pool procurement "Procurement" {
 pool legal "Legal & Compliance" {
   task:user t4 "Verify Compliance"
   task:user t8 "Draft Supplier Agreement"
+  t4 --> t8
 }
 
 pool vendor "Vendor" {
   task:user t5 "Submit RFI Response"
   task:user t9 "Sign Agreement"
+  t5 --> t9
 }
 
 t1 ~~> t4
