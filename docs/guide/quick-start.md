@@ -5,8 +5,8 @@ Five minutes, a browser, nothing to install.
 ## 1. Open the playground
 
 Go to the [playground](https://okhp3.github.io/mermaid-diagram-bpmn/playground).
-The left side is the diagram text. The right side is the drawing. It redraws as
-you type.
+It shows the diagram text and the drawing, side by side or one at a time. The
+drawing follows as you type.
 
 ## 2. Paste a process
 
@@ -25,8 +25,7 @@ task:send t3 "Send rejection"
 end e1 "Claim paid"
 end e2 "Claim rejected"
 
-s1 --> t1
-t1 --> g1
+s1 --> t1 --> g1
 g1 --> t2: "Yes"
 g1 --> t3: "No"
 t2 --> e1
@@ -35,7 +34,7 @@ t3 --> e2
 
 You should see this:
 
-![Expense claim process](figures/first-diagram.png)
+![Expense claim process](figures/first-diagram.svg)
 
 ## 3. Read what you wrote
 
@@ -44,7 +43,7 @@ connects them.
 
 ```mermaid
 flowchart LR
-  h["Line 1: bpmn-beta"] --> d["Declare shapes<br/>keyword, id, label"] --> f["Connect them<br/>id, arrow, id"]
+  h["Line 1: bpmn-beta"] --> d["Declare shapes<br/>keyword, id, label"] --> f["Connect them<br/>id, arrow, id, arrow, id"]
 ```
 
 | Line | Meaning |
@@ -54,6 +53,7 @@ flowchart LR
 | `start s1 "Claim submitted"` | A start event with the id `s1` and the label "Claim submitted" |
 | `task:user t1 "Review claim"` | A task done by a person |
 | `xor g1 "Approved?"` | A decision where exactly one path is taken |
+| `s1 --> t1 --> g1` | A flow from `s1` to `t1`, and one from `t1` to `g1` |
 | `g1 --> t2: "Yes"` | A flow from `g1` to `t2`, labeled "Yes" |
 
 ## 4. Change it
@@ -61,17 +61,22 @@ flowchart LR
 Try each of these and watch the drawing:
 
 1. Change `task:user` to `task:service`. The icon changes from a person to a gear.
-2. Add a step. Declare `task:user t4 "Check receipts"`, then replace `s1 --> t1`
-   with two lines: `s1 --> t4` and `t4 --> t1`.
-3. Put the work in lanes. See [pools and lanes](writing-diagrams.md#pools-and-lanes).
+2. Add a step. Declare `task:user t4 "Check receipts"`, then put it in the chain:
+   `s1 --> t4 --> t1 --> g1`.
+3. Say what happens when nobody answers. Add
+   `boundary:timer b1 "2 days" on t1 non-interrupting`, a step
+   `task:send t5 "Send reminder"`, an end `end e3 "Reminded"`, and
+   `b1 --> t5 --> e3`.
+4. Misspell a word. The playground names the line and suggests the correction.
+5. Put the work in lanes. See [pools and lanes](writing-diagrams.md#pools-and-lanes).
 
 ## 5. Three rules that prevent most mistakes
 
-1. **One flow per line.** Write `a --> b` and `b --> c` on two lines. A chain
-   such as `a --> b --> c` is not read.
-2. **Declare before you connect.** Every id in a flow must appear in a
+1. **Declare what you connect.** Every id in a flow must appear in a
    declaration.
-3. **Labels use double quotes.** `task t1 "Review claim"`, not `task t1 Review claim`.
+2. **Labels use double quotes.** `task t1 "Review claim"`, not `task t1 Review claim`.
+3. **Use `-->` inside a pool and `~~>` between pools.** The first is the order of
+   the work. The second is a message to somebody else.
 
 ## Next
 

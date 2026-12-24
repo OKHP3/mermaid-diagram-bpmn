@@ -7,14 +7,12 @@ pool customer "Customer" {
   task:send t1 "Place order"
   task:receive t2 "Receive confirmation"
   end e1 "Order confirmed"
-  s1 --> t1
-  t1 --> t2
-  t2 --> e1
+  s1 --> t1 --> t2 --> e1
 }
 
 pool shop "Shop" {
   lane sales "Sales" {
-    start s2 "Order received"
+    start:message s2 "Order received"
     task:user t3 "Check stock"
     task:send t4 "Confirm order"
   }
@@ -22,11 +20,8 @@ pool shop "Shop" {
     task:user t5 "Pack and ship"
     end e2 "Shipped"
   }
-  s2 --> t3
-  t3 --> t4
-  t4 --> t5
-  t5 --> e2
+  s2 --> t3 --> t4 --> t5 --> e2
 }
 
-t1 ~~> s2
-t4 ~~> t2
+t1 ~~> s2: "order"
+t4 ~~> t2: "confirmation"

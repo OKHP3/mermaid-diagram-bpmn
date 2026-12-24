@@ -10,8 +10,7 @@ task:send t3 "Send rejection"
 end e1 "Claim paid"
 end e2 "Claim rejected"
 
-s1 --> t1
-t1 --> g1
+s1 --> t1 --> g1
 g1 --> t2: "Yes"
 g1 --> t3: "No"
 t2 --> e1

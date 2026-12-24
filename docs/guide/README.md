@@ -57,7 +57,7 @@ flowchart TD
 | [Embedding the plugin](embedding.md) | You render Mermaid in your own page, site generator or script |
 | [Capturing a process](process-capture.md) | You want a process record that people have reviewed, with the diagram as one of its outputs |
 | [Agent reference](agents.md) | You are an agent, or you want to hand this work to one with a short instruction |
-| [Troubleshooting](troubleshooting.md) | A diagram is empty, a flow is missing, or an install fails |
+| [Troubleshooting](troubleshooting.md) | A diagram does not draw, or an install fails |
 
 ## One example, start to finish
 
@@ -76,8 +76,7 @@ task:send t3 "Send rejection"
 end e1 "Claim paid"
 end e2 "Claim rejected"
 
-s1 --> t1
-t1 --> g1
+s1 --> t1 --> g1
 g1 --> t2: "Yes"
 g1 --> t3: "No"
 t2 --> e1
@@ -86,32 +85,38 @@ t3 --> e2
 
 Picture:
 
-![Expense claim process with a review task, an approval gateway and two end events](figures/first-diagram.png)
+![Expense claim process with a review task, an approval gateway and two end events](figures/first-diagram.svg)
 
 Text drawing, from the same source and the same layout:
 
 ```text
-                    ╭─ user ────────────╮    Approved?   Yes   ╭─ service ─────────╮
-       ( )─────────▶│    Review claim   │──────▶<X>───────────▶│     Pay claim     │────────▶(●)
- Claim submitted    ╰───────────────────╯        │             ╰───────────────────╯      Claim paid
-                                                 │
-                                                 │No           ╭─ send ────────────╮
-                                                 └────────────▶│   Send rejection  │────────▶(●)
-                                                               ╰───────────────────╯    Claim rejected
+                                Expense claim
+                ╭─ user ───────╮ Approved?     ╭─ service ─╮
+      ( )──────►│ Review claim ├───►<X>─ Yes ─►│ Pay claim ├────────►(●)
+Claim submitted ╰──────────────╯     │         ╰───────────╯      Claim paid
+                                     │
+                                     │       ╭─ send ─────────╮
+                                     └ No ──►│ Send rejection ├─────►(●)
+                                             ╰────────────────╯ Claim rejected
 ```
 
 ## What is in scope today
 
-| Works | Not yet |
+This is the 0.2.0 source in this repository. The npm release, 0.1.1, is older and draws less.
+
+| Works | Not here |
 |---|---|
-| Start, intermediate and end events | Event types (timer, message, error) and boundary events |
-| Tasks: plain, user, service, script, send, receive | Loop and multi-instance markers |
-| Collapsed subprocess | Expanded subprocess, call activity |
-| Exclusive, parallel and inclusive gateways | Event-based and complex gateways |
-| Sequence, conditional, default and message flows | Data objects and data stores |
-| Pools and one level of lanes | Nested lanes |
-| Notes with associations | Groups |
-| Picture and text output on Mermaid 13 | BPMN 2.0 XML import or export |
+| Events with twelve triggers, and events on the border of an activity | Event sub-processes |
+| The plain task and seven typed ones, with markers for loops, repeated work and compensation | Transactions and ad-hoc sub-processes |
+| Sub-processes and calls, collapsed or with their contents | Choreography and conversation diagrams |
+| Exclusive, parallel, inclusive, event-based and complex gateways | Diagrams that run from top to bottom |
+| Sequence, conditional, default, message and data flows | BPMN 2.0 XML import or export |
+| Pools, one level of lanes, and participants whose process is not shown | Nested lanes |
+| Data, data stores, notes and groups | Running a process |
+| Picture and text output on Mermaid 13 | |
+
+The [coverage page](../../app/docs/conformance.md) compares this with the BPMN
+2.0.2 specification, element by element.
 
 ## Where things are
 

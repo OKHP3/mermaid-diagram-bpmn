@@ -1,0 +1,16 @@
+                                        Card payment
+                    ╭─ service ────────────────────╮
+      ( )──────────►│         Charge card          ├─────────────►(●)
+                 ┌─►│                              │
+Checkout started │  ╰(┄timer┄)────────────((error))╯              Paid
+                 │       │     30 seconds     │     Card declined
+                 │       └────────────────────┼─────┐
+                 │                            │     │       ╭─ send ──────╮
+                 │                            │     └──────►│ Show notice ├───────►(●)
+                 │                            │             ╰─────────────╯ Customer informed
+                 └────────────────────────────┼────────────────────┐
+                                              │                    │
+                                              │            ╭─ user ┴────────╮
+                                              └───────────►│     Choose     │
+                                                           │ another method │
+                                                           ╰────────────────╯

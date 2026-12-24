@@ -1,0 +1,22 @@
+bpmn-beta
+accTitle: Damage claim
+accDescr: Damage is assessed photo by photo in a sub-process. The payment is calculated by a process that is defined elsewhere, and the decision is sent.
+
+start:message s1 "Claim received"
+subprocess sp1 "Assess damage" {
+  start a1
+  task:user a2 "Inspect photo" parallel
+  end a3
+  a1 --> a2 --> a3
+}
+call c1 "Calculate payment"
+task:send t1 "Send decision"
+end e1 "Claim decided"
+data d1 "Photos"
+store db "Claims"
+note n1 "Once for each photo"
+
+s1 --> sp1 --> c1 --> t1 --> e1
+d1 ..> sp1
+c1 ..> db
+n1 --- a2
