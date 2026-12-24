@@ -20,6 +20,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   `activity_sequence.structural_gateways`. Before, an `and` join and an `xor` join gave the same narrative.
 - The decision model check treats `US` and `us` as different values and accepts `output: "FAIL"`.
 - The recoverability audit no longer counts the intake file of another process.
+- `pnpm run process:init <process-id>` starts a process folder with the current `pns.yaml` template. The
+  script wrote an old `PNS.md` before, and the project's own validator could not read that file.
 - No page says that the project targets or covers a BPMN conformance class. The compliance notice in the
   specification lets software that matches a part say that it is based on the specification, and nothing more.
 

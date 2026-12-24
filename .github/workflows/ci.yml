@@ -95,6 +95,9 @@ jobs:
       - name: Skill tests
         run: pnpm run skill:test
 
+      - name: Test the process folder scaffold
+        run: pnpm run process:init:test
+
       - name: Check generated data files are up to date (fix locally with 'pnpm run regen:generated')
         run: pnpm run check:generated
 

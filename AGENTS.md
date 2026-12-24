@@ -115,6 +115,7 @@ app/                         React/Vite static application package
   public/                    static assets plus generated skill/context files
   scripts/generate-skill-files.mjs
                              generator for public skill and context files
+  scripts/pns-template.mjs   source of the blank PNS template
   .replit-artifact/artifact.toml
                              required Replit registration file
 scripts/                     root validation and packaging scripts package
