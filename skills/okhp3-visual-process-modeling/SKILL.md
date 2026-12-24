@@ -52,7 +52,7 @@ Generate a Mermaid-native `bpmn-beta` diagram from a validated PNS. `bpmn-beta` 
 | PNS field | bpmn-beta element |
 |---|---|
 | `activity_sequence.activities[]` | `task:<type>`; `subprocess` for a group of steps; `call` for work done by a process defined elsewhere |
-| `decision_points[]` | `xor`, `or` or `complex` gateway; `event-gateway` when whichever event happens first decides |
+| `decision_points[]` | `xor`, `or` or `complex` gateway; `event-gateway` when whichever event happens first decides; an outcome with `next_activity: end` flows to an end event, and an activity's `next_activity` is its sequence flow |
 | Parallel work | `and` gateway to split, a second `and` gateway to join |
 | `exception_paths[]` | A timeout, error or cancellation on an activity is a `boundary:<trigger>` event `on` it; a path that fails for good ends in `end:error` or another typed end |
 | `roles_and_raci.roles[]` | `lane` labels |

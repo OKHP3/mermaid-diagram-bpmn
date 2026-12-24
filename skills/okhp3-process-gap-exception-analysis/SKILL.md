@@ -162,7 +162,7 @@ No `evals/evals.json` exists for this skill yet, and none of the five root-level
 
 Version 0.2.0 (this pass) added the `compatibility` declaration and the script fallback instruction; the description already stated the solutions-vs-gaps boundary, so this pass moved that sentence earlier for discovery-time visibility rather than adding a new one. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
-Version 0.3.0: the command line reads the whole as-is file. Before, it kept only the process ID and reported on an empty process. The pattern tables say which checks the script makes. The command line writes YAML, carries the as-is file's recorded gaps and open questions into the result, and writes the exception catalog with `--exception-catalog`. Classified minor per the versioning table.
+Version 0.3.0: the command line reads the whole as-is file. Before, it kept only the process ID and reported on an empty process. The pattern tables say which checks the script makes. The command line writes YAML, carries the as-is file's recorded gaps and open questions into the result, and writes the exception catalog with `--exception-catalog`. The advice on controls names the types the intake accepts. Classified minor per the versioning table.
 
 ---
 

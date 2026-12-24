@@ -117,10 +117,10 @@ export function analyzeGaps(asIs) {
   if (controls.length === 0 && steps.length > 0) {
     addGap(
       'compliance', 'major', null,
-      'No controls defined for this process',
+      'controls' in asIs ? 'No controls defined for this process' : 'The as-is record has no controls[]: copy them from the PIR, or record that there are none',
       'Controls were not captured during intake',
       'Process has no governance controls — cannot satisfy ISO 9001 §9.1',
-      'Define at least one preventive or detective control for the process'
+      'Record at least one control, of type approval, audit, segregation or validation'
     );
   }
 

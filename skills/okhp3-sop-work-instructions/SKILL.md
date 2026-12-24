@@ -60,7 +60,7 @@ Generate a Standard Operating Procedure (SOP) and role-specific work instruction
 
 One paragraph each:
 - **Purpose**: what this SOP achieves and why it exists (from `babok_core_concepts.need`, or `process_box.criteria` when there is none)
-- **Scope**: where it begins and ends (from `pns.process_box` inputs and outputs). The script does not read `scope-statement.md`; add exclusions from it by hand
+- **Scope**: the trigger, inputs, outputs and criteria as `pns.process_box` records them. The script does not read `scope-statement.md`; add exclusions from it by hand
 
 ### 3. Definitions
 
@@ -78,7 +78,9 @@ Sequential numbered steps derived from `pns.activity_sequence.activities[]`. Eac
 - **Input**: what the actor needs before starting
 - **Output**: what the actor produces
 - **System**: which system or tool is used
-- **Decision** (if the activity has a `decision_points[]` entry): the question, each outcome and the step it leads to. A step reached by one outcome says "Only when"
+- **Decision** (if the activity has a `decision_points[]` entry): the question, each outcome and the step it leads to, or that the procedure ends
+- **Only when**: only on a step that the PNS order makes depend on particular outcomes. A step where branches meet again has none
+- **After this step**: when the activity has `next_activity`
 - **Exception note** (if an exception path names the activity)
 
 ### 6. Exception Handling
@@ -94,6 +96,8 @@ List of governing rules. Each: rule ID, description, source citation. Derived fr
 Names PIR, PNS, BPMN diagram, RACI matrix and SIPOC table as files kept in the same folder. The script does not check that they exist.
 
 ### 9. Revision History
+
+A section **10. Open Questions** follows when the PNS has `open_questions[]`.
 
 Table of document changes. From `pns.revision_history[]`.
 
@@ -114,7 +118,7 @@ When `work-instructions.md` is requested, pass `--work-instructions work-instruc
 `node scripts/generate-sop.mjs pns.yaml --work-instructions work-instructions.md > sop.md` reads the PNS and:
 1. Extracts header metadata from PNS frontmatter
 2. Generates Purpose from `babok_core_concepts.need` + `process_box.trigger`
-3. Generates Scope from `process_box.inputs[]` + `process_box.outputs[]`
+3. Generates Scope from `process_box.trigger`, `inputs[]`, `outputs[]` and `criteria`
 4. Builds definitions from all `role_name` and `system_name` entries
 5. Renders RACI table from `raci_matrix[]`
 6. Renders procedure steps from `activity_sequence.activities[]` with decisions and exception notes
@@ -161,7 +165,7 @@ No `evals/evals.json` exists for this skill yet, and none of the five root-level
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a discovery-time boundary clarifying the relationship between this skill's embedded RACI summary and the standalone `okhp3-raci-governance-matrix` document. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
-Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read), and the command line now reads the whole file; the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. Decisions appear with their outcomes and where each leads, and `--work-instructions` writes the role-specific file. Definitions and Related Documents are written too. Classified minor per the versioning table.
+Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read), and the command line now reads the whole file; the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. Decisions appear with their outcomes and where each leads, and `--work-instructions` writes the role-specific file. Definitions and Related Documents are written too. A step where branches meet again no longer carries a condition, outcomes can end the procedure, and open questions are listed. Classified minor per the versioning table.
 
 ---
 

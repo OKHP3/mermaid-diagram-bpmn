@@ -86,6 +86,7 @@ activity_sequence:
         - Email
       preconditions: PO in Approved status
       postconditions: Vendor confirmation received
+      next_activity: act-005
 
     - id: act-005
       description: Notify requester of approval or rejection outcome

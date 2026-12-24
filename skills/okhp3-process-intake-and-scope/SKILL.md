@@ -197,7 +197,7 @@ Version 0.2.0 (this pass) added the `compatibility` declaration, per-script fall
 
 Version 0.2.1 corrects the description of the root-level eval categories. Classified patch per the versioning table.
 
-Version 0.3.0: the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. `generate-pir.mjs --out` writes the file, and the score explains which steps and fields earned no points. Classified minor per the versioning table.
+Version 0.3.0: the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. `generate-pir.mjs --out` writes the file, and the score explains which steps and fields earned no points. The scorer says why each point was lost and does not say ready while `validate-pir.mjs` fails; the schema lists input, output and control fields. Classified minor per the versioning table.
 
 ---
 

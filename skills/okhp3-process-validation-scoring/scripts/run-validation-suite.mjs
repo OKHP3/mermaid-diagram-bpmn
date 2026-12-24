@@ -5,7 +5,8 @@
  * composite 0–100 quality score with band classification. It runs the PIR and PNS
  * validators and both scorers itself. Scores stored in the files are not used.
  *
- * Usage: node run-validation-suite.mjs --pir <pir.yaml> --pns <pns.yaml> [--bpmn <bpmn.mmd>] [--out validation-report.yaml]
+ * Usage: node run-validation-suite.mjs --pir <pir.yaml> --pns <pns.yaml> [--bpmn <bpmn.mmd>]
+ *          [--out validation-report.yaml] [--by <role>] [--mark-validated]
  * Named exports: runValidationSuite(opts) → { valid, errors, warnings, report }
  */
 
@@ -18,6 +19,8 @@ import { scoreIntakeCompleteness } from './score-intake-completeness.mjs';
 import { validatePns } from './validate-pns.mjs';
 import { scorePnsQuality } from './score-pns-quality.mjs';
 import { toYaml } from './write-yaml-minimal.mjs';
+import { parseYaml } from './parse-yaml-minimal.mjs';
+import { fileHash } from './file-hash.mjs';
 
 const BLOCKING_RULES = new Set(['V1', 'V2', 'V3', 'V5', 'V6', 'V8', 'V9']);
 const PNS_WARNING_RULES = new Set(['V4', 'V7']);
@@ -36,7 +39,7 @@ function checkPns(pns) {
 // ─── V8: PIR completeness gate ───────────────────────────────────────────────
 function checkV8(pir, pns, score) {
   const errors = validatePir(pir).errors.map((text) => `V8: ${text}`);
-  if (!score.ready_for_narrative) errors.push(`V8: PIR completeness score is ${score.score}; it must be ≥70`);
+  if (score.score < 70) errors.push(`V8: PIR completeness score is ${score.score}; it must be ≥70`);
   if (pns?.process_id && pir?.process_id && pir.process_id !== pns.process_id) {
     errors.push(`V8: the PIR is for "${pir.process_id}" and the PNS for "${pns.process_id}"`);
   }
@@ -44,7 +47,23 @@ function checkV8(pir, pns, score) {
 }
 
 // ─── V9: BPMN structural soundness ───────────────────────────────────────────
-function checkV9(bpmn) {
+const SMALL_WORDS = new Set(['a', 'an', 'the', 'of', 'to', 'for', 'and', 'or', 'with', 'on', 'in', 'at', 'by', 'from', 'its', 'their']);
+/** A name with case, punctuation and small words set aside. */
+const nameKey = (text) => String(text ?? '').normalize('NFKC').toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u)
+  .filter((word) => word && !SMALL_WORDS.has(word)).join(' ');
+
+/** PNS activities that no task, sub-process or call in the diagram is named after. */
+function compareNames(pns, nodes) {
+  const activities = (pns?.activity_sequence?.activities ?? []).filter((a) => nameKey(a?.description));
+  const drawn = new Set(nodes.filter((n) => ['task', 'subprocess', 'call'].includes(n.kind)).map((n) => nameKey(n.label)));
+  const absent = activities.filter((a) => !drawn.has(nameKey(a.description)));
+  return {
+    none: activities.length > 0 && absent.length === activities.length,
+    findings: absent.map((a) => `V9: no task in the diagram is named like activity ${a.id} "${a.description}"`),
+  };
+}
+
+function checkV9(bpmn, pns) {
   if (typeof bpmn !== 'string' || !bpmn.trim()) return rule('V9', ['V9: no diagram was checked'], []);
   const { issues, nodes, flows, pools, lanes } = readBpmnBeta(bpmn);
   const say = (i) => `V9: line ${i.line}: ${i.message}`;
@@ -55,6 +74,9 @@ function checkV9(bpmn) {
   if (pools.length === 0 && lanes.length === 0) {
     warnings.push('V9: bpmn-beta diagram has no pool or lane definitions; consider adding swimlanes');
   }
+  const names = compareNames(pns, nodes);
+  if (names.none) errors.push('V9: no PNS activity has a task of the same name in the diagram, so it draws another process');
+  warnings.push(...names.findings);
   return rule('V9', errors, warnings, errors.length ? 'error' : 'warning');
 }
 
@@ -68,7 +90,7 @@ export function runValidationSuite(opts = {}) {
   const pns = normalizePns(opts.pns);
   const intake = scoreIntakeCompleteness(pir);
   const v8 = checkV8(pir, pns, intake);
-  const v9 = checkV9(bpmn);
+  const v9 = checkV9(bpmn, pns);
   const pnsRules = pns ? checkPns(pns) : [rule('V1', ['V1: no PNS was checked'], [])];
   const rulesRun = [v8, ...pnsRules, v9];
 
@@ -76,7 +98,8 @@ export function runValidationSuite(opts = {}) {
   const warnings = rulesRun.flatMap((r) => r.warnings);
 
   const pirScore = intake.score;
-  const pnsScore = pns ? scorePnsQuality(pns).score : 0;
+  const quality = pns ? scorePnsQuality(pns) : { score: 0, ready_for_bpmn_modeling: false };
+  const pnsScore = quality.score;
   const bpmnScore = v9.status === 'pass' ? 100 : v9.status === 'warn' ? 60 : 0;
   const composite = Math.round(pirScore * 0.2 + pnsScore * 0.6 + bpmnScore * 0.2);
   const band = composite >= 90 ? 'A' : composite >= 75 ? 'B' : composite >= 50 ? 'C' : 'D';
@@ -84,6 +107,10 @@ export function runValidationSuite(opts = {}) {
   // Publication gate: band must be A or B AND no blocking-rule errors
   const blocking = rulesRun.filter((r) => BLOCKING_RULES.has(r.rule) && r.status === 'fail');
   const readyForPublication = (band === 'A' || band === 'B') && !blocking.length;
+
+  if (!readyForPublication && ['validated', 'packaged', 'published'].includes(pns?.status)) {
+    warnings.push(`The PNS says status "${pns.status}", but these files are not ready for publication`);
+  }
 
   const statuses = (rules) => Object.fromEntries(rules.map((r) => [`${r.rule.toLowerCase()}_status`, r.status]));
   const report = {
@@ -99,7 +126,7 @@ export function runValidationSuite(opts = {}) {
     })),
     artifact_scores: {
       pir: { completeness_score: pirScore, ...statuses([v8]) },
-      pns: { quality_score: pns ? pnsScore : null, ...statuses(pnsRules) },
+      pns: { quality_score: pns ? pnsScore : null, ready_for_bpmn_modeling: quality.ready_for_bpmn_modeling, ...statuses(pnsRules) },
       bpmn: { validated: !!bpmn, ...statuses([v9]) },
     },
     composite_score: composite,
@@ -112,14 +139,41 @@ export function runValidationSuite(opts = {}) {
   return { valid: errors.length === 0, errors, warnings, report };
 }
 
+/**
+ * The PNS text with its status and validation block set from a verdict. Only those
+ * lines change. Returns null when the file has no top-level status line to set.
+ */
+export function recordVerdict(text, report) {
+  const eol = text.includes('\r\n') ? '\r\n' : '\n';
+  const lines = text.split(/\r?\n/);
+  const at = lines.findIndex((line) => /^status:/.test(line));
+  if (at < 0) return null;
+  const ready = report.ready_for_publication;
+  const status = String(parseYaml(lines[at]).status ?? '');
+  // A later state stays. A failed set must not go on calling itself validated.
+  if (ready && !['packaged', 'published', 'deprecated'].includes(status)) lines[at] = 'status: validated';
+  if (!ready && status === 'validated') lines[at] = 'status: modeled';
+  const block = ['validation:', `  pns_quality_score: ${report.artifact_scores.pns.quality_score}`,
+    `  ready_for_publication: ${ready}`, `  ready_for_bpmn_modeling: ${report.artifact_scores.pns.ready_for_bpmn_modeling}`];
+  const start = lines.findIndex((line) => /^validation:/.test(line));
+  if (start < 0) return null;
+  let end = start + 1;
+  while (end < lines.length && /^([ \t]|#|$)/.test(lines[end])) end++;
+  while (end > start + 1 && !lines[end - 1].trim()) end--;
+  lines.splice(start, end - start, ...block);
+  return lines.join(eol);
+}
+
 // ─── CLI entrypoint ───────────────────────────────────────────────────────────
-const USAGE = 'Usage: node run-validation-suite.mjs --pir <pir.yaml> --pns <pns.yaml> [--bpmn <bpmn.mmd>] [--out validation-report.yaml] [--by <role>]';
+const USAGE = 'Usage: node run-validation-suite.mjs --pir <pir.yaml> --pns <pns.yaml> [--bpmn <bpmn.mmd>] [--out validation-report.yaml] [--by <role>] [--mark-validated]';
 
 /** Exit 0: no errors. Exit 1: validation errors. Exit 2: bad arguments or an unreadable file. */
 async function main(argv) {
   const stop = (message) => { console.error(message); console.error(USAGE); process.exit(2); };
   if (argv.includes('--help')) { console.log(USAGE); return; }
   const paths = {};
+  const mark = argv.includes('--mark-validated');
+  argv = argv.filter((arg) => arg !== '--mark-validated');
   for (let i = 0; i < argv.length; i += 2) {
     const name = /^--(pir|pns|bpmn|out|by)$/.exec(argv[i])?.[1];
     if (!name) stop(`Unknown argument: ${argv[i]}`);
@@ -129,22 +183,40 @@ async function main(argv) {
   for (const name of ['pir', 'pns']) if (!paths[name]) stop(`--${name} is required.`);
 
   const opts = { validatedByRole: paths.by };
+  const texts = {};
   for (const name of ['pir', 'pns', 'bpmn']) {
     const path = paths[name];
     if (!path) continue;
     try {
-      opts[name] = name === 'bpmn' ? readFileSync(path, 'utf8') : await loadDocument(path);
+      texts[name] = readFileSync(path, 'utf8');
+      opts[name] = name === 'bpmn' ? texts[name] : await loadDocument(path);
     } catch (error) {
       stop(`Cannot read the --${name} file ${path}: ${error.message}`);
     }
     if (name === 'bpmn' && !opts.bpmn.trim()) stop(`The --bpmn file ${path} is empty.`);
   }
 
-  const result = runValidationSuite(opts);
+  let result = runValidationSuite(opts);
+  let marked = '';
+  if (mark) {
+    const text = recordVerdict(texts.pns, result.report);
+    if (text === null) stop(`--mark-validated needs top-level status: and validation: keys in ${paths.pns}. Nothing was written.`);
+    if (text !== texts.pns) writeFileSync(paths.pns, text);
+    texts.pns = text;
+    opts.pns = parseYaml(text);
+    result = runValidationSuite(opts);
+    marked = `${paths.pns}: status ${opts.pns.status}, validation block written`;
+  }
+  // Which versions of the files this report is about.
+  result.report.input_hashes = Object.fromEntries(Object.entries(texts).map(([name, text]) => [name, fileHash(text)]));
   if (paths.out) writeFileSync(paths.out, toYaml(result.report));
   console.log('Composite score:', result.report.composite_score, '| Band:', result.report.band);
   console.log('Ready for publication:', result.report.ready_for_publication);
   if (paths.out) console.log('Wrote', paths.out);
+  if (marked) console.log(marked);
+  else if (result.report.ready_for_publication && !['validated', 'packaged', 'published'].includes(opts.pns.status)) {
+    console.log(`PNS status is still "${opts.pns.status}". Run again with --mark-validated to record this result in the PNS.`);
+  }
   for (const w of result.warnings) console.log('WARN:', w);
   for (const e of result.errors) console.error('ERROR:', e);
   if (result.errors.length > 0) process.exitCode = 1;

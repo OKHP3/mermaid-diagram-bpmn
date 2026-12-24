@@ -57,7 +57,7 @@ The PNS is the single source of truth between process discovery and visual model
 
 ### 2. activity_sequence
 
-Ordered activities. Each: `id`, `description` (single imperative per IEEE 29148), `actor_role_id`, `inputs[]`, `outputs[]`, `systems[]`, `preconditions`, `postconditions`.
+Ordered activities. Each: `id`, `description` (single imperative per IEEE 29148), `actor_role_id`, `inputs[]`, `outputs[]`, `systems[]`, `preconditions`, `postconditions`, and optionally `next_activity` (see section 5).
 
 Minimum 3 activities for full quality score.
 
@@ -71,7 +71,9 @@ Minimum 3 activities for full quality score.
 
 ### 5. decision_points
 
-`{ id, description, activity_id, criteria, outcomes[] }`. Each entry must have ≥2 outcomes. Each outcome: `{ label, next_activity }`.
+`{ id, description, activity_id, criteria, outcomes[] }`. Each entry must have ≥2 outcomes. Each outcome: `{ label, next_activity }`, where `next_activity` is an activity id, or `end` when the outcome ends the process.
+
+A step without a decision is followed by the next one listed. Where that is not so, as at the end of a branch, give the activity `next_activity` (an activity id or `end`). The SOP states a condition on a step only where these fields make the step depend on a decision.
 
 ### 6. exception_paths
 
@@ -103,7 +105,7 @@ Minimum 4 of 6 fields populated (≥20 chars each): `change`, `need`, `solution`
 
 ### 13. validation (computed)
 
-`{ pns_quality_score, ready_for_publication, ready_for_bpmn_modeling }`. Populated by `scripts/score-pns-quality.mjs`. Do not author manually.
+`{ pns_quality_score, ready_for_publication, ready_for_bpmn_modeling }`. Leave it as `{}`. `run-validation-suite.mjs --mark-validated` in `okhp3-process-validation-scoring` writes it, with `status: validated`, once everything passes. `score-pns-quality.mjs` only prints a score. Do not author it manually.
 
 ---
 
@@ -216,7 +218,7 @@ Version 0.2.0 (this pass) added the `compatibility` declaration, per-script fall
 
 Version 0.2.1 corrects the eval description and the example PNS, which did not pass `validate-pns.mjs`. Classified patch per the versioning table.
 
-Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read); the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. `validate-pns.mjs` also requires 3 activities, a department and references that exist. Classified minor per the versioning table.
+Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read); the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. `validate-pns.mjs` also requires 3 activities, a department and references that exist. Outcomes may end the process with `next_activity: end`, activities may name what follows, and the scorer does not say ready while `validate-pns.mjs` fails. Classified minor per the versioning table.
 
 
 ---

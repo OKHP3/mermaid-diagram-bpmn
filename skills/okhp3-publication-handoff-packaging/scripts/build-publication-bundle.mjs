@@ -11,13 +11,38 @@
 import { existsSync, readdirSync, statSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import { createHash } from 'node:crypto';
-import { loadDocument } from './parse-yaml-minimal.mjs';
+import { loadDocument, parseYaml } from './parse-yaml-minimal.mjs';
+import { fileHash } from './file-hash.mjs';
 import { toYaml } from './write-yaml-minimal.mjs';
 
 const REQUIRED_ARTIFACTS = ['pir.yaml', 'pns.yaml', 'bpmn-beta.mmd', 'sop.md', 'validation-report.yaml'];
 const RECOMMENDED_ARTIFACTS = ['stakeholder-register.yaml', 'raci.md', 'sipoc.md', 'work-instructions.md', 'pns.md'];
 /** Written by this script, so they are not part of the inventory. */
 const OWN_FILES = ['MANIFEST.yaml', 'APPROVALS.yaml'];
+/** The files the validation suite reads, by the name its report records them under. */
+const CHECKED_FILES = { pir: 'pir.yaml', pns: 'pns.yaml', bpmn: 'bpmn-beta.mmd' };
+
+/** Why the report is not about the files now in the folder, if it is not. */
+function staleFiles(dir, report) {
+  let hashes;
+  try {
+    hashes = parseYaml(report)?.input_hashes;
+  } catch (error) {
+    return [`BUNDLE-6: validation-report.yaml cannot be read: ${error.message}`];
+  }
+  const changed = [];
+  const unrecorded = [];
+  for (const [key, filename] of Object.entries(CHECKED_FILES)) {
+    const path = join(dir, filename);
+    if (!existsSync(path)) continue;
+    if (!hashes?.[key]) unrecorded.push(filename);
+    else if (hashes[key] !== fileHash(readFileSync(path, 'utf8'))) changed.push(filename);
+  }
+  return [
+    ...(changed.length ? [`BUNDLE-6: Changed since validation: ${changed.join(', ')}. Run the validation suite again`] : []),
+    ...(unrecorded.length ? [`BUNDLE-6: Not recorded in validation-report.yaml, so not known to be validated: ${unrecorded.join(', ')}. Run the validation suite again`] : []),
+  ];
+}
 
 function sha256(filePath) {
   try {
@@ -61,6 +86,7 @@ export function buildPublicationBundle(dir, opts = {}) {
   } else if (!/^ready_for_publication:[ \t]*true[ \t]*(#.*)?$/m.test(readFileSync(reportPath, 'utf8'))) {
     errors.push('BUNDLE-1: validation-report.yaml does not say ready_for_publication: true; resolve errors and run the validation suite again');
   }
+  if (existsSync(reportPath)) errors.push(...staleFiles(dir, readFileSync(reportPath, 'utf8')));
 
   const approvalsPath = join(dir, 'APPROVALS.yaml');
   if (existsSync(approvalsPath) && /^\s*(?:- )?status:\s*["']?rejected/m.test(readFileSync(approvalsPath, 'utf8'))) {

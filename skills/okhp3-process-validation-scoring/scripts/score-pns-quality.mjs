@@ -2,7 +2,7 @@
  * score-pns-quality.mjs
  * Weighted 0–100 quality score for a Process Narrative Specification (PNS).
  * Publication threshold: score ≥ 75.
- * No external dependencies — pure ESM.
+ * No external dependencies: pure ESM.
  *
  * Usage: node scripts/score-pns-quality.mjs <pns.yaml>
  * Export: scorePnsQuality(pns) => { valid, errors[], warnings[], score, ready_for_publication, breakdown }
@@ -10,9 +10,25 @@
 
 import { loadDocument } from './parse-yaml-minimal.mjs';
 import { normalizePns } from './pns-shape.mjs';
+import { validatePns } from './validate-pns.mjs';
 
 const BABOK_FIELDS = ['change', 'need', 'solution', 'stakeholders', 'value', 'context'];
 const PUBLICATION_THRESHOLD = 75;
+
+/** What a section needs for full points (references/pns-schema.md). */
+const FULL_POINTS = {
+  process_box: 'a trigger, inputs with a source, outputs with a consumer, criteria over 20 characters, responsibilities and risks',
+  activity_sequence: 'at least 3 activities, each with a description and actor_role_id',
+  roles_and_raci: 'at least 2 roles and a matrix in which every entry has an accountable role',
+  business_rules: 'at least 1 rule, and a source on every rule',
+  decision_points: 'at least 1 decision, and 2 or more outcomes on every decision',
+  exception_paths: 'at least 1 exception path, and handling on every one',
+  kpis: 'at least 1 KPI, and a formula and data_source on every one',
+  systems_and_integrations: 'at least 1 system',
+  controls_and_compliance: 'at least 1 control',
+  babok_core_concepts: 'all 6 fields with 20 characters or more',
+  apqc_pcf_mapping: 'an apqc_pcf_mapping code',
+};
 
 /**
  * @param {object} pns  Parsed PNS object
@@ -25,7 +41,7 @@ export function scorePnsQuality(input) {
 
   if (!pns || typeof pns !== 'object') {
     errors.push('PNS is not a valid object');
-    return { valid: false, errors, warnings, score: 0, ready_for_publication: false, breakdown: {} };
+    return { valid: false, errors, warnings, score: 0, ready_for_publication: false, ready_for_bpmn_modeling: false, breakdown: {} };
   }
 
   const sections = pns;
@@ -158,17 +174,25 @@ export function scorePnsQuality(input) {
     total += pts;
   }
 
-  const ready_for_publication = total >= PUBLICATION_THRESHOLD;
-  if (!ready_for_publication) {
+  for (const [section, points] of Object.entries(breakdown)) {
+    const [earned, possible] = points.split('/').map(Number);
+    if (earned < possible) warnings.push(`${section} earned ${earned} of ${possible} points: full points need ${FULL_POINTS[section]}`);
+  }
+
+  // A score never makes a document ready that the validator rejects.
+  const problems = validatePns(pns).errors;
+  const ready_for_publication = total >= PUBLICATION_THRESHOLD && !problems.length;
+  if (total < PUBLICATION_THRESHOLD) {
     warnings.push(`Score ${total} is below the publication threshold of ${PUBLICATION_THRESHOLD}`);
   }
 
   return {
     valid: true,
-    errors,
+    errors: problems,
     warnings,
     score: total,
     ready_for_publication,
+    ready_for_bpmn_modeling: ready_for_publication,
     breakdown,
   };
 }
@@ -197,6 +221,10 @@ if (process.argv[1]?.endsWith('score-pns-quality.mjs')) {
     if (result.warnings.length > 0) {
       console.log('\nWarnings:');
       result.warnings.forEach((w) => console.log(`  ${w}`));
+    }
+    if (result.errors.length > 0) {
+      console.log('\nNot ready: validate-pns fails on this file:');
+      result.errors.forEach((e) => console.log(`  ${e}`));
     }
     process.exit(0);
   }).catch((err) => {
