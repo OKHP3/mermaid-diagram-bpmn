@@ -8,8 +8,9 @@
  */
 
 import { loadFile } from './parse-yaml-minimal.mjs';
+import { normalizePns } from './pns-shape.mjs';
 
-const REQUIRED_TOP_LEVEL = ['pns_version', 'process_id', 'process_name', 'process_owner_role_id', 'version', 'status'];
+const REQUIRED_TOP_LEVEL = ['pns_version', 'process_id', 'process_name', 'process_owner', 'version', 'status'];
 const VALID_STATUSES = [
   'draft-intake',
   'scoped',
@@ -20,6 +21,7 @@ const VALID_STATUSES = [
   'validated',
   'packaged',
   'published',
+  'deprecated',
 ];
 const REQUIRED_SECTIONS = [
   'process_box', 'activity_sequence', 'roles_and_raci',
@@ -35,7 +37,8 @@ const SUBORDINATE_CONJUNCTIONS = ['When ', 'If ', 'After ', 'Before ', 'Once ', 
  * @param {object} pns
  * @returns {{ valid: boolean, errors: string[], warnings: string[], rules_fired: string[] }}
  */
-export function validatePns(pns) {
+export function validatePns(input) {
+  const pns = normalizePns(input);
   const errors = [];
   const warnings = [];
   const rules_fired = [];
@@ -65,10 +68,10 @@ export function validatePns(pns) {
     errors.push(`[V1] babok_core_concepts requires at least 4 of 6 fields populated (≥20 chars each) — found ${populatedBabok.length}`);
   }
 
-  const sections = pns.sections || {};
+  const sections = pns;
   for (const sectionKey of REQUIRED_SECTIONS) {
     if (!Object.prototype.hasOwnProperty.call(sections, sectionKey)) {
-      errors.push(`[V1] Missing required section: sections.${sectionKey}`);
+      errors.push(`[V1] Missing required section: ${sectionKey}`);
     }
   }
 
@@ -144,8 +147,10 @@ export function validatePns(pns) {
         if (r) rolesInMatrix.add(String(r).trim());
       }
     }
+    // An external participant performs no activity here, so RACI need not name it.
+    const external = new Set(sections.roles_and_raci.roles.filter((r) => r?.external).map((r) => String(r.role_id).trim()));
     for (const roleId of definedRoleIds) {
-      if (!rolesInMatrix.has(roleId)) {
+      if (!rolesInMatrix.has(roleId) && !external.has(roleId)) {
         errors.push(`[V3] Role "${roleId}" is defined in roles_and_raci.roles but does not appear in any RACI entry`);
       }
     }

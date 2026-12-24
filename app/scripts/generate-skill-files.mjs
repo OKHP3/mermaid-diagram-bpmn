@@ -97,24 +97,31 @@ if (!existsSync(contextDir)) {
 // ─── 3. Generate pns-template.yaml ──────────────────────────────────────────
 
 const pnsTemplate = `---
-# BP-SKILL v0.3 — Process Narrative Specification Template
+# BP-SKILL v0.3: Process Narrative Specification Template
 # Source: github.com/OKHP3/mermaid-diagram-bpmn
-# Built by OverKill Hill P³ — overkillhill.com
+# Built by OverKill Hill P³ (overkillhill.com)
 # Licensed: CC-BY-4.0
+#
+# One YAML document. Every section is a top-level key. Fill in the values and
+# replace an empty list ([]) with entries shaped like the commented example.
+# Quote a value that contains ": ". Field reference:
+# skills/okhp3-process-narrative-authoring/references/pns-schema.md
 
-pns_schema_version: "0.3.0"
+pns_version: "0.3.0"
 process_id: ""                    # e.g. "purchase-order-approval"
-process_title: ""                 # Human-readable title
+process_name: ""                  # Human-readable name
 process_owner: ""                 # role_id from role-dictionary.md
+department: ""
 version: "0.1.0"                  # Semantic version
 status: "draft-intake"            # draft-intake | scoped | elicited | documented-as-is
                                   # | modeled | analyzed | validated | packaged | published | deprecated
 classification: "internal"        # public | internal | confidential | restricted
-apqc_id: ""                       # APQC PCF v7.4 element ID, e.g. "1.1.0"
-created: ""                       # ISO 8601, e.g. "2026-01-15"
-last_modified: ""                 # ISO 8601
-review_due: ""                    # ISO 8601
-approved_by: []                   # list of role_ids from role-dictionary.md
+apqc_pcf_mapping: ""              # APQC PCF v7.4 element ID, e.g. "1.1.0"
+created_date: ""                  # ISO 8601, e.g. "2026-01-15"
+last_modified_date: ""
+review_due: ""
+pir_ref: ""                       # process_id of the source PIR
+approved_by: []                   # role_ids from role-dictionary.md
 
 standards:
   primary: "ISO 9001:2015 §4.4.1"
@@ -123,181 +130,124 @@ standards:
     - "BPM CBOK v4.0"
     - "IEEE/ISO/IEC 29148:2018"
     - "APQC PCF v7.4"
----
 
-## 01 · Process Identification
+# ── The 13 required sections ────────────────────────────────────────────────
 
-<!-- Required. Cannot be marked N/A. -->
-<!-- Document: process title, unique process ID, version, owner, classification, APQC PCF element ID. -->
+process_box:
+  trigger: ""
+  inputs: []                      # - {name: "", source: ""}
+  outputs: []                     # - {name: "", consumer: ""}
+  criteria: ""
+  resources: ""
+  responsibilities: ""
+  risks: ""
 
-process_id: ""
-process_title: ""
-owner_role_id: ""
-apqc_pcf_element: ""
+activity_sequence:
+  activities: []
+  # - id: act-001
+  #   description: ""             # one imperative statement
+  #   actor_role_id: ""
+  #   inputs: []
+  #   outputs: []
+  #   systems: []
+  #   preconditions: ""
+  #   postconditions: ""
 
----
-
-## 02 · Scope & Boundaries
-
-<!-- Required. Cannot be marked N/A. -->
-<!-- Document: in-scope activities, out-of-scope exclusions, trigger conditions, termination conditions, handoff points. -->
-
-in_scope: []
-out_of_scope: []
-triggers: []
-termination_conditions: []
-handoff_points: []
-
----
-
-## 03 · Stakeholder & RACI Register
-
-<!-- Required. Cannot be marked N/A. -->
-<!-- Document: all named stakeholders with role IDs, responsibilities, authority levels, RACI assignments. -->
-<!-- Enforce exactly one Accountable (A) per activity. -->
-
-stakeholders: []
-# - role_id: ""
-#   display_name: ""
-#   raci_default: ""  # R | A | C | I
-
----
-
-## 04 · Evidence & Sources
-
-<!-- N/A allowed: only for processes documented entirely from formal SOPs with no elicitation required. -->
-<!-- Document: interview participants, document references, observation sessions, confidence scores, open questions, contradiction log. -->
-
-sources: []
-confidence_score: null   # 0.0 – 1.0
-open_questions: []
-contradictions: []
-
----
-
-## 05 · As-Is Activity Sequence
-
-<!-- Required. Cannot be marked N/A. -->
-<!-- Document: step-by-step current-state process with stable act-NNN identifiers, actor roles, system touchpoints, inputs, outputs, exception placeholders. -->
-
-activity_sequence: []
-# - step_id: "act-001"
-#   actor_role_id: ""
-#   action: ""
-#   input: ""
-#   output: ""
-#   system_id: ""    # from integration-registry.md
-#   exception: ""    # placeholder if undefined
-
----
-
-## 06 · Business Rules & Decision Points
-
-<!-- N/A allowed: only if the process contains zero conditional branches or policy-gated approvals. -->
-<!-- Document: named decision points with stable rule-NNN IDs, decision logic, approval criteria, policy statements, gateway branch labels. -->
+roles_and_raci:
+  roles: []                       # - {role_id: "", role_name: ""}
+  raci_matrix: []
+  # - activity_id: act-001
+  #   responsible: []
+  #   accountable: ""             # exactly one
+  #   consulted: []
+  #   informed: []
 
 business_rules: []
-# - rule_id: "rule-001"
+# - id: rule-001
 #   description: ""
-#   source_authority: ""
-#   gateway_branch: ""
+#   source: ""
+#   applies_to: all               # an activity id, or all
+#   rationale: ""
 
----
+decision_points: []
+# - id: gw-001
+#   description: ""
+#   activity_id: act-001
+#   criteria: ""
+#   outcomes:
+#     - {label: "yes", next_activity: act-002}
+#     - {label: "no", next_activity: act-001}
 
-## 07 · System Touchpoints & Integrations
-
-<!-- N/A allowed: for fully manual processes with no system interactions. -->
-<!-- Document: all systems referenced with integration-registry IDs, interaction type, owner role, SLA. -->
-
-system_touchpoints: []
-# - system_id: ""    # from integration-registry.md
-#   interaction_type: ""  # read | write | trigger
+exception_paths: []
+# - id: exc-001
+#   description: ""
+#   trigger: ""
+#   handling: ""
 #   owner_role_id: ""
-#   sla: ""
-
----
-
-## 08 · Risks, Gaps & Exception Paths
-
-<!-- N/A allowed: for new processes not yet in operation. -->
-<!-- Document: failure modes, undocumented variants, bottlenecks, policy conflicts, control weaknesses. -->
-
-risks: []
-gaps: []
-exceptions: []
-
----
-
-## 09 · Key Performance Indicators
-
-<!-- N/A allowed: for draft-stage processes where KPIs are deferred. -->
-<!-- Document: KPI names, measurement units, baseline values, target thresholds, measurement frequency, responsible owner. -->
+#   escalation_path: ""
 
 kpis: []
-# - kpi_id: ""
+# - id: kpi-001
 #   name: ""
-#   unit: ""
-#   baseline: null
-#   target: null
+#   formula: ""
+#   data_source: ""
+#   target: ""
 #   frequency: ""
 #   owner_role_id: ""
 
----
+systems_and_integrations: []
+# - system_name: ""               # from integration-registry.md
+#   role: ""
+#   integration_type: ""
+#   activities_supported: []
 
-## 10 · Controls & Compliance References
+controls_and_compliance: []
+# - id: ctrl-001                  # from compliance-controls-registry.md
+#   type: ""
+#   description: ""
+#   standard_ref: ""
+#   activities_covered: []
 
-<!-- N/A allowed: for internal-use processes with no regulatory or audit obligations. -->
-<!-- Document: control IDs, frameworks, mandatory approval gates, evidence retention requirements, audit frequencies. -->
+open_questions: []
+# - {id: oq-001, question: "", owner_role_id: "", target_resolution_date: ""}
 
-controls: []
-# - control_id: ""   # from compliance-controls-registry.md
-#   source_framework: ""
-#   mandatory_gate: false
-#   evidence_required: ""
-#   audit_frequency: ""
+babok_core_concepts:              # at least 4 of 6, 20 characters or more each
+  change: ""
+  need: ""
+  solution: ""
+  stakeholders: ""
+  value: ""
+  context: ""
 
----
-
-## 11 · Handoff Conditions & Approval Gates
-
-<!-- Required. Cannot be marked N/A. -->
-<!-- Document: criteria that must be met before process output is accepted, sign-off roles, approval mechanism, rejection path. -->
-
-handoff_criteria: []
-approval_roles: []
-rejection_path: ""
-
----
-
-## 12 · Future-State Notes
-
-<!-- N/A allowed: for processes where no improvement or redesign is in scope. -->
-<!-- Document: target-state assumptions, change strategy summary, transition path, implementation dependencies. -->
-<!-- Populated by: okhp3-future-state-change-strategy skill -->
-
-future_state: null
-change_strategy: null
-transition_assumptions: []
-
----
-
-## 13 · Document Control & Approvals
-
-<!-- Required. Cannot be marked N/A. -->
-<!-- Document: version history, approval signatures with timestamps, review schedule, retention policy. -->
-
-version_history:
+revision_history:
   - version: "0.1.0"
     date: ""
-    author: ""
+    author_role: ""
     summary: "Initial draft"
 
-approval_log: []
-# - role_id: ""
-#   approved: false
-#   timestamp: ""
-#   notes: ""
+validation: {}                    # written by the scoring scripts; do not fill in by hand
 
+# ── Optional sections ───────────────────────────────────────────────────────
+
+scope:
+  in_scope: []
+  out_of_scope: []
+  termination_conditions: []
+  handoff_points: []
+stakeholders: []                  # - {role_id: "", display_name: "", raci_default: ""}
+evidence:
+  sources: []
+  confidence_score: null          # 0.0 to 1.0
+  contradictions: []
+handoff:
+  criteria: []
+  approval_roles: []
+  rejection_path: ""
+future_state:
+  notes: ""
+  change_strategy: ""
+  transition_assumptions: []
+approval_log: []                  # - {role_id: "", approved: false, timestamp: "", notes: ""}
 next_review_due: ""
 retention_policy: ""
 `;

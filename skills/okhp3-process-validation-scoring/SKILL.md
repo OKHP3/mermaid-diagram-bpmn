@@ -6,7 +6,7 @@ compatibility: "Interpreting the result needs no special runtime. scripts/run-va
 metadata:
   bp_skill_version: "0.3.0"
   status: "core"
-  version: "0.2.0"
+  version: "0.3.0"
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-quality"
@@ -58,7 +58,7 @@ Orchestrate the full validation suite across all BP-SKILL process artifacts and 
 | V6 | error | pns.yaml | Every decision_point must have ≥2 outcomes; every exception_path must have non-empty handling |
 | V7 | warning | pns.yaml | controls_and_compliance is empty; activities not covered by any control |
 | V8 | error | pir.yaml | PIR completeness_score ≥ 70; ready_for_narrative = true |
-| V9 | warning | bpmn-beta.mmd | bpmn-beta file present; validate-bpmn-beta passes; diagram has at least one lane |
+| V9 | warning | bpmn-beta.mmd | bpmn-beta file present; every line reads without errors or connection warnings; diagram has at least one pool or lane |
 
 ---
 
@@ -92,13 +92,13 @@ Publication gate: **Band A or B** (score ≥ 75) → `ready_for_publication: tru
 
 ## Orchestration Workflow
 
-`scripts/run-validation-suite.mjs` executes in order:
+`node scripts/run-validation-suite.mjs --pir <pir.yaml> --pns <pns.yaml> [--bpmn <bpmn.mmd>]` executes in order:
 
 1. Validate PIR: run `validate-pir.mjs`; record V8 pass/fail
 2. Validate PNS: run `validate-pns.mjs`; record V1–V7 findings
 3. Score PNS: run `score-pns-quality.mjs`; record weighted score
 4. Score PIR: run `score-intake-completeness.mjs`; record completeness score
-5. Validate BPMN (if present): run `validate-bpmn-beta.mjs`; record V9 pass/fail
+5. Check the diagram (if present) with `scripts/bpmn-beta-reader.mjs`; record V9 pass/fail
 6. Compute composite score: weighted average across artifact scores
 7. Classify band: assign A/B/C/D based on composite score
 8. Set `ready_for_publication`: true only if band A or B and no V1/V2/V3/V5/V6 errors
@@ -133,6 +133,7 @@ Load on demand:
 ## Scripts
 
 - `scripts/run-validation-suite.mjs`: orchestrates V1–V9 checks and returns composite score, band, and publication gate verdict
+- `scripts/bpmn-beta-reader.mjs`: the dependency-free diagram reader V9 uses
 
 ## Assets
 
@@ -140,9 +141,11 @@ Load on demand:
 
 ## Evaluation and release status
 
-This skill orchestrates the same underlying validators (`validate-pir.mjs`, `validate-pns.mjs`) that four of the five root-level `evals/` categories target — and those categories' `manifest.json` files currently point at stale `okhp3-process-discovery`/`okhp3-process-narrative` paths that don't exist in this repository (see `okhp3-process-intake-and-scope` and `okhp3-process-narrative-authoring` for the exact broken paths, verified by static inspection). This skill's own orchestration logic (`run-validation-suite.mjs`) has no dedicated eval coverage beyond the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/validation-report-example.yaml` — notably, nothing currently proves the *composite scoring and band classification* logic itself is correct, only that the fixture round-trips. Evidence status: `not-run` for task quality and skill uplift.
+This skill orchestrates the validators (`validate-pir.mjs`, `validate-pns.mjs`) that four of the five root-level `evals/` categories exercise; all four pass. This skill's own orchestration logic (`run-validation-suite.mjs`) has no dedicated eval coverage beyond the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/validation-report-example.yaml` and, notably, nothing currently proves the *composite scoring and band classification* logic itself is correct, only that the fixture round-trips. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the orchestrator fallback instruction, and a sharper discovery-time boundary against single-artifact validation. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
+
+Version 0.3.0 changes V9 to read the diagram with the same reader as `okhp3-visual-process-modeling`, so unreadable lines are reported. Classified minor per the versioning table.
 
 ---
 

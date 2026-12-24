@@ -1,0 +1,187 @@
+/**
+ * The skills cannot import the application, so they carry their own small
+ * reader for bpmn-beta. These tests hold it to the application parser.
+ */
+import { readFileSync, readdirSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+import { parseSource } from '../lib/bpmn-parser';
+import { validate } from '../lib/bpmn-validate';
+// @ts-expect-error plain JavaScript shipped inside a portable skill
+import { readBpmnBeta } from '../../../skills/okhp3-visual-process-modeling/scripts/bpmn-beta-reader.mjs';
+// @ts-expect-error plain JavaScript shipped inside a portable skill
+import { validateBpmnBeta } from '../../../skills/okhp3-visual-process-modeling/scripts/validate-bpmn-beta.mjs';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
+const read = (path: string) => readFileSync(resolve(root, path), 'utf8');
+
+const examples = readdirSync(resolve(root, 'app/examples'))
+  .filter(name => name.endsWith('.mmd'))
+  .map(name => [name, read(`app/examples/${name}`)]);
+
+const skill = 'skills/okhp3-visual-process-modeling';
+const samples = [`${skill}/SKILL.md`, `${skill}/references/bpmn-beta-syntax.md`].flatMap(path =>
+  [...read(path).matchAll(/```[\w-]*\r?\n(bpmn-beta\b[\s\S]*?)```/g)].map((m, i) => [`${path} #${i + 1}`, m[1]]),
+);
+
+const d = (...lines: string[]) => ['bpmn-beta', ...lines].join('\n');
+const broken: [string, string][] = [
+  ['no header', 'task a\ntask b\na --> b'],
+  ['misspelled header', 'bpmn\ntask a'],
+  ['unknown keyword', d('taks a "A"')],
+  ['old bracket notation', d('(( start )) --> [Submit] --> {Approved?}')],
+  ['bracket declaration', d('a[Label]')],
+  ['unquoted label', d('task a Review request')],
+  ['unterminated label', d('task a "Review')],
+  ['unterminated flow label', d('task a', 'task b', 'a --> b: "yes')],
+  ['empty flow label', d('task a', 'task b', 'a --> b:')],
+  ['unknown task type', d('task:human a')],
+  ['unknown trigger', d('start:alarm s')],
+  ['trigger in the wrong position', d('start:error s')],
+  ['missing type after colon', d('task: a')],
+  ['type on a gateway', d('xor:data g')],
+  ['unknown data role', d('data:stream x')],
+  ['missing target', d('task a', 'a -->')],
+  ['missing source', d('task a', '--> a')],
+  ['two sources', d('task a', 'task b', 'a b --> a')],
+  ['label instead of id', d('task a', '"A" --> a')],
+  ['unknown operator', d('task a', 'task b', 'a ->> b')],
+  ['declaration in a flow', d('task a --> b')],
+  ['undeclared flow end', d('task a', 'a --> zzz')],
+  ['undeclared message pool', d('task a', 'zzz ~~> a')],
+  ['duplicate node id', d('task a', 'task a')],
+  ['duplicate pool id', d('pool p', 'pool p')],
+  ['boundary without host', d('boundary:timer b')],
+  ['boundary on a gateway', d('xor g', 'boundary:timer b on g')],
+  ['unclosed pool', d('pool p "P" {', '  task a')],
+  ['stray brace', d('task a', '}')],
+  ['text after brace', d('pool p {', '} task a')],
+  ['block on a task', d('task a {', '}')],
+  ['nested pool', d('pool p {', 'pool q {', '}', '}')],
+  ['nested lane', d('pool p {', 'lane l {', 'lane m {', '}', '}', '}')],
+  ['lane outside a pool', d('lane l {', '}')],
+  ['message inside a block', d('pool p {', 'task a', 'task b', 'a ~~> b', '}')],
+  ['unclosed description', d('accDescr {', 'text')],
+  ['YAML style line', d('direction: LR')],
+  ['unquoted pool name', d('pool Finance Team {', '}')],
+  ['hash comment', d('# a note')],
+];
+
+/** Constructs that are valid but easy to get wrong in a second reader. */
+const awkward: [string, string][] = [
+  ['front matter, directive and title', '---\ntitle: T\n---\n%%{init: {}}%%\nbpmn-beta LR\ntitle Other\naccDescr {\n  two\n  lines\n}\ntask a "A #quot;b#quot;"'],
+  ['chain and label forms', d('task a', 'task b', 'task c', 'a --> b --> c: "x"', 'a -->|y| c', 'a -- z --> b', 'a --> c: unquoted text %% note')],
+  ['no ids or labels', d('start', 'xor', 'end')],
+  ['boundary label after host', d('task a', 'boundary:timer b on a "2 days" non-interrupting')],
+  ['one-line blocks', d('pool p "P" { }', 'subprocess s { }', 'group g {', '}')],
+  ['brace on its own line', d('pool p "P"', '{', 'task a', '}')],
+  ['curly quotes', d('task a \u201cReview\u201d')],
+  ['warnings', d('pool p {', 'task a', 'start s', '}', 'pool q {', 'end e', 'xor g', '}', 'a --> s', 'e --> a', 'a ~~> g', 'a ~~> s', 'a --> g')],
+  ['join and split', d('task a', 'task b', 'task c', 'task d', 'xor g', 'a --> g', 'b --> g', 'g --> c', 'g --> d')],
+  ['flow across a sub-process', d('task a', 'subprocess s {', 'task b', '}', 'a --> b')],
+  ['direction', 'bpmn-beta TB\ntask a'],
+  ['lone default flow', d('task a', 'task b', 'a ==> b')],
+  ['default flow that chooses', d('xor g', 'task a', 'task b', 'g ==> a', 'g --> b: "x"')],
+  ['default flow where none belongs', d('and g', 'event-gateway w', 'start s', 'task a', 'task b', 'g ==> a', 'w ==> b', 's ==> a')],
+  ['message on events', d('pool p {', 'start s', 'start:message m', 'throw:message t', 'intermediate:message r', 'end:multiple x', 'intermediate:timer w', '}', 'pool q {', 'task a', '}', 'a ~~> s', 'a ~~> m', 'a ~~> t', 't ~~> a', 'r ~~> a', 'a ~~> r', 'x ~~> a', 'a ~~> w', 'w ~~> s')],
+  ['flow on artifacts', d('task a', 'data x', 'store y', 'note n "N"', 'a --> x', 'y ~~> a', 'n ==> a', 'a ..> x', 'a --- n')],
+  ['boundary with nothing after it', d('task a', 'boundary:timer b on a', 'boundary:compensation c on a', 'boundary:error e on a', 'task f', 'e ~~> f')],
+  ['event gateway targets', d('event-gateway g', 'intermediate:timer t', 'task:receive r', 'task u', 'throw:message m', 'end e', 'xor x', 'g --> t', 'g --> r', 'g --> u', 'g --> m', 'g --> e', 'g --> x')],
+  ['notes and messages connect', d('note n "alone"', 'pool p {', 'task a', '}', 'pool q', 'q ~~> a')],
+  ['boundary inside its host', d('subprocess s "S" {', 'boundary:timer b on s', '}', 'end e', 's --> e', 'b --> e')],
+  ['boundary inside a host with contents', d('subprocess s "S" {', 'start i', 'boundary:timer b on s', '}', 'end e', 's --> e', 'b --> e')],
+  ['indented boundary under a sub-process', d('subprocess s "S"', '  boundary:timer b on s', 'end e', 's --> e', 'b --> e')],
+  ['empty sub-process block', d('subprocess s "S" {', '}')],
+];
+
+/** The application also reads a looser spelling. The skills report it on purpose. */
+const otherSpelling: [string, string][] = [
+  ['block without braces', d('pool p "P"', '  task a')],
+  ['lane without braces or pool', d('lane l "L"', '  task a')],
+  ['dashed message arrow', d('pool p', 'pool q', 'p -.-> q')],
+  ['hash trace line', d('# pns:act-001', 'task a')],
+];
+
+function app(source: string) {
+  const { db, issues } = parseSource(source);
+  const found = validate(db);
+  // The DSL spec lists an undeclared id as an error. The parser leaves that check to validate().
+  const valid = !issues.some(i => i.severity === 'error') && !found.some(f => f.code === 'UNDEFINED_NODE_REF');
+  return {
+    valid,
+    expanded: db.getNodes().filter(n => n.expanded).map(n => n.label).sort(),
+    counts: [db.getNodes().length, db.getFlows().length, db.getPools().length, db.getLanes().length],
+    warnings: [...issues.filter(i => i.severity === 'warning'), ...found].map(i => i.code as string).sort(),
+  };
+}
+
+function portable(source: string) {
+  const model = readBpmnBeta(source);
+  return {
+    valid: model.valid,
+    expanded: model.nodes.filter((n: { expanded?: boolean }) => n.expanded).map((n: { label: string }) => n.label).sort(),
+    counts: [model.nodes.length, model.flows.length, model.pools.length, model.lanes.length],
+    warnings: model.issues
+      .filter((i: { severity: string }) => i.severity === 'warning')
+      .map((i: { code: string }) => i.code).sort(),
+  };
+}
+
+describe('portable skill reader agrees with the application parser', () => {
+  it('covers 13 examples, the skill samples and at least 25 broken sources', () => {
+    expect(examples.length).toBeGreaterThanOrEqual(13);
+    expect(samples.length).toBeGreaterThanOrEqual(5);
+    expect(broken.length).toBeGreaterThanOrEqual(25);
+  });
+
+  it.each([...examples, ...awkward])('%s', (_name, source) => {
+    const expected = app(source);
+    expect(expected.valid).toBe(true);
+    expect(portable(source)).toEqual(expected);
+  });
+
+  it.each(samples)('%s is clean in both', (_name, source) => {
+    const expected = app(source);
+    expect(parseSource(source).issues).toEqual([]);
+    expect(validate(parseSource(source).db)).toEqual([]);
+    expect(validateBpmnBeta(source)).toEqual({ valid: true, errors: [], warnings: [] });
+    expect(portable(source)).toEqual(expected);
+  });
+
+  it.each(examples)('%s has no portable errors or warnings', (_name, source) => {
+    expect(validateBpmnBeta(source)).toEqual({ valid: true, errors: [], warnings: [] });
+  });
+
+  it.each(broken)('rejects: %s', (_name, source) => {
+    expect(app(source).valid).toBe(false);
+    expect(portable(source).valid).toBe(false);
+  });
+});
+
+describe('spelling the skills do not read', () => {
+  it.each(otherSpelling)('reports: %s', (_name, source) => {
+    expect(readBpmnBeta(source).issues.map((i: { code: string }) => i.code)).toContain('OTHER_SPELLING');
+  });
+});
+
+describe('line endings', () => {
+  const source = awkward[1][1];
+  it.each([['CRLF', '\r\n'], ['lone CR', '\r']])('%s reads like LF', (_name, eol) => {
+    expect(readBpmnBeta(source.replaceAll('\n', eol))).toEqual(readBpmnBeta(source));
+  });
+  // The parser on main before the 1.3 engine splits on \n only.
+  const parserReadsCr = parseSource('bpmn-beta\rtask a').issues.length === 0;
+  it.runIf(parserReadsCr)('agrees with the parser on lone CR', () => {
+    for (const [, text] of examples) {
+      const cr = text.replace(/\r?\n/g, '\r');
+      expect(portable(cr)).toEqual(app(cr));
+    }
+  });
+});
+
+describe('copies of the reader', () => {
+  it.each(['okhp3-bpmn-to-process-narrative', 'okhp3-process-validation-scoring'])('%s is identical', name => {
+    expect(read(`skills/${name}/scripts/bpmn-beta-reader.mjs`)).toBe(read(`${skill}/scripts/bpmn-beta-reader.mjs`));
+  });
+});

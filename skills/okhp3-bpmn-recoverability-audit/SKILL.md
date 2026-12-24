@@ -6,7 +6,7 @@ compatibility: "Reading the report and its recoverability table needs no special
 metadata:
   bp_skill_version: "0.3.0"
   status: "recommended-extension"
-  version: "0.1.0"
+  version: "0.2.0"
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-quality"
@@ -51,7 +51,7 @@ This is **not** a duplicate of `okhp3-process-validation-scoring`. That skill's 
 
 ## The recoverability boundary
 
-`bpmn-beta` grammar has dedicated elements for process *shape* — tasks, sequence flows, gateways, branch labels, lanes, pools, start/end/error events — and no elements at all for process *rationale, governance, or measurement*. Concretely:
+`bpmn-beta` grammar has dedicated elements for process *shape* (tasks, sequence flows, gateways, branch labels, lanes, pools, events including boundary events, sub-processes, data and data stores) and no elements at all for process *rationale, governance, or measurement*. Concretely:
 
 | Genuinely recoverable (yes/partial) | Genuinely unrecoverable (no) |
 |---|---|
@@ -59,7 +59,9 @@ This is **not** a duplicate of `okhp3-process-validation-scoring`. That skill's 
 | Flow order → activity sequence | `controls_and_compliance` detail — governance narrative, no grammar channel |
 | Lane/pool assignment → a partial role/ownership signal, **not** a full RACI | `business_rules` rationale/source text |
 | Gateway labels + branch labels → `decision_points` and `outcomes[]` | Most of `raci_matrix[]` — accountable vs. responsible vs. consulted vs. informed, beyond "whoever owns the lane" |
-| Start/end/error events → `process_box` trigger/outputs, and that an exception path exists | Exception `handling` / `escalation_path` detail |
+| Start/end events → `process_box` trigger/outputs | Exception `escalation_path` and procedure detail |
+| Boundary events and failure ends → that an exception path exists and which steps follow | |
+| Data and data stores → partial `inputs`, `outputs` and `systems` | Activity `preconditions` and `postconditions` |
 | — | `babok_core_concepts`, `open_questions`, `revision_history`, `validation` — narrative and meta fields with no diagram equivalent at all |
 
 The full field-by-field table, with the reasoning behind every row, lives in `references/recoverability-boundary.md` — it is the single most important reference file in this skill and the actual intellectual content behind the report.
@@ -89,7 +91,7 @@ The full field-by-field table, with the reasoning behind every row, lives in `re
 3. **Classify every section against the boundary table.** For each row in `references/recoverability-boundary.md`, decide whether the field is populated in this PNS and bucket it into `recoverable_from_diagram` or `unrecoverable_from_diagram` accordingly. Honor any `unrecoverable_fields` the producing skill already declared; flag any that don't match the known table for review.
 4. **Flag contradictions, don't resolve them silently.** A diagram-derived tag alongside a qualifying PIR, or a nominally unrecoverable field that's populated anyway, is a warning to surface — not a discrepancy to quietly patch over.
 5. **Set the verdict and the next action.** Use `insufficient` when the diagram itself gave too little to work with, `partial-diagram-derived` for the normal case, `full` only when a real PIR makes this audit moot. Name the specific gaps in `recommended_next_action`.
-6. **Validate with the script.** Run `scripts/audit-diagram-fidelity.mjs` (or call `auditDiagramFidelity` directly) and report its `errors`/`warnings` alongside the report.
+6. **Validate with the script.** Run `scripts/audit-diagram-fidelity.mjs --pns <pns.yaml> [--pir <pir.yaml>]` (or call `auditDiagramFidelity` directly) and report its `errors`/`warnings` alongside the report.
 
 ---
 
@@ -126,7 +128,7 @@ When `completeness_verdict: partial-diagram-derived`, pass `recommended_next_act
 
 The package includes `evals/evals.json` with development cases for ordinary diagram-derived input, the PIR boundary, and populated-but-unrecoverable fields. The maintainer-facing `tests/validate-skill.test.mjs` also checks the worked fixture's shape and enum values. These are structural and design-level checks, not an independently benchmarked task-quality result against a held-out set of real `bpmn-beta` diagrams and elicited counterparts. Evidence status: `not-run` for task quality and skill uplift; external holdout evaluation remains required before promotion.
 
-Version 0.1.0 is the initial release. It was authored against the real `pns.yaml` schema in use by this repository's scripts (as fixed by `skills/okhp3-process-narrative-authoring/assets/fixtures/pns-example.yaml` and exercised by `skills/okhp3-process-validation-scoring/tests/validate-skill.test.mjs`), not against `docs/pns-schema.md`'s separate `PNS.md`-with-Markdown-sections description, which this repository's own validators and fixtures do not follow. That discrepancy between the two schema descriptions is disclosed here rather than silently resolved. The package has no external regression benchmark yet; that limitation is disclosed, not implied away.
+Version 0.2.0 updates the recoverability boundary for data, data stores and boundary events, which `bpmn-beta` now has. Classified minor per the versioning table. It was authored against the flat `pns.yaml` shape that `okhp3-bpmn-to-process-narrative` writes and `okhp3-process-validation-scoring` reads, not against `docs/pns-schema.md`'s separate `PNS.md`-with-Markdown-sections description, which this repository's own validators and fixtures do not follow. That discrepancy between the two schema descriptions is disclosed here rather than silently resolved. The package has no external regression benchmark yet; that limitation is disclosed, not implied away.
 
 ---
 

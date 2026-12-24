@@ -38,6 +38,7 @@ const PARSE_YAML_PATH = join(
   'src/parse-yaml-minimal.mjs'
 );
 const { parseYaml } = await import(pathToFileURL(PARSE_YAML_PATH).href);
+import { checkBpmnTraceability } from './src/check-bpmn-trace.mjs';
 
 /**
  * The minimal YAML parser coerces quoted numeric strings like "0.1" to the
@@ -67,35 +68,6 @@ async function loadModule(relPath) {
   const mod = await import(pathToFileURL(absPath).href);
   moduleCache.set(relPath, mod);
   return mod;
-}
-
-// ─── BPMN trace validator (inline) ───────────────────────────────────────────
-
-const TRACEABLE_NODE_RE = /^\s*(start|end|task(?::[a-zA-Z]+)?|xor|and|or)\s+([a-zA-Z][a-zA-Z0-9_]*)\s+"[^"]*"$/;
-const PNS_TRACE_RE = /^#\s*pns:/;
-
-function checkBpmnTraceability(bpmnSource) {
-  const errors = [];
-  const lines = bpmnSource.split('\n');
-
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    const trimmed = line.trim();
-    if (!TRACEABLE_NODE_RE.test(trimmed)) continue;
-
-    const prevLine = (i > 0 ? lines[i - 1] : '').trim();
-    if (!PNS_TRACE_RE.test(prevLine)) {
-      const idMatch = trimmed.match(/^\w+\s+(\w+)\s+/);
-      const elementId = idMatch ? idMatch[1] : '(unknown)';
-      const keyword = trimmed.split(/\s+/)[0];
-      errors.push(
-        `Element "${elementId}" (${keyword}) at line ${i + 1} has no ` +
-        `"# pns:<activity-id>" trace comment on the preceding line`
-      );
-    }
-  }
-
-  return { valid: errors.length === 0, errors, warnings: [] };
 }
 
 // ─── Run one fixture ──────────────────────────────────────────────────────────

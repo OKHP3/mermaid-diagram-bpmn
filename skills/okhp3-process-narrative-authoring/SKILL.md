@@ -6,7 +6,7 @@ compatibility: "Drafting and reviewing the narrative needs no special runtime. s
 metadata:
   bp_skill_version: "0.3.0"
   status: "core"
-  version: "0.2.0"
+  version: "0.3.0"
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-documentation"
@@ -107,6 +107,12 @@ Minimum 4 of 6 fields populated (≥20 chars each): `change`, `need`, `solution`
 
 ---
 
+### File shape
+
+One YAML document with every section as a top-level key, beside `pns_version`, `process_id`, `process_name`, `process_owner`, `department`, `version` and `status`. See `references/pns-schema.md` and `assets/fixtures/pns-example.yaml`. The bundled YAML reader reads block and inline lists and block text, and stops with a line number on YAML it cannot read. Quote a value that contains `: `.
+
+---
+
 ## V1–V7 Validation Rules
 
 | Rule | Severity | Description |
@@ -202,11 +208,16 @@ Load on demand:
 
 ## Evaluation and release status
 
-Three root-level `evals/` categories target this skill's validator, `validatePns()`: `control-coverage` (weight tied to controls_and_compliance coverage), `narrative-completeness` (all-13-sections and not-applicable-with-rationale handling), and `role-consistency` (RACI role-dictionary alignment). **All three currently point `manifest.json`'s `validator_module` at `skills/okhp3-process-narrative/scripts/validate-pns.mjs`, a path that does not exist in this repository.** The real module is `skills/okhp3-process-narrative-authoring/scripts/validate-pns.mjs`. Verified by static path inspection in this session, not by a live run; `node scripts/run-eval-suite.mjs` would currently fail to load all three categories with `Module not found`. Fixing the `validator_module` string in each of those three `manifest.json` files is outside this task's scope (repo-root `evals/`, not `skills/*/SKILL.md`) but is the single highest-leverage follow-up for this skill, given it is the dependency hub every downstream skill relies on — flagged here rather than silently left implied as working.
+Three root-level `evals/` categories target `validatePns()`: `control-coverage`, `narrative-completeness` and `role-consistency`. All pass through `node scripts/run-eval-suite.mjs`.
 
-No dedicated `evals/evals.json` exists in this skill's own package. Evidence status: `not-run` (live) / `analytical` (the path-break above, verified statically) for task quality and skill uplift.
+No dedicated `evals/evals.json` exists in this skill's own package. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, per-script fallback instructions, and a sharper discovery-time boundary against `okhp3-visual-process-modeling` for quick-diagram requests. Classified minor per the versioning table, not patch. No live regression run backs this bump; that limitation is disclosed, not implied away.
+
+Version 0.2.1 corrects the eval description and the example PNS, which did not pass `validate-pns.mjs`. Classified patch per the versioning table.
+
+Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read); the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. Classified minor per the versioning table.
+
 
 ---
 

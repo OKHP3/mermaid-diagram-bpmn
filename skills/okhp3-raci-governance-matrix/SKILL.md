@@ -6,7 +6,7 @@ compatibility: "Reviewing and presenting the matrix needs no special runtime. sc
 metadata:
   bp_skill_version: "0.3.0"
   status: "core"
-  version: "0.2.0"
+  version: "0.3.0"
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-governance"
@@ -124,9 +124,13 @@ Load on demand:
 
 ## Evaluation and release status
 
-No `evals/evals.json` exists for this skill yet, and none of the five root-level `evals/` categories cover standalone RACI output directly (the closest, `role-consistency`, targets the PNS's own `validate-pns.mjs`, not this skill's `generate-raci.mjs` — see `okhp3-process-narrative-authoring` for that category's separate stale-path issue). The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/raci-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
+No `evals/evals.json` exists for this skill yet, and none of the five root-level `evals/` categories cover standalone RACI output directly (the closest, `role-consistency`, targets the PNS's own `validate-pns.mjs`, not this skill's `generate-raci.mjs`). The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/raci-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a discovery-time boundary against the RACI table already embedded in `okhp3-sop-work-instructions` — the pair's trigger terms otherwise overlap ("who is responsible for this step"). Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
+
+Version 0.2.1 corrects the description of the root-level eval categories. Classified patch per the versioning table.
+
+Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read); the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. Classified minor per the versioning table.
 
 ---
 

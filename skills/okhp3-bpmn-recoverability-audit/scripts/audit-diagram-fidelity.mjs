@@ -9,9 +9,13 @@
  * This does NOT run the V1-V9 publication-readiness suite and NEVER sets
  * ready_for_publication. Use okhp3-process-validation-scoring for that.
  *
- * Usage: node audit-diagram-fidelity.mjs
+ * Usage: node audit-diagram-fidelity.mjs --pns <pns.yaml> [--pir <pir.yaml>]
  * Named export: auditDiagramFidelity({ pns, pir }) -> { valid, errors, warnings, report }
  */
+
+import { fileURLToPath } from 'node:url';
+import { loadFile } from './parse-yaml-minimal.mjs';
+import { normalizePns } from './pns-shape.mjs';
 
 // ─── Per-section "is there real content here" checks ────────────────────────
 // Keyed narrowly (section.subfield) so two rows in the same pns.yaml section
@@ -19,17 +23,20 @@
 const SECTION_POPULATED_CHECKS = {
   'process_box.trigger': (pns) => !!pns?.process_box?.trigger,
   'process_box.outputs': (pns) => Array.isArray(pns?.process_box?.outputs) && pns.process_box.outputs.length > 0,
+  'process_box.inputs': (pns) => Array.isArray(pns?.process_box?.inputs) && pns.process_box.inputs.length > 0,
   'process_box.other': (pns) => !!(pns?.process_box && (
-    (Array.isArray(pns.process_box.inputs) && pns.process_box.inputs.length > 0) ||
     pns.process_box.criteria || pns.process_box.resources ||
     pns.process_box.responsibilities || pns.process_box.risks
   )),
   'activity_sequence.core': (pns) => (pns?.activity_sequence?.activities || []).some(a => !!a?.description),
   'activity_sequence.actor_role_id': (pns) => (pns?.activity_sequence?.activities || []).some(a => !!a?.actor_role_id),
+  'activity_sequence.io': (pns) => (pns?.activity_sequence?.activities || []).some(a =>
+    (Array.isArray(a?.inputs) && a.inputs.length > 0) || (Array.isArray(a?.outputs) && a.outputs.length > 0)
+  ),
+  'activity_sequence.systems': (pns) => (pns?.activity_sequence?.activities || []).some(a =>
+    Array.isArray(a?.systems) && a.systems.length > 0
+  ),
   'activity_sequence.detail': (pns) => (pns?.activity_sequence?.activities || []).some(a =>
-    (Array.isArray(a?.inputs) && a.inputs.length > 0) ||
-    (Array.isArray(a?.outputs) && a.outputs.length > 0) ||
-    (Array.isArray(a?.systems) && a.systems.length > 0) ||
     !!a?.preconditions || !!a?.postconditions
   ),
   'roles_and_raci.roles': (pns) => (pns?.roles_and_raci?.roles || []).length > 0,
@@ -44,7 +51,8 @@ const SECTION_POPULATED_CHECKS = {
   'decision_points.core': (pns) => (pns?.decision_points || []).some(d => !!d?.description || (Array.isArray(d?.outcomes) && d.outcomes.length > 0)),
   'decision_points.detail': (pns) => (pns?.decision_points || []).some(d => !!d?.criteria || !!d?.authority),
   'exception_paths.existence': (pns) => (pns?.exception_paths || []).length > 0,
-  'exception_paths.handling': (pns) => (pns?.exception_paths || []).some(e => !!e?.handling || !!e?.escalation_path),
+  'exception_paths.handling': (pns) => (pns?.exception_paths || []).some(e => !!e?.handling),
+  'exception_paths.escalation': (pns) => (pns?.exception_paths || []).some(e => !!e?.escalation_path),
   'systems_and_integrations.core': (pns) => (pns?.systems_and_integrations || []).length > 0,
   'kpis.core': (pns) => (pns?.kpis || []).length > 0,
   'controls_and_compliance.core': (pns) => (pns?.controls_and_compliance || []).length > 0,
@@ -63,8 +71,11 @@ export const RECOVERABILITY_TABLE = [
   { section: 'process_box', field: 'outputs[].name / .consumer', checkKey: 'process_box.outputs', recoverable: 'partial',
     diagram_signal: 'End event node label; message-flow target when present',
     caveat: '.consumer is only recoverable when an explicit message flow names an external pool/lane.' },
-  { section: 'process_box', field: 'inputs[], criteria, resources, responsibilities, risks', checkKey: 'process_box.other', recoverable: 'no',
-    reason: 'No bpmn-beta element carries input-artifact provenance, success-criteria prose, named resources, accountability prose, or risk narrative.' },
+  { section: 'process_box', field: 'inputs[]', checkKey: 'process_box.inputs', recoverable: 'partial',
+    diagram_signal: 'Data input element (data:input)',
+    caveat: 'Names an input only when the author drew it; its source is not encoded.' },
+  { section: 'process_box', field: 'criteria, resources, responsibilities, risks', checkKey: 'process_box.other', recoverable: 'no',
+    reason: 'No bpmn-beta element carries success-criteria prose, named resources, accountability prose, or risk narrative.' },
 
   { section: 'activity_sequence', field: 'activities[].description', checkKey: 'activity_sequence.core', recoverable: 'yes',
     diagram_signal: 'Task node label' },
@@ -73,8 +84,14 @@ export const RECOVERABILITY_TABLE = [
   { section: 'activity_sequence', field: 'activities[].actor_role_id', checkKey: 'activity_sequence.actor_role_id', recoverable: 'partial',
     diagram_signal: 'Lane assignment of the task node',
     caveat: 'Names an owning lane; mapping it to a validated actor_role_id from role-dictionary.md is an inference.' },
-  { section: 'activity_sequence', field: 'activities[].inputs, outputs, systems, preconditions, postconditions', checkKey: 'activity_sequence.detail', recoverable: 'no',
-    reason: 'Task node grammar carries only a label and a lane; per-activity artifact/system/pre-post detail has no dedicated element.' },
+  { section: 'activity_sequence', field: 'activities[].inputs, outputs', checkKey: 'activity_sequence.io', recoverable: 'partial',
+    diagram_signal: 'Data or store elements joined to the activity with ..>',
+    caveat: 'Only the documents and records the author drew; the list is not known to be complete.' },
+  { section: 'activity_sequence', field: 'activities[].systems', checkKey: 'activity_sequence.systems', recoverable: 'partial',
+    diagram_signal: 'Data store joined to the activity; the task type as a hint',
+    caveat: 'A task type such as service is not a system name.' },
+  { section: 'activity_sequence', field: 'activities[].preconditions, postconditions', checkKey: 'activity_sequence.detail', recoverable: 'no',
+    reason: 'Pre and postcondition prose has no bpmn-beta element.' },
 
   { section: 'roles_and_raci', field: 'roles[] (role list)', checkKey: 'roles_and_raci.roles', recoverable: 'partial',
     diagram_signal: 'Pool and lane names',
@@ -96,13 +113,17 @@ export const RECOVERABILITY_TABLE = [
     reason: 'Precise decision criteria and the deciding role/authority are narrative fields with no gateway-label equivalent.' },
 
   { section: 'exception_paths', field: 'existence of an exception path', checkKey: 'exception_paths.existence', recoverable: 'partial',
-    diagram_signal: 'Error / intermediate-error event and its attachment point',
-    caveat: 'Confirms an exception path exists and roughly where it attaches; weaker than a fully elicited exception register entry.' },
-  { section: 'exception_paths', field: 'handling, escalation_path', checkKey: 'exception_paths.handling', recoverable: 'no',
-    reason: 'The handling procedure and escalation chain are prose fields with no dedicated bpmn-beta grammar.' },
+    diagram_signal: 'Boundary event on an activity, or an error, escalation or cancel end event',
+    caveat: 'Confirms an exception path exists and where it attaches; weaker than a fully elicited exception register entry.' },
+  { section: 'exception_paths', field: 'handling', checkKey: 'exception_paths.handling', recoverable: 'partial',
+    diagram_signal: 'The steps that follow a boundary event',
+    caveat: 'Shows which steps run next, not the procedure for doing them.' },
+  { section: 'exception_paths', field: 'escalation_path', checkKey: 'exception_paths.escalation', recoverable: 'no',
+    reason: 'The escalation chain is prose with no dedicated bpmn-beta element.' },
 
-  { section: 'systems_and_integrations', field: 'system_name, integration_type, activities_supported', checkKey: 'systems_and_integrations.core', recoverable: 'no',
-    reason: 'bpmn-beta has no system/tool node type; an occasional system name inside a task label is unreliable inference, not structural encoding.' },
+  { section: 'systems_and_integrations', field: 'system_name, integration_type, activities_supported', checkKey: 'systems_and_integrations.core', recoverable: 'partial',
+    diagram_signal: 'Data store element and its associations',
+    caveat: 'Shows data stores only; other systems and integration methods are not encoded.' },
 
   { section: 'kpis', field: 'name, formula, data_source, target, frequency', checkKey: 'kpis.core', recoverable: 'no',
     reason: 'There is no measurement or metric concept anywhere in bpmn-beta grammar.' },
@@ -142,7 +163,8 @@ function isPopulated(pns, row) {
  * pir: parsed pir.yaml object, if one actually exists (optional). Its
  *      presence and quality decide whether this PNS is diagram-only at all.
  */
-export function auditDiagramFidelity({ pns, pir } = {}) {
+export function auditDiagramFidelity({ pns: input, pir } = {}) {
+  const pns = normalizePns(input);
   const errors = [];
   const warnings = [];
 
@@ -276,12 +298,41 @@ export function auditDiagramFidelity({ pns, pir } = {}) {
 }
 
 // ─── CLI entrypoint ───────────────────────────────────────────────────────────
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
-  const result = auditDiagramFidelity({});
-  console.log('Completeness verdict:', result.report.completeness_verdict);
-  console.log('Recommended next action:', result.report.recommended_next_action);
-  if (result.errors.length > 0) {
-    for (const e of result.errors) console.error('ERROR:', e);
-    process.exit(1);
+const USAGE = 'Usage: node audit-diagram-fidelity.mjs --pns <pns.yaml> [--pir <pir.yaml>]';
+
+/**
+ * Prints the report as JSON (which is also YAML) and warnings on stderr.
+ * Exit 0: audited. Exit 1: audit errors. Exit 2: bad arguments or an unreadable file.
+ */
+async function main(argv) {
+  const stop = (message) => { console.error(message); console.error(USAGE); process.exit(2); };
+  if (argv.includes('--help')) { console.log(USAGE); return; }
+  const paths = {};
+  for (let i = 0; i < argv.length; i += 2) {
+    const name = /^--(pns|pir)$/.exec(argv[i])?.[1];
+    if (!name) stop(`Unknown argument: ${argv[i]}`);
+    if (!argv[i + 1] || argv[i + 1].startsWith('--')) stop(`${argv[i]} needs a file path.`);
+    paths[name] = argv[i + 1];
   }
+  if (!paths.pns) stop('--pns is required.');
+
+  const opts = {};
+  for (const [name, path] of Object.entries(paths)) {
+    try {
+      opts[name] = await loadFile(path);
+    } catch (error) {
+      stop(`Cannot read the --${name} file ${path}: ${error.message}`);
+    }
+    if (typeof opts[name] !== 'object' || !opts[name] || Array.isArray(opts[name])) {
+      stop(`The --${name} file ${path} does not hold a map of fields.`);
+    }
+  }
+
+  const result = auditDiagramFidelity(opts);
+  console.log(JSON.stringify(result.report, null, 2));
+  for (const w of result.warnings) console.error('WARN:', w);
+  for (const e of result.errors) console.error('ERROR:', e);
+  if (result.errors.length > 0) process.exitCode = 1;
 }
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main(process.argv.slice(2));

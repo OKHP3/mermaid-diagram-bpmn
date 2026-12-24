@@ -8,12 +8,14 @@
  */
 
 import { loadFile } from './parse-yaml-minimal.mjs';
+import { normalizePns } from './pns-shape.mjs';
 
 /**
  * @param {object} pns  Parsed PNS object
  * @returns {{ valid: boolean, errors: string[], warnings: string[], raci: object }}
  */
-export function generateRaci(pns) {
+export function generateRaci(input) {
+  const pns = normalizePns(input);
   const errors = [];
   const warnings = [];
 
@@ -22,7 +24,7 @@ export function generateRaci(pns) {
     return { valid: false, errors, warnings, raci: null };
   }
 
-  const sections = pns.sections || {};
+  const sections = pns;
   const raciData = sections.roles_and_raci || {};
   const acts = (sections.activity_sequence && sections.activity_sequence.activities) || [];
   const roles = Array.isArray(raciData.roles) ? raciData.roles : [];

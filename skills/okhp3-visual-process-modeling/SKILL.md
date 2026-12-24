@@ -1,16 +1,16 @@
 ---
 name: okhp3-visual-process-modeling
-description: "Generate, validate, normalise, and explain Mermaid-native bpmn-beta diagrams from a Process Narrative Specification. Use this skill when the user wants to convert a PNS or process notes into a visual diagram; when they ask for BPMN, a process flow, a swimlane diagram, or a workflow diagram; when they want to validate or repair existing bpmn-beta code; when they mention pools, lanes, gateways, tasks, events, or BPMN 2.0; when they want a Mermaid-native process model they can commit to a repo; when the PNS has three or more gateway decision points and a DMN decision table is warranted. Do not use it for a non-BPMN diagram type (flowchart, sequence, ER) — use standard Mermaid syntax for those instead. Produces bpmn-beta.mmd and, optionally, a rendered process-model.svg."
+description: "Generate, validate, normalise, and explain Mermaid-native bpmn-beta diagrams from a Process Narrative Specification. Use this skill when the user wants to convert a PNS or process notes into a visual diagram; when they ask for BPMN, a process flow, a swimlane diagram, or a workflow diagram; when they want to validate or repair existing bpmn-beta code; when they mention pools, lanes, gateways, tasks, events, or BPMN 2.0; when they want a Mermaid-native process model they can commit to a repo; when the PNS has three or more gateway decision points and a DMN decision table is warranted. Do not use it for a non-BPMN diagram type (flowchart, sequence, ER) ; use standard Mermaid syntax for those instead. Produces bpmn-beta.mmd and, optionally, a rendered process-model.svg."
 license: "MIT"
 compatibility: "Reading a PNS and drafting the diagram by hand needs no special runtime. scripts/validate-bpmn-beta.mjs, scripts/normalize-bpmn-beta.mjs, scripts/repair-bpmn-beta.mjs, and scripts/lint-process-model.mjs need a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If they cannot run, check the diagram by hand against references/bpmn-beta-syntax.md and say so in your output rather than presenting an unrun validator's checks as passed."
 metadata:
   bp_skill_version: "0.3.0"
   status: "core"
-  version: "0.2.0"
+  version: "0.3.0"
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-diagramming"
-  standards_refs: "BPMN 2.0.2 Descriptive Conformance Sub-Class (OMG formal/2013-12-09); Mermaid 11.x External Diagram API; BPM CBOK v4 §6 (Process Modeling)"
+  standards_refs: "BPMN 2.0.2 (OMG formal/2013-12-09), documented descriptive subset; Mermaid 13 DiagramPlugin contract; BPM CBOK v4 §6 (Process Modeling)"
   produces: "bpmn-beta.mmd, process-model.svg"
   consumes: "pns.yaml"
   depends_on: "okhp3-process-narrative-authoring"
@@ -28,7 +28,7 @@ metadata:
 
 ## Purpose
 
-Generate a Mermaid-native `bpmn-beta` diagram from a validated PNS. The diagram uses the BPMN 2.0 Descriptive Conformance Sub-Class node set (tasks, gateways, events, message flows, pools, and lanes) expressed in the readable `bpmn-beta` DSL.
+Generate a Mermaid-native `bpmn-beta` diagram from a validated PNS. `bpmn-beta` is a readable text form of a documented BPMN 2.0 descriptive subset: events, tasks, sub-processes, call activities, gateways, data, pools, lanes, and sequence and message flows.
 
 ---
 
@@ -51,21 +51,24 @@ Generate a Mermaid-native `bpmn-beta` diagram from a validated PNS. The diagram 
 
 | PNS field | bpmn-beta element |
 |---|---|
-| `activity_sequence.activities[]` | Task nodes (`[task label]`) |
-| `decision_points[]` | Gateway nodes (`{condition?}`) |
-| `exception_paths[]` | Error/intermediate event paths |
-| `roles_and_raci.roles[]` | Lane labels |
-| `process_box.trigger` | Start event (`(( ))`) |
-| `process_box.outputs[]` consumer | End event or message flow |
-| Multiple departments | Pool blocks |
+| `activity_sequence.activities[]` | `task:<type>`; `subprocess` for a group of steps; `call` for work done by a process defined elsewhere |
+| `decision_points[]` | `xor`, `or` or `complex` gateway; `event-gateway` when whichever event happens first decides |
+| Parallel work | `and` gateway to split, a second `and` gateway to join |
+| `exception_paths[]` | A timeout, error or cancellation on an activity is a `boundary:<trigger>` event `on` it; a path that fails for good ends in `end:error` or another typed end |
+| `roles_and_raci.roles[]` | `lane` labels |
+| `process_box.trigger` | `start`, `start:message` or `start:timer` |
+| `process_box.outputs[]` | `end` event; a message flow when another participant receives the output |
+| Outside party whose process is unknown | A pool without contents: `pool bank "Bank"` |
+| Documents, records, databases | `data`, `data:input`, `data:output`, `store`, connected with `..>` |
+| Separate organizations | One `pool` each, connected only by `~~>` |
 
 ## Representation trace convention
 
 When this skill generates a diagram from a PNS, place a comment immediately
-before each traceable task, event, or gateway node:
+before each traceable event, activity, or gateway:
 
 ```text
-# pns:act-001
+%% pns:act-001
 task:user t1 "Submit purchase request"
 ```
 
@@ -73,7 +76,8 @@ Use the stable PNS activity, event, or gateway identifier after `pns:`. These
 comments support reverse observation and alignment checks; they are not proof
 that the referenced business fact is still current, complete, or approved.
 If no trusted PNS identifier exists, leave the mapping unresolved rather than
-inventing one.
+inventing one. The older `# pns:` form is not a comment and stops the diagram
+from drawing.
 
 ---
 
@@ -86,13 +90,13 @@ When the PNS has **≥3 decision_points**, hand off to `okhp3-decision-model-aut
 ## Generation Workflow
 
 1. **Load PNS**: read activity_sequence, decision_points, roles, exception_paths
-2. **Map to bpmn-beta**: assign each activity to a lane based on `actor_role_id`
-3. **Render gateways**: use `{condition?}` for exclusive gateways; `{+}` for parallel
-4. **Connect flows**: use `-->` for sequence flows; `~~>` for message flows (top level only)
-5. **Add events**: `(( start ))` and `([ end ])` for process boundaries; `((! error ))` for exception paths
-6. **Validate**: run `scripts/validate-bpmn-beta.mjs`; fix all errors
-7. **Normalise**: run `scripts/normalize-bpmn-beta.mjs` for consistent whitespace and ordering
-8. **Lint**: run `scripts/lint-process-model.mjs` for naming conventions and pool structure
+2. **Declare elements**: one `keyword:type id "label"` line each, inside the lane of its `actor_role_id`
+3. **Choose gateways**: `xor` one path, `and` all paths, `or` one or more, `event-gateway` first event wins; label each `xor` or `or` branch
+4. **Connect flows**: `-->` sequence, `==>` default, `~~>` message (top level only), `..>` data, `---` notes
+5. **Add events**: a start and an end for each process; boundary events for timeouts and errors on activities
+6. **Validate**: run `scripts/validate-bpmn-beta.mjs`; fix all errors and review every warning
+7. **Normalize**: run `scripts/normalize-bpmn-beta.mjs` for consistent indentation
+8. **Lint**: run `scripts/lint-process-model.mjs` for naming and structure
 
 ---
 
@@ -100,35 +104,57 @@ When the PNS has **≥3 decision_points**, hand off to `okhp3-decision-model-aut
 
 ```
 bpmn-beta
-  title Purchase Order Approval
+accTitle: Purchase Order Approval
 
-pool Finance {
-  lane Requester {
-    (( start )) --> [Submit PO Request] --> {Approved?}
-    {Approved?} -- yes --> [Release to Vendor] --> ([ end ])
-    {Approved?} -- no --> [Return with Comments] --> ([ end ])
+pool finance "Finance" {
+  lane requester "Requester" {
+    start s1 "Need Identified"
+    task:user t1 "Submit PO Request"
+    end e2 "Request Returned"
   }
-  lane Finance Manager {
-    [Review PO Request] --> {Approved?}
+  lane manager "Finance Manager" {
+    task:user t2 "Review PO Request"
+    boundary:timer b1 "2 business days" on t2 non-interrupting
+    task:send t3 "Remind Manager"
+    end e3 "Reminder Sent"
+    xor g1 "Approved?"
+    call c1 "Release Purchase Order"
+    end e1 "PO Released"
   }
+  s1 --> t1 --> t2 --> g1
+  g1 --> c1: "yes"
+  g1 ==> e2: "no"
+  c1 --> e1
+  b1 --> t3 --> e3
 }
+
+pool vendor "Vendor"
+
+c1 ~~> vendor: "purchase order"
 ```
 
 Rules:
-- `bpmn-beta` keyword opens the diagram
-- `pool Name { }` groups lanes; omit for flat (single-lane) diagrams
-- `lane Name { }` defines a swimlane
-- Message flows `~~>` must be at top level, outside pool/lane blocks
-- `}` closes the most recently opened pool or lane
+- The first line is `bpmn-beta`
+- Each element is declared once as `keyword[:type] id "label"`; flows connect ids
+- `pool id "Label" { }` holds lanes; `lane id "Label" { }` stands inside a pool
+- A pool without braces is a participant whose process is not shown
+- `~~>` goes between pools, outside every block, and never touches a gateway
+- `==>` belongs on an `xor`, `or` or `complex` gateway, or on an activity, that has other outgoing flows
+- A message reaches only an event that receives (`start:message`, `intermediate:message`, `boundary:message`) and leaves only one that sends (`throw:message`, `end:message`)
+- Data, stores and notes are not steps: join them with `..>` or `---`, never `-->` or `~~>`
+- Every boundary event leads somewhere (a compensation event is the exception)
+- An `event-gateway` leads only to catching intermediate events or `task:receive`
+- Nothing flows into a start or boundary event, and nothing flows out of an end event
+- A sub-process is connected from outside as one element
 
 ---
 
 ## Validation and Repair
 
-- `scripts/validate-bpmn-beta.mjs <file.mmd>`: schema and structural validation
-- `scripts/repair-bpmn-beta.mjs <file.mmd>`: auto-fixes common structural errors
-- `scripts/normalize-bpmn-beta.mjs <file.mmd>`: normalises whitespace, IDs, and ordering
-- `scripts/lint-process-model.mjs <file.mmd>`: naming convention and pool structure lint
+- `scripts/validate-bpmn-beta.mjs <file.mmd>`: errors (the diagram will not draw) and warnings (it draws, but needs review). The warnings cover the connection rules above, unconnected elements, a gateway that joins and splits at once, and modeling advice such as a missing start or end event. A gateway that only joins and a pool without lanes are correct. It is not a BPMN conformance check.
+- `scripts/repair-bpmn-beta.mjs <file.mmd> [--write]`: fixes a missing header, unquoted labels, `# pns:` lines and a few old spellings. It never adds a step or removes a line.
+- `scripts/normalize-bpmn-beta.mjs <file.mmd>`: indentation and blank lines only
+- `scripts/lint-process-model.mjs <file.mmd>`: naming, accessibility title and structure advice
 
 ---
 
@@ -157,10 +183,11 @@ Load on demand:
 
 ## Scripts
 
-- `scripts/validate-bpmn-beta.mjs`: structural and schema validation
-- `scripts/normalize-bpmn-beta.mjs`: whitespace and ordering normalisation
-- `scripts/repair-bpmn-beta.mjs`: auto-repair for common structural errors
-- `scripts/lint-process-model.mjs`: naming and pool structure lint
+- `scripts/validate-bpmn-beta.mjs`: syntax, connection and modeling checks
+- `scripts/normalize-bpmn-beta.mjs`: indentation and blank lines
+- `scripts/repair-bpmn-beta.mjs`: repair for errors that have one safe answer
+- `scripts/lint-process-model.mjs`: naming and structure lint
+- `scripts/bpmn-beta-reader.mjs`: the dependency-free reader the other scripts use
 
 ## Assets
 
@@ -168,11 +195,11 @@ Load on demand:
 
 ## Evaluation and release status
 
-This skill's output format is the one root-level `evals/` category that is **not** broken: `evals/bpmn-traceability/` checks that every task/event node in a `bpmn-beta.mmd` diagram carries a `# pns:<activity-id>` trace comment on the preceding line, using an inline validator in `../../scripts/run-eval-suite.mjs` rather than an external module import (so it has no stale-path problem, unlike the four categories documented against `okhp3-process-intake-and-scope` and `okhp3-process-narrative-authoring`). It runs against two fixtures: `bpmn-all-steps-traced.bpmn-beta.mmd` (expected pass) and `bpmn-orphan-task.bpmn-beta.mmd` (expected fail). This was verified by static inspection of `../../scripts/run-eval-suite.mjs` in this session, not by an actual live run, so it is labeled `analytical`, not `live` — but it is real, working eval design, and the one bright spot in G-1 of the maturity assessment. Note that the `# pns:<activity-id>` trace-comment convention this eval enforces is not currently documented anywhere in this `SKILL.md` or in `references/bpmn-beta-syntax.md`; an agent following only this package would not know to add it. That gap is worth closing in a future pass once the eval is confirmed live.
+The root-level `evals/bpmn-traceability/` category checks that each diagram parses and that each event, task, sub-process, call activity and gateway carries a `pns:` trace comment on the preceding line, with one fixture expected to pass and one expected to fail. It runs through `../../scripts/run-eval-suite.mjs`.
 
-No dedicated `evals/evals.json` exists in this skill's own package. Evidence status: `not-run` (live) / `analytical` (the working-eval finding above, verified statically) for task quality and skill uplift.
+No dedicated `evals/evals.json` exists in this skill's own package. Evidence status: `not-run` for task quality and skill uplift.
 
-Version 0.2.0 (this pass) added the `compatibility` declaration, per-script fallback instructions, and a sharper discovery-time boundary against non-BPMN diagram requests. Classified minor per the versioning table, not patch. No live regression run backs this bump; that limitation is disclosed, not implied away.
+Version 0.3.0 rewrote the syntax guidance and the scripts to match the current `bpmn-beta` language. Classified minor per the versioning table. Script behavior is covered by tests; task quality has not been re-benchmarked.
 
 ---
 

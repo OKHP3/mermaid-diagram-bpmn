@@ -7,6 +7,8 @@
  * Named exports: validateDecisionModel(dm, pns?) → { valid, errors, warnings, rules_fired }
  */
 
+import { normalizePns } from './pns-shape.mjs';
+
 const VALID_HIT_POLICIES = ['U', 'F', 'A', 'C', 'R', 'O'];
 const VALID_TYPES = ['string', 'number', 'boolean', 'date', 'enum'];
 
@@ -15,7 +17,8 @@ const VALID_TYPES = ['string', 'number', 'boolean', 'date', 'enum'];
  * @param {object} [pns] - Optional parsed pns.yaml for traceability checks
  * @returns {{ valid: boolean, errors: string[], warnings: string[], rules_fired: string[] }}
  */
-export function validateDecisionModel(dm, pns) {
+export function validateDecisionModel(dm, input) {
+  const pns = normalizePns(input);
   const errors = [];
   const warnings = [];
   const rules_fired = [];

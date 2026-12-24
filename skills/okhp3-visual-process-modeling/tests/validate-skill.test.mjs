@@ -44,6 +44,7 @@ const FILES = [
   'scripts/normalize-bpmn-beta.mjs',
   'scripts/repair-bpmn-beta.mjs',
   'scripts/lint-process-model.mjs',
+  'scripts/bpmn-beta-reader.mjs',
   'assets/fixtures/process-model-example.yaml',
 ];
 for (const f of FILES) test(`exists: ${f}`, () => assert.ok(exists(f)));
@@ -54,7 +55,7 @@ test('SKILL.md documents DMN trigger rule (≥3 gateways)', () => {
 
 test('SKILL.md documents the PNS representation trace convention', () => {
   const content = read('SKILL.md');
-  assert.ok(content.includes('# pns:act-001'));
+  assert.ok(content.includes('%% pns:act-001'));
   assert.ok(content.includes('reverse observation'));
   assert.ok(content.includes('not proof'));
 });
@@ -62,6 +63,19 @@ test('SKILL.md documents the PNS representation trace convention', () => {
 test('validateBpmnBeta exports named function', async () => {
   const mod = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/validate-bpmn-beta.mjs')).href);
   assert.equal(typeof mod.validateBpmnBeta, 'function');
+});
+
+test('repair fixes safe errors without inventing or dropping anything', async () => {
+  const { repairBpmnBeta } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/repair-bpmn-beta.mjs')).href);
+  const result = repairBpmnBeta('# pns:act-001\ntask t1 Review request\nevent:timer i1 "a ... b"\nt1 --> i1');
+  assert.equal(result.repaired, 'bpmn-beta\n%% pns:act-001\ntask t1 "Review request"\nintermediate:timer i1 "a ... b"\nt1 --> i1');
+  assert.ok(result.valid);
+});
+
+test('normalize changes whitespace only and keeps CRLF', async () => {
+  const { normalizeBpmnBeta } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/normalize-bpmn-beta.mjs')).href);
+  const { normalized } = normalizeBpmnBeta('bpmn-beta\r\nsubprocess s-1 "A {" {\r\ntask t-1\r\n}\r\n\r\n\r\n');
+  assert.equal(normalized, 'bpmn-beta\r\nsubprocess s-1 "A {" {\r\n  task t-1\r\n}\r\n');
 });
 
 test('package.json test script correct', () => {
