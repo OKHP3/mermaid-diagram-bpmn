@@ -10,6 +10,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 ## [Unreleased]
 
 ### Added
+- User guide in `docs/guide/`: quick start, syntax with a drawing for each construct, plugin embedding, process capture, troubleshooting and a one-page agent reference. Every complete example is parsed by a test.
+- `llms.txt` at the site root, an index of the guide for AI agents.
+- `.gitattributes` and `.editorconfig`: text is stored with LF line endings on every platform.
+- `docs/skill-ownership.md` and `pnpm run check:skill-mirror`, which compares the BP-SKILL packages with their mirror in `OKHP3/skillz`.
 - `bpmn-layout.ts`: lane-aware layered layout. All lanes and pools share one set of columns. Sequence flows advance the column, and a message receiver sits at or after its sender.
 - Orthogonal flow routing through channels between rows and columns, with separate tracks for flows that share a channel. A flow never passes through a node, and unrelated flows are kept off each other's lines.
 - Separate connection points on a task edge that flows both enter and leave, so an arriving message never runs along a departing one.
@@ -18,6 +22,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - Layout invariant tests for the ten canonical examples, ten harder diagrams and 400 seeded random diagrams, plus a pinned text drawing.
 
 ### Fixed
+- The skill validator `validate-bpmn-beta.mjs` now accepts `intermediate`, `subprocess`, `note`, the `---` association and one unlabeled default flow at an exclusive gateway. It rejected all of them while the parser accepted them.
 - Two handoffs that cross between the same pair of rows no longer share a stretch of line. One of them now steps through the channel between the rows, so the two cross once.
 - Return flows from two rows of one column no longer share a stub in the channel between those rows. Row channels now order their tracks the way column channels do.
 - A gateway corner that receives a return no longer also sends a branch: the branch leaves through the side.

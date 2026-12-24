@@ -1,0 +1,125 @@
+# BPMN for Mermaid: user guide
+
+This guide is for people who want to use the platform: draw a process diagram
+from text, embed the diagram type in their own pages, or capture a business
+process with the agent skills. It is also written so that an AI agent can read
+one page and do the same work without a long prompt. Contributors who want to
+change the code should read [`AGENTS.md`](../../AGENTS.md) instead.
+
+BPMN for Mermaid is an experimental project. It draws a useful subset of BPMN
+2.0 and does not claim full conformance, XML interchange or process execution.
+
+## What the platform is
+
+Three parts work together. You can use any one of them alone.
+
+```mermaid
+flowchart LR
+  subgraph capture["1. Capture (BP-SKILL agent skills)"]
+    brief["Brief and interviews"] --> pns["Process record<br/>PNS.md"]
+  end
+  subgraph draw["2. Draw (bpmn-beta syntax)"]
+    source["Diagram text<br/>.mmd"]
+  end
+  subgraph show["3. Show (plugin and workbench)"]
+    svg["Picture<br/>SVG"]
+    text["Text drawing<br/>terminal, chat"]
+  end
+  pns --> source
+  source --> svg
+  source --> text
+  pns --> docs["SOPs, RACI, SIPOC,<br/>scorecard"]
+```
+
+| Part | What it does | Where it lives |
+|---|---|---|
+| Capture | Fifteen agent skills take a process from a one-paragraph brief to a reviewed, versioned process record | [`skills/`](../../skills), [skill browser](https://okhp3.github.io/mermaid-diagram-bpmn/skills) |
+| Draw | A short text syntax, `bpmn-beta`, for events, tasks, gateways, pools, lanes and flows | [Writing diagrams](writing-diagrams.md) |
+| Show | A Mermaid 13 diagram plugin that lays the process out and draws it as a picture or as text | [Embedding the plugin](embedding.md), [playground](https://okhp3.github.io/mermaid-diagram-bpmn/playground) |
+
+## Choose your path
+
+```mermaid
+flowchart TD
+  q{"What do you want to do?"}
+  q -->|"See a diagram in five minutes"| a["Quick start"]
+  q -->|"Write or fix diagram text"| b["Writing diagrams"]
+  q -->|"Show diagrams in my site or tool"| c["Embedding the plugin"]
+  q -->|"Document a real process properly"| d["Capturing a process"]
+  q -->|"I am an AI agent, or I direct one"| e["Agent reference"]
+  q -->|"Something looks wrong"| f["Troubleshooting"]
+```
+
+| Page | Read it when |
+|---|---|
+| [Quick start](quick-start.md) | You have never used the project |
+| [Writing diagrams](writing-diagrams.md) | You need the syntax, with a picture for every construct |
+| [Embedding the plugin](embedding.md) | You render Mermaid in your own page, site generator or script |
+| [Capturing a process](process-capture.md) | You want a process record that people have reviewed, with the diagram as one of its outputs |
+| [Agent reference](agents.md) | You are an agent, or you want to hand this work to one with a short instruction |
+| [Troubleshooting](troubleshooting.md) | A diagram is empty, a flow is missing, or an install fails |
+
+## One example, start to finish
+
+Source:
+
+```bpmn-beta
+bpmn-beta
+accTitle: Expense claim
+accDescr: An employee submits a claim, a manager decides, and finance pays approved claims.
+
+start s1 "Claim submitted"
+task:user t1 "Review claim"
+xor g1 "Approved?"
+task:service t2 "Pay claim"
+task:send t3 "Send rejection"
+end e1 "Claim paid"
+end e2 "Claim rejected"
+
+s1 --> t1
+t1 --> g1
+g1 --> t2: "Yes"
+g1 --> t3: "No"
+t2 --> e1
+t3 --> e2
+```
+
+Picture:
+
+![Expense claim process with a review task, an approval gateway and two end events](figures/first-diagram.png)
+
+Text drawing, from the same source and the same layout:
+
+```text
+                    ╭─ user ────────────╮    Approved?   Yes   ╭─ service ─────────╮
+       ( )─────────▶│    Review claim   │──────▶<X>───────────▶│     Pay claim     │────────▶(●)
+ Claim submitted    ╰───────────────────╯        │             ╰───────────────────╯      Claim paid
+                                                 │
+                                                 │No           ╭─ send ────────────╮
+                                                 └────────────▶│   Send rejection  │────────▶(●)
+                                                               ╰───────────────────╯    Claim rejected
+```
+
+## What is in scope today
+
+| Works | Not yet |
+|---|---|
+| Start, intermediate and end events | Event types (timer, message, error) and boundary events |
+| Tasks: plain, user, service, script, send, receive | Loop and multi-instance markers |
+| Collapsed subprocess | Expanded subprocess, call activity |
+| Exclusive, parallel and inclusive gateways | Event-based and complex gateways |
+| Sequence, conditional, default and message flows | Data objects and data stores |
+| Pools and one level of lanes | Nested lanes |
+| Notes with associations | Groups |
+| Picture and text output on Mermaid 13 | BPMN 2.0 XML import or export |
+
+## Where things are
+
+| Need | Go to |
+|---|---|
+| Try it in a browser | [Playground](https://okhp3.github.io/mermaid-diagram-bpmn/playground) |
+| See it drawn by Mermaid itself | [Host demo](https://okhp3.github.io/mermaid-diagram-bpmn/mermaid-host-demo) |
+| Watch a process go from brief to diagram | [Walkthroughs](https://okhp3.github.io/mermaid-diagram-bpmn/walkthrough) |
+| Download the skills | [Skill browser](https://okhp3.github.io/mermaid-diagram-bpmn/skills) |
+| Full syntax specification | [`app/docs/dsl-spec.md`](../../app/docs/dsl-spec.md) |
+| Machine-readable index for agents | [`llms.txt`](https://okhp3.github.io/mermaid-diagram-bpmn/llms.txt) |

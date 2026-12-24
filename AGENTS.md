@@ -69,7 +69,7 @@ The following baseline notes describe the current repository state:
 - The Pages deployment workflow (`deploy-gh-pages.yml`) runs typecheck, app
   tests, skill tests, and skill validation before the build step.
 - The full O1 verification suite passes on Linux: typecheck, app tests (390/390),
-  skill tests (196/196), check:generated, skill:validate (235/235), eval:run
+  skill tests (198/198), check:generated, skill:validate (235/235), eval:run
   (14/14), and build. See `docs/capability-ledger.md` for the baseline record.
 
 Treat these as evidence-backed risks. Do not silently describe them as fixed.
@@ -332,6 +332,12 @@ Generated or derived files that must not be hand-edited:
 - `app/public/bp-skill-readme.md`
 - `app/public/skill-dependency-flow.md`
 - `app/dist/`
+
+People and agents who want to use the platform, not change it, should read
+`docs/guide/` (start at `docs/guide/README.md`; agents at `docs/guide/agents.md`).
+Every complete example in the guide is parsed by `guide-examples.test.ts`, so
+update the guide when the syntax changes. The figures in `docs/guide/figures/`
+are rendered from `docs/guide/examples/` through the built plugin.
 
 This repository is the origin of the BP-SKILL packages in `skills/`. Copies in
 `OKHP3/skillz` are mirrors. Edit a BP-SKILL package here, never in the mirror.

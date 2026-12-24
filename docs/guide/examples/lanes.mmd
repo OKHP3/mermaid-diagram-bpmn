@@ -1,0 +1,24 @@
+bpmn-beta
+accTitle: Purchase request
+accDescr: A requester raises a purchase request and a manager approves it or sends it back.
+
+pool org "Acme Supplies" {
+  lane req "Requester" {
+    start s1 "Need identified"
+    task:user t1 "Raise request"
+    task:user t4 "Correct request"
+  }
+  lane mgr "Manager" {
+    task:user t2 "Review request"
+    xor g1 "Decision"
+    task:service t3 "Create purchase order"
+    end e1 "Order created"
+  }
+  s1 --> t1
+  t1 --> t2
+  t2 --> g1
+  g1 --> t3: "Approve"
+  g1 --> t4: "Send back"
+  t4 --> t2
+  t3 --> e1
+}

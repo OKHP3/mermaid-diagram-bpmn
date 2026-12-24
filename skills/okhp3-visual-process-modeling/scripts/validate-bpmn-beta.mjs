@@ -12,10 +12,11 @@ const ACC_TITLE_RE = /^accTitle:\s*(.+)$/;
 const ACC_DESCR_RE = /^accDescr:\s*(.+)$/;
 const POOL_RE = /^pool\s+([a-zA-Z][a-zA-Z0-9_]*)\s+"([^"]*)"\s*\{?$/;
 const LANE_RE = /^lane\s+([a-zA-Z][a-zA-Z0-9_]*)\s+"([^"]*)"\s*\{?$/;
-const NODE_RE = /^(start|end|event:(?:message|timer|error)|task(?::[a-zA-Z]+)?|xor|or|and)\s+([a-zA-Z][a-zA-Z0-9_]*)\s+"([^"]*)"$/;
+const NODE_RE = /^(start|end|intermediate|subprocess|note|event:(?:message|timer|error)|task(?::[a-zA-Z]+)?|xor|or|and)\s+([a-zA-Z][a-zA-Z0-9_]*)\s+"([^"]*)"$/;
 const COND_FLOW_RE = /^([a-zA-Z][a-zA-Z0-9_]*)\s+-->\s+([a-zA-Z][a-zA-Z0-9_]*):\s+"([^"]*)"$/;
 const SEQ_FLOW_RE = /^([a-zA-Z][a-zA-Z0-9_]*)\s+-->\s+([a-zA-Z][a-zA-Z0-9_]*)$/;
 const DEF_FLOW_RE = /^([a-zA-Z][a-zA-Z0-9_]*)\s+==>\s+([a-zA-Z][a-zA-Z0-9_]*)$/;
+const ASSOC_FLOW_RE = /^([a-zA-Z][a-zA-Z0-9_]*)\s+---\s+([a-zA-Z][a-zA-Z0-9_]*)$/;
 const MSG_FLOW_RE = /^([a-zA-Z][a-zA-Z0-9_]*)\s+~~>\s+([a-zA-Z][a-zA-Z0-9_]*)(?::\s*"([^"]*)")?$/;
 
 const RESERVED = new Set(['pool', 'lane', 'start', 'end', 'task', 'xor', 'and', 'or', 'event', 'message']);
@@ -96,7 +97,8 @@ function parseBpmnBeta(source) {
       elements.push({
         id,
         keyword,
-        kind: keyword.startsWith('task') ? 'task'
+        kind: keyword.startsWith('task') || keyword === 'subprocess' ? 'task'
+            : keyword === 'note' ? 'note'
             : keyword === 'xor' || keyword === 'and' || keyword === 'or' ? 'gateway'
             : 'event',
         poolId: pool?.id,
@@ -124,6 +126,12 @@ function parseBpmnBeta(source) {
     if (defMatch) {
       const pool = currentPool();
       flows.push({ source: defMatch[1], target: defMatch[2], kind: 'default', poolContext: pool?.id });
+      continue;
+    }
+
+    const assocMatch = line.match(ASSOC_FLOW_RE);
+    if (assocMatch) {
+      flows.push({ source: assocMatch[1], target: assocMatch[2], kind: 'association', poolContext: currentPool()?.id });
       continue;
     }
 
@@ -192,11 +200,13 @@ export function validateBpmnBeta(bpmnBetaCode) {
   // VR-005 + VR-006: XOR gateway cardinality and labeling
   const xorGateways = elements.filter(e => e.keyword === 'xor');
   for (const xor of xorGateways) {
-    const outgoing = flows.filter(f => f.source === xor.id && f.kind !== 'message');
+    const outgoing = flows.filter(f => f.source === xor.id && f.kind !== 'message' && f.kind !== 'association');
     if (outgoing.length < 2) {
       errors.push({ ruleId: 'VR-005', message: `XOR gateway '${xor.id}' has ${outgoing.length} outgoing flow(s); at least 2 required.`, element: xor.id });
     }
-    const unlabeled = outgoing.filter(f => !f.label);
+    // One default flow (==>) may leave an exclusive gateway without a label.
+    const defaults = outgoing.filter(f => f.kind === 'default');
+    const unlabeled = outgoing.filter(f => !f.label && f.kind !== 'default').concat(defaults.slice(1));
     if (unlabeled.length > 0) {
       errors.push({ ruleId: 'VR-006', message: `XOR gateway '${xor.id}' has ${unlabeled.length} outgoing flow(s) without a condition label. Add a label: 'source --> target: "condition"'.`, element: xor.id });
     }

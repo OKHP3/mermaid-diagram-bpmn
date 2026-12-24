@@ -1,0 +1,152 @@
+# Capturing a process
+
+A diagram is only as good as the understanding behind it. The BP-SKILL suite is
+fifteen agent skills that take a process from a one-paragraph brief to a
+reviewed record, and produce the diagram as one output among several.
+
+An agent skill is a folder with a `SKILL.md` file: instructions an AI agent
+loads when a task matches. The skills follow the open
+[Agent Skills](https://agentskills.io) format and work with any agent that
+reads it.
+
+## The idea
+
+```mermaid
+flowchart LR
+  people["People who do the work"] -->|"interviews, corrections"| record["Process record<br/>PNS.md"]
+  record --> diagram["BPMN diagram"]
+  record --> sop["SOPs and work instructions"]
+  record --> raci["RACI and SIPOC"]
+  record --> score["Quality scorecard"]
+  diagram -.->|"questions it raises"| people
+```
+
+The process record is the source. The diagram is a view of it. When the process
+changes, you change the record and regenerate the views.
+
+## The record: PNS.md
+
+PNS stands for Process Narrative Specification. It is one Markdown file per
+process that holds the steps, roles, decisions, rules, exceptions and evidence.
+Each skill reads it, adds to it, and moves it to the next state.
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  [*] --> draft_intake
+  draft_intake --> scoped
+  scoped --> elicited
+  elicited --> documented_as_is
+  documented_as_is --> modeled
+  modeled --> analyzed
+  analyzed --> validated
+  validated --> packaged
+  packaged --> published
+  published --> deprecated
+  deprecated --> [*]
+```
+
+| State | Set by | What is true when you reach it |
+|---|---|---|
+| `draft-intake` | Process intake and scope | The process has an owner, a trigger, an end condition and a boundary |
+| `scoped` | Stakeholder and role mapping | Every role is named and has a responsibility |
+| `elicited` | Elicitation interviews | Evidence is attributed to sources, contradictions are logged |
+| `documented-as-is` | As-is process capture | Steps have stable ids, systems and exceptions are placed |
+| `modeled` | Process narrative authoring | All thirteen sections are complete and versioned |
+| `analyzed` | Gap and exception analysis | Gaps, issues and exception paths are registered |
+| `validated` | Validation and scoring | The record passes nine checks and has a score from 0 to 100 |
+| `packaged`, `published` | Publication handoff packaging | The bundle has a manifest, approvals and a changelog |
+| `deprecated` | An authorized person | The record is retired |
+
+## The fifteen skills
+
+```mermaid
+flowchart TD
+  s1["1 Intake and scope"] --> s2["2 Stakeholders and roles"]
+  s1 --> s3["3 Elicitation interviews"]
+  s1 --> s4["4 As-is capture"]
+  s1 --> s5["5 Narrative authoring"]
+  s2 --> s5
+  s4 --> s7["7 Gap and exception analysis"]
+  s7 --> s8["8 Future state and change"]
+  s5 --> s6["6 Visual process modeling"]
+  s5 --> s9["9 Decision models"]
+  s5 --> s10["10 Validation and scoring"]
+  s5 --> s11["11 Measures and controls"]
+  s5 --> s12["12 SOPs and work instructions"]
+  s5 --> s13["13 RACI matrix"]
+  s5 --> s14["14 SIPOC"]
+  s5 --> s15["15 Publication packaging"]
+  s6 --> s15
+  s12 --> s15
+```
+
+An arrow means the skill at its head needs the output of the skill at its
+tail. The arrows come from each skill's declared dependencies. The numbers give
+the usual order of work.
+
+| # | Skill folder | Reads | Produces |
+|---|---|---|---|
+| 1 | `okhp3-process-intake-and-scope` | A request brief | PNS at `draft-intake`, `pir.yaml` |
+| 2 | `okhp3-stakeholder-and-role-mapping` | PNS at `draft-intake` | Stakeholder register, PNS at `scoped` |
+| 3 | `okhp3-elicitation-interviews` | PNS at `scoped` | Attributed evidence, contradiction log, open questions |
+| 4 | `okhp3-as-is-process-capture` | PNS at `elicited` | Steps with ids, exception placeholders, system touchpoints |
+| 5 | `okhp3-process-narrative-authoring` | PNS at `documented-as-is` | The complete narrative, PNS at `modeled` |
+| 6 | `okhp3-visual-process-modeling` | PNS at `modeled` | The `bpmn-beta` diagram |
+| 7 | `okhp3-process-gap-exception-analysis` | PNS at `modeled` | Issue log, gap register, exception catalog |
+| 8 | `okhp3-future-state-change-strategy` | PNS at `analyzed` | Target state and change strategy |
+| 9 | `okhp3-decision-model-authoring` | PNS at `modeled` or later | Decision tables with stable ids |
+| 10 | `okhp3-process-validation-scoring` | PNS at `modeled` or later | Scorecard, defect list, PNS at `validated` |
+| 11 | `okhp3-process-measures-controls` | PNS at `validated` | Metrics and controls |
+| 12 | `okhp3-sop-work-instructions` | PNS at `validated` | SOPs and role-level work instructions |
+| 13 | `okhp3-raci-governance-matrix` | PNS at `modeled` | RACI matrix |
+| 14 | `okhp3-sipoc-generation` | PNS at `modeled` | SIPOC summary |
+| 15 | `okhp3-publication-handoff-packaging` | PNS at `validated` and all outputs | The publication bundle |
+
+You do not have to run all fifteen. Skills 1 to 6 take you from a brief to a
+diagram. Skill 6 alone turns an existing record into a diagram.
+
+## Get the skills
+
+| Way | How |
+|---|---|
+| Browser | Open the [skill browser](https://okhp3.github.io/mermaid-diagram-bpmn/skills) and use "Download All Skills" |
+| One skill | `curl -o skills/<name>/SKILL.md https://okhp3.github.io/mermaid-diagram-bpmn/skills/<name>/SKILL.md` |
+| Whole repository | Clone this repository and copy `skills/` into your project |
+
+Put the folders where your agent looks for skills. Platform-specific steps are
+in [`docs/agent-skills-install.md`](../agent-skills-install.md).
+
+## Give the skills your organization's vocabulary
+
+Nine context files in [`context/`](../../context) hold your role names, process
+taxonomy, glossary, compliance controls and notation preferences. Fill them in
+once and every skill uses your words. The guide is
+[`docs/variable-layer-guide.md`](../variable-layer-guide.md).
+
+## Start a capture
+
+Say this to an agent that has the skills installed:
+
+```text
+Map this process: <one paragraph on what happens, who asked for it, and why>.
+```
+
+The intake skill asks for what it needs, writes `pir.yaml`, and creates the
+record at `draft-intake`. Each later skill names the next one in its handoff.
+To see a full run with inputs and outputs at each step, open a walkthrough:
+
+- [Purchase approval](https://okhp3.github.io/mermaid-diagram-bpmn/walkthrough/purchase-approval)
+- [Employee offboarding](https://okhp3.github.io/mermaid-diagram-bpmn/walkthrough/employee-offboarding)
+- [Vendor onboarding](https://okhp3.github.io/mermaid-diagram-bpmn/walkthrough/vendor-onboarding)
+
+Or use the guided form on the [intake page](https://okhp3.github.io/mermaid-diagram-bpmn/intake).
+
+## What the skills do not do
+
+- They do not replace talking to the people who do the work. They structure it.
+- They do not certify a process against any standard.
+- They do not execute a process or publish anything on their own.
+
+Background: [`docs/bp-skill-overview.md`](../bp-skill-overview.md) and the full
+record format in [`docs/pns-schema.md`](../pns-schema.md).
