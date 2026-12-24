@@ -723,8 +723,10 @@
   .workbench-controls { gap: 10px; }
   .workbench-view-tabs { width: 100%; }
   .workbench-view-tabs button { flex: 1; padding: 8px 12px; }
-  .workbench-exports { width: 100%; }
-  .workbench-exports button { flex: 1; justify-content: center; padding: 8px; }
+  /* First row: the source. Second row: the drawing. */
+  .workbench-exports { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: 100%; }
+  .workbench-exports button { grid-column: span 2; justify-content: center; padding: 8px; }
+  .workbench-exports button:nth-child(n + 4) { grid-column: span 3; }
   .workbench[data-view="split"] .workbench-panels { grid-template-columns: minmax(0, 1fr); }
   .workbench[data-view="split"] .workbench-source { border-right: 0; border-bottom: 1px solid hsl(var(--border)); }
   .workbench-source, .workbench-preview { min-height: 360px; height: 440px; }
