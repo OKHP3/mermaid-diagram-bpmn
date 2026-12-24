@@ -14,12 +14,14 @@
  */
 
 import { loadFile } from './parse-yaml-minimal.mjs';
+import { normalizePns } from './pns-shape.mjs';
 
 /**
  * @param {object} pns  Parsed PNS object
  * @returns {{ valid: boolean, errors: string[], warnings: string[], sipoc: object }}
  */
-export function generateSipoc(pns) {
+export function generateSipoc(input) {
+  const pns = normalizePns(input);
   const errors = [];
   const warnings = [];
 
@@ -28,7 +30,7 @@ export function generateSipoc(pns) {
     return { valid: false, errors, warnings, sipoc: null };
   }
 
-  const sections = pns.sections || {};
+  const sections = pns;
   const pb = sections.process_box || {};
   const acts = (sections.activity_sequence && sections.activity_sequence.activities) || [];
 

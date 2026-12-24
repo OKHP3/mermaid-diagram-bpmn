@@ -8,6 +8,10 @@
  * Named exports: generateMeasuresRegister(pns) → { valid, errors, warnings, measuresRegister, controlsRegister }
  */
 
+import { fileURLToPath } from 'node:url';
+import { loadFile } from './parse-yaml-minimal.mjs';
+import { normalizePns } from './pns-shape.mjs';
+
 const KPI_COUNTER_START = 1;
 const CTRL_COUNTER_START = 1;
 
@@ -19,7 +23,8 @@ function pad(prefix, n) {
  * @param {object} pns - Parsed pns.yaml object
  * @returns {{ valid: boolean, errors: string[], warnings: string[], measuresRegister: object, controlsRegister: object }}
  */
-export function generateMeasuresRegister(pns) {
+export function generateMeasuresRegister(input) {
+  const pns = normalizePns(input);
   const errors = [];
   const warnings = [];
 
@@ -95,21 +100,24 @@ export function generateMeasuresRegister(pns) {
 }
 
 // ─── CLI entrypoint ──────────────────────────────────────────────────────────
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
-  const { readFileSync } = await import('node:fs');
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const filePath = process.argv[2];
   if (!filePath) {
     console.error('Usage: node generate-measures-register.mjs <pns.yaml>');
     process.exit(1);
   }
-  const raw = readFileSync(filePath, 'utf8');
-  const pns = { process_id: raw.match(/process_id:\s*(\S+)/)?.[1] || '', kpis: [], controls_and_compliance: [] };
+  let pns;
+  try {
+    pns = await loadFile(filePath);
+  } catch (error) {
+    console.error(`Cannot read ${filePath}: ${error.message}`);
+    process.exit(2);
+  }
   const result = generateMeasuresRegister(pns);
   if (!result.valid) {
     for (const e of result.errors) console.error('ERROR:', e);
     process.exit(1);
   }
   for (const w of result.warnings) console.warn('WARN:', w);
-  console.log('Measures register KPIs:', result.measuresRegister.kpis.length);
-  console.log('Controls register controls:', result.controlsRegister.controls.length);
+  console.log(JSON.stringify({ measures: result.measuresRegister, controls: result.controlsRegister }, null, 2));
 }

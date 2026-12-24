@@ -21,6 +21,8 @@
  *                                   # no explicit ref → id matched against both dp and br ids
  */
 
+import { normalizePns } from '../skills/okhp3-process-narrative-authoring/scripts/pns-shape.mjs';
+
 /**
  * Build the set of valid PNS trace targets from a parsed PNS object.
  * Includes both decision_points[].id and business_rules[].id.
@@ -28,7 +30,7 @@
  * @returns {{ dpIds: Set<string>, brIds: Set<string>, allIds: Set<string> }}
  */
 function buildPnsTargetSets(pns) {
-  const sections = pns.sections || pns;
+  const sections = normalizePns(pns);
   const pnsDecisions = Array.isArray(sections.decision_points) ? sections.decision_points : [];
   const pnsRules     = Array.isArray(sections.business_rules)  ? sections.business_rules  : [];
 

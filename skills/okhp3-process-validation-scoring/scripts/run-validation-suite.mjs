@@ -11,6 +11,7 @@
 import { fileURLToPath } from 'node:url';
 import { readBpmnBeta } from './bpmn-beta-reader.mjs';
 import { loadFile } from './parse-yaml-minimal.mjs';
+import { normalizePns } from './pns-shape.mjs';
 
 const BLOCKING_RULES = new Set(['V1', 'V2', 'V3', 'V5', 'V6', 'V8']);
 
@@ -183,7 +184,8 @@ function scorePns(pns) {
  * @returns {{ valid: boolean, errors: string[], warnings: string[], report: object }}
  */
 export function runValidationSuite(opts = {}) {
-  const { pir, pns, bpmn } = opts;
+  const { pir, bpmn } = opts;
+  const pns = normalizePns(opts.pns);
   const errors = [];
   const warnings = [];
   const rulesRun = [];

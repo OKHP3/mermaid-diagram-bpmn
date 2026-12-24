@@ -6,7 +6,7 @@ compatibility: "Drafting KPIs and controls needs no special runtime. scripts/gen
 metadata:
   bp_skill_version: "0.3.0"
   status: "recommended-extension"
-  version: "0.2.1"
+  version: "0.3.0"
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-governance"
@@ -138,6 +138,8 @@ No `evals/evals.json` exists for this skill yet. Its output feeds back into the 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a sharper discovery-time boundary against the PNS's own inline `kpis[]` authoring. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
 Version 0.2.1 corrects the description of the root-level eval categories. Classified patch per the versioning table.
+
+Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read), and the command line now reads the whole file; the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. Classified minor per the versioning table.
 
 ---
 

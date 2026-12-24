@@ -254,7 +254,10 @@ export function reverseBpmnBeta(source, opts = {}) {
     .map((g) => {
       const outcomes = sequenceFrom(g.id).map((f) => ({
         label: f.label || (f.kind === 'default' ? '(default)' : g.subtype === 'event' ? nameOf(f.target) : '(unlabeled branch)'),
-        next_activity: ref(f.target),
+        // next_activity names activities only; any other target goes in next_step.
+        ...(activityNodes.some((a) => a.id === f.target)
+          ? { next_activity: ref(f.target) }
+          : { next_activity: null, next_step: ref(f.target) }),
         ...(f.kind === 'default' ? { default: true } : {}),
       }));
       const upstream = nearestUpstreamActivity(g.id, byId, flows);
@@ -385,8 +388,9 @@ export function reverseBpmnBeta(source, opts = {}) {
     process_name: title || accTitle || pools[0]?.label || null,
     process_description: accDescr,
     process_owner: null,
+    version: '0.1.0',
     department: null,
-    status: 'draft',
+    status: 'draft-intake',
     created_date: date,
     last_modified_date: date,
     pir_ref: null,
@@ -475,7 +479,7 @@ function yamlScalar(v) {
   if (v === null || v === undefined) return 'null';
   if (typeof v === 'boolean' || typeof v === 'number') return String(v);
   const s = String(v);
-  if (/^[\w.\-]+$/.test(s) && !/^(true|false|null|~)$/i.test(s)) return s;
+  if (/^[\w.\-]+$/.test(s) && !/^(true|false|null|~|yes|no|on|off|y|n)$/i.test(s)) return s;
   return JSON.stringify(s); // a JSON string is a valid YAML double-quoted scalar
 }
 
@@ -582,7 +586,7 @@ export function toMarkdown(pns) {
 
   section('decision_points', pns.decision_points.map((d) => [
     `- \`${d.id}\`: ${one(d.description)} (${d.gateway_type})`,
-    ...d.outcomes.map((o) => `  - ${one(o.label)} → ${o.next_activity ?? '(unresolved)'}`),
+    ...d.outcomes.map((o) => `  - ${one(o.label)} → ${o.next_activity ?? o.next_step ?? '(unresolved)'}`),
   ].join('\u0000')));
   // Outcomes are kept on their own lines.
   lines.splice(0, lines.length, ...lines.flatMap((l) => l.split('\u0000')));

@@ -1,32 +1,37 @@
 # PNS Schema Reference
 
-## PNS Lifecycle — 9 States
+## File shape
 
-The Process Narrative Specification passes through 9 states:
+A PNS is one YAML document (`pns.yaml`). Every section is a top-level key, never nested under `sections:`. The blank template (`pns-template.yaml`), the validators, the generators and `okhp3-bpmn-to-process-narrative` all use this shape. Write one that passes like `assets/fixtures/pns-example.yaml`.
 
-| State | Description | Trigger |
-|---|---|---|
-| `draft` | Initial authoring in progress | PNS created from PIR |
-| `review-ready` | All 13 sections present, V1–V7 errors resolved | `validate-pns.mjs` passes |
-| `under-review` | Distributed to stakeholders for review | Reviewer assigned |
-| `revisions-requested` | Reviewers have returned comments | Comments recorded in `open_questions[]` |
-| `revised` | Author has addressed review comments | All `open_questions[]` resolved |
-| `approved` | All required approvers have signed off | APPROVALS.yaml updated |
-| `published` | Bundle assembled and distributed | `build-publication-bundle.mjs` succeeds |
-| `superseded` | A newer version has been published | `revision_history[]` updated |
-| `retired` | Process is no longer in use | `status: retired` set |
+Two older spellings are still read by the bundled scripts: sections nested under `sections:`, and the field names of the 0.3.0 blank template (`pns_schema_version`, `process_title`, `step_id`, `action`, `rule_id`, `kpi_id`, `control_id`, `exceptions`, `controls`, `system_touchpoints`, `version_history`). Do not use them in new files.
 
-Valid transitions: `draft → review-ready → under-review → revisions-requested → revised → under-review → approved → published → superseded | retired`
+## PNS Lifecycle: 9 States
 
-## Required YAML Frontmatter
+| State | Set by |
+|---|---|
+| `draft-intake` | `okhp3-process-intake-and-scope` |
+| `scoped` | `okhp3-stakeholder-and-role-mapping` |
+| `elicited` | `okhp3-elicitation-interviews` |
+| `documented-as-is` | `okhp3-as-is-process-capture` |
+| `modeled` | `okhp3-process-narrative-authoring` |
+| `analyzed` | `okhp3-process-gap-exception-analysis` |
+| `validated` | `okhp3-process-validation-scoring` |
+| `packaged` | `okhp3-publication-handoff-packaging` |
+| `published` | `okhp3-publication-handoff-packaging`, after approval |
+
+A status moves one step forward at a time. `validate-pns.mjs` also accepts `deprecated` for a retired process.
+
+## Required Top-Level Fields
 
 ```yaml
-pns_version: "0.1"
+pns_version: "0.3.0"
 process_id: ""
 process_name: ""
 process_owner: ""          # role, not person
 department: ""
-status: draft              # one of the 9 lifecycle states above
+version: "0.1.0"
+status: draft-intake       # one of the states above
 created_date: ""           # ISO 8601
 last_modified_date: ""     # ISO 8601
 pir_ref: ""                # process_id from the source PIR

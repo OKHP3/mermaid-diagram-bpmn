@@ -24,7 +24,7 @@ have not already — this document assumes it.
 | `task[:<type>]` | `activity_sequence.activities[]` | `id`, `description`, `actor_role_id`, `task_type`. A task type is also carried into `systems` as a labeled hint, never as a system name. |
 | `subprocess` | an activity with `activity_type: subprocess`; steps inside braces carry `part_of` | Collapsed sub-process steps are in another diagram and are not recovered. |
 | `call` | an activity with `activity_type: call_activity` | The called process is not recovered. |
-| `xor`, `or`, `complex`, `event-gateway` | `decision_points[]` | `outcomes[]` yes (a default flow is marked `default: true`; event gateway outcomes are named by the events). `criteria` no. |
+| `xor`, `or`, `complex`, `event-gateway` | `decision_points[]` | `outcomes[]` yes (`next_activity` names an activity; an outcome that leads to an event or another gateway has `next_activity: null` and a `next_step`; a default flow is marked `default: true`; event gateway outcomes are named by the events). `criteria` no. |
 | `and`, and any joining gateway | not a decision point | A warning names each one; its flows are kept. |
 | Every flow (`-->`, `==>`, `~~>`, `---`, `..>`) | `activity_sequence.flows[]` with `kind` and `label` | Yes |
 | `data[:input\|output\|collection]`, `store` | `activity_sequence.data_objects[]`; `..>` fills activity `inputs`/`outputs`; `data:input`/`data:output` also appear in `process_box`; stores also in `systems_and_integrations[]` | Only what the author drew. |

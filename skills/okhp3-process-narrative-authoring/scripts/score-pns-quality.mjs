@@ -9,6 +9,7 @@
  */
 
 import { loadFile } from './parse-yaml-minimal.mjs';
+import { normalizePns } from './pns-shape.mjs';
 
 const BABOK_FIELDS = ['change', 'need', 'solution', 'stakeholders', 'value', 'context'];
 const PUBLICATION_THRESHOLD = 75;
@@ -17,7 +18,8 @@ const PUBLICATION_THRESHOLD = 75;
  * @param {object} pns  Parsed PNS object
  * @returns {{ valid: boolean, errors: string[], warnings: string[], score: number, ready_for_publication: boolean, breakdown: object }}
  */
-export function scorePnsQuality(pns) {
+export function scorePnsQuality(input) {
+  const pns = normalizePns(input);
   const errors = [];
   const warnings = [];
 
@@ -26,7 +28,7 @@ export function scorePnsQuality(pns) {
     return { valid: false, errors, warnings, score: 0, ready_for_publication: false, breakdown: {} };
   }
 
-  const sections = pns.sections || {};
+  const sections = pns;
   const breakdown = {};
   let total = 0;
 

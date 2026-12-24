@@ -6,7 +6,7 @@ compatibility: "Extracting decision points and drafting the table needs no speci
 metadata:
   bp_skill_version: "0.3.0"
   status: "recommended-extension"
-  version: "0.2.0"
+  version: "0.3.0"
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-documentation"
@@ -149,6 +149,8 @@ Load on demand:
 No `evals/evals.json` exists for this skill yet, and none of the five root-level `evals/` categories cover decision-model output directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/decision-model-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a sharper discovery-time boundary against inlining decisions in the PNS. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
+
+Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read). Classified minor per the versioning table.
 
 ---
 

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 
 const skills = resolve(dirname(fileURLToPath(import.meta.url)), '../../../skills');
 
-describe.each(['parse-yaml-minimal.mjs'])('copies of %s', (file) => {
+describe.each(['parse-yaml-minimal.mjs', 'pns-shape.mjs'])('copies of %s', (file) => {
   const copies = readdirSync(skills).map(name => resolve(skills, name, 'scripts', file)).filter(existsSync);
 
   it('exist and are identical', () => {

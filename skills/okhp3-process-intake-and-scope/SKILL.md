@@ -6,7 +6,7 @@ compatibility: "The intake conversation itself needs no special runtime. scripts
 metadata:
   bp_skill_version: "0.3.0"
   status: "core"
-  version: "0.2.1"
+  version: "0.3.0"
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-analysis"
@@ -196,6 +196,8 @@ No dedicated `evals/evals.json` exists in this skill's own package. Evidence sta
 Version 0.2.0 (this pass) added the `compatibility` declaration, per-script fallback instructions, and a discovery-time boundary clarifying this is the first-pass intake skill (not the gap-filling one — see `okhp3-elicitation-interviews`). Classified minor per the versioning table, not patch. No live regression run backs this bump; that limitation is disclosed, not implied away.
 
 Version 0.2.1 corrects the description of the root-level eval categories. Classified patch per the versioning table.
+
+Version 0.3.0: the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. Classified minor per the versioning table.
 
 ---
 

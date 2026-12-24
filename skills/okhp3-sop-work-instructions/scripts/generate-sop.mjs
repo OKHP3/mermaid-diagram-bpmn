@@ -8,6 +8,10 @@
  * Named exports: generateSop(pns) → { valid, errors, warnings, sop }
  */
 
+import { fileURLToPath } from 'node:url';
+import { loadFile } from './parse-yaml-minimal.mjs';
+import { normalizePns } from './pns-shape.mjs';
+
 function heading(level, text) {
   return `${'#'.repeat(level)} ${text}`;
 }
@@ -23,7 +27,8 @@ function table(headers, rows) {
  * @param {object} pns - Parsed pns.yaml object
  * @returns {{ valid: boolean, errors: string[], warnings: string[], sop: string }}
  */
-export function generateSop(pns) {
+export function generateSop(input) {
+  const pns = normalizePns(input);
   const errors = [];
   const warnings = [];
 
@@ -39,7 +44,7 @@ export function generateSop(pns) {
   const status = pns.status || 'draft';
 
   if (!processId) warnings.push('pns.process_id is empty');
-  if (status !== 'approved') warnings.push(`pns.status is "${status}" — SOP should be generated from an approved PNS`);
+  if (!['validated', 'packaged', 'published'].includes(status)) warnings.push(`pns.status is "${status}": an SOP should be generated from a validated PNS`);
 
   const lines = [];
 
@@ -182,19 +187,19 @@ export function generateSop(pns) {
 }
 
 // ─── CLI entrypoint ──────────────────────────────────────────────────────────
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
-  const { readFileSync } = await import('node:fs');
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const filePath = process.argv[2];
   if (!filePath) {
     console.error('Usage: node generate-sop.mjs <pns.yaml>');
     process.exit(1);
   }
-  const raw = readFileSync(filePath, 'utf8');
-  const pns = {
-    process_id: raw.match(/process_id:\s*(\S+)/)?.[1] || '',
-    process_name: raw.match(/process_name:\s*(.+)/)?.[1]?.trim().replace(/^"|"$/g, '') || '',
-    status: raw.match(/^status:\s*(\S+)/m)?.[1] || 'draft',
-  };
+  let pns;
+  try {
+    pns = await loadFile(filePath);
+  } catch (error) {
+    console.error(`Cannot read ${filePath}: ${error.message}`);
+    process.exit(2);
+  }
   const result = generateSop(pns);
   if (!result.valid) {
     for (const e of result.errors) console.error('ERROR:', e);

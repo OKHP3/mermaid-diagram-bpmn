@@ -541,19 +541,20 @@ export const PNS_SECTIONS: PnsSection[] = [
 ];
 
 export const PNS_FRONTMATTER_SCHEMA = `---
-pns_schema_version: "0.3.0"
+pns_version: "0.3.0"
 process_id: ""
-process_title: ""
+process_name: ""
 process_owner: ""
+department: ""
 version: "0.1.0"
 status: "draft-intake"
   # Valid values:
   # draft-intake | scoped | elicited | documented-as-is
   # modeled | analyzed | validated | packaged | published | deprecated
 classification: ""    # public | internal | confidential | restricted
-apqc_id: ""          # e.g. "1.1.0" (PCF v7.4 element)
-created: ""          # ISO 8601 date
-last_modified: ""    # ISO 8601 date
+apqc_pcf_mapping: "" # e.g. "1.1.0" (PCF v7.4 element)
+created_date: ""     # ISO 8601 date
+last_modified_date: ""# ISO 8601 date
 review_due: ""       # ISO 8601 date
 approved_by: []      # list of role_ids from role-dictionary.md
 standards:

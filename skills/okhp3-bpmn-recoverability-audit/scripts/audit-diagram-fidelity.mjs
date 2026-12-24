@@ -15,6 +15,7 @@
 
 import { fileURLToPath } from 'node:url';
 import { loadFile } from './parse-yaml-minimal.mjs';
+import { normalizePns } from './pns-shape.mjs';
 
 // ─── Per-section "is there real content here" checks ────────────────────────
 // Keyed narrowly (section.subfield) so two rows in the same pns.yaml section
@@ -162,7 +163,8 @@ function isPopulated(pns, row) {
  * pir: parsed pir.yaml object, if one actually exists (optional). Its
  *      presence and quality decide whether this PNS is diagram-only at all.
  */
-export function auditDiagramFidelity({ pns, pir } = {}) {
+export function auditDiagramFidelity({ pns: input, pir } = {}) {
+  const pns = normalizePns(input);
   const errors = [];
   const warnings = [];
 
