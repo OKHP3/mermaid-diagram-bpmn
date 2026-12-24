@@ -97,6 +97,14 @@ Each step is owned by a distinct layer. BPMN for Mermaid owns steps 4–6.
 | [#2623](https://github.com/mermaid-js/mermaid/issues/2623) | BPMN diagram type request | Earlier community request; useful as evidence of demand. |
 | [#660](https://github.com/mermaid-js/mermaid/issues/660) | Swimlane / pool support | Broader pool/lane request; relevant to our pool/lane syntax decisions. |
 
+### What #9252 means (2026-12-23)
+
+- [#9252](https://github.com/mermaid-js/mermaid/issues/9252) proposes a first-party `@mermaid-js/diagram-bpmn` with the `bpmn-beta` keyword and an indentation syntax. Filip Sajdak opened it on 2026-11-12. No maintainer decision was visible on 2026-12-23.
+- If it ships, the first-party package takes the `bpmn-beta` id. A host that wants this plugin instead must register it with `{ replace: true }`.
+- The parser reads both spellings, so diagrams do not need a rewrite (DEC-027).
+- Offering this work upstream is not decided.
+- Status elsewhere: #8160 closed on 2026-12-12; #8166, #7699 and #2623 are open.
+
 ### Engagement strategy for Issue #7699
 
 Andreas Emrich's proposal (issue #7699) uses a metadata-heavy DSL with type annotations on every node. Our `bpmn-beta` takes the opposite position: readability first, with type inferred from context where possible.
@@ -136,7 +144,7 @@ The prior claim “Zero implement a BABOK knowledge area” is no longer accurat
 |---|---|
 | No bpmn-js dependency | Avoids coupling to a heavyweight library with different design goals and a non-plain-text rendering model |
 | `bpmn-beta` keyword only | "beta" belongs only in the DSL header keyword, not in the project name or documentation |
-| Plugin-first path | Target `registerExternalDiagrams()` first; upstream core proposal comes after syntax stabilizes |
+| Plugin-first path | Target an external plugin first (`registerPlugins()` on Mermaid 13); upstream core proposal comes after syntax stabilizes |
 | Client-side only | No backend routes for diagram rendering; parser, layout, and renderer all run in the browser |
 | Descriptive subset | Explicitly not full BPMN 2.0; MVP scope documented and deferred features named |
 | BP-SKILL as repo content | The skill suite lives in the same repository as the DSL prototype; they share a GitHub release |

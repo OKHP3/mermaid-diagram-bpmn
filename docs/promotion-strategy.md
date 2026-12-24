@@ -4,6 +4,15 @@ Status snapshot and decision memo. Written 2026-08-06. Supersede this file's "cu
 
 ---
 
+## Update: 2026-12-23
+
+Read this before using anything below. The rest of this memo is the 2026-08-06 record.
+
+- The npm 404 is closed. `@okhp3/mermaid-diagram-bpmn@0.1.1` was published on 2026-08-06.
+- That release fails on Mermaid 13, and 0.2.0 is not published. Do not promote an install command until 0.2.0 is out.
+- [#9252](https://github.com/mermaid-js/mermaid/issues/9252) proposes a first-party BPMN diagram with the same keyword. See `docs/strategy.md`.
+- Public claim: "a documented BPMN 2.0 descriptive subset".
+
 ## Current state (as of 2026-08-06)
 
 - GitHub: [OKHP3/mermaid-diagram-bpmn](https://github.com/OKHP3/mermaid-diagram-bpmn) at 4 stars, 0 forks, 0 watchers. Normal for a three-month solo prototype, not itself a signal of a problem.
@@ -45,11 +54,11 @@ Not bpmn-js (GUI toolkit, different category) or draw.io/PlantUML (already scope
 | LinkedIn posts read as self-promotion to an enterprise-architecture professional network | Build-in-public narrative, not launch announcement. Link in a comment, not the opening line. Space posts out and mix with non-project content |
 | ~~BP-SKILL differentiation claim (an unsupported zero-coverage and ecosystem-size assertion)~~ — **retired 2026-08-07**: at least two BABOK-implementing skill packages were found; claim has been removed from all user-visible app copy; defensible claim is "lifecycle-complete, BPMN-integrated" | Do not reuse the retired uniqueness or ecosystem-size assertions in any external post; use the corrected positioning in `docs/strategy.md` §BP-SKILL positioning |
 | npm 404 undermines trust with Mermaid maintainers and technical reviewers, the exact audience deciding between two proposals | Publish to npm before any further promotion push |
-| Personal brand posting bleeds into BFS/enterprise-architecture day-job identity on LinkedIn | Keep examples generic, no BFS references, consistent with existing personal/work separation practice |
+| Personal brand posting bleeds into the day-job identity on LinkedIn | Keep examples generic, no employer references, consistent with existing personal/work separation practice |
 
 ## Next actions
 
-- [ ] Fire `publish-npm.yml` via `workflow_dispatch` (dry_run: false) or cut a GitHub Release to close the npm 404. Highest-leverage item; already blocking a live, public link.
+- [x] (0.1.1, 2026-08-06) Fire `publish-npm.yml` via `workflow_dispatch` (dry_run: false) or cut a GitHub Release to close the npm 404. Highest-leverage item; already blocking a live, public link.
 - [ ] Check #7699, #2623, #660 for maintainer replies since 2026-08-05.
 - [x] ~~Re-verify the retired BABOK coverage figure~~ — claim retired 2026-08-07; corrected positioning ("lifecycle-complete, BPMN-integrated") in place across all user-visible app copy.
 - [ ] Once npm is live, run `okhp3-linkedin-angles` against the repo plus the #7699 engagement to seed candidate post angles.

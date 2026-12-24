@@ -13,6 +13,18 @@ No results were assumed from prior session notes.
 ---
 
 
+## Source update: 2026-12-23
+
+This entry describes the source. It is not a new maturity review, and the table below keeps its date.
+
+| Capability area | State in source | Evidence |
+|---|---|---|
+| Language | The documented descriptive subset, events with triggers, data and artifacts. Every line is read or reported | `bpmn-parser-language.test.ts`, [DSL spec](../app/docs/dsl-spec.md) |
+| Layout | One column grid across pools and lanes, routed connectors, wrapped labels | `bpmn-layout-invariants.test.ts` |
+| Mermaid host | `mermaid@13.0.0` through `registerPlugins()` | `bpmn-plugin-integration.test.ts` |
+| Published package | 0.1.1 fails on Mermaid 13. 0.2.0 is not published | npm; [compatibility record](mermaid-compatibility.md) |
+| Coverage | See the [coverage table](../app/docs/conformance.md) | Not a conformance claim |
+
 ## Current maturity verdict — 2026-08-22
 
 **Approve with limits:** the technical prototype and static distribution experience are supported within the documented descriptive subset. Mature, adoption-ready positioning is **not supported**. See the dated [claim and evidence ledger](maturity-evidence-baseline-2026-08-22.md#claim-and-evidence-ledger) for the fresh results, analytical review, blockers, and public checks.

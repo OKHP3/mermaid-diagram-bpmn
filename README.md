@@ -8,29 +8,40 @@ This repository contains three related assets:
 
 2. **A React playground app** — live parser, SVG renderer, DSL reference, architecture notes, roadmap, Agent Skills browser, and individual skill detail pages. Deployed at [okhp3.github.io/mermaid-diagram-bpmn](https://okhp3.github.io/mermaid-diagram-bpmn/).
 
-3. **BP-SKILL v0.3** — a 15-skill Business Process Agent Skill Suite packaged in the Agent Skills open standard. The repository also carries three supplemental/meta packages used for process capture, handoff packaging, and skill promotion. `bpmn-beta` is the visual output layer of a broader business process documentation methodology.
+3. **BP-SKILL v0.3** — a 15-skill Business Process Agent Skill Suite packaged in the Agent Skills open standard. The repository also carries four supplemental packages outside the 15-skill pipeline. `bpmn-beta` is the visual output layer of a broader business process documentation methodology.
 
 ---
 
 ## Current status
 
-**The Mermaid 13 adapter is available from source. The published 0.1.1 package uses the legacy plugin API.**
+**The source targets `mermaid@13.0.0`. It is not yet published.** The npm release, 0.1.1, does not work on Mermaid 13: npm installs it without a warning, and it then fails with `plugin.parse is not a function`. Use Mermaid 12.4.1 with 0.1.1, or build 0.2.0 from this source.
 
 | Area | Status |
 |---|---|
-| Core BPMN primitives | Working |
-| Hand-written line parser | Working |
-| Direct SVG renderer, no `bpmn-js` runtime dependency | Working |
-| Pool and lane containment | Experimental |
-| Message flows | Experimental |
-| Mermaid External Diagram adapter | `@okhp3/mermaid-diagram-bpmn@0.2.0` source build, browser-tested against `mermaid@13.0.0` |
-| Langium grammar | Roadmap |
-| Live theme variables and plain text output | Covered by strict host tests |
-| Upstream Mermaid core PR | Future, after v1.0 stabilizes |
+| Language | A documented BPMN 2.0 descriptive subset. Unstable before 1.0 |
+| Errors | Every line is read or reported, with line and column |
+| Layout | One column grid across pools and lanes, routed connectors, wrapped labels |
+| Mermaid plugin | 0.2.0 source candidate (`DiagramPlugin`), tested against `mermaid@13.0.0` |
+| Output | SVG in the host theme, and a text view |
+| npm | 0.1.1 published (legacy API). 0.2.0 not published |
+| Upstream Mermaid | Not decided. See [#9252](https://github.com/mermaid-js/mermaid/issues/9252) |
 
-`bpmn-beta` is not yet a production Mermaid plugin, not a full BPMN 2.0 implementation, not an executable BPMN engine, and not a BPMN XML round-trip tool.
+It is not a BPMN engine and does not read or write BPMN XML. The [maturity baseline of 2026-08-22](docs/maturity-evidence-baseline-2026-08-22.md) records an earlier version; it does not show external adoption.
 
-The current maturity evidence baseline (2026-08-22) records the distinction between supported local capabilities, provisional user/accessibility and upstream claims, and blocked adoption paths.
+---
+
+## What it draws
+
+| Group | Elements |
+|---|---|
+| Events | Start, intermediate, throw, boundary (interrupting or not), end, with BPMN triggers |
+| Activities | Seven task types and the plain task, sub-processes (collapsed and expanded), call activities |
+| Gateways | Exclusive, parallel, inclusive, event-based, complex |
+| Flows | Sequence, conditional, default, message, association |
+| Data and artifacts | Data objects, inputs, outputs, collections, data stores, notes, groups |
+| Participants | Pools, including pools without contents, and lanes (one level) |
+
+**Not drawn:** event sub-processes, transactions, loop and multi-instance markers, nested lanes, vertical layout, choreography and conversation diagrams. The [coverage table](app/docs/conformance.md) compares this with BPMN 2.0.2 Table 2.1. The [DSL specification](app/docs/dsl-spec.md) has the syntax.
 
 ---
 
@@ -53,7 +64,7 @@ pnpm run plugin:build
 pnpm --dir lib/bpmn-plugin pack
 ```
 
-Install the tarball and its exact peer in your consuming project. See the [package guide](lib/bpmn-plugin/README.md) for the install command and browser example. For the existing npm release, pair plugin 0.1.1 with Mermaid 12.4.1. It cannot render on the new host.
+Install the tarball and its exact peer in your consuming project. See the [package guide](lib/bpmn-plugin/README.md) for the install command and browser example. For the existing npm release, pair plugin 0.1.1 with Mermaid 12.4.1. It cannot render on Mermaid 13.
 
 ```typescript
 import mermaid from 'mermaid';
@@ -73,40 +84,46 @@ const { text } = await mermaid.render('review-text', source, { format: 'ascii' }
 
 The host demo lets readers copy a text view of the participants, tasks and connections. Use the original `.mmd` source to edit or recreate the diagram.
 
+Both `bpmn-beta` spellings are read (the one above and the indented one in [#9252](https://github.com/mermaid-js/mermaid/issues/9252)). If Mermaid ships its own diagram with this keyword, register this plugin with `mermaid.registerPlugins([bpmnPlugin], { replace: true })` to keep using it.
+
 See the [Plugin Setup page](https://okhp3.github.io/mermaid-diagram-bpmn/plugin) for the full guide including version compatibility, testing notes, and DSL reference links.
 
 ---
 
-## What bpmn-beta looks like
+## A sample
 
 ```text
 bpmn-beta
-accTitle: Purchase Order Approval
+title Order fulfillment
 
-pool company "Company" {
-  lane requester "Requester" {
-    start     s1  "Need Identified"
-    task:user t1  "Submit Purchase Request"
+pool shop "Web Shop" {
+  lane sales "Sales" {
+    start:message s1 "Order received"
+    task:user t1 "Check order"
+    xor g1 "In stock?"
+    task:send t2 "Decline order"
+    end e1 "Declined"
   }
-
-  lane manager "Manager" {
-    task:user t2  "Review Request"
-    xor       g1  "Approved?"
-    end       e2  "Rejected"
+  lane stock "Warehouse" {
+    task:manual t3 "Pack goods"
+    boundary:timer b1 "2 days" on t3 non-interrupting
+    task:send t4 "Warn of delay"
+    end e3 "Warned"
+    end e2 "Shipped"
   }
-
-  lane procurement "Procurement" {
-    task:service t3  "Create Purchase Order"
-    end          e1  "PO Issued"
-  }
-
-  s1 --> t1
-  t1 --> t2
-  t2 --> g1
+  s1 --> t1 --> g1
   g1 --> t3: "yes"
-  g1 --> e2: "no"
-  t3 --> e1
+  g1 ==> t2: "no"
+  t2 --> e1
+  t3 --> e2
+  b1 --> t4 --> e3
 }
+
+pool customer "Customer"
+
+customer ~~> s1: "order"
+t2 ~~> customer: "refusal"
+t4 ~~> customer: "delay notice"
 ```
 
 Paste this into the [live playground](https://okhp3.github.io/mermaid-diagram-bpmn/playground) to see the SVG output. If a deep link is unavailable in a static host, use the [root app](https://okhp3.github.io/mermaid-diagram-bpmn/) and open Playground from the app navigation.
@@ -135,7 +152,7 @@ See [docs/strategy.md](./docs/strategy.md#okhp³-visual-language-stack) for the 
 | [Root app](https://okhp3.github.io/mermaid-diagram-bpmn/) | GitHub Pages application shell |
 | [Agent Skills Browser](https://okhp3.github.io/mermaid-diagram-bpmn/skills) | Browse, explore, and download the BP-SKILL suite |
 | [DSL Reference](https://okhp3.github.io/mermaid-diagram-bpmn/dsl) | Element vocabulary and syntax rules |
-| [Architecture](https://okhp3.github.io/mermaid-diagram-bpmn/architecture) | Parser design, renderer decisions, plugin path |
+| [Architecture](https://okhp3.github.io/mermaid-diagram-bpmn/architecture) | Parser, layout, drawing and plugin design |
 | [Roadmap](https://okhp3.github.io/mermaid-diagram-bpmn/roadmap) | What ships next |
 | [Replit dev surface](https://replit.com/t/overkill-hill/repls/BPMN-for-Mermaid) | Active development workspace |
 | [Notion book spine](https://www.notion.so/overkillhill/BPMN-for-Mermaid-bpmn-beta-Diagram-Type-Proposal-357812e0ced481c88b20d2eb493dc775) | PRD, DSL spec, decisions, and project tracker |
@@ -152,9 +169,9 @@ See [docs/strategy.md](./docs/strategy.md#okhp³-visual-language-stack) for the 
 |---|---|
 | BPMN standard home | https://www.bpmn.org/ |
 | OMG BPMN 2.0.2 specification | https://www.omg.org/spec/BPMN/2.0.2/PDF |
-| Specification PDF in this repo | [app/standards/OMG-BPMN-2.0.2-formal-specification.pdf](./app/standards/OMG-BPMN-2.0.2-formal-specification.pdf) |
-| BPMN compliance reference | [app/standards/BPMN-SPEC-REFERENCE.md](./app/standards/BPMN-SPEC-REFERENCE.md) |
-| Mermaid compatibility notes | [app/docs/mermaid-compatibility.md](./app/docs/mermaid-compatibility.md) |
+| Specification PDF in this repo | [app/standards/omg-bpmn-2.0.2-formal-specification.pdf](./app/standards/omg-bpmn-2.0.2-formal-specification.pdf) |
+| BPMN compliance reference | [app/standards/bpmn-spec-reference.md](./app/standards/bpmn-spec-reference.md) |
+| Mermaid compatibility notes | [docs/mermaid-compatibility.md](./docs/mermaid-compatibility.md) |
 | DSL specification | [app/docs/dsl-spec.md](./app/docs/dsl-spec.md) |
 
 ---
@@ -168,7 +185,8 @@ mermaid-diagram-bpmn/
       data/skills-registry.ts  Canonical skill data
       pages/AgentSkills.tsx    Skills browser page
       pages/SkillDetail.tsx    Individual skill detail page
-      lib/                     Parser, layout, renderer, plugin adapter
+      lib/                     Parser, layout, router, scene, renderer, plugin
+    examples/                  Canonical bpmn-beta examples
     public/
       skills/                  Generated SKILL.md files
       context/                 Generated variable layer templates
@@ -231,11 +249,11 @@ The repository also contains support/meta skills and two recommended, not-yet-co
 
 **It is:**
 
-- A readable DSL for a BPMN 2.0 descriptive process-modeling subset
+- A readable DSL for a documented BPMN 2.0 descriptive subset
 - Text-first and Git-native
 - Designed to work inside a Markdown code fence
 - AI-generatable and intended to reduce syntax repair loops
-- A Mermaid diagram-type contribution proposal
+- An external Mermaid diagram plugin, and a possible basis for an upstream contribution
 
 **It is not:**
 
@@ -243,7 +261,7 @@ The repository also contains support/meta skills and two recommended, not-yet-co
 - BPMN XML import or export
 - Full BPMN 2.0 conformance
 - A process engine or token simulator
-- A production Mermaid plugin yet
+- A stable 1.0 language yet
 
 ---
 

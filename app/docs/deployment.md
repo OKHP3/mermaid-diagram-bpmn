@@ -23,7 +23,7 @@ The application can be deployed to any static hosting service that supports:
 pnpm --filter @workspace/mermaid-diagram-bpmn run build
 ```
 
-Output is emitted to `artifacts/mermaid-diagram-bpmn/dist/`.
+Output is emitted to `app/dist/public/`.
 
 The build is fully static — no environment variables, no secrets, no runtime configuration.
 
@@ -42,17 +42,17 @@ Both must pass before deploying.
 
 ### GitHub Pages (current public demo)
 
-The app is deployed automatically to GitHub Pages on every push to `main` via `.github/workflows/deploy.yml`.
+The app is deployed automatically to GitHub Pages on every push to `main` via `.github/workflows/deploy-gh-pages.yml`.
 
 **Live URL:** `https://okhp3.github.io/mermaid-diagram-bpmn`
 
 The Vite build uses `base: '/mermaid-diagram-bpmn/'` to match the GitHub Pages subpath.
 
-**Note:** The CI/CD pipeline does not currently run tests before deploying. This is a known gap (TD-007). Until fixed, broken code can deploy to the public URL.
+The workflow runs release gates, typecheck, tests and content checks before it deploys. See the workflow file for the current list.
 
 ### Replit Deployments (development)
 
-The app runs on Replit via the `artifacts/mermaid-diagram-bpmn: web` workflow on the port assigned by the `PORT` environment variable.
+The app runs on Replit via its web workflow on the port assigned by the `PORT` environment variable.
 
 Development workflow:
 ```bash
@@ -77,42 +77,29 @@ location /mermaid-diagram-bpmn/ {
 
 ## GitHub Actions workflow
 
-Current workflow: `.github/workflows/deploy.yml`
-
-```yaml
-# Triggered on: push to main
-# Steps:
-#   1. Install dependencies (pnpm)
-#   2. Build (vite build)
-#   3. Deploy to GitHub Pages
-#
-# Known gap: no test pre-gate before build step (TD-007)
-```
-
-To add the test pre-gate (TD-007), insert before the build step:
-
-```yaml
-- name: Test
-  run: pnpm --filter @workspace/mermaid-diagram-bpmn run test
-```
+`.github/workflows/deploy-gh-pages.yml` is the source of truth for the steps. Publishing to npm is a
+separate, manually approved workflow: `.github/workflows/publish-npm.yml`.
 
 ---
 
-## npm package (not yet published)
+## npm package
 
-The `bpmn-plugin.ts` module is designed to be published as `mermaid-diagram-bpmn` on npm. This is tracked as BL-013 in the backlog.
+The package source is `lib/bpmn-plugin/`, published as `@okhp3/mermaid-diagram-bpmn`.
 
-When publishing:
-1. Update `package.json` with `name`, `exports`, `main`, `types`, `files`
-2. Add `"publishConfig": { "access": "public" }`
-3. Build and verify: `pnpm pack --dry-run`
-4. Publish: `pnpm publish`
+- Version 0.1.1 is on npm. It uses the earlier Mermaid API. It installs next to Mermaid 13 without a
+  warning and then fails with `plugin.parse is not a function`.
+- Version 0.2.0 is a source candidate for `mermaid@13.0.0`. It is not yet published.
 
-The plugin exports:
+The 0.2.0 plugin is registered like this:
+
 ```ts
-import { bpmnPlugin } from 'mermaid-diagram-bpmn';
-await mermaid.registerExternalDiagrams([bpmnPlugin]);
+import mermaid from 'mermaid';
+import { bpmnPlugin } from '@okhp3/mermaid-diagram-bpmn';
+
+mermaid.registerPlugins([bpmnPlugin]);
 ```
+
+See [the release checklist](./release-checklist.md) before any publish.
 
 ---
 
@@ -122,4 +109,4 @@ await mermaid.registerExternalDiagrams([bpmnPlugin]);
 |---|---|---|---|
 | Development | Replit preview pane | Manual workflow start | Active |
 | Public demo | `okhp3.github.io/mermaid-diagram-bpmn` | Push to main | Active |
-| npm package | `npm install mermaid-diagram-bpmn` | Manual publish | Not yet published |
+| npm package | `@okhp3/mermaid-diagram-bpmn` | Manual publish | 0.1.1 published (fails on Mermaid 13); 0.2.0 not yet published |

@@ -24,7 +24,7 @@ const KNOWN_LIMITS = [
     id: "node-subset",
     label: "Descriptive BPMN subset",
     detail:
-      "Use plain start, intermediate, and end events, task markers, exclusive, parallel, and inclusive gateways, and collapsed subprocesses. Declare cross-pool message flows at the top level. Typed event markers, boundary events, call activities, data objects, and expanded subprocess blocks are outside the supported subset.",
+      "The source build draws events with triggers, boundary events, task types, sub-processes, call activities, five gateway kinds, data, notes, groups and message flows. Event sub-processes, transactions, loop and multi-instance markers and nested lanes are not supported. The npm 0.1.1 release covers much less.",
   },
   {
     id: "single-level-pools",
@@ -173,7 +173,8 @@ pnpm --dir lib/bpmn-plugin pack`}
             className="text-primary hover:underline"
           >
             plugin {LEGACY_NPM_VERSION} on npm
-          </a>.
+          </a>. It does not work on Mermaid {MERMAID_VERSION_TARGET}: npm installs it without a warning,
+          and it then fails with <code className="font-mono text-xs">plugin.parse is not a function</code>.
         </p>
         <CodeBlock
           testId="code-install-legacy"
@@ -215,7 +216,7 @@ s1 --> t1</pre>
   import { bpmnPlugin } from './bpmn-plugin.mjs';
 
   mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
-  await mermaid.registerExternalDiagrams([bpmnPlugin]);
+  await mermaid.registerPlugins([bpmnPlugin]);
   await mermaid.run();
 </script>`}
         />
@@ -225,10 +226,11 @@ s1 --> t1</pre>
       <Section title="Register with Mermaid 13" testId="section-register">
         <p className="text-sm text-muted-foreground mb-4">
           Call{" "}
-          <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">registerExternalDiagrams</code>{" "}
+          <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">registerPlugins</code>{" "}
           once, then call <code>mermaid.run()</code> to render{" "}
           <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">bpmn-beta</code> source
-          in elements with the <code>mermaid</code> class.
+          in elements with the <code>mermaid</code> class. If Mermaid ships its own diagram with this keyword,
+          pass <code className="font-mono text-xs">{"{ replace: true }"}</code> as the second argument to keep this plugin.
         </p>
         <CodeBlock
           language="typescript"
@@ -237,7 +239,7 @@ s1 --> t1</pre>
 import { bpmnPlugin } from '@okhp3/mermaid-diagram-bpmn';
 
 mermaid.initialize({ startOnLoad: false });
-await mermaid.registerExternalDiagrams([bpmnPlugin]);
+await mermaid.registerPlugins([bpmnPlugin]);
 await mermaid.run();`}
         />
       </Section>
@@ -412,7 +414,7 @@ expect(installedMermaidVersion).toBe(MERMAID_VERSION_TARGET); // '${MERMAID_VERS
               href: "/mermaid-host-demo",
               label: "Live Host Demo",
               external: false,
-              desc: "Browser-verified proof of registerExternalDiagrams() in action",
+              desc: "The plugin running inside Mermaid in your browser",
             },
             {
               href: "https://github.com/OKHP3/mermaid-diagram-bpmn",
@@ -436,7 +438,7 @@ expect(installedMermaidVersion).toBe(MERMAID_VERSION_TARGET); // '${MERMAID_VERS
               href: "https://mermaid.js.org/community/plugin-makers-guide.html",
               label: "Mermaid plugin maker's guide",
               external: true,
-              desc: "Mermaid's official guide to registerExternalDiagrams()",
+              desc: "Mermaid's official guide to writing diagram plugins",
             },
             {
               href: "/release",

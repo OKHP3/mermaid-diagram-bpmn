@@ -122,8 +122,8 @@ See `docs/version-checklist.md` V1.0 for the full criterion list.
 - Full BPMN 2.0 execution semantics
 - Choreography diagrams
 - Conversation diagrams
-- Event subprocesses
-- Complex gateways
+- Event sub-processes and transactions
+- Loop and multi-instance markers
 - bpmn-js runtime dependency
 
 ---
@@ -137,7 +137,8 @@ See `docs/version-checklist.md` V1.0 for the full criterion list.
 | `bpmn-parser.ts` | Active development | Coordinate first |
 | `bpmn-layout.ts` | Active development | Coordinate first |
 | `bpmn-renderer.tsx` | Active development | Coordinate first |
-| `bpmn-plugin.ts` | Source-verified + published | `bpmn-plugin-integration.test.ts` passes; `@okhp3/mermaid-diagram-bpmn@0.1.1` published to npm |
+| `bpmn-scene.ts`, `bpmn-router.ts`, `bpmn-text.ts` | Active development | Coordinate first |
+| `bpmn-plugin.ts` | Source-verified for Mermaid 13 | `bpmn-plugin-integration.test.ts`. `@okhp3/mermaid-diagram-bpmn@0.1.1` was published with the earlier API and fails on Mermaid 13; 0.2.0 is not published |
 | `bpmn-styles.ts` | Stable | Yes |
 | `bpmn-examples.ts` | Stable | Yes (add examples) |
 | Tests | Active | Yes — more is better |

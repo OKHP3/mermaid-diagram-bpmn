@@ -29,7 +29,7 @@ const CONTRIBUTE_LINKS = [
   { label: "GitHub issue #7699 — Native BPMN 2.0 support", url: "https://github.com/mermaid-js/mermaid/issues/7699" },
   { label: "GitHub issue #2623 — BPMN support discussion", url: "https://github.com/mermaid-js/mermaid/issues/2623" },
   { label: "GitHub issue #660 — Older BPMN diagram request", url: "https://github.com/mermaid-js/mermaid/issues/660" },
-  { label: "Mermaid — registerDiagram() API docs", url: "https://mermaid.js.org/config/theming.html" },
+  { label: "Mermaid plugin maker's guide", url: "https://mermaid.ai/open-source/community/plugin-makers-guide.html" },
   { label: "OMG BPMN 2.0 specification", url: "https://www.omg.org/spec/BPMN/" },
   { label: "bpmn.org", url: "https://www.bpmn.org/" },
 ];
@@ -231,14 +231,14 @@ export default function About() {
         </p>
         <div className="flex flex-col gap-3">
           {[
-            { label: "Not an official Mermaid diagram type", intentional: false, note: "The plugin adapter (@okhp3/mermaid-diagram-bpmn) registers via registerExternalDiagrams() and is source-verified against mermaid.render(). Upstream core inclusion requires community review and is not yet proposed." },
+            { label: "Not an official Mermaid diagram type", intentional: false, note: "The plugin adapter (@okhp3/mermaid-diagram-bpmn) registers with mermaid.registerPlugins() and is tested against mermaid.render() on Mermaid 13. It is not yet published. This project has not proposed it for Mermaid core. Mermaid issue #9252 proposes a first-party diagram with the same keyword." },
             { label: "Parser is hand-written", intentional: false, note: "The external plugin retains this parser. A core migration depends on maintainer direction; current guidance targets Chevrotain." },
-            { label: "Pool/lane layout is approximate", intentional: false, note: "Pools and lanes render correctly (source-verified against mermaid.render()), but layout quality is prototype-grade — pool widths may not align and cross-lane routing is approximate. Verify output before relying on it." },
-            { label: "Message flow routing is experimental", intentional: false, note: "Message flows (~~>) and cross-pool routing are experimental. Class-level rendering works; routing geometry is approximate." },
+            { label: "The language is not stable", intentional: false, note: "Syntax may change before 1.0. Changes are recorded in the decision log." },
+            { label: "Some elements are missing", intentional: false, note: "No event sub-processes, transactions, loop or multi-instance markers, or nested lanes." },
             { label: "No BPMN XML import/export", intentional: true, note: "Intentional for v1. User writes lightweight DSL, not BPMN XML. XML is deliberately decoupled from diagram authoring." },
             { label: "No execution semantics", intentional: true, note: "Intentional. The target is descriptive diagramming, not workflow execution. This is also not in scope for a Mermaid diagram type." },
-            { label: "No formal conformance certification", intentional: true, note: "The project avoids claiming full BPMN 2.0 conformance. It targets the Descriptive Conformance sub-class only." },
-            { label: "Layout engine is prototype-grade", intentional: false, note: "Usable for prototype validation but will need improvement for production adoption. Constraint-based layout with dagre/ELK integration is planned." },
+            { label: "No formal conformance certification", intentional: true, note: "The project avoids claiming full BPMN 2.0 conformance. The claim is a documented BPMN 2.0 descriptive subset." },
+            { label: "Layout is left to right only", intentional: false, note: "Placement is automatic on one column grid. There is no vertical layout and no manual positioning. Check large diagrams before relying on them." },
           ].map((item, i) => (
             <div key={i} className="flex items-start gap-3 p-4 rounded-lg border border-border bg-card">
               <AlertTriangle size={13} className={`shrink-0 mt-0.5 ${item.intentional ? "text-primary/50" : "text-amber-600 dark:text-amber-400"}`} />
