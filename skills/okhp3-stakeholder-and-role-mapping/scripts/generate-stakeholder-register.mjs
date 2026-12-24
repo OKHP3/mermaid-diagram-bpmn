@@ -7,7 +7,8 @@
  * Exports: generateStakeholderRegister(pir: object): { valid, errors[], warnings[], register: object|null }
  */
 
-import { loadFile } from './parse-yaml-minimal.mjs';
+import { loadDocument } from './parse-yaml-minimal.mjs';
+import { toYaml } from './write-yaml-minimal.mjs';
 
 // ─── Engagement strategy derivation ──────────────────────────────────────────
 
@@ -62,14 +63,16 @@ export function generateStakeholderRegister(pir) {
       continue;
     }
 
+    if (!actor.type) warnings.push(`actors[${i}] "${actor.role_name}" has no type, so no engagement strategy was derived`);
+
     stakeholders.push({
       stakeholder_id: actor.role_id,
       name: actor.role_name,
       department: actor.department || 'Unspecified',
-      primary_role: actor.type || 'performer',
+      primary_role: actor.type || 'unspecified',
       interest: actor.interest || 'outcome quality',
       influence: actor.influence || 'medium',
-      engagement_strategy: deriveEngagement(actor.type),
+      engagement_strategy: actor.type ? deriveEngagement(actor.type) : 'Not determined: set the actor type in the PIR',
       notes: '',
     });
   }
@@ -107,11 +110,11 @@ if (process.argv[1]?.endsWith('generate-stakeholder-register.mjs')) {
   const file = process.argv[2];
   if (!file) {
     console.log('Usage: node scripts/generate-stakeholder-register.mjs <pir.yaml>');
-    console.log('Outputs the stakeholder register as JSON to stdout.');
+    console.log('Prints stakeholder-register.yaml to stdout.');
     process.exit(0);
   }
   try {
-    const pir = await loadFile(file);
+    const pir = await loadDocument(file);
     const result = generateStakeholderRegister(pir);
     if (!result.valid) {
       console.error('Error generating register:');
@@ -121,7 +124,7 @@ if (process.argv[1]?.endsWith('generate-stakeholder-register.mjs')) {
     if (result.warnings.length > 0) {
       result.warnings.forEach(w => console.warn(`[WARN] ${w}`));
     }
-    console.log(JSON.stringify(result.register, null, 2));
+    process.stdout.write(toYaml(result.register));
     process.exit(0);
   } catch (err) {
     console.error(`Error: ${err.message}`);

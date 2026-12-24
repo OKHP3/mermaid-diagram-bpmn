@@ -49,7 +49,7 @@ Derive a SIPOC table from a validated PNS and render it as a Markdown document. 
 
 ## SIPOC Derivation Rules
 
-`scripts/generate-sipoc.mjs` derives the SIPOC table from the PNS:
+`scripts/generate-sipoc.mjs` derives the SIPOC table from the PNS and prints it as Markdown; redirect it to the file with `node scripts/generate-sipoc.mjs pns.yaml > sipoc.md`. It refuses a PNS with no activities.
 
 | Column | Source |
 |---|---|
@@ -64,7 +64,7 @@ Derive a SIPOC table from a validated PNS and render it as a Markdown document. 
 ## Output Format
 
 ```markdown
-## SIPOC — Purchase Order Approval
+## SIPOC: Purchase Order Approval (proc-purchase-approval)
 
 | Suppliers | Inputs | Process Steps | Outputs | Customers |
 |---|---|---|---|---|
@@ -78,7 +78,7 @@ Derive a SIPOC table from a validated PNS and render it as a Markdown document. 
 
 - Suppliers and Customers: deduplicated, one per row
 - Process column: numbered in sequence order, each step a single imperative statement
-- Long step lists: truncate to the top 7–9 core activities for readability; note total step count below table
+- Long step lists: the script lists every step. If the page needs 7 to 9 core activities, shorten the table by hand and note the total step count below it
 - Empty cells: leave blank (do not write "N/A")
 
 ---
@@ -131,7 +131,7 @@ No `evals/evals.json` exists for this skill yet, and none of the five root-level
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a discovery-time boundary against `okhp3-stakeholder-and-role-mapping` — both skills can answer "who's involved," but this one summarizes the process, not the engagement plan. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
-Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read); the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. Classified minor per the versioning table.
+Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read); the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. The command line prints the Markdown table and refuses a PNS with no activities. Classified minor per the versioning table.
 
 ---
 

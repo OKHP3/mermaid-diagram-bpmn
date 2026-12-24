@@ -57,8 +57,8 @@ Orchestrate the full validation suite across all BP-SKILL process artifacts and 
 | V5 | error | pns.yaml | Every KPI must have non-empty formula and data_source |
 | V6 | error | pns.yaml | Every decision_point must have ≥2 outcomes; every exception_path must have non-empty handling |
 | V7 | warning | pns.yaml | controls_and_compliance is empty; activities not covered by any control |
-| V8 | error | pir.yaml | PIR completeness_score ≥ 70; ready_for_narrative = true |
-| V9 | warning | bpmn-beta.mmd | bpmn-beta file present; every line reads without errors or connection warnings; diagram has at least one pool or lane |
+| V8 | error | pir.yaml | The PIR passes `validate-pir.mjs`, its computed completeness score is ≥ 70, and its `process_id` is the PNS's. A score stored in the file is not read |
+| V9 | error | bpmn-beta.mmd | A diagram is given, reads without errors and has elements and flows. Connection warnings and a missing pool or lane are warnings |
 
 ---
 
@@ -77,6 +77,8 @@ Publication gate: **Band A or B** (score ≥ 75) → `ready_for_publication: tru
 
 ## Validation Report Schema
 
+`--out validation-report.yaml` writes the report. Without `--out` the command prints only the score, verdict and findings, and writes no file.
+
 `validation-report.yaml` contains:
 - `process_id`: from PIR
 - `validation_date`, `validated_by_role`
@@ -92,16 +94,18 @@ Publication gate: **Band A or B** (score ≥ 75) → `ready_for_publication: tru
 
 ## Orchestration Workflow
 
-`node scripts/run-validation-suite.mjs --pir <pir.yaml> --pns <pns.yaml> [--bpmn <bpmn.mmd>]` executes in order:
+`node scripts/run-validation-suite.mjs --pir pir.yaml --pns pns.yaml --bpmn bpmn-beta.mmd --out validation-report.yaml [--by <role>]` executes in order:
 
 1. Validate PIR: run `validate-pir.mjs`; record V8 pass/fail
 2. Validate PNS: run `validate-pns.mjs`; record V1–V7 findings
 3. Score PNS: run `score-pns-quality.mjs`; record weighted score
 4. Score PIR: run `score-intake-completeness.mjs`; record completeness score
-5. Check the diagram (if present) with `scripts/bpmn-beta-reader.mjs`; record V9 pass/fail
+5. Check the diagram with `scripts/bpmn-beta-reader.mjs`; record V9 pass/fail. Without `--bpmn`, V9 fails
 6. Compute composite score: weighted average across artifact scores
 7. Classify band: assign A/B/C/D based on composite score
-8. Set `ready_for_publication`: true only if band A or B and no V1/V2/V3/V5/V6 errors
+8. Set `ready_for_publication`: true only if band A or B and no V1/V2/V3/V5/V6/V8/V9 errors
+
+The suite does not compare the diagram's steps with the PNS activities. Check that by hand.
 
 ---
 
@@ -145,7 +149,7 @@ This skill orchestrates the validators (`validate-pir.mjs`, `validate-pns.mjs`) 
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the orchestrator fallback instruction, and a sharper discovery-time boundary against single-artifact validation. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
-Version 0.3.0 changes V9 to read the diagram with the same reader as `okhp3-visual-process-modeling`, so unreadable lines are reported. Classified minor per the versioning table.
+Version 0.3.0 changes V9 to read the diagram with the same reader as `okhp3-visual-process-modeling`, so unreadable lines are reported. The suite runs the PIR and PNS checks itself, needs a diagram without errors before it says ready, and writes the report with `--out`. Classified minor per the versioning table.
 
 ---
 

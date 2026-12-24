@@ -5,12 +5,14 @@
  * from an as-is process YAML.
  *
  * Usage: node analyze-gaps.mjs <as-is-process.yaml>
- * Prints gap-analysis content as JSON. It checks some of the patterns in SKILL.md
+ * Prints gap-analysis.yaml content. It checks some of the patterns in SKILL.md
  * (the table marks which). A person reviews the rest.
  * Named exports: analyzeGaps(asIs) → { valid, errors, warnings, gaps, exceptionCatalog, summary }
  */
 
-import { loadFile } from './parse-yaml-minimal.mjs';
+import { writeFileSync } from 'node:fs';
+import { loadDocument } from './parse-yaml-minimal.mjs';
+import { toYaml } from './write-yaml-minimal.mjs';
 
 /**
  * @param {object} asIs - Parsed as-is-process.yaml object
@@ -122,6 +124,24 @@ export function analyzeGaps(asIs) {
     );
   }
 
+  // What the capture already recorded as a gap or left open is not dropped here.
+  const SEVERITIES = ['critical', 'major', 'minor', 'observation'];
+  for (const found of Array.isArray(asIs.identified_gaps) ? asIs.identified_gaps : []) {
+    const entry = typeof found === 'object' && found ? found : { description: String(found) };
+    const severity = String(entry.severity ?? '').toLowerCase();
+    if (entry.severity && !SEVERITIES.includes(severity)) warnings.push(`identified gap has unknown severity "${entry.severity}"; counted as major`);
+    const steps = entry.affected_steps ?? entry.step_id ?? entry.step ?? [];
+    addGap(
+      entry.gap_type || entry.type || 'execution', SEVERITIES.includes(severity) ? severity : 'major', null,
+      entry.description || entry.gap || JSON.stringify(entry),
+      entry.root_cause || 'Recorded during as-is capture', entry.impact || '',
+      entry.recommended_action || 'Decide how to close this gap'
+    );
+    gaps.at(-1).affected_steps = Array.isArray(steps) ? steps : [steps];
+    if (entry.id || entry.gap_id) gaps.at(-1).source_ref = entry.id || entry.gap_id;
+  }
+  const openQuestions = Array.isArray(asIs.open_questions) ? asIs.open_questions : [];
+
   const counts = { critical: 0, major: 0, minor: 0, observation: 0 };
   for (const found of [...gaps, ...exceptionCatalog]) counts[found.severity] = (counts[found.severity] || 0) + 1;
 
@@ -139,6 +159,7 @@ export function analyzeGaps(asIs) {
     warnings,
     gaps,
     exceptionCatalog,
+    openQuestions,
     summary,
   };
 }
@@ -146,24 +167,29 @@ export function analyzeGaps(asIs) {
 // ─── CLI entrypoint ──────────────────────────────────────────────────────────
 if (process.argv[1]?.endsWith('analyze-gaps.mjs')) {
   const { basename } = await import('node:path');
-  const filePath = process.argv[2];
-  if (!filePath) {
-    console.error('Usage: node analyze-gaps.mjs <as-is-process.yaml>');
+  const [filePath, flag, catalogPath] = process.argv.slice(2);
+  if (!filePath || (flag && (flag !== '--exception-catalog' || !catalogPath))) {
+    console.error('Usage: node analyze-gaps.mjs <as-is-process.yaml> [--exception-catalog exception-catalog.yaml]');
     process.exit(1);
   }
   try {
-    const asIs = await loadFile(filePath);
+    const asIs = await loadDocument(filePath);
+    if (!Array.isArray(asIs.steps) || !asIs.steps.length) throw new Error(`${filePath} has no steps[], so there is nothing to analyze`);
     const result = analyzeGaps(asIs);
     if (!result.valid) throw new Error(result.errors.join('; '));
     for (const w of result.warnings) console.warn('WARN:', w);
-    console.log(JSON.stringify({
+    if (catalogPath) {
+      writeFileSync(catalogPath, toYaml({ process_id: asIs.process_id || '', exception_catalog: result.exceptionCatalog }));
+    }
+    process.stdout.write(toYaml({
       gap_analysis_version: '0.1',
       process_id: asIs.process_id || '',
       source_artifact: basename(filePath),
       gaps: result.gaps,
       exception_catalog: result.exceptionCatalog,
+      open_questions: result.openQuestions,
       summary: result.summary,
-    }, null, 2));
+    }));
   } catch (error) {
     console.error('ERROR:', error.message);
     process.exit(1);

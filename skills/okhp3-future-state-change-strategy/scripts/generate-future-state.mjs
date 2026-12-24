@@ -9,7 +9,8 @@
  * Named exports: generateFutureState(gapAnalysis) → { valid, errors, warnings, futureState }
  */
 
-import { loadFile } from './parse-yaml-minimal.mjs';
+import { loadDocument } from './parse-yaml-minimal.mjs';
+import { toYaml } from './write-yaml-minimal.mjs';
 
 /**
  * @param {object} gapAnalysis - Parsed gap-analysis.yaml object
@@ -39,18 +40,32 @@ export function generateFutureState(gapAnalysis) {
     compliance: 'add',
   };
 
-  const changeItems = gaps
-    .filter(g => g.severity === 'critical' || g.severity === 'major')
-    .map((g, i) => ({
-      change_item_id: `ci-${String(i + 1).padStart(3, '0')}`,
-      change_type: CHANGE_TYPE_MAP[g.gap_type] || 'modify',
-      description: g.recommended_action || `Resolve gap: ${g.description}`,
-      effort: g.severity === 'critical' ? 'high' : 'medium',
-      risk: g.severity === 'critical' ? 'medium' : 'low',
-      dependencies: [],
-      owner_role: '',
-      source_gap_id: g.gap_id,
-    }));
+  const exceptions = Array.isArray(gapAnalysis.exception_catalog) ? gapAnalysis.exception_catalog : [];
+  const urgent = (entry) => entry.severity === 'critical' || entry.severity === 'major';
+  const item = (entry, type, description, source) => ({
+    change_type: type,
+    description,
+    effort: entry.severity === 'critical' ? 'high' : 'medium',
+    risk: entry.severity === 'critical' ? 'medium' : 'low',
+    dependencies: [],
+    owner_role: '',
+    ...source,
+  });
+  const changeItems = [
+    ...gaps.filter(urgent).map((g) => item(g, CHANGE_TYPE_MAP[g.gap_type] || 'modify',
+      g.recommended_action || `Resolve gap: ${g.description}`, { source_gap_id: g.gap_id, source_description: g.description || '' })),
+    ...exceptions.filter(urgent).map((e) => item(e, 'add',
+      e.recommended_action || `Define handling: ${e.description}`, { source_exception_id: e.exception_id, source_description: e.description || '' })),
+  ].map((entry, i) => ({ change_item_id: `ci-${String(i + 1).padStart(3, '0')}`, ...entry }));
+
+  // Everything that did not become a change item stays on the list as open.
+  const openItems = [
+    ...gaps.filter((g) => !urgent(g)).map((g) => ({ source_gap_id: g.gap_id, severity: g.severity || 'unrated', description: g.description || '' })),
+    ...exceptions.filter((e) => !urgent(e)).map((e) => ({ source_exception_id: e.exception_id, severity: e.severity || 'unrated', description: e.description || '' })),
+    ...(Array.isArray(gapAnalysis.open_questions) ? gapAnalysis.open_questions : [])
+      .map((q) => ({ description: typeof q === 'string' ? q : q?.question || q?.description || JSON.stringify(q) })),
+  ];
+  if (openItems.length) warnings.push(`${openItems.length} item(s) have no change item and are listed in open_items`);
 
   const futureState = {
     future_state_version: '0.1',
@@ -62,6 +77,7 @@ export function generateFutureState(gapAnalysis) {
     to_be_steps: [],
     open_assumptions: [],
     change_items: changeItems,
+    open_items: openItems,
   };
 
   return {
@@ -80,10 +96,12 @@ if (process.argv[1]?.endsWith('generate-future-state.mjs')) {
     process.exit(1);
   }
   try {
-    const result = generateFutureState(await loadFile(filePath));
+    const analysis = await loadDocument(filePath);
+    if (!Array.isArray(analysis.gaps)) throw new Error(`${filePath} is not a gap analysis: it has no gaps[] list`);
+    const result = generateFutureState(analysis);
     if (!result.valid) throw new Error(result.errors.join('; '));
     for (const w of result.warnings) console.warn('WARN:', w);
-    console.log(JSON.stringify(result.futureState, null, 2));
+    process.stdout.write(toYaml(result.futureState));
   } catch (error) {
     console.error('ERROR:', error.message);
     process.exit(1);

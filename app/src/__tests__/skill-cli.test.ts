@@ -5,6 +5,9 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
+/* eslint-disable @typescript-eslint/ban-ts-comment, @typescript-eslint/no-explicit-any */
+// @ts-ignore plain JavaScript shipped inside portable skills
+import { parseYaml } from '../../../skills/okhp3-process-narrative-authoring/scripts/parse-yaml-minimal.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const skills = join(root, 'skills');
@@ -27,6 +30,7 @@ function run(skill: string, file: string, ...args: string[]) {
   return { status, stdout, stderr };
 }
 const fixture = (skill: string, file: string) => join(skills, skill, 'assets/fixtures', file);
+const yaml = (text: string) => parseYaml(text) as any;
 
 describe('skill scripts', () => {
   it.each(scripts)('%s/%s starts when it is called through a link', (skill, file) => {
@@ -46,27 +50,27 @@ describe('skill scripts', () => {
     const file = join(home, 'as-is.yaml');
     writeFileSync(file, 'process_id: proc-x\ncontrols: [approval]\nsteps:\n  - id: act-001\n    description: Check order\n  - id: act-002\n    actor_role_id: role-a\nexceptions:\n  - id: exc-001\n    description: Late delivery\n');
     const { status, stdout } = run('okhp3-process-gap-exception-analysis', 'analyze-gaps.mjs', file);
-    const result = JSON.parse(stdout);
+    const result = yaml(stdout);
     expect(status).toBe(0);
     expect(result).toMatchObject({ process_id: 'proc-x', source_artifact: 'as-is.yaml', exception_catalog: [{ exception_id: 'exc-001' }] });
     expect(result.gaps.map((gap: { affected_steps: string[] }) => gap.affected_steps[0])).toEqual(['act-001', 'act-002']);
     expect(result.summary).toMatchObject({ critical_count: 2, major_count: 1, ready_for_future_state: false });
   });
 
-  it('analyze-gaps does not call an empty capture ready', () => {
+  it('analyze-gaps gives no analysis of an empty capture', () => {
     const file = join(home, 'empty.yaml');
     writeFileSync(file, 'process_id: proc-x\ncontrols: [approval]\nsteps: []\n');
-    expect(JSON.parse(run('okhp3-process-gap-exception-analysis', 'analyze-gaps.mjs', file).stdout).summary.ready_for_future_state).toBe(false);
+    expect(run('okhp3-process-gap-exception-analysis', 'analyze-gaps.mjs', file)).toMatchObject({ status: 1, stdout: '' });
   });
 
   it('generate-future-state turns the gaps in the file into change items', () => {
     const { stdout } = run('okhp3-future-state-change-strategy', 'generate-future-state.mjs', fixture('okhp3-process-gap-exception-analysis', 'gap-analysis-example.yaml'));
-    expect(JSON.parse(stdout).change_items).toMatchObject([{ source_gap_id: 'gap-001', change_type: 'modify' }]);
+    expect(yaml(stdout).change_items[0]).toMatchObject({ source_gap_id: 'gap-001', change_type: 'modify' });
   });
 
   it('generate-question-plan asks only about what the file leaves open', () => {
     const { stdout, stderr } = run('okhp3-elicitation-interviews', 'generate-question-plan.mjs', fixture('okhp3-process-intake-and-scope', 'intake-purchase-approval.yaml'));
-    expect(JSON.parse(stdout)).toMatchObject({ process_id: 'proc-purchase-approval', question_count: 0 });
+    expect(yaml(stdout)).toMatchObject({ process_id: 'proc-purchase-approval', question_count: 0 });
     expect(stderr).toContain('PIR appears complete');
   });
 

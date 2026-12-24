@@ -4,11 +4,14 @@
  * Scaffolds measures (KPIs) and controls registers from PNS kpis and
  * controls_and_compliance sections.
  *
- * Usage: node generate-measures-register.mjs <pns.yaml>
+ * Usage: node generate-measures-register.mjs <pns.yaml> [--out-dir <folder>]
  * Named exports: generateMeasuresRegister(pns) → { valid, errors, warnings, measuresRegister, controlsRegister }
  */
 
-import { loadFile } from './parse-yaml-minimal.mjs';
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { loadDocument } from './parse-yaml-minimal.mjs';
+import { toYaml } from './write-yaml-minimal.mjs';
 import { normalizePns } from './pns-shape.mjs';
 
 const KPI_COUNTER_START = 1;
@@ -100,23 +103,31 @@ export function generateMeasuresRegister(input) {
 
 // ─── CLI entrypoint ──────────────────────────────────────────────────────────
 if (process.argv[1]?.endsWith('generate-measures-register.mjs')) {
-  const filePath = process.argv[2];
-  if (!filePath) {
-    console.error('Usage: node generate-measures-register.mjs <pns.yaml>');
+  const [filePath, flag, outDir] = process.argv.slice(2);
+  if (!filePath || (flag && (flag !== '--out-dir' || !outDir))) {
+    console.error('Usage: node generate-measures-register.mjs <pns.yaml> [--out-dir <folder>]');
     process.exit(1);
   }
   let pns;
   try {
-    pns = await loadFile(filePath);
+    pns = await loadDocument(filePath);
   } catch (error) {
     console.error(`Cannot read ${filePath}: ${error.message}`);
     process.exit(2);
   }
   const result = generateMeasuresRegister(pns);
-  if (!result.valid) {
+  for (const w of result.warnings) console.warn('WARN:', w);
+  const { measuresRegister: measures, controlsRegister: controls } = result;
+  if (!result.valid || (!measures.kpis.length && !controls.controls.length)) {
     for (const e of result.errors) console.error('ERROR:', e);
+    console.error('ERROR: the PNS has no kpis[] and no controls_and_compliance[], so there is nothing to register');
     process.exit(1);
   }
-  for (const w of result.warnings) console.warn('WARN:', w);
-  console.log(JSON.stringify({ measures: result.measuresRegister, controls: result.controlsRegister }, null, 2));
+  if (!outDir) process.stdout.write(toYaml({ measures, controls }));
+  else {
+    for (const [name, register] of [['measures-register.yaml', measures], ['controls-register.yaml', controls]]) {
+      writeFileSync(join(outDir, name), toYaml(register));
+      console.log(`Wrote ${join(outDir, name)}`);
+    }
+  }
 }

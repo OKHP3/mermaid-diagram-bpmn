@@ -11,7 +11,7 @@ metadata:
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-publication"
   standards_refs: "ISO 9001:2015 §7.5 (Documented information); ISO 9001:2015 §7.5.3 (Control of documented information); BPM CBOK v4 §9 (Process Documentation)"
-  produces: "MANIFEST.yaml, APPROVALS.yaml, handoff-manifest.yaml"
+  produces: "MANIFEST.yaml, APPROVALS.yaml"
   consumes: "pns.yaml, bpmn-beta.mmd, sop.md"
   depends_on: "okhp3-process-narrative-authoring; okhp3-visual-process-modeling; okhp3-sop-work-instructions"
   tags: "publication, handoff, bundle, manifest, approvals, release, ISO9001, documented-information"
@@ -119,9 +119,9 @@ For ISO 9001 §7.5.3 document control:
 
 `scripts/build-publication-bundle.mjs` executes:
 
-1. Read `validation-report.yaml`: abort if `ready_for_publication: false`
+1. Read `validation-report.yaml`: abort unless it says `ready_for_publication: true`, and abort if the PIR, PNS and report name different `process_id`s
 2. Inventory all artifacts in `process-artifacts/<process-id>/`
-3. Check required artifacts are present
+3. Check required artifacts are present and not empty
 4. Compute SHA256 hashes for all present files
 5. Stop, name what is missing, and write nothing while a required artifact is missing or an approval is `rejected`
 6. Write `MANIFEST.yaml` with the artifact inventory and quality metadata
@@ -132,7 +132,8 @@ For ISO 9001 §7.5.3 document control:
 ## Publication Gate
 
 Release is blocked if:
-- `validation-report.yaml` is missing or `ready_for_publication: false`
+- `validation-report.yaml` is missing or does not say `ready_for_publication: true`
+- A file in the bundle is empty
 - Any `missing_required[]` artifact is present in MANIFEST
 - APPROVALS has any entry with `status: rejected`
 
@@ -175,7 +176,7 @@ No `evals/evals.json` exists for this skill yet, and none of the five root-level
 
 Version 0.2.0 (this pass) added the `compatibility` declaration and the script fallback instruction, with an explicit warning against reporting fabricated hash values when the script cannot run. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
-Version 0.3.0: the command line writes `MANIFEST.yaml` and the `APPROVALS.yaml` stub. Before, it only printed a count. Classified minor per the versioning table.
+Version 0.3.0: the command line writes `MANIFEST.yaml` and the `APPROVALS.yaml` stub. Before, it only printed a count. A release needs a report that says `ready_for_publication: true`, no empty files and matching process IDs. The script does not check that the files are unchanged since validation. Classified minor per the versioning table.
 
 ---
 

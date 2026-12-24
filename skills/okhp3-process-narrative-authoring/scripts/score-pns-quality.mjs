@@ -8,7 +8,7 @@
  * Export: scorePnsQuality(pns) => { valid, errors[], warnings[], score, ready_for_publication, breakdown }
  */
 
-import { loadFile } from './parse-yaml-minimal.mjs';
+import { loadDocument } from './parse-yaml-minimal.mjs';
 import { normalizePns } from './pns-shape.mjs';
 
 const BABOK_FIELDS = ['change', 'need', 'solution', 'stakeholders', 'value', 'context'];
@@ -181,7 +181,7 @@ if (process.argv[1]?.endsWith('score-pns-quality.mjs')) {
     console.log('Scores a PNS file on a 0–100 quality scale (publication threshold: 75).');
     process.exit(0);
   }
-  loadFile(file).then((pns) => {
+  loadDocument(file, ['pns_version', 'pns_schema_version', 'process_id', 'process_name', 'activity_sequence', 'sections']).then((pns) => {
     const result = scorePnsQuality(pns);
     console.log(`PNS Quality Score: ${result.score}/100`);
     console.log(`Ready for Publication: ${result.ready_for_publication ? 'YES' : 'NO'}`);

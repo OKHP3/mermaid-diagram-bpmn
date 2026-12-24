@@ -66,6 +66,16 @@ const broken: [string, string][] = [
   ['YAML style line', d('direction: LR')],
   ['unquoted pool name', d('pool Finance Team {', '}')],
   ['hash comment', d('# a note')],
+  ['arrow in an unquoted label', d('task a', 'task b', 'task c', 'a --> b: yes --> c')],
+  ['flow after a quoted label', d('task a', 'task b', 'task c', 'a --> b: "yes" --> c')],
+  ['text after a quoted label', d('task a', 'task b', 'a --> b: "yes" please')],
+  ['two labels on one flow', d('task a', 'task b', 'a -->|yes| b: "no"')],
+  ['text after a one-line description', d('accDescr { x } task a')],
+  ['text after a closing description', d('accDescr {', 'x', '} nonsense')],
+  ['text after a closing directive', d('%%{init: {', '}}%% nonsense')],
+  ['non-interrupting error', d('task a', 'end e', 'boundary:error b on a non-interrupting', 'a --> e', 'b --> e')],
+  ['non-interrupting cancel', d('subprocess a', 'end e', 'boundary:cancel b on a non-interrupting', 'a --> e', 'b --> e')],
+  ['non-interrupting compensation', d('task a', 'boundary:compensation b on a non-interrupting')],
 ];
 
 /** Constructs that are valid but easy to get wrong in a second reader. */
@@ -93,6 +103,18 @@ const awkward: [string, string][] = [
   ['boundary inside a host with contents', d('subprocess s "S" {', 'start i', 'boundary:timer b on s', '}', 'end e', 's --> e', 'b --> e')],
   ['indented boundary under a sub-process', d('subprocess s "S"', '  boundary:timer b on s', 'end e', 's --> e', 'b --> e')],
   ['empty sub-process block', d('subprocess s "S" {', '}')],
+  ['ids with combining marks and joiners', d('task caf\u0065\u0301 "A"', 'task \u0915\u094d\u200d\u0937', 'caf\u0065\u0301 --> \u0915\u094d\u200d\u0937')],
+  ['unclosed directive', d('%%{init: {', 'task a', 'task b', 'a --> b')],
+  ['unclosed directive before another', d('%%{one', 'task a', '%%{init: {}}%%', 'task b', 'a --> b')],
+  ['text after a closing directive', d('%%{init: {', '}}%% task a', 'task b', 'a --> b')],
+  ['text after a closing description', d('accDescr {', 'x', '} task a', 'task b', 'a --> b')],
+  ['curly single quotes', d('task a \u2018Review\u2019', 'task b', 'a --> b: \u2018yes\u2019')],
+  ['apostrophe in a single-quoted label', d("task a 'Check the member's card'", 'task b', "a --> b: 'it isn't'")],
+  ['repeated lines', d('bpmn-beta', 'title One', 'title Two', 'accTitle: a', 'accTitle: b', 'accDescr: c', 'accDescr { d }', 'task a', 'task b', 'a --> b')],
+  ['boundary events misused', d('task a', 'end e', 'boundary b1 on a', 'boundary:cancel b2 on a', 'boundary:compensation b3 on a', 'a --> e', 'b1 --> e', 'b2 --> e', 'b3 --> e')],
+  ['messages outside every pool', d('task a', 'task b', 'a ~~> b')],
+  ['sequence flow out of a pool', d('pool p {', 'task a', '}', 'task b', 'a --> b', 'b --> a')],
+  ['boundary on a sub-process that cancels', d('subprocess s "S"', 'end e', 'boundary:cancel b on s', 's --> e', 'b --> e')],
 ];
 
 /** The application also reads a looser spelling. The skills report it on purpose. */

@@ -103,6 +103,8 @@ Structure the change strategy document with:
 
 ## Output Schema
 
+`node scripts/generate-future-state.mjs gap-analysis.yaml > future-state.yaml` makes a scaffold: one change item for each critical or major gap and exception, and an `open_items[]` list of everything it did not turn into one. `resolved_gaps[]`, `to_be_steps[]` and `open_assumptions[]` come out empty, and `effort`, `risk`, `dependencies` and `owner_role` are placeholders. Complete them by hand. No script writes `change-strategy.md`; write it from Step 5.
+
 `future-state.yaml` contains:
 - `process_id`: matches PIR `process_id`
 - `future_state_version`: "0.1-draft" initially
@@ -110,7 +112,8 @@ Structure the change strategy document with:
 - `resolved_gaps[]`: each gap from `gap-analysis.yaml` with its resolution
 - `to_be_steps[]`: `id`, `description`, `actor_role_id`, `systems[]`, `confidence`
 - `open_assumptions[]`: assumed constraints flagged for user confirmation
-- `change_items[]`: each with `change_type`, `effort`, `risk`, `dependencies[]`, `owner_role`
+- `change_items[]`: each with `change_type`, `effort`, `risk`, `dependencies[]`, `owner_role`, and `source_gap_id` or `source_exception_id` with its `source_description`
+- `open_items[]`: minor gaps and exceptions, observations and open questions that are not yet changes
 
 ---
 
@@ -151,7 +154,7 @@ No `evals/evals.json` exists for this skill yet, and none of the five root-level
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a sharper discovery-time boundary against `okhp3-as-is-process-capture`. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
-Version 0.3.0: the command line reads the whole gap analysis. Before, it kept only the process ID and returned no change items. Classified minor per the versioning table.
+Version 0.3.0: the command line reads the whole gap analysis. Before, it kept only the process ID and returned no change items. Exceptions become change items, and whatever is left out is listed in `open_items[]`. The command line writes YAML. Classified minor per the versioning table.
 
 ---
 

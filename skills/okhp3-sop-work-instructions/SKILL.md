@@ -59,12 +59,12 @@ Generate a Standard Operating Procedure (SOP) and role-specific work instruction
 ### 2. Purpose and Scope
 
 One paragraph each:
-- **Purpose**: what this SOP achieves and why it exists (from `pns.process_box.trigger` and `babok_core_concepts.need`)
-- **Scope**: what is included and explicitly excluded (from `pns.process_box` inputs/outputs and `scope-statement.md`)
+- **Purpose**: what this SOP achieves and why it exists (from `babok_core_concepts.need`, or `process_box.criteria` when there is none)
+- **Scope**: where it begins and ends (from `pns.process_box` inputs and outputs). The script does not read `scope-statement.md`; add exclusions from it by hand
 
 ### 3. Definitions
 
-Terms and acronyms used in the SOP. Include all role names, system names, and business rule terms.
+The script lists role names and system names. Add acronyms and business terms, with their meanings, by hand.
 
 ### 4. Responsibilities
 
@@ -75,12 +75,11 @@ RACI summary table: one row per activity, columns R/A/C/I. Derived from `pns.rol
 Sequential numbered steps derived from `pns.activity_sequence.activities[]`. Each step:
 - **Step number** and **title** (from `activity.description`)
 - **Actor** (from `activity.actor_role_id`)
-- **Action**: one imperative statement per IEEE 29148
 - **Input**: what the actor needs before starting
 - **Output**: what the actor produces
 - **System**: which system or tool is used
-- **Decision note** (if activity has a matching `decision_points[]` entry)
-- **Exception note** (if activity has a matching `exception_paths[]` entry)
+- **Decision** (if the activity has a `decision_points[]` entry): the question, each outcome and the step it leads to. A step reached by one outcome says "Only when"
+- **Exception note** (if an exception path names the activity)
 
 ### 6. Exception Handling
 
@@ -92,7 +91,7 @@ List of governing rules. Each: rule ID, description, source citation. Derived fr
 
 ### 8. Related Documents
 
-References to PIR, PNS, BPMN diagram, RACI matrix, SIPOC table.
+Names PIR, PNS, BPMN diagram, RACI matrix and SIPOC table as files kept in the same folder. The script does not check that they exist.
 
 ### 9. Revision History
 
@@ -102,7 +101,7 @@ Table of document changes. From `pns.revision_history[]`.
 
 ## Work Instructions (Role-Specific)
 
-When `work-instructions.md` is requested, generate one section per role:
+When `work-instructions.md` is requested, pass `--work-instructions work-instructions.md`. It has one section per role:
 - Header: role name, activities they own
 - Numbered steps scoped to that role only
 - Decision points where their judgement is required
@@ -112,13 +111,13 @@ When `work-instructions.md` is requested, generate one section per role:
 
 ## Generation Workflow
 
-`scripts/generate-sop.mjs` reads `pns.yaml` and:
+`node scripts/generate-sop.mjs pns.yaml --work-instructions work-instructions.md > sop.md` reads the PNS and:
 1. Extracts header metadata from PNS frontmatter
 2. Generates Purpose from `babok_core_concepts.need` + `process_box.trigger`
 3. Generates Scope from `process_box.inputs[]` + `process_box.outputs[]`
-4. Builds definitions from all `role_name`, `system_name`, and `business_rules[].description` terms
+4. Builds definitions from all `role_name` and `system_name` entries
 5. Renders RACI table from `raci_matrix[]`
-6. Renders procedure steps from `activity_sequence[]` with decision and exception notes
+6. Renders procedure steps from `activity_sequence.activities[]` with decisions and exception notes
 7. Renders exception table from `exception_paths[]`
 8. Renders business rules list from `business_rules[]`
 9. Generates revision history from `revision_history[]`
@@ -162,7 +161,7 @@ No `evals/evals.json` exists for this skill yet, and none of the five root-level
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a discovery-time boundary clarifying the relationship between this skill's embedded RACI summary and the standalone `okhp3-raci-governance-matrix` document. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
-Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read), and the command line now reads the whole file; the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. Classified minor per the versioning table.
+Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read), and the command line now reads the whole file; the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. Decisions appear with their outcomes and where each leads, and `--work-instructions` writes the role-specific file. Definitions and Related Documents are written too. Classified minor per the versioning table.
 
 ---
 

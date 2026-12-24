@@ -11,7 +11,8 @@
 import { existsSync, readdirSync, statSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, basename } from 'node:path';
 import { createHash } from 'node:crypto';
-import { loadFile } from './parse-yaml-minimal.mjs';
+import { loadDocument } from './parse-yaml-minimal.mjs';
+import { toYaml } from './write-yaml-minimal.mjs';
 
 const REQUIRED_ARTIFACTS = ['pir.yaml', 'pns.yaml', 'bpmn-beta.mmd', 'sop.md', 'validation-report.yaml'];
 const RECOMMENDED_ARTIFACTS = ['stakeholder-register.yaml', 'raci.md', 'sipoc.md', 'work-instructions.md', 'pns.md'];
@@ -53,16 +54,12 @@ export function buildPublicationBundle(dir, opts = {}) {
   const processId = opts.processId || basename(dir);
   const processName = opts.processName || processId;
 
-  // Check validation report first
+  // The report has to say, in so many words, that the set is ready.
   const reportPath = join(dir, 'validation-report.yaml');
-  if (existsSync(reportPath)) {
-    const reportContent = readFileSync(reportPath, 'utf8');
-    const readyMatch = reportContent.match(/ready_for_publication:\s*(true|false)/);
-    if (readyMatch && readyMatch[1] === 'false') {
-      errors.push('BUNDLE-1: validation-report.yaml has ready_for_publication: false — resolve errors before bundling');
-    }
-  } else {
+  if (!existsSync(reportPath)) {
     errors.push('BUNDLE-1: validation-report.yaml is missing — run okhp3-process-validation-scoring first');
+  } else if (!/^ready_for_publication:[ \t]*true[ \t]*(#.*)?$/m.test(readFileSync(reportPath, 'utf8'))) {
+    errors.push('BUNDLE-1: validation-report.yaml does not say ready_for_publication: true; resolve errors and run the validation suite again');
   }
 
   const approvalsPath = join(dir, 'APPROVALS.yaml');
@@ -110,6 +107,8 @@ export function buildPublicationBundle(dir, opts = {}) {
     }
   }
 
+  const empty = [...presentFiles].filter((f) => !readFileSync(join(dir, f), 'utf8').trim());
+  if (empty.length > 0) errors.push(`BUNDLE-2: Empty files: ${empty.join(', ')}`);
   if (missingRequired.length > 0) {
     errors.push(`BUNDLE-2: Missing required artifacts: ${missingRequired.join(', ')}`);
   }
@@ -172,22 +171,6 @@ function sourceSkillFor(filename) {
   return 'unknown';
 }
 
-/** Maps, lists and scalars as block YAML. Text is quoted unless it is plainly safe. */
-function toYaml(document) {
-  const scalar = (value) => {
-    if (typeof value !== 'string') return String(value ?? null);
-    return /^[A-Za-z][\w./-]*(?: [\w./-]+)*$/.test(value) && !/^(true|false|null|yes|no|on|off)$/i.test(value) ? value : JSON.stringify(value);
-  };
-  const lines = (map, pad) => Object.entries(map).flatMap(([key, value]) => {
-    if (!Array.isArray(value)) return [`${pad}${key}: ${scalar(value)}`];
-    if (!value.length) return [`${pad}${key}: []`];
-    return [`${pad}${key}:`, ...value.flatMap((item) => (typeof item === 'object'
-      ? lines(item, `${pad}    `).map((line, i) => (i ? line : `${pad}  - ${line.trimStart()}`))
-      : [`${pad}  - ${scalar(item)}`]))];
-  });
-  return `${lines(document, '').join('\n')}\n`;
-}
-
 // ─── CLI entrypoint ──────────────────────────────────────────────────────────
 if (process.argv[1]?.endsWith('build-publication-bundle.mjs')) {
   const dirArg = process.argv.indexOf('--dir');
@@ -197,7 +180,7 @@ if (process.argv[1]?.endsWith('build-publication-bundle.mjs')) {
     process.exit(1);
   }
   try {
-    const read = async (name) => (existsSync(join(dir, name)) ? await loadFile(join(dir, name)) ?? {} : {});
+    const read = async (name) => (existsSync(join(dir, name)) ? loadDocument(join(dir, name)) : {});
     const [pir, pns, report] = [await read('pir.yaml'), await read('pns.yaml'), await read('validation-report.yaml')];
     const result = buildPublicationBundle(dir, {
       processId: pir.process_id || pns.process_id,
@@ -206,6 +189,9 @@ if (process.argv[1]?.endsWith('build-publication-bundle.mjs')) {
       compositeScore: report.composite_score,
     });
     for (const w of result.warnings) console.warn('WARN:', w);
+    const ids = new Set([pir, pns, report].map((doc) => doc.process_id).filter(Boolean));
+    if (ids.size > 1) result.errors.push(`BUNDLE-5: pir.yaml, pns.yaml and validation-report.yaml name different processes: ${[...ids].join(', ')}`);
+    result.valid = result.errors.length === 0;
     if (!result.valid) throw new Error(result.errors.join('\nERROR: '));
     writeFileSync(join(dir, 'MANIFEST.yaml'), toYaml(result.manifest));
     console.log(`Wrote MANIFEST.yaml: ${result.manifest.artifacts.filter((a) => a.status === 'present').length} files with SHA-256 hashes`);

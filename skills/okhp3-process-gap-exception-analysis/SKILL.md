@@ -52,6 +52,12 @@ Systematically identify gaps, deviations, and exception paths in a captured as-i
 
 ---
 
+## Running the Script
+
+`node scripts/analyze-gaps.mjs as-is-process.yaml --exception-catalog exception-catalog.yaml > gap-analysis.yaml` writes both files as YAML. It carries the as-is file's `identified_gaps[]` (kept at their severity, `major` when none is given) and `open_questions[]` into the result, and refuses a file with no `steps[]`.
+
+---
+
 ## Gap Analysis Framework
 
 Look for the patterns below. `scripts/analyze-gaps.mjs` checks the ones marked "script". Review the as-is process yourself for the ones marked "you", and say in the output that you did.
@@ -156,7 +162,7 @@ No `evals/evals.json` exists for this skill yet, and none of the five root-level
 
 Version 0.2.0 (this pass) added the `compatibility` declaration and the script fallback instruction; the description already stated the solutions-vs-gaps boundary, so this pass moved that sentence earlier for discovery-time visibility rather than adding a new one. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
-Version 0.3.0: the command line reads the whole as-is file. Before, it kept only the process ID and reported on an empty process. The pattern tables say which checks the script makes. Classified minor per the versioning table.
+Version 0.3.0: the command line reads the whole as-is file. Before, it kept only the process ID and reported on an empty process. The pattern tables say which checks the script makes. The command line writes YAML, carries the as-is file's recorded gaps and open questions into the result, and writes the exception catalog with `--exception-catalog`. Classified minor per the versioning table.
 
 ---
 

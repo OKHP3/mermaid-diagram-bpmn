@@ -253,3 +253,18 @@ export async function loadFile(filePath) {
   if (filePath.endsWith('.json')) return JSON.parse(text);
   return parseYaml(text);
 }
+
+/**
+ * Load a file that has to hold at least one field. An empty file, a list or a
+ * single value is an error, so that no script reports on a document that is not there.
+ */
+export async function loadDocument(filePath, anyOf) {
+  const doc = await loadFile(filePath);
+  if (!doc || typeof doc !== 'object' || Array.isArray(doc) || !Object.keys(doc).length) {
+    throw new Error(`${filePath} holds no fields`);
+  }
+  if (anyOf && !anyOf.some((key) => key in doc)) {
+    throw new Error(`${filePath} has none of these fields: ${anyOf.join(', ')}`);
+  }
+  return doc;
+}

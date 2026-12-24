@@ -92,6 +92,8 @@ For each combination of input values, specify the output. Mark any unhandled com
 
 Every `decision_id` must match a `pns.decision_points[].id`. Every output value must match a `pns.decision_points[].outcomes[].label`.
 
+Run `node scripts/validate-decision-model.mjs decision-model.yaml pns.yaml`. With the PNS it checks `process_id`, the decision and activity IDs, and that each output value (other than `FAIL`) is an outcome of that decision. Always, under hit policy U or A, it rejects two rules with identical conditions and different outputs. It does not detect conditions that merely overlap; check those by hand. It writes no files: write `decision-model.yaml` and `dmn-table.md` yourself.
+
 ---
 
 ## DMN Table Markdown Format
@@ -150,7 +152,7 @@ No `evals/evals.json` exists for this skill yet, and none of the five root-level
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a sharper discovery-time boundary against inlining decisions in the PNS. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
-Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read), and the command line reads the whole decision model. Before, it kept only the process ID and rejected every file. Classified minor per the versioning table.
+Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read), and the command line reads the whole decision model. Before, it kept only the process ID and rejected every file. The script also rejects a wrong `process_id`, an output that is not a PNS outcome, and identical rules that disagree under hit policy U or A. Classified minor per the versioning table.
 
 ---
 

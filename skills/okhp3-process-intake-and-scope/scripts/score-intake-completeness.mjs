@@ -7,7 +7,7 @@
  * Exports: scoreIntakeCompleteness(pir: object): { valid, errors[], warnings[], score, ready_for_narrative, breakdown }
  */
 
-import { loadFile } from './parse-yaml-minimal.mjs';
+import { loadDocument } from './parse-yaml-minimal.mjs';
 
 // ─── Scoring weights ──────────────────────────────────────────────────────────
 
@@ -129,12 +129,19 @@ export function scoreIntakeCompleteness(pir) {
   // steps (15 pts) — full points require ≥3 steps; partial for 1-2
   let stepScore = 0;
   if (isPopulatedArray(pir.steps, 1)) {
+    pir.steps.forEach((step, i) => {
+      const missing = ['id', 'description', 'actor_role_id'].filter(key => !isNonEmpty(step[key]));
+      if (missing.length) warnings.push(`steps[${i}] is not counted: it has no ${missing.join(' or ')}`);
+    });
     const validSteps = pir.steps.filter(s => isNonEmpty(s.id) && isNonEmpty(s.description) && isNonEmpty(s.actor_role_id));
     if (validSteps.length >= 3) {
       stepScore = WEIGHTS.steps;
     } else if (validSteps.length >= 1) {
       stepScore = Math.floor(WEIGHTS.steps * validSteps.length / 3);
       warnings.push(`Only ${validSteps.length} valid step(s) found — at least 3 required for full points`);
+    }
+    if (stepScore < WEIGHTS.steps) {
+      warnings.push(`steps earned ${stepScore} of ${WEIGHTS.steps} points: a step counts when it has id, description and actor_role_id, and 3 are needed`);
     }
   } else {
     warnings.push('steps array is missing or empty');
@@ -196,7 +203,7 @@ export function scoreIntakeCompleteness(pir) {
 
   const ready = totalScore >= HANDOFF_THRESHOLD;
   if (!ready) {
-    warnings.push(`Score ${totalScore} is below the handoff threshold of ${HANDOFF_THRESHOLD}. Address gaps before passing to okhp3-process-narrative.`);
+    warnings.push(`Score ${totalScore} is below the handoff threshold of ${HANDOFF_THRESHOLD}. Address gaps before passing to okhp3-process-narrative-authoring.`);
   }
 
   return {
@@ -218,7 +225,7 @@ if (process.argv[1]?.endsWith('score-intake-completeness.mjs')) {
     process.exit(0);
   }
   try {
-    const pir = await loadFile(file);
+    const pir = await loadDocument(file, ['pir_version', 'process_id', 'process_name', 'trigger', 'actors', 'steps']);
     const result = scoreIntakeCompleteness(pir);
     console.log(`Completeness Score: ${result.score}/100`);
     console.log(`Ready for Narrative: ${result.ready_for_narrative ? 'YES' : 'NO'}`);

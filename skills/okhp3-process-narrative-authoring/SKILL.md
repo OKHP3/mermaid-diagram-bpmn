@@ -117,9 +117,9 @@ One YAML document with every section as a top-level key, beside `pns_version`, `
 
 | Rule | Severity | Description |
 |---|---|---|
-| V1 | error | Required top-level fields present; status valid; ≥4 babok_core_concepts; all 13 section keys present |
+| V1 | error | Required top-level fields present (including `department`); status valid; ≥4 babok_core_concepts; all 13 section keys present; at least 3 activities with unique IDs; at least one role, with unique IDs |
 | V2 | error | Every activity has non-empty description + actor_role_id; every business rule has non-empty source |
-| V3 | error | Every RACI entry has exactly one Accountable and at least one Responsible; every activity has a RACI entry |
+| V3 | error | Every RACI entry has exactly one Accountable and at least one Responsible; every activity has one RACI entry; every activity and role that any section references exists |
 | V4 | warning | Activity descriptions containing semicolons, >200 chars, or starting with subordinate conjunctions |
 | V5 | error | Every KPI must have non-empty formula and data_source |
 | V6 | error | Every decision_point must have ≥2 outcomes; every exception_path must have non-empty handling |
@@ -216,7 +216,7 @@ Version 0.2.0 (this pass) added the `compatibility` declaration, per-script fall
 
 Version 0.2.1 corrects the eval description and the example PNS, which did not pass `validate-pns.mjs`. Classified patch per the versioning table.
 
-Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read); the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. Classified minor per the versioning table.
+Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read); the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. `validate-pns.mjs` also requires 3 activities, a department and references that exist. Classified minor per the versioning table.
 
 
 ---

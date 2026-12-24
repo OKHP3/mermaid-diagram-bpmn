@@ -224,9 +224,10 @@ test('CLI reads the files it is given', () => {
   const bpmn = file('d.mmd', 'bpmn-beta\ntaks a\n');
   const run = cli('--pir', pir, '--pns', pns, '--bpmn', bpmn);
   assert.equal(run.status, 1);
-  assert.match(run.stderr, /V2: activity "act-042" has no actor_role_id/);
-  assert.match(run.stdout, /V9: line 2: /);
-  assert.doesNotMatch(run.stderr, /V8/);
+  assert.match(run.stderr, /V2: Activity "act-042" is missing actor_role_id/);
+  assert.match(run.stderr, /V9: line 2: /);
+  // The stored score of 90 is not trusted: the PIR itself is empty.
+  assert.match(run.stderr, /V8: PIR completeness score is 0/);
 });
 
 test('CLI exits 2 with a clear message for bad arguments and unreadable files', () => {

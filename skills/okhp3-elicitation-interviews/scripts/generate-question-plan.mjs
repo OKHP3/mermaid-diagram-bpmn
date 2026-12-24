@@ -8,7 +8,8 @@
  * Named exports: generateQuestionPlan(pir) → { valid, errors, warnings, plan }
  */
 
-import { loadFile } from './parse-yaml-minimal.mjs';
+import { loadDocument } from './parse-yaml-minimal.mjs';
+import { toYaml } from './write-yaml-minimal.mjs';
 
 /**
  * @param {object} pir - Parsed PIR object (from pir.yaml)
@@ -117,9 +118,9 @@ export function generateQuestionPlan(pir) {
   // Open questions from PIR
   const openQs = Array.isArray(pir.open_questions) ? pir.open_questions : [];
   for (const oq of openQs) {
-    if (oq.question) {
-      addQ('open_question', 'follow-up', oq.question, '', `resolution of ${oq.id || 'open question'}`);
-    }
+    // The web intake writes plain strings; a PIR may also write { id, question }.
+    const question = typeof oq === 'string' ? oq : oq?.question;
+    if (question) addQ('open_question', 'follow-up', question, '', `resolution of ${oq.id || 'open question'}`);
   }
 
   if (questions.length === 0) {
@@ -150,10 +151,10 @@ if (process.argv[1]?.endsWith('generate-question-plan.mjs')) {
     process.exit(1);
   }
   try {
-    const result = generateQuestionPlan(await loadFile(filePath));
+    const result = generateQuestionPlan(await loadDocument(filePath, ['pir_version', 'process_id', 'process_name', 'trigger', 'actors', 'steps']));
     if (!result.valid) throw new Error(result.errors.join('; '));
     for (const w of result.warnings) console.warn('WARN:', w);
-    console.log(JSON.stringify(result.plan, null, 2));
+    process.stdout.write(toYaml(result.plan));
   } catch (error) {
     console.error('ERROR:', error.message);
     process.exit(1);
