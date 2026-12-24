@@ -247,7 +247,7 @@ await mermaid.run();`}
         <p className="text-sm text-muted-foreground mb-4">
           Use{" "}
           <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">mermaid.render()</code>{" "}
-          to obtain SVG for display or plain process text for review and copying.
+          to obtain SVG for display, or the same diagram drawn as process text for terminals, reviews and copying.
         </p>
         <CodeBlock
           language="typescript"

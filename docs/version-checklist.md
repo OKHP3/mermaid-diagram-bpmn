@@ -165,6 +165,8 @@ Hardening before community exposure.
 - [x] SVG renderer snapshot tests — 5 corpus fixtures snapshotted via `BpmnRenderer`; any shape/class/geometry change now fails CI (TD-005 resolved 2026-08-05)
 - [x] Layout regression tests — 20 assertions on flat and pool/lane layouts; node positions formula-verified (TD-006 resolved 2026-08-05)
 - [x] Typed `ParseError` class with `line`, `column`, `code` fields; all 5 parser throw sites updated; re-exported from `bpmn-parser.ts` (TD-010 resolved 2026-08-05)
+- [x] Lane-aware layered layout with orthogonal routing, wrapped labels and BPMN event, annotation and marker notation; invariant tests replace the position formulas above for fifteen diagrams (2026-12-23). `truncateLabel`, `taskMarkerSvg` and `gatewayMarkerSvg` are retired.
+- [x] Mermaid 13 text output draws the diagram in character cells (2026-12-23)
 
 ---
 

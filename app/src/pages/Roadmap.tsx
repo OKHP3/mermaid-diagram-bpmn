@@ -191,6 +191,9 @@ const MVP_SCOPE = [
   "Theme-aware SVG styling via getStyles()",
   "Auto left-to-right layout",
   "Pool/lane-aware layout",
+  "Orthogonal flow routing",
+  "Wrapped labels",
+  "Text output drawn in character cells",
 ];
 
 const DEFERRED = [
@@ -365,9 +368,9 @@ const READINESS_STEPS: ReadinessStep[] = [
   {
     icon: AlignVerticalJustifyStart,
     title: "Deterministic pool/lane layout",
-    current: "Heuristic topological layout per lane. Cross-lane flow ordering is approximate. Pool widths may not align.",
-    target: "Constraint-based layout that aligns pool widths, respects cross-lane dependencies, routes message flows around pool boundaries.",
-    status: "planned",
+    current: "Layered layout with one set of columns across all lanes and pools. Flows run on horizontal and vertical lines, never through a node, and unrelated flows never share a line. Labels wrap. Pools share one width.",
+    target: "Crossing minimization between rows, and balanced placement of branches that rejoin far downstream.",
+    status: "done",
   },
 ];
 

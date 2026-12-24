@@ -44,7 +44,10 @@ artifacts/mermaid-diagram-bpmn/src/lib/
   bpmn-detector.ts      detect(text): boolean; DETECTOR_KEY = 'BPMNDiagram'
   bpmn-db.ts            BpmnDb class — typed nodes, flows, pools, lanes
   bpmn-parser.ts        parse(source): BpmnDb; stack-based block parser
-  bpmn-layout.ts        layoutGraph(db): BpmnLayout; flat + pool/lane layout modes
+  bpmn-layout.ts        layoutGraph(db, metrics?): BpmnLayout; layered layout with orthogonal routing
+  bpmn-shapes.ts        shared shape geometry, route tracing and arrowheads
+  bpmn-text.ts          drawText(model, layout): string; the diagram in character cells
+  bpmn-plugin.ts        Mermaid 13 DiagramPlugin: parse, layout, SVG and text
   bpmn-renderer.tsx     <BpmnRenderer source={…} />; SVG with bpmn-* CSS classes
   bpmn-styles.ts        getStyles(BpmnThemeOptions): string; injected into <defs>
   bpmn-examples.ts      BPMN_EXAMPLES[] with raw .mmd imports; experimental flag
@@ -121,6 +124,49 @@ Deploy the React playground from `artifacts/mermaid-diagram-bpmn` to GitHub Page
 
 ---
 
+## How the layout works
+
+`layoutGraph()` plans the diagram on a logical grid and assigns coordinates last. It is
+framework-free and deterministic, and it serves three consumers: the workbench renderer,
+the Mermaid 13 SVG output and the Mermaid 13 text output.
+
+1. **Rank.** Every node gets one column, shared by all lanes and pools. A depth-first walk
+   from the start events marks return flows, and the longest path over the remaining flows
+   sets the column. A message flow keeps its receiver at or after its sender, so a
+   collaboration reads left to right across pools. An annotation takes the column of the
+   element it describes.
+2. **Band and row.** Each lane, or pool without lanes, is one horizontal band. Nodes that
+   share a column inside a band stack on separate rows. The longest branch after a split
+   continues on its row, and shorter branches step down.
+3. **Route.** Each flow is routed on grid lines. A forward flow runs along a free row, drops
+   from a gateway corner, or turns once in the channel between two columns. When nodes block
+   the rows, it travels through the channel between two rows. A return flow loops under its
+   row and enters the target from below. A message flow drops straight to its receiver when
+   the column is free and steps around nodes when it is not. Cells already used by an
+   unrelated flow count as blocked.
+4. **Tracks.** Flows in one channel get separate tracks unless they fork from one source or
+   join into one target. A flow that departs along a row turns before a flow that arrives
+   along the same row turns in, so two unrelated flows never share a stretch of line.
+5. **Ports.** When flows both enter and leave a task through the same edge, the two groups
+   get separate points on it.
+6. **Measure.** Labels are wrapped with the caller's text measurer. Tasks grow to fit their
+   text. Columns, rows and channels grow to fit shapes, labels and tracks. Event and gateway
+   labels move to the side that no flow uses.
+
+The metrics are a parameter. `PIXEL_METRICS` drives the SVG renderers. `CELL_METRICS` puts
+every coordinate on a whole character cell, and `bpmn-text.ts` draws the result with box
+characters.
+
+`bpmn-layout-regression.test.ts` asserts the properties a reader relies on for fifteen
+diagrams: horizontal and vertical segments only, no flow through a node, no line shared by
+unrelated flows, no overlapping shapes, pools of one width, lanes that fill their pool, and
+labels drawn in full.
+
+Known limits: the engine does not minimize crossings between rows, and a branch that rejoins
+far downstream stays on the row where it started. Reordering declarations changes row order.
+
+---
+
 ## BpmnDb API (stable surface)
 
 ```typescript
@@ -150,7 +196,7 @@ All SVG shapes carry `bpmn-*` class names. Colors come from a `<style>` block in
 | Class | Shape |
 |---|---|
 | `.bpmn-event` | Start event ring |
-| `.bpmn-event-start-inner` | Start event inner circle |
+| `.bpmn-event-inner` | Inner ring of an intermediate event |
 | `.bpmn-event-end` | End event thick ring |
 | `.bpmn-task` | Task rounded rect |
 | `.bpmn-task-marker` | Task subtype icon (stroke) |

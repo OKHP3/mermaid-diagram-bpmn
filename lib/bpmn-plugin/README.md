@@ -63,6 +63,32 @@ const { text } = await mermaid.render('process-review', source, { format: 'ascii
 console.log(text);
 ```
 
+The text format draws the diagram in character cells:
+
+```text
+Purchase Approval
+
+                    ╭─ user ────────────╮    Approved?   yes
+       ( )─────────▶│   Review Request  │──────▶<X>──────────────▶(●)
+ Request Received   ╰───────────────────╯        │              Approved
+                                                 │
+                                                 │no
+                                                 └───────────────▶(●)
+                                                                Rejected
+```
+
+Add `ascii: { charset: 'ascii' }` to the render options for 7-bit output.
+
+### What the layout guarantees
+
+- Lanes and pools share one set of columns, so every handoff reads left to right.
+- Flows run on horizontal and vertical lines with rounded corners and never pass through a node.
+- Two unrelated flows never share a stretch of line. Flows that fork from one source or join into one target may.
+- Labels wrap and shapes grow to fit them. No label is cut off.
+- The same source always produces the same output.
+
+The engine does not minimize crossings. Text is measured by the Mermaid host, so wrapping follows the render's font.
+
 ### Browser CDN (native ESM)
 
 Place the built `dist/index.mjs` beside the HTML file as `bpmn-plugin.mjs`. Serve both files over HTTP. The application build supplies this module beside `browser-cdn-example.html`.

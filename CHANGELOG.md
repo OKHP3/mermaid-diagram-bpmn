@@ -9,6 +9,29 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
+### Added
+- `bpmn-layout.ts`: lane-aware layered layout. All lanes and pools share one set of columns. Sequence flows advance the column, and a message receiver sits at or after its sender.
+- Orthogonal flow routing through channels between rows and columns, with separate tracks for flows that share a channel. A flow never passes through a node, and two unrelated flows never share a stretch of line.
+- Separate connection points on a task edge that flows both enter and leave, so an arriving message never runs along a departing one.
+- Wrapped labels in tasks, annotations, pool and lane headers, on flows, and beside events and gateways. Shapes, rows and columns grow to fit the text. No label is truncated.
+- `bpmn-text.ts`: the Mermaid 13 text format (`format: 'ascii'`) draws the diagram in character cells with pools, lanes, typed tasks, gateways, arrowheads, dotted message flows and branch labels. Unicode by default, 7-bit ASCII on request, with East Asian wide characters kept in column.
+- Layout invariant tests for the ten canonical examples and five harder diagrams, plus a pinned text drawing.
+
+### Changed
+- Events follow BPMN: a start event is one thin ring, an intermediate event a thin double ring, an end event one thick ring. The tinted inner disc of the start event and the second ring of the end event are gone.
+- Text annotations draw the BPMN open bracket instead of a folded-corner note.
+- Send tasks show a filled envelope and receive tasks an open one. Collapsed subprocesses show the boxed plus marker.
+- Message flows start with an open circle and end with an open arrowhead. Default flows keep their slash.
+- Pool and lane names read bottom to top in a narrow header. Pools share one width, and lanes fill their pool.
+- Gateway labels sit above the diamond and move below when a flow leaves through the top.
+- Default shape sizes: tasks 132 by 64, events 36, gateways 48.
+- The workbench renderer and the Mermaid 13 plugin draw every flow as one path with its own arrowhead. The workbench no longer uses shared SVG marker ids.
+- The host demo shows diagrams at their natural size and the process text in a fixed-width block.
+- Refreshed the Linux visual baselines, including pages whose baselines predated the current navigation.
+
+### Removed
+- `truncateLabel`, `taskMarkerSvg`, `gatewayMarkerSvg` and the truncation constants from `bpmn-shapes.ts`.
+
 ---
 
 ## [0.1.0] — 2026-08-04

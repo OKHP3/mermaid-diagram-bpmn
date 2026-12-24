@@ -49,7 +49,7 @@ const MODULES: Module[] = [
     file: "bpmn-layout.ts",
     responsibility: "Automatic node positioning and flow routing. Handles left-to-right layout, branching, and pool/lane boundaries.",
     status: "in-progress",
-    notes: "Heuristic topological-level layout. Supports flat mode and pool/lane mode. BpmnLayout includes PoolLayout and LaneLayout structs."
+    notes: "Layered layout with one set of columns across lanes and pools. Flows are routed on horizontal and vertical lines through channels between rows and columns. Labels wrap. The same engine produces pixel and character-cell geometry."
   },
   {
     name: "Styles",
@@ -106,7 +106,9 @@ const REPO_SHAPE = `mermaid-diagram-bpmn/
       bpmn-detector.ts       ← DETECTOR_KEY, detect()
       bpmn-db.ts             ← BpmnDb class, BpmnNode, BpmnFlow, BpmnPool, BpmnLane
       bpmn-parser.ts         ← parse(source): BpmnDb
-      bpmn-layout.ts         ← layoutGraph(db): BpmnLayout
+      bpmn-layout.ts         ← layoutGraph(db, metrics?): BpmnLayout
+      bpmn-shapes.ts         ← shared shape geometry and route helpers
+      bpmn-text.ts           ← drawText(model, layout): string
       bpmn-renderer.tsx      ← <BpmnRenderer source={...} />
       bpmn-styles.ts         ← getStyles(BpmnThemeOptions): string
       bpmn-examples.ts       ← BPMN_EXAMPLES[], ?raw imports
@@ -217,7 +219,7 @@ export default function Architecture() {
         <p className="text-xs text-muted-foreground leading-relaxed">
           Mermaid supports external diagram types registered via <code className="font-mono bg-muted px-1 py-0.5 rounded">mermaid.registerExternalDiagrams()</code>.
           The <code className="font-mono bg-muted px-1 py-0.5 rounded">bpmn-beta</code> plugin
-          uses a separate model for each render. Mermaid 13 supplies the SVG writer and theme. A text view lists participants, tasks and connections.
+          uses a separate model for each render. Mermaid 13 supplies the SVG writer, the theme and the text measurer. The text format draws the same lanes, shapes and routed flows in character cells.
           Upstream inclusion can be proposed after the syntax, renderer, and test suite are stable.
         </p>
         <div className="flex flex-wrap gap-2 mt-3 text-[10px] font-mono">

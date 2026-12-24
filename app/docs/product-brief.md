@@ -46,7 +46,7 @@ bpmn-beta text → detect → parse → layout → render → SVG in Markdown
 1. **Write** — DSL in any text file, Markdown, or Mermaid-compatible tool
 2. **Detect** — `bpmn-beta` header routes to the plugin
 3. **Parse** — stack-based parser populates `BpmnDb`
-4. **Layout** — heuristic topological positioning
+4. **Layout** — layered positioning across lanes and pools with orthogonal flow routing
 5. **Render** — hand-written SVG with correct BPMN notation
 6. **Preview** — interactive playground with pan/zoom
 
@@ -77,7 +77,7 @@ bpmn-beta text → detect → parse → layout → render → SVG in Markdown
 
 - Working DSL parser handling 17 implemented element types
 - Typed diagram database (`BpmnDb`) matching Mermaid's DiagramDB contract
-- Heuristic layout engine with flat + pool/lane modes
+- Layered layout engine with shared columns across lanes and pools, orthogonal routing and wrapped labels
 - Hand-written SVG renderer with correct BPMN notation
 - `ExternalDiagramDefinition` plugin entry point (`bpmn-plugin.ts`)
 - 6-page documentation and playground site
