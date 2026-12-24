@@ -121,7 +121,7 @@ For ISO 9001 §7.5.3 document control:
 
 1. Read `validation-report.yaml`: abort unless it says `ready_for_publication: true`, and abort if the PIR, PNS and report name different `process_id`s
 2. Inventory all artifacts in `process-artifacts/<process-id>/`
-3. Check required artifacts are present and not empty
+3. Check required artifacts are present and not empty, and that `pir.yaml`, `pns.yaml` and `bpmn-beta.mmd` still match the `input_hashes` in the report
 4. Compute SHA256 hashes for all present files
 5. Stop, name what is missing, and write nothing while a required artifact is missing or an approval is `rejected`
 6. Write `MANIFEST.yaml` with the artifact inventory and quality metadata
@@ -134,6 +134,7 @@ For ISO 9001 §7.5.3 document control:
 Release is blocked if:
 - `validation-report.yaml` is missing or does not say `ready_for_publication: true`
 - A file in the bundle is empty
+- `pir.yaml`, `pns.yaml` or `bpmn-beta.mmd` changed after validation, or the report holds no hash for it
 - Any `missing_required[]` artifact is present in MANIFEST
 - APPROVALS has any entry with `status: rejected`
 
@@ -176,7 +177,7 @@ No `evals/evals.json` exists for this skill yet, and none of the five root-level
 
 Version 0.2.0 (this pass) added the `compatibility` declaration and the script fallback instruction, with an explicit warning against reporting fabricated hash values when the script cannot run. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
-Version 0.3.0: the command line writes `MANIFEST.yaml` and the `APPROVALS.yaml` stub. Before, it only printed a count. A release needs a report that says `ready_for_publication: true`, no empty files and matching process IDs. The script does not check that the files are unchanged since validation. Classified minor per the versioning table.
+Version 0.3.0: the command line writes `MANIFEST.yaml` and the `APPROVALS.yaml` stub. Before, it only printed a count. A release needs a report that says `ready_for_publication: true`, no empty files and matching process IDs. A changed PIR, PNS or diagram is refused. The report does not cover the SOP or the other documents: generate them from the validated PNS. A PIR, PNS or diagram that changed after validation is refused. Classified minor per the versioning table.
 
 ---
 

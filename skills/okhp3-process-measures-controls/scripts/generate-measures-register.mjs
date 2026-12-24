@@ -12,6 +12,9 @@ import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadDocument } from './parse-yaml-minimal.mjs';
 import { toYaml } from './write-yaml-minimal.mjs';
+
+/** The register copies the PNS. What the PNS does not hold is said to be missing. */
+const NOT_RECORDED = 'not recorded';
 import { normalizePns } from './pns-shape.mjs';
 
 const KPI_COUNTER_START = 1;
@@ -44,38 +47,38 @@ export function generateMeasuresRegister(input) {
     const entry = {
       kpi_id: k.kpi_id || k.id || pad('kpi', KPI_COUNTER_START + i),
       name: k.name || '',
-      category: k.category || 'cycle_time',
+      category: k.category || NOT_RECORDED,
       formula: k.formula || '',
       data_source: k.data_source || '',
       target: k.target || 'TBD',
-      frequency: k.frequency || 'monthly',
+      frequency: k.frequency || NOT_RECORDED,
       owner_role_id: k.owner_role_id || '',
       activities_measured: Array.isArray(k.activities_measured) ? k.activities_measured : [],
     };
-    if (!entry.formula) warnings.push(`KPI "${entry.kpi_id}" has no formula — set to empty`);
-    if (!entry.data_source) warnings.push(`KPI "${entry.kpi_id}" has no data_source — set to empty`);
+    if (!entry.formula) warnings.push(`KPI "${entry.kpi_id}" has no formula: left empty`);
+    if (!entry.data_source) warnings.push(`KPI "${entry.kpi_id}" has no data_source: left empty`);
     return entry;
   });
 
   if (kpis.length === 0) {
-    warnings.push('No KPIs found in pns.kpis[] — measures register will be empty');
+    warnings.push('No KPIs found in pns.kpis[]: the measures register will be empty');
   }
 
   // Derive controls from pns.controls_and_compliance[]
   const pnsControls = Array.isArray(pns.controls_and_compliance) ? pns.controls_and_compliance : [];
   const controls = pnsControls.map((c, i) => ({
     control_id: c.control_id || c.id || pad('ctrl', CTRL_COUNTER_START + i),
-    type: c.type || 'detective',
+    type: c.type || NOT_RECORDED,
     description: c.description || '',
     standard_ref: c.standard_ref || '',
     activities_covered: Array.isArray(c.activities_covered) ? c.activities_covered : [],
-    frequency: c.frequency || 'per-transaction',
+    frequency: c.frequency || NOT_RECORDED,
     evidence_required: c.evidence_required || '',
     owner_role_id: c.owner_role_id || '',
   }));
 
   if (controls.length === 0) {
-    warnings.push('No controls found in pns.controls_and_compliance[] — controls register will be empty');
+    warnings.push('No controls found in pns.controls_and_compliance[]: the controls register will be empty');
   }
 
   const measuresRegister = {

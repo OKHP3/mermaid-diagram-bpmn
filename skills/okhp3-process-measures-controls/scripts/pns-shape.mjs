@@ -65,3 +65,58 @@ export function normalizePns(doc) {
   }
   return pns;
 }
+
+/**
+ * Where each step leads, as far as the PNS says. A step with a decision goes where
+ * its outcomes say. Any other step goes to its `next_activity`, or else to the next
+ * one listed. `next_activity: end` ends the process.
+ *
+ * `conditions(id)` gives the decision outcomes that every path to a step runs
+ * through. It gives none when an outcome does not say where it goes, or when the
+ * PNS was reversed from a diagram and its flows, not its list, give the order.
+ */
+export const END = 'end';
+export function pnsFlow(pns) {
+  const list = (value) => (Array.isArray(value) ? value : []);
+  const activities = list(pns?.activity_sequence?.activities);
+  const ids = activities.map((a) => a?.id);
+  const known = (id) => ids.includes(id);
+  const decisions = list(pns?.decision_points).filter((d) => known(d?.activity_id));
+  const stated = !pns?.activity_sequence?.flows
+    && decisions.every((d) => list(d.outcomes).every((o) => o?.next_activity === END || known(o?.next_activity)));
+  const edges = activities.flatMap((act, i) => {
+    const own = decisions.filter((d) => d.activity_id === act.id);
+    if (own.length) return own.flatMap((d) => list(d.outcomes).map((o) => ({ from: act.id, to: o?.next_activity, d, o })));
+    return [{ from: act.id, to: act.next_activity || ids[i + 1] || END }];
+  });
+  const reach = (skip) => {
+    const seen = new Set(ids.slice(0, 1));
+    for (const id of seen) for (const e of edges) if (e.from === id && known(e.to) && !skip(e)) seen.add(e.to);
+    return seen;
+  };
+  const all = reach(() => false);
+  const closes = (d, outcome) => {
+    if (outcome.next_activity === END) return true;
+    const seen = new Set([outcome.next_activity]);
+    for (const id of seen) {
+      if (id === d.activity_id) return true;
+      for (const e of edges) if (e.from === id && known(e.to)) seen.add(e.to);
+    }
+    return false;
+  };
+  const conditions = (id) => {
+    if (!stated || !all.has(id)) return [];
+    return decisions.flatMap((d) => {
+      if (reach((e) => e.d === d).has(id)) return [];
+      const outcomes = list(d.outcomes);
+      const through = outcomes.filter((o) => reach((e) => e.d === d && e.o !== o).has(id));
+      const others = outcomes.filter((o) => !through.includes(o));
+      // Past a gate whose other outcomes all end the process or come back to the
+      // decision (a retry), only its first step needs saying.
+      const direct = through.some((o) => o.next_activity === id);
+      if (!others.length || (!direct && others.every((o) => closes(d, o)))) return [];
+      return [{ decision: d, outcomes: through }];
+    });
+  };
+  return { activities, stated, conditions, reached: (id) => all.has(id) };
+}

@@ -80,6 +80,8 @@ Publication gate: **Band A or B** (score ≥ 75) → `ready_for_publication: tru
 `--out validation-report.yaml` writes the report. Without `--out` the command prints only the score, verdict and findings, and writes no file.
 
 `validation-report.yaml` contains:
+
+- `input_hashes`: SHA-256 of the PIR, PNS and diagram that were checked, with line endings normalized
 - `process_id`: from PIR
 - `validation_date`, `validated_by_role`
 - `rules_run[]`: each rule: `rule_id`, `severity`, `status` (pass|fail|warn), `findings[]`
@@ -94,7 +96,7 @@ Publication gate: **Band A or B** (score ≥ 75) → `ready_for_publication: tru
 
 ## Orchestration Workflow
 
-`node scripts/run-validation-suite.mjs --pir pir.yaml --pns pns.yaml --bpmn bpmn-beta.mmd --out validation-report.yaml [--by <role>]` executes in order:
+`node scripts/run-validation-suite.mjs --pir pir.yaml --pns pns.yaml --bpmn bpmn-beta.mmd --out validation-report.yaml [--by <role>] [--mark-validated]` executes in order:
 
 1. Validate PIR: run `validate-pir.mjs`; record V8 pass/fail
 2. Validate PNS: run `validate-pns.mjs`; record V1–V7 findings
@@ -105,7 +107,11 @@ Publication gate: **Band A or B** (score ≥ 75) → `ready_for_publication: tru
 7. Classify band: assign A/B/C/D based on composite score
 8. Set `ready_for_publication`: true only if band A or B and no V1/V2/V3/V5/V6/V8/V9 errors
 
-The suite does not compare the diagram's steps with the PNS activities. Check that by hand.
+The suite compares PNS activity names with the task, sub-process and call labels in the diagram, setting aside case, punctuation and small words. It lists activities with no task of the same name as V9 warnings, and fails V9 when none has one. It does not compare the order of the flows. Check that by hand.
+
+With `--mark-validated`, a passing run sets the PNS `status: validated` and writes its `validation` block. A failing run sets a `validated` PNS back to `modeled`. Run it with this flag, then generate the SOP from the updated PNS.
+
+The report holds `input_hashes` for the PIR, PNS and diagram. The publication bundle is refused if any of them changed afterward, so validate again after every edit.
 
 ---
 
@@ -149,7 +155,7 @@ This skill orchestrates the validators (`validate-pir.mjs`, `validate-pns.mjs`) 
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the orchestrator fallback instruction, and a sharper discovery-time boundary against single-artifact validation. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
-Version 0.3.0 changes V9 to read the diagram with the same reader as `okhp3-visual-process-modeling`, so unreadable lines are reported. The suite runs the PIR and PNS checks itself, needs a diagram without errors before it says ready, and writes the report with `--out`. Classified minor per the versioning table.
+Version 0.3.0 changes V9 to read the diagram with the same reader as `okhp3-visual-process-modeling`, so unreadable lines are reported. The suite runs the PIR and PNS checks itself, needs a diagram without errors before it says ready, and writes the report with `--out`. The report records which files were checked, V9 compares activity names with the diagram, and `--mark-validated` records the result in the PNS. Classified minor per the versioning table.
 
 ---
 

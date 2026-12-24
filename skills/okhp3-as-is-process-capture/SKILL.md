@@ -63,7 +63,7 @@ Parse all process steps in the order they occur. Each step must have:
 
 ### Step 3: Assign stable IDs
 
-Write the draft, then run `node scripts/assign-step-ids.mjs draft.yaml > as-is-process.yaml` (YAML or JSON; a list of steps, or a document with `steps[]`, whose other fields are kept). It assigns `act-001`, `act-002`, … identifiers. Set `element_type` (`activity`, `gateway` or `event`) where the wording does not make it clear. IDs are:
+Write the draft, then run `node scripts/assign-step-ids.mjs draft.yaml > as-is-process.yaml` (YAML or JSON; a list of steps, or a document with `steps[]`, whose other fields are kept). Add `--pir pir.yaml` to copy the intake's `controls[]`, `exceptions[]` and `open_questions[]` where the draft has none. It assigns `act-001`, `act-002`, … identifiers. Set `element_type` (`activity`, `gateway` or `event`) where the wording does not make it clear. IDs are:
 - Sequential within each process
 - Prefixed `act-` for activities, `gw-` for gateways, `evt-` for events
 - Stable: a valid ID is kept even if steps are reordered; an ID that had to be replaced is kept in `source_id`
@@ -95,6 +95,7 @@ The `as-is-process.yaml` contains:
 - `baseline_status`: draft | reviewed | approved
 - `captured_date`, `capture_method`, `process_version`
 - `steps[]`: each with `id`, `description`, `actor_role_id`, `entry_criteria`, `exit_criteria`, `capture_quality`, `systems[]`, `notes`
+- `controls[]`, `exceptions[]`: as recorded in the PIR, so that gap analysis sees them
 - `identified_gaps[]`: steps or sections with low capture quality or person-dependency
 - `open_questions[]`: unresolved items from the capture session
 
@@ -141,7 +142,7 @@ Version 0.2.0 (this pass) added the `compatibility` declaration, the script fall
 
 Version 0.2.1: the script starts on Windows and in folders with a space in the name, and the example has one gap entry corrected. Classified patch per the versioning table.
 
-Version 0.3.0: the command line reads and writes YAML, types a step by whole words and keeps valid IDs. Classified minor per the versioning table.
+Version 0.3.0: the command line reads and writes YAML, types a step by whole words and keeps valid IDs. `--pir` carries the intake's controls and exceptions into the as-is file. Classified minor per the versioning table.
 
 ---
 

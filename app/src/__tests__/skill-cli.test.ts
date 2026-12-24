@@ -1,6 +1,6 @@
 /** Skill scripts are run from a terminal, on any system, wherever the skill is installed. */
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,6 +8,8 @@ import { afterAll, describe, expect, it } from 'vitest';
 /* eslint-disable @typescript-eslint/ban-ts-comment, @typescript-eslint/no-explicit-any */
 // @ts-ignore plain JavaScript shipped inside portable skills
 import { parseYaml } from '../../../skills/okhp3-process-narrative-authoring/scripts/parse-yaml-minimal.mjs';
+// @ts-ignore
+import { fileHash } from '../../../skills/okhp3-publication-handoff-packaging/scripts/file-hash.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const skills = join(root, 'skills');
@@ -106,6 +108,9 @@ describe('skill scripts', () => {
     copyFileSync(fixture('okhp3-process-narrative-authoring', 'pns-example.yaml'), join(bundle, 'pns.yaml'));
     copyFileSync(fixture('okhp3-process-validation-scoring', 'validation-report-example.yaml'), join(bundle, 'validation-report.yaml'));
     writeFileSync(join(bundle, 'bpmn-beta.mmd'), 'bpmn-beta\n');
+    const hash = (file: string) => fileHash(readFileSync(join(bundle, file), 'utf8'));
+    appendFileSync(join(bundle, 'validation-report.yaml'),
+      `input_hashes:\n  pir: ${hash('pir.yaml')}\n  pns: ${hash('pns.yaml')}\n  bpmn: ${hash('bpmn-beta.mmd')}\n`);
     expect(build()).toMatchObject({ status: 1, stderr: expect.stringContaining('Missing required artifacts: sop.md') });
     expect(existsSync(join(bundle, 'MANIFEST.yaml'))).toBe(false);
 

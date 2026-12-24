@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * validate-decision-model.mjs
- * Validates decision model structure, hit policy completeness, and PNS traceability.
+ * Validates decision model structure, overlapping rules under hit policy U and A,
+ * and PNS traceability. It does not check that the rules cover every input.
  *
  * Usage: node validate-decision-model.mjs <decision-model.yaml> [pns.yaml]
  * With a PNS it also checks that every decision and activity id exists there.
@@ -55,7 +56,7 @@ export function validateDecisionModel(dm, input) {
     if (!d.hit_policy) {
       errors.push(`DM-3: ${id} is missing hit_policy`);
     } else if (!VALID_HIT_POLICIES.includes(d.hit_policy)) {
-      errors.push(`DM-3: ${id} has invalid hit_policy "${d.hit_policy}" — must be one of ${VALID_HIT_POLICIES.join(', ')}`);
+      errors.push(`DM-3: ${id} has invalid hit_policy "${d.hit_policy}". It must be one of ${VALID_HIT_POLICIES.join(', ')}`);
     } else {
       rules_fired.push(`DM-3: ${id} hit_policy=${d.hit_policy} is valid`);
     }
@@ -86,16 +87,21 @@ export function validateDecisionModel(dm, input) {
       rules_fired.push(`DM-5: ${id} has ${rules.length} rule(s)`);
     }
 
-    // DM-7: under U and A, the same conditions cannot give two different results
+    // DM-7: two rules that can both match. Conditions are compared as written:
+    // equal values, or one side left open ("any", "-", "*" or not given).
     if (d.hit_policy === 'U' || d.hit_policy === 'A') {
-      const canonical = (map) => JSON.stringify(Object.entries(map ?? {}).map(([k, v]) => [k, String(v).trim()]).sort());
-      const seen = new Map();
-      for (const r of rules) {
-        const first = seen.get(canonical(r.conditions));
-        if (first && canonical(first.output) !== canonical(r.output)) {
-          errors.push(`DM-7: ${id} rules ${first.rule_id ?? first.id} and ${r.rule_id ?? r.id} have the same conditions and different outputs under hit policy ${d.hit_policy}`);
-        } else if (!first) seen.set(canonical(r.conditions), r);
-      }
+      const value = (rule, key) => String(rule.conditions?.[key] ?? 'any').trim().toLowerCase();
+      const open = (text) => ['any', '-', '*', ''].includes(text);
+      const together = (a, b) => Object.keys({ ...a.conditions, ...b.conditions })
+        .every((key) => open(value(a, key)) || open(value(b, key)) || value(a, key) === value(b, key));
+      const output = (rule) => JSON.stringify(Object.entries(rule.output ?? {}).map(([k, v]) => [k, String(v).trim()]).sort());
+      const name = (rule) => rule.rule_id ?? rule.id ?? `#${rules.indexOf(rule) + 1}`;
+      rules.forEach((b, at) => {
+        for (const a of rules.slice(0, at)) {
+          if (!together(a, b) || (d.hit_policy === 'A' && output(a) === output(b))) continue;
+          errors.push(`DM-7: ${id} rules ${name(a)} and ${name(b)} can both match the same input${output(a) === output(b) ? '' : ' with different outputs'}, which hit policy ${d.hit_policy} does not allow`);
+        }
+      });
     }
 
     // DM-6: PNS traceability (if PNS provided)

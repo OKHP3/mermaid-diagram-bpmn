@@ -77,9 +77,9 @@ export function assignStepIds(steps) {
 
 // ─── CLI entrypoint ──────────────────────────────────────────────────────────
 if (process.argv[1]?.endsWith('assign-step-ids.mjs')) {
-  const filePath = process.argv[2];
-  if (!filePath) {
-    console.error('Usage: node assign-step-ids.mjs <steps.yaml | as-is-process.yaml | pir.yaml>');
+  const [filePath, flag, pirPath] = process.argv.slice(2);
+  if (!filePath || (flag && (flag !== '--pir' || !pirPath))) {
+    console.error('Usage: node assign-step-ids.mjs <steps.yaml | as-is-process.yaml | pir.yaml> [--pir pir.yaml]');
     process.exit(1);
   }
   try {
@@ -90,7 +90,15 @@ if (process.argv[1]?.endsWith('assign-step-ids.mjs')) {
     const result = assignStepIds(steps);
     if (!result.valid) throw new Error(result.errors.join('; '));
     for (const w of result.warnings) console.warn('WARN:', w);
-    process.stdout.write(toYaml(Array.isArray(doc) ? result.steps : { ...doc, steps: result.steps }));
+    const out = Array.isArray(doc) ? { steps: result.steps } : { ...doc, steps: result.steps };
+    // What the intake already recorded travels on, unless the as-is file has its own.
+    if (pirPath) {
+      const pir = await loadFile(pirPath);
+      for (const key of ['process_id', 'controls', 'exceptions', 'open_questions']) {
+        if (out[key] === undefined && pir?.[key] !== undefined) out[key] = pir[key];
+      }
+    }
+    process.stdout.write(toYaml(Array.isArray(doc) && !pirPath ? result.steps : out));
   } catch (error) {
     console.error('ERROR:', error.message);
     process.exit(1);

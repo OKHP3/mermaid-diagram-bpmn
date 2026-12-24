@@ -184,7 +184,11 @@ describe('the skill chain, script by script', () => {
     expect(yaml('controls-register.yaml').controls).toHaveLength(1);
 
     // Validation, recovery from the diagram, bundle
-    ok('process-validation-scoring', 'run-validation-suite', ['--pir', 'pir.yaml', '--pns', 'pns.yaml', '--bpmn', 'bpmn-beta.mmd', '--out', 'validation-report.yaml']);
+    ok('process-validation-scoring', 'run-validation-suite', ['--pir', 'pir.yaml', '--pns', 'pns.yaml', '--bpmn', 'bpmn-beta.mmd', '--out', 'validation-report.yaml', '--mark-validated']);
+    expect(yaml('pns.yaml')).toMatchObject({ status: 'validated', validation: { ready_for_publication: true } });
+    // The procedure is written from the validated PNS, and says so.
+    ok('sop-work-instructions', 'generate-sop', ['pns.yaml', '--work-instructions', 'work-instructions.md'], 'sop.md');
+    expect(read('sop.md')).toContain('| Status | validated |');
     expect(yaml('validation-report.yaml')).toMatchObject({ process_id: 'proc-book-loan', ready_for_publication: true, blocking_errors: [] });
     ok('bpmn-to-process-narrative', 'reverse-bpmn-beta', ['bpmn-beta.mmd', '--out-yaml', 'reversed.yaml']);
     ok('bpmn-recoverability-audit', 'audit-diagram-fidelity', ['--pns', 'reversed.yaml'], 'fidelity-report.yaml');
@@ -197,6 +201,101 @@ describe('the skill chain, script by script', () => {
     }
     ok('publication-handoff-packaging', 'build-publication-bundle', ['--dir', 'bundle']);
     expect(read('bundle/MANIFEST.yaml')).toContain('process_name: Lend a library book');
+
+    // A Windows checkout of the same files is the same set.
+    write('bundle/pns.yaml', read('pns.yaml').replace(/\n/g, '\r\n'));
+    ok('publication-handoff-packaging', 'build-publication-bundle', ['--dir', 'bundle']);
+    // Any edit after validation is named and refused.
+    rmSync(join(dir, 'bundle/MANIFEST.yaml'));
+    write('bundle/pns.yaml', read('pns.yaml').replace('Head Librarian', 'Deputy Librarian'));
+    write('bundle/bpmn-beta.mmd', 'this is not a diagram\n');
+    const stale = run('publication-handoff-packaging', 'build-publication-bundle', '--dir', 'bundle');
+    expect(stale.status).toBe(1);
+    expect(stale.stderr).toContain('Changed since validation: pns.yaml, bpmn-beta.mmd');
+    expect(existsSync(join(dir, 'bundle/MANIFEST.yaml'))).toBe(false);
+    write('bundle/validation-report.yaml', 'ready_for_publication: true\n');
+    expect(run('publication-handoff-packaging', 'build-publication-bundle', '--dir', 'bundle').stderr)
+      .toContain('Not recorded in validation-report.yaml, so not known to be validated: pir.yaml, pns.yaml, bpmn-beta.mmd');
+  });
+});
+
+describe('verdicts that must be no', () => {
+  const narrative = () => pnsFrom(pir.steps.map((step, i) => ({ ...step, id: `act-00${i + 1}` })));
+
+  it('a diagram of another process is not ready', () => {
+    write('other.mmd', diagram.replace(/Check the member account|Issue the book|Explain the block|Record the loan on paper/g, 'Hire out a drill'));
+    write('a.yaml', toYaml(pir));
+    write('b.yaml', toYaml(narrative()));
+    const result = run('process-validation-scoring', 'run-validation-suite', '--pir', 'a.yaml', '--pns', 'b.yaml', '--bpmn', 'other.mmd', '--out', 'other-report.yaml', '--mark-validated');
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('it draws another process');
+    expect(yaml('other-report.yaml').ready_for_publication).toBe(false);
+    // A set that fails is not left calling itself validated.
+    expect(yaml('b.yaml').status).toBe('modeled');
+  });
+
+  it('the scorers do not say ready where the validators fail', () => {
+    const bad = narrative();
+    bad.roles_and_raci.raci_matrix.pop();
+    write('c.yaml', toYaml(bad));
+    const pns = run('process-narrative-authoring', 'score-pns-quality', 'c.yaml').stdout;
+    expect(pns).toContain('Ready for Publication: NO');
+    expect(pns).toContain('has no RACI entry');
+    write('d.yaml', toYaml({ ...pir, process_owner: '' }));
+    const intake = run('process-intake-and-scope', 'score-intake-completeness', 'd.yaml').stdout;
+    expect(intake).toContain('Ready for Narrative: NO');
+    expect(intake).toContain('Missing required field: process_owner');
+    write('e.yaml', toYaml({ ...pir, inputs: [{ name: 'Library card' }] }));
+    expect(run('process-intake-and-scope', 'score-intake-completeness', 'e.yaml').stdout)
+      .toContain('inputs earned 0 of 10 points: full points need at least 1 input with id and name');
+  });
+});
+
+describe('what the procedure says about order', () => {
+  const step = (id: string, extra = {}) => ({ id, description: `Do the work of ${id}`, actor_role_id: 'role-a', ...extra });
+  const decision = (id: string, activity_id: string, ...outcomes: [string, string][]) =>
+    ({ id, description: `${id}?`, activity_id, outcomes: outcomes.map(([label, next_activity]) => ({ label, next_activity })) });
+  function sections(activities: object[], decision_points: object[]) {
+    write('f.yaml', toYaml({ process_id: 'p', process_name: 'P', roles_and_raci: { roles: [{ role_id: 'role-a', role_name: 'A' }] }, activity_sequence: { activities }, decision_points }));
+    const sop = ok('sop-work-instructions', 'generate-sop', ['f.yaml', '--work-instructions', 'g.md']);
+    const of = (text: string) => Object.fromEntries(text.split(/^### /m).slice(1)
+      .map((part) => [/act-\d/.exec(part)![0], /\*\*Only when:\*\* (.*)/.exec(part)?.[1] ?? '']));
+    return { sop, conditions: of(sop.split('## 5. Procedure')[1].split('## 6.')[0]), instructions: of(read('g.md')) };
+  }
+
+  it('puts no condition on a step where branches meet again', () => {
+    const { sop, conditions, instructions } = sections(
+      [step('act-1'), step('act-2'), step('act-3')],
+      [decision('damaged', 'act-1', ['Damaged', 'act-2'], ['Fine', 'act-3'])]);
+    expect(conditions).toEqual({ 'act-1': '', 'act-2': '"damaged?" is "Damaged"', 'act-3': '' });
+    expect(instructions).toEqual(conditions);
+    expect(sop).toContain('- If "Fine": go to Step 3');
+  });
+
+  it('follows next_activity, "end", and every step of a branch', () => {
+    const { sop, conditions } = sections(
+      [step('act-1'), step('act-2'), step('act-3', { next_activity: 'act-5' }), step('act-4'), step('act-5')],
+      [decision('ok', 'act-1', ['Yes', 'act-2'], ['No', 'act-4'])]);
+    expect(conditions).toEqual({ 'act-1': '', 'act-2': '"ok?" is "Yes"', 'act-3': '"ok?" is "Yes"', 'act-4': '"ok?" is "No"', 'act-5': '' });
+    expect(sop).toContain('**After this step:** go to Step 5');
+    const gate = sections([step('act-1'), step('act-2'), step('act-3')], [decision('ok', 'act-1', ['Yes', 'act-2'], ['No', 'end'])]);
+    expect(gate.sop).toContain('- If "No": the procedure ends here');
+    expect(gate.conditions).toEqual({ 'act-1': '', 'act-2': '"ok?" is "Yes"', 'act-3': '' });
+  });
+
+  it('does not carry a retry branch into the steps after a later gate', () => {
+    const { sop, conditions } = sections(
+      [step('act-1'), step('act-2', { next_activity: 'act-1' }), step('act-3'), step('act-4'), step('act-5')],
+      [decision('valid', 'act-1', ['Yes', 'act-3'], ['No', 'act-2']), decision('ok', 'act-3', ['Yes', 'act-4'], ['No', 'end'])]);
+    expect(conditions).toEqual({
+      'act-1': '', 'act-2': '"valid?" is "No"', 'act-3': '"valid?" is "Yes"', 'act-4': '"ok?" is "Yes"', 'act-5': '',
+    });
+    expect(sop).not.toContain('are received');
+  });
+
+  it('states no condition while an outcome does not say where it goes', () => {
+    const { conditions } = sections([step('act-1'), step('act-2'), step('act-3')], [decision('ok', 'act-1', ['Yes', 'act-2'], ['No', ''])]);
+    expect(Object.values(conditions)).toEqual(['', '', '']);
   });
 });
 

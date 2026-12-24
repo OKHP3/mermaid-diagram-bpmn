@@ -179,7 +179,7 @@ export function validatePir(pir) {
       if (!isNonEmptyString(exc.description)) errors.push(`exceptions[${i}]: missing required field description`);
     });
   } else {
-    warnings.push('exceptions array is empty or missing — exception paths are recommended for a complete PIR');
+    warnings.push('exceptions array is empty or missing: exception paths are recommended for a complete PIR');
   }
 
   if (isArray(pir.business_rules)) {
@@ -191,7 +191,7 @@ export function validatePir(pir) {
       }
     });
   } else {
-    warnings.push('business_rules array is empty or missing — capture any governing policies or rules');
+    warnings.push('business_rules array is empty or missing: capture any governing policies or rules');
   }
 
   if (isArray(pir.systems)) {

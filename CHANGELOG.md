@@ -58,9 +58,12 @@ in silence now fail with a message, which is the reason for the new minor versio
 
 ### Process skills
 - The skills teach the current language, and their checks agree with the plugin's for this project's spelling of it.
-- A check never passes what it did not look at: the validation suite runs every validator itself, and the
-  publication script asks for its report.
-- What one step writes, the next one reads. Open questions, exceptions and decisions arrive in the SOP and the bundle.
+- The validation suite runs the PIR and PNS validators and reads the diagram itself. It compares activity names with
+  the diagram's tasks. The decision-model check is separate.
+- The publication script asks for the suite's report and refuses a PIR, PNS or diagram that changed after it. No score
+  says ready for a file its validator rejects.
+- What one step writes, the next one reads. Decisions, exceptions and open questions arrive in the SOP, and the SOP
+  states a condition on a step only where the PNS does. A decision outcome can end the process with `end`.
 - Gap analysis, future state, question plan and decision model scripts read the whole file. They used to keep only
   the process ID and report on an empty process.
 - The publication script writes `MANIFEST.yaml` and `APPROVALS.yaml`. It used to print a count.
