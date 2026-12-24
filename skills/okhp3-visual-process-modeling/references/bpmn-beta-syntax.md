@@ -170,7 +170,7 @@ n1 --- t1
 | Operator | Flow |
 |---|---|
 | `-->` | Sequence |
-| `--> ...: "label"` | Conditional sequence |
+| `--> ...: "label"` | Conditional sequence. When it is the only way out of an activity, it is a plain named flow. |
 | `==>` | Default sequence: taken when no condition applies |
 | `~~>` | Message, between participants, at the top level |
 | `---` | Association |
@@ -211,6 +211,11 @@ t2 ~~> courier: "pickup request"
 | `pool Finance Team {` | `pool finance "Finance Team" {` |
 | `event:error e1` | `boundary:error b1 "..." on t1` or `end:error e1` |
 | `==>` on a flow that is the only way out | `-->`. A default flow belongs on a gateway or activity that has other outgoing flows. |
+| `==>` out of an event, an `and` gateway or an `event-gateway` | `-->`. None of them chooses a path by condition. |
+| `~~>` to or from any other event | Receive with `start:message`, `intermediate:message` or `boundary:message`; send with `throw:message` or `end:message` |
+| `-->` or `~~>` to `data`, `store` or `note` | `..>` for data and stores, `---` for notes |
+| A boundary event that nothing follows | Add the flow for what happens then (not needed for `boundary:compensation`) |
+| An `event-gateway` leading to a gateway, a send or an ordinary task | A catching `intermediate` event or `task:receive` first |
 | `~~>` inside one pool | `-->` |
 | `~~>` to or from a gateway | Send or receive with a task or an event |
 | `-->` from one pool to another | `~~>` |

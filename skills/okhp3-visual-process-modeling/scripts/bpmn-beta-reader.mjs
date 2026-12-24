@@ -35,6 +35,7 @@ const OTHER = ['task', 'subprocess', 'call', 'note', 'data', 'store'];
 const KEYWORDS = new Set([...EVENTS, ...BLOCKS, ...Object.keys(GATEWAYS), ...OTHER]);
 const ACTIVITIES = ['task', 'subprocess', 'call'];
 const SEQUENCE = ['sequence', 'conditional', 'default'];
+const ARTIFACTS = ['data', 'store', 'note'];
 
 const WORD = /[\p{L}\p{N}_]+(?:-[\p{L}\p{N}_]+)*/uy;
 const OPERATORS = [
@@ -48,6 +49,10 @@ const OPERATORS = [
 ];
 const LABELED_FLOW = /--\s+(\S.*?)\s+--+>/y;
 const QUOTES = { '"': '"', "'": "'", '\u201c': '\u201d', '\u201d': '\u201d' };
+
+/** Throwing events send, catching ones receive, and both need a trigger that says so. */
+const carriesMessage = ({ position, throwing, subtype }, way) => (position === 'end' || (position === 'intermediate' && !!throwing)) === (way === 'out')
+  && ['message', 'multiple', 'parallel-multiple'].includes(subtype);
 
 const match = (pattern, text, index) => {
   pattern.lastIndex = index;
@@ -262,7 +267,6 @@ export function readBpmnBeta(source) {
     previous = null;
     if (keyword === 'subprocess') {
       if (brace) {
-        node.expanded = true;
         if (!closed) open('subprocess', name);
       } else {
         bare = { indent, keyword };
@@ -357,8 +361,6 @@ export function readBpmnBeta(source) {
     if (first.type === '{' && items.length === 1) {
       if (previous) {
         open(previous.type, previous.id);
-        const node = nodes.find((n) => n.id === previous.id && n.kind === 'subprocess');
-        if (node) node.expanded = true;
         previous = null;
         bare = null;
       } else report('UNEXPECTED_TEXT', 'This { does not follow a pool, lane, group or subprocess.');
@@ -393,20 +395,27 @@ export function readBpmnBeta(source) {
     if (!node.boundary) continue;
     const host = byId.get(node.attachedTo);
     if (host && ACTIVITIES.includes(host.kind)) {
-      Object.assign(node, { laneId: host.laneId, poolId: host.poolId, parentId: host.parentId });
+      // It stands where its host stands, also when it is written in the host's own block.
+      Object.assign(node, { laneId: host.laneId, poolId: host.poolId, parentId: host.parentId, groupId: host.groupId });
     } else {
       report('BOUNDARY_WITHOUT_HOST', `Boundary event "${node.id}" needs a task, subprocess or call to sit on: boundary:timer ${node.id} on t1.`, { line: node.line, element: node.id });
       node.attachedTo = undefined;
     }
   }
+  // Expanded means that something is drawn inside, as the application has it.
+  for (const node of nodes) {
+    const parent = byId.get(node.parentId);
+    if (parent) parent.expanded = true;
+  }
   checkConnections();
   issues.sort((a, b) => a.line - b.line);
   return { valid: !issues.some((i) => i.severity === 'error'), issues, nodes, flows, pools, lanes, groups, ...meta };
 
-  /** The connection rules the application warns about, and one more for default flows. */
+  /** The rules the application warns about, under the same codes. */
   function checkConnections() {
     const poolIds = new Set(pools.map((pool) => pool.id));
     const name = (id) => byId.get(id)?.label || id;
+    const sequence = flows.filter((f) => SEQUENCE.includes(f.kind));
     for (const flow of flows) {
       const at = { line: flow.line };
       for (const id of [flow.source, flow.target]) {
@@ -416,11 +425,20 @@ export function readBpmnBeta(source) {
       }
       const src = byId.get(flow.source);
       const tgt = byId.get(flow.target);
+      const artifact = [src, tgt].find((n) => n && ARTIFACTS.includes(n.kind));
+      if (artifact && flow.kind !== 'association') {
+        warn('FLOW_ON_ARTIFACT', artifact.kind === 'note'
+          ? `Note "${name(artifact.id)}" is not a step of the process. Connect it with ---.`
+          : `Data "${name(artifact.id)}" is not a step of the process. Connect it with ..> in the direction it moves.`, at);
+        continue;
+      }
       if (flow.kind === 'message') {
         const from = src ? src.poolId : flow.source;
         if (from !== undefined && from === (tgt ? tgt.poolId : flow.target)) warn('MESSAGE_FLOW_SAME_POOL', `The message from "${name(flow.source)}" to "${name(flow.target)}" stays inside one pool. Use -->.`, at);
         const gateway = [src, tgt].find((n) => n?.kind === 'gateway');
         if (gateway) warn('MESSAGE_FLOW_ON_GATEWAY', `A message flow cannot connect to gateway "${name(gateway.id)}". Use a task or an event.`, at);
+        if (src?.kind === 'event' && !carriesMessage(src, 'out')) warn('MESSAGE_FLOW_ON_EVENT', `Event "${name(src.id)}" cannot send a message. Only throw:message and end:message can.`, at);
+        if (tgt?.kind === 'event' && !carriesMessage(tgt, 'in')) warn('MESSAGE_FLOW_ON_EVENT', `Event "${name(tgt.id)}" cannot receive a message. Only start:message, intermediate:message and boundary:message can.`, at);
         continue;
       }
       if (!SEQUENCE.includes(flow.kind) || !src || !tgt) continue;
@@ -428,20 +446,38 @@ export function readBpmnBeta(source) {
       if (src.parentId !== tgt.parentId) warn('FLOW_CROSSES_SUBPROCESS', `The flow from "${name(src.id)}" to "${name(tgt.id)}" crosses a sub-process border. Connect the sub-process itself.`, at);
       if (tgt.kind === 'event' && (tgt.position === 'start' || tgt.attachedTo !== undefined)) warn('START_EVENT_INFLOW', `Nothing can flow into the ${tgt.position === 'start' ? 'start' : 'boundary'} event "${name(tgt.id)}".`, at);
       if (src.kind === 'event' && src.position === 'end') warn('END_EVENT_OUTFLOW', `End event "${name(src.id)}" has an outgoing sequence flow.`, at);
-      if (flow.kind === 'default' && !((src.kind === 'gateway' || ACTIVITIES.includes(src.kind))
-        && flows.some((f) => f !== flow && f.source === src.id && SEQUENCE.includes(f.kind)))) {
-        warn('DEFAULT_FLOW_ALONE', `The default flow (==>) from "${name(src.id)}" belongs on a gateway or activity that has other outgoing flows. Use -->.`, at);
+    }
+
+    for (const flow of sequence.filter((f) => f.kind === 'default')) {
+      const source = byId.get(flow.source);
+      if (!source) continue;
+      if (source.kind === 'event' || (source.kind === 'gateway' && ['and', 'event'].includes(source.subtype))) {
+        warn('DEFAULT_FLOW_NOT_ALLOWED', `"${name(source.id)}" cannot have a default flow (==>), because it does not choose a path by condition. Use -->.`, { line: flow.line });
+      } else if (!sequence.some((other) => other !== flow && other.source === flow.source)) {
+        warn('DEFAULT_FLOW_ALONE', `The default flow (==>) is the only way out of "${name(source.id)}", so there is nothing to choose. Use --> or add the other paths.`, { line: flow.line });
       }
     }
-    const linked = new Set(flows.filter((f) => f.kind !== 'message').flatMap((f) => [f.source, f.target]));
+
+    const connected = new Set(flows.flatMap((f) => [f.source, f.target]));
     for (const node of nodes) {
-      if (node.attachedTo === undefined && !linked.has(node.id)) {
-        warn('ORPHAN_NODE', `"${node.label || node.id}" (${node.kind}) is not connected to anything.`, { line: node.line, element: node.id });
+      const at = { line: node.line, element: node.id };
+      const out = flows.filter((f) => f.source === node.id && f.kind !== 'message');
+      if (node.kind !== 'note' && node.attachedTo === undefined && !connected.has(node.id)) {
+        warn('ORPHAN_NODE', `"${node.label || node.id}" (${node.kind}) is not connected to anything.`, at);
       }
-      const sequence = flows.filter((f) => SEQUENCE.includes(f.kind));
-      if (node.kind === 'gateway' && sequence.filter((f) => f.target === node.id).length > 1
-        && sequence.filter((f) => f.source === node.id).length > 1) {
-        warn('UNBALANCED_GATEWAY', `Gateway "${node.label || node.id}" joins and splits at once. Use one gateway to join and another to split.`, { line: node.line, element: node.id });
+      // Compensation leads to its handler by an association, or stands alone.
+      if (node.attachedTo !== undefined && node.subtype !== 'compensation' && !out.length) {
+        warn('BOUNDARY_EVENT_NO_OUTFLOW', `Nothing follows boundary event "${node.label || node.id}". Add the flow for what happens then.`, at);
+      }
+      if (node.kind !== 'gateway') continue;
+      if (sequence.filter((f) => f.target === node.id).length > 1 && sequence.filter((f) => f.source === node.id).length > 1) {
+        warn('UNBALANCED_GATEWAY', `Gateway "${node.label || node.id}" joins and splits at once. Use one gateway to join and another to split.`, at);
+      }
+      if (node.subtype !== 'event') continue;
+      for (const flow of out.filter((f) => SEQUENCE.includes(f.kind))) {
+        const target = byId.get(flow.target);
+        if (!target || (target.kind === 'event' && target.position === 'intermediate' && !target.throwing) || (target.kind === 'task' && target.subtype === 'receive')) continue;
+        warn('EVENT_GATEWAY_TARGET', `Event-based gateway "${node.label || node.id}" waits for an event, and "${target.label || target.id}" is not one. Put an intermediate event or a task:receive between them.`, { line: flow.line });
       }
     }
   }

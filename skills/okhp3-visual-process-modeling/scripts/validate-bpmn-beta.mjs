@@ -13,15 +13,16 @@ import { readBpmnBeta } from './bpmn-beta-reader.mjs';
 function modelingAdvice({ nodes, flows }) {
   const advice = [];
   const add = (code, message, element) => advice.push({ code, message, element });
-  if (nodes.some((n) => n.kind === 'task' || n.kind === 'gateway')) {
+  if (nodes.some((n) => ['task', 'subprocess', 'call', 'gateway'].includes(n.kind))) {
     if (!nodes.some((n) => n.position === 'start')) add('NO_START_EVENT', 'No start event. Add one, for example: start s1 "Request received".');
     if (!nodes.some((n) => n.position === 'end')) add('NO_END_EVENT', 'No end event. Add one, for example: end e1 "Done".');
   }
   for (const gateway of nodes.filter((n) => n.kind === 'gateway')) {
-    const out = flows.filter((f) => f.source === gateway.id && f.kind !== 'message');
-    const into = flows.filter((f) => f.target === gateway.id && f.kind !== 'message');
+    const out = flows.filter((f) => f.source === gateway.id && ['sequence', 'conditional', 'default'].includes(f.kind));
+    const into = flows.filter((f) => f.target === gateway.id && ['sequence', 'conditional', 'default'].includes(f.kind));
     const name = gateway.label || gateway.id;
-    if (out.length < 2 && into.length < 2) add('GATEWAY_SINGLE_PATH', `Gateway "${name}" neither splits nor joins.`, gateway.id);
+    // Several ways in and one way out is a join, which is correct.
+    if (out.length < 2 && !(out.length === 1 && into.length >= 2)) add('GATEWAY_SINGLE_PATH', `Gateway "${name}" neither splits nor joins.`, gateway.id);
     if (['xor', 'or'].includes(gateway.subtype) && out.length > 1 && out.some((f) => !f.label && f.kind !== 'default')) {
       add('UNLABELED_BRANCH', `Every branch of gateway "${name}" needs a condition label or the default operator (==>).`, gateway.id);
     }

@@ -139,7 +139,11 @@ Rules:
 - `pool id "Label" { }` holds lanes; `lane id "Label" { }` stands inside a pool
 - A pool without braces is a participant whose process is not shown
 - `~~>` goes between pools, outside every block, and never touches a gateway
-- `==>` belongs on a gateway or activity that has other outgoing flows
+- `==>` belongs on an `xor`, `or` or `complex` gateway, or on an activity, that has other outgoing flows
+- A message reaches only an event that receives (`start:message`, `intermediate:message`, `boundary:message`) and leaves only one that sends (`throw:message`, `end:message`)
+- Data, stores and notes are not steps: join them with `..>` or `---`, never `-->` or `~~>`
+- Every boundary event leads somewhere (a compensation event is the exception)
+- An `event-gateway` leads only to catching intermediate events or `task:receive`
 - Nothing flows into a start or boundary event, and nothing flows out of an end event
 - A sub-process is connected from outside as one element
 
@@ -147,7 +151,7 @@ Rules:
 
 ## Validation and Repair
 
-- `scripts/validate-bpmn-beta.mjs <file.mmd>`: errors (the diagram will not draw) and warnings (it draws, but needs review). It is not a BPMN conformance check.
+- `scripts/validate-bpmn-beta.mjs <file.mmd>`: errors (the diagram will not draw) and warnings (it draws, but needs review). The warnings cover the connection rules above, unconnected elements, a gateway that joins and splits at once, and modeling advice such as a missing start or end event. A gateway that only joins and a pool without lanes are correct. It is not a BPMN conformance check.
 - `scripts/repair-bpmn-beta.mjs <file.mmd> [--write]`: fixes a missing header, unquoted labels, `# pns:` lines and a few old spellings. It never adds a step or removes a line.
 - `scripts/normalize-bpmn-beta.mjs <file.mmd>`: indentation and blank lines only
 - `scripts/lint-process-model.mjs <file.mmd>`: naming, accessibility title and structure advice

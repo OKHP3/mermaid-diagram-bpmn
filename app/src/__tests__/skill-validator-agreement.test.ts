@@ -81,6 +81,18 @@ const awkward: [string, string][] = [
   ['join and split', d('task a', 'task b', 'task c', 'task d', 'xor g', 'a --> g', 'b --> g', 'g --> c', 'g --> d')],
   ['flow across a sub-process', d('task a', 'subprocess s {', 'task b', '}', 'a --> b')],
   ['direction', 'bpmn-beta TB\ntask a'],
+  ['lone default flow', d('task a', 'task b', 'a ==> b')],
+  ['default flow that chooses', d('xor g', 'task a', 'task b', 'g ==> a', 'g --> b: "x"')],
+  ['default flow where none belongs', d('and g', 'event-gateway w', 'start s', 'task a', 'task b', 'g ==> a', 'w ==> b', 's ==> a')],
+  ['message on events', d('pool p {', 'start s', 'start:message m', 'throw:message t', 'intermediate:message r', 'end:multiple x', 'intermediate:timer w', '}', 'pool q {', 'task a', '}', 'a ~~> s', 'a ~~> m', 'a ~~> t', 't ~~> a', 'r ~~> a', 'a ~~> r', 'x ~~> a', 'a ~~> w', 'w ~~> s')],
+  ['flow on artifacts', d('task a', 'data x', 'store y', 'note n "N"', 'a --> x', 'y ~~> a', 'n ==> a', 'a ..> x', 'a --- n')],
+  ['boundary with nothing after it', d('task a', 'boundary:timer b on a', 'boundary:compensation c on a', 'boundary:error e on a', 'task f', 'e ~~> f')],
+  ['event gateway targets', d('event-gateway g', 'intermediate:timer t', 'task:receive r', 'task u', 'throw:message m', 'end e', 'xor x', 'g --> t', 'g --> r', 'g --> u', 'g --> m', 'g --> e', 'g --> x')],
+  ['notes and messages connect', d('note n "alone"', 'pool p {', 'task a', '}', 'pool q', 'q ~~> a')],
+  ['boundary inside its host', d('subprocess s "S" {', 'boundary:timer b on s', '}', 'end e', 's --> e', 'b --> e')],
+  ['boundary inside a host with contents', d('subprocess s "S" {', 'start i', 'boundary:timer b on s', '}', 'end e', 's --> e', 'b --> e')],
+  ['indented boundary under a sub-process', d('subprocess s "S"', '  boundary:timer b on s', 'end e', 's --> e', 'b --> e')],
+  ['empty sub-process block', d('subprocess s "S" {', '}')],
 ];
 
 /** The application also reads a looser spelling. The skills report it on purpose. */
@@ -91,8 +103,6 @@ const otherSpelling: [string, string][] = [
   ['hash trace line', d('# pns:act-001', 'task a')],
 ];
 
-const EXTRA = 'DEFAULT_FLOW_ALONE';
-
 function app(source: string) {
   const { db, issues } = parseSource(source);
   const found = validate(db);
@@ -100,6 +110,7 @@ function app(source: string) {
   const valid = !issues.some(i => i.severity === 'error') && !found.some(f => f.code === 'UNDEFINED_NODE_REF');
   return {
     valid,
+    expanded: db.getNodes().filter(n => n.expanded).map(n => n.label).sort(),
     counts: [db.getNodes().length, db.getFlows().length, db.getPools().length, db.getLanes().length],
     warnings: [...issues.filter(i => i.severity === 'warning'), ...found].map(i => i.code as string).sort(),
   };
@@ -109,9 +120,10 @@ function portable(source: string) {
   const model = readBpmnBeta(source);
   return {
     valid: model.valid,
+    expanded: model.nodes.filter((n: { expanded?: boolean }) => n.expanded).map((n: { label: string }) => n.label).sort(),
     counts: [model.nodes.length, model.flows.length, model.pools.length, model.lanes.length],
     warnings: model.issues
-      .filter((i: { severity: string; code: string }) => i.severity === 'warning' && i.code !== EXTRA)
+      .filter((i: { severity: string }) => i.severity === 'warning')
       .map((i: { code: string }) => i.code).sort(),
   };
 }
