@@ -9,6 +9,16 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
+### Added
+
+- `scripts/score-proposed-syntax.mjs` holds the BPMN syntax proposed for Mermaid itself against the 22
+  official reference models. It counts what is lost and finds the models that a proposed check would refuse.
+
+### Fixed
+
+- No page says that the project targets or covers a BPMN conformance class. The compliance notice in the
+  specification lets software that matches a part say that it is based on the specification, and nothing more.
+
 ---
 
 ## [0.2.0] - not yet published

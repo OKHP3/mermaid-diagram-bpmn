@@ -4,8 +4,10 @@
 
 This page is a coverage table, not a conformance claim. The project's claim is "a documented
 BPMN 2.0 descriptive subset". To claim a sub-class itself, a tool must support every listed
-element and every listed attribute (BPMN 2.0.2, section 2.1). A text drawing has no place for
-some of those attributes, and it has no BPMN XML interchange.
+element and every listed attribute (BPMN 2.0.2, clause 2.2.2). A text drawing has no place for
+some of those attributes, and it has no BPMN XML interchange. The compliance notice at the front
+of the specification says what is left: software that matches a part may claim that it is based
+on the specification, and may not claim compliance or conformance.
 
 What can be said, and what the tests check: every element of the two tables below that has a
 shape in a diagram can be written and is drawn, and so can the two reference models that the BPMN

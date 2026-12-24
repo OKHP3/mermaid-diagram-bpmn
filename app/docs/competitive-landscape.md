@@ -145,6 +145,19 @@ parser remains untested here. The issue state, labels and both of Andreas
 Emrich's example fingerprints are unchanged. The additional comment contains
 no publication link for the DFKI paper.
 
+**The proposed syntax against the reference models, 2026-12-24.** The 22 models
+of the BPMN Model Interchange Working Group draw 1,159 elements. The syntax
+proposed in [#9252](https://github.com/mermaid-js/mermaid/issues/9252) writes
+1,106 of them (95.4%) and 7 models without a loss. What is lost is on its own
+list of things left out, apart from the inside of an expanded sub-process. The
+default flow alone would bring the whole models to 10. Two of its checks refuse
+an official model: A.4.0 draws two lanes without a pool beside a pool, which
+clause 9.3 allows once in a diagram, and C.6.0 joins a compensation event to
+its handler with an association, as clause 10.7.1 asks.
+`scripts/score-proposed-syntax.mjs` repeats the count from commit `4d7d9ff` of
+the [test suite](https://github.com/bpmn-miwg/bpmn-miwg-test-suite). It compares
+the models with the documented syntax and runs no parser.
+
 ### 1.4 Implications for bpmn-beta
 
 - The competitive whitespace is real: no tool combines (a) text-first DSL, (b) BPMN-shaped rendering, (c) no XML, (d) no bpmn-js dependency, and (e) Mermaid-idiom readability.
@@ -312,7 +325,7 @@ The defensible strategic move is to ship the external plugin, document the synta
 | "First text-first BPMN DSL that renders BPMN-native shapes in browser without bpmn-js" | **Not defensible as a broad first claim.** The existing landscape includes parallel proposals and prototypes; position bpmn-beta on its actual implementation and scope instead. | #7699 is conceptually in the same lane and its author describes local prototype work; a separate community prototype is also public. |
 | "Mermaid-idiomatic syntax — concise, defaults-first" | **Only if demonstrated.** #7699's later simple layer aims for the same goal, while its original detailed form is verbose. Side-by-side, source-linked comparisons are the strongest evidence. | Treat this as a comparison of implemented behavior and documented rules, not a claim about intent. |
 | "LLM-friendly text format for BPMN" | **Yes, with the right citation.** Anchor in arXiv 2507.11356 (Brissard, Cuppens, Zouaq, Polytechnique Montréal — Mermaid wins 6/6 PMo criteria across the 9-PMR PMo Dataset) and MermaidSeqBench (Shbita et al., IBM Research, arXiv 2511.14967) as evidence that Mermaid-shaped DSLs are the empirically best LLM target for structured diagram generation. | Do NOT claim "best for LLM BPMN generation" until a BPMN-specific benchmark exists. |
-| "Targets Descriptive Conformance subset, not full BPMN execution" | **Honest and correct.** OMG's Descriptive Conformance Sub-Class is the lightweight set: events, tasks, gateways, sequence/message flows, pools/lanes, annotations — exactly the documentation-grade subset, not the executable subset. This is also what 80%+ of real-world BPMN diagrams use. | This framing makes the project's scope defensible against "but you don't do BPMN execution" critiques. |
+| "Targets Descriptive Conformance subset, not full BPMN execution" | **Retired 2026-12-24.** The OMG allows a conformance claim only for every element and attribute of a class. | Say "based on BPMN 2.0.2, a readable subset" and link to [`conformance.md`](./conformance.md). |
 | "Ecosystem fit: ships natively where Mermaid renders" | **Yes.** GitHub native rendering (since Feb 2022), GitLab, Notion, Obsidian, VS Code, Mintlify, ReadMe all render Mermaid. An external Mermaid plugin inherits much of this surface; an upstream-merged diagram type inherits all of it. | Single biggest distribution lever. |
 | "Reputation/credibility wedge for OverKill Hill P³" | **Yes, contingent.** Shipping a well-designed BPMN diagram type into Mermaid would be a meaningful open-source contribution credit for the author and brand. | This is a reputation play, not a revenue play, at this stage. |
 
@@ -332,7 +345,7 @@ The defensible strategic move is to ship the external plugin, document the synta
 These should appear in public documentation rather than be hidden:
 
 - **Early-stage prototype with no adoption metrics.** No npm downloads, no production references, no public benchmark scores yet.
-- **Descriptive Conformance subset only.** Does not aim for full BPMN 2.0 execution semantics (no expressions, no service task implementations, no error event payloads, no boundary-event compensation semantics in execution form).
+- **A readable subset only.** [`conformance.md`](./conformance.md) lists it. Does not aim for full BPMN 2.0 execution semantics (no expressions, no service task implementations, no error event payloads, no boundary-event compensation semantics in execution form).
 - **Not authoritative BPMN.** For governance, audit, or hand-off to BPM execution engines, the BPMN 2.0 XML round-trip (via bpmn-js, Signavio, Camunda) remains the canonical artifact.
 - **No bpmn-js round-trip.** A BPMN XML import/export is not (yet) part of the project; this is a meaningful gap for users who need interchange.
 - **A parallel proposal (DFKI #7699) exists.** It has academic backing (a paper in preparation). The eventual upstream decision is the Mermaid maintainers' to make, and the outcome is not under bpmn-beta's control.

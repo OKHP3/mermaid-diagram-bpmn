@@ -33,7 +33,7 @@ Neither option is good for documentation that needs to live in version control, 
 
 ## 3. Goals (v1)
 
-- Provide a Mermaid-native `bpmn-beta` diagram type covering the BPMN 2.0 Descriptive Conformance subset.
+- Provide a Mermaid-native `bpmn-beta` diagram type that covers a readable subset of BPMN 2.0. [`conformance.md`](./conformance.md) lists the elements.
 - Maintain visual fidelity to standard BPMN notation.
 - Author experience: readable to non-experts, writable without XML.
 - Ship as External Diagram plugin first; upstream later.
