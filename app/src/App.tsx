@@ -12,6 +12,7 @@ import Home from "@/pages/Home";
 // only by MermaidHostDemo, so lazy-loading that route removes mermaid from the
 // initial bundle entirely.  All other routes benefit from smaller initial JS.
 const Playground              = lazy(() => import("@/pages/Playground"));
+const UserGuide               = lazy(() => import("@/pages/UserGuide"));
 const ProcessIntake           = lazy(() => import("@/pages/ProcessIntake"));
 const TranscriptSession       = lazy(() => import("@/pages/TranscriptSession"));
 const Architecture            = lazy(() => import("@/pages/Architecture"));
@@ -52,6 +53,7 @@ function Router() {
       <Suspense fallback={<PageLoading />}>
         <Switch>
           <Route path="/" component={Home} />
+          <Route path="/guide" component={UserGuide} />
           <Route path="/playground"><Playground /></Route>
           <Route path="/intake" component={ProcessIntake} />
           <Route path="/sessions" component={TranscriptSession} />

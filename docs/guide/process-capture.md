@@ -9,6 +9,36 @@ loads when a task matches. The skills follow the open
 [Agent Skills](https://agentskills.io) format and work with any agent that
 reads it.
 
+## Choose a route
+
+```mermaid
+flowchart TD
+  have{"What do you have?"}
+  have -->|Interview plan| skills["Process intake skill"]
+  have -->|Brief| intake["Guided intake"]
+  have -->|Transcript| sessions["Review cited changes"]
+  have -->|Validated record| visual["Visual modeling skill"]
+  skills --> record["Reviewed narrative"]
+  intake --> bundle["Process bundle"]
+  sessions --> bundle
+  visual --> diagram["bpmn-beta diagram"]
+  record --> diagram
+  bundle --> diagram
+```
+
+The browser tools prepare and review files. Guided intake does not run the
+downloaded skills or create a diagram from prose. Transcript sessions accept
+transcript text or excerpts and review proposed fact changes against cited
+source passages. They do not record or transcribe meetings. The full skill
+suite runs in an agent environment and can carry a process through elicitation,
+recording, validation and selected outputs. It does not require every skill for
+every request.
+
+For an unvalidated PNS, complete narrative authoring and validation before
+asking the visual modeling skill to draw it.
+
+Use [the workbench guide](workbench.md) for the screen controls and handoffs.
+
 ## The idea
 
 ```mermaid
@@ -110,12 +140,14 @@ diagram. Skill 6 alone turns an existing record into a diagram.
 
 | Way | How |
 |---|---|
-| Browser | Open the [skill browser](https://okhp3.github.io/mermaid-diagram-bpmn/skills) and use "Download All Skills" |
+| First use | Open the [skill browser](https://okhp3.github.io/mermaid-diagram-bpmn/skills). **Download Starter Pack** includes the intake instructions, organization profile, process taxonomy and setup notes. |
+| Browser | Choose **Download the Suite** for the listed skills, context templates and PNS template. Use **Download SKILL.md** on a skill card for one skill. |
 | One skill | `curl -o skills/<name>/SKILL.md https://okhp3.github.io/mermaid-diagram-bpmn/skills/<name>/SKILL.md` |
 | Skills with their scripts | Clone this repository and copy the folders you need from `skills/` |
 
-The first two bring the instructions. The scripts that check a record, a diagram
-or a publication bundle come with the third.
+The browser download includes the skill instructions and context templates.
+The full skill folders in the repository also include scripts and references
+where provided. Use the repository when those supporting files are needed.
 
 Put the folders where your agent looks for skills. Platform-specific steps are
 in [`docs/agent-skills-install.md`](../agent-skills-install.md).
@@ -129,7 +161,8 @@ once and every skill uses your words. The guide is
 
 ## Start a capture
 
-Say this to an agent that has the skills installed:
+For a short first pass with an installed skill, give the agent a brief and ask
+it to use Process Intake and Scope.
 
 ```text
 Map this process: <one paragraph on what happens, who asked for it, and why>.

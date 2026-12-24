@@ -8,7 +8,7 @@ import { expect, test, type Page } from '@playwright/test';
 import axe from 'axe-core';
 
 const ROUTES = [
-  '', 'playground?view=split', 'dsl', 'architecture', 'roadmap', 'about', 'plugin', 'mermaid-host-demo', 'comparison', 'release',
+  '', 'guide', 'playground?view=split', 'dsl', 'architecture', 'roadmap', 'about', 'plugin', 'mermaid-host-demo', 'comparison', 'release',
   'privacy', 'intake', 'sessions', 'skills', 'skills/okhp3-visual-process-modeling',
   'walkthrough', 'walkthrough/purchase-approval', 'walkthrough/employee-offboarding', 'walkthrough/vendor-onboarding',
 ];
