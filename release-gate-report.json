@@ -1,10 +1,10 @@
 {
   "schema": "bpmn-for-mermaid/release-gate-report@1",
-  "generatedAt": "2026-12-24T17:17:22.258Z",
-  "revision": "b1a171fa954f1e35e17ea69aae1e516b65fd5e7b",
+  "generatedAt": "2026-09-04T13:01:36.644Z",
+  "revision": "b00c74624f0087651061474ed6c80a770d82a683",
   "runtime": {
-    "node": "v26.15.0",
-    "pnpm": "12.30.1"
+    "node": "v24.13.0",
+    "pnpm": "10.26.1"
   },
   "decision": "GO-WITH-LIMITS",
   "gates": [
@@ -17,59 +17,30 @@
       "escalation": "Upgrade or replace the affected dependency, then rerun the report.",
       "evidence": {
         "info": 0,
-        "low": 0,
-        "moderate": 0,
+        "low": 1,
+        "moderate": 8,
         "high": 0,
         "critical": 0
       },
-      "limitation": null
+      "limitation": "Mermaid remains pinned at 11.4.1 with 9 advisory findings; review before changing the tested compatibility pair."
     },
     {
       "id": "licenses",
       "owner": "Release engineering",
       "status": "pass",
-      "command": "pnpm licenses list --recursive --json",
+      "command": "pnpm licenses list --json",
       "interpretation": "Every distributed dependency must use an approved permissive or weak-copyleft license.",
       "escalation": "Identify an SPDX license or replace the dependency; do not publish an unknown license.",
       "evidence": {
         "observed": [
           "MIT",
-          "BlueOak-1.0.0",
           "Apache-2.0",
-          "Unknown",
-          "MPL-2.0",
-          "BSD-2-Clause",
           "BSD-3-Clause",
           "ISC",
-          "Unlicense"
+          "BlueOak-1.0.0"
         ],
-        "unknown": [],
-        "resolved": [],
-        "developmentOnly": [
-          {
-            "name": "@replit/vite-plugin-cartographer",
-            "versions": [
-              "0.6.1"
-            ],
-            "license": "Unknown"
-          },
-          {
-            "name": "@replit/vite-plugin-dev-banner",
-            "versions": [
-              "0.1.2"
-            ],
-            "license": "Unknown"
-          },
-          {
-            "name": "@replit/vite-plugin-runtime-error-modal",
-            "versions": [
-              "0.0.6"
-            ],
-            "license": "Unknown"
-          }
-        ]
-      },
-      "limitation": "Three exact Replit development tools have missing metadata and are excluded from production builds. See docs/vendor-maintenance.md for license-file evidence and bundled notices."
+        "unknown": []
+      }
     },
     {
       "id": "source-safety",
@@ -90,12 +61,11 @@
       "owner": "Renderer maintainers",
       "status": "pass",
       "command": "pnpm run test",
-      "interpretation": "The DOM-free adapter uses Mermaid’s SVG writer for elements and escaped text. Host integration tests check literal labels.",
+      "interpretation": "SVG is parsed in the SVG namespace and interpolated labels are XML-escaped.",
       "escalation": "Block release and add a browser regression for any unsafe injection path.",
       "evidence": {
-        "writerText": true,
-        "writerRoot": true,
-        "domFree": true
+        "namespaceParser": true,
+        "xmlEscaping": true
       }
     },
     {
@@ -168,10 +138,8 @@
       "interpretation": "The lockfile, declared package manager, generated assets, and build must reproduce from a clean checkout.",
       "escalation": "Regenerate and commit the lockfile/generated assets or stop publication.",
       "evidence": {
-        "declared": "pnpm@12.30.1",
-        "installed": "12.30.1",
-        "lockfilePresent": true,
-        "matches": true
+        "lockfile": "present",
+        "packageManager": "pnpm@10.26.1"
       }
     }
   ],
