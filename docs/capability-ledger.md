@@ -16,7 +16,7 @@ No results were assumed from prior session notes.
 
 Recorded for pull requests #126 and #127, and kept as it was. The next entry replaced its layout and text modules on the
 same day. What it confirms still holds, with other evidence: `bpmn-layout-invariants.test.ts` and
-`bpmn-ascii.test.ts`, which took the place of `bpmn-text.test.ts`, on the thirteen canonical examples and on
+`bpmn-ascii.test.ts`, which took the place of `bpmn-text.test.ts`, on the fourteen canonical examples and on
 random diagrams. Of what it lists as not implemented, one part has changed: the text output now respects
 `ascii.maxWidth`, and a wider drawing becomes a list.
 
