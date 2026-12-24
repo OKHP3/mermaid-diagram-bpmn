@@ -62,7 +62,7 @@ const EVIDENCE_TIERS = [
     id: 'mermaid-integration',
     claim: 'Mermaid 13 integration (0.2.0 source, not on npm)',
     evidence:
-      'Tests against mermaid@13.0.0 passed on December 23, 2026, and so did 27 checks of the packed package in a clean install: browser, Node, script tag, command line and plugin discovery',
+      'Tests against mermaid@13.0.0 passed on December 23, 2026, and so did 29 checks of the packed package in a clean install: browser, Node, script tag, command line and plugin discovery',
     tier: 'supported',
   },
   {
