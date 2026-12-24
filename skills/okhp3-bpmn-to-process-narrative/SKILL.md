@@ -10,7 +10,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-diagramming"
-  standards_refs: "BPMN 2.0.2 Descriptive Conformance Sub-Class (OMG formal/2013-12-09); Mermaid 11.x External Diagram API; BPM CBOK v4 §6 (Process Modeling); BABOK v3 §7.2 (business analysis scope)"
+  standards_refs: "BPMN 2.0.2 Descriptive Conformance Sub-Class (OMG formal/2013-12-09); Mermaid 13 DiagramPlugin contract; BPM CBOK v4 §6 (Process Modeling); BABOK v3 §7.2 (business analysis scope)"
   produces: "pns.yaml, pns.md"
   consumes: "bpmn-beta.mmd"
   tags: "bpmn, mermaid, bpmn-beta, reverse-modeling, process-narrative, pns, provenance, reconstruction, diagram-to-narrative"

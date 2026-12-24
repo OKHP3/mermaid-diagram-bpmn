@@ -66,8 +66,27 @@ function installCmd(id: string): string {
   return `# In your agent's skills/ directory:\nmkdir -p skills/${id} && \\\ncurl -o skills/${id}/SKILL.md \\\n  https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/skills/${id}/SKILL.md`;
 }
 
+// Each value matches metadata.version in that skill's SKILL.md (checked by a test).
+const SKILL_VERSIONS: Record<string, string> = {
+  "okhp3-process-intake-and-scope": "0.3.0",
+  "okhp3-stakeholder-and-role-mapping": "0.3.0",
+  "okhp3-elicitation-interviews": "0.2.0",
+  "okhp3-as-is-process-capture": "0.2.0",
+  "okhp3-process-narrative-authoring": "0.3.0",
+  "okhp3-visual-process-modeling": "0.3.0",
+  "okhp3-process-gap-exception-analysis": "0.2.0",
+  "okhp3-future-state-change-strategy": "0.2.0",
+  "okhp3-decision-model-authoring": "0.3.0",
+  "okhp3-process-validation-scoring": "0.3.0",
+  "okhp3-process-measures-controls": "0.3.0",
+  "okhp3-sop-work-instructions": "0.3.0",
+  "okhp3-raci-governance-matrix": "0.3.0",
+  "okhp3-sipoc-generation": "0.3.0",
+  "okhp3-publication-handoff-packaging": "0.2.0",
+};
+
 function previewFrontmatter(id: string, displayName: string, status: string, layer: string, produces: string, consumes: string, dependsOn: string[]): string {
-  return `---\nname: ${id}\ndescription: "<see registry for the full task and trigger description>"\nlicense: "MIT"\ncompatibility: "Requires a skills-compatible agent; bundled scripts run locally with Node.js and no network access."\nmetadata:\n  bp_skill_version: "0.3.0"\n  status: "${status}"\n  version: "0.1.0"\n  author: "OverKill Hill P³"\n  project: "BP-SKILL: Business Process Agent Skill Suite"\n  category: "${layer}"\n  produces: "${produces}"\n  consumes: "${consumes}"\n  depends_on: "${dependsOn.join(", ")}"\n  homepage: "https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/skills/${id}"\n  repository: "https://github.com/OKHP3/mermaid-diagram-bpmn"\n---\n\n## Purpose\n\n## When to Use\n\n## When NOT to Use\n\n## Trigger Conditions\n\n## Required Workflow\n\n## Input Contract\n\n## Output Contract\n\n## Standards References\n\n## Handoff`;
+  return `---\nname: ${id}\ndescription: "<see registry for the full task and trigger description>"\nlicense: "MIT"\ncompatibility: "Requires a skills-compatible agent; bundled scripts run locally with Node.js and no network access."\nmetadata:\n  bp_skill_version: "0.3.0"\n  status: "${status}"\n  version: "${SKILL_VERSIONS[id]}"\n  author: "OverKill Hill P³"\n  project: "BP-SKILL: Business Process Agent Skill Suite"\n  category: "${layer}"\n  produces: "${produces}"\n  consumes: "${consumes}"\n  depends_on: "${dependsOn.join(", ")}"\n  homepage: "https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/skills/${id}"\n  repository: "https://github.com/OKHP3/mermaid-diagram-bpmn"\n---\n\n## Purpose\n\n## When to Use\n\n## When NOT to Use\n\n## Trigger Conditions\n\n## Required Workflow\n\n## Input Contract\n\n## Output Contract\n\n## Standards References\n\n## Handoff`;
 }
 
 export const SKILLS: Skill[] = [
@@ -174,13 +193,13 @@ export const SKILLS: Skill[] = [
     layer: 3,
     layerLabel: "Visual Modeling",
     pipelineOrder: 6,
-    description: "Generate conforming visual models from the Process Narrative Specification. Use this skill when a complete PNS.md exists and a BPMN diagram, bpmn-beta rendering, or other visual representation is requested.",
-    purpose: "A modeled PNS contains all the semantic information needed for a visual process model. This skill reads PNS.md and generates a bpmn-beta diagram conforming to BPMN 2.0.2 descriptive subset, with swim lanes, gateways, sequence flows, and message flows derived directly from the narrative — not improvised.",
+    description: "Generate visual models from the Process Narrative Specification. Use this skill when a complete PNS.md exists and a BPMN diagram, bpmn-beta rendering, or other visual representation is requested.",
+    purpose: "A modeled PNS contains all the semantic information needed for a visual process model. This skill reads PNS.md and generates a bpmn-beta diagram in a documented BPMN 2.0 descriptive subset, with swim lanes, gateways, sequence flows, and message flows derived directly from the narrative — not improvised.",
     triggerPhrases: ["create a BPMN diagram", "visualise this process", "draw the swim lanes", "generate the bpmn-beta", "make a process diagram"],
     consumes: ["PNS.md [modeled]", "notation-preferences.md", "role-dictionary.md", "integration-registry.md"],
-    produces: ["BPMN 2.0.2 canonical artifact", "bpmn-beta source (when renderer_target = mermaid_bpmn_beta)", "optional DMN if ≥ 3 policy-logic gateway branches detected"],
+    produces: ["bpmn-beta.mmd (source of truth)", "process-model.svg (optional)", "optional DMN if ≥ 3 policy-logic gateway branches detected"],
     dependsOn: ["okhp3-process-narrative-authoring"],
-    standardsRefs: ["BPMN 2.0.2 / ISO 19510 Clauses 2, 7, 9, 10", "BPM CBOK v4.0 KA 2", "Mermaid 11.x External Diagram API"],
+    standardsRefs: ["BPMN 2.0.2 / ISO 19510 Clauses 2, 7, 9, 10", "BPM CBOK v4.0 KA 2", "Mermaid 13 DiagramPlugin contract"],
     tags: ["bpmn", "mermaid", "bpmn-beta", "visual-modeling", "swimlane", "gateways", "pools", "lanes", "workflow"],
     compatibleWith: COMPATIBLE_PLATFORMS,
     skillMdPreview: previewFrontmatter("okhp3-visual-process-modeling", "Visual Process Modeling", "core", "Visual Modeling", "bpmn-beta.mmd, process-model.svg", "pns.yaml, notation-preferences.md, role-dictionary.md", ["okhp3-process-narrative-authoring"]),

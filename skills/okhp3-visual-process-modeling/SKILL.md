@@ -10,7 +10,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-diagramming"
-  standards_refs: "BPMN 2.0.2 (OMG formal/2013-12-09), documented descriptive subset; Mermaid External Diagram API; BPM CBOK v4 §6 (Process Modeling)"
+  standards_refs: "BPMN 2.0.2 (OMG formal/2013-12-09), documented descriptive subset; Mermaid 13 DiagramPlugin contract; BPM CBOK v4 §6 (Process Modeling)"
   produces: "bpmn-beta.mmd, process-model.svg"
   consumes: "pns.yaml"
   depends_on: "okhp3-process-narrative-authoring"
