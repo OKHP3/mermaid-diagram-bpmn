@@ -6,23 +6,46 @@
 
 // ─── Regex Patterns (mirroring bpmn-parser.ts) ───────────────────────────────
 
-const INIT_BLOCK_RE = /%%\{[\s\S]*?\}%%/g;
-const COMMENT_RE = /^%%/;
 const ACC_TITLE_RE = /^accTitle:\s*(.+)$/;
 const ACC_DESCR_RE = /^accDescr:\s*(.+)$/;
 const POOL_RE = /^pool\s+([a-zA-Z][a-zA-Z0-9_]*)\s+"([^"]*)"\s*\{?$/;
 const LANE_RE = /^lane\s+([a-zA-Z][a-zA-Z0-9_]*)\s+"([^"]*)"\s*\{?$/;
-const NODE_RE = /^(start|end|intermediate|subprocess|note|event:(?:message|timer|error)|task(?::[a-zA-Z]+)?|xor|or|and)\s+([a-zA-Z][a-zA-Z0-9_]*)\s+"([^"]*)"$/;
+const NODE_RE = /^(start|end|intermediate|subprocess|note|task(?::[a-zA-Z]+)?|xor|or|and)\s+([a-zA-Z][a-zA-Z0-9_]*)\s+"([^"]*)"$/;
 const COND_FLOW_RE = /^([a-zA-Z][a-zA-Z0-9_]*)\s+-->\s+([a-zA-Z][a-zA-Z0-9_]*):\s+"([^"]*)"$/;
 const SEQ_FLOW_RE = /^([a-zA-Z][a-zA-Z0-9_]*)\s+-->\s+([a-zA-Z][a-zA-Z0-9_]*)$/;
 const DEF_FLOW_RE = /^([a-zA-Z][a-zA-Z0-9_]*)\s+==>\s+([a-zA-Z][a-zA-Z0-9_]*)$/;
 const ASSOC_FLOW_RE = /^([a-zA-Z][a-zA-Z0-9_]*)\s+---\s+([a-zA-Z][a-zA-Z0-9_]*)$/;
-const MSG_FLOW_RE = /^([a-zA-Z][a-zA-Z0-9_]*)\s+~~>\s+([a-zA-Z][a-zA-Z0-9_]*)(?::\s*"([^"]*)")?$/;
+const MSG_FLOW_RE = /^([a-zA-Z][a-zA-Z0-9_]*)\s+~~>\s+([a-zA-Z][a-zA-Z0-9_]*)$/;
 
 const RESERVED = new Set(['pool', 'lane', 'start', 'end', 'task', 'xor', 'and', 'or', 'event', 'message']);
-const EXPERIMENTAL_KEYWORDS = new Set(['event:message', 'event:timer', 'event:error']);
 
 // ─── Parser ──────────────────────────────────────────────────────────────────
+
+/**
+ * The lines of the diagram itself, without front matter, directives and comments.
+ * Every line keeps the number it has in the file.
+ * @param {string} source
+ * @returns {Array<{ line: string, lineNum: number }>}
+ */
+function diagramLines(source) {
+  const lines = source.split('\n').map((raw, index) => ({ line: raw.trim(), lineNum: index + 1 }));
+  const first = lines.findIndex(({ line }) => line);
+  const frontMatterEnd = lines[first]?.line === '---' ? lines.findIndex(({ line }, i) => i > first && line === '---') : -1;
+  const kept = [];
+  let canClose = true;
+  for (let i = frontMatterEnd + 1; i < lines.length; i++) {
+    const { line } = lines[i];
+    if (canClose && line.startsWith('%%{') && !line.includes('}%%')) {
+      let end = i + 1;
+      while (end < lines.length && !lines[end].line.includes('}%%')) end++;
+      if (end < lines.length) i = end;
+      else canClose = false;
+    } else if (line && !line.startsWith('%%')) {
+      kept.push(lines[i]);
+    }
+  }
+  return kept;
+}
 
 /**
  * Parse bpmn-beta source into a structural model.
@@ -36,22 +59,22 @@ function parseBpmnBeta(source) {
   const lanes = [];
   const parseErrors = [];
 
-  const stripped = source.replace(INIT_BLOCK_RE, '').trim();
-  const rawLines = stripped.split('\n');
-
   const contextStack = [];
 
   const currentPool = () => [...contextStack].reverse().find(c => c.type === 'pool');
   const currentLane = () => [...contextStack].reverse().find(c => c.type === 'lane');
 
-  let lineNum = 0;
   let hasBpmnBeta = false;
 
-  for (const rawLine of rawLines) {
-    lineNum++;
-    const line = rawLine.trim();
+  const firstLine = new Map();
+  /** The parser refuses a second element, pool or lane with the same ID. */
+  const claimId = (kind, id, lineNum) => {
+    const earlier = firstLine.get(`${kind} ${id}`);
+    if (earlier === undefined) firstLine.set(`${kind} ${id}`, lineNum);
+    else parseErrors.push(`Line ${lineNum}: line ${earlier} already uses the ID "${id}". Give each ${kind} its own ID`);
+  };
 
-    if (!line || COMMENT_RE.test(line)) continue;
+  for (const { line, lineNum } of diagramLines(source)) {
     if (line === 'bpmn-beta') { hasBpmnBeta = true; continue; }
     if (line === '{') continue;
     if (ACC_TITLE_RE.test(line) || ACC_DESCR_RE.test(line)) continue;
@@ -70,6 +93,7 @@ function parseBpmnBeta(source) {
       if (currentPool()) {
         parseErrors.push(`Line ${lineNum}: pools cannot be nested`);
       } else {
+        claimId('pool', poolMatch[1], lineNum);
         pools.push(poolMatch[1]);
         contextStack.push({ type: 'pool', id: poolMatch[1] });
       }
@@ -83,6 +107,7 @@ function parseBpmnBeta(source) {
       } else if (currentLane()) {
         parseErrors.push(`Line ${lineNum}: nested lanes are not supported`);
       } else {
+        claimId('lane', laneMatch[1], lineNum);
         lanes.push(laneMatch[1]);
         contextStack.push({ type: 'lane', id: laneMatch[1] });
       }
@@ -94,6 +119,7 @@ function parseBpmnBeta(source) {
       const [, keyword, id] = nodeMatch;
       const pool = currentPool();
       const lane = currentLane();
+      claimId('element', id, lineNum);
       elements.push({
         id,
         keyword,
@@ -103,7 +129,6 @@ function parseBpmnBeta(source) {
             : 'event',
         poolId: pool?.id,
         laneId: lane?.id,
-        experimental: EXPERIMENTAL_KEYWORDS.has(keyword),
       });
       continue;
     }
@@ -140,10 +165,13 @@ function parseBpmnBeta(source) {
       if (contextStack.length > 0) {
         parseErrors.push(`Line ${lineNum}: message flows (~~>) must be declared at the top level, not inside a pool or lane block`);
       } else {
-        flows.push({ source: msgMatch[1], target: msgMatch[2], kind: 'message', label: msgMatch[3] });
+        flows.push({ source: msgMatch[1], target: msgMatch[2], kind: 'message' });
       }
       continue;
     }
+
+    // The parser refuses such a line too. Skipping it would lose a step or a path without a word.
+    parseErrors.push(`Line ${lineNum} is not a bpmn-beta statement: ${line}`);
   }
 
   for (const ctx of contextStack) {
@@ -269,12 +297,6 @@ export function validateBpmnBeta(bpmnBetaCode) {
     }
   }
 
-  // Experimental keyword warnings
-  const experimentalUsed = elements.filter(e => e.experimental);
-  for (const el of experimentalUsed) {
-    warnings.push({ message: `Element '${el.id}' uses experimental keyword '${el.keyword}' which is not yet parsed by the v0.1 renderer. It will be silently skipped in the playground.`, element: el.id });
-  }
-
   return {
     valid: errors.length === 0,
     errors,
@@ -297,9 +319,9 @@ if (process.argv[1] && process.argv[1].endsWith('validate-bpmn-beta.mjs')) {
         const code = readFileSync(resolve(file), 'utf8');
         const result = validateBpmnBeta(code);
         if (result.valid) {
-          console.log('BPMN Compliance: PASS');
+          console.log('bpmn-beta check: PASS');
         } else {
-          console.log(`BPMN Compliance: FAIL (${result.errors.length} issue(s) found)`);
+          console.log(`bpmn-beta check: FAIL (${result.errors.length} issue(s) found)`);
           result.errors.forEach((e, i) => console.log(`  [Issue ${i + 1}] [${e.ruleId}] ${e.message}`));
         }
         if (result.warnings.length > 0) {

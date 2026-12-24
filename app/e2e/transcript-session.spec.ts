@@ -191,7 +191,7 @@ test("transcript, six-skill handoff, evidence review, apply and saved-session re
     "Finance says $5,000, Sam says $2,500. Ask the policy owner to confirm.",
   ];
   result.bundle.diagram.source =
-    'bpmn-beta\naccTitle: Purchase requests\nstart s "Request"\nend e "Outcome to confirm"\nflow s -> e';
+    'bpmn-beta\naccTitle: Purchase requests\nstart s "Request"\nend e "Outcome to confirm"\ns --> e';
   result.claims = [
     {
       path: "/pir/process_name",

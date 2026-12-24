@@ -5,12 +5,13 @@ import { parse } from '../bpmn-parser';
 import { layoutGraph } from '../bpmn-layout';
 
 /**
- * The user guide in docs/guide/ shows diagram text to people and to agents.
- * This test keeps every complete example readable by the parser, so the guide
- * cannot teach syntax that the project does not accept.
+ * The user guide in docs/guide/ and the packages in skills/ show diagram text
+ * to people and to agents. These tests keep every complete example readable by
+ * the parser, so neither can teach syntax that the project does not accept.
  */
 
-const GUIDE_DIR = join(__dirname, '../../../../docs/guide');
+const ROOT = join(__dirname, '../../../..');
+const GUIDE_DIR = join(ROOT, 'docs/guide');
 const NODE_LINE = /^(start|end|intermediate|subprocess|task(?::[a-zA-Z]+)?|xor|or|and|note)\s/;
 const FLOW_LINE = /\s(-->|==>|~~>|---)\s/;
 
@@ -28,6 +29,28 @@ function guideExamples(): { name: string; source: string }[] {
   }
   return found;
 }
+
+function skillExamples(): { name: string; source: string }[] {
+  return readdirSync(join(ROOT, 'skills'), { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith('.md'))
+    .sort()
+    .flatMap((file) => {
+      const text = readFileSync(join(ROOT, 'skills', file), 'utf8');
+      return [...text.matchAll(/```[a-z-]*\r?\n([\s\S]*?)```/g)]
+        .map((match, index) => ({ name: `skills/${file} block ${index + 1}`, source: match[1] }))
+        .filter(({ source }) => /^\s*bpmn-beta\s*\r?\n\s*\S/.test(source) && !source.includes('...'));
+    });
+}
+
+describe('skill examples', () => {
+  it('reads every complete example that a skill shows an agent', () => {
+    const examples = skillExamples();
+    expect(examples.length).toBeGreaterThanOrEqual(2);
+    for (const { name, source } of examples) {
+      expect(parse(source).getNodes().length, name).toBeGreaterThan(0);
+    }
+  });
+});
 
 describe('user guide examples', () => {
   it('reads every statement of every complete example', () => {

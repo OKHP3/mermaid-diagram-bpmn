@@ -6,16 +6,19 @@ interface Row {
 
 const NODE_TYPES: Row[] = [
   { syntax: 'start <id> "<label>"', description: "Start event — thin-border circle.", example: 'start s1 "Order Placed"' },
-  { syntax: 'end <id> "<label>"', description: "End event — thick-border filled circle.", example: 'end e1 "Order Complete"' },
+  { syntax: 'intermediate <id> "<label>"', description: "Intermediate event: a double thin ring.", example: 'intermediate i1 "Payment Received"' },
+  { syntax: 'end <id> "<label>"', description: "End event: one thick ring.", example: 'end e1 "Order Complete"' },
   { syntax: 'task <id> "<label>"', description: "Generic task — plain rectangle, no marker.", example: 'task t1 "Process Data"' },
   { syntax: 'task:user <id> "<label>"', description: "User task — rectangle with person marker.", example: 'task:user t1 "Review Request"' },
   { syntax: 'task:service <id> "<label>"', description: "Service task — rectangle with gear marker.", example: 'task:service t2 "Call Payment API"' },
   { syntax: 'task:script <id> "<label>"', description: "Script task — rectangle with script marker.", example: 'task:script t3 "Transform Data"' },
   { syntax: 'task:receive <id> "<label>"', description: "Receive task — rectangle with envelope marker (catching).", example: 'task:receive t4 "Receive PO"' },
   { syntax: 'task:send <id> "<label>"', description: "Send task — rectangle with filled envelope marker (throwing).", example: 'task:send t5 "Send Confirmation"' },
+  { syntax: 'subprocess <id> "<label>"', description: "Collapsed subprocess: a rounded rectangle with a boxed plus.", example: 'subprocess p1 "Fulfill Order"' },
   { syntax: 'xor <id> "<label>"', description: "Exclusive gateway — diamond with X. One outgoing path fires.", example: 'xor g1 "Approved?"' },
   { syntax: 'or <id> "<label>"', description: "Inclusive gateway — diamond with circle. One or more paths fire.", example: 'or g2 "Notify Channels?"' },
   { syntax: 'and <id> "<label>"', description: "Parallel gateway — diamond with +. All paths fire.", example: 'and g3 "Split Work"' },
+  { syntax: 'note <id> "<label>"', description: "Text annotation: an open bracket beside the text. Join it to an element with ---.", example: 'note n1 "Limit is 5,000 USD"' },
 ];
 
 const FLOW_OPERATORS: Row[] = [
@@ -23,6 +26,7 @@ const FLOW_OPERATORS: Row[] = [
   { syntax: '<from> --> <to>: "<label>"', description: "Conditional sequence flow — solid line with quoted label.", example: 'g1 --> t2: "yes"' },
   { syntax: "<from> ==> <to>", description: "Default sequence flow — solid line with slash marker at source.", example: "g1 ==> t3" },
   { syntax: "<from> ~~> <to>", description: "Message flow — dashed line with open arrowhead. Crosses pool boundaries. Must be declared at top level.", example: "t1 ~~> t2" },
+  { syntax: "<note> --- <element>", description: "Association: a dotted line without an arrowhead.", example: "n1 --- t1" },
 ];
 
 const POOL_LANE_SYNTAX: Row[] = [
@@ -40,7 +44,7 @@ const DIRECTIVES: Row[] = [
 
 const DEFERRED_KEYWORDS: string[] = [
   "msg:start", "msg:end", "timer:start", "boundary:timer",
-  "subprocess", "call", "annotation",
+  "call",
 ];
 
 const FULL_EXAMPLE = `bpmn-beta
@@ -275,7 +279,7 @@ export default function DslReference() {
           ))}
         </div>
         <p className="text-xs text-muted-foreground mt-3 leading-relaxed">
-          These keywords are reserved for future versions. Using them in the current parser will produce no output or be ignored.
+          These keywords are reserved for future versions. The current parser refuses a line that uses one and names the line.
         </p>
       </section>
 

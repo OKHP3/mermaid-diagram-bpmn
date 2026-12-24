@@ -10,6 +10,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 ## [Unreleased]
 
 ### Added
+- `scripts/score-reference-models.mjs` counts how much of the 22 official BPMN reference models the syntax can write: 72.9% of the drawn elements today. `app/docs/conformance.md` has the figures, with every element of the OMG's Descriptive sub-class.
 - User guide in `docs/guide/`: quick start, syntax with a drawing for each construct, plugin embedding, process capture, troubleshooting and a one-page agent reference. Every complete example is parsed by a test.
 - `llms.txt` at the site root, an index of the guide for AI agents.
 - `.gitattributes` and `.editorconfig`: text is stored with LF line endings on every platform.
@@ -22,6 +23,15 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - Layout invariant tests for the ten canonical examples, ten harder diagrams and 400 seeded random diagrams, plus a pinned text drawing.
 
 ### Fixed
+- The parser refuses a line it cannot read and names it, with a hint where it can give one: `Line 3 is not a bpmn-beta statement: taks:user t1 "Approve payment". Did you mean "task"?` It used to skip the line, so the process was drawn without that step and looked complete.
+- The parser refuses two elements, two pools or two lanes with one ID. The plugin refuses a flow to an ID that is not declared. Both used to lose a shape or an arrow without a word.
+- The skill `okhp3-visual-process-modeling` teaches the syntax that the parser reads. Its examples used another syntax, and its own validator rejected them. A test now checks every example in the skill.
+- The handoff prompt of the workbench showed agents an arrow (`->`) and a comment (`#`) that do not exist in the language.
+- Code on the site shows the characters to type. The font joined `-->`, `==>` and `~~>` into single arrows.
+- The syntax page lists `intermediate`, `subprocess`, `note` and `---`, which it did not mention or called deferred.
+- Trace comments are `%% pns:act-001`. The old form, `# pns:act-001`, worked only because the parser skipped unknown lines. The reverse skill still reads it in older diagrams.
+- No page claims a BPMN conformance class. The project is based on BPMN 2.0.2 and has 14 of the 24 elements in the Descriptive sub-class.
+- Clause numbers in `app/standards/bpmn-spec-reference.md` match the specification.
 - The skill validator `validate-bpmn-beta.mjs` now accepts `intermediate`, `subprocess`, `note`, the `---` association and one unlabeled default flow at an exclusive gateway. It rejected all of them while the parser accepted them.
 - Two handoffs that cross between the same pair of rows no longer share a stretch of line. One of them now steps through the channel between the rows, so the two cross once.
 - Return flows from two rows of one column no longer share a stub in the channel between those rows. Row channels now order their tracks the way column channels do.

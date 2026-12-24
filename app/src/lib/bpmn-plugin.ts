@@ -12,6 +12,7 @@ import {
   traceRoute, dashRoute, arrowHead, defaultSlash, messageStart,
 } from './bpmn-shapes.js';
 import { drawText } from './bpmn-text.js';
+import { findUndefinedNodeRefs } from './bpmn-validate.js';
 
 export const MERMAID_VERSION_TARGET = '13.0.0';
 
@@ -51,6 +52,10 @@ const parseDiagram: Plugin['parse'] = (source, { preprocessed, limits }) => {
   let db: BpmnDb;
   try {
     db = parse(body);
+    // An arrow to nowhere is not drawn, so the picture would lack a path and look complete.
+    for (const { code, message, line } of findUndefinedNodeRefs(db)) {
+      diagnostics.push({ severity: 'error', code, message: `Line ${line}: ${message}`, range: lineRange(line) });
+    }
   } catch (error) {
     const known = error instanceof ParseError;
     diagnostics.push({

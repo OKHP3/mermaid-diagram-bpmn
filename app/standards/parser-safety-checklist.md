@@ -79,7 +79,7 @@ Bad examples (do not use):
 
 - [ ] No catastrophic backtracking — test all regex patterns against: empty string, very long string (1000+ chars), all-whitespace, deeply nested braces
 - [ ] Every regex has a named capture group or positional group for each extracted value
-- [ ] The catch-all at the bottom of the parse loop (unknown line) either throws or silently skips — document which and test both paths
+- [ ] The catch-all at the bottom of the parse loop still throws `UNREADABLE_LINE`. Skipping a line would draw a process with a step missing
 - [ ] Regex patterns are defined as module-level constants (`const PATTERN = /regex/`), not inline in the parse loop
 
 ---

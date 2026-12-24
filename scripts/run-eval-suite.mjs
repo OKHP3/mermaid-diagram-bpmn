@@ -72,7 +72,7 @@ async function loadModule(relPath) {
 // ─── BPMN trace validator (inline) ───────────────────────────────────────────
 
 const TRACEABLE_NODE_RE = /^\s*(start|end|task(?::[a-zA-Z]+)?|xor|and|or)\s+([a-zA-Z][a-zA-Z0-9_]*)\s+"[^"]*"$/;
-const PNS_TRACE_RE = /^#\s*pns:/;
+const PNS_TRACE_RE = /^%%\s*pns:\S/;
 
 function checkBpmnTraceability(bpmnSource) {
   const errors = [];
@@ -90,7 +90,7 @@ function checkBpmnTraceability(bpmnSource) {
       const keyword = trimmed.split(/\s+/)[0];
       errors.push(
         `Element "${elementId}" (${keyword}) at line ${i + 1} has no ` +
-        `"# pns:<activity-id>" trace comment on the preceding line`
+        `"%% pns:<activity-id>" trace comment on the preceding line`
       );
     }
   }

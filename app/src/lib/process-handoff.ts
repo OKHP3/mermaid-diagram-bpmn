@@ -62,7 +62,7 @@ Use node validate-intake.mjs for these checks. It reads process-bundle.json dire
 
 Use ${directory}/okhp3-stakeholder-and-role-mapping/SKILL.md, then ${directory}/okhp3-process-narrative-authoring/SKILL.md to prepare the stakeholder register and PNS. Follow their readiness gates. Use ${directory}/okhp3-visual-process-modeling/SKILL.md only when the narrative supports it.
 
-For browser-compatible diagram syntax, references/bpmn-beta-standard.md is authoritative. Some portable skill examples describe older notation; do not copy their bracket/arrow shorthand into this browser. Use explicit nodes such as task:user t1 "Review request" and flow t1 -> t2. Preserve established # pns: mappings only when supported by the narrative; list missing or lost mappings rather than inventing IDs.
+For browser-compatible diagram syntax, references/bpmn-beta-standard.md is authoritative. Write one element on each line, such as task:user t1 "Review request", and one flow on each line, such as t1 --> t2. The parser stops at a line that it cannot read. Preserve established %% pns: mappings only when supported by the narrative; list missing or lost mappings rather than inventing IDs.
 
 ## Return files
 

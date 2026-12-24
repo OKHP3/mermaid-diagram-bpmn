@@ -175,9 +175,10 @@ The parser source and the formal DSL reference are the authorities for syntax:
 - `app/standards/bpmn-beta-standard.md`
 - `app/standards/parser-safety-checklist.md`
 
-Use syntax such as `task:user t1 "Review Request"`, `start s1`, and
-`flow t1 -> g1` only when it matches the current parser and standard. Do not
-introduce flowchart metadata syntax as bpmn-beta syntax.
+Use syntax such as `task:user t1 "Review Request"`, `start s1 "Request received"`,
+and `t1 --> g1` only when it matches the current parser and standard. Do not
+introduce flowchart metadata syntax as bpmn-beta syntax. The parser refuses a line
+it cannot read, because a skipped line is a step missing from the process.
 
 ## Technology and runtime
 

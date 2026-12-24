@@ -38,13 +38,14 @@ comment     = "%%" text
 id          = letter { letter | digit | "_" }
 ```
 
-## Rules that the parser does not enforce for you
+## Rules for the text
 
-The parser ignores a line it cannot read and does not warn. These rules are
-therefore yours to keep.
+The plugin refuses a diagram that breaks one of the first five rules, and the
+message names the line. Rules 6 to 9 are yours to keep. The validator below
+checks 8 and 9.
 
 1. First line is exactly `bpmn-beta`.
-2. One statement per line. **Never chain flows.** `a --> b --> c` is dropped whole. Write `a --> b` and `b --> c`.
+2. One statement per line. **Never chain flows.** Write `a --> b --> c` as `a --> b` and `b --> c`.
 3. Declare every element before the flows. Every id in a flow must be declared.
 4. Ids are unique across the whole diagram, including across pools.
 5. Labels are in double quotes and contain no double quote.
@@ -98,9 +99,9 @@ pool org "Acme Supplies" {
 ```mermaid
 flowchart LR
   w["Write the text"] --> v{"Validator<br/>passes?"}
-  v -->|"No"| r["Repair what it reports"] --> v
-  v -->|"Yes"| c{"Counts match?<br/>declared = drawn"}
-  c -->|"No"| f["Find the dropped line"] --> w
+  v -->|"No"| r["Repair the lines it names"] --> v
+  v -->|"Yes"| c{"Reads like<br/>the request?"}
+  c -->|"No"| w
   c -->|"Yes"| d["Return text and,<br/>if asked, the drawing"]
 ```
 
@@ -110,26 +111,28 @@ flowchart LR
    node skills/okhp3-visual-process-modeling/scripts/validate-bpmn-beta.mjs diagram.mmd
    ```
 
-   The last line is `BPMN Compliance: PASS` or a list of issues with rule ids:
+   The last line is `bpmn-beta check: PASS` or a list of issues with rule ids:
 
    | Rule | Meaning | Repair |
    |---|---|---|
+   | `PARSE` | A line is not a statement, or an id is used twice. The message gives the line number. | Rewrite the line using the grammar, or rename the id |
    | `VR-003` | A flow starts at an id that is not declared | Declare the element or fix the id |
    | `VR-004` | A flow ends at an id that is not declared | Declare the element or fix the id |
    | `VR-005` | An exclusive gateway has fewer than two outgoing flows | Add the missing path, or remove the gateway |
    | `VR-006` | An exclusive gateway has an unlabeled path that is not the default | Add `: "answer"`, or use `==>` for one default path |
 
-2. **Count.** Count the declarations and flow lines you wrote. If the drawing
-   shows fewer shapes or lines, a statement was dropped. Check for a chain, a
-   missing quote, or an undeclared id.
-3. **Self-check with the text drawing** when you can run Mermaid:
+2. **Read it back** against the request. When you can run Mermaid,
    `mermaid.render(id, source, { format: 'ascii' })` returns the process as
-   text. Read it back against the request.
-4. **Return** the diagram text in a fenced code block. Say plainly what you
+   text.
+3. **Return** the diagram text in a fenced code block. Say plainly what you
    assumed and what the syntax could not express.
 
 Without a checkout, apply the rules above by hand and say that the diagram was
 not machine-checked.
+
+The npm release 0.1.1 is older. It skips a line it cannot read and says nothing.
+On that version, count the shapes and arrows in the drawing against the lines
+you wrote.
 
 ## What to tell the user, and what not to claim
 

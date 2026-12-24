@@ -221,7 +221,7 @@ describe('BpmnRenderer — interactive behaviour', () => {
 
   it('renders an error message for invalid source', () => {
     const { getByText } = render(<BpmnRenderer source="not-valid-bpmn" />);
-    expect(getByText(/No nodes parsed/)).toBeTruthy();
+    expect(getByText(/Line 1 is not a bpmn-beta statement: not-valid-bpmn/)).toBeTruthy();
   });
 
   it('renders association flows as dashed, marker-free connectors', () => {

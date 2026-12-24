@@ -62,7 +62,7 @@ both need to be revisited.
 | `a --> b: "label"` | `decision_points[].outcomes[]` when `a` is a gateway | See gateway rows above |
 | `a ==> b` (default flow) | sequencing, same treatment as `-->` | — |
 | `a ~~> b` (message flow, top-level only) | Not mapped to a PNS field in this version | Cross-pool message flows hint at `roles_and_raci`/handoff structure the canonical PNS schema calls "handoff and transition points" in `docs/pns-schema.md`'s prose model, but the schema shape this skill's fixtures and sibling skills actually consume (see below) has no dedicated handoff section — recording message flows would require inventing a section, which this skill's design explicitly avoids. Left as a documented gap, not silently dropped: a future version could add an optional, clearly-marked `handoffs` block once a schema note authorizes it. |
-| `# pns:<id>` trace comment preceding a node | that node's PNS `id` (instead of a fresh diagram ID) | Yes — this is exactly the round-trip convention `okhp3-visual-process-modeling` writes when it *generates* a diagram from a PNS. When present, the original PNS ID is recovered; when absent (a diagram authored by hand, not generated from a PNS), the diagram's own element ID is used instead. |
+| `%% pns:<id>` trace comment preceding a node | that node's PNS `id` (instead of a fresh diagram ID) | Yes — this is exactly the round-trip convention `okhp3-visual-process-modeling` writes when it *generates* a diagram from a PNS. When present, the original PNS ID is recovered; when absent (a diagram authored by hand, not generated from a PNS), the diagram's own element ID is used instead. |
 
 ## Sections with nothing to map (present, empty, explicitly flagged)
 

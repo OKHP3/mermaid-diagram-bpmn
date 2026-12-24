@@ -8,8 +8,8 @@ From a checkout of this repository:
 node skills/okhp3-visual-process-modeling/scripts/validate-bpmn-beta.mjs diagram.mmd
 ```
 
-`BPMN Compliance: PASS` means the structure is sound. Otherwise each issue
-names a rule and the element involved.
+`bpmn-beta check: PASS` means the structure is sound. Otherwise each issue
+names a rule and the line or element involved.
 
 No checkout? Paste the text into the
 [playground](https://okhp3.github.io/mermaid-diagram-bpmn/playground). It shows
@@ -21,9 +21,8 @@ parse errors next to the editor.
 flowchart TD
   a{"What do you see?"}
   a -->|"Nothing, or a tiny empty box"| b["The text is not read as bpmn-beta"]
-  a -->|"Shapes, but a flow is missing"| c["A flow line was dropped"]
-  a -->|"Shapes stacked in one column"| d["Most flows were dropped"]
   a -->|"An error message"| e["See the error table"]
+  a -->|"A shape or a flow is missing"| c["An older version skipped a line"]
   a -->|"Code instead of a picture"| f["The host has not loaded the plugin"]
   a -->|"Black shapes in an exported image"| g["The converter ignores CSS variables"]
 ```
@@ -31,9 +30,8 @@ flowchart TD
 | Symptom | Cause | Fix |
 |---|---|---|
 | Nothing is drawn, or a small empty box | The first line is not `bpmn-beta`, or the text uses another syntax | Make `bpmn-beta` the first line. Compare with the [template](agents.md#template). |
-| A flow is missing | A chain (`a --> b --> c`), a missing quote, or an id that is not declared | One flow per line. Check every id against the declarations. |
-| Shapes are stacked in one column with no arrows | Every flow line was dropped, usually because all of them are chains or use `->` | Use `-->` and write one flow per line |
-| A shape is missing | The declaration has no quotes around the label, or the keyword is not in the syntax | `task t1 "Label"`. See the [element tables](writing-diagrams.md#elements). |
+| A shape or a flow is missing, or shapes are stacked with no arrows | npm release 0.1.1 skips a line it cannot read: a chain (`a --> b --> c`), an arrow written `->`, a label without quotes, or an unknown keyword | Run the validator. It names every such line. Version 0.2.0 refuses the diagram and names the line itself. |
+| The playground draws the shapes and warns `UNDEFINED_NODE_REF` | A flow uses an id that is not declared | Check every id against the declarations |
 | An element sits outside its lane | It was declared outside the lane's braces | Move the declaration inside `lane ... { }` |
 | The page shows the diagram text as code | The host draws Mermaid with its own copy and has not loaded this plugin | This is expected on GitHub, GitLab, Notion and Obsidian. View it in the playground or on a page that registers the plugin. |
 | Shapes are solid black in a PNG | The converter does not support CSS variables | Convert through a browser, or take a screenshot |
@@ -43,8 +41,13 @@ flowchart TD
 
 ## Parse errors
 
+Every message gives the line number.
+
 | Error | Meaning | Fix |
 |---|---|---|
+| `UNREADABLE_LINE` | The line is not a statement of the language: a misspelled keyword, a label without quotes, a chain of flows, or another arrow such as `->` | Follow the message. It shows how to write the line, or the keyword you may have meant. |
+| `DUPLICATE_ID` | Two elements, two pools or two lanes have the same id | Rename one of them, and the flows that use it |
+| `UNDEFINED_NODE_REF` | A flow starts or ends at an id that is not declared | Declare the element or fix the id |
 | `LANE_OUTSIDE_POOL` | A `lane` block is not inside a `pool` block | Wrap the lanes in a pool |
 | `NESTED_LANE` | A lane is declared inside another lane | Lanes go one level deep. Use a second lane beside it. |
 | `NESTED_POOL` | A pool is declared inside another pool | Close the first pool before opening the next |

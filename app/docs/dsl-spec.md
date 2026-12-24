@@ -12,6 +12,9 @@
 - **Comments:** `%% ...` (Mermaid standard)
 - **Directives:** Mermaid-standard frontmatter (`%%{ init: { ... } }%%`)
 - **Accessibility:** `accTitle: ...` and `accDescr: ...` on their own lines after the header
+- **Anything else is an error.** The parser stops at a line it cannot read and names it: `Line 3 is not a bpmn-beta statement: ...`. It never skips a line, because the drawing would then lack a step and look complete.
+- **Every ID is used once.** Two elements, two pools or two lanes cannot share one.
+- **Every flow joins two declared elements.** The plugin refuses a flow to an ID that is not declared. The playground draws the rest and warns.
 
 ---
 
@@ -25,9 +28,9 @@
 
 | Keyword | BPMN shape | Notes |
 |---|---|---|
-| `start` | Start event (thin ring) | Filled inner circle |
+| `start` | Start event | One thin ring |
 | `intermediate` | Intermediate event (double thin ring) | Plain catching/throwing point; event subtype decoration is not yet supported |
-| `end` | End event (thick ring) | Filled shape |
+| `end` | End event | One thick ring |
 
 ### Task keywords
 
@@ -48,6 +51,12 @@
 
 Collapsed subprocesses use the same footprint as tasks and represent a nested process
 without expanding its child nodes. Expanded subprocess block syntax is not supported yet.
+
+### Annotation keyword
+
+| Keyword | BPMN shape | Marker |
+|---|---|---|
+| `note` | Text annotation (open bracket) | None. Join it to an element with `---` |
 
 ### Gateway keywords
 
@@ -72,7 +81,7 @@ without expanding its child nodes. Expanded subprocess block syntax is not suppo
 | `--> : "condition"` | Conditional sequence flow | Label rendered mid-edge |
 | `==>` | Default sequence flow | Slash marker at source |
 | `~~>` | Message flow | Dashed open-arrow; cross-pool only |
-| `---` | Association | Connects annotations and data objects; dashed rendering is planned |
+| `---` | Association | Dotted line from a `note` to an element |
 
 ---
 
@@ -197,6 +206,7 @@ g1 ~~> t3
 | `accTitle:` | Accessibility | Implemented |
 | `accDescr:` | Accessibility | Implemented |
 | `start` | Event | Implemented |
+| `intermediate` | Event | Implemented |
 | `end` | Event | Implemented |
 | `task` | Task | Implemented |
 | `task:user` | Task | Implemented |
@@ -204,12 +214,14 @@ g1 ~~> t3
 | `task:script` | Task | Implemented |
 | `task:receive` | Task | Implemented |
 | `task:send` | Task | Implemented |
+| `subprocess` | Subprocess | Implemented, collapsed only |
 | `xor` | Gateway | Implemented |
 | `and` | Gateway | Implemented |
 | `or` | Gateway | Implemented |
 | `-->` | Flow | Implemented |
 | `==>` | Flow | Implemented |
 | `~~>` | Flow | Experimental |
-| `---` | Association | Planned |
+| `---` | Association | Implemented |
+| `note` | Annotation | Implemented |
 | `pool` | Structure | Experimental |
 | `lane` | Structure | Experimental |

@@ -300,3 +300,63 @@ start s1 "Start"
     expect(() => parse(src)).toThrow('unexpected }');
   });
 });
+
+describe('parse — a line it cannot read', () => {
+  const failure = (line: string) => {
+    try {
+      parse(`bpmn-beta\nstart s1 "Invoice received"\n${line}\nend e1 "Paid"`);
+    } catch (error) {
+      return error as ParseError;
+    }
+    return undefined;
+  };
+
+  it('stops at a misspelled step instead of drawing the process without it', () => {
+    const error = failure('taks:user t1 "Approve payment"');
+    expect(error).toBeInstanceOf(ParseError);
+    expect(error).toMatchObject({ code: 'UNREADABLE_LINE', line: 3 });
+    expect(error?.message).toBe(
+      'Line 3 is not a bpmn-beta statement: taks:user t1 "Approve payment". Did you mean "task"?',
+    );
+  });
+
+  it.each([
+    ['task t1 Approve payment', 'Write it like this: task t1 "Label"'],
+    ['s1 --> t1 --> e1', 'Write one flow on each line'],
+    ['flow s1 -> e1', 'Write one flow on each line'],
+    ['(( start )) --> [Submit PO Request]', 'Write one flow on each line'],
+    ['# pns:act-001', 'Start a comment with %%'],
+    ['event:timer w1 "Three days"', 'is not a bpmn-beta statement: event:timer w1 "Three days".'],
+  ])('says what is wrong with %s', (line, message) => {
+    expect(failure(line)?.message).toContain(message);
+  });
+
+  it('refuses a second element, pool or lane with the same ID', () => {
+    expect(() => parse('bpmn-beta\ntask t1 "Check"\ntask t1 "Approve"')).toThrow(
+      'Line 3: line 2 already uses the ID "t1". Give each element its own ID',
+    );
+    const pool = 'pool p1 "Buyer" {\nlane l1 "Clerk" {\n}\n}';
+    expect(() => parse(`bpmn-beta\n${pool}\n${pool}`)).toThrow(/Line 6: line 2 already uses the ID "p1"/);
+    expect(() => parse(`bpmn-beta\n${pool}\n${pool.replace('p1', 'p2')}`)).toThrow(/Give each lane its own ID/);
+    expect(parse(`bpmn-beta\n${pool}\ntask p1 "Buy"`).getNodes()).toHaveLength(1);
+  });
+
+  it('passes over front matter and directives, and keeps the line numbers', () => {
+    const preamble = '---\ntitle: Payment\n---\n%%{init: {\n  "theme": "dark"\n}}%%\n';
+    expect(parse(`${preamble}bpmn-beta\nstart s1 "Start"`).getNodes()[0].sourceLine).toBe(8);
+    expect(() => parse(`${preamble}bpmn-beta\nstrat s1 "Start"`)).toThrow(/Line 8 .*Did you mean "start"\?/);
+  });
+
+  it('does not let an unclosed directive hide the diagram', () => {
+    expect(() => parse('%%{init: {\nbpmn-beta\nstrat s1 "Start"')).toThrow(/Line 3 /);
+    expect(parse('%%{init: {\nbpmn-beta\nstart s1 "Start"').getNodes()).toHaveLength(1);
+  });
+
+  it('reads a megabyte of openings without slowing down', () => {
+    const started = performance.now();
+    for (const line of ['%%{', '%%{\n}%%', '---']) {
+      parse(`bpmn-beta\n%%\n${`${line}\n`.repeat(200_000)}`.replace(/^---$/gm, '%% ---'));
+    }
+    expect(performance.now() - started).toBeLessThan(5_000);
+  });
+});

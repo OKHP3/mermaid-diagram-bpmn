@@ -19,7 +19,9 @@ export type ParseErrorCode =
   | 'NESTED_POOL'               // pool declared inside another pool
   | 'LANE_OUTSIDE_POOL'         // lane declared outside a pool block
   | 'NESTED_LANE'               // lane declared inside another lane
-  | 'MESSAGE_FLOW_INSIDE_BLOCK'; // ~~> flow inside a pool or lane block
+  | 'MESSAGE_FLOW_INSIDE_BLOCK' // ~~> flow inside a pool or lane block
+  | 'DUPLICATE_ID'              // two elements, pools or lanes with one ID
+  | 'UNREADABLE_LINE';          // a line that is not a statement of the language
 
 // ---------------------------------------------------------------------------
 // ParseError class

@@ -96,7 +96,7 @@ type ValidationRule = (db: BpmnDb) => ValidationError[];
  * diagram silently. The parser accepts these because flow lines are parsed
  * independently of node declarations.
  */
-const ruleUndefinedNodeRef: ValidationRule = (db) => {
+export const findUndefinedNodeRefs: ValidationRule = (db) => {
   const nodeIds = new Set(db.getNodes().map(n => n.id));
   const errors: ValidationError[] = [];
 
@@ -226,7 +226,7 @@ const ruleUnbalancedGateway: ValidationRule = (db) => {
 // ── Rule registry ─────────────────────────────────────────────────────────────
 
 const RULES: ValidationRule[] = [
-  ruleUndefinedNodeRef,
+  findUndefinedNodeRefs,
   ruleOrphanNode,
   ruleCrossPoolSequenceFlow,
   ruleUnbalancedGateway,

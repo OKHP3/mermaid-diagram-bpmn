@@ -17,7 +17,8 @@
 
 const INIT_BLOCK_RE = /%%\{[\s\S]*?\}%%/g;
 const COMMENT_RE = /^%%/;
-const TRACE_COMMENT_RE = /^#\s*pns:(\S+)\s*$/;
+// Diagrams made before 0.3.0 of okhp3-visual-process-modeling start this comment with #.
+const TRACE_COMMENT_RE = /^(?:%%|#)\s*pns:(\S+)\s*$/;
 const ACC_TITLE_RE = /^accTitle:\s*(.+)$/;
 const ACC_DESCR_RE = /^accDescr:\s*(.+)$/;
 const TITLE_DIRECTIVE_RE = /^title\s+(.+)$/;
@@ -34,7 +35,7 @@ const MSG_FLOW_RE = /^([a-zA-Z][a-zA-Z0-9_]*)\s+~~>\s+([a-zA-Z][a-zA-Z0-9_]*)(?:
 /**
  * Parse bpmn-beta source into a structural model. Kept intentionally close to
  * validate-bpmn-beta.mjs's parseBpmnBeta so the two never silently drift into
- * incompatible readings of the same file. Adds capture of `# pns:<id>` trace
+ * incompatible readings of the same file. Adds capture of `%% pns:<id>` trace
  * comments (the convention okhp3-visual-process-modeling writes when it
  * generates a diagram from a PNS) so a round-tripped diagram can recover its
  * original PNS activity/gateway/event IDs instead of being assigned fresh ones.

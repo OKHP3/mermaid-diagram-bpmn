@@ -164,6 +164,8 @@
   * { @apply border-border; }
   body { @apply font-sans antialiased bg-background text-foreground; }
   h1, h2 { font-family: var(--app-font-display); }
+  /* JetBrains Mono joins --> into one arrow. The syntax has to show the characters to type. */
+  code, pre, textarea.code-area, .font-mono { font-variant-ligatures: none; }
   code, pre, textarea.code-area { font-family: var(--app-font-mono); }
 }
 

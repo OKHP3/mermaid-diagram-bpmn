@@ -1,79 +1,109 @@
-# bpmn-beta DSL Syntax Reference
+# bpmn-beta Syntax Reference
 
-## Diagram Header
+Everything the parser reads. A line that is not on this page stops the parser, which names the line.
 
-Every diagram must open with `bpmn-beta` on the first non-blank line:
+## The shape of a diagram
 
+```text
+bpmn-beta                         the header, always first
+accTitle: ...                     title for screen readers
+accDescr: ...                     description for screen readers
+
+<keyword> <id> "<label>"          elements, one on each line
+<id> <arrow> <id>                 flows, one on each line
 ```
-bpmn-beta
-  title <Process Name>
-  direction LR | TB
-```
 
-`direction` defaults to `LR` (left-to-right).
+- An id starts with a letter and holds letters, digits and underscores: `t1`, `review_claim`. It is unique in the diagram.
+- A label is in double quotes and holds no double quote. It may be long, because shapes grow to fit it.
+- A comment is a line of its own that starts with `%%`.
+- Indentation is for people. The parser ignores it.
+- Mermaid front matter and `%%{init: ...}%%` may come before the header.
 
-## Node Types
+## Elements
 
-| Syntax | BPMN element | Description |
-|---|---|---|
-| `(( label ))` | Start event | Filled circle |
-| `([ label ])` | End event | Thick-bordered circle |
-| `((! label ))` | Error/intermediate event | Circle with lightning bolt |
-| `[[ label ]]` | Collapsed subprocess | Rectangle with + marker |
-| `[ label ]` | Task | Plain rectangle |
-| `{ label? }` | Exclusive gateway | Diamond with X |
-| `{+ label }` | Parallel gateway | Diamond with + |
-| `{{ label }}` | Inclusive gateway | Diamond with O |
-| `>[ label ]` | Send task | Rectangle with envelope |
-| `<[ label ]` | Receive task | Rectangle with filled envelope |
-
-## Flow Operators
-
-| Operator | Meaning |
+| Statement | BPMN element |
 |---|---|
-| `-->` | Sequence flow (within pool/lane) |
-| `-- label -->` | Labelled sequence flow |
-| `~~>` | Message flow (must be at top level, between pools) |
-| `-- label ~~>` | Labelled message flow |
+| `start s1 "Order received"` | Start event |
+| `intermediate i1 "Payment cleared"` | Intermediate event |
+| `end e1 "Order shipped"` | End event |
+| `task t1 "Pack order"` | Task with no type |
+| `task:user t1 "Review claim"` | User task |
+| `task:service t1 "Create order"` | Service task |
+| `task:script t1 "Compute total"` | Script task |
+| `task:send t1 "Send quote"` | Send task |
+| `task:receive t1 "Receive order"` | Receive task |
+| `subprocess p1 "Handle return"` | Collapsed sub-process |
+| `xor g1 "Approved?"` | Exclusive gateway: one path |
+| `and g1 "Start setup"` | Parallel gateway: every path. A second `and` joins them |
+| `or g1 "Which checks?"` | Inclusive gateway: one or more paths |
+| `note n1 "Over 500 only"` | Text annotation |
 
-## Pool and Lane Structure
+## Flows
 
-```
-pool <Pool Name> {
-  lane <Lane Name> {
-    (( start )) --> [ Task A ] --> { Decision? }
-    { Decision? } -- yes --> [ Task B ] --> ([ end ])
-    { Decision? } -- no  --> [ Task C ] --> ([ end ])
-  }
-  lane <Lane 2 Name> {
-    ...
-  }
-}
-```
+| Statement | Meaning |
+|---|---|
+| `a --> b` | Sequence flow |
+| `a --> b: "Yes"` | Sequence flow that is taken when the condition holds |
+| `a ==> b` | Default flow: taken when no condition holds |
+| `a ~~> b` | Message flow between two pools |
+| `n --- a` | Association between a note and an element |
 
-**Rules:**
-- `pool` groups lanes from one organisation or department
-- `lane` defines a swimlane within a pool
-- `}` closes the most recently opened block — pools and lanes must be properly nested
-- Message flows `~~>` must be declared at the top level, outside any pool or lane block
-- Flat (no pools) diagrams are valid for single-lane processes
+Write one flow on each line. `a --> b --> c` is not a statement.
 
-## Directive Block
+## Pools and lanes
 
-Optional metadata at the top of the diagram:
-
-```
+```bpmn-beta
 bpmn-beta
-  title Purchase Order Approval
-  direction LR
-  theme default | dark | neutral | forest
+accTitle: Order and delivery
+accDescr: A customer places an order. A shop checks the stock and ships it.
+
+pool customer "Customer" {
+  start s1 "Wants item"
+  task:send t1 "Place order"
+  end e1 "Order placed"
+  s1 --> t1
+  t1 --> e1
+}
+
+pool shop "Shop" {
+  lane sales "Sales" {
+    start s2 "Order received"
+    task:user t2 "Check stock"
+  }
+  lane warehouse "Warehouse" {
+    task:user t3 "Pack and ship"
+    end e2 "Order shipped"
+  }
+  s2 --> t2
+  t2 --> t3
+  t3 --> e2
+}
+
+t1 ~~> s2
 ```
 
-## Syntax Rules
+- A pool is one party. A lane is a role inside it.
+- A lane sits inside a pool, one level deep. A pool may have no lanes.
+- Sequence flows stay inside one pool. A message flow joins two pools, and goes at the top level.
+- `}` on a line of its own closes the block that was opened last.
 
-1. Indentation is for readability only — it is not semantically significant
-2. Labels may contain spaces; they do not need quotes
-3. Duplicate node labels are allowed (creates separate nodes); use IDs for traceability when needed
-4. Empty lanes are allowed but will generate a lint warning
-5. Gateway labels should end with `?` for exclusive gateways by convention
-6. Node labels should be imperative verb phrases for tasks and question phrases for gateways
+## What it cannot say
+
+| BPMN has | bpmn-beta |
+|---|---|
+| Timer, message, error, signal and terminate events | An event with no type. Put the type in the label |
+| Events on the edge of a task | Nothing. Use an `xor` after the task |
+| Data objects and data stores | Nothing. Use a `note` |
+| Expanded sub-processes and call activities | `subprocess`, drawn closed |
+| Manual and business rule tasks | `task:manual` and `task:businessrule` are read, and drawn as a plain task |
+| Event-based and complex gateways | Nothing |
+| Groups | Nothing |
+
+Tell the user when a process needs one of these.
+
+## Rules for a good diagram
+
+1. One path leaves each element, except at a gateway.
+2. An `xor` has at least two paths out. Each has a label, or is the one default flow.
+3. Every path reaches an end event. Use a separate one for each distinct outcome.
+4. Name a task with a verb and an object, an event with an object and what happened, and an `xor` with a question.

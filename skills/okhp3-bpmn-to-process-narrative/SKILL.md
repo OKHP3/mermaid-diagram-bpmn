@@ -6,11 +6,11 @@ compatibility: "Reading a bpmn-beta.mmd file and reconstructing the PNS sections
 metadata:
   bp_skill_version: "0.3.0"
   status: "recommended-extension"
-  version: "0.1.0"
+  version: "0.1.1"
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-diagramming"
-  standards_refs: "BPMN 2.0.2 Descriptive Conformance Sub-Class (OMG formal/2013-12-09); Mermaid 11.x External Diagram API; BPM CBOK v4 §6 (Process Modeling); BABOK v3 §7.2 (business analysis scope)"
+  standards_refs: "Readable subset of BPMN 2.0.2 (OMG formal/2013-12-09); Mermaid 11.x External Diagram API; BPM CBOK v4 §6 (Process Modeling); BABOK v3 §7.2 (business analysis scope)"
   produces: "pns.yaml, pns.md"
   consumes: "bpmn-beta.mmd"
   tags: "bpmn, mermaid, bpmn-beta, reverse-modeling, process-narrative, pns, provenance, reconstruction, diagram-to-narrative"
@@ -59,7 +59,7 @@ A `bpmn-beta` diagram encodes real structure — tasks, gateways, lanes, flows �
 | `and` gateway (parallel) | **not emitted as a decision point** | A concurrency construct, not a business decision — see `references/reversal-mapping.md` |
 | `lane <id> "<name>"` | `roles_and_raci.roles[]`, `activities[].actor_role_id` | Yes — the one RACI fact a diagram genuinely encodes is who performs a task |
 | `event:error` | `exception_paths[].description` | Partial — description only |
-| `# pns:<id>` trace comment | recovered PNS ID for that node | Yes, when present (the convention `okhp3-visual-process-modeling` writes when generating a diagram) |
+| `%% pns:<id>` trace comment | recovered PNS ID for that node | Yes, when present (the convention `okhp3-visual-process-modeling` writes when generating a diagram) |
 
 Full field-by-field table, including flows and message flows, in `references/reversal-mapping.md`.
 
@@ -86,7 +86,7 @@ The implicit default for any PNS produced the normal way (intake → elicitation
 Apply this contract on every run so the artifact is trustworthy and reusable:
 
 1. State the input evidence, assumptions, and unresolved questions before drafting. Never invent missing process facts, owners, controls, dates, or approvals.
-2. Preserve stable identifiers and source traceability. When transforming an upstream artifact, retain its IDs and cite the source field or section for each derived decision. When a `# pns:<id>` trace comment is present on a diagram node, use that recovered ID; only fall back to the diagram's own element ID when no trace comment exists.
+2. Preserve stable identifiers and source traceability. When transforming an upstream artifact, retain its IDs and cite the source field or section for each derived decision. When a `%% pns:<id>` trace comment is present on a diagram node, use that recovered ID; only fall back to the diagram's own element ID when no trace comment exists.
 3. Produce the declared artifact exactly, including required fields and valid values. Keep unsupported, uncertain, or not-applicable items explicit instead of silently omitting them. Concretely: **every PNS section you cannot derive from the diagram (KPIs and their formula/data_source, controls-and-compliance detail, business-rule rationale, and a true multi-role RACI) must still be present in the output, marked `unrecoverable_from_diagram: true` or left explicitly null with an inline note — never silently omitted, and never fabricated to fill the gap.**
 4. Validate the result with the bundled script or fixture when available. Report validation status, warnings, and any manual review still required.
 5. Stop and request the missing input when a boundary, approval authority, or safety-critical rule cannot be inferred. A partial artifact with clearly marked open questions is safer than a confident fabrication.

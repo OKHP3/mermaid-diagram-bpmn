@@ -54,7 +54,7 @@ test('SKILL.md documents DMN trigger rule (≥3 gateways)', () => {
 
 test('SKILL.md documents the PNS representation trace convention', () => {
   const content = read('SKILL.md');
-  assert.ok(content.includes('# pns:act-001'));
+  assert.ok(content.includes('%% pns:act-001'));
   assert.ok(content.includes('reverse observation'));
   assert.ok(content.includes('not proof'));
 });
@@ -97,6 +97,38 @@ test('validator still reports a second unlabeled path at an exclusive gateway', 
   const rules = mod.validateBpmnBeta(source).errors.map((error) => error.ruleId);
   assert.deepEqual(rules, ['VR-006']);
 });
+
+test('validator names a line that is not a statement, by its number in the file', async () => {
+  const mod = await import('../scripts/validate-bpmn-beta.mjs');
+  const source = [
+    '%%{init: {',
+    '  "theme": "dark"',
+    '}}%%',
+    'bpmn-beta',
+    'start s1 "Invoice received"',
+    'taks:user t1 "Approve payment"',
+    '# pns:act-002',
+    'end e1 "Paid"',
+    's1 --> e1',
+  ].join('\n');
+  const messages = mod.validateBpmnBeta(source).errors.map((error) => error.message);
+  assert.deepEqual(messages, [
+    'Line 6 is not a bpmn-beta statement: taks:user t1 "Approve payment"',
+    'Line 7 is not a bpmn-beta statement: # pns:act-002',
+  ]);
+});
+
+for (const file of ['SKILL.md', 'references/bpmn-beta-syntax.md']) {
+  test(`every bpmn-beta example in ${file} passes the validator`, async () => {
+    const mod = await import('../scripts/validate-bpmn-beta.mjs');
+    const examples = [...read(file).matchAll(/```bpmn-beta\r?\n([\s\S]*?)```/g)].map((match) => match[1]);
+    assert.ok(examples.length > 0);
+    for (const example of examples) {
+      const { errors, warnings } = mod.validateBpmnBeta(example);
+      assert.deepEqual({ errors, warnings }, { errors: [], warnings: [] });
+    }
+  });
+}
 
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');

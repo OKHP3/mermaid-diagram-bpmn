@@ -345,6 +345,12 @@ b --> e: "yes"`;
     }
   });
 
+  it('refuses an arrow to an ID that nobody declared', async () => {
+    const source = LINEAR_PROCESS.replace(/--> e1\b/, '--> el');
+    expect(source).not.toBe(LINEAR_PROCESS);
+    await expect(mermaid.render('ghost', source)).rejects.toThrow(/Line \d+: Flow references undefined target node "el"/);
+  });
+
   it('retains physical error lines after front matter', async () => {
     const source = '---\ntitle: Review\n---\nbpmn-beta\n  }';
     await expect(mermaid.render('preamble', source)).rejects.toThrow(/Line 5: unexpected/);

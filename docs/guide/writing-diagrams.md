@@ -87,8 +87,8 @@ with `---`.
 | `a ~~> b` | Dashed arrow with a circle at the start | Message flow between two pools |
 | `n --- a` | Dotted line | Association between a note and a step |
 
-**One flow per line.** A chain such as `a --> b --> c` is not read, and the
-parser does not warn about it. Write two lines.
+**One flow per line.** The parser refuses a chain such as `a --> b --> c` and
+names the line. Write two lines.
 
 A flow from a step to itself is allowed and draws a loop over the shape. A flow
 back to an earlier step draws a return path under the row.
