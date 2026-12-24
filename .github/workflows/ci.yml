@@ -154,6 +154,9 @@ jobs:
       - name: Test comparison evidence failure detection
         run: pnpm run check:comparison-evidence:test
 
+      - name: Test the reference model score
+        run: pnpm run score:reference-models:test
+
       - name: Test Roadmap response classification
         run: pnpm run check:roadmap-live-evidence:test
 

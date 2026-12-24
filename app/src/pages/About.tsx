@@ -237,7 +237,7 @@ export default function About() {
             { label: "Message flow syntax is experimental", intentional: false, note: "Message flows (~~>) are routed between pools, straight down where the sender and receiver line up and around nodes where they do not. The syntax itself may still change." },
             { label: "No BPMN XML import/export", intentional: true, note: "Intentional for v1. User writes lightweight DSL, not BPMN XML. XML is deliberately decoupled from diagram authoring." },
             { label: "No execution semantics", intentional: true, note: "Intentional. The target is descriptive diagramming, not workflow execution. This is also not in scope for a Mermaid diagram type." },
-            { label: "No formal conformance certification", intentional: true, note: "The project avoids claiming full BPMN 2.0 conformance. It targets the Descriptive Conformance sub-class only." },
+            { label: "No formal conformance certification", intentional: true, note: "The project is based on BPMN 2.0.2 and claims no conformance class. It draws 14 of the 24 elements in the OMG's Descriptive sub-class." },
             { label: "Layout engine is prototype-grade", intentional: false, note: "Usable for prototype validation but will need improvement for production adoption. Constraint-based layout with dagre/ELK integration is planned." },
           ].map((item, i) => (
             <div key={i} className="flex items-start gap-3 p-4 rounded-lg border border-border bg-card">

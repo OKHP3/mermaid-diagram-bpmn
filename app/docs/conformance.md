@@ -1,120 +1,110 @@
-# bpmn-beta Element Coverage vs @knsv's MVP Scope
+# What bpmn-beta covers
 
-**Source:** @knsv (Mermaid creator, COLLABORATOR) comment on [issue #2623](https://github.com/mermaid-js/mermaid/issues/2623#issuecomment-4003175792), 2026-03-01.
-**Checked:** 2026-08-21
-**bpmn-beta revision checked against:** parser at `app/src/lib/bpmn-parser.ts`, renderer at `app/src/lib/bpmn-renderer.tsx`
+**Checked:** 2026-12-23 against the parser (`app/src/lib/bpmn-parser.ts`) and the drawing code (`app/src/lib/bpmn-plugin.ts`). Check again after each change to either.
 
----
+`bpmn-beta` is based on BPMN 2.0.2. It does not conform to BPMN or to one of its conformance classes, and no page of this project may say that it does.
 
-## @knsv's stated MVP scope
+Two passages in the [specification](../standards/omg-bpmn-2.0.2-formal-specification.pdf) decide the wording:
 
-On 2026-03-01, @knsv scoped the BPMN-for-Mermaid effort around the BPMN 2.0 Descriptive Conformance sub-class (Level 1). Community consensus in the following thread was overwhelmingly Level 1-first. The element list he cited verbatim:
+- Clause 2.2.2: a tool may claim a conformance sub-class only when it supports every element and every listed attribute of that sub-class.
+- The compliance notice at the front: software that matches only a part may claim that it is based on the specification, and may not claim compliance or conformance.
 
-> **Level 1: Descriptive** (the core set most people actually use day-to-day):
-> - Events: start, end, intermediate (simple circle notation)
-> - Activities: tasks, subprocesses (collapsed/expanded)
-> - Gateways: XOR (exclusive), AND (parallel), OR (inclusive)
-> - Connecting objects: sequence flows, message flows
-> - Swimlanes: pools and lanes
-> - Basic artifacts: data objects, annotations, groups
-
-He also mentioned Level 2 elements (timer/message/signal/error events, event subprocesses, event-based gateways, more task types) and Level 3 (execution semantics) as explicitly out of scope for the MVP.
-
-Note: @knsv mentioned swimlanes as a prerequisite and pointed to issue #2028 for parallel discussions.
+| Measure | Result |
+|---|---|
+| OMG Table 2.1, the Descriptive sub-class | 14 of 24 rows |
+| The first scope that Mermaid's creator set for BPMN | 13 of 16 elements |
+| The 22 official reference models | 72.9% of 1,159 drawn elements |
 
 ---
 
-## Coverage table
+## OMG Table 2.1
 
-| @knsv MVP element | bpmn-beta status | DSL syntax | Notes |
-|---|---|---|---|
-| **EVENTS** | | | |
-| Start event | ✅ Supported | `start id "label"` | Rendered as double circle (thin inner ring) |
-| End event | ✅ Supported | `end id "label"` | Rendered as double circle (thick inner ring) |
-| Intermediate event | ❌ Not yet | — | `BpmnDb` type has `position: 'intermediate'` but no parser keyword or renderer shape exists |
-| **ACTIVITIES** | | | |
-| Task (generic) | ✅ Supported | `task id "label"` | Plain rounded rectangle |
-| Task: user | ✅ Supported | `task:user id "label"` | Person icon at top-left |
-| Task: service | ✅ Supported | `task:service id "label"` | Gear icon at top-left |
-| Task: script | ✅ Supported | `task:script id "label"` | Document icon at top-left |
-| Task: send | ✅ Supported | `task:send id "label"` | Filled envelope icon at top-left |
-| Task: receive | ✅ Supported | `task:receive id "label"` | Open envelope icon at top-left |
-| Task: manual | 🟡 Parsed, no icon | `task:manual id "label"` | Parser accepts any `:subtype`; renderer has no manual-task icon (renders as plain task) |
-| Task: business rule | 🟡 Parsed, no icon | `task:businessrule id "label"` | Same — parsed, no distinct icon |
-| Subprocess (collapsed) | ❌ Not yet | — | `BpmnDb` kind `'subprocess'` defined but no parser keyword or renderer shape |
-| Subprocess (expanded) | ❌ Not yet | — | No parser or renderer support; would require nested block syntax |
-| Call activity | ❌ Not yet | — | `BpmnDb` kind `'call'` defined but no parser keyword or renderer shape |
-| **GATEWAYS** | | | |
-| XOR / Exclusive gateway | ✅ Supported | `xor id "label"` | Diamond with X marker |
-| AND / Parallel gateway | ✅ Supported | `and id "label"` | Diamond with + marker |
-| OR / Inclusive gateway | ✅ Supported | `or id "label"` | Diamond with circle+cross marker |
-| Event-based gateway | ❌ Not yet | — | Level 2 in @knsv's framing; out of scope for MVP |
-| Complex gateway | ❌ Not yet | — | Level 2+; out of scope |
-| **CONNECTING OBJECTS** | | | |
-| Sequence flow | ✅ Supported | `src --> tgt` | Solid arrow |
-| Conditional sequence flow | ✅ Supported | `src --> tgt: "condition"` | Solid arrow with label |
-| Default flow | ✅ Supported | `src ==> tgt` | Slash marker at source, solid arrow |
-| Message flow | ✅ Supported | `src ~~> tgt` | Dashed line with open arrowhead; top-level only (error inside pool/lane block) |
-| Association flow | ⚠️ Partial | `---` | Parser and DB support the association operator; dashed rendering remains a follow-up |
-| **SWIMLANES** | | | |
-| Pool | ✅ Supported | `pool id "label" { … }` | Header sidebar with rotated label |
-| Lane (one level) | ✅ Supported | `lane id "label" { … }` | Inside a pool block |
-| Nested lanes (>1 level) | 🚫 Out of scope | — | Parser throws `NESTED_LANE` error; PRD non-goal |
-| **BASIC ARTIFACTS** | | | |
-| Data objects | 🚫 Out of scope | — | Explicitly in PRD v1 non-goals; no plans for v1 |
-| Annotations / Notes | ⚠️ Partial | `note <id> "<label>"` | Parser accepts note declarations; renderer shape remains a follow-up |
-| Groups | 🚫 Out of scope | — | Explicitly in PRD v1 non-goals |
+| Element | bpmn-beta | Syntax |
+|---|---|---|
+| participant (pool) | Yes | `pool id "label" { }` |
+| laneSet | Yes, one level | `lane id "label" { }` |
+| sequenceFlow (unconditional) | Yes | `a --> b` |
+| messageFlow | Yes, without a label | `a ~~> b` |
+| exclusiveGateway | Yes | `xor id "label"` |
+| parallelGateway | Yes | `and id "label"` |
+| task (None) | Yes | `task id "label"` |
+| userTask | Yes | `task:user id "label"` |
+| serviceTask | Yes | `task:service id "label"` |
+| subProcess (expanded) | No | |
+| subProcess (collapsed) | Yes | `subprocess id "label"` |
+| CallActivity | No | |
+| DataObject | No | |
+| TextAnnotation | Yes | `note id "label"` |
+| association/dataAssociation | Association only, without a direction | `a --- b` |
+| dataStoreReference | No | |
+| startEvent (None) | Yes | `start id "label"` |
+| endEvent (None) | Yes | `end id "label"` |
+| messageStartEvent | No | |
+| messageEndEvent | No | |
+| timerStartEvent | No | |
+| terminateEndEvent | No | |
+| documentation | No | |
+| Group | No | |
 
-**Legend:**
-- ✅ Supported — parser accepts and renderer draws the correct BPMN shape
-- 🟡 Parsed, no icon — parser accepts but renderer does not draw a subtype-specific marker
-- ❌ Not yet — element is in-scope but not yet implemented
-- 🚫 Out of scope — explicitly excluded from bpmn-beta v1; PRD non-goal
+These elements work too, although Table 2.1 does not list them:
+
+| Element | Where BPMN lists it | Syntax |
+|---|---|---|
+| sendTask, receiveTask | Table 2.2, Analytic | `task:send`, `task:receive` |
+| inclusiveGateway | Table 2.2, Analytic | `or id "label"` |
+| sequenceFlow (conditional) | Table 2.2, Analytic | `a --> b: "condition"` |
+| sequenceFlow (default) | Table 2.2, Analytic | `a ==> b` |
+| scriptTask | Full class only | `task:script` |
+| intermediate event without a trigger | Full class only | `intermediate id "label"` |
+
+The parser also reads other subtypes, such as `task:manual`, and draws them as a plain task without a marker.
 
 ---
 
-## Gap analysis against @knsv's MVP
+## Mermaid's first scope
 
-### Gaps that are in-scope and easy to close
+On 2026-03-01 Knut Sveidqvist, who created Mermaid, listed a Level 1 for BPMN in [issue #2623](https://github.com/mermaid-js/mermaid/issues/2623#issuecomment-4003175792).
 
-These gaps fall inside @knsv's MVP Level 1 list, have partial infrastructure in the codebase already, and are realistic additions before a Mermaid upstream PR.
+| Level 1 group | Elements | Missing here |
+|---|---|---|
+| Events | start, end, intermediate | None |
+| Activities | tasks, collapsed subprocesses, expanded subprocesses | Expanded subprocesses |
+| Gateways | exclusive, parallel, inclusive | None |
+| Connections | sequence flows, message flows | None |
+| Swimlanes | pools, lanes | None |
+| Artifacts | data objects, annotations, groups | Data objects, groups |
 
-| Gap | Effort estimate | Existing infrastructure | Recommended priority |
-|---|---|---|---|
-| **Intermediate event** | Medium | `BpmnNode.position = 'intermediate'` already in `BpmnDb`; needs parser keyword (`intermediate id "label"`) and renderer shape (double circle, no inner ring) | High — @knsv listed it as a Level 1 element; omitting it from a PR would be a notable gap |
-| **Annotation / Note** | Medium | `BpmnNode.kind = 'note'`; parser accepts `note` declarations, but no renderer shape yet | Medium — @knsv listed annotations in Level 1 |
-| **Association flow** | Low–Medium | `BpmnFlow.kind = 'association'`; parser accepts `---`; renderer still needs dashed-line-no-arrowhead treatment | Medium — needed to connect annotations to process elements |
-| **Subprocess (collapsed)** | High | Only DB type exists; needs parser keyword, renderer (rounded rectangle + `+` marker at bottom-center), and layout treatment | Low for MVP — @knsv listed it, but collapsed subprocesses are often used as a summary shape and the lack doesn't block core flow authoring |
-
-### Gaps that are deliberately out of scope
-
-These are not gaps — they are intentional scope limits documented in `prd.md`. They should be explicitly noted in any upstream PR description to set reviewer expectations:
-
-- Data objects and stores
-- Groups
-- Nested lanes (>1 level)
-- Boundary events
-- Event subprocesses, transactions
-- Multi-instance markers, compensation
-- Event-based gateways, complex gateways
-- BPMN XML import/export
-
-### Beyond the MVP (Level 2 / Level 3)
-
-bpmn-beta's `task:user`, `task:service`, `task:script`, `task:send`, `task:receive` subtypes are technically Level 2 elements in @knsv's framing (he listed them under "more task types" in Level 2). However, they are already implemented with distinct icons and represent high-value differentiation for documentation-grade diagrams. An upstream PR should frame them as the Level 2 additions the implementation already makes because of their low cost and high readability value.
+Mermaid's own BPMN diagram is planned as `@mermaid-js/diagram-bpmn` in [issue #9252](https://github.com/mermaid-js/mermaid/issues/9252). It covers more than this list.
 
 ---
 
-## Summary verdict
+## Official reference models
 
-bpmn-beta covers **6 of @knsv's 9 major Level 1 element categories** fully (start event, end event, all three gateways, sequence/message flows, pools and lanes) plus five task subtypes that are technically Level 2. The three meaningful gaps against the MVP definition are:
+The BPMN Model Interchange Working Group publishes [22 models](https://github.com/bpmn-miwg/bpmn-miwg-test-suite) that tools use to test whether they can exchange diagrams. `scripts/score-reference-models.mjs` takes every element that the models draw and asks whether a format has a way to write it.
 
-1. **Intermediate events** — needs a parser keyword and a distinct renderer shape (simple intermediate circle, no inner ring decoration for plain intermediate).
-2. **Annotations / Notes with association flows** — parser and DB syntax now exist; rendering remains.
-3. **Collapsed subprocesses** — DB type exists; parser and renderer not yet written.
+| | This project | `bpmn-beta` proposed for Mermaid ([#8167](https://github.com/mermaid-js/mermaid/pull/8167)) |
+|---|---|---|
+| Exact | 845 (72.9%) | 1,106 (95.4%) |
+| Reduced: drawn, but a type, marker or place is lost | 159 (13.7%) | 53 (4.6%) |
+| Nothing to write | 155 (13.4%) | 0 |
+| Models without a loss | 2 of 22 | 7 of 22 |
 
-Of these, intermediate events are the highest-priority gap: @knsv listed them explicitly in Level 1, they are the most visibly missing standard shape, and the DB infrastructure (`position: 'intermediate'`) already exists.
+What this project loses most often, which is also the order of value for new elements:
 
----
+| Elements | Lost |
+|---|---|
+| 132 | Data objects, data stores and the associations that join them |
+| 72 | The trigger of an event: message, timer, error, terminate |
+| 27 | Boundary events |
+| 16 | A flow whose other end cannot be written |
+| 10 | The inside of an expanded subprocess |
+| 10 | Call activities |
 
-*Generated 2026-08-21. Recheck after each parser or renderer change. See `competitive-landscape.md` for the competitive context and upstream engagement strategy.*
+To repeat the count:
+
+```sh
+git clone --depth 1 https://github.com/bpmn-miwg/bpmn-miwg-test-suite
+node scripts/score-reference-models.mjs bpmn-miwg-test-suite/Reference
+```
+
+The figures use the models of commit `4d7d9ff` (2026-12-07). The script compares the models with the two syntax references. It does not run a parser, and it says nothing about how well a diagram is laid out.

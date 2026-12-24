@@ -25,9 +25,9 @@ BPMN 2.0.2 is a standard published by the Object Management Group (OMG) (documen
 
 A copy of the specification PDF is included in this repository at `standards/omg-bpmn-2.0.2-formal-specification.pdf`. OMG publishes its specifications for free public use; including a copy here is consistent with their standard distribution policy and provides an offline reference for contributors and AI agents working in this codebase.
 
-**BPMN for Mermaid targets the Descriptive Conformance Sub-Class** defined in BPMN 2.0.2 Section 2.1. This is the subset intended for human-readable process documentation. It does not implement BPMN execution semantics, choreography, or conversation diagrams.
+**BPMN for Mermaid is based on BPMN 2.0.2. It does not claim compliance or conformance.** The compliance notice in the specification allows only the first statement for software that matches a part of a conformance class. [`conformance.md`](./conformance.md) lists what is covered: 14 of the 24 elements of the Descriptive sub-class. The project does not implement BPMN execution semantics, choreography, or conversation diagrams.
 
-Rendered elements (shapes, markers, flow lines) are required to conform to the notation defined in the specification. See `standards/bpmn-spec-reference.md` for the section-by-section compliance map.
+Rendered elements (shapes, markers, flow lines) must match the notation defined in the specification. See `standards/bpmn-spec-reference.md` for the clause that defines each one.
 
 Use of BPMN element names and notation (start event, end event, gateway, task, lane, pool, sequence flow, message flow) does not require a license from OMG. These are standardized vocabulary terms describing a shared diagramming notation. Their use in a diagram rendering tool does not constitute publication of the standard itself.
 

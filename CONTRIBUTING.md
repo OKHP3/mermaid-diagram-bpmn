@@ -195,7 +195,7 @@ Every rendered element must satisfy both standards equally. Neither takes priori
 - **Mermaid rendering**: output must render correctly in Mermaid-compatible packaging. Plugin v1 target: `registerExternalDiagrams()` and `mermaid.render()` validation. Current state: standalone React app, direct SVG renderer, and source-level External Diagram adapter.
 - **BPMN 2.0.2 notation**: shapes, markers, and flows must match the OMG specification or cite an explicit project decision.
 
-See [`app/standards/bpmn-spec-reference.md`](./app/standards/bpmn-spec-reference.md) for the element-by-element compliance map.
+See [`app/standards/bpmn-spec-reference.md`](./app/standards/bpmn-spec-reference.md) for the clause that defines each element.
 
 ## What we accept
 
@@ -212,7 +212,7 @@ See [`app/standards/bpmn-spec-reference.md`](./app/standards/bpmn-spec-reference
 - `bpmn-js` runtime dependency. The renderer is intentionally hand-written.
 - BPMN XML import or export as v1 scope
 - Backend server, user accounts, or cloud storage
-- New element types outside the Descriptive Conformance subset without an `app/docs/decisions.md` entry
+- New element types that the OMG's Descriptive sub-class does not list, without an `app/docs/decisions.md` entry. [`app/docs/conformance.md`](./app/docs/conformance.md) has the list
 - Breaking DSL changes without a minor version bump and decision log entry
 
 ## Adding a new element type

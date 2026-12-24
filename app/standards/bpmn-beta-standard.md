@@ -15,7 +15,7 @@ This project has two co-equal hard requirements. **Failure on either side produc
 | Standard | Authority | Current state | Acceptance target |
 |---|---|---|---|
 | **Mermaid rendering** | Mermaid `registerExternalDiagrams()` API | React playground and source-level External Diagram adapter exist | Plugin renders through `registerExternalDiagrams()` and `mermaid.render()` in supported Mermaid hosts |
-| **BPMN 2.0.2 notation** | OMG BPMN 2.0.2 Formal Specification — Descriptive Conformance Sub-Class | Supported elements are rendered as BPMN notation, with experimental pool/lane/message routing | Supported elements match the spec notation or cite an explicit decision-log exception |
+| **BPMN 2.0.2 notation** | OMG BPMN 2.0.2 Formal Specification. This project draws a subset and claims no conformance class: see [`conformance.md`](../docs/conformance.md) | Supported elements are rendered as BPMN notation, with experimental pool/lane/message routing | Supported elements match the spec notation or cite an explicit decision-log exception |
 
 When these two requirements create tension, open a `docs/decisions.md` entry and document the trade-off explicitly. Do not silently favor one over the other.
 

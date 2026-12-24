@@ -154,7 +154,7 @@ the earlier Langium assumption in DEC-013. See the
 
 Hardening before community exposure.
 
-- [ ] Full BPMN 2.0.2 Descriptive Conformance Sub-Class element matrix published
+- [x] Coverage of the BPMN 2.0.2 Descriptive sub-class published element by element (`app/docs/conformance.md`)
 - [ ] Accessibility audit — WCAG 2.1 AA on all rendered SVG output
 - [x] Bundle size baseline documented (< 50 kB gzip target) — plugin: **19.63 kB / 5.68 kB gzip** (ESM); 16.42 kB / 5.20 kB gzip (CJS); verified 2026-08-05 via `pnpm --filter @okhp3/mermaid-diagram-bpmn run build`
 - [ ] Dependency audit — no critical CVEs, license compatibility verified

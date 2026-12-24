@@ -4,7 +4,7 @@
 **Issuing body:** Object Management Group (OMG)
 **Document number:** OMG Document Number: formal/2013-12-09
 **ISO publication:** ISO/IEC 19510:2013
-**Status in this project:** Authoritative notation reference — all rendered elements must conform to the notation defined in this specification
+**Status in this project:** Authoritative notation reference. Every element that is drawn must match the notation defined in this specification
 
 ---
 
@@ -46,60 +46,34 @@ Including the spec in the repository means:
 - Contributors can verify notation correctness without leaving the repo
 - AI agents working on this codebase can resolve notation questions against the authoritative source
 - Reviewers can cite a specific section when flagging a notation deviation
-- The project's compliance claims are traceable to a concrete document
+- Each statement about coverage is traceable to a concrete document
 - When Mermaid and BPMN notation requirements create tension, the spec is the starting point for the decision log entry
 
 ---
 
-## Descriptive conformance subset
+## What this project may claim
 
-`bpmn-beta` targets the **Descriptive Conformance Sub-Class** defined in BPMN 2.0.2 Section 2.1. This is the subset intended for human-readable process documentation — it excludes orchestration execution semantics, choreography, and conversation diagrams.
-
-| Descriptive subset element | BPMN 2.0.2 section | bpmn-beta status |
-|---|---|---|
-| None Start Event | 10.4.1 | ✅ Implemented (`start`) |
-| None End Event | 10.4.2 | ✅ Implemented (`end`) |
-| Abstract Task | 10.2.1 | ✅ Implemented (`task`) |
-| User Task | 10.3.4 | ✅ Implemented (`task:user`) |
-| Service Task | 10.3.5 | ✅ Implemented (`task:service`) |
-| Script Task | 10.3.6 | ✅ Implemented (`task:script`) |
-| Receive Task | 10.3.2 | ✅ Implemented (`task:receive`) |
-| Send Task | 10.3.1 | ✅ Implemented (`task:send`) |
-| Exclusive Gateway (XOR) | 13.1.2 | ✅ Implemented (`xor`) |
-| Parallel Gateway (AND) | 13.1.4 | ✅ Implemented (`and`) |
-| Inclusive Gateway (OR) | 13.1.3 | ✅ Implemented (`or`) |
-| Sequence Flow | 9.1 | ✅ Implemented (`-->`) |
-| Conditional Flow | 9.1.3 | ✅ Implemented (`source --> target: "label"`) |
-| Default Flow | 9.1.4 | ✅ Implemented (`==>`) |
-| Message Flow | 9.2 | 🟡 Experimental (`~~>`) |
-| Pool | 8.2 | 🟡 Experimental |
-| Lane | 8.3 | 🟡 Experimental |
-| Message Intermediate Event | 10.4.3 | 🔵 Planned |
-| Timer Start Event | 10.4.1 | 🔵 Planned |
-| Data Object | 10.6 | ⬜ Deferred |
-| Subprocess | 10.5 | ⬜ Deferred |
-| Call Activity | 10.5.3 | ⬜ Out of scope v1 |
-| Choreography | 11.x | ⬜ Out of scope |
-| Conversation | 12.x | ⬜ Out of scope |
-| Collaboration | 8.x | ⬜ Out of scope |
-
-Legend: ✅ Implemented · 🟡 Experimental · 🔵 Planned · ⬜ Deferred/Out of scope
+`bpmn-beta` is based on BPMN 2.0.2. It does not conform to a conformance class, because clause 2.2.2 asks for every element of the class. [`conformance.md`](../docs/conformance.md) lists each element of the Descriptive sub-class (Table 2.1) with its state here: 14 of 24.
 
 ---
 
 ## Key spec sections for contributors
 
-When adding, modifying, or reviewing a rendered element, consult the relevant section:
+When adding, modifying, or reviewing a rendered element, consult the relevant clause:
 
-| Topic | Spec section | What it defines |
+| Topic | Clause | What it defines |
 |---|---|---|
-| Flow objects overview | Chapter 9 | Sequence flow, message flow, association rules |
-| Events (start/end/intermediate) | Chapter 10 | Event types, markers, lifecycle |
-| Activities (tasks, subprocesses) | Chapter 10 | Task types, markers, boundary events |
-| Gateways | Chapter 13 | XOR/AND/OR symbols, routing semantics |
-| Swim lanes (pools/lanes) | Chapter 8 | Pool border rules, lane labels, participant identity |
-| Descriptive conformance class | Section 2.1 | Official definition of the subset this project targets |
-| Shape notation appendix | Appendix B | Visual reference for all markers and shapes |
+| Conformance sub-classes | 2.2.2 | The elements of the Descriptive and Analytic sub-classes |
+| Which flows may join which elements | 7.6 | Connection rules for sequence flows and message flows |
+| Associations, groups, text annotations | 8.4.1 | Artifacts and how they attach |
+| Sequence flows | 8.4.13 | Uncontrolled, conditional and default flows |
+| Pools and participants | 9.3 | Pool border rules, black-box pools, participant identity |
+| Message flows | 9.4 | Ends, line style and labels |
+| Tasks | 10.3.3, 10.3.4 | Task types and markers. User and manual tasks are in 10.3.4 |
+| Subprocesses, call activities | 10.3.5, 10.3.6 | Collapsed and expanded forms |
+| Start, end, intermediate events | 10.5.2, 10.5.3, 10.5.4 | Rings, triggers and results |
+| Gateways | 10.6 | Exclusive 10.6.2, inclusive 10.6.3, parallel 10.6.4 |
+| Lanes | 10.8 | Lane sets, labels and nesting |
 
 ---
 
@@ -107,17 +81,17 @@ When adding, modifying, or reviewing a rendered element, consult the relevant se
 
 These rules apply to every element rendered by `bpmn-renderer.tsx`:
 
-1. **Start events** — thin single-line circle, no fill marker for "None" type (spec 10.4.1)
-2. **End events** — thick single-line circle (spec 10.4.2)
-3. **Tasks** — rounded rectangle; type marker in top-left corner (spec 10.2)
-4. **Exclusive gateway** — diamond shape with an X marker (spec 13.1.2)
-5. **Parallel gateway** — diamond shape with a + marker (spec 13.1.4)
-6. **Inclusive gateway** — diamond shape with an O (circle) marker (spec 13.1.3)
-7. **Default flow** — slash marker on the *source* end of the sequence flow line (spec 9.1.4)
-8. **Message flow** — dashed line with open arrowhead (spec 9.2)
-9. **Sequence flow** — solid line with filled arrowhead (spec 9.1)
-10. **Pool** — rectangular container with a horizontal header on the left (vertical text) or top (spec 8.2)
-11. **Lane** — horizontal subdivision of a pool with a label (spec 8.3)
+1. **Start events** — thin single-line circle, no fill marker for "None" type (clause 10.5.2)
+2. **End events** — thick single-line circle (clause 10.5.3)
+3. **Tasks** — rounded rectangle; type marker in top-left corner (clause 10.3.3)
+4. **Exclusive gateway** — diamond shape with an X marker (clause 10.6.2)
+5. **Parallel gateway** — diamond shape with a + marker (clause 10.6.4)
+6. **Inclusive gateway** — diamond shape with an O (circle) marker (clause 10.6.3)
+7. **Default flow** — slash marker on the *source* end of the sequence flow line (clause 8.4.13)
+8. **Message flow** — dashed line with open arrowhead (clause 9.4)
+9. **Sequence flow** — solid line with filled arrowhead (clause 8.4.13)
+10. **Pool** — rectangular container with a horizontal header on the left (vertical text) or top (clause 9.3)
+11. **Lane** — horizontal subdivision of a pool with a label (clause 10.8)
 
 Any deviation from these rules in a PR must cite a specific rationale and a `docs/decisions.md` entry.
 

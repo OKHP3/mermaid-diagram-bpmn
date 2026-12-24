@@ -6,11 +6,11 @@ compatibility: "Reading the report and its recoverability table needs no special
 metadata:
   bp_skill_version: "0.3.0"
   status: "recommended-extension"
-  version: "0.1.0"
+  version: "0.1.1"
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-quality"
-  standards_refs: "BPMN 2.0.2 Descriptive Conformance Sub-Class (OMG formal/2013-12-09); BABOK v3 §7.6 (Analyse Potential Value and Recommend Solution); BPM CBOK v4 §8 (Process Performance Management)"
+  standards_refs: "Readable subset of BPMN 2.0.2 (OMG formal/2013-12-09); BABOK v3 §7.6 (Analyse Potential Value and Recommend Solution); BPM CBOK v4 §8 (Process Performance Management)"
   produces: "fidelity-report.yaml"
   consumes: "pns.yaml"
   depends_on: "okhp3-bpmn-to-process-narrative"
