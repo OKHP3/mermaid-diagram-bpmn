@@ -21,7 +21,7 @@ This repository contains three related assets:
 | Language | A documented BPMN 2.0 descriptive subset. Unstable before 1.0 |
 | Errors | Every line is read or reported, with line and column |
 | Layout | One column grid across pools and lanes, routed connectors, wrapped labels |
-| Mermaid plugin | 0.2.0 source candidate (`DiagramPlugin`), tested against `mermaid@13.0.0` |
+| Mermaid plugin | 0.2.0 source candidate (`DiagramPlugin`), browser-tested against `mermaid@13.0.0` |
 | Output | SVG in the host theme, and a text view |
 | Loading (0.2.0 source) | `registerPlugins`, lazy entry, script tag, `mermaid render --plugin` |
 | Editors (0.2.0 source) | Errors, hover, rename, completion and outline through Mermaid's language server, with plugins allowed |

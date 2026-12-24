@@ -14,7 +14,7 @@ if (urls.length !== 1 || urls[0] !== mermaidUrl || !html.includes(`const MERMAID
   failures.push(`Expected only the pinned Mermaid CDN import at ${mermaidUrl}`);
 }
 if (!html.includes('const PLUGIN_URL = "./bpmn-plugin.mjs"') || !html.includes('import(PLUGIN_URL)') ||
-    !html.includes('registerExternalDiagrams([bpmnPlugin])') || !html.includes('securityLevel: "strict"')) {
+    !html.includes('registerPlugins([bpmnPlugin])') || !html.includes('securityLevel: "strict"')) {
   failures.push('Expected the standalone example to import and register the local plugin module in strict mode');
 }
 try {

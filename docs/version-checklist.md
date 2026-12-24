@@ -102,7 +102,7 @@ Make the suite genuinely usable and the UI interactive.
 - [ ] `bp_skill_version: "0.4.0"` bumped across all 15 source files
   _(2026-12-23: they read `0.3.0`)_
 - [ ] All tests passing
-  _(2026-12-23: app unit tests and skill tests pass. Playwright browser tests were not run, so this stays open)_
+  _(2026-12-23: unit, skill and browser tests pass locally in Chromium, Firefox and WebKit. This stays open until CI has run them)_
 
 ---
 
@@ -156,7 +156,7 @@ the earlier Langium assumption in DEC-013. See the
 - [x] Parser snapshot tests covering all 5 canonical fixtures
   _(verified 2026-12-23: `bpmn-parser-corpus.test.ts` reads every file in `app/examples/`)_
 - [x] Visual regression tests for SVG renderer output
-  _(verified 2026-12-23: `bpmn-renderer-snapshots.test.tsx` (markup snapshots). Pixel baselines were not run for this entry)_
+  _(verified 2026-12-23: `bpmn-renderer-snapshots.test.tsx` (markup) and `visual-regression.spec.ts` (23 pixel baselines, renewed that day))_
 - [ ] Parity branch established before replacing prototype parser
 - [ ] LSP support (hover, completion, diagnostics in VS Code)
   _(2026-12-23: `bpmn-language.ts` works with Mermaid's language server 13.0.0, tested over the protocol. A VS Code setup was not verified, so this stays open)_
