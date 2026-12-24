@@ -3,13 +3,15 @@ import type { DiagramPlugin } from 'mermaid';
 import { DETECTOR_KEY, detect } from './bpmn-detector.js';
 import { BpmnDb, parse, ParseError } from './bpmn-parser.js';
 import type { BpmnNode, BpmnFlow, BpmnPool, BpmnLane } from './bpmn-db.js';
-import { layoutGraph } from './bpmn-layout.js';
-import type { BpmnLayout, BpmnLayoutNode, Point } from './bpmn-layout.js';
+import { layoutGraph, CELL_METRICS } from './bpmn-layout.js';
+import type { BpmnLayout, BpmnLayoutEdge, BpmnLayoutNode, TextLayout } from './bpmn-layout.js';
 import {
-  truncateLabel, EVENT_RADIUS, EVENT_START_INNER_RADIUS, EVENT_END_INNER_RADIUS,
-  EVENT_INTERMEDIATE_INNER_RADIUS, GATEWAY_HALF, TASK_RX, TASK_MARKER_OFFSET_X,
-  TASK_MARKER_OFFSET_Y, LABEL_FONT_SIZE, POOL_LABEL_FONT_SIZE,
+  EVENT_RADIUS, EVENT_INTERMEDIATE_INNER_RADIUS, EVENT_STROKE, GATEWAY_HALF, TASK_RX,
+  TASK_MARKER_OFFSET_X, TASK_MARKER_OFFSET_Y, SUBPROCESS_MARKER_HALF, LABEL_FONT_SIZE,
+  SMALL_FONT_SIZE, POOL_LABEL_FONT_SIZE, ARROW_LENGTH, MESSAGE_START_RADIUS, FLOW_LABEL_PAD,
+  traceRoute, dashRoute, arrowHead, defaultSlash, messageStart,
 } from './bpmn-shapes.js';
+import { drawText } from './bpmn-text.js';
 
 export const MERMAID_VERSION_TARGET = '13.0.0';
 
@@ -88,183 +90,200 @@ const parseDiagram: Plugin['parse'] = (source, { preprocessed, limits }) => {
   };
 };
 
-function layoutModel(model: Model): BpmnLayout {
+
+type Context = Parameters<Plugin['render']>[2];
+
+function toDb(model: Model): BpmnDb {
   const db = new BpmnDb();
   model.nodes.forEach(node => db.addNode(node));
   model.flows.forEach(flow => db.addFlow(flow));
   model.pools.forEach(pool => db.addPool(pool));
   model.lanes.forEach(lane => db.addLane(lane));
-  return layoutGraph(db);
+  return db;
+}
+
+// The host measures text with the render's own font, so wrapping matches what is drawn.
+function layoutModel(model: Model, ctx: Context): BpmnLayout {
+  const family = ctx.theme.value('fontFamily');
+  const measure = (text: string, size: number, bold?: boolean) =>
+    ctx.measurer.width(text, { family, size, weight: bold ? 700 : 400 }, 0);
+  return layoutGraph(toDb(model), ctx.units.id === 'cell' ? { ...CELL_METRICS, measure } : { measure });
 }
 
 function palette(theme: Theme) {
   return {
-    fill: theme.color('primaryColor'), border: theme.color('primaryBorderColor'),
+    fill: theme.color('mainBkg'), border: theme.color('nodeBorder'),
     line: theme.color('lineColor'), text: theme.color('textColor'),
-    ink: theme.color('primaryTextColor'), header: theme.color('clusterBkg'), font: theme.font(),
+    ink: theme.color('primaryTextColor'), header: theme.color('clusterBkg'),
+    paper: theme.color('background'), note: theme.color('noteBkgColor'),
+    noteLine: theme.color('noteBorderColor'), font: theme.font(),
   };
 }
 type Palette = ReturnType<typeof palette>;
+type Attrs = NonNullable<Parameters<Writer['leaf']>[1]>;
 
-function label(w: Writer, p: Palette, text: string, x: number, y: number,
-  kind: 'node' | 'task' | 'pool' | 'flow' = 'node') {
-  w.open('text', {
-    x, y, 'text-anchor': 'middle', 'dominant-baseline': 'middle',
-    'font-family': p.font, 'font-weight': kind === 'pool' ? 'bold' : 'normal',
-    'font-size': kind === 'pool' ? POOL_LABEL_FONT_SIZE : kind === 'flow' ? 10 : LABEL_FONT_SIZE,
-    fill: kind === 'task' ? p.ink : p.text,
-    class: kind === 'flow' ? 'bpmn-text-muted' : kind === 'pool' ? 'bpmn-text-label' : 'bpmn-text',
-  });
-  w.text(text);
+/** Distance from the middle of a line box to its baseline, for the render's font. */
+function baselineShift(ctx: Context, size: number, bold = false): number {
+  const metrics = ctx.measurer.metrics({ family: ctx.theme.value('fontFamily'), size, weight: bold ? 700 : 400 });
+  return (metrics.ascent - metrics.descent) / 2;
+}
+
+function label(w: Writer, ctx: Context, block: TextLayout, size: number, attrs: Attrs, bold = false) {
+  if (block.lines.length === 0) return;
+  const first = block.y - ((block.lines.length - 1) * block.lineHeight) / 2 + baselineShift(ctx, size, bold);
+  const base = { 'text-anchor': block.anchor, 'font-size': size, 'font-weight': bold ? 'bold' as const : undefined, ...attrs };
+  if (block.lines.length === 1) {
+    w.open('text', { x: block.x, y: first, ...base });
+    w.text(block.lines[0]);
+  } else {
+    w.open('text', base);
+    block.lines.forEach((line, i) => {
+      w.open('tspan', { x: block.x, y: first + i * block.lineHeight });
+      w.text(line);
+      w.close();
+    });
+  }
   w.close();
 }
 
 function taskMark(w: Writer, subtype: string | undefined, x: number, y: number, p: Palette) {
   if (!subtype) return;
-  const mark = { class: 'bpmn-task-marker', stroke: p.ink, fill: 'none', 'stroke-width': 1.5 } as const;
+  const mark = { class: 'bpmn-task-marker', stroke: p.ink, fill: 'none', 'stroke-width': 1.3 } as const;
   const line = (x1: number, y1: number, x2: number, y2: number) =>
     w.leaf('line', { x1: x + x1, y1: y + y1, x2: x + x2, y2: y + y2, ...mark });
   if (subtype === 'user') {
-    w.leaf('circle', { cx: x, cy: y - 4, r: 4, ...mark });
-    w.leaf('path', { d: w.path().moveTo(x - 6, y + 8).curveTo(x - 6, y + 2, x + 6, y + 2, x + 6, y + 8).done(), ...mark });
+    w.leaf('circle', { cx: x, cy: y - 3.5, r: 3.5, ...mark });
+    w.leaf('path', { d: w.path().moveTo(x - 6.5, y + 7).curveTo(x - 6.5, y + 1, x + 6.5, y + 1, x + 6.5, y + 7).done(), ...mark });
   } else if (subtype === 'service') {
-    for (const r of [5, 2]) w.leaf('circle', { cx: x, cy: y, r, ...mark });
-    for (const sign of [-1, 1]) {
-      line(0, 5 * sign, 0, 7 * sign);
-      line(5 * sign, 0, 7 * sign, 0);
+    for (const r of [4.5, 1.8]) w.leaf('circle', { cx: x, cy: y, r, ...mark });
+    for (let i = 0; i < 8; i++) {
+      const c = Math.cos((i * Math.PI) / 4), s = Math.sin((i * Math.PI) / 4);
+      line(c * 4.5, s * 4.5, c * 7, s * 7);
     }
   } else if (subtype === 'script') {
-    w.leaf('rect', { x: x - 5, y: y - 6, width: 10, height: 12, rx: 1, ...mark });
-    for (const dy of [-2, 1, 4]) line(-3, dy, dy === 4 ? 1 : 3, dy);
+    w.leaf('rect', { x: x - 5, y: y - 6.5, width: 10, height: 13, rx: 1.5, ...mark });
+    for (const dy of [-3, 0, 3]) line(-2.5, dy, dy === 3 ? 0.5 : 2.5, dy);
   } else if (subtype === 'send' || subtype === 'receive') {
-    w.leaf('rect', { x: x - 6, y: y - 5, width: 12, height: 9, rx: 1, ...mark });
-    w.leaf('polyline', { points: [x - 6, y - 5, x, y, x + 6, y - 5], ...mark });
+    // BPMN fills the envelope of a send task and leaves the receive envelope open.
+    const sent = subtype === 'send';
+    w.leaf('rect', { x: x - 7, y: y - 5, width: 14, height: 10, rx: 1, ...mark, fill: sent ? p.ink : 'none' });
+    w.leaf('polyline', { points: [x - 7, y - 5, x, y + 0.5, x + 7, y - 5], ...mark, stroke: sent ? p.fill : p.ink });
   }
 }
 
-function drawNode(w: Writer, p: Palette, node: BpmnNode, box: BpmnLayoutNode) {
+function drawNode(w: Writer, ctx: Context, p: Palette, node: BpmnNode, box: BpmnLayoutNode) {
   const { x, y, width, height } = box;
   const left = x - width / 2, top = y - height / 2;
   const shape = { fill: p.fill, stroke: p.border, 'stroke-width': 1.5 };
-  const text = node.label ?? '';
-  w.open('g', { 'data-id': node.id, 'data-ast': `${node.kind}:${node.id}`, 'aria-label': text });
+  const outer = { class: 'bpmn-text', fill: p.text };
+  const inner = { class: 'bpmn-text', fill: p.ink };
+  w.open('g', { 'data-id': node.id, 'data-ast': `${node.kind}:${node.id}`, 'aria-label': node.label ?? '' });
   if (node.kind === 'event') {
-    const end = node.position === 'end', start = node.position === 'start';
-    const cls = end ? 'bpmn-event-end' : 'bpmn-event';
-    w.leaf('circle', { cx: x, cy: y, r: EVENT_RADIUS, class: cls, ...shape, 'stroke-width': end ? 3 : 2 });
-    w.leaf('circle', {
-      cx: x, cy: y, r: start ? EVENT_START_INNER_RADIUS : end ? EVENT_END_INNER_RADIUS : EVENT_INTERMEDIATE_INNER_RADIUS,
-      class: start ? 'bpmn-event-start-inner' : cls, fill: start ? p.border : 'none',
-      opacity: start ? 0.25 : 1, stroke: start ? 'none' : p.border, 'stroke-width': end ? 3 : 1.5,
+    const position = node.position ?? 'start';
+    w.outline('node', 'circle', {
+      cx: x, cy: y, r: EVENT_RADIUS, class: position === 'end' ? 'bpmn-event-end' : 'bpmn-event',
+      ...shape, 'stroke-width': EVENT_STROKE[position],
     });
-    label(w, p, text, x, y + 31);
+    if (position === 'intermediate') {
+      w.leaf('circle', { cx: x, cy: y, r: EVENT_INTERMEDIATE_INNER_RADIUS, class: 'bpmn-event-inner',
+        fill: 'none', stroke: p.border, 'stroke-width': EVENT_STROKE.intermediate });
+    }
+    label(w, ctx, box.label, SMALL_FONT_SIZE, outer);
   } else if (node.kind === 'gateway') {
     const h = GATEWAY_HALF;
-    w.leaf('polygon', { points: [x, y - h, x + h, y, x, y + h, x - h, y], class: 'bpmn-gateway', ...shape });
-    const mark = { class: 'bpmn-gateway-marker', stroke: p.ink, 'stroke-width': 2, 'stroke-linecap': 'round' } as const;
+    w.outline('node', 'polygon', { points: [x, y - h, x + h, y, x, y + h, x - h, y], class: 'bpmn-gateway', ...shape });
+    const mark = { class: 'bpmn-gateway-marker', stroke: p.ink, 'stroke-width': 2.4, 'stroke-linecap': 'round' } as const;
     if (node.subtype === 'xor') {
-      for (const sign of [-1, 1]) w.leaf('line', { x1: x - 8, y1: y - sign * 8, x2: x + 8, y2: y + sign * 8, ...mark });
+      for (const sign of [-1, 1]) w.leaf('line', { x1: x - 6.5, y1: y - sign * 6.5, x2: x + 6.5, y2: y + sign * 6.5, ...mark });
     } else if (node.subtype === 'or') {
-      w.leaf('circle', { cx: x, cy: y, r: 10, ...mark, class: 'bpmn-gateway-or-marker', fill: 'none' });
+      w.leaf('circle', { cx: x, cy: y, r: 9, ...mark, class: 'bpmn-gateway-or-marker', fill: 'none' });
     } else {
       w.leaf('line', { x1: x, y1: y - 10, x2: x, y2: y + 10, ...mark });
       w.leaf('line', { x1: x - 10, y1: y, x2: x + 10, y2: y, ...mark });
     }
-    label(w, p, text, x, y + h + 14);
+    label(w, ctx, box.label, SMALL_FONT_SIZE, outer);
   } else if (node.kind === 'note') {
-    const right = left + width, bottom = top + height;
-    w.leaf('path', { d: w.path().moveTo(left, top).lineTo(right - 12, top).lineTo(right, top + 12)
-      .lineTo(right, bottom).lineTo(left, bottom).close().done(), class: 'bpmn-annotation', ...shape });
-    w.leaf('path', { d: w.path().moveTo(right - 12, top).lineTo(right - 12, top + 12).lineTo(right, top + 12).done(),
-      class: 'bpmn-annotation-fold', ...shape, fill: 'none' });
-    label(w, p, truncateLabel(text), x, y, 'task');
+    // BPMN text annotation: an open bracket on the left of the text.
+    w.leaf('rect', { x: left, y: top, width, height, class: 'bpmn-annotation-body', fill: p.note, opacity: 0.35 });
+    w.outline('node', 'path', { d: w.path().moveTo(left + 9, top).lineTo(left, top).lineTo(left, top + height)
+      .lineTo(left + 9, top + height).done(), class: 'bpmn-annotation', fill: 'none', stroke: p.noteLine, 'stroke-width': 1.5 });
+    label(w, ctx, box.label, LABEL_FONT_SIZE, inner);
   } else {
-    w.leaf('rect', { x: left, y: top, width, height, rx: TASK_RX, class: 'bpmn-task', ...shape });
+    w.outline('node', 'rect', { x: left, y: top, width, height, rx: TASK_RX, class: 'bpmn-task', ...shape,
+      'stroke-width': node.kind === 'call' ? 3.5 : 1.5 });
     if (node.kind === 'subprocess') {
-      const cy = top + height - 9;
-      const mark = { class: 'bpmn-subprocess-marker', stroke: p.ink, 'stroke-width': 1.5 };
-      w.leaf('line', { x1: x - 5, y1: cy, x2: x + 5, y2: cy, ...mark });
-      w.leaf('line', { x1: x, y1: cy - 5, x2: x, y2: cy + 5, ...mark });
+      const m = SUBPROCESS_MARKER_HALF, cy = top + height - m - 3;
+      const mark = { class: 'bpmn-subprocess-marker', stroke: p.ink, 'stroke-width': 1.3, fill: 'none' } as const;
+      w.leaf('rect', { x: x - m, y: cy - m, width: 2 * m, height: 2 * m, rx: 1, ...mark });
+      w.leaf('line', { x1: x - 3.5, y1: cy, x2: x + 3.5, y2: cy, ...mark });
+      w.leaf('line', { x1: x, y1: cy - 3.5, x2: x, y2: cy + 3.5, ...mark });
     } else {
       taskMark(w, node.subtype, left + TASK_MARKER_OFFSET_X, top + TASK_MARKER_OFFSET_Y, p);
     }
-    label(w, p, truncateLabel(text), x, y - (node.kind === 'subprocess' ? 3 : 0), 'task');
+    label(w, ctx, box.label, LABEL_FONT_SIZE, inner);
   }
   w.close();
 }
 
-function drawFlow(w: Writer, p: Palette, flow: BpmnFlow, points: Point[], from: BpmnLayoutNode, to: BpmnLayoutNode, kinds: Map<string, BpmnNode['kind']>) {
-  // Routed returns already start and end on shape boundaries.
-  const routed = points.length > 2;
-  const direction = (a: Point, b: Point) => {
-    const length = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-    return { x: (b.x - a.x) / length, y: (b.y - a.y) / length };
-  };
-  const first = direction(points[0], points[1]);
-  const last = direction(points[points.length - 2], points[points.length - 1]);
-  function boundary(n: BpmnLayoutNode, sign: number): Point {
-    const kind = kinds.get(n.id);
-    const radius = kind === 'event' ? EVENT_RADIUS
-      : kind === 'gateway' ? GATEWAY_HALF / (Math.abs(first.x) + Math.abs(first.y))
-      : Math.min(n.width / Math.abs(first.x), n.height / Math.abs(first.y)) / 2;
-    return { x: n.x + sign * first.x * radius, y: n.y + sign * first.y * radius };
-  }
-  if (!routed && !first.x && !first.y) return;
-  const route = routed ? points : [boundary(from, 1), boundary(to, -1)];
-  const a = route[0], b = route[route.length - 1];
+function drawFlow(w: Writer, p: Palette, flow: BpmnFlow, edge: BpmnLayoutEdge) {
+  const { points } = edge;
+  if (points.length < 2) return;
   const association = flow.kind === 'association', message = flow.kind === 'message';
-  const line = { class: association ? 'bpmn-flow--association' : `bpmn-flow-${flow.kind}`,
-    stroke: p.line, 'stroke-width': 1.8, fill: 'none' } as const;
+  const path = w.path();
+  // The line stops at the base of the arrowhead, so a thick stroke never shows past the tip.
+  // Dashes are drawn as path segments: the writer accepts no free-form dash pattern.
+  if (association) dashRoute(points, path, 1.5, 4);
+  else if (message) dashRoute(points, path, 7, 4, 2 * MESSAGE_START_RADIUS, ARROW_LENGTH - 1);
+  else traceRoute(points, path, undefined, 0, ARROW_LENGTH - 1);
   w.open('g', { 'data-id': flow.id, 'data-ast': `${flow.kind}:${flow.id}` });
-  if (association || message) {
-    // Distinct short association dashes and long message dashes. Bound work on long edges.
-    const path = w.path();
-    for (let i = 1; i < route.length; i++) {
-      const s = route[i - 1], e = route[i], unit = direction(s, e);
-      const length = Math.hypot(e.x - s.x, e.y - s.y);
-      const step = Math.max(message ? 10 : 5, length / 512);
-      for (let j = 0; j * step < length; j++) {
-        const start = j * step, end = Math.min(length, start + step * (message ? 0.6 : 0.4));
-        path.moveTo(s.x + unit.x * start, s.y + unit.y * start).lineTo(s.x + unit.x * end, s.y + unit.y * end);
-      }
-    }
-    w.leaf('path', { d: path.done(), ...line });
-  } else if (routed) {
-    w.leaf('polyline', { points: route.flatMap(point => [point.x, point.y]), ...line });
-  } else {
-    w.leaf('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, ...line });
-  }
+  w.outline('edge', 'path', {
+    d: path.done(), class: association ? 'bpmn-flow--association' : `bpmn-flow-${flow.kind}`,
+    stroke: p.line, 'stroke-width': association ? 1.5 : 1.6, fill: 'none', 'stroke-linejoin': 'round',
+    'stroke-linecap': association ? 'round' : undefined,
+  });
   if (!association) {
-    const x = b.x - last.x * 11, y = b.y - last.y * 11;
     w.leaf('polygon', {
-      points: [x + last.y * 4, y - last.x * 4, b.x, b.y, x - last.y * 4, y + last.x * 4],
-      class: message ? 'bpmn-arrow-open' : 'bpmn-arrow', stroke: p.line, fill: message ? p.fill : p.line,
+      points: arrowHead(points), class: message ? 'bpmn-arrow-open' : 'bpmn-arrow',
+      stroke: p.line, 'stroke-width': 1.2, 'stroke-linejoin': 'round', fill: message ? p.paper : p.line,
     });
   }
+  if (message) {
+    const c = messageStart(points);
+    w.leaf('circle', { cx: c.x, cy: c.y, r: MESSAGE_START_RADIUS, class: 'bpmn-message-start',
+      stroke: p.line, 'stroke-width': 1.2, fill: p.paper });
+  }
   if (flow.kind === 'default') {
-    const x = a.x + 8 * first.x, y = a.y + 8 * first.y;
-    const dx = 3 * first.x - 6 * first.y, dy = 3 * first.y + 6 * first.x;
-    w.leaf('line', { x1: x - dx, y1: y - dy, x2: x + dx, y2: y + dy, class: 'bpmn-slash', stroke: p.line, 'stroke-width': 2 });
+    const [x1, y1, x2, y2] = defaultSlash(points);
+    w.leaf('line', { x1, y1, x2, y2, class: 'bpmn-slash', stroke: p.line, 'stroke-width': 1.6, 'stroke-linecap': 'round' });
   }
-  if (flow.label) {
-    const s = route[route.length / 2 - 1], e = route[route.length / 2];
-    label(w, p, flow.label, (s.x + e.x) / 2, (s.y + e.y) / 2 - 9, 'flow');
-  }
+  w.close();
+}
+
+function drawFlowLabel(w: Writer, ctx: Context, p: Palette, flow: BpmnFlow, block: TextLayout) {
+  const family = ctx.theme.value('fontFamily');
+  const widest = Math.max(...block.lines.map(line => ctx.measurer.width(line, { family, size: SMALL_FONT_SIZE, weight: 400 }, 0)));
+  const height = block.lines.length * block.lineHeight;
+  w.open('g', { 'data-id': `${flow.id}-label`, class: 'bpmn-edge-label' });
+  w.leaf('rect', {
+    x: (block.anchor === 'middle' ? block.x - widest / 2 : block.anchor === 'end' ? block.x - widest : block.x) - FLOW_LABEL_PAD,
+    y: block.y - height / 2, width: widest + 2 * FLOW_LABEL_PAD, height,
+    rx: 3, class: 'bpmn-edge-label-box', fill: p.paper, opacity: 0.86,
+  });
+  label(w, ctx, block, SMALL_FONT_SIZE, { class: 'bpmn-text-muted', fill: p.text });
   w.close();
 }
 
 const draw: Plugin['render'] = (model, layout, ctx, w) => {
+  // Read every color before the root is opened, so the root declares each alias.
   const p = palette(ctx.theme);
-  // Horizontal participant names remain readable without rotating text or adding a DOM dependency.
-  const extra = layout.pools.reduce((width, pool) => Math.max(width, pool.label.length * 8 + 16 - pool.headerWidth), 0);
-  const top = layout.hasPools ? -40 : Math.min(-70, ...layout.nodes.map(n => n.y - 75));
-  const bottom = layout.hasPools ? layout.height + 40 : Math.max(70, ...layout.nodes.map(n => n.y + 75));
-  const width = layout.width + extra + 40, height = bottom - top;
+  const width = Math.ceil(layout.width), height = Math.ceil(layout.height);
   const titleId = `${ctx.idPrefix}-title`, descId = `${ctx.idPrefix}-desc`;
   w.open('svg', {
-    xmlns: 'http://www.w3.org/2000/svg', id: ctx.rootId, 'data-mermaid-version': ctx.version,
-    viewBox: [-extra - 20, top, width, height], width, height, preserveAspectRatio: 'xMidYMid meet',
-    role: 'img', 'aria-labelledby': titleId, 'aria-describedby': descId, style: ctx.theme.rootStyleText(),
+    xmlns: 'http://www.w3.org/2000/svg', id: ctx.rootId, class: 'mermaid mermaid-bpmn',
+    'data-mermaid-version': ctx.version, viewBox: [0, 0, width, height], width, height,
+    preserveAspectRatio: 'xMidYMid meet', role: 'img', 'aria-roledescription': 'bpmn',
+    'aria-labelledby': titleId, 'aria-describedby': descId, 'font-family': p.font,
+    style: ctx.theme.rootStyleText(),
   });
   w.open('title', { id: titleId });
   w.text(model.title);
@@ -272,52 +291,48 @@ const draw: Plugin['render'] = (model, layout, ctx, w) => {
   w.open('desc', { id: descId });
   w.text(model.description || `${model.nodes.length} process steps and ${model.flows.length} connections.`);
   w.close();
+
   for (const band of [...layout.pools, ...layout.lanes]) {
     const lane = 'poolId' in band;
-    const x = band.x - (lane ? 0 : extra), y = band.y;
-    const header = band.headerWidth + (lane ? 0 : extra);
     const cls = lane ? 'bpmn-lane' : 'bpmn-pool';
-    w.open('g', { 'data-id': band.id, 'data-ast': `${lane ? 'lane' : 'pool'}:${band.id}` });
-    w.leaf('rect', { x, y, width: band.width + (lane ? 0 : extra), height: band.height,
+    const cx = band.x + band.headerWidth / 2, cy = band.y + band.height / 2;
+    w.open('g', { 'data-id': band.id, 'data-ast': `${lane ? 'lane' : 'pool'}:${band.id}`, 'aria-label': band.label });
+    w.leaf('rect', { x: band.x, y: band.y, width: band.headerWidth, height: band.height, class: `${cls}-header`,
+      fill: p.header, opacity: lane ? 0.45 : 0.9 });
+    w.outline('group', 'rect', { x: band.x, y: band.y, width: band.width, height: band.height,
       class: cls, fill: 'none', stroke: p.border, 'stroke-width': lane ? 1 : 1.5 });
-    w.leaf('rect', { x, y, width: header, height: band.height, class: `${cls}-header`,
-      fill: p.header, stroke: p.border, opacity: lane ? 0.4 : 0.7 });
-    label(w, p, band.label, x + header / 2, y + band.height / 2, lane ? 'node' : 'pool');
+    if (!lane) w.leaf('line', { x1: band.x + band.headerWidth, y1: band.y, x2: band.x + band.headerWidth, y2: band.y + band.height,
+      class: 'bpmn-pool-rule', stroke: p.border, 'stroke-width': 1.5 });
+    // Participant names read bottom to top, as BPMN draws horizontal pools.
+    label(w, ctx, { lines: band.lines, x: cx, y: cy, lineHeight: LABEL_FONT_SIZE + 3, anchor: 'middle' },
+      lane ? LABEL_FONT_SIZE : POOL_LABEL_FONT_SIZE,
+      { class: lane ? 'bpmn-text' : 'bpmn-text-label', fill: p.text, transform: `rotate(-90 ${cx} ${cy})` as Attrs['transform'] },
+      !lane);
     w.close();
   }
-  const kinds = new Map(model.nodes.map(node => [node.id, node.kind]));
-  const boxes = new Map(layout.nodes.map(box => [box.id, box]));
-  const edges = new Map(layout.edges.map(edge => [`${edge.from}:${edge.to}`, edge.points]));
-  for (const flow of model.flows) {
-    const from = boxes.get(flow.source), to = boxes.get(flow.target);
-    const points = edges.get(`${flow.source}:${flow.target}`);
-    if (from && to && points) drawFlow(w, p, flow, points, from, to, kinds);
+
+  const flows = new Map(model.flows.map(flow => [flow.id, flow]));
+  const nodes = new Map(model.nodes.map(node => [node.id, node]));
+  for (const edge of layout.edges) {
+    const flow = flows.get(edge.id);
+    if (flow) drawFlow(w, p, flow, edge);
   }
-  for (const node of model.nodes) {
-    const box = boxes.get(node.id);
-    if (box) drawNode(w, p, node, box);
+  for (const box of layout.nodes) {
+    const node = nodes.get(box.id);
+    if (node) drawNode(w, ctx, p, node, box);
+  }
+  for (const edge of layout.edges) {
+    const flow = flows.get(edge.id);
+    if (flow && edge.label) drawFlowLabel(w, ctx, p, flow, edge.label);
   }
   w.close();
 };
 
-// A stable, line-oriented process view for terminal output, reviews and diffs.
-function textView(model: Model): string {
-  const pools = new Map(model.pools.map(pool => [pool.id, pool.label]));
-  const lanes = new Map(model.lanes.map(lane => [`${lane.poolId}:${lane.id}`, lane.label]));
-  const lines = [model.title];
-  if (model.description) lines.push(model.description);
-  for (const node of model.nodes) {
-    const role = [node.poolId && pools.get(node.poolId), node.laneId && lanes.get(`${node.poolId}:${node.laneId}`)]
-      .filter(Boolean).join(' / ');
-    const kind = node.position ?? node.subtype ?? node.kind;
-    lines.push(`[${node.id}] ${role ? role + ' | ' : ''}${kind} | ${node.label || node.id}`);
-  }
-  const arrows = { sequence: '-->', conditional: '-->', default: '==>', message: '~~>', association: '---' };
-  for (const flow of model.flows) {
-    lines.push(`[${flow.source}] ${arrows[flow.kind]} [${flow.target}]${flow.label ? ' ' + flow.label : ''}`);
-  }
-  return lines.map(line => line.trimEnd()).join('\n');
-}
+// The same model as a drawing in character cells, for terminals, reviews and diffs.
+const text: NonNullable<Plugin['ascii']> = (model, layout, ctx) => drawText(model, layout, {
+  title: ctx.title ?? model.title,
+  ascii: (ctx.config as { ascii?: { charset?: string } }).ascii?.charset === 'ascii',
+});
 
 export const bpmnPlugin: Plugin = {
   kind: 'diagram',
@@ -328,7 +343,7 @@ export const bpmnPlugin: Plugin = {
   parse: parseDiagram,
   layout: layoutModel,
   render: draw,
-  ascii: textView,
+  ascii: text,
 };
 
 export default bpmnPlugin;

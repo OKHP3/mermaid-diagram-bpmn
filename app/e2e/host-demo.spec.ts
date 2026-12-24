@@ -93,8 +93,11 @@ test('process text shows the native Mermaid text rendering and can be copied', a
   await summary.click();
   await expect(text).toBeVisible();
   await expect(text).toContainText('Simple Linear Process');
-  await expect(text).toContainText('[t1] user | Submit Request');
-  await expect(text).toContainText('[s1] --> [t1]');
+  // The text rendering is a drawing: a typed task box, its name, and arrowheads.
+  await expect(text).toContainText('\u256d\u2500 user \u2500');
+  await expect(text).toContainText('Submit Request');
+  await expect(text).toContainText('\u2500\u25b6');
+  await expect(text).toContainText('(\u25cf)');
   const copy = panel.getByRole('button', { name: 'Copy process text' });
   await expect(copy).toBeEnabled();
   if (browserName === 'chromium') {
@@ -117,7 +120,7 @@ test.describe('Host demo — intermediate event SVG export', () => {
     const intermediateGroup = svg.locator('g').filter({ hasText: 'Validated' }).first();
     await expect(intermediateGroup.locator('circle')).toHaveCount(2);
     await expect(intermediateGroup.locator('circle').nth(0)).toHaveAttribute('r', '18');
-    await expect(intermediateGroup.locator('circle').nth(1)).toHaveAttribute('r', '13');
+    await expect(intermediateGroup.locator('circle').nth(1)).toHaveAttribute('r', '15');
     await expect(intermediateGroup).toContainText('Validated');
 
     const downloadPromise = page.waitForEvent('download');
@@ -130,9 +133,9 @@ test.describe('Host demo — intermediate event SVG export', () => {
     const radii = await page.evaluate(markup => {
       const root = new DOMParser().parseFromString(markup, 'image/svg+xml');
       const label = Array.from(root.querySelectorAll('g > text')).find(text => text.textContent === 'Validated');
-      return Array.from(label?.parentElement?.querySelectorAll('circle.bpmn-event') ?? [], circle => circle.getAttribute('r'));
+      return Array.from(label?.parentElement?.querySelectorAll('circle.bpmn-event, circle.bpmn-event-inner') ?? [], circle => circle.getAttribute('r'));
     }, readFileSync(exportedPath!, 'utf8'));
-    expect(radii).toEqual(['18', '13']);
+    expect(radii).toEqual(['18', '15']);
   });
 });
 
@@ -141,7 +144,7 @@ test.describe('Host demo — intermediate event SVG export', () => {
 test.describe('Host demo — collapsed subprocess SVG export', () => {
   test.beforeEach(async ({ page }) => { await loadDemoPage(page); });
 
-  test('downloaded SVG retains the task-sized box, centered plus marker, and label', async ({ page }) => {
+  test('downloaded SVG retains the task-sized box, boxed plus marker, and label', async ({ page }) => {
     const panel = page.locator('[data-testid="diagram-panel-demo-collapsed-subprocess"]');
     const svg = panel.locator('[data-testid="svg-output-demo-collapsed-subprocess"] svg');
     await expect(svg).toBeVisible({ timeout: 30_000 });
@@ -172,10 +175,10 @@ test.describe('Host demo — collapsed subprocess SVG export', () => {
       return { width, height, radius, markerOffsets, label: rect.parentElement?.querySelector('text')?.textContent };
     }, readFileSync(exportedPath!, 'utf8'));
     expect(subprocess).toEqual({
-      width: 120,
-      height: 60,
-      radius: 6,
-      markerOffsets: [[-5, 0, 5, 0], [0, -5, 0, 5]],
+      width: 132,
+      height: 64,
+      radius: 8,
+      markerOffsets: [[-3.5, 0, 3.5, 0], [0, -3.5, 0, 3.5]],
       label: 'Process Order',
     });
   });

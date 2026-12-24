@@ -145,6 +145,12 @@ export const BPMN_CAPABILITIES: BpmnCapability[] = [
     tier: 'source-verified',
     evidence: 'bpmn-plugin-integration.test.ts — 08-purchase-order renders without throwing',
   },
+  {
+    id: 'label-wrapping',
+    label: 'Wrapped labels (no truncation)',
+    tier: 'source-verified',
+    evidence: 'bpmn-plugin-integration.test.ts — every word of every label is drawn for all ten corpus files; no ellipsis in the SVG',
+  },
 
   // ── implemented: React playground only (unit-tested; not in Mermaid integration test) ─
   {
@@ -193,18 +199,31 @@ export const BPMN_CAPABILITIES: BpmnCapability[] = [
     id: 'auto-layout',
     label: 'Auto left-to-right layout',
     tier: 'implemented',
-    evidence: 'bpmn-layout.test.ts',
+    evidence: 'bpmn-layout-regression.test.ts — sequence flows advance one global column across lanes and pools',
+  },
+  {
+    id: 'orthogonal-routing',
+    label: 'Orthogonal flow routing',
+    tier: 'implemented',
+    evidence: 'bpmn-layout-regression.test.ts — horizontal and vertical segments only, no flow through a node, no shared line between unrelated flows, for fifteen diagrams',
+  },
+  {
+    id: 'deterministic-layout',
+    label: 'Deterministic pool/lane layout',
+    tier: 'implemented',
+    evidence: 'bpmn-layout-regression.test.ts — repeated layouts are equal; pools share one width; lanes fill their pool',
+  },
+  {
+    id: 'cross-pool-routing',
+    label: 'Cross-pool flow routing',
+    tier: 'implemented',
+    evidence: 'bpmn-layout-regression.test.ts — message flows drop straight between pools or route around nodes (06-cross-pool, three-pool collaboration)',
   },
 
   // ── experimental ──────────────────────────────────────────────────────────
   {
     id: 'message-flows',
     label: 'Message flows (~~>)',
-    tier: 'experimental',
-  },
-  {
-    id: 'cross-pool-routing',
-    label: 'Cross-pool flow routing',
     tier: 'experimental',
   },
 
@@ -223,11 +242,6 @@ export const BPMN_CAPABILITIES: BpmnCapability[] = [
   {
     id: 'event-markers',
     label: 'Timer / message / error markers',
-    tier: 'deferred',
-  },
-  {
-    id: 'deterministic-layout',
-    label: 'Deterministic pool/lane layout',
     tier: 'deferred',
   },
   {
@@ -280,6 +294,12 @@ export const PLUGIN_CAPABILITIES: PluginCapability[] = [
     label: 'Live theme-variable binding (FR-018)',
     tier: 'source-verified',
     evidence: 'bpmn-plugin-integration.test.ts checks concurrent renders with independent theme variables.',
+  },
+  {
+    id: 'text-output',
+    label: 'Text output drawn in character cells (format: ascii)',
+    tier: 'source-verified',
+    evidence: 'bpmn-plugin-integration.test.ts renders 06-cross-pool as text through mermaid.render(); bpmn-text.test.ts pins the drawing.',
   },
 ];
 

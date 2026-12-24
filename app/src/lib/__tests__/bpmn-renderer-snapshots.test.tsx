@@ -133,6 +133,6 @@ describe('BpmnRenderer structural class presence', () => {
     const { container } = render(<BpmnRenderer source={`bpmn-beta
 note n1 "See SLA policy"`} />);
     expect(container.querySelector('.bpmn-annotation')).not.toBeNull();
-    expect(container.querySelector('.bpmn-annotation-fold')).not.toBeNull();
+    expect(container.querySelector('.bpmn-annotation-body')).not.toBeNull();
   });
 });

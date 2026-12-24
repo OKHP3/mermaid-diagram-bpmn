@@ -111,8 +111,13 @@ assertContains('SVG contains bpmn-flow-conditional (yes/no branches)', svgPO, 'b
 assertContains('SVG contains bpmn-gateway', svgPO, 'bpmn-gateway');
 
 const { text } = await mermaid.render('smoke-text', PURCHASE_ORDER, { format: 'ascii' });
-assertContains('text output includes participant and task', text, 'Manager | user | Review PO Request');
-assertContains('text output includes the decision branch', text, '[g1] --> [t4] no');
+assertContains('text output frames the lane', text, '\u2502 Manager ');
+assertContains('text output draws the typed task', text, '\u256d\u2500 user \u2500');
+assertContains('text output draws the decision', text, '<X>');
+assertContains('text output labels the branch', text, 'no');
+assert('text output has no trailing spaces', text.split('\n').every(line => line === line.trimEnd()), true);
+assertContains('labels are wrapped, not truncated', svgPO, 'Issue Purchase');
+assert('no label is truncated', svgPO.includes('\u2026'), false);
 
 // ── 6. Summary ───────────────────────────────────────────────────────────────
 

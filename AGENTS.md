@@ -153,6 +153,22 @@ layout and shared geometry. It emits checked SVG primitives and text using a
 separate model and theme for each render. The React playground renderer and the
 Mermaid adapter are separate output paths over the same model pipeline.
 
+`bpmn-layout.ts` is one engine for three outputs. It ranks nodes into columns
+shared by all lanes and pools, stacks rows inside each lane, routes every flow
+on horizontal and vertical lines through channels, and wraps labels. Its
+metrics are a parameter: `PIXEL_METRICS` for both SVG renderers and
+`CELL_METRICS` for `bpmn-text.ts`, which draws the Mermaid text format in
+character cells. `bpmn-shapes.ts` holds the geometry both SVG renderers share.
+See "How the layout works" in `app/docs/architecture.md`.
+
+When changing the layout, keep the invariants in
+`app/src/lib/__tests__/bpmn-layout-regression.test.ts` green: flows use
+horizontal and vertical segments only, never pass through a node, never share a
+line with an unrelated flow, and labels are never truncated. A layout change
+also changes the renderer snapshots, the pinned drawing in
+`bpmn-text.test.ts`, and the Linux visual baselines under
+`app/e2e/__snapshots__/`. Regenerate those deliberately and review the diff.
+
 The parser source and the formal DSL reference are the authorities for syntax:
 
 - `app/src/lib/bpmn-parser.ts`

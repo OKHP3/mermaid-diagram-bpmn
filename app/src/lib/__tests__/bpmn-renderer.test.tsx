@@ -56,12 +56,32 @@ task review "Review"
 end done "Done"
 review --> review: "Retry"
 review --> done`} />);
-  const loop = container.querySelector('polyline.bpmn-flow-conditional');
-  expect(loop?.getAttribute('points')?.split(' ')).toHaveLength(4);
-  expect(loop?.getAttribute('marker-end')).toBe('url(#arrowhead)');
+  const loop = container.querySelector('path.bpmn-flow-conditional');
+  // The loop leaves and re-enters the top edge: two rounded corners.
+  expect(loop?.getAttribute('d')?.match(/Q/g)).toHaveLength(2);
   expect(loop?.getAttribute('fill')).toBe('none');
-  expect(getByText('Retry').parentElement).toBe(loop?.parentElement);
-  expect(container.querySelectorAll('line.bpmn-flow-sequence')).toHaveLength(1);
+  expect(loop?.parentElement?.querySelector('polygon.bpmn-arrow')).not.toBeNull();
+  expect(getByText('Retry').closest('.bpmn-edge-label')).not.toBeNull();
+  expect(container.querySelectorAll('path.bpmn-flow-sequence')).toHaveLength(1);
+});
+
+it('wraps a long task name instead of truncating it', () => {
+  const { container } = render(<BpmnRenderer source={`bpmn-beta
+task:user t1 "Gather customer requirements and confirm product specifications"
+end e1 "Done"
+t1 --> e1`} />);
+  const lines = Array.from(container.querySelectorAll('text.bpmn-task-text tspan'), line => line.textContent);
+  expect(lines.length).toBeGreaterThan(1);
+  expect(lines.join(' ')).toBe('Gather customer requirements and confirm product specifications');
+  expect(container.textContent).not.toContain('\u2026');
+});
+
+it('draws every flow as a path with its own arrowhead and no shared marker ids', () => {
+  const { container } = render(<BpmnRenderer source={MINIMAL_SOURCE} />);
+  expect(container.querySelector('marker')).toBeNull();
+  const flows = container.querySelectorAll('path.bpmn-flow-sequence');
+  expect(flows.length).toBeGreaterThan(0);
+  for (const flow of flows) expect(flow.parentElement?.querySelector('polygon.bpmn-arrow')).not.toBeNull();
 });
 
 describe('BpmnRenderer — interactive behaviour', () => {
@@ -142,11 +162,11 @@ describe('BpmnRenderer — interactive behaviour', () => {
     expect(queryByText(/when the task is ready to start/)).toBeNull();
   });
 
-  it('renders parsed notes as visible folded-corner annotations', () => {
+  it('renders parsed notes as BPMN text annotations with an open bracket', () => {
     const { container, getByText } = render(<BpmnRenderer source={ASSOCIATION_SOURCE} />);
 
-    expect(container.querySelector('.bpmn-annotation')).not.toBeNull();
-    expect(container.querySelector('.bpmn-annotation-fold')).not.toBeNull();
+    expect(container.querySelector('path.bpmn-annotation')).not.toBeNull();
+    expect(container.querySelector('.bpmn-annotation-body')).not.toBeNull();
     expect(getByText('See SLA policy')).toBeTruthy();
     expect(container.querySelector('[aria-label="Annotation: See SLA policy"]')).not.toBeNull();
   });

@@ -126,7 +126,7 @@ function ProcessText({ id, source }: { id: string; source: string }) {
       )}
       {state.phase === 'ready' && (
         <>
-          <pre id={`${id}-text`} className="mt-3 whitespace-pre-wrap break-words text-xs text-foreground">{state.text}</pre>
+          <pre id={`${id}-text`} className="mt-3 overflow-x-auto whitespace-pre font-mono text-xs leading-[1.2] text-foreground">{state.text}</pre>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <button type="button" className="forge-btn-outline inline-flex items-center gap-2" onClick={() => void copyText(state.text)}>
               <Copy size={13} aria-hidden="true" />
@@ -197,7 +197,7 @@ function DiagramPanel({ result }: { result: DiagramResult }) {
           </div>
         ) : result.svg ? (
           <div
-            className="w-full [&>svg]:w-full [&>svg]:h-auto"
+            className="w-full overflow-x-auto [&>svg]:mx-auto [&>svg]:block [&>svg]:max-w-full [&>svg]:h-auto"
             data-testid={`svg-output-${result.id}`}
             /* eslint-disable-next-line react/no-danger */
             dangerouslySetInnerHTML={{ __html: result.svg }}

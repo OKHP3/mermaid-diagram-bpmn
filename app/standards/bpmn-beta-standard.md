@@ -225,7 +225,7 @@ All SVG shapes must use `.bpmn-*` class names. Avoid inline `style` attributes o
 | Class | Element |
 |---|---|
 | `.bpmn-event` | Start event circle |
-| `.bpmn-event-start-inner` | Start event inner marker if rendered by current visual design |
+| `.bpmn-event-inner` | Inner ring of an intermediate event |
 | `.bpmn-event-end` | End event circle |
 | `.bpmn-task` | Task rectangle |
 | `.bpmn-task-marker` | Task type marker shapes |

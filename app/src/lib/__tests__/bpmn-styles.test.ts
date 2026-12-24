@@ -26,7 +26,12 @@ describe('getStyles — required class names', () => {
   const REQUIRED_CLASSES = [
     '.bpmn-event',
     '.bpmn-event-end',
-    '.bpmn-event-start-inner',
+    '.bpmn-event-inner',
+    '.bpmn-annotation',
+    '.bpmn-annotation-body',
+    '.bpmn-message-start',
+    '.bpmn-edge-label-box',
+    '.bpmn-subprocess-marker',
     '.bpmn-task',
     '.bpmn-task-hover',
     '.bpmn-task-ext',

@@ -16,8 +16,8 @@ The [v13 migration guide](https://mermaid.ai/open-source/config/migration.html) 
 
 The new adapter implements the [diagram plugin interface](https://mermaid.ai/open-source/community/plugin-makers-guide.html). Each parse returns a serializable model, source ranges and diagnostics. Layout reuses the workbench engine. A render receives its own theme and writes escaped text and geometry through Mermaid's SVG writer. Directional polygons and paths replace marker references. Pool headers read horizontally. The text format lists participants, steps and connectors for review. It does not replace the editable DSL.
 
-- The real host suite registers through both public APIs, renders all ten canonical examples, and checks labels, accessibility metadata, themed output, process text and recovery after an error.
-- The packed consumer runs under Node without browser globals or a DOM shim. Its 18 checks cover ESM, the CommonJS plugin export, the exact host, SVG output, escaped labels and process text.
+- The real host suite registers through both public APIs, renders all ten canonical examples, and checks that every label is drawn in full, accessibility metadata, themed output, the drawn process text and recovery after an error.
+- The packed consumer runs under Node without browser globals or a DOM shim. Its 23 checks cover ESM, the CommonJS plugin export, the exact host, SVG output, escaped and wrapped labels and the drawn process text.
 - The host demo uses `mermaid/slim` with default strict security. The CDN sample uses the full pinned browser ESM distribution and a same-origin plugin from the same checkout. Run the production build before previewing it.
 - The source build and browser example do not publish new bytes to npm. Stock Markdown hosts need explicit plugin support. There is no claim of upstream inclusion, executable semantics or complete BPMN coverage.
 
