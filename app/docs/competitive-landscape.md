@@ -136,6 +136,15 @@ closed on December 12. Its [diagram](https://github.com/mermaid-js/mermaid/pull/
 and [documentation](https://github.com/mermaid-js/mermaid/pull/8167) pull requests
 remain open. No upstream decision adopting this project's grammar was found.
 
+**Source review, 2026-12-24 UTC.** The [ninth comment on #7699](https://github.com/mermaid-js/mermaid/issues/7699#issuecomment-8022143885)
+links to a [vendor onboarding example on the v13 proposal](https://github.com/mermaid-js/mermaid/issues/9252#issuecomment-8022082241).
+The example tests whether an overview preserves the requirement for a signed
+agreement before a purchase order can be issued. The external plugin rendered
+both views after translating the four branch labels. The proposed first-party
+parser remains untested here. The issue state, labels and both of Andreas
+Emrich's example fingerprints are unchanged. The additional comment contains
+no publication link for the DFKI paper.
+
 ### 1.4 Implications for bpmn-beta
 
 - The competitive whitespace is real: no tool combines (a) text-first DSL, (b) BPMN-shaped rendering, (c) no XML, (d) no bpmn-js dependency, and (e) Mermaid-idiom readability.
