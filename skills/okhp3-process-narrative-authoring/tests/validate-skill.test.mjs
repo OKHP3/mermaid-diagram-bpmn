@@ -44,7 +44,7 @@ const FILES = [
   'scripts/score-pns-quality.mjs',
   'assets/fixtures/pns-example.yaml',
 ];
-for (const f of FILES) test(`exists: ${f}`, () => assert.ok(exists(f)));
+for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
 
 test('pns-schema.md documents 13 required sections', () => {
   const content = read('references/pns-schema.md');

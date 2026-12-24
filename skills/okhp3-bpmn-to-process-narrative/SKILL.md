@@ -4,7 +4,7 @@ description: "Reconstruct a traceable draft Process Narrative Specification from
 license: "MIT"
 compatibility: "Reading a bpmn-beta.mmd file and reconstructing the PNS sections by hand needs no special runtime. scripts/reverse-bpmn-beta.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, parse the diagram by hand against references/reversal-mapping.md and say so in your output rather than presenting an unrun reversal's results as machine-verified."
 metadata:
-  bp_skill_version: "0.3.0"
+  bp_skill_version: 0.3.0
   status: "recommended-extension"
   version: "0.2.2"
   origin: "OKHP3/mermaid-diagram-bpmn"
@@ -15,8 +15,8 @@ metadata:
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-diagramming"
   standards_refs: "BPMN 2.0.2 (OMG formal/2013-12-09), documented descriptive subset; Mermaid 13 DiagramPlugin contract; BPM CBOK v4 §6 (Process Modeling); BABOK v3 §7.2 (business analysis scope)"
-  produces: "pns.yaml, pns.md"
-  consumes: "bpmn-beta.mmd"
+  produces: pns.yaml, pns.md
+  consumes: bpmn-beta.mmd
   tags: "bpmn, mermaid, bpmn-beta, reverse-modeling, process-narrative, pns, provenance, reconstruction, diagram-to-narrative"
   triggers: "reverse this BPMN diagram into a PNS; reconstruct the process narrative from this diagram; convert bpmn-beta back to pns.yaml; what process does this diagram encode; recover activities from this bpmn-beta file; diagram-derived PNS; turn this .mmd into a process document"
   homepage: "https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/skills/okhp3-bpmn-to-process-narrative"

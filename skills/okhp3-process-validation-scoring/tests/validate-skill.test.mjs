@@ -45,7 +45,7 @@ const FILES = [
   'scripts/run-validation-suite.mjs',
   'assets/fixtures/validation-report-example.yaml',
 ];
-for (const f of FILES) test(`exists: ${f}`, () => assert.ok(exists(f)));
+for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
 
 test('runValidationSuite exports named function', async () => {
   const mod = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/run-validation-suite.mjs')).href);

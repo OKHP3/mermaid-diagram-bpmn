@@ -4,7 +4,7 @@ description: "Generate a SIPOC table from a validated PNS. Use this skill when t
 license: "MIT"
 compatibility: "Reviewing and presenting the table needs no special runtime. scripts/generate-sipoc.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, build the table by hand from PNS process_box and activity_sequence using references/sipoc-design-rules.md and say so in your output rather than presenting the result as machine-derived."
 metadata:
-  bp_skill_version: "0.3.0"
+  bp_skill_version: 0.3.0
   status: "core"
   version: "0.3.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
@@ -15,8 +15,8 @@ metadata:
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-documentation"
   standards_refs: "Six Sigma DMAIC — Define phase; BPM CBOK v4 §4.1 (Process Context); BABOK v3 §10.46 (Value Stream Mapping)"
-  produces: "sipoc.md"
-  consumes: "pns.yaml"
+  produces: sipoc.md
+  consumes: pns.yaml
   depends_on: "okhp3-process-narrative-authoring"
   tags: "SIPOC, process-summary, suppliers, inputs, outputs, customers, Six-Sigma, BPM-CBOK"
   triggers: "generate SIPOC; SIPOC table; process summary table; suppliers and customers; one-page process overview; process context; define phase"
@@ -131,7 +131,7 @@ Load on demand:
 
 ## Evaluation and release status
 
-No evals/evals.json exists for this skill yet, and none of the five root-level `evals/` categories cover SIPOC output directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/sipoc-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
+This package has no evaluation file yet, and none of the five root-level `evals/` categories cover SIPOC output directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/sipoc-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a discovery-time boundary against `okhp3-stakeholder-and-role-mapping` — both skills can answer "who's involved," but this one summarizes the process, not the engagement plan. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 

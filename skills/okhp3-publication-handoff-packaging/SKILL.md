@@ -4,7 +4,7 @@ description: "Assemble all validated BP-SKILL process artifacts into a publicati
 license: "MIT"
 compatibility: "Reviewing and distributing the bundle needs no special runtime. scripts/build-publication-bundle.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, assemble MANIFEST.yaml and APPROVALS.yaml by hand following references/publication-checklist.md, and say so in your output rather than presenting the bundle as machine-assembled and hash-verified."
 metadata:
-  bp_skill_version: "0.3.0"
+  bp_skill_version: 0.3.0
   status: "core"
   version: "0.3.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
@@ -15,8 +15,8 @@ metadata:
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-publication"
   standards_refs: "ISO 9001:2015 §7.5 (Documented information); ISO 9001:2015 §7.5.3 (Control of documented information); BPM CBOK v4 §9 (Process Documentation)"
-  produces: "MANIFEST.yaml, APPROVALS.yaml"
-  consumes: "pns.yaml, bpmn-beta.mmd, sop.md"
+  produces: MANIFEST.yaml, APPROVALS.yaml
+  consumes: pns.yaml, bpmn-beta.mmd, sop.md
   depends_on: "okhp3-process-narrative-authoring; okhp3-visual-process-modeling; okhp3-sop-work-instructions"
   tags: "publication, handoff, bundle, manifest, approvals, release, ISO9001, documented-information"
   triggers: "package the process docs; publish the process; handoff bundle; release package; create the publication bundle; finalize process documentation; ready to publish"
@@ -177,7 +177,7 @@ Load on demand:
 
 ## Evaluation and release status
 
-No evals/evals.json exists for this skill yet, and none of the five root-level `evals/` categories cover bundle assembly directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/handoff-manifest-example.yaml`. This is the terminal step of the entire pipeline, so it inherits every upstream evidence gap this assessment documents. Evidence status: `not-run` for task quality and skill uplift.
+This package has no evaluation file yet, and none of the five root-level `evals/` categories cover bundle assembly directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/handoff-manifest-example.yaml`. This is the terminal step of the entire pipeline, so it inherits every upstream evidence gap this assessment documents. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration and the script fallback instruction, with an explicit warning against reporting fabricated hash values when the script cannot run. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 

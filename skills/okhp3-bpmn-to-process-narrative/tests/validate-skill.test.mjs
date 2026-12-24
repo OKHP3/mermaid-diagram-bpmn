@@ -46,7 +46,7 @@ const FILES = [
   'scripts/reverse-bpmn-beta.mjs',
   'assets/fixtures/reversed-pns-example.yaml',
 ];
-for (const f of FILES) test(`exists: ${f}`, () => assert.ok(exists(f)));
+for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
 
 test('SKILL.md documents the vision/OCR scope boundary', () => {
   const content = read('SKILL.md');

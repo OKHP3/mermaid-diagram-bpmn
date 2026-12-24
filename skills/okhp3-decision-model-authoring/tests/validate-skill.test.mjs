@@ -43,7 +43,7 @@ const FILES = [
   'scripts/validate-decision-model.mjs',
   'assets/fixtures/decision-model-example.yaml',
 ];
-for (const f of FILES) test(`exists: ${f}`, () => assert.ok(exists(f)));
+for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
 
 test('validateDecisionModel exports named function', async () => {
   const mod = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/validate-decision-model.mjs')).href);
