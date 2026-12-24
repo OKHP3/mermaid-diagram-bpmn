@@ -186,7 +186,7 @@ b1 ..> t3
 | `data:collection` | The same, with three bars |
 | `store` | Cylinder (data store) |
 | `note` | Open bracket with text (annotation) |
-| `group ... { }` | Dash-dot frame around the elements in the block. It has no effect on the flow. |
+| `group ... { }` | Dash-dot frame around the elements in the block. It has no effect on the flow. A group cannot hold another group. |
 
 ---
 
@@ -314,7 +314,7 @@ Colors come from the Mermaid theme, from the same variables as flowcharts.
 | `BOUNDARY_WITHOUT_HOST` | A boundary event that sits on no activity |
 | `UNCLOSED_BLOCK`, `UNEXPECTED_CLOSE_BRACE` | Braces that do not match |
 | `MIXED_INDENT` | Tabs and spaces mixed, so it is not clear what a line belongs to |
-| `NESTED_POOL`, `NESTED_LANE`, `LANE_OUTSIDE_POOL`, `NESTED_TOO_DEEP` | A block where it cannot be |
+| `NESTED_POOL`, `NESTED_LANE`, `NESTED_GROUP`, `LANE_OUTSIDE_POOL`, `NESTED_TOO_DEEP` | A block where it cannot be |
 | `MESSAGE_FLOW_INSIDE_BLOCK` | `~~>` inside braces |
 
 **Warnings** come with a drawing. The source is readable, but a BPMN reader or tool would object:
@@ -335,6 +335,7 @@ Colors come from the Mermaid theme, from the same variables as flowcharts.
 | `DEFAULT_FLOW_ALONE`, `DEFAULT_FLOW_NOT_ALLOWED` | `==>` as the only way out, or out of an element that does not choose by condition |
 | `DIRECTION_IGNORED` | A direction other than left to right |
 | `UNCLOSED_DIRECTIVE` | `%%{` without `}%%`. The line is skipped, and the lines after it are read as usual. |
+| `EMPTY_GROUP` | A group without elements, for which nothing is drawn |
 | `REPEATED_LINE` | A second `bpmn-beta`, which is ignored, or a second title or description, which replaces the first |
 | `TRIGGER_READ_AS_ID` | `start message "Order"` names the event "message" and gives it no trigger |
 

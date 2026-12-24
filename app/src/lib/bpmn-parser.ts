@@ -330,6 +330,8 @@ export function parseSource(source: string): ParsedSource {
   const declared = new Map<string, number>();
   const counters = new Map<string, number>();
   const boundaries: { node: BpmnNode; host?: Lexeme; line: number; at: Piece }[] = [];
+  /** Groups to look into at the end, when it is clear what they hold. */
+  let groupLines: { id: string; at: Piece; line: number }[] = [];
   let flows = 0;
   let headerSeen = false;
   let headerMissing = false;
@@ -572,6 +574,13 @@ export function parseSource(source: string): ParsedSource {
     }
     const name = id?.text ?? generatedId(type);
     const text = label?.text ?? id?.text ?? '';
+    if (type === 'group') {
+      const outer = stack.findLast(context => context.type === 'group' || context.type === 'subprocess');
+      if (outer?.type === 'group') {
+        report('NESTED_GROUP', 'A group cannot hold another group. Close the first one before this one.', keyword);
+        groupLines = groupLines.filter(group => group.id !== outer.id);
+      } else groupLines.push({ id: name, at: keyword, line });
+    }
     if (id) claim(type === 'lane' ? `lane:${pool?.id ?? IMPLICIT_POOL}` : type === 'pool' ? 'pool' : 'node', id, type);
     const block: SourceBlock = { id: name, type, start: span.start, end: closed?.end ?? span.end };
     spans.push(block);
@@ -868,6 +877,9 @@ export function parseSource(source: string): ParsedSource {
       ? `"${host.text}" is not a task, subprocess or call. A boundary event attaches to an activity.`
       : `A boundary event needs an activity to sit on: boundary:timer ${node.id} on t1 "2 days".`, host ?? where, 'error', on);
     node.attachedTo = undefined;
+  }
+  for (const { id, at, line: on } of groupLines) {
+    if (!db.getNodes().some(node => node.groupId === id)) report('EMPTY_GROUP', 'This group has no elements, so nothing is drawn for it.', at, 'warning', on);
   }
   for (const { parentId } of db.getNodes()) {
     const parent = parentId === undefined ? undefined : activities.get(parentId);

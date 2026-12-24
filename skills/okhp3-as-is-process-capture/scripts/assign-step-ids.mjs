@@ -58,7 +58,10 @@ export function assignStepIds(steps) {
     let newId;
     do newId = padId(prefix, ++counters[prefix]); while (reserved.has(newId) || usedIds.has(newId));
     usedIds.add(newId);
-    if (!existingId) return { id: newId, ...source };
+    if (!existingId) {
+      const { id: _empty, ...rest } = source;
+      return { id: newId, ...rest };
+    }
     warnings.push(`Step ${i + 1}: replaced ${isValid(existingId) ? 'repeated' : 'non-conforming'} ID "${existingId}" with "${newId}"`);
     return { ...source, id: newId, source_id: existingId };
   });

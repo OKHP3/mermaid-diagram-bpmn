@@ -246,12 +246,18 @@ export function readBpmnBeta(source) {
         if (inside('lane')) report('NESTED_LANE', 'Lanes are one level deep.');
         else if (!pool) report(brace ? 'LANE_OUTSIDE_POOL' : 'OTHER_SPELLING', 'A lane must be inside a pool block: pool p1 "Name" { lane l1 "Role" { ... } }.');
       }
+      const outer = keyword === 'group' && stack.findLast((block) => block.type === 'group' || block.type === 'subprocess');
+      const nested = outer && outer.type === 'group';
+      if (nested) {
+        report('NESTED_GROUP', 'A group cannot hold another group.');
+        groups.find((group) => group.id === outer.id).nested = true;
+      }
       const name = id ?? generatedId(keyword);
       if (id) claim(keyword === 'lane' ? `lane:${pool?.id}` : keyword === 'pool' ? 'pool' : 'node', id);
       const entry = { id: name, label: label ?? id ?? '', line };
       if (keyword === 'pool') pools.push(entry);
       else if (keyword === 'lane') lanes.push({ ...entry, poolId: pool?.id });
-      else groups.push({ ...entry, parentId: inside('subprocess')?.id });
+      else groups.push({ ...entry, parentId: inside('subprocess')?.id, nested: nested || undefined });
       if (!brace) bare = { indent, keyword };
       else if (!closed) open(keyword, name);
       previous = brace ? null : { type: keyword, id: name };
@@ -480,6 +486,9 @@ export function readBpmnBeta(source) {
       report('BOUNDARY_WITHOUT_HOST', `Boundary event "${node.id}" needs a task, subprocess or call to sit on: boundary:timer ${node.id} on t1.`, { line: node.line, element: node.id });
       node.attachedTo = undefined;
     }
+  }
+  for (const group of groups) {
+    if (!group.nested && !nodes.some((node) => node.groupId === group.id)) warn('EMPTY_GROUP', 'This group has no elements, so nothing is drawn for it.', { line: group.line });
   }
   // Expanded means that something is drawn inside, as the application has it.
   for (const node of nodes) {

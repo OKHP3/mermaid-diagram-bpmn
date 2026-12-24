@@ -59,6 +59,12 @@ test('assignStepIds returns { valid, errors, warnings, steps }', async () => {
   assert.equal(result.steps[0].id, 'act-001');
 });
 
+test('an empty id is replaced, not kept', async () => {
+  const { assignStepIds } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/assign-step-ids.mjs')).href);
+  const { steps } = assignStepIds([{ id: '', description: 'Review request' }, { id: null, description: 'Pay' }]);
+  assert.deepEqual(steps, [{ id: 'act-001', description: 'Review request' }, { id: 'act-002', description: 'Pay' }]);
+});
+
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
 });

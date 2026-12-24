@@ -68,6 +68,7 @@ describe('a mistake is reported where it is, with a way to fix it', () => {
     ['a call that never closes', ['call c1 "Pay" {', '  task t1'], 'UNCLOSED_BLOCK', '{', /This call is never closed/],
     ['a pool in a pool', ['pool a "A" {', '  pool b "B" {', '  }', '}'], 'NESTED_POOL', 'pool', /top level/],
     ['a lane in a lane', ['pool a "A" {', '  lane b "B" {', '    lane c "C" {', '    }', '  }', '}'], 'NESTED_LANE', 'lane', /one level deep/],
+    ['a group in a group', ['group a "A" {', '  task t1', '  group b "B" {', '    task t2', '  }', '}'], 'NESTED_GROUP', 'group', /cannot hold another group/],
     ['a styling statement', ['classDef red fill:#f00'], 'UNKNOWN_STATEMENT', 'classDef', /not a bpmn-beta keyword/],
   ];
 
