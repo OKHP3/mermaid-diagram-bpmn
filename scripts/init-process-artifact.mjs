@@ -1,176 +1,92 @@
 #!/usr/bin/env node
 /**
  * init-process-artifact.mjs
- * Scaffolds the per-process artifact output tree under artifacts/<process-id>/
- * as defined in the BP-SKILL v0.2 directory specification.
+ * Scaffolds the output folder for one process under artifacts/<process-id>/.
  *
- * Usage: node scripts/init-process-artifact.mjs <process-id>
+ * Usage: node scripts/init-process-artifact.mjs <process-id> [--root <folder>]
  * Example: node scripts/init-process-artifact.mjs proc-001
  *
  * Creates:
- *   artifacts/<process-id>/
- *     PNS.md           — blank PNS template with v0.2 frontmatter
- *     bpmn/            — bpmn-beta diagram output
- *     dmn/             — DMN decision model output
- *     sop/             — SOP and work instruction output
- *     governance/      — RACI and governance matrix output
- *     publication/     — final publication bundle
+ *   <root>/artifacts/<process-id>/
+ *     pns.yaml         the current PNS template with the process ID and dates set
+ *     bpmn/            bpmn-beta diagram output
+ *     dmn/             DMN decision model output
+ *     sop/             SOP and work instruction output
+ *     governance/      RACI and governance matrix output
+ *     publication/     final publication bundle
+ *
+ * The template is app/public/pns-template.yaml, so a scaffold always matches
+ * the schema that validate-pns.mjs reads. --root defaults to this repository.
  */
 
-import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve, join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE      = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, '..');
 
-const processId = process.argv[2];
+const TEMPLATE  = join(REPO_ROOT, 'app', 'public', 'pns-template.yaml');
 
-if (!processId) {
-  console.error('Usage: node scripts/init-process-artifact.mjs <process-id>');
+const args      = process.argv.slice(2);
+const rootFlag  = args.indexOf('--root');
+const outputRoot = rootFlag === -1 ? REPO_ROOT : args[rootFlag + 1] && resolve(args[rootFlag + 1]);
+if (rootFlag !== -1) args.splice(rootFlag, 2);
+const [processId] = args;
+
+if (!processId || !outputRoot || args.length > 1) {
+  console.error('Usage: node scripts/init-process-artifact.mjs <process-id> [--root <folder>]');
   console.error('Example: node scripts/init-process-artifact.mjs proc-purchase-approval-001');
   process.exit(1);
 }
 
 if (!/^[a-z0-9][a-z0-9-]*[a-z0-9]$/.test(processId)) {
-  console.error(`Error: process-id must be lowercase alphanumeric with hyphens — got "${processId}"`);
+  console.error(`Error: process-id must be lowercase alphanumeric with hyphens, got "${processId}"`);
   process.exit(1);
 }
 
-const artifactRoot = join(REPO_ROOT, 'artifacts', processId);
+const artifactRoot = join(outputRoot, 'artifacts', processId);
 
 if (existsSync(artifactRoot)) {
-  console.error(`Error: artifacts/${processId}/ already exists — will not overwrite`);
+  console.error(`Error: artifacts/${processId}/ already exists and will not be overwritten`);
   process.exit(1);
 }
 
 const subdirs = ['bpmn', 'dmn', 'sop', 'governance', 'publication'];
 const today   = new Date().toISOString().slice(0, 10);
 
-const pnsTemplate = `---
-artifact_type: process-narrative-specification
-schema_version: "0.2.0"
-process_id: "${processId}"
-title: ""
-status: draft-intake
-version: "0.1.0"
-owner_role: ""
-sponsor_role: ""
-primary_taxonomy_refs:
-  - standard: APQC-PCF
-    version: "7.4"
-    hierarchy_id: ""
-    element_id: ""
-    v80_id: ""
-context_refs:
-  - context/organization-profile.md
-  - context/role-dictionary.md
-source_evidence_refs: []
-babok_core_concepts:
-  change: ""
-  need: ""
-  solution: ""
-  stakeholders: []
-  value: ""
-  context: ""
-approval_state: draft
-derived_artifacts: []
-confidence_score: null
-last_validated_at: null
-jurisdiction: ""
-language: ""
----
+/** Set one empty top-level value in the template. A changed template fails here. */
+function setValue(source, key, value) {
+  const line = new RegExp(`^${key}: ""`, 'm');
+  if (!line.test(source)) {
+    throw new Error(`app/public/pns-template.yaml has no empty ${key} to fill in`);
+  }
+  return source.replace(line, `${key}: "${value}"`);
+}
 
-## 1. Purpose and Outcome
-
-_Describe the business purpose of this process and the expected outcome._
-
-## 2. Scope and Boundaries
-
-_Define what is in-scope, out-of-scope, and deferred._
-
-## 3. Trigger, Preconditions, and End State
-
-**Trigger:** _What initiates this process?_
-**Preconditions:** _What must be true before this process can start?_
-**End state:** _What is true when the process successfully completes?_
-
-## 4. Roles and Stakeholders
-
-| Role ID | Display Name | R/A/C/I |
-|---------|--------------|---------|
-| | | |
-
-## 5. Systems, Data, and Interfaces
-
-| System | Purpose | Integration Pattern |
-|--------|---------|-------------------|
-| | | |
-
-## 6. Inputs and Outputs
-
-**Inputs:**
-- _List inputs_
-
-**Outputs:**
-- _List outputs_
-
-## 7. Main Flow
-
-| Step ID | Activity | Actor Role | Notes |
-|---------|----------|-----------|-------|
-| act-001 | | | |
-
-## 8. Decision Points and Rules
-
-| ID | Decision | Rule | Outcome |
-|----|----------|------|---------|
-| dp-001 | | | |
-
-## 9. Exceptions and Variants
-
-| ID | Condition | Handling |
-|----|-----------|---------|
-| exc-001 | | |
-
-## 10. Controls and Compliance Obligations
-
-| Control ID | Source | Step(s) | Evidence Required |
-|------------|--------|---------|------------------|
-| | | | |
-
-## 11. Performance Measures (KPIs)
-
-| KPI | Formula | Data Source | Target |
-|-----|---------|------------|--------|
-| | | | |
-
-## 12. Assumptions, Issues, and Open Questions
-
-| ID | Type | Description | must_resolve |
-|----|------|-------------|-------------|
-| iss-001 | assumption | | false |
-
-## 13. Revision History
-
-| Version | Date | Author | Summary |
-|---------|------|--------|---------|
-| 0.1.0 | ${today} | | Initial draft |
-`;
+let pns = readFileSync(TEMPLATE, 'utf8');
+for (const [key, value] of [
+  ['process_id', processId],
+  ['created_date', today],
+  ['last_modified_date', today],
+]) {
+  pns = setValue(pns, key, value);
+}
 
 const gitkeepDirs = subdirs.map(d => join(artifactRoot, d));
-const pnsPath     = join(artifactRoot, 'PNS.md');
+const pnsPath     = join(artifactRoot, 'pns.yaml');
 
 mkdirSync(artifactRoot, { recursive: true });
 for (const d of gitkeepDirs) {
   mkdirSync(d, { recursive: true });
   writeFileSync(join(d, '.gitkeep'), '');
 }
-writeFileSync(pnsPath, pnsTemplate, 'utf8');
+writeFileSync(pnsPath, pns, 'utf8');
 
 console.log(`✔ Scaffolded artifacts/${processId}/`);
 for (const d of subdirs) {
   console.log(`    ${d}/`);
 }
-console.log(`    PNS.md  (status: draft-intake, schema_version: 0.2.0)`);
-console.log(`\nNext: fill in PNS.md, then run okhp3-process-intake-and-scope skill.`);
+console.log('    pns.yaml  (status: draft-intake)');
+console.log('\nNext: start with the okhp3-process-intake-and-scope skill, fill in pns.yaml, then check it with');
+console.log('node skills/okhp3-process-narrative-authoring/scripts/validate-pns.mjs <path to pns.yaml>');
