@@ -1,5 +1,5 @@
 import { ExternalLinkAnchor } from "@/components/ExternalLinkAnchor";
-import { DATA_ROLES, EVENT_TRIGGERS, KEYWORDS, TASK_TYPES } from "@/lib/bpmn-parser";
+import { ACTIVITY_MARKERS, DATA_ROLES, EVENT_TRIGGERS, GLOBAL_TASK_TYPES, KEYWORDS, TASK_TYPES } from "@/lib/bpmn-parser";
 
 interface Row {
   syntax: string;
@@ -24,7 +24,7 @@ const KEYWORD_NOTES: Record<string, { description: string; example: string }> = 
   boundary: { description: "On the border of an activity. Name the activity after on.", example: 'boundary:error b1 "Declined" on t1' },
   task: { description: "Task. Add a type after a colon for a marker.", example: 'task:user t1 "Review Request"' },
   subprocess: { description: "Sub-process: collapsed, or expanded when it has a block.", example: 'subprocess sp1 "Fulfill Order"' },
-  call: { description: "Call activity: thick border, runs a process defined elsewhere.", example: 'call c1 "Run Credit Check"' },
+  call: { description: "Call activity: thick border, runs a process defined elsewhere. Takes a block too.", example: 'call c1 "Run Credit Check"' },
   xor: { description: "Exclusive gateway: one path.", example: 'xor g1 "Approved?"' },
   and: { description: "Parallel gateway: all paths.", example: 'and g2 "Split Work"' },
   or: { description: "Inclusive gateway: one or more paths.", example: 'or g3 "Which Channels?"' },
@@ -49,8 +49,22 @@ const TASK_NOTES: Record<string, string> = {
   rule: "Table marker (business rule).",
 };
 
+const MARKER_NOTES: Record<string, string> = {
+  loop: "Repeats until it is done. A line that curls back.",
+  parallel: "Once for each item, all at the same time. Three upright lines.",
+  sequential: "Once for each item, one after the other. Three level lines.",
+  compensation: "Undoes another activity. Two triangles that point left.",
+};
+
+const MARKER_ROWS: Row[] = ACTIVITY_MARKERS.map((word) => ({ syntax: `task t1 "..." ${word}`, description: MARKER_NOTES[word] ?? "" }));
+
 const TYPE_ROWS: Row[] = [
   ...TASK_TYPES.map((type) => ({ syntax: `task:${type}`, description: TASK_NOTES[type] ?? "", example: undefined })),
+  ...GLOBAL_TASK_TYPES.map((type) => ({
+    syntax: `call:${type}`,
+    description: type === "task" ? "Runs a task without a type that is defined elsewhere." : `Runs a ${type === "rule" ? "business rule" : type} task that is defined elsewhere.`,
+    example: undefined,
+  })),
   ...DATA_ROLES.map((role) => ({
     syntax: `data:${role}`,
     description: role === "collection" ? "Data object with three bars." : `Data ${role}, marked with an arrow.`,
@@ -102,7 +116,7 @@ const ERRORS: Row[] = [
 ];
 
 const NOT_HERE: string[] = [
-  "Event sub-processes", "Transactions", "Loop and multi-instance markers", "Nested lanes",
+  "Event sub-processes", "Transactions", "Ad-hoc sub-processes", "Nested lanes",
   "Vertical layout", "Choreography diagrams", "Conversation diagrams", "BPMN XML", "Execution semantics",
 ];
 
@@ -259,6 +273,11 @@ export default function DslReference() {
         <RefTable rows={NODE_TYPES} />
         <h3 className="text-sm font-semibold text-foreground mt-6 mb-3">Task types and data roles</h3>
         <RefTable rows={TYPE_ROWS} />
+        <h3 className="text-sm font-semibold text-foreground mt-6 mb-3">Markers on activities</h3>
+        <p className={`${NOTE} mb-3`}>
+          Write them after the label of a task, sub-process or call. An activity repeats in one way at most.
+        </p>
+        <RefTable rows={MARKER_ROWS} />
       </section>
 
       {/* Events */}

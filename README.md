@@ -44,13 +44,13 @@ It is not a BPMN engine and does not read or write BPMN XML. The [maturity basel
 | Group | Elements |
 |---|---|
 | Events | Start, intermediate, throw, boundary (interrupting or not), end, with BPMN triggers |
-| Activities | Seven task types and the plain task, sub-processes (collapsed and expanded), call activities |
+| Activities | Seven task types and the plain task, sub-processes and call activities (collapsed and expanded), calls of a single task, and markers for loops, repeated work and compensation |
 | Gateways | Exclusive, parallel, inclusive, event-based, complex |
 | Flows | Sequence, conditional, default, message, association |
 | Data and artifacts | Data objects, inputs, outputs, collections, data stores, notes, groups |
 | Participants | Pools, including pools without contents, and lanes (one level) |
 
-**Not drawn:** event sub-processes, transactions, loop and multi-instance markers, nested lanes, vertical layout, choreography and conversation diagrams. The [coverage table](app/docs/conformance.md) compares this with BPMN 2.0.2 Table 2.1. The [DSL specification](app/docs/dsl-spec.md) has the syntax.
+**Not drawn:** event sub-processes, transactions, nested lanes, vertical layout, choreography and conversation diagrams. The [coverage table](app/docs/conformance.md) compares this with BPMN 2.0.2 Table 2.1. The [DSL specification](app/docs/dsl-spec.md) has the syntax.
 
 ---
 

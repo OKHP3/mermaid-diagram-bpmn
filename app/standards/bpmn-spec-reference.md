@@ -61,7 +61,7 @@ Including the spec in the repository means:
 | Intermediate and Boundary Events | 10.5.4 | ✅ Implemented (`intermediate`, `throw`, `boundary`) |
 | Tasks: abstract, user, service, script, send, receive, manual, business rule | 10.3.3 | ✅ Implemented (`task`, `task:<type>`) |
 | Sub-Process, collapsed and expanded | 10.3.5 | ✅ Implemented (`subprocess`) |
-| Call Activity | 10.3.6 | ✅ Implemented (`call`) |
+| Call Activity: of a process, collapsed and expanded, and of a global task | 10.3.6 | ✅ Implemented (`call`, `call:<type>`) |
 | Data Object, Input, Output, Collection, Store | 10.4.1 | ✅ Implemented (`data`, `store`) |
 | Gateways: exclusive, inclusive, parallel, complex, event-based | 10.6.2 to 10.6.6 | ✅ Implemented (`xor`, `or`, `and`, `complex`, `event-gateway`) |
 | Sequence Flow, conditional and default | 8.4.13 | ✅ Implemented (`-->`, `==>`) |
@@ -70,7 +70,7 @@ Including the spec in the repository means:
 | Lane (one level) | 10.8 | ✅ Implemented (`lane`) |
 | Group, Text Annotation, Association | 8.4.1 | ✅ Implemented (`group`, `note`, `---`, `..>`) |
 | Event Sub-Process, Transaction | 10.3.5 | ⬜ Not implemented |
-| Loop, multi-instance and compensation activity markers | 10.3.8, 10.7 | ⬜ Not implemented |
+| Loop, multi-instance and compensation activity markers | 10.3.8, 10.7 | ✅ Implemented (`loop`, `parallel`, `sequential`, `compensation`) |
 | Choreography, Conversation | 11, 9.5 | ⬜ Out of scope |
 
 Legend: ✅ Implemented · ⬜ Not implemented or out of scope. Implemented means the element is read
@@ -103,7 +103,7 @@ These rules apply to every element drawn by `bpmn-scene.ts`, which both the plug
 1. **Start events**: one thin ring; no marker for the "None" type (10.5.2)
 2. **Intermediate and boundary events**: two thin rings; dashed when non-interrupting (10.5.4)
 3. **End events**: one thick ring; markers are filled (10.5.3)
-4. **Activities**: rounded rectangle; task type marker in the top left corner (10.3.3); a call activity has a thick border (10.3.6)
+4. **Activities**: rounded rectangle; task type marker in the top left corner (10.3.3); a call activity has a thick border (10.3.6); loop, multi-instance, compensation and collapsed markers in one group at the bottom center (figures 10.9 and 10.28)
 5. **Gateways**: diamond with X, plus, circle, asterisk, or a pentagon in two rings (10.6)
 6. **Default flow**: slash on the source end of the sequence flow (8.4.13)
 7. **Conditional flow**: small diamond at the source when it leaves an activity, never a gateway (8.4.13)

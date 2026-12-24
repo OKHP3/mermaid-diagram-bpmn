@@ -86,7 +86,7 @@ bpmn-beta text → detect → parse → layout → scene → SVG or text
 
 - Publication of 0.2.0
 - A stable DSL (it may change before 1.0)
-- Event sub-processes, transactions, loop and multi-instance markers, nested lanes
+- Event sub-processes, transactions, nested lanes
 - Review of the notation by BPMN practitioners
 
 Run `cd app && pnpm test` for the current test results.

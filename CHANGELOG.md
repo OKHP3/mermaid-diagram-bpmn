@@ -21,6 +21,8 @@ in silence now fail with a message, which is the reason for the new minor versio
 - **The rest of the descriptive element set** (DEC-026): triggers on events, throwing and boundary events,
   manual and rule tasks, call activities, expanded sub-processes, event-based and complex gateways, data
   objects, data stores, groups, directed associations, and messages to or from a whole pool.
+- **Markers on activities** (DEC-030): `loop`, `parallel`, `sequential` and `compensation` after the label. A call
+  can have contents, and `call:user` and its like run a single task that is defined elsewhere.
 - Chained flows, labels on every kind of flow, a drawn `title`, and ids and labels in any script.
 - **Both spellings of `bpmn-beta`** are read: this project's, and the one proposed for Mermaid itself (DEC-027).
 - **Ways to load it:** a lazy entry of half a kilobyte, a script-tag build, and a manifest, so that
@@ -35,9 +37,17 @@ in silence now fail with a message, which is the reason for the new minor versio
 - Warnings for diagrams that draw but break a rule of BPMN: messages to a gateway or to an event that cannot
   receive one, flows into data objects, boundary events that lead nowhere, default flows with no alternative.
 - The playground lists every error, takes you to each one, and keeps the last correct drawing while you type.
-- Three canonical examples: an insurance claim, a payment with a retry, and an event-based gateway.
+- Four canonical examples: an insurance claim, a payment with a retry, an event-based gateway, and a refund
+  that a person and an AI agent handle together.
+- The 22 reference models of the BPMN Model Interchange Working Group, written in `bpmn-beta`, as tests. The
+  [coverage page](app/docs/conformance.md) says what each one needs that this language cannot write (DEC-031).
 
 ### Changed
+- **Messages and associations reach the element inside an expanded sub-process.** They used to stop at its
+  border, and a message from inside it to a whole pool was not drawn at all.
+- Notes and data written outside the lanes stand with the element they are connected to, not in a lane without a name.
+- A call activity shows the plus of a collapsed activity, and boundary events no longer cover such markers.
+- Long words break after a hyphen or a slash first.
 - **Every line is either understood or reported.** Errors carry a line, a column and, where one is likely, the
   correction. One pass finds them all.
 - **New layout.** Time reads left to right across all lanes and pools. Connectors are orthogonal and go around

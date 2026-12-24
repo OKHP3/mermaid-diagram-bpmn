@@ -128,9 +128,11 @@ language has no sign for one yet, so it accepts `cancel` on any sub-process.
 | `task:rule` | Table (business rule) |
 | `subprocess` | A plus in a square: the contents are in another diagram |
 | `subprocess ... { }` | A frame around its contents |
-| `call` | Thick border: runs a process that is defined elsewhere |
+| `call` | A thick border and the plus: runs a process that is defined elsewhere |
+| `call ... { }` | A thick frame around the contents of that process |
+| `call:user`, `call:manual`, `call:script`, `call:rule`, `call:task` | A thick border and the marker of the task: runs a task that is defined elsewhere. `call:task` is a task with no type. |
 
-An expanded sub-process holds its own flow. Connect the sub-process itself, not an element inside it:
+An expanded sub-process or call holds its own flow. Connect the sub-process itself, not an element inside it:
 
 ```
 subprocess sp1 "Assess Damage" {
@@ -140,6 +142,29 @@ subprocess sp1 "Assess Damage" {
   a1 --> a2 --> a3
 }
 s1 --> sp1 --> e1
+```
+
+**Markers** follow the label of any activity and stand at its lower edge:
+
+| Word | Marker | Meaning |
+|---|---|---|
+| `loop` | A line that curls back | The activity repeats until it is done |
+| `parallel` | Three upright lines | It runs once for each item, all at the same time |
+| `sequential` | Three level lines | It runs once for each item, one after the other |
+| `compensation` | Two triangles that point left | It undoes another activity |
+
+An activity repeats in one way at most. `compensation` goes with any of them. A compensation activity
+stands outside the flow, and the event on the activity it undoes leads to it:
+
+```
+task:user t1 "Check Each Line" parallel
+subprocess sp1 "Pack Items" sequential {
+  ...
+}
+task:service t2 "Charge Card"
+boundary:compensation b1 on t2
+task:service t3 "Refund Card" compensation
+b1 ..> t3
 ```
 
 ### 3.3 Gateways
@@ -187,6 +212,8 @@ s1 --> sp1 --> e1
 - Message flows connect participants, so they stand at the top level, outside every block with braces.
   Either end can be a whole pool.
 - Flows to and from a boundary event use its lower edge.
+- A message or an association reaches an element inside an expanded sub-process through its border. A
+  sequence flow may not cross that border, so it is drawn to the border and reported.
 
 ---
 
@@ -212,7 +239,9 @@ t2 ~~> courier: "pickup request"
 
 - Pools stand at the top level. Lanes stand directly inside a pool, one level deep.
 - `pool courier "Courier"` without a block is a participant whose process is not shown.
-- Elements inside a pool but outside its lanes are drawn in a lane without a name.
+- Elements inside a pool but outside its lanes are drawn in a lane without a name. Notes and data have no
+  lane of their own in BPMN, so they stand with the element they are connected to. So does a note outside
+  the pools.
 - Flows between lanes can stand anywhere inside the pool, or after it.
 
 ---
@@ -297,10 +326,11 @@ Colors come from the Mermaid theme, from the same variables as flowcharts.
 | `MESSAGE_FLOW_ON_GATEWAY` | A message to or from a gateway. Send it from a task or an event. |
 | `MESSAGE_FLOW_ON_EVENT` | A message to an event that cannot receive one, or from one that cannot send. `start:message`, `intermediate:message` and `boundary:message` receive. `throw:message` and `end:message` send. |
 | `FLOW_ON_ARTIFACT` | A sequence or message flow to data, a store or a note. Use `..>` for data and `---` for a note. |
-| `FLOW_CROSSES_SUBPROCESS` | A flow into or out of the middle of a sub-process |
+| `FLOW_CROSSES_SUBPROCESS` | A flow into or out of the middle of a sub-process or call |
 | `START_EVENT_INFLOW`, `END_EVENT_OUTFLOW` | A flow into a start or boundary event, or out of an end event |
 | `BOUNDARY_EVENT_NO_OUTFLOW` | A boundary event that nothing follows |
 | `BOUNDARY_EVENT_MISUSED` | A boundary event without a trigger, `cancel` on anything but a sub-process, or a sequence flow out of `compensation`, which leads to its handler with `---` |
+| `COMPENSATION_IN_FLOW` | A sequence flow to or from a `compensation` activity, which only its boundary event leads to |
 | `EVENT_GATEWAY_TARGET` | An event-based gateway that leads to something other than a catching event or `task:receive` |
 | `DEFAULT_FLOW_ALONE`, `DEFAULT_FLOW_NOT_ALLOWED` | `==>` as the only way out, or out of an element that does not choose by condition |
 | `DIRECTION_IGNORED` | A direction other than left to right |
@@ -317,9 +347,9 @@ start or an end event (`NO_START_EVENT`, `NO_END_EVENT`), an element that nothin
 
 ## 9. What is not here
 
-These need a decision-log entry before any work starts: event sub-processes, transactions, loop and
-multi-instance markers, nested lanes, vertical layout, choreography and conversation diagrams, BPMN XML,
-and execution semantics.
+These need a decision-log entry before any work starts: event sub-processes, transactions, ad-hoc
+sub-processes, nested lanes, vertical layout, choreography and conversation diagrams, BPMN XML, and
+execution semantics.
 
 ---
 
@@ -343,3 +373,4 @@ drawn and checked in the test suite.
 | `11-insurance-claim.mmd` | A timer on a task, an expanded sub-process, a call activity, data, a note and a participant without contents |
 | `12-payment-retry.mmd` | Interrupting and non-interrupting boundary events, and a loop |
 | `13-event-based-gateway.mmd` | Waiting for the first of three events |
+| `14-refund-agent.mmd` | A person and an AI agent in one process: each skill is a call, with a loop, a repeated check and an undo step |

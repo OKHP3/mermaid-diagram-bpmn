@@ -24,7 +24,7 @@ const KNOWN_LIMITS = [
     id: "node-subset",
     label: "Descriptive BPMN subset",
     detail:
-      "The source build draws events with triggers, boundary events, task types, sub-processes, call activities, five gateway kinds, data, notes, groups and message flows. Event sub-processes, transactions, loop and multi-instance markers and nested lanes are not supported. The npm 0.1.1 release covers much less.",
+      "The source build draws events with triggers, boundary events, task types, sub-processes, call activities, loop, multi-instance and compensation markers, five gateway kinds, data, notes, groups and message flows. Event sub-processes, transactions and nested lanes are not supported. The npm 0.1.1 release covers much less.",
   },
   {
     id: "single-level-pools",

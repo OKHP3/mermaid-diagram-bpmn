@@ -181,7 +181,8 @@ customer ~~> s1: "order"
 | Ids | Unique letters, digits, `_` and `-` between them |
 | Events | `start`, `intermediate`, `throw`, `end`; `boundary:<trigger> <id> "<label>" on <activityId> [non-interrupting]` |
 | Triggers | `message`, `timer`, `conditional`, `signal`, `error`, `escalation`, `link`, `terminate`, `cancel`, `compensation`, `multiple`, `parallel-multiple`. Not every trigger is allowed in every position |
-| Activities | `task`, `task:user`, `task:service`, `task:script`, `task:send`, `task:receive`, `task:manual`, `task:rule`, `subprocess` (with or without `{ }`), `call` |
+| Activities | `task`, `task:user`, `task:service`, `task:script`, `task:send`, `task:receive`, `task:manual`, `task:rule`, `subprocess` and `call` (with or without `{ }`), `call:task`, `call:user`, `call:manual`, `call:script`, `call:rule` |
+| Markers | After the label of an activity: one of `loop`, `parallel`, `sequential`, and `compensation` |
 | Gateways | `xor`, `and`, `or`, `event-gateway`, `complex` |
 | Data and artifacts | `data`, `data:input`, `data:output`, `data:collection`, `store`, `note`, `group <id> "<label>" { }` |
 | Flows | `-->` sequence, `--> ...: "label"` conditional, `==>` default, `~~>` message, `---` association, `..>` directed association |

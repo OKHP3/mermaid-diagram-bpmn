@@ -187,7 +187,8 @@ Colors come from the Mermaid theme, from the same variables as flowcharts. Every
 | Events | `start`, `intermediate`, `throw`, `end`, with a trigger such as `start:timer` or `end:message` |
 | Events on a task | `boundary:timer b1 "2 days" on t1`, with `non-interrupting` at the end if the task goes on |
 | Tasks | `task`, `task:user`, `task:service`, `task:script`, `task:send`, `task:receive`, `task:manual`, `task:rule` |
-| Other activities | `subprocess`, `subprocess sp1 "Name" { ... }`, `call` |
+| Other activities | `subprocess`, `subprocess sp1 "Name" { ... }`, `call`, `call:user` |
+| Repeated work and undoing | A word after the label: `task:user t1 "Check Each Line" parallel`, or `sequential`, `loop`, `compensation` |
 | Gateways | `xor`, `and`, `or`, `event-gateway`, `complex` |
 | Data and notes | `data`, `store`, `note`, `group g1 "Name" { ... }` |
 | Participants | `pool p1 "Name" { lane l1 "Name" { ... } }`, or `pool p1 "Name"` for one whose process is not shown |

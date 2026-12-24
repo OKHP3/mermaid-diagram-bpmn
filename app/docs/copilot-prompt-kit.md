@@ -26,7 +26,10 @@ Triggers:   :message :timer :conditional :signal :error :escalation :link :termi
 Boundary:   boundary:<trigger> <id> "<label>" on <activityId> [non-interrupting]
 Tasks:      task, task:user, task:service, task:script, task:send, task:receive,
             task:manual, task:rule
-Other:      subprocess (with or without a { } block), call
+Other:      subprocess, call (each with or without a { } block)
+            call:task, call:user, call:manual, call:script, call:rule (a task defined elsewhere)
+Markers:    after the label of a task, subprocess or call: loop | parallel | sequential, and compensation
+            (parallel: once for each item, all at once; compensation: undoes another activity)
 Gateways:   xor, and, or, event-gateway, complex
 Data:       data, data:input, data:output, data:collection, store
 Artifacts:  note, group <id> "<label>" { }
@@ -188,7 +191,7 @@ The first statement must be: bpmn-beta
 ### Fix: element that does not exist
 ```
 bpmn-beta has no [element]. Use only the keywords in the rules. Event sub-processes, transactions,
-loop and multi-instance markers, nested lanes, choreography and BPMN XML are not supported.
+nested lanes, choreography and BPMN XML are not supported.
 ```
 
 ---
