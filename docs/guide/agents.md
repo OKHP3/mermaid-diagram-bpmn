@@ -39,7 +39,9 @@ install software or claim human approval as part of these tasks.
   `revisionId`. Account for every changed fact path, including source edits
   and collection order changes. Cite passage IDs from this revision. Mark a
   human addition only if the human actually supplied it. Keep conflicts and
-  proposals explicit. Return the candidate for [human review](../transcript-sessions.md).
+  proposals in `pir.open_questions` and cite the change at `/pir/open_questions`.
+  If the requested action is missing, ask which task to perform. Return the
+  candidate for [human review](../transcript-sessions.md).
   Request a fresh task for stale inputs. Never rewrite a binding to force an import.
 
 For any job, report only checks you ran. If a missing fact would change a
@@ -112,6 +114,21 @@ These are yours to keep. The parser cannot know what the process is.
 9. Include `accTitle` and `accDescr`.
 10. Stay inside the grammar. Event sub-processes, transactions, nested lanes and vertical diagrams do not exist here. If the process needs one, say so in a `note` and tell the user.
 
+### Check meaning before returning a diagram
+
+- **Sending and receiving are separate claims.** “The manager notifies the buyer”
+  supports a send task in the manager's lane. Finish that branch at a connected
+  end such as “Notice sent”. Add receipt or acknowledgment only with evidence.
+  A lane does not need its own end. Use a message flow only between separate pools.
+- **Distinguish missing rules from negative answers.** “No spending limit was
+  supplied” leaves the limit unknown. Omit any threshold test and list the
+  question outside the diagram. Never convert missing information to a rejection.
+- **Trace every path, even without a validator.** Starting at each start event,
+  follow every branch to its outcome. Check attached boundary paths separately.
+  Every ordinary task and gateway should be reachable. Every end needs an
+  incoming path. Remove unsupported, disconnected nodes and rerun the check.
+  If the evidence stops short, report the gap instead of inventing a connection.
+
 ## Template
 
 ```bpmn-beta
@@ -160,9 +177,9 @@ flowchart LR
    node skills/okhp3-visual-process-modeling/scripts/validate-bpmn-beta.mjs diagram.mmd
    ```
 
-   It prints `bpmn-beta check: PASS`, or each error with its code and line, and
-   ends with exit code 1 when there is an error. Warnings follow. The codes are
-   in [Troubleshooting](troubleshooting.md#errors-that-stop-the-drawing).
+   Inspect warnings even on a successful run. In the Workbench, look for
+   disconnected nodes and compare the displayed paths with the source. See
+   [Troubleshooting](troubleshooting.md#errors-that-stop-the-drawing).
 
 2. **Read it back.** `mermaid.render(id, source, { format: 'ascii' })` returns
    the process as text, and `ascii: { maxWidth: 1 }` returns it as a list of
