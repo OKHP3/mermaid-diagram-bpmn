@@ -330,6 +330,11 @@ People and agents who want to use the platform, not change it, should read
 Every complete example in the guide is parsed by `guide-examples.test.ts`, so
 update the guide when the syntax changes. The figures in `docs/guide/figures/`
 are rendered from `docs/guide/examples/` through the built plugin.
+The in-app guide at `/guide` reads the Workbench examples and
+`docs/guide/agent-tasks.json`. Keep the tasks, `docs/guide/workbench.md`,
+`docs/guide/agents.md` and `app/public/llms.txt` aligned with the intake
+and transcript handoff contracts. Check the printed guide, mobile diagrams,
+downloads and the first-visit browser tests after changing those paths.
 
 This repository owns the 15 core BP-SKILL packages and the two reverse-direction
 extensions. Check ownership before editing supplemental packages. In particular,

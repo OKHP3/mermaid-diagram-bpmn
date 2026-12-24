@@ -1,5 +1,11 @@
 # BPMN for Mermaid: user guide
 
+**First visit?** Open [the app](https://okhp3.github.io/mermaid-diagram-bpmn/)
+and choose **Guides → User guide**. Switch between a decision, parallel work
+and a handoff. You can inspect the source, edit the same example or print
+the guide. For screen-by-screen instructions, start with the
+[Workbench handbook](workbench.md).
+
 This guide is for people who want to use the platform: draw a process diagram
 from text, embed the diagram type in their own pages, or capture a business
 process with the agent skills. It is also written so that an AI agent can read
@@ -53,6 +59,8 @@ flowchart TD
 | Page | Read it when |
 |---|---|
 | [Quick start](quick-start.md) | You have never used the project |
+| [Workbench handbook](workbench.md) | You need to edit, recover or share a diagram, capture a brief or review a transcript |
+| [Short requests for an agent](agents.md#start-with-the-files) | You want a specific result without writing a detailed prompt |
 | [Writing diagrams](writing-diagrams.md) | You need the syntax, with a picture for every construct |
 | [Embedding the plugin](embedding.md) | You render Mermaid in your own page, site generator or script |
 | [Capturing a process](process-capture.md) | You want a process record that people have reviewed, with the diagram as one of its outputs |

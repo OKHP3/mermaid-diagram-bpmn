@@ -21,12 +21,16 @@ This repository contains three related assets:
 
 ## User guide
 
-New here? Start with the [user guide](docs/guide/README.md). It covers a first
-diagram in five minutes, the full syntax with a picture for each construct,
-embedding the plugin, capturing a process with the skills, and troubleshooting.
-AI agents and the people directing them can use the one-page
-[agent reference](docs/guide/agents.md), also indexed at
-[`llms.txt`](https://okhp3.github.io/mermaid-diagram-bpmn/llms.txt).
+Open **Guides → User guide** in the app to explore three diagrams, open the
+same examples in the Workbench or print the guide. For a real process, use the
+[handbook](docs/guide/workbench.md) to choose between a sketch, a brief and
+a transcript. The [illustrated reference](docs/guide/README.md) covers syntax,
+embedding, process capture and troubleshooting.
+
+Give your agent the [agent reference](docs/guide/agents.md) and a short
+request. The [task list](docs/guide/agent-tasks.json) pairs each request with
+the input it needs and the result to check. Both are indexed in
+[`llms.txt`](app/public/llms.txt).
 
 ## Current status
 

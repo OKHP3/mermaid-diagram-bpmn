@@ -42,6 +42,8 @@ flowchart TD
 | `plugin.parse is not a function` | npm installed plugin 0.1.1 next to Mermaid 13 | Build 0.2.0 from this repository. See [Embedding the plugin](embedding.md#install-the-020-candidate). |
 | A list comes out instead of a text drawing | The drawing is wider than `maxWidth`, or than `--width` | Allow more width, shorten labels, or split the process |
 | Flows cross more than they should | The order of declarations decides the order of rows | Declare elements and lanes in the order of the main path |
+| The preview still shows the earlier diagram after an edit | The new source has an error, so the workbench keeps the last valid drawing | Switch to **Source** or **Split**, fix the reported line, then check the updated preview |
+| A saved draft is missing or storage is unavailable | Recovery drafts live in this browser and can be blocked or exceed the browser storage limit | Download **.mmd** for a durable source copy. **Recover saved work** opens a copy of a listed draft. See the [workbench guide](workbench.md) |
 
 ## Errors that stop the drawing
 
@@ -76,3 +78,24 @@ The [specification](../../app/docs/dsl-spec.md#8-errors-and-warnings) has the fu
 Open an issue at
 [github.com/OKHP3/mermaid-diagram-bpmn/issues](https://github.com/OKHP3/mermaid-diagram-bpmn/issues)
 with the diagram text and what you expected to see.
+
+## Intake and session handoffs
+
+The **Guided intake** page at `/intake` captures a discovery draft with scope,
+roles, known steps, exceptions and open questions. Its download is a focused
+process handoff that an agent can use outside the browser. The site does not
+run the agent. A returned process bundle or `.mmd` file must be imported and
+reviewed before you apply a copy. The `.mmd` file carries diagram source, not
+the whole process record.
+
+**Transcript sessions** at `/sessions` keep transcript excerpts, source
+revisions and claim-level reviews for a session. They prepare an external-agent
+handoff and accept a returned session result. Compare each proposed fact with
+its cited source before applying it. Save the complete session separately when
+you need to retain its evidence and review history. A queued task or imported
+receipt does not mean the browser ran an agent or verified the claims.
+
+If a session result is rejected as stale, it was made for an earlier process
+version or source revision. Start a fresh candidate from the current session
+instead of applying the old result. See [Capturing a process](process-capture.md)
+for the routes and the [workbench guide](workbench.md) for editing and exports.

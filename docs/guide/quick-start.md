@@ -5,8 +5,10 @@ Five minutes, a browser, nothing to install.
 ## 1. Open the playground
 
 Go to the [playground](https://okhp3.github.io/mermaid-diagram-bpmn/playground).
-It shows the diagram text and the drawing, side by side or one at a time. The
-drawing follows as you type.
+The **Diagram**, **Source** and **Split** tabs sit above the work area. Choose
+**Split** to see and edit the source beside its drawing. The drawing updates as
+you type when the source has no errors. For a control-by-control tour, see the
+[workbench guide](workbench.md).
 
 ## 2. Paste a process
 
@@ -56,6 +58,11 @@ flowchart LR
 | `s1 --> t1 --> g1` | A flow from `s1` to `t1`, and one from `t1` to `g1` |
 | `g1 --> t2: "Yes"` | A flow from `g1` to `t2`, labeled "Yes" |
 
+The words in quotes are display labels. Changing `"Review claim"` changes the
+text shown on the task. It does not change who owns or performs the work. The
+task type describes the kind of work, while its lane places it with the role
+that performs it. Add pools and lanes when you need to show those roles.
+
 ## 4. Change it
 
 Try each of these and watch the drawing:
@@ -70,7 +77,20 @@ Try each of these and watch the drawing:
 4. Misspell a word. The playground names the line and suggests the correction.
 5. Put the work in lanes. See [pools and lanes](writing-diagrams.md#pools-and-lanes).
 
-## 5. Three rules that prevent most mistakes
+## 5. Keep and export your work
+
+The workbench keeps separate recovery drafts in this browser. That is useful
+while editing, but it is not a durable backup. Download **.mmd** to keep the
+editable source. Download **SVG** for a document or slide. The SVG control is
+unavailable while the source has errors. **Text** copies a character drawing
+for a terminal, chat or code comment. **Share** copies a URL containing the
+diagram source, so share it only when that source is okay to disclose.
+
+If browser storage is unavailable or the draft is too large, download the
+source before leaving. **Recover saved work** opens a copy of an earlier draft
+and leaves other editing tabs alone.
+
+## 6. Three rules that prevent most mistakes
 
 1. **Declare what you connect.** Every id in a flow must appear in a
    declaration.
@@ -83,3 +103,4 @@ Try each of these and watch the drawing:
 - Every element with a picture: [Writing diagrams](writing-diagrams.md)
 - Use it in your own page: [Embedding the plugin](embedding.md)
 - Document a real process: [Capturing a process](process-capture.md)
+- Screen controls and handoffs in the [Workbench guide](workbench.md)
