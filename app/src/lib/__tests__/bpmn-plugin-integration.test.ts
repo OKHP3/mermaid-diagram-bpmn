@@ -219,6 +219,14 @@ s1 --> t1`;
     expect(text).toContain('\u25bc');
   });
 
+  it('prints a title above the text drawing only when the source sets one', async () => {
+    const untitled = await mermaid.render('test-text-untitled', 'bpmn-beta\ntask a "A"\ntask b "B"\na --> b', { format: 'ascii' });
+    expect(untitled.text).not.toContain('BPMN Diagram');
+    expect(untitled.text.split('\n')[0]).toContain('\u256d');
+    const titled = await mermaid.render('test-text-titled', 'bpmn-beta\naccTitle: Handoff\ntask a "A"\ntask b "B"\na --> b', { format: 'ascii' });
+    expect(titled.text.split('\n').slice(0, 2)).toEqual(['Handoff', '']);
+  });
+
   it('draws the text format in 7-bit ASCII on request', async () => {
     const { text } = await mermaid.render('test-ascii-charset', LINEAR_PROCESS, { format: 'ascii', ascii: { charset: 'ascii' } });
     expect(text).toMatch(/^[\x20-\x7e\n]+$/);

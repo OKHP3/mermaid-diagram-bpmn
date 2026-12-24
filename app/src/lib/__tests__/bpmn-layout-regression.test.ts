@@ -182,6 +182,31 @@ t6 ~~> t8
 t8 ~~> t9
 t9 ~~> t7`;
 
+// Two handoffs that cross between the same pair of rows ask for opposite track orders.
+const CROSSING_HANDOFFS = `bpmn-beta
+task a "A"
+task b "B"
+task c "C"
+task d "D"
+a --> c
+a --> d
+b --> c`;
+
+const LONG_FLOW_LABELS = `bpmn-beta
+start s "Request received"
+task a "Check"
+xor g "Approved?"
+task b "Pay"
+task c "Return to the requester"
+end e "Done"
+s --> a
+a --> g: "The request is approved only after the reviewer has checked all supporting documents and confirmed that the required budget is available"
+g --> b: "Yes, and the amount is inside the limit that the reviewer may approve alone"
+g --> c: "No, or the amount is above the limit and needs a second approval first"
+b --> e
+c --> a: "Resubmitted with the missing documents attached to the request"
+a --> a: "Ask for one more document before deciding"`;
+
 const CASES: [string, string][] = [
   ...readdirSync(EXAMPLES).filter(name => name.endsWith('.mmd')).sort().map(name => [name, fixture(name)] as [string, string]),
   ['rework loop with annotation', REWORK],
@@ -189,6 +214,8 @@ const CASES: [string, string][] = [
   ['loops across lanes', CROSS_LANE_LOOPS],
   ['skip flows around a fork', SKIPS],
   ['messages in both directions on one task', TWO_WAY_MESSAGES],
+  ['handoffs that cross each other', CROSSING_HANDOFFS],
+  ['long wrapped flow labels', LONG_FLOW_LABELS],
 ];
 
 interface Box { id: string; left: number; right: number; top: number; bottom: number }
@@ -313,6 +340,23 @@ describe.each(CASES)('layoutGraph invariants: %s', (_name, source) => {
       if (!flow.label) continue;
       const edge = layout.edges.find(candidate => candidate.id === flow.id)!;
       expect(squash(edge.label?.lines.join('')), `label of ${flow.source} -> ${flow.target}`).toBe(squash(flow.label));
+    }
+  });
+
+  it('keeps every label inside the drawing', () => {
+    const blocks = [
+      ...layout.nodes.map(node => ({ block: node.label, size: 12 })),
+      ...layout.edges.flatMap(edge => edge.label ? [{ block: edge.label, size: 11 }] : []),
+    ];
+    for (const { block, size } of blocks) {
+      if (block.lines.length === 0) continue;
+      const half = (block.lines.length * block.lineHeight) / 2;
+      expect(block.y - half, block.lines.join(' ')).toBeGreaterThanOrEqual(0);
+      expect(block.y + half, block.lines.join(' ')).toBeLessThanOrEqual(layout.height);
+      const width = Math.max(...block.lines.map(line => estimateTextWidth(line, size)));
+      const left = block.anchor === 'start' ? block.x : block.anchor === 'end' ? block.x - width : block.x - width / 2;
+      expect(left, block.lines.join(' ')).toBeGreaterThanOrEqual(0);
+      expect(left + width, block.lines.join(' ')).toBeLessThanOrEqual(layout.width);
     }
   });
 
@@ -500,6 +544,29 @@ t1 --> t2`);
     expect(out.y).toBe(bottom);
     expect(into.x).toBeLessThan(review.x);
     expect(out.x).toBeGreaterThan(review.x);
+  });
+
+  it('lets two handoffs that cross each other cross once instead of running together', () => {
+    const layout = layoutGraph(parse(CROSSING_HANDOFFS));
+    const down = layout.edges.find(edge => edge.from === 'a' && edge.to === 'd')!;
+    const up = layout.edges.find(edge => edge.from === 'b' && edge.to === 'c')!;
+    // One of the two steps through the channel between the rows, so it turns three or four times.
+    expect(Math.max(down.points.length, up.points.length)).toBeGreaterThan(4);
+    const at = (id: string) => layout.nodes.find(node => node.id === id)!;
+    expect(down.points[down.points.length - 1]).toEqual({ x: at('d').x - at('d').width / 2, y: at('d').y });
+    expect(up.points[up.points.length - 1]).toEqual({ x: at('c').x - at('c').width / 2, y: at('c').y });
+  });
+
+  it('reserves room above a row for a flow label that wraps to several lines', () => {
+    const layout = layoutGraph(parse(`bpmn-beta
+task a "A"
+task b "B"
+a --> b: "The request is approved only after the reviewer has checked all supporting documents and confirmed that the required budget is available"`));
+    const label = layout.edges[0].label!;
+    expect(label.lines.length).toBeGreaterThan(3);
+    expect(label.y - (label.lines.length * label.lineHeight) / 2).toBeGreaterThanOrEqual(0);
+    // The label ends above the line it describes.
+    expect(label.y + (label.lines.length * label.lineHeight) / 2).toBeLessThanOrEqual(layout.edges[0].points[0].y);
   });
 
   it('tolerates a diagram that is one cycle with no entry', () => {

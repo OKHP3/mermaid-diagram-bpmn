@@ -15,7 +15,12 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - Separate connection points on a task edge that flows both enter and leave, so an arriving message never runs along a departing one.
 - Wrapped labels in tasks, annotations, pool and lane headers, on flows, and beside events and gateways. Shapes, rows and columns grow to fit the text. No label is truncated.
 - `bpmn-text.ts`: the Mermaid 13 text format (`format: 'ascii'`) draws the diagram in character cells with pools, lanes, typed tasks, gateways, arrowheads, dotted message flows and branch labels. Unicode by default, 7-bit ASCII on request, with East Asian wide characters kept in column.
-- Layout invariant tests for the ten canonical examples and five harder diagrams, plus a pinned text drawing.
+- Layout invariant tests for the ten canonical examples and seven harder diagrams, plus a pinned text drawing.
+
+### Fixed
+- Two handoffs that cross between the same pair of rows no longer share a stretch of line. One of them now steps through the channel between the rows, so the two cross once.
+- A flow label that wraps to several lines reserves its height above the row or channel it sits on. It no longer runs outside the drawing or over the row above.
+- The text format prints a title only when the source sets one.
 
 ### Changed
 - Events follow BPMN: a start event is one thin ring, an intermediate event a thin double ring, an end event one thick ring. The tinted inner disc of the start event and the second ring of the end event are gone.

@@ -612,60 +612,111 @@ export function layoutGraph(db: BpmnDb, options: Partial<LayoutMetrics> = {}): B
 
   // ---- Tracks ---------------------------------------------------------------
   // Positions along a channel: column c is 2c, the channel after it 2c + 1. Rows likewise.
+  type Group = Lane<'v' | 'h'>[];
   const channels = new Map<string, Lane<'v' | 'h'>[]>();
-  for (const route of routes) {
-    if (route.direct) continue;
-    const vertical = (side: Side) => side === 't' || side === 'b';
-    route.segs.forEach((seg, i) => {
-      if (seg.t !== 'v' && seg.t !== 'h') return;
-      const before = route.segs[i - 1], after = route.segs[i + 1];
-      const position = (other: Seg | undefined, end: Vertex, side: Side) => {
-        if (other) return other.t === 'row' || other.t === 'col' ? 2 * other.at : 2 * other.at + 1;
-        if (seg.t === 'v') return 2 * end.grow;
-        // A horizontal channel ends at the node's column, or at its side when it enters there.
-        return vertical(side) ? 2 * end.rank : 2 * end.rank + (side === 'r' ? 1 : -1);
-      };
-      const a = position(before, route.from, route.start), b = position(after, route.to, route.end);
-      seg.lo = Math.min(a, b);
-      seg.hi = Math.max(a, b);
-      if (seg.t === 'v') {
-        // The flow reaches this track along a row from the left and leaves it along a row to the right.
-        if (!before) seg.left.push(route.from.grow);
-        else if (before.t === 'row') seg.left.push(before.at);
-        if (after?.t === 'row') seg.right.push(after.at);
-      }
-      const id = `${seg.t}${seg.at}`;
-      channels.set(id, [...(channels.get(id) ?? []), seg]);
-    });
-  }
-  const trackCount = new Map<string, number>();
-  for (const [id, segs] of channels) {
-    const groups = new Map<string, Lane<'v' | 'h'>[]>();
+  const routeOf = new Map<Lane<'v' | 'h'>, Route>();
+  const collect = () => {
+    channels.clear();
+    routeOf.clear();
+    for (const route of routes) {
+      if (route.direct) continue;
+      const vertical = (side: Side) => side === 't' || side === 'b';
+      route.segs.forEach((seg, i) => {
+        if (seg.t !== 'v' && seg.t !== 'h') return;
+        const before = route.segs[i - 1], after = route.segs[i + 1];
+        const position = (other: Seg | undefined, end: Vertex, side: Side) => {
+          if (other) return other.t === 'row' || other.t === 'col' ? 2 * other.at : 2 * other.at + 1;
+          if (seg.t === 'v') return 2 * end.grow;
+          // A horizontal channel ends at the node's column, or at its side when it enters there.
+          return vertical(side) ? 2 * end.rank : 2 * end.rank + (side === 'r' ? 1 : -1);
+        };
+        const a = position(before, route.from, route.start), b = position(after, route.to, route.end);
+        seg.lo = Math.min(a, b);
+        seg.hi = Math.max(a, b);
+        seg.left = [];
+        seg.right = [];
+        if (seg.t === 'v') {
+          // The flow reaches this track along a row from the left and leaves it along a row to the right.
+          if (!before) seg.left.push(route.from.grow);
+          else if (before.t === 'row') seg.left.push(before.at);
+          if (after?.t === 'row') seg.right.push(after.at);
+        }
+        const id = `${seg.t}${seg.at}`;
+        channels.set(id, [...(channels.get(id) ?? []), seg]);
+        routeOf.set(seg, route);
+      });
+    }
+  };
+  // A flow that departs along a row must turn before a flow that arrives along the same row
+  // turns in, or the two would share a stretch of line and read as one connection.
+  const arrange = (segs: Lane<'v' | 'h'>[]) => {
+    const groups = new Map<string, Group>();
     for (const seg of segs) groups.set(seg.key, [...(groups.get(seg.key) ?? []), seg]);
     const list = [...groups.values()].sort((a, b) => lowest(a) - lowest(b));
-    // A flow that departs along a row must turn before a flow that arrives along the same row
-    // turns in, or the two would share a stretch of line and read as one connection.
-    const departing = new Map<number, Set<Lane<'v' | 'h'>[]>>();
+    const departing = new Map<number, Set<Group>>();
     for (const group of list) {
       for (const seg of group) for (const row of seg.left) departing.set(row, (departing.get(row) ?? new Set()).add(group));
     }
     const before = new Map(list.map(group => {
-      const first = new Set<Lane<'v' | 'h'>[]>();
+      const first = new Set<Group>();
       for (const seg of group) for (const row of seg.right) for (const other of departing.get(row) ?? []) if (other !== group) first.add(other);
       return [group, first] as const;
     }));
-    const sorted: Lane<'v' | 'h'>[][] = [];
-    const placed = new Set<Lane<'v' | 'h'>[]>();
+    const sorted: Group[] = [];
+    const placed = new Set<Group>();
     let waiting = list;
+    let stuck: Group[] = [];
     while (waiting.length) {
       const ready = waiting.filter(group => [...before.get(group)!].every(other => placed.has(other)));
-      // A cycle of constraints cannot be honored; release the first group and go on.
+      // Two flows that cross each other between the same rows ask for opposite orders.
+      if (!ready.length && !stuck.length) stuck = waiting;
       const batch = ready.length ? ready : [waiting[0]];
       for (const group of batch) { placed.add(group); sorted.push(group); }
       waiting = waiting.filter(group => !placed.has(group));
     }
+    return { sorted, before, stuck };
+  };
+  /** One flow of a closed chain of ordering demands that turns once and can step through a row channel instead. */
+  const crossing = (stuck: Group[], before: Map<Group, Set<Group>>): Route | undefined => {
+    const inside = new Set(stuck);
+    const path: Group[] = [];
+    let cur = stuck[0];
+    while (!path.includes(cur)) {
+      path.push(cur);
+      cur = [...before.get(cur)!].find(other => inside.has(other)) ?? cur;
+    }
+    const simple = (seg: Lane<'v' | 'h'>) => {
+      const route = routeOf.get(seg)!;
+      return route.segs.length === 2 && route.segs[0] === seg && route.segs[1].t === 'row'
+        && route.start === 'r' && route.end === 'l' && route.from.grow !== route.to.grow;
+    };
+    const chain = path.slice(path.indexOf(cur));
+    const seg = [...chain, ...stuck].flat().find(simple);
+    return seg && routeOf.get(seg);
+  };
+  for (let pass = 0; pass <= Math.min(routes.length, 200); pass++) {
+    collect();
+    let changed = false;
+    for (const [id, segs] of channels) {
+      if (!id.startsWith('v')) continue;
+      const { stuck, before } = arrange(segs);
+      const route = stuck.length ? crossing(stuck, before) : undefined;
+      if (!route) continue;
+      // Leave on one track, cross over in the channel beside the target row, arrive on another track.
+      const { flow, from, to } = route;
+      const h = H(to.grow > from.grow ? to.grow - 1 : to.grow, `e:${flow.id}`);
+      route.segs = [V(from.rank, `s:${flow.source}`), h, V(to.rank - 1, `t:${flow.target}`), { t: 'row', at: to.grow }];
+      if (route.label) route.label = { v: from.rank, h };
+      changed = true;
+      break;
+    }
+    if (!changed) break;
+  }
+  const trackCount = new Map<string, number>();
+  for (const [id, segs] of channels) {
+    const { sorted, before } = arrange(segs);
     const tracks: Lane<'v' | 'h'>[][] = [];
-    const trackOf = new Map<Lane<'v' | 'h'>[], number>();
+    const trackOf = new Map<Group, number>();
     for (const group of sorted) {
       let track = 0;
       for (const other of before.get(group)!) if (trackOf.has(other)) track = Math.max(track, trackOf.get(other)! + 1);
@@ -691,7 +742,11 @@ export function layoutGraph(db: BpmnDb, options: Partial<LayoutMetrics> = {}): B
   const edgeLines = new Map<Route, string[]>();
   const loopLabel = new Map<Vertex, number>();
   const labelNeed = new Map<number, number>();
-  const hLabelled = new Set<number>();
+  // Height that flow labels need above a row channel and above a row line.
+  const hLabel = new Map<number, number>();
+  const rowLabel = new Map<number, number>();
+  const tallest = (map: Map<number, number>, key: number, lines: number) =>
+    map.set(key, Math.max(map.get(key) ?? 0, lines * m.lineHeight));
   for (const route of routes) {
     if (!route.flow.label) continue;
     const lines = wrapText(route.flow.label, m.labelWidth * 1.3, measure(m.smallFontSize));
@@ -700,8 +755,13 @@ export function layoutGraph(db: BpmnDb, options: Partial<LayoutMetrics> = {}): B
     if (route.from === route.to) { loopLabel.set(route.from, Math.max(loopLabel.get(route.from) ?? 0, lines.length)); continue; }
     if (!route.label) continue;
     const width = Math.max(...lines.map(measure(m.smallFontSize)));
-    if (route.label.source) { for (const seg of route.segs) if (seg.t === 'h') hLabelled.add(seg.at); continue; }
-    if (route.label.h) hLabelled.add(route.label.h.at);
+    if (route.label.source) {
+      const turn = route.segs.find(seg => seg.t === 'h');
+      if (turn) tallest(hLabel, turn.at, lines.length);
+      continue;
+    }
+    if (route.label.h) tallest(hLabel, route.label.h.at, lines.length);
+    else if (route.label.row !== undefined) tallest(rowLabel, route.label.row, lines.length);
     // A drop label starts under the gateway, so part of it lies in the column itself.
     const inColumn = route.label.drop ? route.from.size.w / 2 : 0;
     labelNeed.set(route.label.v, Math.max(labelNeed.get(route.label.v) ?? 0, width - inColumn));
@@ -731,11 +791,15 @@ export function layoutGraph(db: BpmnDb, options: Partial<LayoutMetrics> = {}): B
     rowAbove[v.grow] = Math.max(rowAbove[v.grow], half + Math.max(v.labelSide === 'above' ? text : 0, loop));
     rowBelow[v.grow] = Math.max(rowBelow[v.grow], half + (v.labelSide === 'below' ? text : 0));
   }
+  // A wrapped flow label sits above its row line and must stay inside the row.
+  for (const [row, height] of rowLabel) {
+    rowAbove[row] = Math.max(rowAbove[row], m.edgeLabelLift + height + (m.cells ? 0 : 2));
+  }
   const rowY: number[] = [];
   const channelY = new Map<number, number>();
   const hNeed = (k: number) => {
     const tracks = tracksOf('h', k);
-    return tracks ? (tracks + 1) * m.track + (hLabelled.has(k) ? m.lineHeight : 0) : 0;
+    return tracks ? (tracks + 1) * m.track + (hLabel.get(k) ?? 0) : 0;
   };
   let y = m.margin;
   bands.forEach((band, b) => {
@@ -743,7 +807,8 @@ export function layoutGraph(db: BpmnDb, options: Partial<LayoutMetrics> = {}): B
     if (previous && (previous.poolId !== band.poolId || band.poolId === undefined)) {
       // Between pools the channel runs through the gap.
       const gap = Math.max(m.poolGap, hNeed(band.first - 1) + m.track);
-      channelY.set(band.first - 1, snap(y + (gap - (tracksOf('h', band.first - 1) - 1) * m.track) / 2));
+      const k = band.first - 1;
+      channelY.set(k, snap(y + (gap - (tracksOf('h', k) - 1) * m.track + (hLabel.get(k) ?? 0)) / 2));
       y += gap;
     }
     const boxed = band.poolId !== undefined;
@@ -756,8 +821,7 @@ export function layoutGraph(db: BpmnDb, options: Partial<LayoutMetrics> = {}): B
       y = rowY[r] + rowBelow[r];
       if (r + 1 < band.first + band.rows) {
         const gap = Math.max(m.rowGap, hNeed(r) + m.track);
-        const labelled = hLabelled.has(r) ? m.lineHeight : 0;
-        channelY.set(r, snap(y + (gap - (tracksOf('h', r) - 1) * m.track + labelled) / 2));
+        channelY.set(r, snap(y + (gap - (tracksOf('h', r) - 1) * m.track + (hLabel.get(r) ?? 0)) / 2));
         y += gap;
       }
     }
@@ -765,7 +829,7 @@ export function layoutGraph(db: BpmnDb, options: Partial<LayoutMetrics> = {}): B
     const next = bands[b + 1];
     const shared = !next || (next.poolId === band.poolId && band.poolId !== undefined);
     band.padBottom = (boxed ? m.bandPadY : 0) + (shared ? hNeed(last) : 0);
-    if (shared) channelY.set(last, y + m.track + (hLabelled.has(last) ? m.lineHeight : 0));
+    if (shared) channelY.set(last, y + m.track + (hLabel.get(last) ?? 0));
     y += band.padBottom;
     band.height = y - band.top;
   });
@@ -868,7 +932,7 @@ export function layoutGraph(db: BpmnDb, options: Partial<LayoutMetrics> = {}): B
       const turn = route.segs.find((seg): seg is Lane<'h'> => seg.t === 'h');
       if (at.source && turn) {
         // On the stretch that only this flow travels: the channel it turns into, beside the corner.
-        const leftward = colX[to.rank] <= points[0].x;
+        const leftward = colX[to.rank] < points[0].x;
         label = {
           lines, lineHeight: m.lineHeight, anchor: leftward ? 'end' : 'start',
           x: points[0].x + (leftward ? -1 : 1) * m.track / 2,

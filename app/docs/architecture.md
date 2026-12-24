@@ -146,11 +146,13 @@ the Mermaid 13 SVG output and the Mermaid 13 text output.
    unrelated flow count as blocked.
 4. **Tracks.** Flows in one channel get separate tracks unless they fork from one source or
    join into one target. A flow that departs along a row turns before a flow that arrives
-   along the same row turns in, so two unrelated flows never share a stretch of line.
+   along the same row turns in, so two unrelated flows never share a stretch of line. When
+   two flows cross between the same rows and ask for opposite orders, one of them steps
+   through the row channel and the two cross once.
 5. **Ports.** When flows both enter and leave a task through the same edge, the two groups
    get separate points on it.
 6. **Measure.** Labels are wrapped with the caller's text measurer. Tasks grow to fit their
-   text. Columns, rows and channels grow to fit shapes, labels and tracks. Event and gateway
+   text. Columns, rows and channels grow to fit shapes, tracks and wrapped flow labels. Event and gateway
    labels move to the side that no flow uses.
 
 The metrics are a parameter. `PIXEL_METRICS` drives the SVG renderers. `CELL_METRICS` puts

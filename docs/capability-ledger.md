@@ -20,17 +20,17 @@ Firefox, WebKit and the hosted runners are covered by CI for the reviewed commit
 | Claim | Status | Evidence |
 |---|---|---|
 | Lanes and pools share one set of columns | **confirmed** | `bpmn-layout-regression.test.ts`: reading direction and cross-lane alignment |
-| Flows use horizontal and vertical segments and never pass through a node | **confirmed** | Same suite, fifteen diagrams: the ten canonical examples plus a rework loop, a three-pool collaboration, loops across lanes, skip flows and two-way messages |
-| Two unrelated flows never share a stretch of line | **confirmed** | Same suite, same fifteen diagrams |
+| Flows use horizontal and vertical segments and never pass through a node | **confirmed** | Same suite, seventeen diagrams: the ten canonical examples plus a rework loop, a three-pool collaboration, loops across lanes, skip flows, two-way messages, crossing handoffs and long flow labels |
+| Two unrelated flows never share a stretch of line | **confirmed** | Same suite, same seventeen diagrams |
 | Pools share one width and lanes fill their pool | **confirmed** | Same suite |
 | Labels are wrapped, never truncated | **confirmed** | Same suite, and `bpmn-plugin-integration.test.ts` for all ten canonical examples through `mermaid.render()` |
 | Event, annotation and task-marker notation follows BPMN | **confirmed** | `bpmn-plugin-integration.test.ts` and `bpmn-renderer.test.tsx` |
 | Text output draws the diagram in character cells | **confirmed** | `bpmn-text.test.ts` pins a drawing; `bpmn-plugin-integration.test.ts` renders it through `mermaid.render()`; the packed consumer checks it under plain Node |
-| Layout is deterministic | **confirmed** | Repeated layouts compare equal for all fifteen diagrams |
+| Layout is deterministic | **confirmed** | Repeated layouts compare equal for all seventeen diagrams |
 | Crossing minimization | **not implemented** | The engine keeps declaration order within a column |
 | Text output fits `ascii.maxWidth` | **not implemented** | Wide processes produce wide drawings |
 
-Local results: 1152 application tests, 23 packed-consumer assertions, 128 Chromium browser cases
+Local results: 1194 application tests, 23 packed-consumer assertions, 128 Chromium browser cases
 and 66 visual and layout checks. The visual baselines were regenerated in this environment.
 Several had predated the current navigation and passed only inside the comparison tolerance.
 
