@@ -76,6 +76,11 @@ const broken: [string, string][] = [
   ['non-interrupting error', d('task a', 'end e', 'boundary:error b on a non-interrupting', 'a --> e', 'b --> e')],
   ['non-interrupting cancel', d('subprocess a', 'end e', 'boundary:cancel b on a non-interrupting', 'a --> e', 'b --> e')],
   ['non-interrupting compensation', d('task a', 'boundary:compensation b on a non-interrupting')],
+  ['two ways to repeat', d('task a "A" loop parallel')],
+  ['marker on an event', d('start s "S" loop')],
+  ['block on a call of a task', d('call:user a "A" {', '}')],
+  ['call of a task that is never global', d('call:send a "A"')],
+  ['call that never closes', d('call a "A" {', 'task b')],
 ];
 
 /** Constructs that are valid but easy to get wrong in a second reader. */
@@ -114,6 +119,10 @@ const awkward: [string, string][] = [
   ['boundary events misused', d('task a', 'end e', 'boundary b1 on a', 'boundary:cancel b2 on a', 'boundary:compensation b3 on a', 'a --> e', 'b1 --> e', 'b2 --> e', 'b3 --> e')],
   ['messages outside every pool', d('task a', 'task b', 'a ~~> b')],
   ['sequence flow out of a pool', d('pool p {', 'task a', '}', 'task b', 'a --> b', 'b --> a')],
+  ['markers', d('task a "A" loop', 'task:user b "B" parallel compensation', 'subprocess s "S" sequential {', 'task c', '}', 'call k "K" loop', 'task m compensation', 'task loop "Named loop"')],
+  ['calls', d('call a "A"', 'call:user b "B"', 'call:business-rule c "C"', 'call e "E" {', 'start x', 'task y', 'x --> y', '}', 'a --> b --> c --> e')],
+  ['flow across a call', d('task a', 'call s {', 'task b', '}', 'a --> b')],
+  ['compensation in the flow', d('task a', 'boundary:compensation b on a', 'task u "Undo" compensation', 'task z', 'b ..> u', 'a --> z', 'u --> z')],
   ['boundary on a sub-process that cancels', d('subprocess s "S"', 'end e', 'boundary:cancel b on s', 's --> e', 'b --> e')],
 ];
 
@@ -134,6 +143,7 @@ function app(source: string) {
     valid,
     expanded: db.getNodes().filter(n => n.expanded).map(n => n.label).sort(),
     counts: [db.getNodes().length, db.getFlows().length, db.getPools().length, db.getLanes().length],
+    marked: db.getNodes().map(n => [n.kind, n.subtype, n.repeat, n.compensation]),
     warnings: [...issues.filter(i => i.severity === 'warning'), ...found].map(i => i.code as string).sort(),
   };
 }
@@ -144,6 +154,7 @@ function portable(source: string) {
     valid: model.valid,
     expanded: model.nodes.filter((n: { expanded?: boolean }) => n.expanded).map((n: { label: string }) => n.label).sort(),
     counts: [model.nodes.length, model.flows.length, model.pools.length, model.lanes.length],
+    marked: model.nodes.map((n: Record<string, unknown>) => [n.kind, n.subtype, n.repeat, n.compensation]),
     warnings: model.issues
       .filter((i: { severity: string }) => i.severity === 'warning')
       .map((i: { code: string }) => i.code).sort(),
@@ -151,8 +162,8 @@ function portable(source: string) {
 }
 
 describe('portable skill reader agrees with the application parser', () => {
-  it('covers 13 examples, the skill samples and at least 25 broken sources', () => {
-    expect(examples.length).toBeGreaterThanOrEqual(13);
+  it('covers 14 examples, the skill samples and at least 25 broken sources', () => {
+    expect(examples.length).toBeGreaterThanOrEqual(14);
     expect(samples.length).toBeGreaterThanOrEqual(5);
     expect(broken.length).toBeGreaterThanOrEqual(25);
   });

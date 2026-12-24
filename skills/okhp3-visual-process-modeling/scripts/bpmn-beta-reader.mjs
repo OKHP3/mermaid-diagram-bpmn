@@ -27,6 +27,10 @@ const TRIGGERS = {
 };
 const TASK_TYPES = ['user', 'service', 'script', 'send', 'receive', 'manual', 'rule'];
 const TASK_ALIASES = { businessrule: 'rule', 'business-rule': 'rule', business_rule: 'rule' };
+/** What a call can run instead of a process. */
+const GLOBAL_TASK_TYPES = ['task', 'user', 'manual', 'script', 'rule'];
+/** Words after the label of an activity. */
+const MARKERS = ['loop', 'parallel', 'sequential', 'compensation'];
 const DATA_ROLES = ['input', 'output', 'collection'];
 const EVENTS = ['start', 'intermediate', 'throw', 'boundary', 'end'];
 const BLOCKS = ['pool', 'lane', 'group'];
@@ -183,9 +187,10 @@ export function readBpmnBeta(source) {
     declared.set(key, line);
     return true;
   };
-  const open = (type, id) => {
+  /** A call with contents is a `subprocess` here: both hold a flow of their own. */
+  const open = (type, id, word = type) => {
     if (stack.length === 20) report('NESTED_TOO_DEEP', 'Blocks are nested more than 20 deep.');
-    stack.push({ type, id, line });
+    stack.push({ type, id, word, line });
   };
 
   function declaration(items, indent) {
@@ -215,6 +220,15 @@ export function readBpmnBeta(source) {
     }
     let nonInterrupting = false;
     if (boundary && rest[0]?.text === 'non-interrupting') { nonInterrupting = true; rest.shift(); }
+    let markers = [];
+    if (ACTIVITIES.includes(keyword)) {
+      const end = rest.findIndex((item) => item.type !== 'word');
+      const run = rest.slice(0, end < 0 ? rest.length : end);
+      if (run.every((item) => MARKERS.includes(item.text))) {
+        markers = rest.splice(0, run.length).map((item) => item.text);
+        if (markers.length && label === undefined) takeLabel();
+      }
+    }
     const brace = rest[0]?.type === '{';
     if (brace) rest.shift();
     const closed = brace && rest[0]?.type === '}';
@@ -271,21 +285,31 @@ export function readBpmnBeta(source) {
       const type = TASK_ALIASES[subtype.toLowerCase()] ?? subtype;
       if (TASK_TYPES.includes(type)) node.subtype = type;
       else report('UNKNOWN_SUBTYPE', `There is no "${subtype}" task. Use one of: ${TASK_TYPES.join(', ')}.`);
+    } else if (keyword === 'call' && subtype) {
+      const type = TASK_ALIASES[subtype.toLowerCase()] ?? subtype;
+      if (GLOBAL_TASK_TYPES.includes(type)) node.subtype = type;
+      else report('UNKNOWN_SUBTYPE', `A call runs a process, or one of these tasks: ${GLOBAL_TASK_TYPES.join(', ')}. BPMN has no global "${subtype}" task.`);
     } else if (subtype) {
       if (keyword === 'data' && DATA_ROLES.includes(subtype)) node.subtype = subtype;
       else report('UNKNOWN_SUBTYPE', keyword === 'data' ? `There is no "${subtype}" data object. Use ${DATA_ROLES.join(', ')}.` : `"${keyword}" has no "${subtype}" type.`);
     }
+    for (const marker of markers) {
+      if (marker === 'compensation') node.compensation = true;
+      else if (!node.repeat) node.repeat = marker;
+      else report('UNEXPECTED_TEXT', `An activity repeats in one way. Keep ${node.repeat} or ${marker}.`);
+    }
     nodes.push(node);
     previous = null;
-    if (keyword === 'subprocess') {
+    if (keyword === 'subprocess' || (keyword === 'call' && !node.subtype)) {
       if (brace) {
-        if (!closed) open('subprocess', name);
+        if (!closed) open('subprocess', name, keyword);
       } else {
         bare = { indent, keyword };
-        previous = { type: 'subprocess', id: name };
+        previous = { type: 'subprocess', id: name, word: keyword };
       }
     } else if (brace) {
-      report('UNEXPECTED_TEXT', `Only pool, lane, group and subprocess can open a block. Remove { after this ${keyword}.`);
+      report('UNEXPECTED_TEXT', keyword === 'call' ? `A task has no contents. Remove { after this call, or write call without :${node.subtype}.`
+        : `Only pool, lane, group, subprocess and call can open a block. Remove { after this ${keyword}.`);
       if (!closed) open('group', name);
     }
   }
@@ -415,10 +439,10 @@ export function readBpmnBeta(source) {
 
     if (first.type === '{' && items.length === 1) {
       if (previous) {
-        open(previous.type, previous.id);
+        open(previous.type, previous.id, previous.word);
         previous = null;
         bare = null;
-      } else report('UNEXPECTED_TEXT', 'This { does not follow a pool, lane, group or subprocess.');
+      } else report('UNEXPECTED_TEXT', 'This { does not follow a pool, lane, group, subprocess or call.');
     } else if (first.type === '}') {
       if (stack.length) stack.pop();
       else report('UNEXPECTED_CLOSE_BRACE', 'Unexpected } because no block is open.');
@@ -440,7 +464,7 @@ export function readBpmnBeta(source) {
   }
 
   line = 1;
-  for (const block of stack) report('UNCLOSED_BLOCK', `This ${block.type} is never closed. Add } on its own line.`, { line: block.line });
+  for (const block of stack) report('UNCLOSED_BLOCK', `This ${block.word} is never closed. Add } on its own line.`, { line: block.line });
   if (description) report('UNCLOSED_BLOCK', 'accDescr { is never closed.');
   if (!headerSeen) report('MISSING_HEADER', 'The first line must be bpmn-beta.');
   if (frontTitle) meta.title = frontTitle;
@@ -499,7 +523,12 @@ export function readBpmnBeta(source) {
       }
       if (!SEQUENCE.includes(flow.kind) || !src || !tgt) continue;
       if (src.poolId !== tgt.poolId) warn('CROSS_POOL_SEQUENCE_FLOW', `The sequence flow from "${name(src.id)}" to "${name(tgt.id)}" crosses pools. Use ~~>.`, at);
-      if (src.parentId !== tgt.parentId) warn('FLOW_CROSSES_SUBPROCESS', `The flow from "${name(src.id)}" to "${name(tgt.id)}" crosses a sub-process border. Connect the sub-process itself.`, at);
+      if (src.parentId !== tgt.parentId) {
+        const border = byId.get(src.parentId ?? tgt.parentId)?.kind === 'call' ? 'call' : 'sub-process';
+        warn('FLOW_CROSSES_SUBPROCESS', `The flow from "${name(src.id)}" to "${name(tgt.id)}" crosses a ${border} border. Connect the ${border} itself.`, at);
+      }
+      const handler = [src, tgt].find((n) => n.compensation);
+      if (handler) warn('COMPENSATION_IN_FLOW', `"${name(handler.id)}" undoes another activity, so it stands outside the flow. Lead to it from a boundary:compensation event with ..>.`, at);
       if (tgt.kind === 'event' && (tgt.position === 'start' || tgt.attachedTo !== undefined)) warn('START_EVENT_INFLOW', `Nothing can flow into the ${tgt.position === 'start' ? 'start' : 'boundary'} event "${name(tgt.id)}".`, at);
       if (src.kind === 'event' && src.position === 'end') warn('END_EVENT_OUTFLOW', `End event "${name(src.id)}" has an outgoing sequence flow.`, at);
     }

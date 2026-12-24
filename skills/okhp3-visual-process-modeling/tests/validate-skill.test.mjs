@@ -44,6 +44,7 @@ const FILES = [
   'scripts/normalize-bpmn-beta.mjs',
   'scripts/repair-bpmn-beta.mjs',
   'scripts/lint-process-model.mjs',
+  'scripts/check-skill-map.mjs',
   'scripts/bpmn-beta-reader.mjs',
   'assets/fixtures/process-model-example.yaml',
 ];
@@ -80,4 +81,48 @@ test('normalize changes whitespace only and keeps CRLF', async () => {
 
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
+});
+
+// ── The map of an agent skill ──
+
+const { checkSkillMap, compareMap, findMap } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/check-skill-map.mjs')));
+const MAP = 'bpmn-beta\nstart s1\ncall read-request "Read the Request"\ntask pay "Pay"\ncall reply "Write the Reply" loop\nend e1\ns1 --> read-request --> pay --> reply --> e1';
+
+test('a map agrees with one step file for each call', () => {
+  assert.deepEqual(compareMap(MAP, ['step-read-request.md', 'step-reply.md', 'glossary.md']), { valid: true, problems: [], steps: ['read-request', 'reply'] });
+});
+test('a call without a file and a file without a call are both reported', () => {
+  const { valid, problems } = compareMap(MAP, ['step-read-request.md', 'step-refund.md']);
+  assert.equal(valid, false);
+  assert.equal(problems.length, 2);
+  assert.match(problems[0], /"Write the Reply" has no file\. Write references\/step-reply\.md/);
+  assert.match(problems[1], /step-refund\.md is not on the map/);
+});
+test('a sub-process with its steps on the map, and a call of a single task, need no file', () => {
+  const map = 'bpmn-beta\nsubprocess a "A" {\n  task b "B"\n}\ncall:user c "C"\ncall d "D"\na --> c --> d';
+  assert.deepEqual(compareMap(map, ['step-d.md']).steps, ['d']);
+});
+test('a map that does not parse is reported with its line', () => {
+  const { valid, problems } = compareMap('bpmn-beta\ncal read "Read"', []);
+  assert.equal(valid, false);
+  assert.match(problems[0], /Line 2/);
+});
+test('the map is the first bpmn-beta block of the Markdown', () => {
+  const text = ['# Skill', '```mermaid', 'flowchart LR', '```', '````mermaid', '---', 'title: T', '---', MAP, '````'].join('\n');
+  assert.ok(findMap(text).includes('read-request'));
+  assert.equal(findMap('```mermaid\nflowchart LR\n```'), undefined);
+});
+test('a skill folder is checked from its SKILL.md', async () => {
+  const { mkdtempSync, mkdirSync, rmSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const folder = mkdtempSync(join(tmpdir(), 'skill-map-'));
+  try {
+    writeFileSync(join(folder, 'SKILL.md'), `# Refund\n\n\`\`\`mermaid\n${MAP}\n\`\`\`\n`);
+    assert.equal(checkSkillMap(folder).problems.length, 2);
+    mkdirSync(join(folder, 'references'));
+    for (const id of ['read-request', 'reply']) writeFileSync(join(folder, 'references', `step-${id}.md`), `# ${id}\n`);
+    assert.equal(checkSkillMap(folder).valid, true);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
 });
