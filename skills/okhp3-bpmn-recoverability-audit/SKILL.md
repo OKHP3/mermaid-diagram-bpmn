@@ -6,7 +6,7 @@ compatibility: "Reading the report and its recoverability table needs no special
 metadata:
   bp_skill_version: "0.3.0"
   status: "recommended-extension"
-  version: "0.3.0"
+  version: "0.3.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Review of an existing bpmn-beta diagram for what a reader can and cannot recover from it."
@@ -14,7 +14,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-quality"
-  standards_refs: "BPMN 2.0.2 Descriptive Conformance Sub-Class (OMG formal/2013-12-09); BABOK v3 §7.6 (Analyse Potential Value and Recommend Solution); BPM CBOK v4 §8 (Process Performance Management)"
+  standards_refs: "BPMN 2.0.2 (OMG formal/2013-12-09), documented descriptive subset; BABOK v3 §7.6 (Analyse Potential Value and Recommend Solution); BPM CBOK v4 §8 (Process Performance Management)"
   produces: "fidelity-report.yaml"
   consumes: "pns.yaml"
   depends_on: "okhp3-bpmn-to-process-narrative"
@@ -137,6 +137,8 @@ The package includes `evals/evals.json` with development cases for ordinary diag
 Version 0.2.0 updates the recoverability boundary for data, data stores and boundary events, which `bpmn-beta` now has. Classified minor per the versioning table. It was authored against the flat pns.yaml shape that `okhp3-bpmn-to-process-narrative` writes and `okhp3-process-validation-scoring` reads, not against docs/pns-schema.md's separate PNS.md-with-Markdown-sections description, which this repository's own validators and fixtures do not follow. That discrepancy between the two schema descriptions is disclosed here rather than silently resolved. The package has no external regression benchmark yet; that limitation is disclosed, not implied away.
 
 Version 0.3.0: the command line prints YAML, and sections that hold only empty values are no longer called populated. Classified minor per the versioning table.
+
+Version 0.3.1: `standards_refs` no longer names a BPMN conformance class. Classified patch per the versioning table.
 
 ---
 

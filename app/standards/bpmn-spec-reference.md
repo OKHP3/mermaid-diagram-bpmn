@@ -51,9 +51,9 @@ Including the spec in the repository means:
 
 ---
 
-## Descriptive conformance subset
+## Covered elements
 
-`bpmn-beta` targets the **Descriptive Conformance Sub-Class** defined in BPMN 2.0.2 Section 2.1. This is the subset intended for human-readable process documentation — it excludes orchestration execution semantics, choreography, and conversation diagrams.
+`bpmn-beta` is based on BPMN 2.0.2 and claims no conformance class. It draws a subset for process documentation that people read, and leaves out execution semantics, choreography, and conversation diagrams.
 
 | Element | BPMN 2.0.2 section | bpmn-beta status |
 |---|---|---|
@@ -92,7 +92,7 @@ When adding, modifying, or reviewing a rendered element, consult the relevant se
 | Events | 10.5 | Event types, triggers, boundary events |
 | Gateways | 10.6 | Gateway markers and behavior |
 | Lanes | 10.8 | Lane borders and labels |
-| Descriptive conformance class | Section 2.1 | Official definition of the subset this project targets |
+| Conformance sub-classes | 2.2.2 | The elements of the Descriptive and Analytic sub-classes, and what a claim requires |
 
 ---
 

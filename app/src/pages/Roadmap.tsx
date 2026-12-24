@@ -110,7 +110,7 @@ const VERSION_LADDER: VersionStep[] = [
     title: "Quality gates",
     status: "planned",
     deliverables: [
-      "BPMN 2.0.2 Descriptive Conformance Sub-Class element matrix published (done)",
+      "Coverage of the BPMN 2.0.2 Descriptive sub-class published element by element (done)",
       "WCAG 2.1 AA accessibility audit on all rendered SVG output",
       "Bundle size baseline documented; dependency audit with no critical CVEs (done)",
       "LLM benchmark prompts tested across ChatGPT, Claude, Gemini for bpmn-beta generation accuracy",

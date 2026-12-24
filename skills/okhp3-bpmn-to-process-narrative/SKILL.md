@@ -6,7 +6,7 @@ compatibility: "Reading a bpmn-beta.mmd file and reconstructing the PNS sections
 metadata:
   bp_skill_version: "0.3.0"
   status: "recommended-extension"
-  version: "0.2.1"
+  version: "0.2.2"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Drafting a Process Narrative Specification from an existing bpmn-beta diagram, with every gap marked."
@@ -14,7 +14,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-diagramming"
-  standards_refs: "BPMN 2.0.2 Descriptive Conformance Sub-Class (OMG formal/2013-12-09); Mermaid 13 DiagramPlugin contract; BPM CBOK v4 §6 (Process Modeling); BABOK v3 §7.2 (business analysis scope)"
+  standards_refs: "BPMN 2.0.2 (OMG formal/2013-12-09), documented descriptive subset; Mermaid 13 DiagramPlugin contract; BPM CBOK v4 §6 (Process Modeling); BABOK v3 §7.2 (business analysis scope)"
   produces: "pns.yaml, pns.md"
   consumes: "bpmn-beta.mmd"
   tags: "bpmn, mermaid, bpmn-beta, reverse-modeling, process-narrative, pns, provenance, reconstruction, diagram-to-narrative"
@@ -146,6 +146,8 @@ with-skill/without-skill uplift benchmark or protected release holdout.
 Version 0.2.0 reads the current `bpmn-beta` language and adds events, exception paths, data, annotations and flows to the draft. Classified minor per the versioning table.
 
 Version 0.2.1: the script writes nothing for a diagram with errors or without activities. Classified patch per the versioning table.
+
+Version 0.2.2: `standards_refs` no longer names a BPMN conformance class. Classified patch per the versioning table.
 
 ---
 

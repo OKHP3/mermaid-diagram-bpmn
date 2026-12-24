@@ -15,7 +15,7 @@ This project has two co-equal hard requirements. **Failure on either side produc
 | Standard | Authority | Current state | Acceptance target |
 |---|---|---|---|
 | **Mermaid rendering** | Mermaid 13 `DiagramPlugin` contract | The source plugin and the playground draw the same scene | Plugin renders through `registerPlugins()` and `mermaid.render()` on `mermaid@13.0.0` |
-| **BPMN 2.0.2 notation** | OMG BPMN 2.0.2 Formal Specification: Descriptive Conformance Sub-Class | Elements in the documented subset are drawn in BPMN notation | Supported elements match the spec notation or cite an explicit decision-log exception |
+| **BPMN 2.0.2 notation** | OMG BPMN 2.0.2 Formal Specification. The project draws a subset and claims no conformance class: see [`conformance.md`](../docs/conformance.md) | Elements in the documented subset are drawn in BPMN notation | Supported elements match the spec notation or cite an explicit decision-log exception |
 
 When these two requirements create tension, open a `app/docs/decisions.md` entry and document the trade-off explicitly. Do not silently favor one over the other.
 
