@@ -333,6 +333,15 @@ Generated or derived files that must not be hand-edited:
 - `app/public/skill-dependency-flow.md`
 - `app/dist/`
 
+This repository is the origin of the BP-SKILL packages in `skills/`. Copies in
+`OKHP3/skillz` are mirrors. Edit a BP-SKILL package here, never in the mirror.
+`docs/skill-ownership.md` lists which repository owns which skills and how to
+compare the two with `pnpm run check:skill-mirror`.
+
+Text files are stored with LF line endings (`.gitattributes`). Do not commit
+CRLF: it changes file hashes and makes mirrored skills look different when
+their content is the same.
+
 After intentional changes to `skills/` or `context/`, run the application
 `skill:generate` command. Before proposing skill changes, run the root skill
 validation and skill test commands and report any pre-existing failures.
