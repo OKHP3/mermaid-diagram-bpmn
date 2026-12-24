@@ -69,7 +69,7 @@ jobs:
 
       - name: Publish (dry run)
         if: ${{ inputs.dry_run == true }}
-        run: pnpm --filter @okhp3/mermaid-diagram-bpmn publish --dry-run --access public
+        run: pnpm --filter @okhp3/mermaid-diagram-bpmn publish --dry-run --access public --no-git-checks
 
       - name: Publish to npm
         if: ${{ github.event_name == 'release' || inputs.dry_run == false }}
