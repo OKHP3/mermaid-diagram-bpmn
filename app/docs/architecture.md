@@ -82,6 +82,31 @@ Deploy the React playground from `app/` to GitHub Pages at `https://okhp3.github
 
 ---
 
+## How the layout works
+
+`layoutGraph()` plans on a grid and assigns pixels last. The same source always gives the same drawing.
+
+1. **Columns.** Every element gets a column, shared by all pools and lanes. It stands after the steps that lead
+   to it, and a message arrives no earlier than the column it was sent from. Rework loops do not count.
+2. **Rows.** Inside its lane, an element stays on the row of the step before it. Branches take the rows below.
+   Notes and data stand beside what they belong to.
+3. **Routes.** `bpmn-router.ts` looks for the cheapest path along the grid lines. A cell with a shape in it is
+   closed. Bends, crossings and shared lines cost extra. Two orders are tried, and the tidier result stays. In a
+   very large diagram the search stops at the host's `maxLayoutWork`, and the rest gets plain paths, which also
+   go around shapes.
+4. **Ends and tracks.** The branches of a gateway leave it as one line and part where they turn. Every message has
+   a place of its own on a shape. Connectors in one channel get separate tracks, in the order that crosses least.
+5. **Names.** Labels wrap and are never cut off. The name of a connector gets a stretch that is only its own and
+   clear of other connectors, and the channel grows until there is one.
+6. **Pixels.** Shapes, columns, rows and channels grow to fit what they hold.
+
+`app/src/lib/__tests__/support/layout-checks.ts` says what must hold for every drawing. A defect is something
+missing, cut off, hidden, or drawn where it says something else. The tests allow none, neither in the examples nor
+in 800 random diagrams. A flaw is untidy but readable, such as a name on another line. The examples have none, and
+the tests let 6% of the random diagrams have one.
+
+---
+
 ## BpmnDb
 
 `BpmnDb` holds the model. It has `add` and `get` methods for nodes, flows, pools, lanes and groups,

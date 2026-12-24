@@ -55,7 +55,7 @@ const EVIDENCE_TIERS = [
     id: 'playground-renders',
     claim: 'The playground draws every documented element',
     evidence:
-      '1,400 unit and integration tests in 64 files passed on Linux on December 23, 2026',
+      '1,556 unit and integration tests in 68 files passed on Linux on December 23, 2026',
     tier: 'confirmed',
   },
   {
@@ -69,7 +69,7 @@ const EVIDENCE_TIERS = [
     id: 'e2e-browser',
     claim: 'Mermaid 13 browser checks on Linux',
     evidence:
-      '148 Chromium, 122 Firefox and 122 WebKit cases passed on December 23, 2026. Windows and macOS browsers have not been tested',
+      '150 Chromium, 122 Firefox and 122 WebKit cases passed on December 23, 2026. Windows and macOS browsers have not been tested',
     tier: 'browser-verified',
   },
   {
@@ -97,7 +97,7 @@ const EVIDENCE_TIERS = [
     id: 'bundle-size',
     claim: 'Plugin bundle size < 50 kB gzip',
     evidence:
-      'index.mjs 31.9 kB, index.cjs 28.2 kB, script-tag file 28.1 kB, lazy entry 0.5 kB, all gzip; plugin build on December 23, 2026',
+      'index.mjs 46.7 kB, index.cjs 41.2 kB, script-tag file 41.1 kB, lazy entry 0.5 kB, all gzip; plugin build on December 23, 2026',
     tier: 'supported',
   },
   {
