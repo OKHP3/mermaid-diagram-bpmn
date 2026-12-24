@@ -73,6 +73,13 @@ const MODULES: Module[] = [
     notes: "DiagramPlugin with SVG and text output, registered with mermaid.registerPlugins()."
   },
   {
+    name: "Editor Support",
+    file: "bpmn-language.ts",
+    responsibility: "Give editors errors, hover, completion, rename, outline and highlighting.",
+    status: "in-progress",
+    notes: "A facet for Mermaid's language service. bpmn-analyze.ts holds the diagnosis it shares with the plugin."
+  },
+  {
     name: "Styles",
     file: "bpmn-styles.ts",
     responsibility: "Build the playground stylesheet. In Mermaid, colors come from the host theme.",
@@ -133,7 +140,9 @@ const REPO_SHAPE = `mermaid-diagram-bpmn/          (selected files)
         bpmn-router.ts       ← connector routing
         bpmn-text.ts         ← label wrapping
         bpmn-scene.ts        ← drawing primitives, PAINT
+        bpmn-analyze.ts      ← shared diagnosis
         bpmn-plugin.ts       ← Mermaid 13 DiagramPlugin
+        bpmn-language.ts     ← editor support
         bpmn-renderer.tsx    ← <BpmnRenderer source={...} />
         bpmn-styles.ts       ← getStyles(BpmnThemeOptions)
         __tests__/

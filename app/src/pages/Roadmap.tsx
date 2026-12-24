@@ -90,7 +90,7 @@ const VERSION_LADDER: VersionStep[] = [
       "Colors follow the Mermaid host theme (FR-018)",
       "Plugin entry point exported from @okhp3/mermaid-diagram-bpmn package (npm publication tracked in V0.9)",
       "Host demo page (/mermaid-host-demo) — live Mermaid-rendered bpmn-beta output, no securityLevel:loose",
-      "Deferred from V0.6; completed narrowly in V0.9 via native-ESM CDN proof for the pinned Mermaid/plugin pair. Legacy <script> loading and arbitrary versions remain unsupported",
+      "Deferred from V0.6; completed narrowly in V0.9 via native-ESM CDN proof for the pinned Mermaid/plugin pair. The 0.2.0 source also builds a script-tag file and a lazy entry; neither is published",
     ],
   },
   {
@@ -101,7 +101,7 @@ const VERSION_LADDER: VersionStep[] = [
       "Confirm syntax and distribution with the existing upstream BPMN effort before a parser migration",
       "Error recovery — invalid lines produce a diagnostic, not a crash",
       "Parser snapshot + visual regression test suite",
-      "LSP support: hover, completion, and diagnostics in VS Code",
+      "LSP support: hover, completion, and diagnostics in VS Code (the editor facet exists in source; a VS Code setup is not verified)",
     ],
   },
   {
@@ -324,7 +324,7 @@ const READINESS_STEPS: ReadinessStep[] = [
   {
     icon: Database,
     title: "DiagramDB",
-    current: "BpmnDb class with typed add/get API — nodes, flows, pools, lanes, groups, accessibility metadata.",
+    current: "BpmnDb class with typed add/get API: nodes, flows, pools, lanes, groups, accessibility metadata.",
     target: "Stable public API surface, frozen before upstream proposal. Must match Mermaid's internal DiagramDB contract.",
     status: "experimental",
   },

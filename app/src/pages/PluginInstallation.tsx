@@ -48,7 +48,7 @@ const KNOWN_LIMITS = [
     id: "cdn-contract",
     label: "Browser CDN path is narrowly supported",
     detail:
-      "The browser example uses native ES modules with mermaid@13.0.0 from jsDelivr and the BPMN plugin built from source.",
+      "The browser example uses native ES modules with mermaid@13.0.0 from jsDelivr and the BPMN plugin built from source. The source build also makes a script-tag file. Neither is on npm yet.",
   },
 ] as const;
 
@@ -276,6 +276,60 @@ document.getElementById('output')!.innerHTML = svg;
 
 const { text } = await mermaid.render('purchase-approval-text', source, { format: 'ascii' });
 console.log(text);`}
+        />
+      </Section>
+
+      {/* ── Other ways to load ───────────────────────────────────────────────── */}
+      <Section title="Other ways to load it" testId="section-ways">
+        <p className="text-sm text-muted-foreground mb-4">
+          These come with the {SOURCE_VERSION} source build. The npm {LEGACY_NPM_VERSION} release does not have them.
+        </p>
+        <h3 className="mb-2 font-semibold text-foreground">Lazy entry</h3>
+        <p className="mb-3 text-sm text-muted-foreground">
+          A small entry that loads the rest with the first <code className="font-mono text-xs">bpmn-beta</code> diagram.
+        </p>
+        <CodeBlock
+          language="typescript"
+          testId="code-lazy"
+          code={`import mermaid from 'mermaid';
+import { bpmnLazy } from '@okhp3/mermaid-diagram-bpmn/lazy';
+
+await mermaid.registerPlugins([bpmnLazy]);`}
+        />
+        <h3 className="mt-6 mb-2 font-semibold text-foreground">Script tag</h3>
+        <p className="mb-3 text-sm text-muted-foreground">
+          Copy <code>lib/bpmn-plugin/dist/browser.js</code> beside your page and add it next to Mermaid's script.
+          There is nothing to register.
+        </p>
+        <CodeBlock
+          language="html"
+          testId="code-script-tag"
+          code={`<script src="https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.min.js"></script>
+<script src="./browser.js"></script>
+<pre class="mermaid">bpmn-beta
+start s1 "Begin"
+end e1 "Done"
+s1 --> e1</pre>`}
+        />
+        <h3 className="mt-6 mb-2 font-semibold text-foreground">Command line</h3>
+        <p className="mb-3 text-sm text-muted-foreground">
+          Mermaid's own command line loads the installed package by name. A file with a mistake ends with exit code 1.
+        </p>
+        <CodeBlock
+          testId="code-cli"
+          code={`npx mermaid render process.mmd --format svg --plugin @okhp3/mermaid-diagram-bpmn > process.svg`}
+        />
+        <h3 className="mt-6 mb-2 font-semibold text-foreground">Editors</h3>
+        <p className="mb-3 text-sm text-muted-foreground">
+          With Mermaid's language server and plugins allowed, an editor shows errors, hover, go to definition,
+          rename, completion, outline and highlighting for <code className="font-mono text-xs">bpmn-beta</code>.
+          Plugins are off by default.
+        </p>
+        <CodeBlock
+          testId="code-language-server"
+          code={`npm install --save-dev @mermaid-js/language-server
+mermaid-language-server --stdio
+# client setting: { "initializationOptions": { "mermaid": { "plugins": true } } }`}
         />
       </Section>
 

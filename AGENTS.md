@@ -35,6 +35,9 @@ not yet published. npm 0.1.1 uses the earlier Mermaid API and fails on Mermaid 1
   detector, and Mermaid plugin are present under `app/src/lib/`. Every source
   line is read or reported (DEC-028). Both `bpmn-beta` spellings are read
   (DEC-027). The element set follows DEC-026.
+- `bpmn-language.ts` is the editor facet for Mermaid's language service, shipped
+  as the package's `/language` entry. `bpmn-analyze.ts` is the diagnosis it
+  shares with the plugin.
 - The playground and documentation routes are present under `app/src/pages/`.
 - Guided process intake and agent handoff are available at `/intake`. The
   version 1 process bundle wraps the existing PIR 0.1 contract, scope, diagram
@@ -146,6 +149,8 @@ bpmn-beta text
   -> bpmn-layout.ts        (bpmn-router.ts, bpmn-text.ts)
   -> bpmn-scene.ts         (what every element looks like)
   -> bpmn-plugin.ts (Mermaid SVG and text) or bpmn-renderer.tsx (playground SVG)
+
+bpmn-parser.ts -> bpmn-analyze.ts -> bpmn-plugin.ts and bpmn-language.ts (editors)
 ```
 
 `bpmn-plugin.ts` is a DOM-free Mermaid 13 `DiagramPlugin`, registered with

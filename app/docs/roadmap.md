@@ -60,7 +60,7 @@ the full evidence record and `docs/capability-ledger.md` for the baseline.
   evidence-tier table; every claim backed by a named test or corpus file
 
 Not completed in this phase (still deferred):
-- Native-ESM CDN proof for the pinned Mermaid/plugin pair (V0.9); legacy `<script>` loading and arbitrary versions remain unsupported
+- Native-ESM CDN proof for the pinned Mermaid/plugin pair (V0.9). The 0.2.0 source also builds a script-tag file, a lazy entry and editor support; none of it is published
 
 Resolved after initial V0.6 scope (now closed):
 - Parser errors shown inline in the playground (TD-004) — `Playground.tsx` has been confirmed to

@@ -24,6 +24,9 @@ bpmn-beta text
 One scene feeds both outputs, so they cannot disagree (DEC-028). The layout is a pure function of
 the source.
 
+Editors use a second path: `bpmn-analyze.ts` turns the parser's result into diagnostics and symbols.
+The plugin and `bpmn-language.ts`, the facet for Mermaid's language service, both use it.
+
 ---
 
 ## File locations
@@ -33,6 +36,7 @@ All modules are in `app/src/lib/`. The list above is complete for the BPMN engin
 advice) and `bpmn-examples.ts`, which imports the files in `app/examples/`.
 
 The npm package source is in `lib/bpmn-plugin/`. It builds `app/src/lib/bpmn-plugin.ts`.
+The package also has `lazy`, `detector`, `language` and script-tag entries in 0.2.0.
 Version 0.1.1 is on npm and uses the earlier Mermaid API. Version 0.2.0 is a source candidate
 for `mermaid@13.0.0` and is not yet published.
 

@@ -38,16 +38,17 @@ Current versions and supported-runtime exceptions are recorded in
 
 - `app/src/lib/` — all library modules
   - `bpmn-detector.ts` — `detect(text): boolean`, `DETECTOR_KEY = 'BPMNDiagram'`
-  - `bpmn-db.ts` — `BpmnDb` with typed nodes, flows, pools, lanes, groups
-  - `bpmn-parser.ts` — `parseSource(source)` returns the model and every issue; `parse(source)` returns the model
-  - `bpmn-validate.ts` — warnings about BPMN rules
-  - `bpmn-layout.ts`, `bpmn-router.ts`, `bpmn-text.ts` — columns, routed connectors, wrapped labels
-  - `bpmn-scene.ts` — drawing primitives and the `PAINT` class table
-  - `bpmn-plugin.ts` — Mermaid 13 `DiagramPlugin`
-  - `bpmn-renderer.tsx` — `<BpmnRenderer source={…} />`, draws the scene
-  - `bpmn-styles.ts` — playground stylesheet built from `PAINT`
+  - `bpmn-db.ts`: `BpmnDb` with typed nodes, flows, pools, lanes, groups
+  - `bpmn-parser.ts`: `parseSource(source)` returns the model and every issue; `parse(source)` returns the model
+  - `bpmn-validate.ts`: warnings about BPMN rules
+  - `bpmn-layout.ts`, `bpmn-router.ts`, `bpmn-text.ts`: columns, routed connectors, wrapped labels
+  - `bpmn-scene.ts`: drawing primitives and the `PAINT` class table
+  - `bpmn-plugin.ts`: Mermaid 13 `DiagramPlugin`
+  - `bpmn-language.ts`: editor support; `bpmn-analyze.ts`: diagnosis it shares with the plugin
+  - `bpmn-renderer.tsx`: `<BpmnRenderer source={…} />`, draws the scene
+  - `bpmn-styles.ts`: playground stylesheet built from `PAINT`
   - `bpmn-examples.ts` — `BPMN_EXAMPLES[]` with `?raw` imports from `examples/`
-  - `__tests__/` — unit, corpus, layout, renderer and Mermaid host tests
+  - `__tests__/`: unit, corpus, layout, renderer and Mermaid host tests
 - `app/examples/` — canonical `.mmd` fixture files
 - `app/src/pages/` — Home, Playground, Architecture, DslReference, Roadmap, About
 - `app/` is the web application package (`@workspace/mermaid-diagram-bpmn`); was previously `artifacts/mermaid-diagram-bpmn/`

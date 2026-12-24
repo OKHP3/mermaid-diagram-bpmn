@@ -88,7 +88,8 @@ The package source is `lib/bpmn-plugin/`, published as `@okhp3/mermaid-diagram-b
 
 - Version 0.1.1 is on npm. It uses the earlier Mermaid API. It installs next to Mermaid 13 without a
   warning and then fails with `plugin.parse is not a function`.
-- Version 0.2.0 is a source candidate for `mermaid@13.0.0`. It is not yet published.
+- Version 0.2.0 is a source candidate for `mermaid@13.0.0`. It is not yet published. It adds lazy,
+  script-tag and editor entries; see the [package guide](../../lib/bpmn-plugin/README.md).
 
 The 0.2.0 plugin is registered like this:
 

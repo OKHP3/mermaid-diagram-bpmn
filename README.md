@@ -8,7 +8,7 @@ This repository contains three related assets:
 
 2. **A React playground app** — live parser, SVG renderer, DSL reference, architecture notes, roadmap, Agent Skills browser, and individual skill detail pages. Deployed at [okhp3.github.io/mermaid-diagram-bpmn](https://okhp3.github.io/mermaid-diagram-bpmn/).
 
-3. **BP-SKILL v0.3** — a 15-skill Business Process Agent Skill Suite packaged in the Agent Skills open standard. The repository also carries four supplemental packages outside the 15-skill pipeline. `bpmn-beta` is the visual output layer of a broader business process documentation methodology.
+3. **BP-SKILL v0.3**: a 15-skill Business Process Agent Skill Suite packaged in the Agent Skills open standard. The repository also carries four supplemental packages outside the 15-skill pipeline. `bpmn-beta` is the visual output layer of a broader business process documentation methodology.
 
 ---
 
@@ -23,6 +23,8 @@ This repository contains three related assets:
 | Layout | One column grid across pools and lanes, routed connectors, wrapped labels |
 | Mermaid plugin | 0.2.0 source candidate (`DiagramPlugin`), tested against `mermaid@13.0.0` |
 | Output | SVG in the host theme, and a text view |
+| Loading (0.2.0 source) | `registerPlugins`, lazy entry, script tag, `mermaid render --plugin` |
+| Editors (0.2.0 source) | Errors, hover, rename, completion and outline through Mermaid's language server, with plugins allowed |
 | npm | 0.1.1 published (legacy API). 0.2.0 not published |
 | Upstream Mermaid | Not decided. See [#9252](https://github.com/mermaid-js/mermaid/issues/9252) |
 

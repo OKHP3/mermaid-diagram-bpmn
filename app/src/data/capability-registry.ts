@@ -7,7 +7,7 @@
  * Evidence tiers (in ascending order of verification strength):
  *   packaged        — built .tgz artifact verified in a clean-install smoke test
  *   source-verified — verified via real mermaid.render() in happy-dom integration tests
- *   implemented     — unit-tested; no Mermaid host assertion of its own
+ *   implemented    : unit-tested; no Mermaid host assertion of its own
  *   experimental    — works in playground; stability caveats apply
  *   deferred        — on the roadmap; work not yet started
  *   out-of-scope    — explicitly excluded from v1
@@ -339,6 +339,18 @@ export const PLUGIN_CAPABILITIES: PluginCapability[] = [
     label: 'mermaid.registerPlugins() API',
     tier: 'source-verified',
     evidence: 'bpmn-plugin-integration.test.ts registers with registerPlugins and calls mermaid.render()',
+  },
+  {
+    id: 'lazy-and-script-tag',
+    label: 'Lazy entry, script-tag build and command line (0.2.0 source)',
+    tier: 'implemented',
+    evidence: 'fixtures/plugin-smoke/smoke.mjs checks the packed package',
+  },
+  {
+    id: 'editor-support',
+    label: 'Editor support through the Mermaid language service (0.2.0 source)',
+    tier: 'implemented',
+    evidence: 'bpmn-language.test.ts and the packed consumer',
   },
   {
     id: 'register-external-diagrams',
