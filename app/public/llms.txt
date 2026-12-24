@@ -1,0 +1,27 @@
+# BPMN for Mermaid
+
+> An experimental Mermaid diagram type, `bpmn-beta`, that draws a subset of BPMN 2.0 from plain text, plus fifteen agent skills (BP-SKILL) that capture a business process as a reviewed Markdown record and produce the diagram from it. No full BPMN conformance, no XML interchange, no process execution.
+
+Start with the agent reference. It holds the grammar, the rules the parser does not enforce, a template and the validation loop on one page.
+
+## Guide
+
+- [Agent reference](https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/docs/guide/agents.md): grammar, rules, template, validation loop, what not to claim
+- [Writing diagrams](https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/docs/guide/writing-diagrams.md): every element and flow with examples
+- [Embedding the plugin](https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/docs/guide/embedding.md): Mermaid 13 registration, picture and text output, versions
+- [Capturing a process](https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/docs/guide/process-capture.md): the fifteen skills and the process record lifecycle
+- [Troubleshooting](https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/docs/guide/troubleshooting.md): symptoms, parse errors, validator rules
+- [Guide index](https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/docs/guide/README.md): overview and scope
+
+## Reference
+
+- [Syntax specification](https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/app/docs/dsl-spec.md)
+- [Process record format](https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/docs/pns-schema.md)
+- [Checked examples](https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/docs/guide/examples)
+- [Skills](https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/skills)
+
+## Live
+
+- [Playground](https://okhp3.github.io/mermaid-diagram-bpmn/playground)
+- [Skill browser](https://okhp3.github.io/mermaid-diagram-bpmn/skills)
+- [Walkthroughs](https://okhp3.github.io/mermaid-diagram-bpmn/walkthrough)

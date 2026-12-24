@@ -1,0 +1,13 @@
+Element reference
+
+                                                                                                              ╭───────────────────╮
+                ╭───────────────────╮   ╭─ user ────────────╮   ╭─ service ─────────╮                         │     Collapsed     │    Exclusive?  Option A   ╭─ script ──────────╮   ╭─ receive ─────────╮
+     ( )───────▶│        Task       │──▶│     User task     │──▶│    Service task   │──────────▶(◎)──────────▶│     subprocess    │──────▶<X>────────────────▶│    Script task    │─┬▶│    Receive task   │──────▶(●)
+ Start event    ╰───────────────────╯   ╰───────────────────╯   ╰───────────────────╯    Intermediate event   │                   │        │                  ╰───────────────────╯ │ ╰───────────────────╯    End event
+                                                                     ·                                        ╰────────[+]────────╯        │                                        │
+                                                                     ·                                                                     │                                        │
+                                                                ┌                                                                          │                                        │
+                                                                │  A note explains                                                         │                  ╭─ send ────────────╮ │
+                                                                │       a step                                                             └─────────────────▶│     Send task     │─┘
+                                                                │                                                                                             ╰───────────────────╯
+                                                                └

@@ -1,0 +1,9 @@
+Expense claim
+
+                    ╭─ user ────────────╮    Approved?   Yes   ╭─ service ─────────╮
+       ( )─────────▶│    Review claim   │──────▶<X>───────────▶│     Pay claim     │────────▶(●)
+ Claim submitted    ╰───────────────────╯        │             ╰───────────────────╯      Claim paid
+                                                 │
+                                                 │No           ╭─ send ────────────╮
+                                                 └────────────▶│   Send rejection  │────────▶(●)
+                                                               ╰───────────────────╯    Claim rejected

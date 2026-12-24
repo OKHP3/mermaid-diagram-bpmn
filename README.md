@@ -12,6 +12,15 @@ This repository contains three related assets:
 
 ---
 
+## User guide
+
+New here? Start with the [user guide](docs/guide/README.md). It covers a first
+diagram in five minutes, the full syntax with a picture for each construct,
+embedding the plugin, capturing a process with the skills, and troubleshooting.
+AI agents and the people directing them can use the one-page
+[agent reference](docs/guide/agents.md), also indexed at
+[`llms.txt`](https://okhp3.github.io/mermaid-diagram-bpmn/llms.txt).
+
 ## Current status
 
 **The Mermaid 13 adapter is available from source. The published 0.1.1 package uses the legacy plugin API.**
