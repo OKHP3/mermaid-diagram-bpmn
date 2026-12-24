@@ -188,7 +188,7 @@ export default function SkillsWalkthrough() {
             Rendered as a <code className="font-mono text-xs bg-muted px-1 rounded">bpmn-beta</code> diagram.
             Each box is a BP-SKILL skill. The flow follows the primary handoff sequence —
             see the table below for branch paths and optional tracks.
-            Scroll right to view the full pipeline.
+            Scroll right to view the full pipeline. Click any skill to open its detail page.
           </p>
 
           <div
@@ -202,7 +202,7 @@ export default function SkillsWalkthrough() {
                 source={PIPELINE_BPMN}
                 nodeLinks={PIPELINE_NODE_LINKS}
                 nodeTooltips={PIPELINE_NODE_TOOLTIPS}
-                interactivityHint="Click any skill to open its detail page"
+                interactivityHint={false}
                 accentNodeIds={PIPELINE_EXTENSION_NODE_IDS}
               />
             </div>

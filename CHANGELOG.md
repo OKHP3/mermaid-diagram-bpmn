@@ -51,6 +51,14 @@ in silence now fail with a message, which is the reason for the new minor versio
   written as `-->|yes|`, elements outside lanes, and messages to a pool.
 - Advice in the playground that called join gateways and pools without lanes mistakes.
 - Outlines, small text and buttons on the site that were too faint, and pages that scrolled sideways on a phone.
+
+### Process skills
+- The skills teach the current language, and their checks agree with the plugin's.
+- Gap analysis, future state, question plan and decision model scripts read the whole file. They used to keep only
+  the process ID and report on an empty process.
+- The publication script writes `MANIFEST.yaml` and `APPROVALS.yaml`. It used to print a count.
+- A YAML file that cannot be read stops with the line number. All skills read one PNS shape, and older spellings still work.
+- Every script starts on Windows, in folders with a space in the name, and through links.
 - Four canonical examples that showed incorrect BPMN: default flows leaving a task with only one way out, a
   message leaving a gateway, and service tasks that send messages.
 
