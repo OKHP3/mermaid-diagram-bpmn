@@ -107,6 +107,11 @@ export function inspect(db: BpmnDb, layout: BpmnLayout): { defects: string[]; fl
 
   // ── Flow labels ──
   const labels = layout.edges.flatMap(edge => (edge.label ? [{ edge, rect: labelRect(edge.label) }] : []));
+  const heads = layout.edges.map(edge => {
+    const [p, q] = edge.points.slice(-2);
+    const [dx, dy] = [Math.sign(q.x - p.x), Math.sign(q.y - p.y)];
+    return { edge, rect: { x1: Math.min(q.x, q.x - 10 * dx) - 4 * Math.abs(dy), y1: Math.min(q.y, q.y - 10 * dy) - 4 * Math.abs(dx), x2: Math.max(q.x, q.x - 10 * dx) + 4 * Math.abs(dy), y2: Math.max(q.y, q.y - 10 * dy) + 4 * Math.abs(dx) } };
+  });
   labels.forEach(({ edge, rect }, i) => {
     const name = `the label of ${edge.from} to ${edge.to}`;
     for (const box of layout.nodes) {
@@ -114,6 +119,7 @@ export function inspect(db: BpmnDb, layout: BpmnLayout): { defects: string[]; fl
       if (box.label && overlap(rect, labelRect(box.label), 2)) flaws.push(`${name} touches the name of ${box.id}`);
     }
     for (const other of labels.slice(i + 1)) if (overlap(rect, other.rect, 1)) flaws.push(`${name} touches that of ${other.edge.from} to ${other.edge.to}`);
+    for (const head of heads) if (head.edge.depth === edge.depth && overlap(rect, head.rect, 1)) flaws.push(`${name} covers the arrowhead of ${head.edge.from} to ${head.edge.to}`);
     for (const run of runs) {
       const joined = run.edge.from === edge.from || run.edge.to === edge.to;
       if (run.edge.depth === edge.depth && !joined && overlap(shrink(run.rect, -0.5), rect, 0.2)) flaws.push(`${name} covers flow ${run.edge.from} to ${run.edge.to}`);

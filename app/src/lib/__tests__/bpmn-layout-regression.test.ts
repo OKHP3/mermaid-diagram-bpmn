@@ -15,6 +15,7 @@ import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { parse } from '../bpmn-parser';
 import { layoutGraph } from '../bpmn-layout';
+import { buildScene } from '../bpmn-scene';
 import { inspect } from './support/layout-checks';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -254,6 +255,67 @@ s --> d
 s --> a
 a --> b
 b --> a`;
+
+describe('layoutGraph — messages between the same two ends', () => {
+  const SHOP = 'bpmn-beta\npool shop "Shop" {\ntask t "Check stock"\n}\n';
+  const talk = (...lines: string[]) => {
+    const db = parse(SHOP + lines.join('\n'));
+    return { db, layout: layoutGraph(db) };
+  };
+
+  it.each([
+    ['a pool', ['pool s "Supplier"', 't ~~> s: "availability?"', 's ~~> t: "stock level"']],
+    ['a step', ['pool s "Supplier" {', 'task u "Look it up"', '}', 't ~~> u: "availability?"', 'u ~~> t: "stock level"']],
+    ['a step with a deadline', ['pool s "Supplier"', 'pool x {', 'task w', 'boundary:timer late "2 days" on w', '}', 'w ~~> s: "availability?"', 's ~~> w: "stock level"']],
+  ])('draws a question to %s and its answer side by side', (_, lines) => {
+    const { db, layout } = talk(...lines);
+    const [ask, reply] = layout.edges;
+    expect([ask.points.length, reply.points.length]).toEqual([2, 2]);
+    expect(Math.abs(ask.points[0].x - reply.points[0].x)).toBeCloseTo(14, 1);
+    // Each name stands outside its own line, so no line, arrowhead or name is covered.
+    expect(inspect(db, layout)).toEqual({ defects: [], flaws: [] });
+  });
+
+  it('spreads three messages over the width of the step', () => {
+    const { db, layout } = talk('pool s "Supplier"', 't ~~> s: "availability?"', 's ~~> t: "stock level"', 't ~~> s: "a thank you note for the quick reply"');
+    expect(inspect(db, layout)).toEqual({ defects: [], flaws: [] });
+  });
+
+  it('keeps messages past another pool apart all the way', () => {
+    const { db, layout } = talk('pool m "Middle" {', 'task a', 'task b', 'a --> b', '}', 'pool s "Supplier"', 't ~~> s: "order"', 's ~~> t: "invoice"');
+    const ends = layout.edges.filter(edge => edge.from === 's' || edge.to === 's').map(edge => (edge.to === 's' ? edge.points[edge.points.length - 1] : edge.points[0]));
+    expect(Math.abs(ends[0].x - ends[1].x)).toBeGreaterThan(8);
+    expect(inspect(db, layout)).toEqual({ defects: [], flaws: [] });
+  });
+});
+
+describe('layoutGraph — a gateway with many branches', () => {
+  const ids = ['a', 'b', 'c', 'd', 'e'];
+  const db = parse(['bpmn-beta', 'xor g "Which?"', ...ids.map(id => `task ${id}`), ...ids.map(id => (id === 'e' ? 'g ==> e: "otherwise"' : `g --> ${id}: "${id}"`))].join('\n'));
+  const layout = layoutGraph(db);
+  const edge = (to: string) => layout.edges.find(entry => entry.to === to)!;
+  const row = (id: string) => layout.nodes.find(node => node.id === id)!.y;
+
+  it('hangs them all on one trunk', () => {
+    const gateway = layout.nodes.find(node => node.id === 'g')!;
+    for (const id of ids.slice(1)) expect(edge(id).points.map(point => [point.x, point.y]).slice(0, 2)).toEqual([[gateway.x, gateway.y + 25], [gateway.x, row(id)]]);
+    expect(inspect(db, layout)).toEqual({ defects: [], flaws: [] });
+  });
+
+  it('marks and names the default on the part that is its own', () => {
+    const slash = buildScene(db, layout).items.flatMap(item => item.prims).find(prim => prim.cls === 'bpmn-slash');
+    const heights = (slash as { d: (string | number)[][] }).d.map(step => step[2] as number);
+    expect(Math.min(...heights)).toBeGreaterThan(row('d'));
+    expect(edge('e').label!.y).toBeGreaterThan(row('d'));
+  });
+});
+
+describe('layoutGraph — settings', () => {
+  it('puts a limit on spacing that would make the drawing unusable', () => {
+    const db = parse(fixture('01-linear-process.mmd'));
+    expect(layoutGraph(db, { rankSpacing: 1e9, nodeSpacing: 1e9 }).width).toBeLessThan(5000);
+  });
+});
 
 describe('layoutGraph with rework loops', () => {
   it('ranks the forward path and routes the labeled return above it', () => {

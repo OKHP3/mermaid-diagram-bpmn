@@ -176,7 +176,7 @@ s1 --> sp1 --> e1
 |---|---|---|
 | `-->` | Sequence | Solid line, filled arrowhead |
 | `--> ...: "<label>"` | Conditional sequence | The same with its label, and a small diamond when it is one of several ways out of an activity |
-| `==>` | Default sequence | The same with a slash at the start. The path when no condition on the others holds. |
+| `==>` | Default sequence | The same with a slash at the start, or where it parts from the other branches of a gateway. The path when no condition on the others holds. |
 | `~~>` | Message | Dashed line, open circle at the start, open arrowhead |
 | `---` | Association | Dotted line |
 | `..>` | Association with a direction, for data | Dotted line, open arrowhead |

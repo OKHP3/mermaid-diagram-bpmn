@@ -1,4 +1,5 @@
 import type { DiagramPlugin } from 'mermaid';
+import type {} from './index.js';
 
 /** Register with `mermaid.registerPlugins([bpmnLazy])`. Loads the plugin when a page first needs it. */
 export declare const bpmnLazy: {

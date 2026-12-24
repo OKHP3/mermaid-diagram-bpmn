@@ -396,7 +396,18 @@ function drawFlow(item: BpmnFlow, edge: BpmnLayoutEdge, condition: boolean, k: n
     marks.push({ tag: 'polygon', cls: 'bpmn-condition', points: [first.x, first.y, ...along(first, leave, 8 * k, 4.6 * k), ...along(first, leave, 16 * k), ...along(first, leave, 8 * k, -4.6 * k)] });
     [start.x, start.y] = along(first, leave, 16 * k);
   }
-  if (item.kind === 'default') marks.push(stroke('bpmn-slash', [...along(first, leave, 7 * k, -6 * k), ...along(first, leave, 13 * k, 6 * k)]));
+  if (item.kind === 'default') {
+    // Where branches leave a gateway as one line, the slash stands on the part that is only this one's.
+    let before = edge.own ?? 0;
+    let i = 1;
+    for (; i < points.length - 1; i++) {
+      const length = Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
+      if (before < length - 1) break;
+      before -= length;
+    }
+    const way = unit(points[i - 1], points[i]);
+    marks.push(stroke('bpmn-slash', [...along(points[i - 1], way, before + 7 * k, -6 * k), ...along(points[i - 1], way, before + 13 * k, 6 * k)]));
+  }
   points[0] = start;
   points[points.length - 1] = tip;
   return [{ tag: 'path', cls: `bpmn-flow-${item.kind}`, d: rounded(points, 7 * k) }, ...marks];

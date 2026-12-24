@@ -282,8 +282,9 @@ existing issues, not a claim to make in this repository.
    drifted apart.
 4. **One layout.** All pools and lanes share one column grid, so time reads left to right across the whole
    diagram. Connectors are orthogonal and are routed around shapes. Labels wrap and make room for
-   themselves. The layout is a pure function: the same source always gives the same drawing.
-
+   themselves. The layout is a pure function: the same source always gives the same drawing. The search for
+   connector paths stops at the host's work limit (`limits.maxLayoutWork`). Connectors that are left take a
+   plain path through the channels between shapes, so a very large diagram gets less tidy, never stuck.
 5. **Advice has to be right.** Errors and warnings come from one function that the plugin, the editor facet
    and the workbench share. Only the workbench adds advice on style, and the canonical examples get none.
    It used to call a join gateway and a pool without lanes mistakes, on five of the thirteen examples. Both

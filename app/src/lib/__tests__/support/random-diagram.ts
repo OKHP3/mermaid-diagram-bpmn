@@ -99,3 +99,31 @@ export function randomDiagram(seed: number): string {
   if (pools > 1 && all.length && random() < 0.3) lines.push(`${pick(all).id} ~~> p${int(pools)}: "msg"`);
   return lines.join('\n');
 }
+
+const NOTES = ['order', 'invoice', 'payment advice', 'question', 'answer', 'delivery note and packing list', 'ok', 'availability?'];
+
+/** Two to four participants, some of them empty pools, that send each other named messages, mostly with a reply. */
+export function randomConversation(seed: number): string {
+  const random = seeded(seed + 1e6);
+  const int = (n: number) => Math.floor(random() * n);
+  const lines = ['bpmn-beta'];
+  const ends = Array.from({ length: 2 + int(3) }, (_, p) => {
+    if (p && random() < 0.3) { lines.push(`pool p${p} "Pool ${p}"`); return [`p${p}`]; }
+    const tasks = Array.from({ length: 1 + int(4) }, (_, t) => `t${p}x${t}`);
+    lines.push(`pool p${p} "Pool ${p}" {`, `  start s${p}`, ...tasks.map((id, t) => `  task ${id} "Step ${t}"`), `  end e${p}`, `  s${p} --> ${tasks.join(' --> ')} --> e${p}`, '}');
+    return tasks;
+  });
+  const met = new Set<string>();
+  for (let m = 1 + int(4); m > 0; m--) {
+    const a = int(ends.length);
+    const b = (a + 1 + int(ends.length - 1)) % ends.length;
+    const [from, to] = [ends[a][int(ends[a].length)], ends[b][int(ends[b].length)]];
+    if (met.has(`${from} ${to}`)) continue;
+    met.add(`${from} ${to}`).add(`${to} ${from}`);
+    const send = (x: string, y: string) => lines.push(`${x} ~~> ${y}: "${NOTES[int(NOTES.length)]}"`);
+    send(from, to);
+    if (random() < 0.7) send(to, from);
+    if (random() < 0.2) send(from, to);
+  }
+  return lines.join('\n');
+}

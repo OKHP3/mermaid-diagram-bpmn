@@ -107,6 +107,7 @@ const layoutModel: NonNullable<Plugin['layout']> = (model, ctx) => {
     fontSize: fontSizeOf(ctx),
     nodeSpacing: positive(config.nodeSpacing),
     rankSpacing: positive(config.rankSpacing),
+    maxWork: ctx.limits.maxLayoutWork,
   });
 };
 

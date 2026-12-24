@@ -18,3 +18,10 @@ export interface BpmnConfig {
   /** Scale down to the width of the page. Default true. */
   useMaxWidth?: boolean;
 }
+
+declare module 'mermaid' {
+  interface MermaidConfig {
+    /** Options for bpmn-beta diagrams. */
+    bpmn?: BpmnConfig;
+  }
+}

@@ -83,7 +83,9 @@
     "@types/node": "catalog:",
     "vite": "catalog:"
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/browser.js"
+  ],
   "publishConfig": {
     "registry": "https://registry.npmjs.org",
     "access": "public"
