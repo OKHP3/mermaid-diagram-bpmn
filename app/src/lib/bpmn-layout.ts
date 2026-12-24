@@ -361,6 +361,17 @@ function measureExtents(box: Box, style: Style) {
 
 // ── Columns ───────────────────────────────────────────────────────────────────
 
+/**
+ * The flows that BPMN draws with a small diamond: labeled, and out of an activity that
+ * has another way out (8.4.13). A label on the only way out is just its name.
+ */
+export function conditionsOf(db: BpmnDb): Set<string> {
+  const activities = new Set(db.getNodes().filter(({ kind }) => kind === 'task' || kind === 'subprocess' || kind === 'call').map(({ id }) => id));
+  const sequence = db.getFlows().filter(({ kind, source }) => kind !== 'message' && kind !== 'association' && activities.has(source));
+  return new Set([...groupBy(sequence, flow => flow.source).values()]
+    .flatMap(flows => (flows.length > 1 ? flows.filter(flow => flow.kind === 'conditional') : [])).map(flow => flow.id));
+}
+
 function groupBy<T, K>(items: readonly T[], key: (item: T) => K): Map<K, T[]> {
   const groups = new Map<K, T[]>();
   for (const item of items) {
@@ -892,13 +903,12 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
 
   // Room for flow labels, on the longest horizontal run of each connector.
   const flowLabels = new Map<number, FlowLabel>();
+  const conditions = conditionsOf(db);
   for (const link of [...links, ...poolLinks]) {
     if (!link.flow.label) continue;
     const wrapped = wrapText(link.flow.label, 104 * k, small, style.measureFlowLabel);
     // The marks at the start of a connector: a diamond, a circle, or a slash.
-    const source = boxes.get(link.flow.source)?.node.kind;
-    const activity = source === 'task' || source === 'subprocess' || source === 'call';
-    const lead = (link.flow.kind === 'conditional' && activity ? 18 : link.flow.kind === 'default' ? 16 : link.flow.kind === 'message' ? 10 : 0) * k;
+    const lead = (conditions.has(link.flow.id) ? 18 : link.flow.kind === 'default' ? 16 : link.flow.kind === 'message' ? 10 : 0) * k;
     flowLabels.set(link.index, { ...wrapped, height: wrapped.lines.length * small * LINE_HEIGHT, lead });
   }
   for (const link of links) {

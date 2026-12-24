@@ -149,7 +149,7 @@ version scheme in roadmap, changelog, or UI copy.
 
 ## DEC-020: `experimental` flag on BpmnExample entries
 
-**Status:** Accepted
+**Status:** Superseded by DEC-028 (2026-12-23). The layout limitations it warned about are gone, and so are the flag, the badge and the callout.
 
 The `BpmnExample` interface carries an optional `experimental?: boolean` field. Examples marked experimental display a flask badge in the Playground tab selector and a warning callout explaining known layout limitations. This lets pool/lane examples live in the live selector without misleading users about rendering quality.
 
@@ -283,6 +283,11 @@ existing issues, not a claim to make in this repository.
 4. **One layout.** All pools and lanes share one column grid, so time reads left to right across the whole
    diagram. Connectors are orthogonal and are routed around shapes. Labels wrap and make room for
    themselves. The layout is a pure function: the same source always gives the same drawing.
+
+5. **Advice has to be right.** Errors and warnings come from one function that the plugin, the editor facet
+   and the workbench share. Only the workbench adds advice on style, and the canonical examples get none.
+   It used to call a join gateway and a pool without lanes mistakes, on five of the thirteen examples. Both
+   are ordinary BPMN. A rule that fires on a correct diagram teaches authors to ignore the others.
 
 **Rationale for writing the layout here:** Mermaid's `swimlane` layout is not a public contract for external
 plugins yet, and a dependency such as ELK would add far more code than this file. `AGENTS.md` also rules out

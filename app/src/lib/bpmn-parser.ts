@@ -729,20 +729,22 @@ export function parseSource(source: string): ParsedSource {
   if (!headerSeen && source.trim()) report('MISSING_HEADER', 'The first line must be bpmn-beta.', { start: 0, end: 0 }, 'error', 1);
 
   const activities = new Map(db.getNodes().map(node => [node.id, node]));
-  for (const { parentId } of db.getNodes()) {
-    const parent = parentId === undefined ? undefined : activities.get(parentId);
-    if (parent) parent.expanded = true;
-  }
   for (const { node, host, line: on, at: where } of boundaries) {
     const target = node.attachedTo === undefined ? undefined : activities.get(node.attachedTo);
     if (target && (target.kind === 'task' || target.kind === 'subprocess' || target.kind === 'call')) {
+      // It stands where its host stands, also when it is written in the host's own block.
       Object.assign(node, { laneId: target.laneId, poolId: target.poolId, parentId: target.parentId });
+      if (node.groupId !== target.groupId) node.groupId = target.groupId;
       continue;
     }
     report('BOUNDARY_WITHOUT_HOST', host
       ? `"${host.text}" is not a task, subprocess or call. A boundary event attaches to an activity.`
       : `A boundary event needs an activity to sit on: boundary:timer ${node.id} on t1 "2 days".`, host ?? where, 'error', on);
     node.attachedTo = undefined;
+  }
+  for (const { parentId } of db.getNodes()) {
+    const parent = parentId === undefined ? undefined : activities.get(parentId);
+    if (parent) parent.expanded = true;
   }
 
   issues.sort((a, b) => a.start - b.start);

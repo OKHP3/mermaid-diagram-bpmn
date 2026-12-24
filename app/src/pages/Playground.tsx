@@ -5,7 +5,6 @@ import { EXPORT_THEME, getStyles } from "@/lib/bpmn-styles";
 import {
   AlertCircle,
   TriangleAlert,
-  FlaskConical,
   ZoomIn,
   ZoomOut,
   Maximize2,
@@ -21,10 +20,10 @@ import {
   parseShareParams,
   SHARE_SOURCE_LIMIT,
 } from "@/lib/url-share";
-import { parse, ParseError } from "@/lib/bpmn-parser";
+import { analyze } from "@/lib/bpmn-analyze";
+import { parseSource } from "@/lib/bpmn-parser";
 import { lint } from "@/lib/bpmn-lint";
-import type { LintWarning } from "@/lib/bpmn-lint";
-import { validate } from "@/lib/bpmn-validate";
+import { STYLE_ADVICE, validate } from "@/lib/bpmn-validate";
 import { trackEvent } from "@/lib/analytics";
 import { useWorkbenchDrafts, type WorkbenchDraft } from "@/hooks/useWorkbenchDrafts";
 import { WorkbenchDrafts } from "@/components/WorkbenchDrafts";
@@ -36,64 +35,40 @@ const EDITOR_PADDING_PX = 16;
 const EDITOR_LINE_HEIGHT_PX = 23;
 const URL_SYNC_DEBOUNCE_MS = 400;
 
-interface ErrorInfo {
-  /** Human-readable error message; already contains "Line N: " prefix when the
-   *  parser knows the offending line. */
-  message: string;
-  /** 1-based source line number when a `ParseError` carries it; undefined
-   *  for non-positional errors (e.g. "no nodes found"). */
-  line?: number;
-}
-
-interface SourceDiagnostics {
-  parseError: ErrorInfo | null;
-  allWarnings: DiagnosticWarning[];
-  labels?: { id: string; label: string }[];
-}
-
-/**
- * Parse source once, then derive both hard-error state and advisory diagnostics
- * from the same BpmnDb. Hard parse errors take precedence over warnings.
- */
-function getSourceDiagnostics(source: string): SourceDiagnostics {
-  try {
-    const db = parse(source);
-    const nodes = db.getNodes();
-    if (nodes.length === 0 && source.trim().length > 10) {
-      return {
-        parseError: {
-          message: "No nodes found. Check your syntax — each node must be on its own line.",
-        },
-        allWarnings: [],
-      };
-    }
-    if (nodes.length === 0) {
-      return { parseError: null, allWarnings: [] };
-    }
-    const lintWarns: LintWarning[] = lint(db);
-    const validationErrs = validate(db);
-    return {
-      parseError: null,
-      labels: nodes.map(node => ({ id: node.id, label: node.label || node.id })),
-      allWarnings: [
-        ...lintWarns,
-        ...validationErrs.map(e => ({ code: e.code, message: e.message, nodeId: e.nodeId, sourceLine: e.line })),
-      ],
-    };
-  } catch (e) {
-    if (e instanceof ParseError) {
-      return { parseError: { message: e.message, line: e.line }, allWarnings: [] };
-    }
-    return { parseError: { message: (e as Error).message }, allWarnings: [] };
-  }
-}
-
-/** Shape shared by lint warnings and validation errors for display purposes. */
-interface DiagnosticWarning {
+interface Problem {
   code: string;
   message: string;
   nodeId?: string;
-  sourceLine?: number;
+  /** 1-based source line. Absent when the problem is about the whole diagram. */
+  line?: number;
+  /** What to select in the editor, as offsets into the source. */
+  range?: { start: number; end: number };
+}
+
+/**
+ * What is wrong with a source. Errors and rule warnings come from the function that the Mermaid
+ * plugin uses, so a diagram that is fine here is fine there. Advice on style is added for authors.
+ */
+function diagnose(source: string): { errors: Problem[]; warnings: Problem[]; labels: { id: string; label: string }[] } {
+  const { db, diagnostics } = analyze(source, 0);
+  const found = (wanted: "error" | "warning"): Problem[] => diagnostics
+    .filter(({ severity }) => severity === wanted)
+    .map(({ code, message, range }) => ({ code, message, range, line: source.slice(0, range.start).split(/\r\n?|\n/).length }));
+  const errors = found("error");
+  const nodes = db.getNodes();
+  if (!errors.length && !nodes.length && !db.getPools().length && source.trim().length > 10) {
+    errors.push({ code: "NO_NODES", message: 'No nodes found. Put each element on a line of its own, such as: task t1 "Check order"' });
+  }
+  if (errors.length) return { errors, warnings: [], labels: [] };
+  return {
+    errors,
+    warnings: [
+      ...found("warning"),
+      ...lint(db).map(({ code, message, nodeId, sourceLine }) => ({ code, message, nodeId, line: sourceLine })),
+      ...validate(db).filter(({ code }) => STYLE_ADVICE.has(code)),
+    ],
+    labels: nodes.map(node => ({ id: node.id, label: node.label || node.id })),
+  };
 }
 
 /**
@@ -128,6 +103,19 @@ function toFilenameSlug(name: string): string {
 
 type WorkspaceView = "diagram" | "source" | "split";
 
+function ErrorRow({ problem, onGo }: { problem: Problem; onGo: (problem: Problem) => void }) {
+  return (
+    <div className="workbench-error">
+      {problem.line != null && (
+        <button type="button" onClick={() => onGo(problem)} aria-label={`Go to line ${problem.line} for ${problem.code}`}>
+          Line {problem.line}
+        </button>
+      )}
+      <span>{problem.message}</span>
+    </div>
+  );
+}
+
 export default function Playground({ processSession }: { processSession?: { source: string; onChange: (source: string) => void } } = {}) {
   const embedded = Boolean(processSession);
   useEffect(() => {
@@ -155,6 +143,12 @@ export default function Playground({ processSession }: { processSession?: { sour
   const [editorScrollTop, setEditorScrollTop] = useState(0);
   const sourceEditorRef = useRef<HTMLTextAreaElement>(null);
   const [activeLintWarningLine, setActiveLintWarningLine] = useState<number | null>(null);
+
+  const { errors, warnings, labels } = useMemo(() => diagnose(source), [source]);
+  const hasErrors = errors.length > 0;
+  // The last source without errors stays on the canvas while the author is typing.
+  const [drawn, setDrawn] = useState<string | null>(null);
+  if (!hasErrors && drawn !== source) setDrawn(source);
 
   // copy state: 'idle' | 'copied' | 'error'
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
@@ -190,12 +184,8 @@ export default function Playground({ processSession }: { processSession?: { sour
         svg.setAttribute("viewBox", `${bounds.x - padding} ${bounds.y - padding} ${bounds.width + padding * 2} ${bounds.height + padding * 2}`);
       }
     } catch { /* Hidden SVGs can lack geometry; retain the renderer viewport. */ }
-  }, [source, workspaceView]);
+  }, [drawn, workspaceView]);
 
-  const { parseError, allWarnings, labels = [] } = useMemo(
-    () => getSourceDiagnostics(source),
-    [source],
-  );
   const activeExampleDef = BPMN_EXAMPLES.find(e => e.id === activeExample);
 
   const scrollEditorToLine = useCallback((line: number, focusEditor = false) => {
@@ -207,10 +197,18 @@ export default function Playground({ processSession }: { processSession?: { sour
       0,
       lineTop - (editor.clientHeight - EDITOR_LINE_HEIGHT_PX) / 2,
     );
+    if (focusEditor) editor.focus({ preventScroll: true });
     editor.scrollTop = targetScrollTop;
     setEditorScrollTop(targetScrollTop);
-    if (focusEditor) editor.focus();
   }, []);
+
+  /** Takes the author to a problem, with the text it is about selected. */
+  function goTo({ line, range }: Problem) {
+    if (line == null) return;
+    const start = range?.start ?? source.split("\n").slice(0, line - 1).join("\n").length + (line > 1 ? 1 : 0);
+    sourceEditorRef.current?.setSelectionRange(start, range?.end ?? start);
+    scrollEditorToLine(line, true);
+  }
 
   // Hydrate arbitrary ?src= links after the Compression Streams API decodes
   // them. A user edit or example selection always wins over a late decode.
@@ -221,6 +219,7 @@ export default function Playground({ processSession }: { processSession?: { sour
 
     void parseShareParams(search).then(shared => {
       if (disposed || userChangedSourceRef.current || shared?.kind !== 'source') return;
+      setDrawn(null);
       setSource(shared.source);
       setActiveExample(null);
     });
@@ -236,12 +235,13 @@ export default function Playground({ processSession }: { processSession?: { sour
     setActiveLintWarningLine(null);
   }, [source]);
 
-  // Position the editor at a parser-reported line without moving keyboard focus.
-  // The stripe itself is rendered in a sibling layer and follows textarea scrolling.
+  // Show the first error of a diagram that was opened with one. Never while the author is
+  // typing: renaming an element breaks the flows below it until the last letter is there.
+  const firstErrorLine = errors[0]?.line;
   useEffect(() => {
-    if (parseError?.line == null) return;
-    scrollEditorToLine(parseError.line);
-  }, [parseError?.line, scrollEditorToLine]);
+    if (firstErrorLine == null || document.activeElement === sourceEditorRef.current) return;
+    scrollEditorToLine(firstErrorLine);
+  }, [firstErrorLine, scrollEditorToLine]);
 
   // ── Pan / zoom state ────────────────────────────────────────────────────────
   const [viewState, setViewState] = useState({ scale: 1, tx: 0, ty: 0 });
@@ -507,6 +507,7 @@ export default function Playground({ processSession }: { processSession?: { sour
       drafts.start();
       userChangedSourceRef.current = true;
       cancelPendingSourceUrlSync();
+      setDrawn(null);
       setSource(ex.source);
       setActiveExample(ex.id);
       setActiveLintWarningLine(null);
@@ -544,6 +545,7 @@ export default function Playground({ processSession }: { processSession?: { sour
     if (activeExample === null && !drafts.save(source)
       && !window.confirm("This draft could not be saved. Download its source before restoring other work. Restore anyway?")) return;
     drafts.start();
+    setDrawn(null);
     handleSourceChange(value);
     setActiveExample(example);
     resetView();
@@ -619,11 +621,8 @@ export default function Playground({ processSession }: { processSession?: { sour
     }
     let slug = activeExampleDef ? toFilenameSlug(activeExampleDef.name) : "diagram";
     if (!activeExampleDef) {
-      try {
-        slug = toFilenameSlug(parse(source).getAccTitle() ?? "diagram");
-      } catch {
-        // A download should remain available while the author is fixing invalid source.
-      }
+      const { db } = parseSource(source);
+      slug = toFilenameSlug(db.getDiagramTitle() || db.getAccTitle() || "diagram");
     }
     const filename = `${slug}.mmd`;
     const blob = new Blob([source], { type: "text/plain" });
@@ -700,7 +699,7 @@ export default function Playground({ processSession }: { processSession?: { sour
         {!processSession && <label className="workbench-example-label">Try an example
           <select data-testid="select-example" value={activeExample ?? ""} onChange={e => selectExample(e.target.value)}>
             <option value="" disabled>Your draft</option>
-            {BPMN_EXAMPLES.map(ex => <option key={ex.id} value={ex.id}>{ex.name}{ex.experimental ? " (experimental)" : ""}</option>)}
+            {BPMN_EXAMPLES.map(ex => <option key={ex.id} value={ex.id}>{ex.name}</option>)}
           </select>
         </label>}
       </div>
@@ -791,7 +790,7 @@ export default function Playground({ processSession }: { processSession?: { sour
             {/* SVG export button */}
             <button
               onClick={handleExportSvg}
-              disabled={!!parseError || !source.trim()}
+              disabled={hasErrors || !source.trim()}
               aria-label={
                 svgExportState === "done"
                   ? "SVG downloaded"
@@ -800,7 +799,7 @@ export default function Playground({ processSession }: { processSession?: { sour
               data-testid="button-export-svg"
               title="Download rendered diagram as SVG"
               className={`flex items-center gap-1 px-2 py-1 rounded text-xs transition-colors ${
-                !!parseError || !source.trim()
+                hasErrors || !source.trim()
                   ? "text-muted-foreground/40 cursor-not-allowed"
                   : svgExportState === "done"
                     ? "text-emerald-600 dark:text-emerald-400"
@@ -835,23 +834,12 @@ export default function Playground({ processSession }: { processSession?: { sour
       {previousWork && <div className="workbench-notice" role="status">Previous work is available.
         <button className="workbench-action" onClick={() => restoreSource(previousWork.source, previousWork.example)}>Undo example change</button>
       </div>}
-      {workspaceView === "diagram" && (parseError || allWarnings.length > 0) && <div className="workbench-notice" role="status">
-        <span>{parseError ? parseError.message : `${allWarnings.length} process warnings to review.`}</span>
+      {workspaceView === "diagram" && (hasErrors || warnings.length > 0) && <div className="workbench-notice" role="status">
+        <span>{hasErrors
+          ? `${errors[0].line ? `Line ${errors[0].line}: ` : ""}${errors[0].message}${errors.length > 1 ? ` (and ${errors.length - 1} more)` : ""}`
+          : `${warnings.length} process ${warnings.length === 1 ? "warning" : "warnings"} to review.`}</span>
         <button className="workbench-action" onClick={() => changeView("source")}>Review source</button>
       </div>}
-
-      {/* Experimental notice */}
-      {activeExampleDef?.experimental && (
-        <div
-          className="px-4 sm:px-6 py-2 flex items-center gap-2 text-xs forge-experimental-notice"
-        >
-          <FlaskConical size={11} className="text-amber-600 shrink-0" />
-          <span className="text-foreground/80">
-            <span className="font-semibold text-foreground">Experimental support.</span>
-            {" "}Pools and lanes render with known layout limitations — cross-lane flow ordering and message flow routing are approximate.
-          </span>
-        </div>
-      )}
 
       {/* Two-panel workspace */}
       <div id="workbench-panels" role="tabpanel" aria-labelledby={`workspace-tab-${workspaceView}`} className="workbench-panels">
@@ -866,24 +854,24 @@ export default function Playground({ processSession }: { processSession?: { sour
 
             <div className="ml-auto flex items-center gap-1">
               {/* Parse error badge */}
-              {parseError && (
+              {hasErrors && (
                 <span
                   className="flex items-center gap-1 text-xs forge-parse-error-text"
                   data-testid="text-parse-error"
                 >
                   <AlertCircle size={11} />
-                  Parse error
+                  {errors.length === 1 ? "1 error" : `${errors.length} errors`}
                 </span>
               )}
 
               {/* Lint warning badge — shown when there are advisory warnings but no hard parse error */}
-              {!parseError && allWarnings.length > 0 && (
+              {warnings.length > 0 && (
                 <span
                   className="flex items-center gap-1 text-xs text-amber-600 dark:text-amber-400"
                   data-testid="badge-lint-warnings"
                 >
                   <TriangleAlert size={11} />
-                  {allWarnings.length === 1 ? "1 warning" : `${allWarnings.length} warnings`}
+                  {warnings.length === 1 ? "1 warning" : `${warnings.length} warnings`}
                 </span>
               )}
             </div>
@@ -892,7 +880,7 @@ export default function Playground({ processSession }: { processSession?: { sour
           {/* Lint warning panel — advisory; shown alongside the rendered diagram.
               It sits below the editor toolbar so authors can see it without
               scrolling the workspace. */}
-          {!parseError && allWarnings.length > 0 && (
+          {warnings.length > 0 && (
             <div
               role="status"
               aria-live="polite"
@@ -903,36 +891,36 @@ export default function Playground({ processSession }: { processSession?: { sour
               <div className="px-3 py-1.5 flex items-center gap-1.5 border-b border-amber-200/60 dark:border-amber-700/40">
                 <TriangleAlert size={11} className="text-amber-600 dark:text-amber-400 shrink-0" />
                 <span className="text-xs font-semibold text-amber-700 dark:text-amber-300 uppercase tracking-wide">
-                  {allWarnings.length === 1 ? "1 Warning" : `${allWarnings.length} Warnings`}
+                  {warnings.length === 1 ? "1 Warning" : `${warnings.length} Warnings`}
                 </span>
                 <span className="ml-1 text-xs text-amber-600/70 dark:text-amber-400/70 font-normal">
                   · diagram still renders
                 </span>
               </div>
               <ul className="py-1" aria-label="Lint warnings">
-                {allWarnings.map((w, i) => (
+                {warnings.map((w, i) => (
                   <li
                     key={w.code + (w.nodeId ?? '') + i}
                     data-testid={`lint-warning-${w.code}-${w.nodeId ?? i}`}
-                    {...(w.sourceLine != null ? { "data-lint-warning-line": w.sourceLine } : {})}
+                    {...(w.line != null ? { "data-lint-warning-line": w.line } : {})}
                     className="px-3 py-1 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2"
                   >
                     <span className="shrink-0 mt-0.5 text-amber-500 dark:text-amber-400 font-mono text-[10px] leading-4 select-none">
                       ▸
                     </span>
                     <span className="min-w-0 flex-1">{w.message}</span>
-                    {w.sourceLine != null && (
+                    {w.line != null && (
                       <button
                         type="button"
                         onClick={() => {
-                          setActiveLintWarningLine(w.sourceLine!);
-                          scrollEditorToLine(w.sourceLine!, true);
+                          setActiveLintWarningLine(w.line!);
+                          goTo(w);
                         }}
                         className="shrink-0 rounded px-1 py-0.5 font-mono text-[10px] font-semibold text-amber-700 underline decoration-amber-500/70 underline-offset-2 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-amber-300 dark:hover:bg-amber-900/40"
-                        aria-label={`Go to line ${w.sourceLine} for ${w.code}`}
+                        aria-label={`Go to line ${w.line} for ${w.code}`}
                         data-testid={`button-lint-warning-line-${w.code}-${w.nodeId ?? i}`}
                       >
-                        Line {w.sourceLine}
+                        Line {w.line}
                       </button>
                     )}
                   </li>
@@ -962,20 +950,21 @@ export default function Playground({ processSession }: { processSession?: { sour
             className="relative flex-1 min-h-0 overflow-hidden forge-code-panel"
             data-testid="source-editor-viewport"
           >
-            {parseError?.line != null && (
+            {[...new Set(errors.map(({ line }) => line))].map((line, i) => line != null && (
               <div
+                key={line}
                 aria-hidden="true"
                 className="forge-editor-error-line absolute left-0 right-0 pointer-events-none"
-                data-testid="editor-error-line-highlight"
-                data-error-line={parseError.line}
+                data-testid={i === 0 ? "editor-error-line-highlight" : undefined}
+                data-error-line={line}
                 style={{
-                  top: `${EDITOR_PADDING_PX + (parseError.line - 1) * EDITOR_LINE_HEIGHT_PX}px`,
+                  top: `${EDITOR_PADDING_PX + (line - 1) * EDITOR_LINE_HEIGHT_PX}px`,
                   height: `${EDITOR_LINE_HEIGHT_PX}px`,
                   transform: `translateY(-${editorScrollTop}px)`,
                 }}
               />
-            )}
-            {!parseError && activeLintWarningLine != null && (
+            ))}
+            {!hasErrors && activeLintWarningLine != null && (
               <div
                 aria-hidden="true"
                 className="forge-editor-warning-line absolute left-0 right-0 pointer-events-none"
@@ -1002,16 +991,23 @@ export default function Playground({ processSession }: { processSession?: { sour
               style={{ lineHeight: `${EDITOR_LINE_HEIGHT_PX}px` }}
             />
           </div>
-          {parseError && (
-            <div
-              role="alert"
-              aria-live="polite"
-              aria-atomic="true"
-              className="px-4 py-2 border-t text-xs font-mono forge-parse-error-bar"
-              data-testid="text-parse-error-detail"
-              {...(parseError.line != null ? { "data-parse-error-line": parseError.line } : {})}
-            >
-              {parseError.message}
+          {hasErrors && (
+            <div className="workbench-errors border-t text-xs font-mono forge-parse-error-bar" data-testid="div-errors">
+              {/* Only the first error is announced. Reading all of them out on every key press would not help. */}
+              <div
+                role="alert"
+                aria-live="polite"
+                aria-atomic="true"
+                data-testid="text-parse-error-detail"
+                {...(errors[0].line != null ? { "data-parse-error-line": errors[0].line } : {})}
+              >
+                <ErrorRow problem={errors[0]} onGo={goTo} />
+              </div>
+              {errors.length > 1 && (
+                <ul aria-label="More errors">
+                  {errors.slice(1).map((problem, i) => <li key={i}><ErrorRow problem={problem} onGo={goTo} /></li>)}
+                </ul>
+              )}
             </div>
           )}
 
@@ -1023,10 +1019,12 @@ export default function Playground({ processSession }: { processSession?: { sour
           {/* Preview toolbar */}
           <div className="flex items-center gap-2 px-3 py-1.5 border-b border-border bg-muted/30 shrink-0">
             <span className="forge-eyebrow">Diagram preview</span>
-            {activeExampleDef?.experimental && (
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-amber-300 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 text-xs font-medium">
-                <FlaskConical size={9} />
-                Experimental
+            {hasErrors && drawn !== null && (
+              <span
+                className="px-2 py-0.5 rounded-full border border-amber-300 bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400 text-xs font-medium"
+                data-testid="badge-last-valid"
+              >
+                Last version without errors
               </span>
             )}
 
@@ -1088,10 +1086,16 @@ export default function Playground({ processSession }: { processSession?: { sour
                 height: "100%",
               }}
             >
-              <div ref={svgContainerRef} className="workbench-renderer" style={{ width: "100%", height: "100%" }}>
-                <BpmnRenderer source={source} />
+              <div ref={svgContainerRef} className="workbench-renderer" style={{ width: "100%", height: "100%", opacity: hasErrors ? 0.5 : undefined }}>
+                {drawn !== null && <BpmnRenderer source={drawn} />}
               </div>
             </div>
+
+            {drawn === null && (
+              <p className="absolute inset-0 flex items-center justify-center p-6 text-sm text-center text-muted-foreground" data-testid="text-no-drawing">
+                The diagram appears here when the source has no errors.
+              </p>
+            )}
 
             {/* Affordance hint — always visible; closes TD-016 */}
             <div
@@ -1110,19 +1114,9 @@ export default function Playground({ processSession }: { processSession?: { sour
           <div className="max-w-7xl mx-auto">
             <p className="text-xs text-muted-foreground">
               <span className="font-semibold text-foreground">{activeExampleDef.name}</span>
-              {" — "}
+              {": "}
               {activeExampleDef.description}
-              {activeExampleDef.experimental && (
-                <span className="ml-2 text-amber-600 font-medium">· Experimental support — layout approximations apply.</span>
-              )}
             </p>
-            {(activeExampleDef.supportedSemantics || activeExampleDef.deferredSemantics) && (
-              <p className="mt-1 text-[11px] text-muted-foreground/70">
-                <span className="font-semibold text-foreground/80">Illustrative evidence:</span>{" "}
-                supports {activeExampleDef.supportedSemantics?.join(", ")}.
-                {" "}Deferred here: {activeExampleDef.deferredSemantics?.join(", ")}.
-              </p>
-            )}
           </div>
         </div>
       )}
