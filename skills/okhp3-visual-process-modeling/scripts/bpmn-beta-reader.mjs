@@ -154,6 +154,8 @@ export function readBpmnBeta(source) {
 
   const report = (code, message, extra = {}) => issues.push({ severity: 'error', code, message, line, ...extra });
   const warn = (code, message, extra = {}) => report(code, message, { severity: 'warning', ...extra });
+  // The space keeps a made-up id apart from anything an author can write.
+  const generatedId = (keyword) => `${keyword} ${(counters[keyword] = (counters[keyword] ?? 0) + 1)}`;
   const inside = (type) => stack.findLast((block) => block.type === type);
   const claim = (space, id) => {
     const key = `${space}\0${id}`;
@@ -212,9 +214,9 @@ export function readBpmnBeta(source) {
       if (keyword === 'pool' && stack.length) report('NESTED_POOL', 'A pool cannot be inside another block.');
       if (keyword === 'lane') {
         if (inside('lane')) report('NESTED_LANE', 'Lanes are one level deep.');
-        else if (!pool) report('LANE_OUTSIDE_POOL', 'A lane must be inside a pool block: pool p1 "Name" { lane l1 "Role" { ... } }.');
+        else if (!pool) report(brace ? 'LANE_OUTSIDE_POOL' : 'OTHER_SPELLING', 'A lane must be inside a pool block: pool p1 "Name" { lane l1 "Role" { ... } }.');
       }
-      const name = id ?? `${keyword}-${(counters[keyword] = (counters[keyword] ?? 0) + 1)}`;
+      const name = id ?? generatedId(keyword);
       if (id) claim(keyword === 'lane' ? `lane:${pool?.id}` : keyword === 'pool' ? 'pool' : 'node', id);
       const entry = { id: name, label: label ?? id ?? '', line };
       if (keyword === 'pool') pools.push(entry);
@@ -226,7 +228,7 @@ export function readBpmnBeta(source) {
       return;
     }
 
-    const name = id ?? `${keyword}-${(counters[keyword] = (counters[keyword] ?? 0) + 1)}`;
+    const name = id ?? generatedId(keyword);
     if (id && !claim('node', id)) return;
     const kind = EVENTS.includes(keyword) ? 'event' : GATEWAYS[keyword] ? 'gateway' : keyword;
     const lane = inside('lane');
@@ -291,9 +293,8 @@ export function readBpmnBeta(source) {
     }
   }
 
-  for (const raw of String(source).split('\n')) {
+  for (const text of String(source).split(/\r\n?|\n/)) {
     line++;
-    const text = raw.replace(/\r$/, '');
     const body = text.trim();
     const indent = text.length - text.trimStart().length;
     if (skipTo) {

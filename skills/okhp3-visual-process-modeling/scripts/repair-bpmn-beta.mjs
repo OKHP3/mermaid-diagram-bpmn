@@ -26,8 +26,8 @@ const TRIGGER_WORDS = /^(none|message|timer|conditional|signal|error|escalation|
  */
 export function repairBpmnBeta(source) {
   const repairs = [];
-  const eol = source.includes('\r\n') ? '\r\n' : '\n';
-  const lines = source.split(/\r?\n/);
+  const eol = /\r\n?|\n/.exec(source)?.[0] ?? '\n';
+  const lines = source.split(/\r\n?|\n/);
   const edit = (i, next, rule, what) => {
     if (next === lines[i]) return;
     lines[i] = next;

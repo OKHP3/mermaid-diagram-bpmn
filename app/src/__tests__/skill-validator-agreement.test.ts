@@ -83,6 +83,14 @@ const awkward: [string, string][] = [
   ['direction', 'bpmn-beta TB\ntask a'],
 ];
 
+/** The application also reads a looser spelling. The skills report it on purpose. */
+const otherSpelling: [string, string][] = [
+  ['block without braces', d('pool p "P"', '  task a')],
+  ['lane without braces or pool', d('lane l "L"', '  task a')],
+  ['dashed message arrow', d('pool p', 'pool q', 'p -.-> q')],
+  ['hash trace line', d('# pns:act-001', 'task a')],
+];
+
 const EXTRA = 'DEFAULT_FLOW_ALONE';
 
 function app(source: string) {
@@ -136,6 +144,27 @@ describe('portable skill reader agrees with the application parser', () => {
   it.each(broken)('rejects: %s', (_name, source) => {
     expect(app(source).valid).toBe(false);
     expect(portable(source).valid).toBe(false);
+  });
+});
+
+describe('spelling the skills do not read', () => {
+  it.each(otherSpelling)('reports: %s', (_name, source) => {
+    expect(readBpmnBeta(source).issues.map((i: { code: string }) => i.code)).toContain('OTHER_SPELLING');
+  });
+});
+
+describe('line endings', () => {
+  const source = awkward[1][1];
+  it.each([['CRLF', '\r\n'], ['lone CR', '\r']])('%s reads like LF', (_name, eol) => {
+    expect(readBpmnBeta(source.replaceAll('\n', eol))).toEqual(readBpmnBeta(source));
+  });
+  // The parser on main before the 1.3 engine splits on \n only.
+  const parserReadsCr = parseSource('bpmn-beta\rtask a').issues.length === 0;
+  it.runIf(parserReadsCr)('agrees with the parser on lone CR', () => {
+    for (const [, text] of examples) {
+      const cr = text.replace(/\r?\n/g, '\r');
+      expect(portable(cr)).toEqual(app(cr));
+    }
   });
 });
 

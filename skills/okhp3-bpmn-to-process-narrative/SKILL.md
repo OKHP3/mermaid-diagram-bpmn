@@ -111,7 +111,7 @@ If `scripts/reverse-bpmn-beta.mjs` cannot run, walk the diagram by hand against 
 
 ## Handoff instruction
 
-Pass the reconstructed `pns.yaml` to a human reviewer or to `okhp3-elicitation-interviews` to close the `open_questions` this skill raises — never straight to `okhp3-process-validation-scoring` (see Known limitations). Once genuinely elicited and validated (score ≥ 70/75 per the normal pipeline), the resulting `pns.yaml` can flow through the rest of the suite exactly as any other PNS would, including back through `okhp3-visual-process-modeling` for a clean, `%% pns:`-traced regeneration of the diagram.
+Pass the reconstructed `pns.yaml` to a human reviewer or to `okhp3-elicitation-interviews` to close the `open_questions` this skill raises, never straight to `okhp3-process-validation-scoring` (see Known limitations). Once genuinely elicited and validated (score ≥ 70/75 per the normal pipeline), the resulting `pns.yaml` can flow through the rest of the suite exactly as any other PNS would, including back through `okhp3-visual-process-modeling` for a clean, `%% pns:`-traced regeneration of the diagram.
 
 ---
 

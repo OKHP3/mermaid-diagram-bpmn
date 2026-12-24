@@ -20,12 +20,12 @@ export function normalizeBpmnBeta(bpmnBetaCode) {
       changes: [`Not normalized: fix ${errors.length} error(s) first (see validate-bpmn-beta.mjs or repair-bpmn-beta.mjs).`],
     };
   }
-  const eol = bpmnBetaCode.includes('\r\n') ? '\r\n' : '\n';
+  const eol = /\r\n?|\n/.exec(bpmnBetaCode)?.[0] ?? '\n';
   const out = [];
   let depth = 0;
   let verbatimUntil = null; // front matter, a multi-line directive or accDescr { }
   let headerSeen = false;
-  for (const raw of bpmnBetaCode.split(/\r?\n/)) {
+  for (const raw of bpmnBetaCode.split(/\r\n?|\n/)) {
     const line = raw.trim();
     if (verbatimUntil) {
       out.push(raw.trimEnd());
