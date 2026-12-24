@@ -36,7 +36,7 @@ BPMN has a sign for the seam between the first two: the plus on an activity mean
 
 **What nobody else in this list does:** start with the people who do the work, and end with a diagram and a document that can be checked against each other.
 
-**What would change this plan:** Mermaid ships its own BPMN diagram. Then the plugin becomes a compatibility layer, and the method and the skills stay.
+**What would change this plan:** Mermaid ships its own BPMN diagram. This plugin then gives up the `bpmn-beta` keyword, and the method and the skills stay.
 
 ---
 
@@ -125,12 +125,12 @@ Each step is owned by a distinct layer. BPMN for Mermaid owns steps 4–6.
 |---|---|---|
 | [#7699](https://github.com/mermaid-js/mermaid/issues/7699) | BPMN support (Andreas Emrich, DFKI, 2026-05-02) | Primary upstream reference. Proposes a metadata-heavy DSL. Our `bpmn-beta` is a deliberately readable alternative. |
 | [#2623](https://github.com/mermaid-js/mermaid/issues/2623) | BPMN diagram type request | Earlier community request; useful as evidence of demand. |
-| [#660](https://github.com/mermaid-js/mermaid/issues/660) | Swimlane / pool support | Broader pool/lane request; relevant to our pool/lane syntax decisions. |
+| [#660](https://github.com/mermaid-js/mermaid/issues/660) | BPMN 2.0 diagram | The first detailed request, from 2018-05-08. Closed. |
 
 ### What #9252 means (2026-12-23)
 
-- [#9252](https://github.com/mermaid-js/mermaid/issues/9252) proposes a first-party `@mermaid-js/diagram-bpmn` with the `bpmn-beta` keyword and an indentation syntax. Filip Sajdak opened it on 2026-11-12. No maintainer decision was visible on 2026-12-23.
-- If it ships, the first-party package takes the `bpmn-beta` id. A host that wants this plugin instead must register it with `{ replace: true }`.
+- [#9252](https://github.com/mermaid-js/mermaid/issues/9252) proposes a first-party `@mermaid-js/diagram-bpmn` with the `bpmn-beta` keyword and an indentation syntax. Filip Sajdak opened it on 2026-11-12. It is assigned, and its open questions were not confirmed on 2026-12-24.
+- If it ships, the first-party package takes the `bpmn-beta` id. Before that, this plugin moves to a keyword and id of its own. That was [promised on the issue](https://github.com/mermaid-js/mermaid/issues/9252#issuecomment-8021898901) on 2026-12-24.
 - The parser reads both spellings, so diagrams do not need a rewrite (DEC-027).
 - Offering this work upstream is not decided.
 - Status elsewhere: #8160 closed on 2026-12-12; #8166, #7699 and #2623 are open.

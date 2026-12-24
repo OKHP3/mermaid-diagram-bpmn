@@ -207,7 +207,7 @@ loses a step without telling you.
 - The keyword is `bpmn-beta` because the syntax can still change before 1.0.
 - Mermaid may get a BPMN diagram of its own with the same keyword
   ([proposal](https://github.com/mermaid-js/mermaid/issues/9252)). Files in that spelling already work here.
-  If it ships, register this package with `registerPlugins([bpmnPlugin], { replace: true })` to keep using it.
+  Before it ships, this package will move to a keyword and id of its own, and the change log will say how.
 
 ## Build from source
 

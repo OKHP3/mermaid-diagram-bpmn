@@ -111,7 +111,7 @@ element and flow.
 
 ## What to plan for
 
-- The keyword is `bpmn-beta`. A BPMN diagram of Mermaid's own has been proposed under the same keyword ([#9252](https://github.com/mermaid-js/mermaid/issues/9252), no decision as of 2026-12-23). This plugin reads both spellings. If Mermaid ships its own, `mermaid.registerPlugins([bpmnPlugin], { replace: true })` keeps this one.
+- The keyword is `bpmn-beta`. A BPMN diagram of Mermaid's own has been proposed under the same keyword ([#9252](https://github.com/mermaid-js/mermaid/issues/9252), open on 2026-12-24). This plugin reads both spellings. Before Mermaid ships its own, this plugin will move to a keyword and id of its own.
 - The syntax can still change before a stable release.
 - Tools that do not support CSS variables, such as some SVG-to-PNG converters, may draw the picture without its colors. Render through a browser when you need a bitmap.
 

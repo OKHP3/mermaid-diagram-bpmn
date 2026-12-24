@@ -229,8 +229,8 @@ s1 --> t1</pre>
           <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">registerPlugins</code>{" "}
           once, then call <code>mermaid.run()</code> to render{" "}
           <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">bpmn-beta</code> source
-          in elements with the <code>mermaid</code> class. If Mermaid ships its own diagram with this keyword,
-          pass <code className="font-mono text-xs">{"{ replace: true }"}</code> as the second argument to keep this plugin.
+          in elements with the <code>mermaid</code> class. Mermaid may ship its own diagram with this keyword.
+          Before it does, this plugin will move to a keyword of its own.
         </p>
         <CodeBlock
           language="typescript"

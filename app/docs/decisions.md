@@ -259,8 +259,10 @@ documentation and skills keep the spelling in sections 3 to 5 of the [DSL specif
 both costs little, and a file written for the other one keeps working here whatever Mermaid decides.
 
 **Consequence if Mermaid ships its own:** A first-party diagram takes precedence over an external one with
-the same type. A host then has to register this plugin with `{ replace: true }` to keep using it, and the
-README must say so. The keyword stays `bpmn-beta` until there is a reason to change it.
+the same type. Jamie Hill has therefore [told the authors of the proposal](https://github.com/mermaid-js/mermaid/issues/9252#issuecomment-8021898901)
+(2026-12-24) that this plugin moves to another keyword and id before theirs ships, and that the change will be
+documented for anyone who has both. Until then the keyword stays `bpmn-beta`. Which name follows is a decision
+of its own.
 
 **Not decided here:** Whether to offer this implementation upstream. That is a conversation to have on the
 existing issues, not a claim to make in this repository.

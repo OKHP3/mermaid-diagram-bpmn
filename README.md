@@ -134,7 +134,7 @@ Pass `ascii: { charset: 'ascii' }` for 7-bit characters. The playground copies t
 
 Layout is automatic. All lanes and pools share one set of columns, so a handoff always reads left to right. Connectors run on horizontal and vertical lines and go around shapes. Labels wrap, and shapes grow to fit them. See [how it works](app/docs/architecture.md).
 
-Both `bpmn-beta` spellings are read (the one above and the indented one in [#9252](https://github.com/mermaid-js/mermaid/issues/9252)). If Mermaid ships its own diagram with this keyword, register this plugin with `mermaid.registerPlugins([bpmnPlugin], { replace: true })` to keep using it.
+Both `bpmn-beta` spellings are read (the one above and the indented one in [#9252](https://github.com/mermaid-js/mermaid/issues/9252)). Mermaid may ship its own diagram with this keyword. Before it does, this plugin [will move](https://github.com/mermaid-js/mermaid/issues/9252#issuecomment-8021898901) to a keyword and id of its own.
 
 See the [Plugin Setup page](https://okhp3.github.io/mermaid-diagram-bpmn/plugin) for the full guide including version compatibility, testing notes, and DSL reference links.
 
