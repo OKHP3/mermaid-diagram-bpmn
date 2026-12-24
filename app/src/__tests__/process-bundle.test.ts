@@ -132,7 +132,7 @@ describe("process bundle contract", () => {
     expect(imported.pir.steps[0].actor_role_id).toBe("missing-role");
     expect(
       intakeQuestions(imported).some((question) =>
-        question.includes("step-submit"),
+        question.includes('for "Submit purchase request"'),
       ),
     ).toBe(true);
   });

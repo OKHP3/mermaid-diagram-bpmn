@@ -22,7 +22,7 @@ const VERSION_LADDER: VersionStep[] = [
     status: "done",
     deliverables: [
       "Hand-written parser with stack-based pool/lane block parsing",
-      "SVG renderer in React — all BPMN shape types, bpmn-* CSS classes",
+      "SVG renderer in React for the shapes of that version, with bpmn-* CSS classes",
       "getStyles() — theme-aware CSS injected into SVG <defs>",
       "layoutGraph() — flat + pool/lane-aware layout modes",
       "Playground, DSL Reference, Architecture pages",
@@ -35,7 +35,7 @@ const VERSION_LADDER: VersionStep[] = [
     title: "BP-SKILL pilot — 4 skills",
     status: "done",
     deliverables: [
-      "4 okhp3-* skills with full SKILL.md content (process-discovery, process-narrative, bpmn-for-mermaid, mermaid-theme-builder)",
+      "4 okhp3-* skills with full SKILL.md content (process-discovery, process-narrative, bpmn-for-mermaid, mermaid-theme-builder), since replaced",
       "context/ variable layer — 9 context template files with YAML frontmatter",
       "GitHub repository scaffolded (OKHP3/mermaid-diagram-bpmn)",
     ],
@@ -54,7 +54,7 @@ const VERSION_LADDER: VersionStep[] = [
       "Documentation rewrite: README, AGENTS, 6 docs/ files",
       "GitHub Pages deployment workflow",
       "bp_skill_version: \"0.3.0\" across all 15 source SKILL.md files",
-      "The 4 V0.2 pilot skills deprecated in frontmatter",
+      "The 4 V0.2 pilot skills deprecated in frontmatter, and since removed",
       "Version checklist published at docs/version-checklist.md",
     ],
   },
@@ -66,7 +66,8 @@ const VERSION_LADDER: VersionStep[] = [
       "Interactive pipeline diagram — click any skill to navigate to its detail page",
       "PNS.md lifecycle advancement shown per skill in Walkthrough table",
       "Purchase-approval worked example tracing all 15 skills end-to-end",
-      "Skill dependency flow diagram surfaced on the Architecture page",
+      "Skill dependency flow diagram on the Architecture page (today it is on the Process skills page, /skills)",
+      "bp_skill_version 0.4.0 across the skill files (they read 0.3.0)",
     ],
   },
   {
@@ -86,7 +87,7 @@ const VERSION_LADDER: VersionStep[] = [
     status: "done",
     shippedDate: "2026-08-04",
     deliverables: [
-      "Mermaid 13 registration, parsing, custom layout, SVG and process text",
+      "Plugin registration, parsing, custom layout, SVG and process text (moved to Mermaid 13 on 2026-12-22)",
       "Colors follow the Mermaid host theme (FR-018)",
       "Plugin entry point exported from @okhp3/mermaid-diagram-bpmn package (npm publication tracked in V0.9)",
       "Host demo page (/mermaid-host-demo) — live Mermaid-rendered bpmn-beta output, no securityLevel:loose",
@@ -99,8 +100,8 @@ const VERSION_LADDER: VersionStep[] = [
     status: "planned",
     deliverables: [
       "Confirm syntax and distribution with the existing upstream BPMN effort before a parser migration",
-      "Error recovery — invalid lines produce a diagnostic, not a crash",
-      "Parser snapshot + visual regression test suite",
+      "Error recovery: invalid lines produce a diagnostic, not a crash (done)",
+      "Parser snapshot and visual regression tests (done)",
       "LSP support: hover, completion, and diagnostics in VS Code (the editor facet exists in source; a VS Code setup is not verified)",
     ],
   },
@@ -109,11 +110,11 @@ const VERSION_LADDER: VersionStep[] = [
     title: "Quality gates",
     status: "planned",
     deliverables: [
-      "BPMN 2.0.2 Descriptive Conformance Sub-Class element matrix published",
+      "BPMN 2.0.2 Descriptive Conformance Sub-Class element matrix published (done)",
       "WCAG 2.1 AA accessibility audit on all rendered SVG output",
-      "Bundle size baseline documented; dependency audit — no critical CVEs",
+      "Bundle size baseline documented; dependency audit with no critical CVEs (done)",
       "LLM benchmark prompts tested across ChatGPT, Claude, Gemini for bpmn-beta generation accuracy",
-      "CONTRIBUTING.md, SECURITY.md, CODE_OF_CONDUCT.md added",
+      "CONTRIBUTING.md, SECURITY.md, CODE_OF_CONDUCT.md added (done)",
     ],
   },
   {
@@ -277,7 +278,7 @@ const CONTRIBUTION_STEPS: { n: string; title: string; body: React.ReactNode; sta
     n: "05",
     title: "Agree on the core parser path",
     status: "pending",
-    body: "Keep the existing parser for the external plugin. Coordinate with Mermaid #8160 and #7699 before a core migration. Current guidance targets Chevrotain next to the diagram; verify corpus parity and diagnostics before replacing the parser.",
+    body: "Keep the existing parser for the external plugin. Coordinate with Mermaid #9252 and #7699 before a core migration. Guidance recorded before Mermaid 13 pointed to Chevrotain, so confirm it again; verify corpus parity and diagnostics before replacing the parser.",
   },
   {
     n: "06",
@@ -289,7 +290,7 @@ const CONTRIBUTION_STEPS: { n: string; title: string; body: React.ReactNode; sta
     n: "07",
     title: "Harden quality gates",
     status: "pending",
-    body: "Parser tests, renderer snapshots and message-flow warnings exist. Still to do: an accessibility audit, pixel comparison in CI and a review against Mermaid quality standards.",
+    body: "Parser tests, renderer snapshots, pixel comparison in CI and message-flow warnings exist. Still to do: an accessibility audit and a review against Mermaid quality standards.",
   },
   {
     n: "08",
@@ -301,7 +302,7 @@ const CONTRIBUTION_STEPS: { n: string; title: string; body: React.ReactNode; sta
     n: "09",
     title: "Propose upstream inclusion",
     status: "pending",
-    body: "Coordinate with the existing BPMN PR series under #8160 on syntax and core-versus-external distribution before proposing a separate core contribution. Maintainer acceptance remains unverified.",
+    body: "Coordinate with the first-party proposal in Mermaid #9252 (the earlier tracker #8160 is closed) on syntax and core-versus-external distribution before proposing a separate core contribution. Maintainer acceptance remains unverified.",
   },
 ];
 
@@ -318,14 +319,14 @@ const READINESS_STEPS: ReadinessStep[] = [
     icon: GitBranch,
     title: "Parser",
     current: "Hand-written parser. Every line is read or reported with line and column, in one pass.",
-    target: "A formal parser following current maintainer direction, with corpus parity and useful diagnostics. Current core guidance targets Chevrotain.",
+    target: "A formal parser following current maintainer direction, with corpus parity and useful diagnostics. Guidance recorded before Mermaid 13 pointed to Chevrotain.",
     status: "experimental",
   },
   {
     icon: Database,
     title: "DiagramDB",
     current: "BpmnDb class with typed add/get API: nodes, flows, pools, lanes, groups, accessibility metadata.",
-    target: "Stable public API surface, frozen before upstream proposal. Must match Mermaid's internal DiagramDB contract.",
+    target: "Stable public API surface, frozen before an upstream proposal.",
     status: "experimental",
   },
   {
@@ -384,9 +385,9 @@ export default function Roadmap() {
           MVP Scope & Roadmap
         </h1>
         <p className="mt-2 text-sm text-muted-foreground max-w-2xl leading-relaxed">
-          The v1 proof-of-concept targets a minimal vertical slice — enough to validate the DSL,
-          the rendering model, and the Mermaid integration path. Deferred features are explicitly named
-          to avoid scope creep and to set clear expectations with contributors and users.
+          The language covers a documented BPMN 2.0 descriptive subset. Deferred features are named
+          so contributors and users know what to expect. The published npm 0.1.1 package covers less than
+          the current source.
         </p>
       </div>
 
@@ -474,7 +475,7 @@ export default function Roadmap() {
         <div className="rounded-lg border border-border overflow-hidden">
           <div className="px-4 py-3 border-b border-border bg-accent/30">
             <p className="text-sm font-semibold text-foreground" data-testid="heading-in-scope">In scope — v1 MVP</p>
-            <p className="text-xs text-muted-foreground mt-0.5">{MVP_SCOPE.length} elements targeted</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{MVP_SCOPE.length} element groups read and drawn by the current source</p>
           </div>
           <ul className="divide-y divide-border">
             {MVP_SCOPE.map(item => (

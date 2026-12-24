@@ -53,7 +53,7 @@ The minimal slice proving the DSL, parser, and renderer concepts.
 
 The proof-of-concept agent skill layer before the full pipeline was designed.
 
-- [x] 4 `okhp3-*` skills scaffolded with full SKILL.md content
+- [x] 4 `okhp3-*` skills scaffolded with full SKILL.md content (names at the time; these folders are no longer in `skills/`)
   - `okhp3-process-discovery`
   - `okhp3-process-narrative`
   - `okhp3-bpmn-for-mermaid`
@@ -92,7 +92,7 @@ The full lifecycle pipeline designed, documented, and surfaced in the app.
 Make the suite genuinely usable and the UI interactive.
 
 - [x] Interactive pipeline diagram: click any skill to navigate to its detail page
-  _(checked 2026-12-23 by reading the code: `app/src/components/PipelineDiagram.tsx` links each node to `/skills/:id`)_
+  _(checked 2026-12-23 by reading the code: `app/src/components/skills/PipelineDiagram.tsx` links each node to `/skills/:id`)_
 - [x] PNS.md lifecycle advancement shown in Walkthrough table (which skill advances which state)
   _(checked 2026-12-23 by reading the code: `app/src/pages/SkillsWalkthrough.tsx` has a "PNS.md" column built from `PNS_TRANSITIONS`)_
 - [x] Purchase-approval worked example tracing all 15 skills end-to-end
@@ -112,7 +112,7 @@ Machine-checkable quality gates for the skill suite.
 
 - [ ] `skill:validate` CLI — conformance checks for SKILL.md frontmatter and required sections
 - [x] `validate-pns.mjs`: schema-enforced PNS completeness check
-  _(checked 2026-12-23: the script exists in the `okhp3-process-quality-validation` skill. Its results on the shipped examples were not re-verified)_
+  _(checked 2026-12-23: the script exists in the `okhp3-process-narrative-authoring` skill. Its results on the shipped examples were not re-verified)_
 - [ ] Eval suite with pass/fail fixtures for all 15 skills (runs via `pnpm eval:run`)
   _(2026-12-23: `pnpm run eval:run` passes, but its fixtures do not cover all 15 skills)_
 - [ ] Completeness scoring scripts present and documented for all 15 skill output types

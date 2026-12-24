@@ -336,6 +336,13 @@ export function serializeBundle(bundle: ProcessBundle): string {
 
 export function intakeQuestions(bundle: ProcessBundle): string[] {
   const p = bundle.pir;
+  // A step is named by its own words, or by its place in the list on the page.
+  const unconfirmed = p.steps.flatMap((step, index) => {
+    const words = step.description.replace(/\s+/g, " ").trim();
+    return words && p.actors.some((actor) => actor.role_id === step.actor_role_id)
+      ? []
+      : [{ words, position: index + 1 }];
+  });
   const gaps = [
     !p.process_name.trim() && "What is this process called?",
     !bundle.scope.purpose.trim() && "What should this process accomplish?",
@@ -352,13 +359,11 @@ export function intakeQuestions(bundle: ProcessBundle): string[] {
         actor.role_name.trim(),
     ) && "Who performs or approves the work?",
     !p.steps.length && "What are the main steps?",
-    ...p.steps
-      .filter(
-        (step) =>
-          !step.description.trim() ||
-          !p.actors.some((actor) => actor.role_id === step.actor_role_id),
-      )
-      .map((step) => `Confirm the action and owner for ${step.id}.`),
+    ...unconfirmed.map(({ words, position }) => {
+      if (!words) return `Confirm the action and owner for step ${position}.`;
+      const repeated = unconfirmed.filter((other) => other.words === words).length > 1;
+      return `Confirm the action and owner for "${words}"${repeated ? ` (step ${position})` : ""}.`;
+    }),
     !p.exceptions.length && "What exceptions should the team consider?",
     ...p.open_questions,
   ];
