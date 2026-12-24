@@ -43,6 +43,9 @@ export const EVENT_TRIGGERS: Readonly<Record<EventTrigger, readonly Position[]>>
   'parallel-multiple': ['start', 'intermediate', 'boundary'],
 };
 
+/** Boundary events that always end, or never touch, their activity (BPMN 2.0.2, table 10.90). */
+const ALWAYS_SOLID: ReadonlySet<string> = new Set(['error', 'cancel', 'compensation']);
+
 export const TASK_TYPES = ['user', 'service', 'script', 'send', 'receive', 'manual', 'rule'] as const;
 export const DATA_ROLES = ['input', 'output', 'collection'] as const;
 
@@ -120,11 +123,15 @@ type FlowKind = 'sequence' | 'default' | 'message' | 'association' | 'directed';
 interface Piece { text: string; start: number; end: number }
 type Lexeme = Piece & (
   | { type: 'word' | 'open' | 'close' | 'colon' | 'junk' }
-  | { type: 'label'; closed: boolean }
+  | { type: 'label'; closed: boolean; bare?: boolean }
   | { type: 'flow'; flow: FlowKind; label?: Piece }
 );
 
-const WORD = /[\p{L}\p{N}_]+(?:-[\p{L}\p{N}_]+)*/uy;
+/** Letters of any script with their combining marks and joiners, digits and `_`. */
+const PART = '[\\p{L}\\p{N}_][\\p{L}\\p{M}\\p{N}_\\u200c\\u200d]*';
+/** Pattern of an id or keyword: such parts, with a hyphen only between them. */
+export const WORD_PATTERN = `${PART}(?:-${PART})*`;
+const WORD = new RegExp(WORD_PATTERN, 'uy');
 const OPERATORS: readonly (readonly [RegExp, FlowKind])[] = [
   [/-\.+->/y, 'message'],
   [/~~+>/y, 'message'],
@@ -136,7 +143,10 @@ const OPERATORS: readonly (readonly [RegExp, FlowKind])[] = [
 ];
 const LABELED_FLOW = /--\s+(\S.*?)\s+--+>/sy;
 const FRONT_MATTER_END = /^---$/;
-const QUOTES: Readonly<Record<string, string>> = { '"': '"', "'": "'", '\u201c': '\u201d', '\u201d': '\u201d' };
+const DIRECTIVE_END = /\}%%/;
+const QUOTES: Readonly<Record<string, string>> = { '"': '"', "'": "'", '\u201c': '\u201d', '\u201d': '\u201d', '\u2018': '\u2019', '\u2019': '\u2019' };
+/** An arrow in a label that has no quotes is the next flow, not text. */
+const ARROW = /--+>|==+>|~~+>|\.\.+>|-\.+->|---/;
 
 function at(pattern: RegExp, text: string, index: number): RegExpExecArray | null {
   pattern.lastIndex = index;
@@ -144,7 +154,7 @@ function at(pattern: RegExp, text: string, index: number): RegExpExecArray | nul
 }
 
 const unquote = (piece: Piece): Piece => {
-  const quoted = /^(["'\u201c])(.*)(["'\u201d])$/s.exec(piece.text);
+  const quoted = /^(["'\u2018\u201c])(.*)(["'\u2019\u201d])$/s.exec(piece.text);
   return quoted ? { ...piece, text: quoted[2] } : piece;
 };
 
@@ -156,6 +166,21 @@ const decode = (text: string) => text
     const code = Number(name);
     return named[name] ?? (code > 31 && code <= 0x10ffff ? String.fromCodePoint(code) : whole);
   });
+
+/** The quoted label that starts at `i`. An apostrophe inside a word does not end it. */
+function quotedLabel(text: string, i: number, base: number): Lexeme & { type: 'label' } {
+  const closing = QUOTES[text[i]];
+  let end = i + 1;
+  while (end < text.length) {
+    const char = text[end];
+    if ((char === closing || (closing === '\u201d' && char === '"'))
+      && !((closing === "'" || closing === '\u2019') && /^[\p{L}\p{N}]/u.test(text.slice(end + 1)))) break;
+    end += char === '\\' ? 2 : 1;
+  }
+  const closed = end < text.length;
+  const stop = Math.min(text.length, closed ? end + 1 : end);
+  return { type: 'label', text: decode(text.slice(i + 1, closed ? end : text.length)), closed, start: base + i, end: base + stop };
+}
 
 function lexLine(text: string, base: number, tokens: SourceToken[]): Lexeme[] {
   const out: Lexeme[] = [];
@@ -169,16 +194,9 @@ function lexLine(text: string, base: number, tokens: SourceToken[]): Lexeme[] {
       tokens.push({ kind: 'comment', start: base + i, end: base + text.length });
       break;
     }
-    const closing = QUOTES[char];
-    if (closing) {
-      let end = i + 1;
-      while (end < text.length && text[end] !== closing && !(closing === '\u201d' && text[end] === '"')) {
-        end += text[end] === '\\' ? 2 : 1;
-      }
-      const closed = end < text.length;
-      const stop = Math.min(text.length, closed ? end + 1 : end);
-      push({ type: 'label', text: decode(text.slice(i + 1, closed ? end : text.length)), closed, start: base + i, end: base + stop });
-      i = stop;
+    if (QUOTES[char]) {
+      push(quotedLabel(text, i, base));
+      i = out[out.length - 1].end - base;
       continue;
     }
     const word = at(WORD, text, i);
@@ -195,17 +213,14 @@ function lexLine(text: string, base: number, tokens: SourceToken[]): Lexeme[] {
     if (char === ':') {
       push({ type: 'colon', text: char, start: base + i, end: base + i + 1 });
       i++;
-      // After a flow, the rest of the line is its label, quoted or not.
+      // After a flow comes its label. Without quotes it takes the rest of the line.
       if (out.some(lexeme => lexeme.type === 'flow')) {
-        const rest = /^(\s*)(["'\u201c].*?["'\u201d](?=\s*(?:%%.*)?$)|.*?)\s*(%%.*)?$/s.exec(text.slice(i))!;
-        const start = i + rest[1].length;
-        if (rest[2]) {
-          const quote = QUOTES[rest[2][0]];
-          const closed = !quote || (rest[2].length > 1 && /["'\u201d]$/.test(rest[2]));
-          const body = unquote({ text: rest[2], start: base + start, end: base + start + rest[2].length });
-          push({ ...body, type: 'label', text: decode(body.text), closed });
-        }
-        if (rest[3]) tokens.push({ kind: 'comment', start: base + text.length - rest[3].length, end: base + text.length });
+        const start = i + /^\s*/.exec(text.slice(i))![0].length;
+        if (QUOTES[text[start]]) { i = start; continue; }
+        const comment = text.indexOf('%%', start);
+        const words = (comment < 0 ? text.slice(start) : text.slice(start, comment)).trimEnd();
+        if (words) push({ type: 'label', text: decode(words), closed: true, bare: true, start: base + start, end: base + start + words.length });
+        if (comment >= 0) tokens.push({ kind: 'comment', start: base + comment, end: base + text.length });
         break;
       }
       continue;
@@ -270,15 +285,18 @@ export function closest(word: string, candidates: Iterable<string>): string | un
   return best;
 }
 
+const withArticle = (word: string) => `${/^[aeiou]/.test(word) ? 'an' : 'a'} ${word}`;
 const oneOf = (words: readonly string[]) =>
   words.length < 2 ? words.join('') : `${words.slice(0, -1).join(', ')} or ${words[words.length - 1]}`;
 
 // ── Parser ────────────────────────────────────────────────────────────────────
 
-interface Context {
+/** The depth of a line, counted with one column for a tab and with eight. */
+interface Depth { indent: number; wide: number }
+
+interface Context extends Depth {
   type: 'pool' | 'lane' | 'group' | 'subprocess';
   id: string;
-  indent: number;
   /** Closed by `}`. Without it, the block ends where the indentation does. */
   braces: boolean;
   line: number;
@@ -299,7 +317,9 @@ export function parseSource(source: string): ParsedSource {
   const spans: SourceBlock[] = [];
   const stack: Context[] = [];
   /** Activities a following, deeper line may attach a boundary event to. */
-  let hosts: { id: string; indent: number }[] = [];
+  let hosts: ({ id: string; line: number } & Depth)[] = [];
+  /** The same, before the current line closed any of them. */
+  let nearby = hosts;
   const declared = new Map<string, number>();
   const counters = new Map<string, number>();
   const boundaries: { node: BpmnNode; host?: Lexeme; line: number; at: Piece }[] = [];
@@ -307,6 +327,9 @@ export function parseSource(source: string): ParsedSource {
   let headerSeen = false;
   let headerMissing = false;
   let line = 0;
+  /** `indent` of the current line with a tab as eight columns. */
+  let wide = 0;
+  const unclear = new Set<number>();
 
   const report = (code: ParseErrorCode, message: string, span: { start: number; end: number }, severity: SourceIssue['severity'] = 'error', on = line) =>
     issues.push({ severity, code, message, line: on, start: span.start, end: span.end });
@@ -343,13 +366,21 @@ export function parseSource(source: string): ParsedSource {
     if (colon >= 0 && !suffix) {
       report('INVALID_FLOW', 'Write the label after the colon, for example: g1 --> t1: "yes".', items[colon]);
     }
-    if (suffix?.type === 'label') {
-      paint('label', suffix);
-      if (!suffix.closed) report('UNTERMINATED_LABEL', 'This label has no closing quote.', suffix);
-    }
+    if (suffix?.type === 'label') paint('label', suffix);
     if (chain.length < 2 || chain[0].type === 'flow') {
       report('INVALID_FLOW', flowAdvice(chain, chain[0]), chain[0] ?? items[0]);
       return;
+    }
+    if (suffix?.type === 'label') {
+      const rest = items.slice(colon + 2);
+      if (!suffix.closed) report('UNTERMINATED_LABEL', 'This label has no closing quote.', suffix);
+      else if ((suffix.bare && ARROW.test(suffix.text)) || rest.some(item => item.type === 'flow')) {
+        report('INVALID_FLOW', `A label ends its flow. Write the next flow on a new line.${suffix.bare ? ' If the arrow is part of the label, put the label in double quotes.' : ''}`,
+          rest[0] ?? suffix);
+      } else if (rest.length) {
+        const extra = { start: rest[0].start, end: rest[rest.length - 1].end };
+        report('UNEXPECTED_TEXT', `Unexpected text after this label: ${source.slice(extra.start, extra.end)}`, extra);
+      }
     }
     const hops: { from: Lexeme; op: Lexeme & { type: 'flow' }; to: Lexeme }[] = [];
     for (let i = 1; i < chain.length; i += 2) {
@@ -368,6 +399,7 @@ export function parseSource(source: string): ParsedSource {
       }
       paint('operator', op);
       const last = index === hops.length - 1;
+      if (last && op.label?.text && suffix?.type === 'label' && suffix.text) report('INVALID_FLOW', 'This flow has two labels. Keep one.', suffix);
       const label = op.label?.text || (last && suffix?.type === 'label' ? suffix.text : undefined);
       const kind: BpmnFlow['kind'] = op.flow === 'directed' ? 'association'
         : op.flow === 'sequence' && label ? 'conditional' : op.flow;
@@ -394,10 +426,24 @@ export function parseSource(source: string): ParsedSource {
     return 'Write a flow as: source --> target, with an optional label: source --> target: "label".';
   }
 
+  /** A second title or description replaces the first, which the author should know. */
+  function once(name: string, at: Piece) {
+    const first = declared.get(`line\0${name}`);
+    if (first !== undefined) report('REPEATED_LINE', `This replaces the ${name} on line ${first}.`, at, 'warning');
+    declared.set(`line\0${name}`, line);
+  }
+
+  /** Says so when tabs and spaces are mixed in a way that leaves open what a line belongs to. */
+  function checkDepth(indent: number, outer: (Depth & { line: number }) | undefined, what: string, at: Piece) {
+    if (!outer || (outer.indent < indent) === (outer.wide < wide) || unclear.has(outer.line)) return;
+    unclear.add(outer.line);
+    report('MIXED_INDENT', `Tabs and spaces are mixed, so it is not clear whether this belongs to the ${what} on line ${outer.line}. Indent both lines the same way.`, at);
+  }
+
   function openBlock(type: Context['type'], id: string, indent: number, braces: boolean, span: SourceBlock, open: Piece) {
     // Nobody can read a drawing this deep, and the layout works from the inside out.
     if (stack.length === MAX_NESTING) report('NESTED_TOO_DEEP', `Blocks are nested more than ${MAX_NESTING} deep. Give the inner process a diagram of its own.`, open);
-    stack.push({ type, id, indent, braces, line, open, span });
+    stack.push({ type, id, indent, wide, braces, line, open, span });
   }
 
   function declaration(items: Lexeme[], indent: number, span: Piece) {
@@ -474,9 +520,12 @@ export function parseSource(source: string): ParsedSource {
       const extra = { start: rest[0].start, end: rest[rest.length - 1].end };
       const words = source.slice(extra.start, extra.end);
       paint('invalid', extra);
-      report('UNEXPECTED_TEXT', !label && rest[0].type === 'word'
-        ? `Put the label in double quotes: ${keyword.text}${id ? ` ${id.text}` : ''} "${words}".`
-        : `Unexpected text after this statement: ${words}`, extra);
+      const spaced = !label && id ? rest.findIndex(item => item.type !== 'word') : -1;
+      report('UNEXPECTED_TEXT', boundary && /^non\W?interrupting$/i.test(words) ? 'Write it as one word: non-interrupting.'
+        // `task check order "Check"`: an id of several words.
+        : spaced > 0 && rest[spaced].type === 'label' ? `An id is one word: ${keyword.text} ${[id!, ...rest.slice(0, spaced)].map(word => word.text).join('_')} ${source.slice(rest[spaced].start, extra.end)}`
+          : !label && rest[0].type === 'word' ? `Put the label in double quotes: ${keyword.text}${id ? ` ${id.text}` : ''} "${words}".`
+            : `Unexpected text after this statement: ${words}`, extra);
     }
 
     if ('block' in declares) {
@@ -539,8 +588,12 @@ export function parseSource(source: string): ParsedSource {
       if (subtype && subtype.text !== 'none') node.subtype = trigger(subtype, declares.at);
       if (declares.at === 'boundary') {
         if (nonInterrupting) node.nonInterrupting = true;
+        if (nonInterrupting && ALWAYS_SOLID.has(node.subtype ?? '')) {
+          report('TRIGGER_NOT_ALLOWED', `BPMN has no non-interrupting ${node.subtype} event. Remove non-interrupting.`, subtype!);
+        }
         boundaries.push({ node, host, line, at: keyword });
         node.attachedTo = host?.text ?? hosts.findLast(candidate => candidate.indent < indent)?.id;
+        if (!host) nearby.forEach(candidate => checkDepth(indent, candidate, 'activity', keyword));
         if (host) {
           paint('id', host);
           symbols.push({ name: host.text, kind: 'node', role: 'ref', start: host.start, end: host.end });
@@ -564,7 +617,7 @@ export function parseSource(source: string): ParsedSource {
     db.addNode(node);
     const block: SourceBlock = { id: name, type: node.kind, start: span.start, end: closed?.end ?? span.end };
     spans.push(block);
-    if (node.kind === 'task' || node.kind === 'subprocess' || node.kind === 'call') hosts.push({ id: name, indent });
+    if (node.kind === 'task' || node.kind === 'subprocess' || node.kind === 'call') hosts.push({ id: name, line, indent, wide });
     if (node.kind === 'subprocess') {
       if (!closed) openBlock('subprocess', name, indent, !!brace, block, brace ?? keyword);
     } else if (brace) {
@@ -581,7 +634,7 @@ export function parseSource(source: string): ParsedSource {
     }
     const allowed = EVENT_TRIGGERS[word.text as EventTrigger];
     if (!allowed.includes(position)) {
-      report('TRIGGER_NOT_ALLOWED', `BPMN does not draw a ${word.text} trigger on ${/^[aeiou]/.test(position) ? 'an' : 'a'} ${position} event. It belongs on: ${allowed.join(', ')}.`, word);
+      report('TRIGGER_NOT_ALLOWED', `BPMN does not draw ${withArticle(word.text)} trigger on ${withArticle(position)} event. It belongs on: ${allowed.join(', ')}.`, word);
       return undefined;
     }
     return word.text;
@@ -611,34 +664,58 @@ export function parseSource(source: string): ParsedSource {
   // A host reads front matter itself. Without one, its title is still the title.
   let frontTitle = '';
   let description: { lines: string[]; start: number; line: number } | undefined;
-  for (const { 0: whole, 1: text, index: base } of source.matchAll(/([^\r\n]*)(?:\r\n?|\n|$)/g)) {
+  for (const { 0: whole, 1: raw, index: base } of source.matchAll(/([^\r\n]*)(?:\r\n?|\n|$)/g)) {
     // The match after the last line break is empty, as is the one at the very end.
     if (!whole && base === source.length && base > 0 && !/[\r\n]/.test(source[base - 1])) break;
     line++;
-    const body = text.trim();
-    const indent = text.length - text.trimStart().length;
-    const span: Piece = { text: body, start: base + indent, end: base + indent + body.length };
-    if (skipTo) {
-      if (skipTo === FRONT_MATTER_END && /^title:\s/.test(text)) {
-        const value = text.slice(6).trim();
+    let text = raw;
+    /** Leaves out the start of the line, so what follows on it is still read. */
+    const skip = (to: number) => { text = ' '.repeat(to) + raw.slice(to); };
+    if (skipTo === FRONT_MATTER_END) {
+      if (/^title:\s/.test(raw)) {
+        const value = raw.slice(6).trim();
         const quoted = /^"([^"]*)"|^'([^']*)'/.exec(value);
         frontTitle = quoted ? quoted[1] ?? quoted[2] : value.split(/\s#/, 1)[0].trimEnd();
       }
-      if (skipTo.test(body)) skipTo = undefined;
+      if (FRONT_MATTER_END.test(raw.trim())) skipTo = undefined;
       continue;
+    }
+    if (skipTo) {
+      const end = raw.indexOf('}%%');
+      if (end < 0) continue;
+      skipTo = undefined;
+      skip(end + 3);
     }
     if (description) {
-      const end = body.indexOf('}');
-      if (body) paint('text', span);
-      if (end < 0) { description.lines.push(body); continue; }
-      description.lines.push(body.slice(0, end).trim());
+      const end = raw.indexOf('}');
+      const from = raw.length - raw.trimStart().length;
+      const to = end < 0 ? raw.trimEnd().length : end + 1;
+      if (to > from) paint('text', { start: base + from, end: base + to });
+      if (end < 0) { description.lines.push(raw.trim()); continue; }
+      description.lines.push(raw.slice(0, end).trim());
       db.setAccDescription(decode(description.lines.filter(Boolean).join('\n')));
       description = undefined;
-      continue;
+      skip(end + 1);
     }
+    // A host removes a directive wherever it stands, and reads the rest of the line.
+    for (let open = /^\s*%%\{/.exec(text); open; open = /^\s*%%\{/.exec(text)) {
+      const start = open[0].length - 3;
+      const end = raw.indexOf('}%%', start);
+      paint('comment', { start: base + start, end: base + (end < 0 ? raw.trimEnd().length : end + 3) });
+      if (end < 0) {
+        const [close, next] = [source.indexOf('}%%', base + raw.length), source.indexOf('%%{', base + raw.length)];
+        if (close >= 0 && (next < 0 || close < next)) skipTo = DIRECTIVE_END;
+        else report('UNCLOSED_DIRECTIVE', 'This %%{ is never closed with }%%, so the line is read as a comment.', { start: base + start, end: base + raw.trimEnd().length }, 'warning');
+      }
+      skip(end < 0 ? raw.length : end + 3);
+    }
+    const body = text.trim();
+    const indent = text.length - text.trimStart().length;
+    wide = 0;
+    for (const char of text.slice(0, indent)) wide += char === '\t' ? 8 - (wide % 8) : 1;
+    const span: Piece = { text: body, start: base + indent, end: base + indent + body.length };
     if (!body) continue;
     if (!headerSeen && body === '---') { skipTo = FRONT_MATTER_END; continue; }
-    if (body.startsWith('%%{') && !body.includes('}%%')) { skipTo = /\}%%/; continue; }
     if (body.startsWith('%%')) { paint('comment', span); continue; }
 
     if (!headerSeen) {
@@ -654,11 +731,12 @@ export function parseSource(source: string): ParsedSource {
       headerMissing = true;
       report('MISSING_HEADER', 'The first line must be bpmn-beta.', span);
       if (/^bpmn\b/i.test(body)) continue;
-    } else if (body === 'bpmn-beta') continue;
+    } else if (body === 'bpmn-beta') { report('REPEATED_LINE', 'The diagram has already started, so this line is ignored. Put a second diagram in a file of its own.', span, 'warning'); continue; }
 
     const directive = /^(accTitle|accDescr)\s*:\s*(.*)$/s.exec(body);
     if (directive) {
       paint('keyword', { start: span.start, end: span.start + directive[1].length });
+      once(directive[1], span);
       if (directive[2]) paint('text', { start: span.end - directive[2].length, end: span.end });
       if (directive[1] === 'accTitle') db.setAccTitle(decode(directive[2]));
       else db.setAccDescription(decode(directive[2]));
@@ -667,9 +745,12 @@ export function parseSource(source: string): ParsedSource {
     const block = /^accDescr\s*\{\s*(.*)$/s.exec(body);
     if (block) {
       paint('keyword', { start: span.start, end: span.start + 8 });
+      once('accDescr', span);
       const end = block[1].indexOf('}');
-      if (end >= 0) db.setAccDescription(decode(block[1].slice(0, end).trim()));
-      else description = { lines: [block[1]], start: span.start, line };
+      if (end < 0) { description = { lines: [block[1]], start: span.start, line }; continue; }
+      db.setAccDescription(decode(block[1].slice(0, end).trim()));
+      const rest = block[1].slice(end + 1).trim();
+      if (rest && !rest.startsWith('%%')) report('UNEXPECTED_TEXT', `Unexpected text after this statement: ${rest}`, { start: span.end - rest.length, end: span.end });
       continue;
     }
 
@@ -680,6 +761,7 @@ export function parseSource(source: string): ParsedSource {
       const comment = body.slice(start - 1).search(/\s%%/);
       const words = (comment < 0 ? body.slice(start) : body.slice(start, start + comment)).trimEnd();
       paint('keyword', { start: span.start, end: span.start + 5 });
+      once('title', span);
       if (words) paint('text', { start: span.start + start, end: span.start + start + words.length });
       if (comment >= 0) paint('comment', { start: span.start + start + comment, end: span.end });
       db.setDiagramTitle(decode(unquote({ ...span, text: words }).text));
@@ -699,9 +781,11 @@ export function parseSource(source: string): ParsedSource {
       else report('UNEXPECTED_TEXT', 'This { does not follow a pool, lane, group or subprocess.', first);
       continue;
     }
+    for (const context of stack) if (!context.braces) checkDepth(indent, context, context.type, first);
     while (stack.length && !stack[stack.length - 1].braces && indent <= stack[stack.length - 1].indent) {
       stack.pop();
     }
+    nearby = hosts;
     hosts = hosts.filter(host => host.indent < indent);
     for (const context of stack) if (!context.braces) close(context, span.end);
 

@@ -56,6 +56,8 @@ export type ValidationErrorCode =
   | 'END_EVENT_OUTFLOW'
   /** Nothing follows a boundary event (BPMN 2.0.2, 10.5.4). */
   | 'BOUNDARY_EVENT_NO_OUTFLOW'
+  /** A boundary event that BPMN does not allow there (BPMN 2.0.2, table 10.90 and 10.5.6). */
+  | 'BOUNDARY_EVENT_MISUSED'
   /** An event-based gateway leads to something that does not wait for an event (BPMN 2.0.2, 10.6.6). */
   | 'EVENT_GATEWAY_TARGET'
   /** A default flow is the only way out of its source (BPMN 2.0.2, 8.4.13). */
@@ -166,8 +168,8 @@ const ruleOrphanNode: ValidationRule = (db) => {
  * flows (~~>). Using a sequence flow across pool boundaries is a common
  * authoring error that produces a structurally incorrect model.
  *
- * The rule only fires when both nodes are explicitly assigned to pools. Nodes
- * without a poolId (top-level nodes in a single-process diagram) are skipped.
+ * Nodes outside every pool belong to a process of their own, whose pool is not
+ * drawn, so a flow between them and a pool counts too.
  */
 const ruleCrossPoolSequenceFlow: ValidationRule = (db) => {
   const nodeById = new Map(db.getNodes().map(n => [n.id, n]));
@@ -179,12 +181,12 @@ const ruleCrossPoolSequenceFlow: ValidationRule = (db) => {
     const src = nodeById.get(flow.source);
     const tgt = nodeById.get(flow.target);
 
-    if (!src?.poolId || !tgt?.poolId) continue;     // top-level or undefined nodes
-    if (src.poolId === tgt.poolId) continue;         // same pool — ok
+    if (!src || !tgt || src.poolId === tgt.poolId) continue;
+    const place = ({ poolId }: BpmnNode) => (poolId === undefined ? 'outside every pool' : `pool "${poolId}"`);
 
     errors.push({
       code: 'CROSS_POOL_SEQUENCE_FLOW',
-      message: `Sequence flow from "${src.label || src.id}" (pool "${src.poolId}") to "${tgt.label || tgt.id}" (pool "${tgt.poolId}") crosses pool boundaries. Use a message flow (~~>) for cross-pool communication.`,
+      message: `Sequence flow from "${src.label || src.id}" (${place(src)}) to "${tgt.label || tgt.id}" (${place(tgt)}) crosses pool boundaries. Use a message flow (~~>) for cross-pool communication.`,
       flowId: flow.id,
       line: flow.sourceLine,
     });
@@ -262,10 +264,11 @@ const ruleConnections: ValidationRule = (db) => {
       continue;
     }
     if (flow.kind === 'message') {
-      const from = src?.poolId ?? (src ? undefined : flow.source);
-      const to = tgt?.poolId ?? (tgt ? undefined : flow.target);
-      if (from !== undefined && from === to) {
-        add('MESSAGE_FLOW_SAME_POOL', `Message flow from "${name(flow.source)}" to "${name(flow.target)}" stays inside one pool. Use a sequence flow (-->) within a participant.`);
+      // Elements outside every pool belong to one process, whose pool is not drawn.
+      const from = src ? src.poolId : flow.source;
+      const to = tgt ? tgt.poolId : flow.target;
+      if (from === to) {
+        add('MESSAGE_FLOW_SAME_POOL', `Message flow from "${name(flow.source)}" to "${name(flow.target)}" stays inside one ${from === undefined ? 'process. A message goes from one pool to another' : 'pool'}. Use a sequence flow (-->) within a participant.`);
       }
       const gateway = [src, tgt].find(n => n?.kind === 'gateway');
       if (gateway) {
@@ -301,6 +304,13 @@ const ruleWaiting: ValidationRule = (db) => {
   return db.getNodes().flatMap((node): ValidationError[] => {
     const out = flows.filter(f => f.source === node.id && f.kind !== 'message');
     const name = node.label || node.id;
+    if (node.attachedTo !== undefined) {
+      const host = byId.get(node.attachedTo);
+      const wrong = !node.subtype ? 'needs a trigger, such as boundary:timer. Without one nothing sets it off.'
+        : node.subtype === 'cancel' && host?.kind !== 'subprocess' ? 'can only sit on a sub-process.'
+          : node.subtype === 'compensation' && out.some(f => SEQUENCE_KINDS.has(f.kind)) ? 'leads to its handler with ---, not with a sequence flow.' : undefined;
+      if (wrong) return [{ code: 'BOUNDARY_EVENT_MISUSED', message: `${node.subtype ? `The ${node.subtype} boundary event` : 'Boundary event'} "${name}" ${wrong}`, nodeId: node.id, line: node.sourceLine }];
+    }
     // Compensation leads to its handler by an association, or stands alone.
     if (node.attachedTo !== undefined && node.subtype !== 'compensation' && out.length === 0) {
       return [{ code: 'BOUNDARY_EVENT_NO_OUTFLOW', message: `Nothing follows boundary event "${name}". Add the flow for what happens then.`, nodeId: node.id, line: node.sourceLine }];

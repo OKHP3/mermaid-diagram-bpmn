@@ -9,7 +9,7 @@
 import type { DiagramPlugin } from 'mermaid';
 import { analyze } from './bpmn-analyze.js';
 import { DETECTOR_KEY } from './bpmn-detector.js';
-import { DATA_ROLES, EVENT_TRIGGERS, KEYWORDS, TASK_TYPES } from './bpmn-parser.js';
+import { DATA_ROLES, EVENT_TRIGGERS, KEYWORDS, TASK_TYPES, WORD_PATTERN } from './bpmn-parser.js';
 import type { BpmnGroup, BpmnLane, BpmnNode, BpmnPool, EventTrigger, TokenKind } from './bpmn-parser.js';
 
 // ── Contract ──────────────────────────────────────────────────────────────────
@@ -60,6 +60,10 @@ function tokenStream(source: string, list: { kind: number; start: number; end: n
 }
 
 // ── Parse ─────────────────────────────────────────────────────────────────────
+
+const ID = new RegExp(`^${WORD_PATTERN}$`, 'u');
+/** The word, or the start of one, that ends at the cursor. */
+const TYPED = new RegExp(`(?:${WORD_PATTERN}-?)?$`, 'u');
 
 /** Front matter, after any blank lines and comments. The first group is what comes before it. */
 const FRONT_MATTER = /^(\uFEFF?(?:\s|%%(?!\{)[^\n]*\n)*?)---[ \t\r]*\n[\s\S]*?\n[ \t]*---[ \t\r]*(?=\n|$)/;
@@ -129,7 +133,7 @@ function parse(text: string, options: { keepTokens: true; probe?: number }): Res
     const inside = (range: Range) => range.start < offset && offset < range.end;
     const mode = matter && inside(matter) ? 'frontMatter' : directives.some(inside) ? 'directive'
       : tokens.some(token => token.kind === 'comment' && token.start < offset && offset <= token.end) ? 'comment' : '';
-    const typed = /(?:[\p{L}\p{N}_]+(?:-[\p{L}\p{N}_]+)*-?)?$/u.exec(text.slice(text.lastIndexOf('\n', offset - 1) + 1, offset))![0];
+    const typed = TYPED.exec(text.slice(text.lastIndexOf('\n', offset - 1) + 1, offset))![0];
     result.probe = { offset, expected: [], mode, prefix: { start: offset - typed.length, end: offset } };
   }
   return result;
@@ -285,7 +289,7 @@ export const bpmnLanguage = {
   isValidId: (name: string): string | undefined =>
     // The parser's WORD. Keywords read as ids wherever an id stands; the one exception,
     // `on` before a host, changes the symbols, which the service's read-back refuses.
-    /^[\p{L}\p{N}_]+(?:-[\p{L}\p{N}_]+)*$/u.test(name) ? undefined
+    ID.test(name) ? undefined
       : `'${name}' is not a bpmn-beta id: use letters, digits and _, with - between them.`,
   completions,
   hover(at: { offset: number; token?: { kind: number; range: Range }; symbol?: Result['symbols'][number] }, { text, result }: Doc) {

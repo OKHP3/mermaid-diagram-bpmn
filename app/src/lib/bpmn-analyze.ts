@@ -23,6 +23,10 @@ export function analyze(source: string, bodyStart: number) {
   for (const symbol of symbols) {
     if (symbol.role === 'ref' && !nodes.has(symbol.name) && pools.has(symbol.name)) symbol.kind = 'pool';
   }
+  /** What to do about a flow that names a pool, lane or group. */
+  const blockNamed = (id: string) => (pools.has(id) ? `"${id}" is a pool. Connect an element inside it, or send the pool a message with ~~>.`
+    : db.getLanes().some(lane => lane.id === id) ? `"${id}" is a lane. Connect an element inside it.`
+      : db.getGroups().some(group => group.id === id) ? `"${id}" is a group, which has no effect on the flow. Connect an element inside it.` : undefined);
   // Checks on a text that did not parse would only repeat its errors.
   if (!diagnostics.some(entry => entry.severity === 'error')) {
     for (const problem of validate(db)) {
@@ -33,10 +37,11 @@ export function analyze(source: string, bodyStart: number) {
       const reference = missing !== undefined && span
         ? symbols.find(symbol => symbol.role === 'ref' && symbol.name === missing && symbol.start >= span.start && symbol.end <= span.end)
         : undefined;
+      const block = missing === undefined ? undefined : blockNamed(missing);
       const guess = missing !== undefined ? closest(missing, [...nodes, ...pools]) : undefined;
       diagnostics.push({
         severity: missing !== undefined ? 'error' : 'warning', code: problem.code,
-        message: guess ? `${problem.message} Did you mean ${guess}?` : problem.message,
+        message: block ?? (guess ? `${problem.message} Did you mean ${guess}?` : problem.message),
         range: reference ? { start: reference.start, end: reference.end } : span ? { start: span.start, end: span.end } : whole,
       });
     }

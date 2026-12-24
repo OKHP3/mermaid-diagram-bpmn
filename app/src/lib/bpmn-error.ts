@@ -25,6 +25,7 @@ export type ParseErrorCode =
   | 'DUPLICATE_ID'              // an id that is already taken
   | 'BOUNDARY_WITHOUT_HOST'     // a boundary event attached to nothing
   | 'UNCLOSED_BLOCK'            // { without a matching }
+  | 'MIXED_INDENT'              // tabs and spaces that leave the nesting open
   | 'UNEXPECTED_CLOSE_BRACE'    // } without a matching open block
   | 'NESTED_POOL'               // pool declared inside another block
   | 'LANE_OUTSIDE_POOL'         // lane block declared outside a pool block
@@ -32,6 +33,8 @@ export type ParseErrorCode =
   | 'NESTED_TOO_DEEP'           // more levels of blocks than a drawing can show
   | 'MESSAGE_FLOW_INSIDE_BLOCK' // ~~> flow inside a pool or lane block
   | 'DIRECTION_IGNORED'         // warning: only left-to-right is drawn
+  | 'UNCLOSED_DIRECTIVE'        // warning: `%%{` with no `}%%`, read as a comment
+  | 'REPEATED_LINE'             // warning: a second header, title or description
   | 'TRIGGER_READ_AS_ID';       // warning: `start message "..."` names the event "message"
 
 // ---------------------------------------------------------------------------

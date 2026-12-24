@@ -46,6 +46,16 @@ describe('a mistake is reported where it is, with a way to fix it', () => {
     ['a flow between labels', [START, '"Start" --> s1'], 'INVALID_FLOW', '"Start"', /ids, not labels/],
     ['an element declared inside a flow', [START, 's1 --> t1[Check]'], 'INVALID_FLOW', '[', /Declare t1 on its own line/],
     ['a flow label with nothing in it', [START, 's1 --> s1:'], 'INVALID_FLOW', ':', /label after the colon/],
+    ['an arrow in a label without quotes', [START, 'end e1', 's1 --> e1: done --> s1'], 'INVALID_FLOW', 'done --> s1', /Write the next flow on a new line/],
+    ['an arrow after a quoted label', [START, 'end e1', 's1 --> e1: "done" --> s1'], 'INVALID_FLOW', '-->', /Write the next flow on a new line/],
+    ['two labels on one flow', [START, 'end e1', 's1 -->|yes| e1: "if over 100"'], 'INVALID_FLOW', '"if over 100"', /two labels/],
+    ['text after a flow label', [START, 'end e1', 's1 --> e1: "done" now'], 'UNEXPECTED_TEXT', 'now', /after this label: now/],
+    ['an id of two words', ['task check order "Check"'], 'UNEXPECTED_TEXT', 'order "Check"', /An id is one word: task check_order "Check"/],
+    ['a boundary word in two parts', ['task t1', 'boundary:timer b1 on t1 non interrupting'], 'UNEXPECTED_TEXT', 'non interrupting', /one word: non-interrupting/],
+    ['an error event that lets its activity go on', ['task t1', 'boundary:error b1 on t1 non-interrupting'], 'TRIGGER_NOT_ALLOWED', 'error', /no non-interrupting error event/],
+    ['text after a description', ['accDescr { About } task t1'], 'UNEXPECTED_TEXT', 'task t1', /after this statement/],
+    ['tabs under spaces', ['pool p1 "P"', '    lane l1 "L"', '\ttask t1'], 'MIXED_INDENT', 'task', /belongs to the lane on line 3/],
+    ['a boundary event under mixed indentation', ['task t1', '    task t2', '\tboundary:timer b1'], 'MIXED_INDENT', 'boundary', /belongs to the activity on line 3/],
     ['a boundary event on nothing', ['boundary:timer b1 "2 days"'], 'BOUNDARY_WITHOUT_HOST', 'boundary', /on t1/],
     ['a boundary event on a gateway', ['xor g1 "Ok?"', 'boundary:timer b1 on g1'], 'BOUNDARY_WITHOUT_HOST', 'g1', /not a task, subprocess or call/],
     ['a block that never closes', ['pool p1 "P" {', '  task t1 "Check"'], 'UNCLOSED_BLOCK', '{', /pool is never closed/],
@@ -62,6 +72,35 @@ describe('a mistake is reported where it is, with a way to fix it', () => {
     expect(errors.map(error => [error.code, source.slice(error.start, error.end)])).toEqual([[code, at]]);
     expect(errors[0].message).toMatch(advice);
     expect(errors[0].line).toBe(source.slice(0, errors[0].start).split('\n').length);
+  });
+
+  it('never loses what follows a directive that is not closed', () => {
+    for (const open of ['%%{ TODO: check this', '%%{draft}']) {
+      const { db, issues } = parseSource(doc('task a', open, 'task b', '%%{init: {}}%%', 'a --> b'));
+      expect([db.getNodes().length, db.getFlows().length]).toEqual([2, 1]);
+      expect(issues).toMatchObject([{ severity: 'warning', code: 'UNCLOSED_DIRECTIVE', line: 3 }]);
+    }
+  });
+
+  it('says so when a line replaces or repeats an earlier one', () => {
+    const { db, issues } = parseSource(doc('title One', 'title Two', 'accTitle: A', 'accTitle: B', 'accDescr: C', 'accDescr {', 'D', '}', 'bpmn-beta', 'task a'));
+    expect([db.getDiagramTitle(), db.getAccTitle(), db.getAccDescription()]).toEqual(['Two', 'B', 'D']);
+    expect(issues.map(({ severity, code, line }) => [severity, code, line])).toEqual([3, 5, 7, 10].map(line => ['warning', 'REPEATED_LINE', line]));
+  });
+
+  it('reads the rest of a line after a directive or a description', () => {
+    for (const source of ['%%{init: {}}%% bpmn-beta\ntask a', '%%{init: {\n}}%% bpmn-beta\ntask a', 'bpmn-beta\naccDescr {\nx\n} task a']) {
+      const { db, issues } = parseSource(source);
+      expect([db.getNodes().map(({ id }) => id), issues]).toEqual([['a'], []]);
+    }
+  });
+
+  it('takes tabs or spaces, as long as they are not mixed', () => {
+    for (const tab of ['\t', '  ', '    ']) {
+      const { db, issues } = parseSource(doc('pool p "P"', `${tab}lane l "L"`, `${tab}${tab}task a`, `${tab}${tab}${tab}boundary:timer b`));
+      expect(db.getNodes()).toMatchObject([{ laneId: 'l' }, { laneId: 'l', attachedTo: 'a' }]);
+      expect(issues).toEqual([]);
+    }
   });
 
   it('refuses nesting that no drawing could show', () => {

@@ -283,6 +283,22 @@ describe('validation rule: default flows', () => {
 describe('validation rules: what may connect to what', () => {
   const POOLS = (a: string, b: string) => `bpmn-beta\npool p {\n${a}\n}\npool q {\n${b}\n}\na ~~> b`;
 
+  it('treats everything outside the pools as one participant', () => {
+    expect(errorCodes('bpmn-beta\ntask a\ntask b\na ~~> b')).toEqual(['MESSAGE_FLOW_SAME_POOL']);
+    expect(errorCodes('bpmn-beta\ntask a\npool p {\ntask b\n}\na --> b')).toEqual(['CROSS_POOL_SEQUENCE_FLOW']);
+    expect(errorCodes('bpmn-beta\ntask a\npool p {\ntask b\n}\na ~~> b')).toEqual([]);
+  });
+
+  it('knows which boundary events BPMN allows (table 10.90)', () => {
+    const on = (host: string, event: string, ...flows: string[]) => errorCodes(['bpmn-beta', `${host} h`, `boundary${event} b on h`, 'task x', 'h --> x', ...flows].join('\n'));
+    expect(on('task', ':timer', 'b --> x')).toEqual([]);
+    expect(on('task', '', 'b --> x')).toEqual(['BOUNDARY_EVENT_MISUSED']);
+    expect(on('task', ':cancel', 'b --> x')).toEqual(['BOUNDARY_EVENT_MISUSED']);
+    expect(on('subprocess', ':cancel', 'b --> x')).toEqual([]);
+    expect(on('task', ':compensation', 'b --> x')).toEqual(['BOUNDARY_EVENT_MISUSED']);
+    expect(on('task', ':compensation', 'b --- x')).toEqual([]);
+  });
+
   it('lets events send and receive messages where BPMN does (table 7.4)', () => {
     for (const [from, to] of [
       ['task a', 'start:message b'], ['task a', 'intermediate:message b'], ['end:message a', 'task b'], ['throw:message a', 'task b'],

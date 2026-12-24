@@ -111,6 +111,8 @@ boundary:error b1 "Card declined" on t1
 boundary:timer b2 "30 seconds" on t1 non-interrupting
 ```
 
+`error`, `cancel` and `compensation` have no such form.
+
 ### 3.2 Activities
 
 | Keyword | Marker |
@@ -179,7 +181,7 @@ s1 --> sp1 --> e1
 | `---` | Association | Dotted line |
 | `..>` | Association with a direction, for data | Dotted line, open arrowhead |
 
-- Any flow can have a label. In a chain, the label belongs to the last flow.
+- Any flow can have a label. In a chain, the label belongs to the last flow. A label ends the line.
 - A label can also stand on the arrow, as in Mermaid flowcharts: `g1 -->|yes| t1` or `g1 -- yes --> t1`.
 - Message flows connect participants, so they stand at the top level, outside every block with braces.
   Either end can be a whole pool.
@@ -280,6 +282,7 @@ Colors come from the Mermaid theme, from the same variables as flowcharts.
 | `DUPLICATE_ID` | An id that is already used |
 | `BOUNDARY_WITHOUT_HOST` | A boundary event that sits on no activity |
 | `UNCLOSED_BLOCK`, `UNEXPECTED_CLOSE_BRACE` | Braces that do not match |
+| `MIXED_INDENT` | Tabs and spaces mixed, so it is not clear what a line belongs to |
 | `NESTED_POOL`, `NESTED_LANE`, `LANE_OUTSIDE_POOL`, `NESTED_TOO_DEEP` | A block where it cannot be |
 | `MESSAGE_FLOW_INSIDE_BLOCK` | `~~>` inside braces |
 
@@ -287,17 +290,20 @@ Colors come from the Mermaid theme, from the same variables as flowcharts.
 
 | Code | Meaning |
 |---|---|
-| `CROSS_POOL_SEQUENCE_FLOW` | A sequence flow between pools. Use `~~>`. |
-| `MESSAGE_FLOW_SAME_POOL` | A message within one pool. Use `-->`. |
+| `CROSS_POOL_SEQUENCE_FLOW` | A sequence flow between pools, or into a pool from outside. Use `~~>`. |
+| `MESSAGE_FLOW_SAME_POOL` | A message within one pool, or in a diagram without pools. Use `-->`. |
 | `MESSAGE_FLOW_ON_GATEWAY` | A message to or from a gateway. Send it from a task or an event. |
 | `MESSAGE_FLOW_ON_EVENT` | A message to an event that cannot receive one, or from one that cannot send. `start:message`, `intermediate:message` and `boundary:message` receive. `throw:message` and `end:message` send. |
 | `FLOW_ON_ARTIFACT` | A sequence or message flow to data, a store or a note. Use `..>` for data and `---` for a note. |
 | `FLOW_CROSSES_SUBPROCESS` | A flow into or out of the middle of a sub-process |
 | `START_EVENT_INFLOW`, `END_EVENT_OUTFLOW` | A flow into a start or boundary event, or out of an end event |
 | `BOUNDARY_EVENT_NO_OUTFLOW` | A boundary event that nothing follows |
+| `BOUNDARY_EVENT_MISUSED` | A boundary event without a trigger, `cancel` on anything but a sub-process, or a sequence flow out of `compensation`, which leads to its handler with `---` |
 | `EVENT_GATEWAY_TARGET` | An event-based gateway that leads to something other than a catching event or `task:receive` |
 | `DEFAULT_FLOW_ALONE`, `DEFAULT_FLOW_NOT_ALLOWED` | `==>` as the only way out, or out of an element that does not choose by condition |
 | `DIRECTION_IGNORED` | A direction other than left to right |
+| `UNCLOSED_DIRECTIVE` | `%%{` without `}%%`. The line is read as a comment. |
+| `REPEATED_LINE` | A second `bpmn-beta`, which is ignored, or a second title or description, which replaces the first |
 | `TRIGGER_READ_AS_ID` | `start message "Order"` names the event "message" and gives it no trigger |
 
 The workbench adds advice on style. The diagram is correct without following it: a process without a
