@@ -17,12 +17,12 @@ bpmn-beta text
       |                bpmn-text.ts wraps labels
   bpmn-scene.ts        drawing primitives and the PAINT table
       |
-      +-- bpmn-plugin.ts       Mermaid 13 DiagramPlugin: SVG and text
+      +-- bpmn-plugin.ts       Mermaid 13 DiagramPlugin: SVG, and text through bpmn-ascii.ts
       +-- bpmn-renderer.tsx    playground SVG, styled by bpmn-styles.ts
 ```
 
-One scene feeds both outputs, so they cannot disagree (DEC-028). The layout is a pure function of
-the source.
+One scene feeds both SVG outputs, so they cannot disagree (DEC-028). The layout is a pure function of
+the source. `bpmn-ascii.ts` keeps its arrangement and finds new distances in character cells (DEC-029).
 
 Editors use a second path: `bpmn-analyze.ts` turns the parser's result into diagnostics and symbols.
 The plugin and `bpmn-language.ts`, the facet for Mermaid's language service, both use it.

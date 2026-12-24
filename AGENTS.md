@@ -149,7 +149,9 @@ bpmn-beta text
   -> bpmn-parser.ts        (BpmnDb, issues; bpmn-validate.ts warns)
   -> bpmn-layout.ts        (bpmn-router.ts, bpmn-text.ts)
   -> bpmn-scene.ts         (what every element looks like)
-  -> bpmn-plugin.ts (Mermaid SVG and text) or bpmn-renderer.tsx (playground SVG)
+  -> bpmn-plugin.ts (Mermaid SVG) or bpmn-renderer.tsx (playground SVG)
+
+bpmn-layout.ts -> bpmn-ascii.ts (the same arrangement in character cells, for the plugin's text format and the playground)
 
 bpmn-parser.ts -> bpmn-analyze.ts -> bpmn-plugin.ts and bpmn-language.ts (editors)
                                   -> bpmn-diagnose.ts (playground and intake, with bpmn-lint.ts advice)

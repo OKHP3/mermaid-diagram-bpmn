@@ -43,6 +43,7 @@ Current versions and supported-runtime exceptions are recorded in
   - `bpmn-validate.ts`: warnings about BPMN rules
   - `bpmn-layout.ts`, `bpmn-router.ts`, `bpmn-text.ts`: columns, routed connectors, wrapped labels
   - `bpmn-scene.ts`: drawing primitives and the `PAINT` class table
+  - `bpmn-ascii.ts`: the drawing in character cells, for Mermaid's text format and the playground's Text button
   - `bpmn-plugin.ts`: Mermaid 13 `DiagramPlugin`
   - `bpmn-language.ts`: editor support; `bpmn-analyze.ts`: diagnosis it shares with the plugin
   - `bpmn-diagnose.ts`: every error and warning with its line, for the playground and the intake page

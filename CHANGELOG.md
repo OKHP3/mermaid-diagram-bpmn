@@ -56,7 +56,10 @@ in silence now fail with a message, which is the reason for the new minor versio
 - Outlines, small text and buttons on the site that were too faint, and pages that scrolled sideways on a phone.
 
 ### Process skills
-- The skills teach the current language, and their checks agree with the plugin's.
+- The skills teach the current language, and their checks agree with the plugin's for this project's spelling of it.
+- A check never passes what it did not look at: the validation suite runs every validator itself, and the
+  publication script asks for its report.
+- What one step writes, the next one reads. Open questions, exceptions and decisions arrive in the SOP and the bundle.
 - Gap analysis, future state, question plan and decision model scripts read the whole file. They used to keep only
   the process ID and report on an empty process.
 - The publication script writes `MANIFEST.yaml` and `APPROVALS.yaml`. It used to print a count.
