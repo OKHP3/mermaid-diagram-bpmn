@@ -11,8 +11,15 @@ repository, and how to check that a mirror still matches.
 | The 15 core BP-SKILL packages and `okhp3-recurring-task-capture` | This repository, `skills/` | `OKHP3/skillz`, `process-capture/` | The tests, validators and evaluation suites for these packages live here. The mirror adds catalog metadata to `SKILL.md` (`origin`, `author-github`, `in_scope`, `out_of_scope`). |
 | `okhp3-bpmn-recoverability-audit`, `okhp3-bpmn-to-process-narrative` | This repository, `skills/` | Not mirrored yet | Recommended reverse-direction extensions. |
 | `okhp3-skill-promotion` | `OKHP3/skillz`, `universal/` | This repository, `skills/` | A supplemental package. Change it in `skillz`. |
-| The Mermaid family (`okhp3-mermaid-*`) | `OKHP3/skillz`, `mermaid/` | `OKHP3/mermaid-theme-builder`, `skills/` | Not part of this repository. Listed because the BPMN skill in that family describes this project's syntax. |
+| The Mermaid family (`okhp3-mermaid-*`), except governance | `OKHP3/mermaid-theme-builder`, `skills/` | `OKHP3/skillz`, `mermaid/` | Not part of this repository. Listed because the BPMN skill in that family describes this project's syntax. On 2026-12-23 the origin held version 0.3.0 and the mirror 0.2.0. |
+| `okhp3-mermaid-governance` | `OKHP3/skillz`, `mermaid/` | `OKHP3/mermaid-theme-builder`, `skills/` | Same version in both on 2026-12-23. |
 | Project-local support skills under `.agents/skills/` | Their upstream sources | This repository | Third-party entries are pinned in `skills-lock.json`. |
+
+## How to tell which repository owns a skill
+
+Read the `origin` field in the `metadata` block of the mirrored `SKILL.md`. It
+names the owning repository. Compare versions on fresh checkouts of both
+repositories; a stale local clone gives the wrong answer.
 
 ## Rules
 
@@ -47,7 +54,7 @@ different folder of the mirror, and `--json` for machine-readable output.
 
 ## State on 2026-12-23
 
-Compared with `OKHP3/skillz` at `17e4a13`:
+Compared with `OKHP3/skillz` at `17e4a13`, before the mirror was refreshed:
 
 - 15 packages differ in `SKILL.md` only.
 - `okhp3-recurring-task-capture` has drifted: the mirror lacks its assets,
