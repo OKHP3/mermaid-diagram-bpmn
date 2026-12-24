@@ -79,15 +79,16 @@ Purchase Approval
 
 Add `ascii: { charset: 'ascii' }` to the render options for 7-bit output.
 
-### What the layout guarantees
+### What the layout does
 
 - Lanes and pools share one set of columns, so every handoff reads left to right.
-- Flows run on horizontal and vertical lines with rounded corners and never pass through a node.
-- Two unrelated flows never share a stretch of line. Flows that fork from one source or join into one target may.
+- Flows run on horizontal and vertical lines with rounded corners and are routed around nodes.
+- Unrelated flows are kept off each other's lines. Flows that fork from one source or join into one target may run together.
+- Flows that enter and leave a shape through the same edge get separate points on it.
 - Labels wrap and shapes grow to fit them. No label is cut off.
 - The same source always produces the same output.
 
-The engine does not minimize crossings. Text is measured by the Mermaid host, so wrapping follows the render's font.
+The test suite checks these properties for twenty diagrams and 400 seeded random ones. A wider run of 80,000 random dense graphs found no flow through a node and one pair of flows sharing a line. The engine does not minimize crossings. Text is measured by the Mermaid host, so wrapping follows the render's font.
 
 ### Browser CDN (native ESM)
 

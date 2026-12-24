@@ -15,6 +15,9 @@ import { drawText } from './bpmn-text.js';
 
 export const MERMAID_VERSION_TARGET = '13.0.0';
 
+/** Accessible name of a diagram whose source sets no accTitle. */
+const DEFAULT_TITLE = 'BPMN Diagram';
+
 // A prepared diagram may cross a worker boundary. Keep its model cloneable.
 interface Model {
   nodes: BpmnNode[];
@@ -59,7 +62,7 @@ const parseDiagram: Plugin['parse'] = (source, { preprocessed, limits }) => {
   }
   const model: Model = {
     nodes: db.getNodes(), flows: db.getFlows(), pools: db.getPools(), lanes: db.getLanes(),
-    title: db.getAccTitle() || 'BPMN Diagram', description: db.getAccDescription() ?? '',
+    title: db.getAccTitle() || DEFAULT_TITLE, description: db.getAccDescription() ?? '',
   };
   if (limits && model.nodes.length + model.pools.length + model.lanes.length > limits.maxNodes) {
     diagnostics.push({ severity: 'error', code: 'NODE_LIMIT', message: `BPMN exceeds the host limit of ${limits.maxNodes} nodes.`, range });
@@ -329,8 +332,9 @@ const draw: Plugin['render'] = (model, layout, ctx, w) => {
 };
 
 // The same model as a drawing in character cells, for terminals, reviews and diffs.
+// Only a title the author wrote is printed above it.
 const text: NonNullable<Plugin['ascii']> = (model, layout, ctx) => drawText(model, layout, {
-  title: ctx.title ?? model.title,
+  title: ctx.title ?? (model.title === DEFAULT_TITLE ? undefined : model.title),
   ascii: (ctx.config as { ascii?: { charset?: string } }).ascii?.charset === 'ascii',
 });
 
