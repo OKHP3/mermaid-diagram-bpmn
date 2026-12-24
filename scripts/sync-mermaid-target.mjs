@@ -17,9 +17,17 @@ export const targets = [
   ['docs/mermaid-compatibility.md', /(?<=Current adapter target: `mermaid@)\d+\.\d+\.\d+/g, 1],
   ['docs/mermaid-compatibility.md', /(?<=Current CDN target: `mermaid@)\d+\.\d+\.\d+/g, 1],
   ['app/docs/competitive-landscape.md', /(?<=declared and locked Mermaid target is )\d+\.\d+\.\d+/g, 1],
-  ['lib/bpmn-plugin/README.md', /(?<=mermaid@)\d+\.\d+\.\d+/g, 4],
+  ['lib/bpmn-plugin/README.md', /(?<=mermaid@)\d+\.\d+\.\d+/g, 3],
   ['lib/bpmn-plugin/README.md', /(?<=console\.log\(MERMAID_VERSION_TARGET\); \/\/ ')\d+\.\d+\.\d+(?=')/g, 1],
 ];
+
+/** Keeps a caret range that already covers the tested version, so a patch bump does not shut out older hosts. */
+export function peerRange(range, version) {
+  const [floor, target] = [range, version].map((text) => /^\^?(\d+)\.(\d+)\.(\d+)$/.exec(text ?? '')?.slice(1).map(Number));
+  const covered = range?.startsWith('^') && floor[0] === target[0]
+    && (floor[1] < target[1] || (floor[1] === target[1] && floor[2] <= target[2]));
+  return covered ? range : `^${version}`;
+}
 
 export function synchronizationPlan(read) {
   const app = JSON.parse(read('app/package.json'));
@@ -37,7 +45,7 @@ export function synchronizationPlan(read) {
     if (file.startsWith('fixtures/')) {
       const field = manifest.dependencies?.mermaid !== undefined ? 'dependencies' : 'devDependencies';
       manifest[field].mermaid = version;
-    } else manifest.peerDependencies.mermaid = version;
+    } else manifest.peerDependencies.mermaid = peerRange(manifest.peerDependencies.mermaid, version);
     output.set(file, `${JSON.stringify(manifest, null, 2)}\n`);
   }
   return new Map([...output].filter(([file, content]) => content.replace(/\r\n/g, '\n') !== read(file).replace(/\r\n/g, '\n')));

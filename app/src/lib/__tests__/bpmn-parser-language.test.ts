@@ -96,8 +96,8 @@ describe('nothing is lost in silence', () => {
   /** Lines that put nothing in the model and were not reported either. */
   function ignored(source: string): string[] {
     const { db, issues, tokens } = parseSource(source);
-    const lines = source.split('\n');
-    const lineOf = (offset: number) => source.slice(0, offset).split('\n').length;
+    const lines = source.split(/\r\n?|\n/);
+    const lineOf = (offset: number) => source.slice(0, offset).split(/\r\n?|\n/).length;
     const known = new Set([
       ...issues.map(issue => issue.line),
       ...Object.values(model(db)).flat().map(entry => entry.sourceLine),
@@ -197,8 +197,19 @@ describe('the vocabulary', () => {
 
   it('gives an element without an id one that later lines do not change', () => {
     const ids = (source: string) => parse(source).getNodes().map(({ id }) => id);
-    expect(ids(doc('task "First"', 'xor', 'task "Second"'))).toEqual(['task-1', 'xor-1', 'task-2']);
-    expect(ids(doc('task "First"', 'start', 'xor', 'task "Second"'))).toEqual(['task-1', 'start-1', 'xor-1', 'task-2']);
+    expect(ids(doc('task "First"', 'xor', 'task "Second"'))).toEqual(['task 1', 'xor 1', 'task 2']);
+    expect(ids(doc('task "First"', 'start', 'xor', 'task "Second"'))).toEqual(['task 1', 'start 1', 'xor 1', 'task 2']);
+  });
+
+  it('never gives out an id that an author can write', () => {
+    for (const lines of [['task task-1 "A"', 'task "B"'], ['task "B"', 'task task-1 "A"'], ['task task_1 "A"', 'task "B"']]) {
+      const { db, issues } = parseSource(doc(...lines));
+      expect(issues).toEqual([]);
+      expect(new Set(db.getNodes().map(({ id }) => id)).size).toBe(2);
+    }
+    const { db, issues } = parseSource(doc('lane l1', '  task a', 'pool process'));
+    expect(issues).toEqual([]);
+    expect(new Set(db.getPools().map(({ id }) => id)).size).toBe(2);
   });
 
   it('does not show the id of an unnamed event or gateway as its name', () => {
@@ -239,8 +250,13 @@ describe('the vocabulary', () => {
     expect(performance.now() - started).toBeLessThan(1500);
   });
 
-  it('reads Windows line endings', () => {
-    for (const [file, source] of examples) expect(meaning(source.replace(/\n/g, '\r\n')), file).toEqual(meaning(source));
+  it('reads every kind of line ending', () => {
+    for (const [file, source] of examples) {
+      const plain = source.replace(/\r\n/g, '\n');
+      for (const ending of ['\r\n', '\r']) expect(meaning(plain.replace(/\n/g, ending)), file).toEqual(meaning(plain));
+    }
+    expect(parseSource('bpmn-beta\rtask a\r\ntaks b\n').issues).toMatchObject([{ line: 3, start: 18 }]);
+    expect(() => parse('bpmn-beta\r  taks b')).toThrow(expect.objectContaining({ line: 2, column: 3 }));
   });
 });
 

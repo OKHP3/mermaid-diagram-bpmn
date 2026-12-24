@@ -285,7 +285,8 @@ interface Context {
   span: SourceBlock;
 }
 
-const IMPLICIT_POOL = 'process';
+/** The spaces in this and in generated ids keep them apart from anything an author can write. */
+const IMPLICIT_POOL = 'no pool';
 const MAX_NESTING = 20;
 
 /** Reads the whole text. Never throws: every problem is in `issues`. */
@@ -331,7 +332,7 @@ export function parseSource(source: string): ParsedSource {
   function generatedId(keyword: string): string {
     const n = (counters.get(keyword) ?? 0) + 1;
     counters.set(keyword, n);
-    return `${keyword}-${n}`;
+    return `${keyword} ${n}`;
   }
 
   function flowStatement(items: Lexeme[], span: Piece) {
@@ -607,12 +608,10 @@ export function parseSource(source: string): ParsedSource {
   // Front matter, directives and `accDescr { ... }` can span lines.
   let skipTo: RegExp | undefined;
   let description: { lines: string[]; start: number; line: number } | undefined;
-  let offset = 0;
-  for (const raw of source.split('\n')) {
+  for (const { 0: whole, 1: text, index: base } of source.matchAll(/([^\r\n]*)(?:\r\n?|\n|$)/g)) {
+    // The match after the last line break is empty, as is the one at the very end.
+    if (!whole && base === source.length && base > 0 && !/[\r\n]/.test(source[base - 1])) break;
     line++;
-    const base = offset;
-    offset += raw.length + 1;
-    const text = raw.replace(/\r$/, '');
     const body = text.trim();
     const indent = text.length - text.trimStart().length;
     const span: Piece = { text: body, start: base + indent, end: base + indent + body.length };
@@ -764,7 +763,7 @@ export function parse(source: string): BpmnDb {
   const { db, issues } = parseSource(source);
   const error = issues.find(issue => issue.severity === 'error');
   if (error) {
-    const column = error.start - (source.lastIndexOf('\n', error.start - 1) + 1) + 1;
+    const column = error.start - Math.max(source.lastIndexOf('\n', error.start - 1), source.lastIndexOf('\r', error.start - 1));
     throw new ParseError(`Line ${error.line}: ${error.message}`, error.line, error.code, column);
   }
   return db;

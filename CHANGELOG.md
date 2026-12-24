@@ -11,6 +11,56 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ---
 
+## [0.2.0] - not yet published
+
+Needs Mermaid 13. The syntax of valid files has not changed. Files with lines that the old parser skipped
+in silence now fail with a message, which is the reason for the new minor version (DEC-028).
+
+### Added
+- **Mermaid 13.** The plugin implements the `DiagramPlugin` contract and runs without a browser.
+- **The rest of the descriptive element set** (DEC-026): triggers on events, throwing and boundary events,
+  manual and rule tasks, call activities, expanded sub-processes, event-based and complex gateways, data
+  objects, data stores, groups, directed associations, and messages to or from a whole pool.
+- Chained flows, labels on every kind of flow, a drawn `title`, and ids and labels in any script.
+- **Both spellings of `bpmn-beta`** are read: this project's, and the one proposed for Mermaid itself (DEC-027).
+- **Ways to load it:** a lazy entry of half a kilobyte, a script-tag build, and a manifest, so that
+  `mermaid render --plugin` and `@mermaid-js/plugin-autoload` find the package.
+- **Editor support:** mistakes while you type, completion, hover, rename and an outline, in any editor that
+  runs Mermaid's language server with plugins allowed.
+- Options under `bpmn`: `fontSize`, `rankSpacing`, `nodeSpacing` and `useMaxWidth`.
+- Text output for terminals and reviews (`--format ascii`).
+- Warnings for diagrams that draw but break a rule of BPMN, such as a message flow from a gateway.
+- Three canonical examples: an insurance claim, a payment with a retry, and an event-based gateway.
+
+### Changed
+- **Every line is either understood or reported.** Errors carry a line, a column and, where one is likely, the
+  correction. One pass finds them all.
+- **New layout.** Time reads left to right across all lanes and pools. Connectors are orthogonal and go around
+  shapes instead of through them. Labels wrap and are never cut off.
+- **Corrected notation:** one ring for start events, one thick ring for end events, a filled envelope for send
+  tasks, a plain circle for inclusive gateways, an open bracket for notes, a circle at the start of a message.
+- The playground and the plugin draw from the same scene, so they always show the same diagram.
+- Colors come from the same theme variables as Mermaid's flowcharts. Every built-in theme works, `auto` included.
+- The peer range is `^13.0.0`. It used to be one exact version.
+
+### Fixed
+- Steps, flows and labels that disappeared without a message: misspelled keywords, single-dash arrows, labels
+  written as `-->|yes|`, elements outside lanes, and messages to a pool.
+- Four canonical examples that showed incorrect BPMN: default flows leaving a task with only one way out, a
+  message leaving a gateway, and service tasks that send messages.
+
+---
+
+## [0.1.1] - 2026-08-06
+
+### Changed
+- The npm package declares `sideEffects: false`.
+
+This version uses the older plugin API. It needs Mermaid 12.4.1 or earlier. Its peer range (`>=10.0.0`) also
+admits Mermaid 13, where it fails with `plugin.parse is not a function`.
+
+---
+
 ## [0.1.0] — 2026-08-04
 
 ### Added
