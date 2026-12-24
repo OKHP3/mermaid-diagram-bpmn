@@ -1,0 +1,151 @@
+import { readFileSync, readdirSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import language, { language as named } from '../bpmn-language';
+import { seeded, randomDiagram } from './support/random-diagram';
+
+const EXAMPLES = new URL('../../../examples/', import.meta.url);
+const examples = readdirSync(EXAMPLES).filter(name => name.endsWith('.mmd'))
+  .map(name => readFileSync(new URL(name, EXAMPLES), 'utf8'));
+
+const parse = (text: string, probe?: number) => language.parse(text, { keepTokens: true, probe });
+
+/** Splits `source` at the `^` that marks the cursor. */
+function at(source: string) {
+  const offset = source.indexOf('^');
+  const text = source.slice(0, offset) + source.slice(offset + 1);
+  return { offset, text };
+}
+function complete(source: string): string[] {
+  const { offset, text } = at(source);
+  const result = parse(text, offset);
+  return language.completions(result.probe!, { text, result }).map(item => item.label);
+}
+function hover(source: string): string | undefined {
+  const { offset, text } = at(source);
+  const result = parse(text);
+  const tokens = result.tokens!;
+  const index = tokens.start.findIndex((start, i) => start <= offset && offset < tokens.end[i]);
+  const symbol = result.symbols.find(entry => entry.range.start <= offset && offset < entry.range.end);
+  const token = index < 0 ? undefined : { kind: tokens.kind[index], range: { start: tokens.start[index], end: tokens.end[index] } };
+  return language.hover({ offset, token, symbol }, { text, result })?.contents;
+}
+
+const HEAD = 'bpmn-beta\npool p "Shop" {\n  start s1 "Go"\n  task:user t1 "Review"\n  end e1\n}\npool q "Bank"\n';
+
+describe('completion', () => {
+  it('offers statements and declared ids at the start of a line', () => {
+    const labels = complete(`${HEAD}^`);
+    expect(labels).toEqual(expect.arrayContaining(['task', 'pool', 'xor', 'title', 's1', 't1', 'e1', 'p', 'q']));
+    expect(labels).not.toContain('data-input');
+    expect(complete(`${HEAD}  sub^`)).toEqual(['subprocess']);
+  });
+
+  it('offers only what fits after a colon', () => {
+    expect(complete(`${HEAD}task:^`)).toEqual(['user', 'service', 'script', 'send', 'receive', 'manual', 'rule']);
+    expect(complete(`${HEAD}task:se^`)).toEqual(['service', 'send']);
+    expect(complete(`${HEAD}data:^`)).toEqual(['input', 'output', 'collection']);
+    expect(complete(`${HEAD}end:^`)).toContain('terminate');
+    expect(complete(`${HEAD}end:^`)).not.toContain('timer');
+    expect(complete(`${HEAD}start:^`)).not.toContain('error');
+    expect(complete(`${HEAD}xor:^`)).toEqual([]);
+  });
+
+  it('offers ids after a flow operator, and pools only for messages', () => {
+    for (const flow of ['s1 --> ', 's1 ==> ', 's1-->', 't1 --- ', 's1 -->|yes| ', 's1 -- yes --> ']) {
+      expect(complete(`${HEAD}${flow}^`), flow).toEqual(['s1', 't1', 'e1']);
+    }
+    expect(complete(`${HEAD}t1 ~~> ^`)).toEqual(['s1', 't1', 'e1', 'p', 'q']);
+  });
+
+  it('offers activities after on', () => {
+    expect(complete(`${HEAD}boundary:timer b1 "Late" on ^`)).toEqual(['t1']);
+    expect(complete(`${HEAD}boundary:timer b1 ^`)).toEqual(['on']);
+    expect(complete(`${HEAD}boundary:timer b1 on t1 ^`)).toEqual(['non-interrupting']);
+  });
+
+  it('stays quiet inside labels, comments, descriptions and front matter', () => {
+    for (const source of [
+      `${HEAD}task t2 "a ^`, `${HEAD}task t2 "a ^" `, `${HEAD}s1 --> t1: ye^`, `${HEAD}s1 -->|y^`,
+      `${HEAD}%% task:^`, `${HEAD}s1 --> t1 %% ^`, `${HEAD}title My ^`, `${HEAD}accDescr {\n  ta^\n}`,
+      '---\ntitle: a\nta^\n---\nbpmn-beta\n',
+    ]) expect(complete(source), source).toEqual([]);
+  });
+
+  it('offers only the header before there is one', () => {
+    for (const source of ['^', 'bpm^', '---\ntitle: x\n---\n^', '%% note\n^']) {
+      expect(complete(source), source).toEqual(['bpmn-beta']);
+    }
+  });
+});
+
+describe('hover', () => {
+  it('explains words, operators and ids', () => {
+    expect(hover(`${HEAD}x^or g1`)).toBe('Exclusive gateway: one path.');
+    expect(hover(`${HEAD}task:us^er t2`)).toContain('User task');
+    expect(hover(`${HEAD}end:term^inate z`)).toBe('Terminate trigger. Allowed on: end.');
+    expect(hover(`${HEAD}s1 =^=> t1`)).toContain('Default sequence flow');
+    expect(hover(`${HEAD}s1 --> t^1`)).toBe('**User task**: Review\n\nDeclared on line 4.');
+    expect(hover(`${HEAD}s1 --> no^pe`)).toBe('`nope` is not declared.');
+  });
+});
+
+describe('symbols', () => {
+  it('keeps lane ids apart by pool and nodes and groups together', () => {
+    const text = 'bpmn-beta\npool a {\n  lane ops {\n    task t\n  }\n}\npool b {\n  lane ops {\n    group g {\n      task u\n    }\n  }\n}\n';
+    const kinds = parse(text).symbols.map(symbol => `${symbol.kind} ${symbol.name}`);
+    expect(kinds).toEqual(['pool a', 'lane:a ops', 'node t', 'pool b', 'lane:b ops', 'group g', 'node u']);
+    expect(language.namespaces[0]).toEqual(['node', 'group']);
+  });
+
+  it('accepts what the parser reads as an id', () => {
+    for (const name of ['t1', 'check-stock', 'prüfung', 'end', 'task']) expect(language.isValidId(name), name).toBeUndefined();
+    for (const name of ['', 'a b', '-a', 'a-', 'a--b', '"a"', 'a.b']) expect(language.isValidId(name), name).toBeDefined();
+  });
+
+  it('nests statement spans without repeating a range', () => {
+    const { statements } = parse(`${HEAD}s1 --> t1 --> e1\n`);
+    expect(statements[0].kind).toBe('pool');
+    expect(statements[0].children).toHaveLength(3);
+    expect(statements.filter(span => span.kind === 'sequence')).toHaveLength(1);
+  });
+});
+
+describe('parse', () => {
+  it('finds nothing wrong in any example, with or without a preamble', () => {
+    expect(language).toBe(named);
+    for (const source of examples) {
+      for (const text of [source, `%% c\n---\ntitle: x\n---\n%%{init: {"theme": "dark"}}%%\n${source}`]) {
+        expect(parse(text).diagnostics).toEqual([]);
+      }
+    }
+  });
+
+  it('survives damaged text, keeps tokens in order and is quick', () => {
+    const pieces = ['"', '{', '}', '-->', '~~>', ':', '%%', '%%{', '---', '\n', '\r\n', ' on ', 'pool ', 'task:', '|', '\ufeff', '  '];
+    let slowest = 0;
+    for (let seed = 0; seed < 400; seed++) {
+      const random = seeded(seed);
+      const int = (n: number) => Math.floor(random() * n);
+      let text = seed % 2 ? randomDiagram(seed) : examples[seed % examples.length];
+      for (let i = 1 + int(8); i > 0; i--) {
+        const cut = int(text.length + 1);
+        text = text.slice(0, cut) + (random() < 0.6 ? pieces[int(pieces.length)] : '') + text.slice(cut + int(12));
+      }
+      const offset = int(text.length + 1);
+      const before = performance.now();
+      const result = parse(text, offset);
+      slowest = Math.max(slowest, performance.now() - before);
+      language.completions(result.probe!, { text, result });
+      let end = 0;
+      const { start, end: ends, length } = result.tokens!;
+      for (let i = 0; i < length; i++) {
+        expect(start[i]).toBeGreaterThanOrEqual(end);
+        end = ends[i];
+      }
+      expect(end).toBe(text.length);
+      for (const { range, name } of result.symbols) expect(text.slice(range.start, range.end)).toBe(name);
+    }
+    // Generous: a keystroke budget with room for a loaded test machine.
+    expect(slowest).toBeLessThan(250);
+  });
+});

@@ -10,13 +10,13 @@
 
 import type { DiagramPlugin } from 'mermaid';
 import { DETECTOR_KEY, detect } from './bpmn-detector.js';
-import { BpmnDb, closest, parseSource } from './bpmn-parser.js';
+import { analyze } from './bpmn-analyze.js';
+import { BpmnDb } from './bpmn-parser.js';
 import type { BpmnFlow, BpmnGroup, BpmnLane, BpmnNode, BpmnPool } from './bpmn-db.js';
 import { layoutGraph } from './bpmn-layout.js';
 import type { BpmnLayout } from './bpmn-layout.js';
 import { PAINT, buildScene, nodeName } from './bpmn-scene.js';
 import type { Ink, Prim, SceneItem } from './bpmn-scene.js';
-import { validate } from './bpmn-validate.js';
 
 export const MERMAID_VERSION_TARGET = '13.0.0';
 
@@ -54,38 +54,7 @@ type Parsed = Exclude<ReturnType<Plugin['parse']>, { lean: true }>;
 // ── Parse ─────────────────────────────────────────────────────────────────────
 
 const parseDiagram: Plugin['parse'] = (source, { preprocessed, limits }) => {
-  const bodyStart = preprocessed.bodyStart;
-  const whole = { start: bodyStart, end: source.length };
-  // Blank the preamble without moving any offset or line number.
-  const { db, issues, symbols, spans } = parseSource(source.slice(0, bodyStart).replace(/[^\r\n]/g, ' ') + source.slice(bodyStart));
-  const diagnostics: Parsed['diagnostics'] = issues.map(({ severity, code, message, start, end }) => ({
-    severity, code, message, range: { start, end },
-  }));
-
-  const nodes = new Set(db.getNodes().map(node => node.id));
-  const pools = new Set(db.getPools().filter(pool => !pool.implicit).map(pool => pool.id));
-  const spanOf = new Map(spans.map(span => [span.id, span]));
-  for (const symbol of symbols) {
-    if (symbol.role === 'ref' && !nodes.has(symbol.name) && pools.has(symbol.name)) symbol.kind = 'pool';
-  }
-  // Checks on a text that did not parse would only repeat its errors.
-  if (!diagnostics.some(entry => entry.severity === 'error')) {
-    for (const problem of validate(db)) {
-      const span = spanOf.get(problem.flowId ?? problem.nodeId ?? '');
-      // Style advice belongs in the workbench, not in a host's warnings.
-      if (problem.code === 'UNBALANCED_GATEWAY' || problem.code === 'ORPHAN_NODE') continue;
-      const missing = problem.missingId;
-      const reference = missing !== undefined && span
-        ? symbols.find(symbol => symbol.role === 'ref' && symbol.name === missing && symbol.start >= span.start && symbol.end <= span.end)
-        : undefined;
-      const guess = missing !== undefined ? closest(missing, [...nodes, ...pools]) : undefined;
-      diagnostics.push({
-        severity: missing !== undefined ? 'error' : 'warning', code: problem.code,
-        message: guess ? `${problem.message} Did you mean ${guess}?` : problem.message,
-        range: reference ? { start: reference.start, end: reference.end } : span ? { start: span.start, end: span.end } : whole,
-      });
-    }
-  }
+  const { db, diagnostics, symbols, ast, children, whole } = analyze(source, preprocessed.bodyStart);
 
   const model: BpmnModel = {
     nodes: db.getNodes(), flows: db.getFlows(), pools: db.getPools(), lanes: db.getLanes(), groups: db.getGroups(),
@@ -100,13 +69,8 @@ const parseDiagram: Plugin['parse'] = (source, { preprocessed, limits }) => {
     diagnostics.push({ severity: 'error', code: 'EDGE_LIMIT', message: `BPMN exceeds the host limit of ${limits.maxEdges} flows.`, range: whole });
   }
 
-  const children = spans
-    .map(({ id, type, start, end }) => ({ id: `${type}:${id}`, type, range: { start, end } }))
-    .sort((a, b) => a.range.start - b.range.start);
   return {
-    model, diagnostics, edgeCount: model.flows.length,
-    symbols: symbols.map(({ name, kind, role, start, end }) => ({ name, kind, role, range: { start, end } })),
-    ast: { id: 'bpmn', type: 'bpmn', range: whole, children },
+    model, diagnostics, edgeCount: model.flows.length, symbols, ast,
     statements: children.map(child => ({ kind: child.type, range: child.range })),
   };
 };
