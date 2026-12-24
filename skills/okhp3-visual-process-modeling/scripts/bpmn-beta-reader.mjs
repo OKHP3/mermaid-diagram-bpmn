@@ -360,7 +360,7 @@ export function readBpmnBeta(source) {
         const later = rows.slice(line).join('\n');
         const [close, next] = [later.indexOf('}%%'), later.indexOf('%%{')];
         if (close >= 0 && (next < 0 || close < next)) inDirective = true;
-        else warn('UNCLOSED_DIRECTIVE', 'This %%{ is never closed with }%%, so the line is read as a comment.');
+        else warn('UNCLOSED_DIRECTIVE', 'This %%{ is never closed with }%%. This line is skipped, and the lines after it are read as usual.');
       }
       skip(end < 0 ? raw.length : end + 3);
     }

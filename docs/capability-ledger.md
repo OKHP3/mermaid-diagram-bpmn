@@ -14,9 +14,11 @@ No results were assumed from prior session notes.
 
 ## Layout, notation and text output — 2026-12-23
 
-Recorded for pull request #126. The next entry replaced its layout and text modules on the same day. The claims
-still hold; the evidence is now in `bpmn-layout-invariants.test.ts` and `bpmn-ascii.test.ts`, on the thirteen
-canonical examples and on random diagrams. The drawing now respects `ascii.maxWidth`: a wider one becomes a list.
+Recorded for pull request #126, and kept as it was. The next entry replaced its layout and text modules on the
+same day. What it confirms still holds, with other evidence: `bpmn-layout-invariants.test.ts` and
+`bpmn-ascii.test.ts`, which took the place of `bpmn-text.test.ts`, on the thirteen canonical examples and on
+random diagrams. Of what it lists as not implemented, one part has changed: the text output now respects
+`ascii.maxWidth`, and a wider drawing becomes a list.
 
 **Environment:** Linux container, Node 26.15.1, pnpm 12.30.1, Mermaid 13.0.0, Playwright Chromium.
 Firefox, WebKit and the hosted runners are covered by CI for the reviewed commit, not by this entry.
@@ -39,7 +41,6 @@ and 66 visual and layout checks. The visual baselines were regenerated in this e
 Several had predated the current navigation and passed only inside the comparison tolerance.
 
 ---
-
 
 ## Source update: 2026-12-23
 

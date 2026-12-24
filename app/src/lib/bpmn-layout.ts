@@ -1587,27 +1587,57 @@ export function labelRect(label: LabelBox): Rect {
   return { x1, y1: label.y - h / 2, x2: x1 + w, y2: label.y + h / 2 };
 }
 
+/** Finds what lies around a place without looking at everything. */
+class Field<T extends Rect> {
+  private readonly cells = new Map<number, T[]>();
+  constructor(private readonly size: number) {}
+
+  private each(rect: Rect, visit: (key: number, x: number, y: number) => void) {
+    const at = (value: number) => Math.floor(value / this.size);
+    for (let x = at(rect.x1); x <= at(rect.x2); x++) for (let y = at(rect.y1); y <= at(rect.y2); y++) visit(x * 0x100000 + y, x, y);
+  }
+
+  add(item: T) {
+    this.each(item, key => {
+      const cell = this.cells.get(key);
+      if (cell) cell.push(item);
+      else this.cells.set(key, [item]);
+    });
+  }
+
+  near(rect: Rect): T[] {
+    const found: T[] = [];
+    const first = (value: number, from: number) => Math.floor(Math.max(value, from) / this.size);
+    // An item that lies in several cells counts in the first one that both share.
+    this.each(rect, (key, x, y) => {
+      for (const item of this.cells.get(key) ?? []) if (meets(rect, item) && x === first(item.x1, rect.x1) && y === first(item.y1, rect.y1)) found.push(item);
+    });
+    return found;
+  }
+}
+
 /** Puts each flow label on its connector where it covers the least. */
 function placeFlowLabels(layout: BpmnLayout, depth: number, labels: Map<number, FlowLabel>, links: { flow: BpmnFlow; index: number }[], style: Style) {
   const { k, small } = style;
-  const taken: Rect[] = [];
+  const taken = new Field<Rect>(256 * k);
   for (const node of layout.nodes) {
     const pad = 3 * k;
-    taken.push({ x1: node.x - node.width / 2 - pad, y1: node.y - node.height / 2 - pad, x2: node.x + node.width / 2 + pad, y2: node.y + node.height / 2 + pad });
-    if (node.label) taken.push(labelRect(node.label));
+    taken.add({ x1: node.x - node.width / 2 - pad, y1: node.y - node.height / 2 - pad, x2: node.x + node.width / 2 + pad, y2: node.y + node.height / 2 + pad });
+    if (node.label) taken.add(labelRect(node.label));
   }
-  for (const frame of [...layout.pools, ...layout.lanes]) if (frame.text) taken.push(labelRect(frame.text));
+  for (const frame of [...layout.pools, ...layout.lanes]) if (frame.text) taken.add(labelRect(frame.text));
   for (const { points, depth: level } of layout.edges) {
     if (level !== depth) continue;
     const [p, q] = points.slice(-2);
     const [dx, dy] = [Math.sign(q.x - p.x), Math.sign(q.y - p.y)];
-    taken.push({ x1: q.x - 11 * k * Math.max(dx, 0) - 5 * k * Math.abs(dy), x2: q.x + 11 * k * Math.max(-dx, 0) + 5 * k * Math.abs(dy), y1: q.y - 11 * k * Math.max(dy, 0) - 5 * k * Math.abs(dx), y2: q.y + 11 * k * Math.max(-dy, 0) + 5 * k * Math.abs(dx) });
+    taken.add({ x1: q.x - 11 * k * Math.max(dx, 0) - 5 * k * Math.abs(dy), x2: q.x + 11 * k * Math.max(-dx, 0) + 5 * k * Math.abs(dy), y1: q.y - 11 * k * Math.max(dy, 0) - 5 * k * Math.abs(dx), y2: q.y + 11 * k * Math.max(-dy, 0) + 5 * k * Math.abs(dx) });
   }
   const edgeOf = new Map(layout.edges.map(edge => [edge.id, edge]));
-  const runs = layout.edges.flatMap(edge => edge.points.slice(1).map((q, i) => {
-    const p = edge.points[i];
-    return { edge, x1: Math.min(p.x, q.x) - 1, y1: Math.min(p.y, q.y) - 1, x2: Math.max(p.x, q.x) + 1, y2: Math.max(p.y, q.y) + 1 };
-  }));
+  const runs = new Field<Rect & { edge: BpmnLayoutEdge }>(256 * k);
+  for (const edge of layout.edges) for (let i = 1; i < edge.points.length; i++) {
+    const [p, q] = [edge.points[i - 1], edge.points[i]];
+    runs.add({ edge, x1: Math.min(p.x, q.x) - 1, y1: Math.min(p.y, q.y) - 1, x2: Math.max(p.x, q.x) + 1, y2: Math.max(p.y, q.y) + 1 });
+  }
   const borders: Rect[] = [...layout.pools, ...layout.lanes].flatMap(frame =>
     [frame.y, frame.y + frame.height].map(at => ({ x1: frame.x, y1: at - 1, x2: frame.x + frame.width, y2: at + 1 })));
   for (const { flow, index } of links) {
@@ -1631,8 +1661,8 @@ function placeFlowLabels(layout: BpmnLayout, depth: number, labels: Map<number, 
       const start = (edge.sharedStart ?? 0) + label.lead - walked;
       const end = Math.min(length - (last ? 12 * k : 0), total - (edge.sharedEnd ?? 0) - walked);
       const around = { x1: Math.min(p.x, q.x) - w - 3 * k, y1: Math.min(p.y, q.y) - h, x2: Math.max(p.x, q.x) + w + 3 * k, y2: Math.max(p.y, q.y) + h };
-      const near = taken.filter(other => meets(around, other));
-      const others = runs.filter(run => run.edge !== edge && meets(around, run));
+      const near = taken.near(around);
+      const others = runs.near(around).filter(run => run.edge !== edge);
       const lead = i === 1 && !edge.sharedStart ? label.lead : 0;
       const usable = length - lead - (last ? 12 * k : 0);
       const spots = [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82].map(t => lead + usable * t);
@@ -1642,11 +1672,15 @@ function placeFlowLabels(layout: BpmnLayout, depth: number, labels: Map<number, 
           .map(run => (q.x > p.x ? [run.x1 - p.x, run.x2 - p.x] : [p.x - run.x2, p.x - run.x1])).sort(([a], [b]) => a - b);
         const own = Math.max(0, start);
         if (end - own > along) spots.push((own + end) / 2);
+        const clear: number[] = [];
         let free = own;
         for (const [from, to] of [...blocks, [end, end]]) {
-          if (Math.min(from, end) - free > along) spots.push((Math.min(from, end) + free) / 2);
+          if (Math.min(from, end) - free > along) clear.push((Math.min(from, end) + free) / 2);
           free = Math.max(free, to);
         }
+        // Enough to choose from. A long line can have hundreds.
+        const middle = (own + end) / 2;
+        spots.push(...clear.sort((a, b) => Math.abs(a - middle) - Math.abs(b - middle)).slice(0, 12));
       }
       // An upright line also has room beside it.
       for (const aside of horizontal ? [0] : [0, -1, 1]) for (const d of spots) {
@@ -1671,6 +1705,6 @@ function placeFlowLabels(layout: BpmnLayout, depth: number, labels: Map<number, 
     }
     if (!best) continue;
     edge.label = { lines: label.lines, x: best.x, y: best.y, width: label.width, height: label.height, size: small, anchor: 'middle' };
-    taken.push({ x1: best.x - w / 2, y1: best.y - h / 2, x2: best.x + w / 2, y2: best.y + h / 2 });
+    taken.add({ x1: best.x - w / 2, y1: best.y - h / 2, x2: best.x + w / 2, y2: best.y + h / 2 });
   }
 }

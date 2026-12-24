@@ -844,11 +844,12 @@ export default function Playground({ processSession }: { processSession?: { sour
           <div className="forge-code-panel-tab flex items-center gap-2 px-4 py-2 border-b">
             <label htmlFor="workbench-source" className="text-xs font-mono shrink-0">Editable bpmn-beta source</label>
 
-            <div className="ml-auto flex items-center gap-1">
+            {/* This bar is dark in both themes, so its text is light in both. */}
+            <div className="ml-auto flex items-center gap-3">
               {/* Parse error badge */}
               {hasErrors && (
                 <span
-                  className="flex items-center gap-1 text-xs forge-parse-error-text"
+                  className="flex items-center gap-1 text-xs text-red-300"
                   data-testid="text-parse-error"
                 >
                   <AlertCircle size={11} />
@@ -859,7 +860,7 @@ export default function Playground({ processSession }: { processSession?: { sour
               {/* Lint warning badge — shown when there are advisory warnings but no hard parse error */}
               {warnings.length > 0 && (
                 <span
-                  className="flex items-center gap-1 text-xs text-amber-800 dark:text-amber-400"
+                  className="flex items-center gap-1 text-xs text-amber-300"
                   data-testid="badge-lint-warnings"
                 >
                   <TriangleAlert size={11} />

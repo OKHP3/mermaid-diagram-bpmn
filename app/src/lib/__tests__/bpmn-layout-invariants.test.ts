@@ -53,7 +53,7 @@ describe('layout invariants on random diagrams', () => {
       expect(scene.items.filter(item => item.kind === 'node')).toHaveLength(db.getNodes().length);
     }
     expect(elements).toBeGreaterThan(SEEDS * 5);
-    expect(untidy.length / SEEDS, untidy.join('\n')).toBeLessThan(0.08);
+    expect(untidy.length / SEEDS, untidy.join('\n')).toBeLessThan(0.06);
   });
 
   it(`draws ${SEEDS} random conversations between pools without a defect, and nearly all without a flaw`, () => {
@@ -64,7 +64,7 @@ describe('layout invariants on random diagrams', () => {
       expect(defects, `seed ${seed}`).toEqual([]);
       if (flaws.length) untidy.push(`seed ${seed}: ${flaws[0]}`);
     }
-    expect(untidy.length / SEEDS, untidy.join('\n')).toBeLessThan(0.08);
+    expect(untidy.length / SEEDS, untidy.join('\n')).toBeLessThan(0.05);
   });
 
   it('loses nothing when it may not search for the best paths', () => {

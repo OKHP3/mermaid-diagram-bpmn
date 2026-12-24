@@ -85,8 +85,43 @@ m --- n`.replace(' non-interrupting', ''));
     }
   });
 
+  it('marks the default on the branch it belongs to', () => {
+    const { text } = draw(`bpmn-beta
+xor g "Amount?"
+task a "Approve"
+task b "Review"
+task c "Reject"
+g --> a: "small"
+g --> b: "large"
+g ==> c`);
+    expect(`\n${text}`).toBe(`
+Amount?        ╭─────────╮
+  <X>─ small ─►│ Approve │
+   │           ╰─────────╯
+   │
+   │           ╭─────────╮
+   ├─ large ──►│ Review  │
+   /           ╰─────────╯
+   │
+   │           ╭─────────╮
+   └──────────►│ Reject  │
+               ╰─────────╯`);
+  });
+
+  it('keeps the name of a message right beside its line', () => {
+    const { text } = draw('bpmn-beta\npool p "Buyer" {\ntask a "Ask"\n}\npool q "Seller"\na ~~> q: "offer"\nq ~~> a: "answer"');
+    expect(text).toContain('offer ▽ ○ answer');
+  });
+
+  it('wraps a title that is wider than the reader asked for', () => {
+    const { text } = draw('bpmn-beta\ntitle How the company reviews and approves a request for new equipment\ntask a "Review"', { maxWidth: 30 });
+    expect(Math.max(...text!.split('\n').map(cellWidth))).toBeLessThanOrEqual(30);
+    expect(text!.replace(/\s+/g, ' ')).toContain('How the company reviews and approves a request for new equipment');
+  });
+
   it('counts wide characters as two cells and lone marks as none', () => {
     expect([cellWidth('Order'), cellWidth('注文'), cellWidth('e\u0301'), cellWidth('🎉')]).toEqual([5, 4, 1, 2]);
+    expect(['✅', '⏰', '⚡', '❌', '⛔', '🇺🇸', '👩‍💻', '☎️', '✓', '→'].map(cellWidth)).toEqual([2, 2, 2, 2, 2, 2, 2, 2, 1, 1]);
     const { text } = draw('bpmn-beta\ntask a "在庫を確認する"\ntask b "Zwölf Boxkämpfer"\na --> b');
     const widths = text!.split('\n').map(cellWidth);
     expect(new Set(widths).size, text).toBe(1);

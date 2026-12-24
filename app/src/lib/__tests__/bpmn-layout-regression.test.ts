@@ -289,6 +289,27 @@ describe('layoutGraph — messages between the same two ends', () => {
     expect(inspect(db, layout)).toEqual({ defects: [], flaws: [] });
   });
 
+  it('takes turns with the names of four and more messages', () => {
+    const { db, layout } = talk('pool s "Supplier" {', 'task u "Answer"', '}', 't ~~> u: "offer"', 'u ~~> t: "counter offer"', 't ~~> u: "second offer"', 'u ~~> t: "acceptance"', 't ~~> u: "signature"');
+    expect(new Set(layout.edges.map(edge => edge.points[0].x)).size).toBe(5);
+    expect(inspect(db, layout)).toEqual({ defects: [], flaws: [] });
+  });
+
+  it('keeps a message to the pool in between off the one that goes past it', () => {
+    const { db, layout } = talk('pool m "Broker"', 'pool s "Supplier" {', 'task u "Answer"', '}', 't ~~> m: "one"', 'm ~~> t: "two"', 't ~~> u: "three"');
+    const at = layout.edges.map(edge => edge.points[0].x).sort((a, b) => a - b);
+    expect(Math.min(at[1] - at[0], at[2] - at[1])).toBeGreaterThan(10);
+    expect(inspect(db, layout)).toEqual({ defects: [], flaws: [] });
+  });
+
+  it('keeps the messages of two steps apart that face each other', () => {
+    const { db, layout } = talk('pool m "Broker"', 'pool n "Bank"', 'pool s "Supplier" {', 'task u "Answer"', '}', 't ~~> n: "one"', 'n ~~> t: "two"', 'm ~~> u: "three"', 'u ~~> m: "four"');
+    const [t, u] = ['t', 'u'].map(id => layout.nodes.find(node => node.id === id)!.x);
+    expect(t).toBe(u);
+    expect(new Set(layout.edges.map(edge => edge.points[0].x.toFixed(0))).size).toBe(4);
+    expect(inspect(db, layout)).toEqual({ defects: [], flaws: [] });
+  });
+
   it('keeps messages past another pool apart all the way', () => {
     const { db, layout } = talk('pool m "Middle" {', 'task a', 'task b', 'a --> b', '}', 'pool s "Supplier"', 't ~~> s: "order"', 's ~~> t: "invoice"');
     const ends = layout.edges.filter(edge => edge.from === 's' || edge.to === 's').map(edge => (edge.to === 's' ? edge.points[edge.points.length - 1] : edge.points[0]));
@@ -315,6 +336,31 @@ describe('layoutGraph — a gateway with many branches', () => {
     const heights = (slash as { d: (string | number)[][] }).d.map(step => step[2] as number);
     expect(Math.min(...heights)).toBeGreaterThan(row('d'));
     expect(edge('e').label!.y).toBeGreaterThan(row('d'));
+  });
+});
+
+describe('layoutGraph — the name of a branch', () => {
+  const branches = (...flows: string[]) => ['bpmn-beta', 'start s', 'xor g "Which channel?"', ...['a', 'b', 'c', 'd', 'f'].map(id => `task ${id}`), 'xor j', 's --> g', ...flows, ...['a', 'b', 'c', 'd', 'f'].map(id => `${id} --> j`)].join('\n');
+
+  it('stands on the part that is only its own', () => {
+    const db = parse(branches('g --> a: "email"', 'g --> b: "phone call during business hours"', 'g --> c: "chat"', 'g --> d: "post"', 'g ==> f: "otherwise"'));
+    const layout = layoutGraph(db);
+    const [gateway, target] = ['g', 'b'].map(id => layout.nodes.find(node => node.id === id)!);
+    const { label } = layout.edges.find(edge => edge.to === 'b')!;
+    expect(label!.lines.length).toBeGreaterThan(1);
+    expect(label!.y).toBe(target.y);
+    expect(label!.x - label!.width / 2).toBeGreaterThan(gateway.x);
+    expect(inspect(db, layout)).toEqual({ defects: [], flaws: [] });
+  });
+
+  it.each([
+    ['a default in the middle', branches('g --> a: "short"', 'g ==> b: "nothing else applies here"', 'g --> c: "long enough to wrap in two"', 'g --> d', 'g --> f')],
+    ['conditions of two rows on a task', 'bpmn-beta\ntask t "Check the invoice"\ntask a\ntask b\ntask c\nt --> a: "amount and date are right"\nt --> b: "something is missing on it"\nt ==> c: "neither of the two"'],
+    ['a retry on the same side as the way on', 'bpmn-beta\nstart s "Wait"\ntask t\ns --> s: "not yet"\ns --> t: "as soon as the payment is there"'],
+    ['three ways past each other', 'bpmn-beta\npool p {\nlane l "One" {\ntask a\nxor x "OK?"\ntask b\n}\nlane m "Two" {\ntask c\ntask d\n}\n}\na --> x\nx --> b: "everything in order"\nx --> d: "ask the other team"\na --> c: "in parallel, for the record"\nc --> d'],
+  ])('is clear of every line and name with %s', (_, source) => {
+    const db = parse(source);
+    expect(inspect(db, layoutGraph(db))).toEqual({ defects: [], flaws: [] });
   });
 });
 

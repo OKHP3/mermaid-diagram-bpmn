@@ -111,7 +111,8 @@ boundary:error b1 "Card declined" on t1
 boundary:timer b2 "30 seconds" on t1 non-interrupting
 ```
 
-`error`, `cancel` and `compensation` have no such form.
+`error`, `cancel` and `compensation` have no such form. BPMN has `cancel` only on a transaction. This
+language has no sign for one yet, so it accepts `cancel` on any sub-process.
 
 ### 3.2 Activities
 
@@ -303,7 +304,7 @@ Colors come from the Mermaid theme, from the same variables as flowcharts.
 | `EVENT_GATEWAY_TARGET` | An event-based gateway that leads to something other than a catching event or `task:receive` |
 | `DEFAULT_FLOW_ALONE`, `DEFAULT_FLOW_NOT_ALLOWED` | `==>` as the only way out, or out of an element that does not choose by condition |
 | `DIRECTION_IGNORED` | A direction other than left to right |
-| `UNCLOSED_DIRECTIVE` | `%%{` without `}%%`. The line is read as a comment. |
+| `UNCLOSED_DIRECTIVE` | `%%{` without `}%%`. The line is skipped, and the lines after it are read as usual. |
 | `REPEATED_LINE` | A second `bpmn-beta`, which is ignored, or a second title or description, which replaces the first |
 | `TRIGGER_READ_AS_ID` | `start message "Order"` names the event "message" and gives it no trigger |
 

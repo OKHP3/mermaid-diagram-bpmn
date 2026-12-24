@@ -37,6 +37,7 @@ import { loadFile } from './src/parse-yaml-minimal.mjs';
  * Re-entering the same state (noop) is allowed with a warning.
  * Backward transitions (rollback) produce an error.
  * Skipping states produces an error.
+ * Two exceptions follow what `run-validation-suite.mjs --mark-validated` does. See EXCEPTIONS.
  */
 const PNS_STATES = [
   'draft-intake',
@@ -52,6 +53,12 @@ const PNS_STATES = [
 
 const STATE_SET   = new Set(PNS_STATES);
 const STATE_INDEX = new Map(PNS_STATES.map((s, i) => [s, i]));
+
+/** Moves that are not one step forward but still allowed, and what to tell the user. */
+const EXCEPTIONS = new Map([
+  ['modeled validated', 'This leaves out "analyzed". That is allowed for a process without a separate analysis step.'],
+  ['validated modeled', 'A PNS goes back to "modeled" when a later validation run fails.'],
+]);
 
 /**
  * Validate a status transition given two explicit status strings.
@@ -89,7 +96,10 @@ export function checkPnsStatusTransition(current, proposed) {
   const propIdx = STATE_INDEX.get(propNorm);
   const delta = propIdx - currIdx;
 
-  if (delta === 0) {
+  const exception = EXCEPTIONS.get(`${currNorm} ${propNorm}`);
+  if (exception) {
+    warnings.push(exception);
+  } else if (delta === 0) {
     warnings.push(
       `Transition from "${currNorm}" to "${propNorm}" is a no-op — the PNS is already in this state.`
     );

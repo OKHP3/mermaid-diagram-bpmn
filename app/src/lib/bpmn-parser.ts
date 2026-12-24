@@ -705,7 +705,7 @@ export function parseSource(source: string): ParsedSource {
       if (end < 0) {
         const [close, next] = [source.indexOf('}%%', base + raw.length), source.indexOf('%%{', base + raw.length)];
         if (close >= 0 && (next < 0 || close < next)) skipTo = DIRECTIVE_END;
-        else report('UNCLOSED_DIRECTIVE', 'This %%{ is never closed with }%%, so the line is read as a comment.', { start: base + start, end: base + raw.trimEnd().length }, 'warning');
+        else report('UNCLOSED_DIRECTIVE', 'This %%{ is never closed with }%%. This line is skipped, and the lines after it are read as usual.', { start: base + start, end: base + raw.trimEnd().length }, 'warning');
       }
       skip(end < 0 ? raw.length : end + 3);
     }
