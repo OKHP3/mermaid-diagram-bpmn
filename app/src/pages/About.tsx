@@ -231,7 +231,7 @@ export default function About() {
         </p>
         <div className="flex flex-col gap-3">
           {[
-            { label: "Not an official Mermaid diagram type", intentional: false, note: "The plugin adapter (@okhp3/mermaid-diagram-bpmn) registers with mermaid.registerPlugins() and is tested against mermaid.render() on Mermaid 13. It is not yet published. This project has not proposed it for Mermaid core. Mermaid issue #9252 proposes a first-party diagram with the same keyword." },
+            { label: "Not an official Mermaid diagram type", intentional: false, note: "The plugin adapter (@okhp3/mermaid-diagram-bpmn) registers with mermaid.registerPlugins() and is tested against mermaid.render() on Mermaid 13. This project has not proposed it for Mermaid core. Mermaid issue #9252 proposes a first-party diagram with the same keyword." },
             { label: "Parser is hand-written", intentional: false, note: "The external plugin retains this parser. A core migration depends on maintainer direction; current guidance targets Chevrotain." },
             { label: "The language is not stable", intentional: false, note: "Syntax may change before 1.0. Changes are recorded in the decision log." },
             { label: "Some elements are missing", intentional: false, note: "No event sub-processes, transactions or nested lanes." },

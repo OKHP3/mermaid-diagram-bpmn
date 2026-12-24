@@ -55,12 +55,12 @@ const EVIDENCE_TIERS = [
     id: 'playground-renders',
     claim: 'The playground draws every documented element',
     evidence:
-      '1,673 unit and integration tests in 70 files passed on Linux on December 24, 2026',
+      '1,674 unit and integration tests in 70 files passed on Linux on December 24, 2026',
     tier: 'confirmed',
   },
   {
     id: 'mermaid-integration',
-    claim: 'Mermaid 13 integration (0.2.0 source, not on npm)',
+    claim: 'Mermaid 13 integration (version 0.2.0)',
     evidence:
       'Tests against mermaid@13.0.0 passed on December 23, 2026, and so did 29 checks of the packed package in a clean install: browser, Node, script tag, command line and plugin discovery',
     tier: 'supported',
@@ -102,9 +102,9 @@ const EVIDENCE_TIERS = [
   },
   {
     id: 'npm-published',
-    claim: 'Version 0.1.1 is on npm, for Mermaid 12.4.1 and earlier',
+    claim: 'Version 0.2.0 is on npm, for Mermaid 13',
     evidence:
-      'It installs next to Mermaid 13 without a warning, and every diagram then fails with "plugin.parse is not a function" (reproduced on December 23, 2026). Version 0.2.0 fixes that and is not published yet',
+      'publish-npm.yml installs the packed package in an empty project and draws with it before it publishes. The older 0.1.1 installs next to Mermaid 13 without a warning, and every diagram then fails with "plugin.parse is not a function" (reproduced on December 23, 2026)',
     tier: 'supported',
   },
   {

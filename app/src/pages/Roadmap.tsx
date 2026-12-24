@@ -91,7 +91,7 @@ const VERSION_LADDER: VersionStep[] = [
       "Colors follow the Mermaid host theme (FR-018)",
       "Plugin entry point exported from @okhp3/mermaid-diagram-bpmn package (npm publication tracked in V0.9)",
       "Host demo page (/mermaid-host-demo) — live Mermaid-rendered bpmn-beta output, no securityLevel:loose",
-      "Deferred from V0.6; completed narrowly in V0.9 via native-ESM CDN proof for the pinned Mermaid/plugin pair. The 0.2.0 source also builds a script-tag file and a lazy entry; neither is published",
+      "Deferred from V0.6; completed narrowly in V0.9 via native-ESM CDN proof for the pinned Mermaid/plugin pair. Version 0.2.0 also has a script-tag file and a lazy entry",
     ],
   },
   {
@@ -332,7 +332,7 @@ const READINESS_STEPS: ReadinessStep[] = [
   {
     icon: Puzzle,
     title: "Mermaid plugin API",
-    current: "The source plugin draws SVG and process text on Mermaid 13. It is not published. The npm 0.1.1 package uses the legacy API and fails on Mermaid 13.",
+    current: "The plugin draws SVG and process text on Mermaid 13. Version 0.2.0 is on npm. Version 0.1.1 uses the legacy API and fails on Mermaid 13.",
     target: "Upstream core inclusion — formal PR to mermaid-js/mermaid proposing bpmn-beta as a native diagram type (V1.0 target).",
     status: "done",
   },
@@ -386,8 +386,7 @@ export default function Roadmap() {
         </h1>
         <p className="mt-2 text-sm text-muted-foreground max-w-2xl leading-relaxed">
           The language covers a documented BPMN 2.0 descriptive subset. Deferred features are named
-          so contributors and users know what to expect. The published npm 0.1.1 package covers less than
-          the current source.
+          so contributors and users know what to expect. This is version 0.2.0. Version 0.1.1 covers less.
         </p>
       </div>
 

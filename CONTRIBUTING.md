@@ -183,7 +183,7 @@ frontmatter issue before requesting review.
 | Category | Elements |
 |---|---|
 | **Implemented** | The language in [`app/docs/dsl-spec.md`](./app/docs/dsl-spec.md): events with triggers, task types, sub-processes, call activities, five gateway kinds, sequence, conditional, default and message flows, associations, data, notes, groups, pools and one-level lanes |
-| **Plugin** | Mermaid 13 `DiagramPlugin`, tested with a real host. 0.2.0 is not yet published; npm 0.1.1 uses the earlier API |
+| **Plugin** | Mermaid 13 `DiagramPlugin`, tested with a real host. 0.2.0 is on npm; 0.1.1 used the earlier API |
 | **Unstable** | The DSL syntax may change before 1.0 |
 | **Not implemented** | Event sub-processes, transactions, ad-hoc sub-processes, nested lanes, vertical layout |
 | **Out of scope (v1)** | BPMN XML import/export, executable semantics, `bpmn-js` runtime dependency, choreography, conversation |

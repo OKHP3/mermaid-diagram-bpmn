@@ -349,13 +349,13 @@ export const PLUGIN_CAPABILITIES: PluginCapability[] = [
   },
   {
     id: 'lazy-and-script-tag',
-    label: 'Lazy entry, script-tag build and command line (0.2.0 source)',
+    label: 'Lazy entry, script-tag build and command line',
     tier: 'implemented',
     evidence: 'fixtures/plugin-smoke/smoke.mjs checks the packed package',
   },
   {
     id: 'editor-support',
-    label: 'Editor support through the Mermaid language service (0.2.0 source)',
+    label: 'Editor support through the Mermaid language service',
     tier: 'implemented',
     evidence: 'bpmn-language.test.ts and the packed consumer',
   },

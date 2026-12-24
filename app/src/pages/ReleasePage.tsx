@@ -146,7 +146,7 @@ export default function ReleasePage() {
         </h1>
         <p className="mt-2 text-sm text-muted-foreground max-w-2xl">
           Machine-generated reference for package versions, compatibility targets, source commit,
-          and dated evidence. Evidence entries are dated records and may describe earlier builds. The npm release 0.1.1 uses the legacy API and does not work on Mermaid 13. CI
+          and dated evidence. Evidence entries are dated records and may describe earlier builds. Version 0.1.1 uses the legacy API and does not work on Mermaid 13. CI
           fails if this file diverges from{" "}
           <code className="font-mono text-xs bg-muted px-1 py-0.5 rounded">
             lib/bpmn-plugin/package.json

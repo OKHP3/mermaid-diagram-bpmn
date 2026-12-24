@@ -26,7 +26,7 @@ Use this checklist before tagging and deploying any release.
 ## Pre-release: tests and typecheck
 
 - [ ] `pnpm --filter @workspace/mermaid-diagram-bpmn run check:browser` — confirm Chromium can launch before local E2E work; if native libraries are missing, check `.replit` `[nix]` and run `playwright install --with-deps chromium`
-- [ ] `pnpm --filter @workspace/mermaid-diagram-bpmn run test` — all tests pass (see `docs/version-checklist.md` for current count; 1673 as of 2026-12-24)
+- [ ] `pnpm --filter @workspace/mermaid-diagram-bpmn run test` — all tests pass (see `docs/version-checklist.md` for current count; 1674 as of 2026-12-24)
 - [ ] `pnpm --filter @workspace/mermaid-diagram-bpmn run typecheck` — zero errors
 - [ ] No `console.log` in any lib module (test files excepted)
 
@@ -115,8 +115,7 @@ Run `pnpm run check:roadmap-evidence` to confirm that
 6. Run `npm view @okhp3/mermaid-diagram-bpmn version`, then install the package in an empty folder and draw an example.
 7. Tell people on an older version what to do:
    `npm deprecate "@okhp3/mermaid-diagram-bpmn@<0.2.0" "Does not work with Mermaid 13. Use 0.2.0 or later."`
-8. Correct the pages that say the version is not published yet: search the repository for "not yet published" and
-   "not published".
+8. Correct the pages that name the version on npm: search the repository for "on npm".
 
 ### Once: let this workflow publish
 

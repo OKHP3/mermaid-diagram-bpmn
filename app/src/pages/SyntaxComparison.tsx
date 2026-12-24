@@ -121,7 +121,7 @@ const SYNTAXES = [
     tradeoffs: [
       "External plugin — not a core Mermaid diagram type yet",
       "Hand-written parser; the language may change before 1.0",
-      "Left-to-right layout only; 0.2.0 is not yet published",
+      "Left-to-right layout only",
     ],
   },
   {

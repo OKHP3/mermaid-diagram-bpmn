@@ -8,7 +8,7 @@ adds the diagram.
 
 | You have | Use | Status |
 |---|---|---|
-| Mermaid 13.0.0 | `@okhp3/mermaid-diagram-bpmn` 0.2.0, built from this repository | Release candidate. Not on npm yet. Everything in this guide describes it. |
+| Mermaid 13.0.0 | `@okhp3/mermaid-diagram-bpmn@0.2.0` from npm | Published. Everything in this guide describes it. |
 | Mermaid 12.4.1 | `@okhp3/mermaid-diagram-bpmn@0.1.1` from npm | Published. Older API and older layout. |
 
 A host that bundles its own Mermaid, such as GitHub, GitLab, Notion or
@@ -35,20 +35,10 @@ sequenceDiagram
 The plugin needs no browser document. It runs in a page, in Node, and in a
 worker.
 
-## Install the 0.2.0 candidate
-
-From a checkout of this repository:
+## Install
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm run plugin:build
-pnpm --dir lib/bpmn-plugin pack
-```
-
-In your project, with the path to the tarball that the last command printed:
-
-```sh
-npm install --save-exact mermaid@13.0.0 /path/to/okhp3-mermaid-diagram-bpmn-0.2.0.tgz
+npm install --save-exact mermaid@13.0.0 @okhp3/mermaid-diagram-bpmn@0.2.0
 ```
 
 ## Draw every diagram on a page

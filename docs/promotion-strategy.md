@@ -9,7 +9,7 @@ Status snapshot and decision memo. Written 2026-08-06. Supersede this file's "cu
 Read this before using anything below. The rest of this memo is the 2026-08-06 record.
 
 - The npm 404 is closed. `@okhp3/mermaid-diagram-bpmn@0.1.1` was published on 2026-08-06.
-- That release fails on Mermaid 13, and 0.2.0 is not published. Do not promote an install command until 0.2.0 is out.
+- That release fails on Mermaid 13. Version 0.2.0 replaces it and is on npm. Name version 0.2.0 or later in every install command.
 - [#9252](https://github.com/mermaid-js/mermaid/issues/9252) proposes a first-party BPMN diagram with the same keyword. See `docs/strategy.md`.
 - Public claim: "a documented BPMN 2.0 descriptive subset".
 

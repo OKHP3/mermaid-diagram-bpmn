@@ -40,7 +40,7 @@ const PATH_CARDS = [
     heading: "Add BPMN to your Mermaid setup",
     body: "Register bpmn-beta as an external plugin. BPMN shapes, gateways, and pools render alongside your existing flowcharts and sequence diagrams.",
     cta: { label: "See the Plugin Demo", href: "/mermaid-host-demo", testId: "button-plugin-demo" },
-    limitation: "External plugin, not core Mermaid. Mermaid 13 needs a source build; the npm release needs Mermaid 12.4.1.",
+    limitation: "External plugin, not core Mermaid. Version 0.2.0 needs Mermaid 13. For Mermaid 12.4.1, use 0.1.1.",
     testId: "path-card-plugin",
   },
   {
@@ -317,7 +317,7 @@ export default function Home() {
             Current support
           </h2>
           <p className="mt-1.5 text-sm text-muted-foreground max-w-2xl">
-            What the source renders today, what may still change, what is deferred, and what is out of scope. The published npm 0.1.1 package covers less.
+            What version 0.2.0 draws, what may still change, what is deferred, and what is out of scope.
           </p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
