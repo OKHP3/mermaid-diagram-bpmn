@@ -171,3 +171,12 @@ test('fixture reversed-pns-example.yaml carries all 13 canonical PNS section key
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
 });
+
+test('a gateway that joins keeps its type, so waiting for every path stays visible', async () => {
+  const { reverseBpmnBeta, toMarkdown } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/reverse-bpmn-beta.mjs')).href);
+  const code = (join) => ['bpmn-beta', 'start s', 'and split', 'task a "A"', 'task b "B"', `${join} meet`, 'end e', 's --> split', 'split --> a', 'split --> b', 'a --> meet', 'b --> meet', 'meet --> e'].join('\n');
+  const gateways = (join) => reverseBpmnBeta(code(join)).pns.activity_sequence.structural_gateways.map((g) => `${g.gateway_type} ${g.behavior}`);
+  assert.deepEqual(gateways('and'), ['parallel split', 'parallel join']);
+  assert.deepEqual(gateways('xor'), ['parallel split', 'exclusive join']);
+  assert.match(toMarkdown(reverseBpmnBeta(code('and')).pns), /parallel join/);
+});
