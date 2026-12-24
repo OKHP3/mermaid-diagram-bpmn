@@ -25,6 +25,8 @@ in silence now fail with a message, which is the reason for the new minor versio
 - **Both spellings of `bpmn-beta`** are read: this project's, and the one proposed for Mermaid itself (DEC-027).
 - **Ways to load it:** a lazy entry of half a kilobyte, a script-tag build, and a manifest, so that
   `mermaid render --plugin` and `@mermaid-js/plugin-autoload` find the package.
+- **Editor support:** mistakes while you type, completion, hover, rename and an outline, in any editor that
+  runs Mermaid's language server with plugins allowed.
 - Options under `bpmn`: `fontSize`, `rankSpacing`, `nodeSpacing` and `useMaxWidth`.
 - Text output for terminals and reviews (`--format ascii`).
 - Warnings for diagrams that draw but break a rule of BPMN, such as a message flow from a gateway.

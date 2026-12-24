@@ -26,6 +26,7 @@ The adapter implements the [diagram plugin interface](https://mermaid.ai/open-so
 | Command line | `mermaid render --plugin @okhp3/mermaid-diagram-bpmn` | Packed consumer |
 | Discovery | The `mermaid` key in `package.json`, read by `@mermaid-js/plugin-autoload` | Packed consumer reads the manifest the same way. The real `autoload` 13.0.0 was run by hand on 2026-12-23. |
 | CommonJS | `require('@okhp3/mermaid-diagram-bpmn').bpmnPlugin` | Packed consumer |
+| Editors | The `language` key in the same manifest, read by `@mermaid-js/language-server` when a client allows plugins | `bpmn-language.test.ts`, packed consumer loads the facet. The real server 13.0.0 was run over its protocol by hand on 2026-12-23. |
 
 The peer range is `^13.0.0`: the oldest tested version up to the next major. `scripts/sync-mermaid-target.mjs` keeps it while the tested version is inside it.
 
@@ -35,7 +36,7 @@ The peer range is `^13.0.0`: the oldest tested version up to the next major. `sc
 - Every model survives `structuredClone`, so a host can lay out and draw in a worker.
 - Hostile text stays text in titles, names, labels and descriptions.
 - `theme: 'auto'` writes both palettes, scoped to the diagram. Options and titles are read from front matter.
-- A diagram with several mistakes reports each at its own position.
+- A diagram with several mistakes reports each at its own position, and an editor reports the same ones.
 
 Stock Markdown hosts such as GitHub need Mermaid to load an external plugin, which they do not do. There is no claim of upstream inclusion, executable semantics or complete BPMN coverage. The host demo uses `mermaid/slim` with default strict security. Run the production build before previewing the CDN example.
 

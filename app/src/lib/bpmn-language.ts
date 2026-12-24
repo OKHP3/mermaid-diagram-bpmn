@@ -296,7 +296,7 @@ export const bpmnLanguage = {
         && (symbol.kind === kind || (kind === 'node' && symbol.kind === 'group')));
       if (!found || !def) return { range, contents: `\`${name}\` is not declared.` };
       const label = found[1].replace(/[\\`*_[\]<>]/g, '\\$&');
-      const line = text.slice(0, def.range.start).split('\n').length;
+      const line = text.slice(0, def.range.start).split(/\r\n?|\n/).length;
       return { range, contents: `**${found[0]}**${label ? `: ${label}` : ''}\n\nDeclared on line ${line}.` };
     }
     if (!at.token) return undefined;

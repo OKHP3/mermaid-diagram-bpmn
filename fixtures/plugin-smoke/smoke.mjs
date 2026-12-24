@@ -58,7 +58,7 @@ pool po_process "Purchase Order Process" {
 }
 `;
 
-// ── 5. Assertions ─────────────────────────────────────────────────────────────
+// ── Assertions ────────────────────────────────────────────────────────────────
 
 let pass = 0;
 let fail = 0;
@@ -133,13 +133,17 @@ const reference = await renderWith(bpmnPlugin);
 assert('lazy entry draws the same', await renderWith(bpmnLazy), reference);
 
 // What Mermaid's autoload and command line do with the manifest.
-const files = [manifest.entry, manifest.detector, jsdelivr, ...Object.values(exports).flatMap(function paths(value) {
+const files = [manifest.entry, manifest.detector, manifest.language, jsdelivr, ...Object.values(exports).flatMap(function paths(value) {
   return typeof value === 'string' ? [value] : Object.values(value).flatMap(paths);
 })];
 assert('every file that the package names exists', files.filter((path) => !existsSync(inPackage(path))).join(), '');
 const { detector } = await import(inPackage(manifest.detector));
 const viaManifest = { id: manifest.id, detector, loader: async () => (await import(inPackage(manifest.entry)))[manifest.export] };
 assert('manifest entry draws the same', await renderWith(viaManifest), reference);
+
+const { language } = await import(inPackage(manifest.language));
+const found = language.parse('bpmn-beta\ntaks t1 "Check"\n', { keepTokens: true }).diagnostics;
+assert('editor support reports the same mistake', found.map(({ code, range }) => `${code} ${range.start}`).join(), 'UNKNOWN_STATEMENT 10');
 
 const page = {};
 vm.runInNewContext(readFileSync(inPackage(jsdelivr), 'utf8'), page);
@@ -158,7 +162,7 @@ const broken = cli('bpmn-beta\ntaks t1 "Check"\n', 'svg');
 assert('a broken file fails the command', broken.status, 1);
 assertContains('and says where and why', broken.stderr, 'line 2, column 1: "taks" is not a bpmn-beta keyword. Did you mean task?');
 
-// ── 6. Summary ───────────────────────────────────────────────────────────────
+// ── Summary ──────────────────────────────────────────────────────────────────
 
 console.log(`\n  ${fail === 0 ? '✅ ALL PASS' : '❌ FAILURES'}  ${pass}/${pass + fail} assertions passed\n`);
 

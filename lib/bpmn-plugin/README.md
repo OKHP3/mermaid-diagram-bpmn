@@ -117,6 +117,35 @@ Add `--warnings` to see where a diagram bends the rules of BPMN, such as a seque
 
 `@mermaid-js/plugin-autoload` finds the package too, through the `mermaid` key in its `package.json`.
 
+### In your editor
+
+Any editor that speaks the Language Server Protocol can show mistakes while you type, complete keywords and
+ids, rename an element everywhere, and jump to where it is declared. Install Mermaid's language server next
+to this package:
+
+```sh
+npm install --save-dev @mermaid-js/language-server @okhp3/mermaid-diagram-bpmn
+```
+
+Start it with `mermaid-language-server --stdio` and allow plugins, which are off by default:
+
+```json
+{ "initializationOptions": { "mermaid": { "plugins": true } } }
+```
+
+[Mermaid's instructions](https://github.com/mermaid-js/mermaid/tree/develop/packages/language-server) have
+the settings for common editors. For CodeMirror or Monaco in a page of your own, pass the facet in yourself:
+
+```js
+import { createLanguageService } from '@mermaid-js/language-service';
+import { detector } from '@okhp3/mermaid-diagram-bpmn/detector';
+import { language } from '@okhp3/mermaid-diagram-bpmn/language';
+
+const service = createLanguageService({
+  facets: [{ type: language.id, id: language.id, detector, facet: language }],
+});
+```
+
 ## Options
 
 ```js

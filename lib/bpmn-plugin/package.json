@@ -27,6 +27,10 @@
       "types": "./dist/detector.d.ts",
       "default": "./dist/detector.mjs"
     },
+    "./language": {
+      "types": "./dist/language.d.ts",
+      "default": "./dist/language.mjs"
+    },
     "./browser": "./dist/browser.js",
     "./package.json": "./package.json"
   },
@@ -43,6 +47,7 @@
     "entry": "./dist/index.mjs",
     "export": "bpmnPlugin",
     "detector": "./dist/detector.mjs",
+    "language": "./dist/language.mjs",
     "formats": [
       "svg",
       "ascii"
