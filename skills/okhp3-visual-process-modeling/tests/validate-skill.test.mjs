@@ -79,6 +79,40 @@ test('normalize changes whitespace only and keeps CRLF', async () => {
   assert.equal(normalized, 'bpmn-beta\r\nsubprocess s-1 "A {" {\r\n  task t-1\r\n}\r\n');
 });
 
+test('validator accepts every element and flow the parser reads', async () => {
+  const mod = await import('../scripts/validate-bpmn-beta.mjs');
+  const source = [
+    'bpmn-beta',
+    'start s1 "Start"',
+    'task t1 "Work"',
+    'intermediate i1 "Waited"',
+    'subprocess sp1 "Nested work"',
+    'xor g1 "Which way?"',
+    'task t2 "Option A"',
+    'task t3 "Otherwise"',
+    'end e1 "Done"',
+    'note n1 "Explains the work"',
+    's1 --> t1',
+    't1 --> i1',
+    'i1 --> sp1',
+    'sp1 --> g1',
+    'g1 --> t2: "A"',
+    'g1 ==> t3',
+    't2 --> e1',
+    't3 --> e1',
+    'n1 --- t1',
+  ].join('\n');
+  const result = mod.validateBpmnBeta(source);
+  assert.deepEqual(result.errors, []);
+});
+
+test('validator warns about a branch without a name at an exclusive gateway', async () => {
+  const mod = await import('../scripts/validate-bpmn-beta.mjs');
+  const source = ['bpmn-beta', 'start s1 "S"', 'xor g1 "Q?"', 'end e1 "A"', 'end e2 "B"', 's1 --> g1', 'g1 --> e1', 'g1 ==> e2'].join('\n');
+  const { errors, warnings } = mod.validateBpmnBeta(source);
+  assert.deepEqual([errors.length, warnings.map(warning => warning.ruleId)], [0, ['UNLABELED_BRANCH']]);
+});
+
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
 });

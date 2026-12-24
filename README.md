@@ -19,6 +19,15 @@ This repository contains three related assets:
 
 ---
 
+## User guide
+
+New here? Start with the [user guide](docs/guide/README.md). It covers a first
+diagram in five minutes, the full syntax with a picture for each construct,
+embedding the plugin, capturing a process with the skills, and troubleshooting.
+AI agents and the people directing them can use the one-page
+[agent reference](docs/guide/agents.md), also indexed at
+[`llms.txt`](https://okhp3.github.io/mermaid-diagram-bpmn/llms.txt).
+
 ## Current status
 
 **The source targets `mermaid@13.0.0`. It is not yet published.** The npm release, 0.1.1, does not work on Mermaid 13: npm installs it without a warning, and it then fails with `plugin.parse is not a function`. Use Mermaid 12.4.1 with 0.1.1, or build 0.2.0 from this source.

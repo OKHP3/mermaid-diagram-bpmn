@@ -39,6 +39,11 @@ in silence now fail with a message, which is the reason for the new minor versio
 - The playground lists every error, takes you to each one, and keeps the last correct drawing while you type.
 - Four canonical examples: an insurance claim, a payment with a retry, an event-based gateway, and a refund
   that a person and an AI agent handle together.
+- A user guide in `docs/guide/`: quick start, the syntax with a drawing for each construct, embedding, process
+  capture, troubleshooting, and one page for agents. A test parses every complete example in it.
+- `llms.txt` at the site root, an index of the guide for AI agents.
+- `docs/skill-ownership.md` and `pnpm run check:skill-mirror`, which compares the process skills with their copies
+  in `OKHP3/skillz`. Text files are stored with LF line endings on every platform.
 - The 22 reference models of the BPMN Model Interchange Working Group, written in `bpmn-beta`, as tests. The
   [coverage page](app/docs/conformance.md) says what each one needs that this language cannot write (DEC-031).
 
