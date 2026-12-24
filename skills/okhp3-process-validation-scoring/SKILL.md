@@ -4,7 +4,7 @@ description: "Orchestrate the full V1–V9 validation suite across all BP-SKILL 
 license: "MIT"
 compatibility: "Interpreting the result needs no special runtime. scripts/run-validation-suite.mjs orchestrates five underlying .mjs validators and needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, run each artifact's own validate script individually and combine results by hand per references/validation-rules.md, and say so in your output rather than presenting a composite score as machine-computed."
 metadata:
-  bp_skill_version: "0.3.0"
+  bp_skill_version: 0.3.0
   status: "core"
   version: "0.3.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
@@ -15,8 +15,8 @@ metadata:
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-quality"
   standards_refs: "ISO 9001:2015 §9.1 (Monitoring, measurement, analysis and evaluation); BABOK v3 §7.6 (Analyse Potential Value and Recommend Solution); BPM CBOK v4 §8 (Process Performance Management)"
-  produces: "validation-report.yaml"
-  consumes: "pns.yaml, pir.yaml"
+  produces: validation-report.yaml
+  consumes: pns.yaml, pir.yaml
   depends_on: "okhp3-process-narrative-authoring"
   tags: "validation, quality-scoring, V1-V9, publication-gate, process-quality, ISO9001, BPM-CBOK"
   triggers: "validate the process; quality check; is this ready to publish; run the validation suite; quality score; publication gate; check the process docs; V1 through V9"

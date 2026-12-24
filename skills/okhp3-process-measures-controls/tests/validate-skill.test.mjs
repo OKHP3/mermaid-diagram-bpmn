@@ -43,7 +43,7 @@ const FILES = [
   'scripts/generate-measures-register.mjs',
   'assets/fixtures/measures-register-example.yaml',
 ];
-for (const f of FILES) test(`exists: ${f}`, () => assert.ok(exists(f)));
+for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
 
 test('generateMeasuresRegister exports named function', async () => {
   const mod = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/generate-measures-register.mjs')).href);

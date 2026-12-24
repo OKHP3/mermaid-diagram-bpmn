@@ -4,7 +4,7 @@ description: "Audit a diagram-derived pns.yaml — lacking a companion pir.yaml,
 license: "MIT"
 compatibility: "Reading the report and its recoverability table needs no special runtime. scripts/audit-diagram-fidelity.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, work through references/recoverability-boundary.md by hand against the pns.yaml under audit and say so in your output rather than presenting an unrun audit's verdict as machine-computed."
 metadata:
-  bp_skill_version: "0.3.0"
+  bp_skill_version: 0.3.0
   status: "recommended-extension"
   version: "0.3.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
@@ -15,8 +15,8 @@ metadata:
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-quality"
   standards_refs: "BPMN 2.0.2 (OMG formal/2013-12-09), documented descriptive subset; BABOK v3 §7.6 (Analyse Potential Value and Recommend Solution); BPM CBOK v4 §8 (Process Performance Management)"
-  produces: "fidelity-report.yaml"
-  consumes: "pns.yaml"
+  produces: fidelity-report.yaml
+  consumes: pns.yaml
   depends_on: "okhp3-bpmn-to-process-narrative"
   tags: "recoverability-audit, diagram-derived, fidelity, gap-report, process-quality, reverse-modeling, provenance"
   triggers: "audit this diagram-derived PNS; what did the diagram actually give us; fidelity report; what can't be recovered from the diagram; is this reconstruction trustworthy; gap report for a reversed process; check narrative_provenance"

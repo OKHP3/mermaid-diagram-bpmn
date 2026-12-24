@@ -48,7 +48,7 @@ const FILES = [
   'scripts/bpmn-beta-reader.mjs',
   'assets/fixtures/process-model-example.yaml',
 ];
-for (const f of FILES) test(`exists: ${f}`, () => assert.ok(exists(f)));
+for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
 
 test('SKILL.md documents DMN trigger rule (≥3 gateways)', () => {
   assert.ok(read('SKILL.md').includes('≥3') || read('SKILL.md').includes('>= 3') || read('SKILL.md').includes('three or more'));

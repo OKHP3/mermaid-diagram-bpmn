@@ -43,7 +43,7 @@ const FILES = [
   'scripts/assign-step-ids.mjs',
   'assets/fixtures/as-is-process-example.yaml',
 ];
-for (const f of FILES) test(`exists: ${f}`, () => assert.ok(exists(f)));
+for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
 
 test('assignStepIds exports named function', async () => {
   const mod = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/assign-step-ids.mjs')).href);

@@ -71,7 +71,7 @@ const FILES = [
   'scripts/audit-diagram-fidelity.mjs',
   'assets/fixtures/fidelity-report-example.yaml',
 ];
-for (const f of FILES) test(`exists: ${f}`, () => assert.ok(exists(f)));
+for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
 
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');

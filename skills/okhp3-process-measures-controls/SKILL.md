@@ -4,7 +4,7 @@ description: "Define process performance measures, KPIs, and compliance controls
 license: "MIT"
 compatibility: "Drafting KPIs and controls needs no special runtime. scripts/generate-measures-register.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, scaffold both registers by hand from the PNS kpis and controls_and_compliance sections using references/kpi-design-rules.md and say so in your output rather than presenting the result as machine-generated."
 metadata:
-  bp_skill_version: "0.3.0"
+  bp_skill_version: 0.3.0
   status: "recommended-extension"
   version: "0.3.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
@@ -15,8 +15,8 @@ metadata:
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-governance"
   standards_refs: "ISO 9001:2015 §9.1 (Monitoring, measurement, analysis and evaluation); COSO Internal Control Integrated Framework 2013; BABOK v3 §7.4 (Assess Solution Limitations); BPM CBOK v4 §8 (Process Performance Management)"
-  produces: "measures-register.yaml, controls-register.yaml"
-  consumes: "pns.yaml"
+  produces: measures-register.yaml, controls-register.yaml
+  consumes: pns.yaml
   depends_on: "okhp3-process-narrative-authoring"
   tags: "KPIs, measures, controls, governance, ISO9001, COSO, performance-management, compliance, process-controls"
   triggers: "define KPIs; add performance measures; compliance controls; governance framework; measures register; controls register; performance targets; ISO 9001 controls"
@@ -143,7 +143,7 @@ Load on demand:
 
 ## Evaluation and release status
 
-No evals/evals.json exists for this skill yet. Its output feeds back into the PNS, so it is indirectly touched by `evals/control-coverage/` because `evals/control-coverage/` checks the PNS, but nothing evaluates measures-register.yaml or controls-register.yaml directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/measures-register-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
+This package has no evaluation file yet. Its output feeds back into the PNS, so it is indirectly touched by `evals/control-coverage/` because `evals/control-coverage/` checks the PNS, but nothing evaluates measures-register.yaml or controls-register.yaml directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/measures-register-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a sharper discovery-time boundary against the PNS's own inline `kpis[]` authoring. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 

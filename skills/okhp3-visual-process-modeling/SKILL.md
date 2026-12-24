@@ -4,7 +4,7 @@ description: "Generate, validate, normalise, and explain Mermaid-native bpmn-bet
 license: "MIT"
 compatibility: "Reading a PNS and drafting the diagram by hand needs no special runtime. scripts/validate-bpmn-beta.mjs, scripts/normalize-bpmn-beta.mjs, scripts/repair-bpmn-beta.mjs, scripts/lint-process-model.mjs, and scripts/check-skill-map.mjs need a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If they cannot run, check the diagram by hand against references/bpmn-beta-syntax.md and say so in your output rather than presenting an unrun validator's checks as passed."
 metadata:
-  bp_skill_version: "0.4.0"
+  bp_skill_version: 0.4.0
   status: "core"
   version: "0.4.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
@@ -15,8 +15,8 @@ metadata:
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-diagramming"
   standards_refs: "BPMN 2.0.2 (OMG formal/2013-12-09), documented descriptive subset; Mermaid 13 DiagramPlugin contract; BPM CBOK v4 §6 (Process Modeling)"
-  produces: "bpmn-beta.mmd, process-model.svg"
-  consumes: "pns.yaml"
+  produces: bpmn-beta.mmd, process-model.svg
+  consumes: pns.yaml
   depends_on: "okhp3-process-narrative-authoring"
   tags: "bpmn, mermaid, bpmn-beta, visual-modeling, process-flow, swimlane, gateways, pools, lanes, workflow"
   triggers: "create a BPMN diagram; draw a business process; draw an agent skill's workflow; convert process to mermaid; bpmn-beta; swimlane diagram; process flow with gateways; validate BPMN; pools and lanes; model this workflow"
@@ -230,7 +230,7 @@ Load on demand:
 
 The root-level `evals/bpmn-traceability/` category checks that each diagram parses and that each event, task, sub-process, call activity and gateway carries a `pns:` trace comment on the preceding line, with one fixture expected to pass and one expected to fail. It runs through `../../scripts/run-eval-suite.mjs`.
 
-No dedicated evals/evals.json exists in this skill's own package. Evidence status: `not-run` for task quality and skill uplift.
+This package has no evaluation file of its own. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.4.0 adds the markers for repeated work and compensation, calls with contents, and the map of an agent skill with its check. Version 0.3.0 rewrote the syntax guidance and the scripts to match the current `bpmn-beta` language. Both are minor per the versioning table. Script behavior is covered by tests; task quality has not been re-benchmarked. Its reader follows the current app parser, and the normalize, lint and repair scripts refuse a diagram with no elements.
 

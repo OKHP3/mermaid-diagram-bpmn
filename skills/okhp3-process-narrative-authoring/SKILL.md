@@ -4,7 +4,7 @@ description: "Author and validate a Process Narrative Specification (PNS) from a
 license: "MIT"
 compatibility: "Drafting and reviewing the narrative needs no special runtime. scripts/validate-pns.mjs and scripts/score-pns-quality.mjs need a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If they cannot run, check the V1–V7 rules and the weighted score by hand against references/pns-schema.md and say so in your output rather than presenting the PNS as machine-validated."
 metadata:
-  bp_skill_version: "0.3.0"
+  bp_skill_version: 0.3.0
   status: "core"
   version: "0.3.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
@@ -15,8 +15,8 @@ metadata:
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-documentation"
   standards_refs: "ISO 9001:2015 §4.4.1 (Quality Management System and its processes); BABOK v3 §7 (Solution Evaluation); BABOK v3 Core Concept Model; BPM CBOK v4 §5 (Process Analysis)"
-  produces: "pns.yaml, pns.md"
-  consumes: "pir.yaml, stakeholder-register.yaml"
+  produces: pns.yaml, pns.md
+  consumes: pir.yaml, stakeholder-register.yaml
   depends_on: "okhp3-process-intake-and-scope; okhp3-stakeholder-and-role-mapping"
   tags: "process-narrative, pns, iso9001, babok, raci, sipoc, business-rules, kpis, process-documentation"
   triggers: "write the process narrative; author the PNS; process narrative specification; document the process formally; ISO 9001 process document; narrative from PIR; RACI matrix; SIPOC table"
@@ -216,7 +216,7 @@ Load on demand:
 
 Three root-level `evals/` categories target `validatePns()`: `control-coverage`, `narrative-completeness` and `role-consistency`. All pass through `node scripts/run-eval-suite.mjs`.
 
-No dedicated evals/evals.json exists in this skill's own package. Evidence status: `not-run` for task quality and skill uplift.
+This package has no evaluation file of its own. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, per-script fallback instructions, and a sharper discovery-time boundary against `okhp3-visual-process-modeling` for quick-diagram requests. Classified minor per the versioning table, not patch. No live regression run backs this bump; that limitation is disclosed, not implied away.
 
