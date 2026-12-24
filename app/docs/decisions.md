@@ -296,3 +296,28 @@ new dependencies without a request.
 
 **Consequence:** Sources that used to render with silent losses now fail with a message. That is a breaking
 change for files that relied on it, and the reason for the next minor version.
+
+---
+
+## DEC-029: Text output is the drawing, with a list as the fallback
+
+**Status:** Accepted (2026-12-23)
+
+`mermaid render --format ascii` draws the process in character cells. Where the drawing is wider than the
+reader asked for (`--width`), or too large to read, it prints the list that this format gave before: one line
+for each element and one for each flow.
+
+- The drawing starts from the finished pixel layout. Every "this is left of that" becomes a rule, and the
+  smallest whole numbers that satisfy all rules are the cells. The two drawings therefore have the same
+  arrangement, and text needs no layout of its own.
+- The type of a task stands on its border (`╭─ user ─╮`), events and gateways are signs such as `(timer)` and
+  `<X>`, and `--charset ascii` replaces the line characters with `+-|`.
+- Names are printed whole. Tests hold this for every element of 600 random diagrams.
+
+**Rationale:** Mermaid's own diagrams draw in this format, so a list was a surprise. A picture that survives in
+a commit message, a code comment or a chat is also the shortest way to show what the text describes. The idea
+of drawing BPMN in this format came with pull request #126. The list stays because it is better for a diff and
+for a screen reader, and `--width 1` always gives it.
+
+**Not a compatibility promise:** The characters and distances can change in any version. Compare the source,
+or the list, not the drawing.

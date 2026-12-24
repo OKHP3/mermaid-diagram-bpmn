@@ -29,7 +29,9 @@ in silence now fail with a message, which is the reason for the new minor versio
   runs Mermaid's language server with plugins allowed, for `.mmd` files and for diagrams inside Markdown.
 - **Names for screen readers** on every element and connector, such as "Sequence flow from Review request to Approved?".
 - Options under `bpmn`: `fontSize`, `rankSpacing`, `nodeSpacing` and `useMaxWidth`.
-- Text output for terminals and reviews (`--format ascii`).
+- **The drawing as text.** `mermaid render --format ascii` draws the process in characters, for terminals, code
+  comments and pull requests. Where that is wider than asked for, it prints a list of the same facts instead.
+  The playground copies it with one button. (DEC-029)
 - Warnings for diagrams that draw but break a rule of BPMN: messages to a gateway or to an event that cannot
   receive one, flows into data objects, boundary events that lead nowhere, default flows with no alternative.
 - The playground lists every error, takes you to each one, and keeps the last correct drawing while you type.
@@ -47,6 +49,7 @@ in silence now fail with a message, which is the reason for the new minor versio
 - The peer range is `^13.0.0`. It used to be one exact version.
 
 ### Fixed
+- Messages to a boundary event that ended at the task it stands on.
 - Steps, flows and labels that disappeared without a message: misspelled keywords, single-dash arrows, labels
   written as `-->|yes|`, elements outside lanes, and messages to a pool.
 - Advice in the playground that called join gateways and pools without lanes mistakes.

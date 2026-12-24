@@ -150,6 +150,8 @@ interface Link {
   to: Box;
   /** The boundary event the flow leaves from. */
   rider?: Box;
+  /** The boundary event it goes to, as a message can. */
+  into?: Box;
   family: 'sequence' | 'message' | 'association';
   /** Closes a loop, or points back in time. */
   back: boolean;
@@ -599,8 +601,9 @@ function freeSide(box: Box, side: Side, k: number): [number, number] {
 }
 
 /** What leaving (or entering) each side of a shape costs a connector. */
-function sidesFor(box: Box, link: { family: Link['family']; back: boolean; rider?: Box; pair?: string }, role: 'out' | 'in', branches: number, k: number): Terminal['sides'] {
-  if (role === 'out' && link.rider) return { S: 0 };
+function sidesFor(box: Box, link: Pick<Link, 'family' | 'back' | 'rider' | 'into' | 'pair'>, role: 'out' | 'in', branches: number, k: number): Terminal['sides'] {
+  // A boundary event stands on the lower edge, so its connectors come and go below.
+  if (role === 'out' ? link.rider : link.into) return { S: 0 };
   const gateway = box.shape === 'gateway';
   const cost: Record<Side, number> = link.family === 'message' ? { N: 0, S: 0, E: 7, W: 7 }
     : link.family === 'association' ? { N: 0, S: 0, E: 1, W: 1 }
@@ -675,10 +678,10 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     const source = boxes.get(from)!;
     const target = boxes.get(to)!;
     links.push({
-      flow, index, from: source.host ?? source, to: target.host ?? target, rider: source.host ? source : undefined,
+      flow, index, from: source.host ?? source, to: target.host ?? target, rider: source.host ? source : undefined, into: target.host ? target : undefined,
       family: flow.kind === 'message' ? 'message' : flow.kind === 'association' ? 'association' : 'sequence',
       back: false, min: 1,
-      pair: flow.kind === 'message' && !source.host ? [from, to].sort().join('\0') : undefined,
+      pair: flow.kind === 'message' && !source.host && !target.host ? [from, to].sort().join('\0') : undefined,
     });
   }
   assignColumns(cells, links);
@@ -729,7 +732,7 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
 
   const outCount = groupBy(links.filter(link => link.family === 'sequence' && link.from !== link.to), link => link.rider ?? link.from);
   const inCount = groupBy(links.filter(link => link.family === 'sequence' && link.from !== link.to), link => link.to);
-  const terminal = (box: Box, link: Link | { family: 'message'; back: boolean; rider?: Box; pair?: string }, role: 'out' | 'in'): Terminal => ({
+  const terminal = (box: Box, link: Pick<Link, 'family' | 'back' | 'rider' | 'into' | 'pair'>, role: 'out' | 'in'): Terminal => ({
     x: columnLine(box.col), y: rowLine[box.row],
     sides: sidesFor(box, link, role, (role === 'out' ? outCount : inCount).get(box)?.length ?? 0, k),
   });
@@ -768,9 +771,9 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
       const request: RouteRequest = {
         // A retry from a boundary event leaves below its host and comes back in on the left.
         from: loop && !link.rider ? { x: columnLine(from.col), y: rowLine[from.row], sides: { [turn[0]]: 0 } } : terminal(from, link, 'out'),
-        to: loop ? { x: columnLine(to.col), y: rowLine[to.row], sides: link.rider ? { W: 0, N: 2 } : { [turn[1]]: 0 } } : terminal(to, link, 'in'),
+        to: loop ? { x: columnLine(to.col), y: rowLine[to.row], sides: link.into ? { S: 0 } : link.rider ? { W: 0, N: 2 } : { [turn[1]]: 0 } } : terminal(to, link, 'in'),
         minY: limits.from, maxY: limits.to,
-        fromKey: `${(link.rider ?? from).node.id}>`, toKey: `>${to.node.id}`, pair: link.pair,
+        fromKey: `${(link.rider ?? from).node.id}>`, toKey: `>${(link.into ?? to).node.id}`, pair: link.pair,
       };
       // A second connector between the same two shapes takes other sides, or it would hide the first.
       const pair = request.fromKey + request.toKey;
@@ -825,6 +828,25 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
   const { paths } = chosen;
   cells.forEach((box, i) => { box.used = chosen.used[i]; });
 
+  // A boundary event can stand to the side of a narrow shape right below it. A straight run would miss that shape.
+  for (const link of links) {
+    const rider = link.rider ?? link.into;
+    const path = paths.get(link.index);
+    if (!rider || path?.segments.length !== 1 || !path.segments[0].vertical) continue;
+    const other = link.rider ? link.to : link.from;
+    const [low, high] = isRound(other) ? [-6 * k, 6 * k] : freeSide(other, 'N', k);
+    if (rider.shift >= low && rider.shift <= high) continue;
+    const { line, a, b } = path.segments[0];
+    const [bend, way] = [b - 1, Math.sign(rider.shift)];
+    const piece = { link: link.index, track: 0, offset: 0, port: false };
+    const upper: Segment = { ...piece, vertical: true, line, a, b: bend, turnA: 0, turnB: -way };
+    const level: Segment = { ...piece, vertical: false, line: bend, a: line, b: line, turnA: way, turnB: -way };
+    const lower: Segment = { ...piece, vertical: true, line, a: bend, b, turnA: way, turnB: 0 };
+    path.segments = link.rider ? [upper, level, lower] : [lower, level, upper];
+    const [first, last] = path.route.points;
+    path.route = { ...path.route, points: [first, { x: line, y: bend }, { x: line, y: bend }, last] };
+  }
+
   for (const box of cells) measureExtents(box, style);
 
   // ── Offsets: ports, then tracks ──
@@ -862,9 +884,9 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     const family = link?.family ?? 'message';
     // On a round shape, connectors of one kind meet in one point. Messages each have their own.
     const kind = family === 'message' ? `message ${index}` : family;
-    attach(link?.rider ?? link?.from ?? boxAt(index), route.exit, first, turnOf(first, true), `out ${kind}`);
-    // A straight run keeps the offset of the boundary event it starts from.
-    if (link && !(single && link.rider)) attach(link.to, route.entry, last, turnOf(last, false), `in ${kind}`);
+    // A straight run takes its place from a boundary event at one of its ends.
+    if (!(single && link?.into)) attach(link?.rider ?? link?.from ?? boxAt(index), route.exit, first, turnOf(first, true), `out ${kind}`);
+    if (link && !(single && link.rider)) attach(link.into ?? link.to, route.entry, last, turnOf(last, false), `in ${kind}`);
   }
   function boxAt(index: number): Box {
     const link = poolLinks.find(candidate => candidate.index === index)!;
@@ -898,7 +920,11 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     const route = paths.get(straight[0].segment.link)!.route;
     let [low, high] = [-Infinity, Infinity];
     for (const [shape, at] of link ? [[link.from, route.exit], [link.to, route.entry]] as const : [[box, side]] as const) {
-      if (isRound(shape)) continue;
+      if (isRound(shape)) {
+        low = Math.max(low, 3 * k - shape.w / 2);
+        high = Math.min(high, shape.w / 2 - 3 * k);
+        continue;
+      }
       const others = ports.get(portKey(shape, at)) ?? [];
       const free = freeSide(shape, at, k);
       low = Math.max(low, free[0] + (others.some(entry => entry.turn < 0) ? PORT * k : 0));
@@ -1219,7 +1245,7 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
       const [p, q] = [segments[i - 1], segments[i]];
       points.push(p.vertical ? { x: at(p), y: at(q) } : { x: at(q), y: at(p) });
     }
-    if (full) points.push(border(full.to, route.entry, segments[segments.length - 1].offset));
+    if (full) points.push(border(full.to, route.entry, segments[segments.length - 1].offset, full.into));
     else {
       const pool = ('shape' in link.from ? link.to : link.from) as BpmnPool;
       const last = segments[segments.length - 1];

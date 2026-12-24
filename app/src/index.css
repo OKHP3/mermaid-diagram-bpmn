@@ -532,14 +532,17 @@
   }
 
   .forge-parse-error-text {
-    color: #e87c5c;
+    color: #9a3412;
   }
 
   .forge-parse-error-bar {
-    border-color: #4a2018;
+    border-color: rgba(154, 52, 18, 0.35);
     background: rgba(196, 106, 44, 0.12);
-    color: #e87c5c;
+    color: #9a3412;
   }
+
+  .dark .forge-parse-error-text { color: #f0977a; }
+  .dark .forge-parse-error-bar { border-color: #4a2018; color: #f0977a; }
 
   .forge-editor-error-line {
     background: linear-gradient(90deg, rgba(196, 106, 44, 0.30), rgba(196, 106, 44, 0.12));

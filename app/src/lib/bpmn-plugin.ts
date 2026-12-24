@@ -15,6 +15,7 @@ import { BpmnDb } from './bpmn-parser.js';
 import type { BpmnFlow, BpmnGroup, BpmnLane, BpmnNode, BpmnPool } from './bpmn-db.js';
 import { layoutGraph } from './bpmn-layout.js';
 import type { BpmnLayout } from './bpmn-layout.js';
+import { drawInCells, printable } from './bpmn-ascii.js';
 import { PAINT, buildScene, nodeName } from './bpmn-scene.js';
 import type { Ink, Prim, SceneItem } from './bpmn-scene.js';
 
@@ -100,6 +101,8 @@ function fontSizeOf(ctx: Context): number {
 }
 
 const layoutModel: NonNullable<Plugin['layout']> = (model, ctx) => {
+  // The text drawing starts from the same arrangement in pixels and finds its own distances.
+  if (ctx.units.id === 'cell') return layoutGraph(storeOf(model), { maxWork: ctx.limits.maxLayoutWork });
   const config = configOf(ctx);
   const family = ctx.theme.value('fontFamily');
   return layoutGraph(storeOf(model), {
@@ -237,13 +240,13 @@ const ARROWS: Readonly<Record<BpmnFlow['kind'], string>> = {
   sequence: '-->', conditional: '-->', default: '==>', message: '~~>', association: '---',
 };
 
-/** A stable, line-oriented view for terminals, reviews and diffs. */
-export function textView(model: BpmnModel): string {
+/** Everything in the diagram as a list, one line for each element and flow. */
+export function textList(model: BpmnModel): string {
   const pools = new Map(model.pools.filter(pool => !pool.implicit).map(pool => [pool.id, pool.label]));
   const lanes = new Map(model.lanes.map(lane => [`${lane.poolId}:${lane.id}`, lane.label]));
-  const lines = [model.accTitle || model.title || 'BPMN diagram'];
-  if (model.accDescr) lines.push(model.accDescr);
-  const flat = (text: string) => text.replace(/\\n|<br\s*\/?>|\s+/gi, ' ').trim();
+  const lines = [printable(model.accTitle || model.title || 'BPMN diagram')];
+  if (model.accDescr) lines.push(printable(model.accDescr));
+  const flat = (text: string) => printable(text.replace(/\\n|<br\s*\/?>|\s+/gi, ' ')).trim();
   for (const pool of model.pools) {
     if (!pool.implicit && !model.nodes.some(node => node.poolId === pool.id)) lines.push(`[${pool.id}] pool | ${flat(pool.label)}`);
   }
@@ -261,6 +264,12 @@ export function textView(model: BpmnModel): string {
   }
   return lines.map(line => line.trimEnd()).join('\n');
 }
+
+/** The diagram in character cells. Where that is wider than the reader asked for, the list says the same. */
+const drawText: NonNullable<Plugin['ascii']> = (model, layout, ctx) => {
+  const { charset, maxWidth } = (ctx.config as { ascii?: { charset?: unknown; maxWidth?: unknown } }).ascii ?? {};
+  return drawInCells(storeOf(model), layout, { ascii: charset === 'ascii', maxWidth: positive(maxWidth) }) ?? textList(model);
+};
 
 // ── Plugin ────────────────────────────────────────────────────────────────────
 
@@ -280,7 +289,7 @@ export const bpmnPlugin: Plugin = {
   ],
   layout: layoutModel,
   render,
-  ascii: textView,
+  ascii: drawText,
 };
 
 export { nodeName };

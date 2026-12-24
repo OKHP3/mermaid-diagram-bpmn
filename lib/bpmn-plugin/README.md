@@ -104,8 +104,26 @@ npx mermaid render process.mmd --format svg --plugin @okhp3/mermaid-diagram-bpmn
 npx mermaid render process.mmd --format ascii --plugin @okhp3/mermaid-diagram-bpmn
 ```
 
-The second command prints a text view that is easy to compare in a review. A file with a mistake ends with
-exit code 1 and says where the mistake is:
+The second command draws the process in characters, for a terminal, a code comment or a pull request. This is
+the example from the top of this page:
+
+```text
+                        Purchase approval
+                 ╭─ user ───────────╮    Approved?
+      ( )───────►│  Review request  ├──────►<X>─ yes ─────►(●)
+Request received ╰─────────((timer))╯        /           Approved
+                         ▲     │     2 days  └─ no ─────┐
+                         └─────┼─────────────┐          │
+                               │             │          │
+                               │     ╭─ send ┴────────╮ │
+                               └────►│ Remind manager │ └─►(●)
+                                     ╰────────────────╯  Rejected
+```
+
+Add `--charset ascii` for plain `+--+` boxes. With `--width 80`, a drawing that is wider than that becomes a
+list, one line for each element and flow. `--width 1` always gives the list, which is easy to compare in a diff.
+
+A file with a mistake ends with exit code 1 and says where the mistake is:
 
 ```text
 process.mmd: Error at line 2, column 1: "taks" is not a bpmn-beta keyword. Did you mean task?

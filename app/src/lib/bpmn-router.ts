@@ -184,7 +184,10 @@ export class Router {
 
   /** Finds the cheapest path and records it, so later connectors avoid it. */
   route(request: RouteRequest): Route | undefined {
-    return this.work < this.budget ? this.search(request) : this.plain(request);
+    const { from, to } = request;
+    // A loop is short, and has no plain path.
+    const loop = 'x' in to && to.x === from.x && to.y === from.y;
+    return loop || this.work < this.budget ? this.search(request) : this.plain(request);
   }
 
   /**

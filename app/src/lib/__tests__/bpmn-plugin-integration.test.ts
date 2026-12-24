@@ -172,10 +172,28 @@ s1 --> t1`;
     expect(root.querySelector('qa')).toBeNull();
   });
 
-  it('renders participants, branches, and message flows in the text format', async () => {
+  it('draws pools, lanes, branches and messages in the text format', async () => {
     const source = readFileSync(resolve(EXAMPLES_DIR, '06-cross-pool-collaboration.mmd'), 'utf-8');
-    const { diagramType, text } = await mermaid.render('test-cross-pool-text', source, { format: 'ascii' });
+    const { diagramType, text, warnings } = await mermaid.render('test-cross-pool-text', source, { format: 'ascii' });
     expect(diagramType).toBe(DETECTOR_KEY);
+    for (const part of ['┌─ Company ─', '├─ Procurement ─', '─ accepted ─►', '╭─ send ─', '△', '▽']) expect(text).toContain(part);
+    expect(warnings).toEqual([]);
+  });
+
+  it('prints the title above the drawing, and keeps to 7-bit characters on request', async () => {
+    const source = '---\ntitle: Two steps\n---\nbpmn-beta\ntask a "First"\ntask b "Second"\na --> b';
+    const { text } = await mermaid.render('test-text-title', source, { format: 'ascii', ascii: { charset: 'ascii' } });
+    expect(text).toBe([
+      '        Two steps',
+      '+---------+    +---------+',
+      '|  First  +--->| Second  |',
+      '+---------+    +---------+',
+    ].join('\n'));
+  });
+
+  it('prints a list where the drawing is wider than asked for', async () => {
+    const source = readFileSync(resolve(EXAMPLES_DIR, '06-cross-pool-collaboration.mmd'), 'utf-8');
+    const { text } = await mermaid.render('test-text-list', source, { format: 'ascii', ascii: { maxWidth: 80 } });
     expect(text.split('\n')).toEqual(expect.arrayContaining([
       'Cross-Pool Vendor Collaboration',
       '[t2] Company / Procurement | send | Send PO to Vendor',
@@ -186,6 +204,13 @@ s1 --> t1`;
       '[t5] ~~> [t7]',
       '[t6] ~~> [t7]',
     ]));
+  });
+
+  it('stays within the work limit of the host', async () => {
+    const source = readFileSync(resolve(EXAMPLES_DIR, '09-quote-to-order.mmd'), 'utf-8');
+    const { svg } = await mermaid.render('test-work-limit', source, { limits: { maxLayoutWork: 0 } });
+    const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
+    for (const flow of parse(source).getFlows()) expect(root.querySelector(`g[data-id="${flow.id}"] path`), `${flow.source} to ${flow.target}`).not.toBeNull();
   });
 });
 

@@ -185,6 +185,7 @@ s1 --> sp1 --> e1
 - A label can also stand on the arrow, as in Mermaid flowcharts: `g1 -->|yes| t1` or `g1 -- yes --> t1`.
 - Message flows connect participants, so they stand at the top level, outside every block with braces.
   Either end can be a whole pool.
+- Flows to and from a boundary event use its lower edge.
 
 ---
 

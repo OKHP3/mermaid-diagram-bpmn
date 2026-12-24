@@ -92,9 +92,8 @@ test('process text shows the native Mermaid text rendering and can be copied', a
   await expect(text).toBeHidden();
   await summary.click();
   await expect(text).toBeVisible();
-  await expect(text).toContainText('Simple Linear Process');
-  await expect(text).toContainText('[t1] user | Submit Request');
-  await expect(text).toContainText('[s1] --> [t1]');
+  await expect(text).toContainText('╭─ user ─');
+  await expect(text).toContainText('( )───►│ Submit Request ├───►(●)');
   const copy = panel.getByRole('button', { name: 'Copy process text' });
   await expect(copy).toBeEnabled();
   if (browserName === 'chromium') {

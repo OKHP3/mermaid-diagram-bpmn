@@ -276,6 +276,14 @@ describe('layoutGraph — messages between the same two ends', () => {
     expect(inspect(db, layout)).toEqual({ defects: [], flaws: [] });
   });
 
+  it('ends a message on the boundary event it goes to, also from a narrow shape below', () => {
+    const { db, layout } = talk('pool x "Desk" {', 'task w "Wait"', 'boundary:message reply "Reply" on w', 'task next', 'reply --> next', '}', 'pool s "Supplier" {', 'throw:message answer', '}', 'answer ~~> reply: "yes"');
+    const at = layout.nodes.find(node => node.id === 'reply')!;
+    const end = layout.edges.find(edge => edge.to === 'reply')!.points.at(-1)!;
+    expect(Math.hypot(end.x - at.x, end.y - at.y)).toBeCloseTo(at.width / 2, 1);
+    expect(inspect(db, layout)).toEqual({ defects: [], flaws: [] });
+  });
+
   it('spreads three messages over the width of the step', () => {
     const { db, layout } = talk('pool s "Supplier"', 't ~~> s: "availability?"', 's ~~> t: "stock level"', 't ~~> s: "a thank you note for the quick reply"');
     expect(inspect(db, layout)).toEqual({ defects: [], flaws: [] });

@@ -76,6 +76,23 @@ export function inspect(db: BpmnDb, layout: BpmnLayout): { defects: string[]; fl
 
   // ── Connectors ──
   const round = (node: BpmnNode) => node.kind === 'event' || node.kind === 'gateway';
+  const boxes = new Map(layout.nodes.map(box => [box.id, box]));
+  const poolBoxes = new Map(layout.pools.map(pool => [pool.id, pool]));
+  /** How far a point is from the outline of an element or a pool. */
+  const offOutline = (id: string, p: Point): number => {
+    const pool = poolBoxes.get(id);
+    if (pool) return Math.max(Math.min(Math.abs(p.y - pool.y), Math.abs(p.y - pool.y - pool.height)), pool.x - p.x, p.x - pool.x - pool.width);
+    const box = boxes.get(id)!;
+    const [dx, dy, w, h] = [Math.abs(p.x - box.x), Math.abs(p.y - box.y), box.width / 2, box.height / 2];
+    const kind = byId.get(id)!.kind;
+    if (kind === 'event') return Math.abs(Math.hypot(dx, dy) - w);
+    if (kind === 'gateway') return Math.abs(dx + dy - w);
+    return Math.max(dx - w, dy - h, Math.min(w - dx, h - dy));
+  };
+  for (const edge of layout.edges) {
+    if (offOutline(edge.from, edge.points[0]) > 1) defects.push(`flow ${edge.from} to ${edge.to} does not start at ${edge.from}`);
+    if (offOutline(edge.to, edge.points[edge.points.length - 1]) > 1) defects.push(`flow ${edge.from} to ${edge.to} does not end at ${edge.to}`);
+  }
   const runs = layout.edges.flatMap(edge => edge.points.slice(1).map((q, i) => ({ edge, p: edge.points[i], q, rect: runOf(edge.points[i], q) })));
   for (const { edge, p, q, rect } of runs) {
     const name = `${edge.from} to ${edge.to}`;
@@ -100,7 +117,8 @@ export function inspect(db: BpmnDb, layout: BpmnLayout): { defects: string[]; fl
       const shared = vertical ? Math.min(a.rect.y2, b.rect.y2) - Math.max(a.rect.y1, b.rect.y1) : Math.min(a.rect.x2, b.rect.x2) - Math.max(a.rect.x1, b.rect.x1);
       if (apart > 1.5 || shared < 3) continue;
       const [start, end] = [a.edge.from === b.edge.from, a.edge.to === b.edge.to];
-      const loop = a.edge.from === a.edge.to || byId.get(a.edge.from)?.attachedTo !== undefined;
+      // All connectors of one kind meet a boundary event in one point.
+      const loop = a.edge.from === a.edge.to || byId.get(a.edge.from)?.attachedTo !== undefined || byId.get(a.edge.to)?.attachedTo !== undefined;
       if (start && end ? !loop : !start && !end) flaws.push(`flows ${a.edge.from} to ${a.edge.to} and ${b.edge.from} to ${b.edge.to} share a line`);
     }
   });

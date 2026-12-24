@@ -129,7 +129,7 @@ function ProcessText({ id, source }: { id: string; source: string }) {
       )}
       {state.phase === 'ready' && (
         <>
-          <pre id={`${id}-text`} className="mt-3 whitespace-pre-wrap break-words text-xs text-foreground">{state.text}</pre>
+          <pre id={`${id}-text`} tabIndex={0} aria-label="Diagram as text" className="mt-3 overflow-x-auto font-mono text-[11px] leading-[1.25] text-foreground">{state.text}</pre>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <button type="button" className="forge-btn-outline inline-flex items-center gap-2" onClick={() => void copyText(state.text)}>
               <Copy size={13} aria-hidden="true" />

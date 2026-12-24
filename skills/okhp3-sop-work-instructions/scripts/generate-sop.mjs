@@ -2,7 +2,7 @@
 /**
  * generate-sop.mjs
  * Generates sop.md from a validated PNS YAML.
- * Produces ISO 9001 §7.5-compliant Standard Operating Procedure Markdown.
+ * The headings follow references/sop-structure-rules.md. Approval and compliance are for people to decide.
  *
  * Usage: node generate-sop.mjs <pns.yaml> [--work-instructions work-instructions.md]
  * Named exports: generateSop(pns) → { valid, errors, warnings, sop }

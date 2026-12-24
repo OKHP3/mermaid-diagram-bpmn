@@ -13,6 +13,7 @@ import {
   Download,
   FileDown,
   Link,
+  SquareTerminal,
 } from "lucide-react";
 import {
   encodeSource,
@@ -23,6 +24,9 @@ import {
 import { diagnose } from "@/lib/bpmn-diagnose";
 import type { Problem } from "@/lib/bpmn-diagnose";
 import { diagramBaseName } from "@/lib/download-name";
+import { drawInCells } from "@/lib/bpmn-ascii";
+import { layoutGraph } from "@/lib/bpmn-layout";
+import { parseSource } from "@/lib/bpmn-parser";
 import { trackEvent } from "@/lib/analytics";
 import { useWorkbenchDrafts, type WorkbenchDraft } from "@/hooks/useWorkbenchDrafts";
 import { WorkbenchDrafts } from "@/components/WorkbenchDrafts";
@@ -115,6 +119,10 @@ export default function Playground({ processSession }: { processSession?: { sour
   // SVG export state: 'idle' | 'done'
   const [svgExportState, setSvgExportState] = useState<"idle" | "done">("idle");
   const svgExportTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Drawing as text: 'idle' | 'copied' | 'error'
+  const [textState, setTextState] = useState<"idle" | "copied" | "error">("idle");
+  const textTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Share state: 'idle' | 'copied' | 'toolong'
   const [shareState, setShareState] = useState<"idle" | "copied" | "toolong">("idle");
@@ -565,6 +573,22 @@ export default function Playground({ processSession }: { processSession?: { sour
     trackEvent('playground-export-svg');
   }
 
+  /** The drawing in character cells, for places that show plain text only. */
+  async function handleCopyDrawing() {
+    if (textTimeoutRef.current) clearTimeout(textTimeoutRef.current);
+    const { db } = parseSource(source);
+    const drawing = drawInCells(db, layoutGraph(db));
+    let copied = false;
+    try {
+      if (drawing) {
+        await navigator.clipboard.writeText(drawing);
+        copied = true;
+      }
+    } catch { /* The button says that it failed. */ }
+    setTextState(copied ? "copied" : "error");
+    textTimeoutRef.current = setTimeout(() => setTextState("idle"), 2000);
+  }
+
   function handleDownload() {
     if (downloadTimeoutRef.current) clearTimeout(downloadTimeoutRef.current);
     if (!source.trim()) {
@@ -674,9 +698,9 @@ export default function Playground({ processSession }: { processSession?: { sour
                 title="Copy source to clipboard"
                 className={`flex items-center gap-1 px-2 py-1 rounded text-xs transition-colors ${
                   copyState === "copied"
-                    ? "text-emerald-600 dark:text-emerald-400"
+                    ? "text-emerald-800 dark:text-emerald-400"
                     : copyState === "error"
-                      ? "text-red-500 dark:text-red-400"
+                      ? "text-red-700 dark:text-red-400"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
                 }`}
               >
@@ -696,7 +720,7 @@ export default function Playground({ processSession }: { processSession?: { sour
                 title="Download as .mmd file"
                 className={`flex items-center gap-1 px-2 py-1 rounded text-xs transition-colors ${
                   downloadState === "empty"
-                    ? "text-amber-500 dark:text-amber-400"
+                    ? "text-amber-800 dark:text-amber-400"
                     : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
                 }`}
               >
@@ -718,9 +742,9 @@ export default function Playground({ processSession }: { processSession?: { sour
                 title="Copy shareable link"
                 className={`flex items-center gap-1 px-2 py-1 rounded text-xs transition-colors ${
                   shareState === "copied"
-                    ? "text-emerald-600 dark:text-emerald-400"
+                    ? "text-emerald-800 dark:text-emerald-400"
                     : shareState === "toolong"
-                      ? "text-amber-500 dark:text-amber-400"
+                      ? "text-amber-800 dark:text-amber-400"
                       : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
                 }`}
               >
@@ -750,7 +774,7 @@ export default function Playground({ processSession }: { processSession?: { sour
                 hasErrors || !source.trim()
                   ? "text-muted-foreground/40 cursor-not-allowed"
                   : svgExportState === "done"
-                    ? "text-emerald-600 dark:text-emerald-400"
+                    ? "text-emerald-800 dark:text-emerald-400"
                     : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
               }`}
             >
@@ -758,6 +782,26 @@ export default function Playground({ processSession }: { processSession?: { sour
               <span>{svgExportState === "done" ? "Saved!" : "SVG"}</span>
             </button>
 
+            {/* The drawing as text */}
+            <button
+              onClick={handleCopyDrawing}
+              disabled={hasErrors || !source.trim()}
+              aria-label={textState === "copied" ? "Drawing copied as text" : textState === "error" ? "The drawing could not be copied" : "Copy the drawing as text"}
+              data-testid="button-copy-drawing"
+              title="Copy the drawing as text, for code comments, terminals and chats"
+              className={`flex items-center gap-1 px-2 py-1 rounded text-xs transition-colors ${
+                hasErrors || !source.trim()
+                  ? "text-muted-foreground/40 cursor-not-allowed"
+                  : textState === "copied"
+                    ? "text-emerald-800 dark:text-emerald-400"
+                    : textState === "error"
+                      ? "text-red-700 dark:text-red-400"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
+              }`}
+            >
+              {textState === "copied" ? <Check size={13} /> : <SquareTerminal size={13} />}
+              <span>{textState === "copied" ? "Copied!" : textState === "error" ? "Failed" : "Text"}</span>
+            </button>
 
         </div>
             {/* Accessible live region for copy state announcements */}
@@ -776,7 +820,7 @@ export default function Playground({ processSession }: { processSession?: { sour
             </span>
 
 
-        <span role="status" aria-live="polite" className="sr-only">{[svgExportState === "done" && "SVG downloaded.", shareState === "copied" && "Shareable link copied."].filter(Boolean).join(" ")}</span>
+        <span role="status" aria-live="polite" className="sr-only">{[svgExportState === "done" && "SVG downloaded.", shareState === "copied" && "Shareable link copied.", textState === "copied" && "Drawing copied as text.", textState === "error" && "The drawing could not be copied."].filter(Boolean).join(" ")}</span>
       </div>
       <WorkbenchDrafts drafts={drafts.drafts} saveState={drafts.saveState} onRestore={restoreDraft} onForget={drafts.forget} />
       {previousWork && <div className="workbench-notice" role="status">Previous work is available.
@@ -853,7 +897,7 @@ export default function Playground({ processSession }: { processSession?: { sour
                     {...(w.line != null ? { "data-lint-warning-line": w.line } : {})}
                     className="px-3 py-1 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2"
                   >
-                    <span className="shrink-0 mt-0.5 text-amber-500 dark:text-amber-400 font-mono text-[10px] leading-4 select-none">
+                    <span className="shrink-0 mt-0.5 text-amber-800 dark:text-amber-400 font-mono text-[10px] leading-4 select-none">
                       ▸
                     </span>
                     <span className="min-w-0 flex-1">{w.message}</span>
@@ -1070,7 +1114,7 @@ export default function Playground({ processSession }: { processSession?: { sour
       )}
       <div className="workbench-finish">
         <p>A rendered diagram is a starting point for review. Confirm owners, decisions, and exceptions with the people doing the work.</p>
-        <p>Download .mmd to edit later or SVG for documents. Share links include your diagram source.</p>
+        <p>Download .mmd to edit later or SVG for documents. Text copies the drawing for code comments, terminals and chats. Share links include your diagram source.</p>
         {labels.length > 0 && <details><summary>Read all diagram labels ({labels.length})</summary>
           <ul>{labels.map(node => <li key={node.id}><code>{node.id}</code> {node.label}</li>)}</ul>
         </details>}

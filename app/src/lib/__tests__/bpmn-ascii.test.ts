@@ -1,0 +1,130 @@
+/**
+ * The drawing in character cells. The snapshots show every shipped example, so a
+ * change to them can be read as a picture. The random diagrams check what must
+ * hold for all of them.
+ */
+
+import { describe, expect, it } from 'vitest';
+import { readFileSync, readdirSync } from 'fs';
+import { resolve, dirname } from 'path';
+import { fileURLToPath } from 'url';
+import { cellWidth, drawInCells, printable } from '../bpmn-ascii';
+import type { TextDrawingOptions } from '../bpmn-ascii';
+import { layoutGraph } from '../bpmn-layout';
+import { parseSource } from '../bpmn-parser';
+import { randomConversation, randomDiagram } from './support/random-diagram';
+
+const EXAMPLES = resolve(dirname(fileURLToPath(import.meta.url)), '../../../examples');
+const examples = readdirSync(EXAMPLES).filter(file => file.endsWith('.mmd')).sort();
+
+function draw(source: string, options?: TextDrawingOptions) {
+  const { db, issues } = parseSource(source);
+  expect(issues.filter(issue => issue.severity === 'error')).toEqual([]);
+  const layout = layoutGraph(db);
+  return { db, layout, text: drawInCells(db, layout, options) };
+}
+
+describe('drawing in character cells', () => {
+  it('draws shapes, connectors and names', () => {
+    expect(`\n${draw(`bpmn-beta
+start s "Request in"
+task:user t "Review"
+xor g "Approved?"
+end e "Done"
+end:message x "Declined"
+s --> t --> g
+g --> e: "yes"
+g ==> x: "no"`).text}`).toBe(`
+           ╭─ user ──╮ Approved?
+   ( )────►│ Review  ├───►<X>─ yes ──►(●)
+Request in ╰─────────╯     /          Done
+                           └ no ─►(● message)
+                                    Declined`);
+  });
+
+  it('gives what the package README shows', () => {
+    const readme = readFileSync(resolve(EXAMPLES, '../../lib/bpmn-plugin/README.md'), 'utf-8').replace(/\r\n/g, '\n');
+    const blocks = [...readme.matchAll(/^```\w*\n([^]*?)^```$/gm)].map(([, block]) => block.trimEnd());
+    expect(blocks.find(block => block.includes('╭─'))).toBe(draw(blocks.find(block => block.startsWith('bpmn-beta'))!).text);
+  });
+
+  it('has a sign for every kind of element', () => {
+    const { text } = draw(`bpmn-beta
+start:timer a
+throw:signal b
+boundary:error c on k non-interrupting
+event-gateway d
+and f
+or h
+complex i
+data j "File"
+store l "Archive"
+note m "Remember"
+task k "Work"
+call n "Pay"
+subprocess o "Ship"
+group p "Later" {
+  task q "Rest"
+}
+a --> b --> d --> f --> h --> i --> k --> n --> o --> q
+j ..> k
+k ..> l
+m --- n`.replace(' non-interrupting', ''));
+    for (const sign of ['(timer)', '((► signal))', '((error))', '<⌂>', '<+>', '<O>', '<*>', '[data]', '{store}', '[ Remember', '┏━ call ━', '[+]', '┌┄ Later ┄']) expect(text).toContain(sign);
+  });
+
+  it('marks what a timer leaves running', () => {
+    expect(draw('bpmn-beta\ntask t "Wait"\nboundary:timer b on t non-interrupting\ntask u\nb --> u').text).toContain('(┄timer┄)');
+  });
+
+  it('keeps to 7-bit characters on request', () => {
+    for (const file of examples) {
+      const { text } = draw(readFileSync(resolve(EXAMPLES, file), 'utf-8'), { ascii: true });
+      expect(text, file).toMatch(/^[\n -~]+$/);
+    }
+  });
+
+  it('counts wide characters as two cells and lone marks as none', () => {
+    expect([cellWidth('Order'), cellWidth('注文'), cellWidth('e\u0301'), cellWidth('🎉')]).toEqual([5, 4, 1, 2]);
+    const { text } = draw('bpmn-beta\ntask a "在庫を確認する"\ntask b "Zwölf Boxkämpfer"\na --> b');
+    const widths = text!.split('\n').map(cellWidth);
+    expect(new Set(widths).size, text).toBe(1);
+  });
+
+  it('takes nothing from a label that a terminal would obey', () => {
+    expect(printable('red \u001b[31malert\u0007 \u202egnp.exe')).toBe('red  [31malert   gnp.exe');
+  });
+
+  it('gives up when it would be too wide or too large to read', () => {
+    const source = readFileSync(resolve(EXAMPLES, '02-gateway-decision.mmd'), 'utf-8');
+    const width = Math.max(...draw(source).text!.split('\n').map(cellWidth));
+    expect(draw(source, { maxWidth: width }).text).toBeDefined();
+    expect(draw(source, { maxWidth: width - 1 }).text).toBeUndefined();
+    expect(draw(['bpmn-beta', ...Array.from({ length: 1600 }, (_, i) => `task t${i}`)].join('\n')).text).toBeUndefined();
+  });
+
+  it.each(examples)('%s', (file) => {
+    const { text } = draw(readFileSync(resolve(EXAMPLES, file), 'utf-8'));
+    expect(`\n${text}\n`).toMatchSnapshot();
+  });
+
+  it.each([['diagrams', randomDiagram], ['conversations', randomConversation]])('draws random %s with every name whole', (_, make) => {
+    let named = 0;
+    const covered: string[] = [];
+    for (let seed = 0; seed < 300; seed++) {
+      const { layout, text } = draw(make(seed));
+      expect(text, `seed ${seed}`).toBeDefined();
+      expect(text, `seed ${seed}`).not.toMatch(/[ \t]$|[\u0000-\u0009\u000b-\u001f]/m);
+      for (const { id, label } of layout.nodes) {
+        for (const line of label?.lines ?? []) expect(text!.includes(line.trim()), `seed ${seed}: ${id} "${line}"`).toBe(true);
+      }
+      for (const { from, to, label } of layout.edges) {
+        if (!label) continue;
+        named++;
+        if (!label.lines.every(line => text!.includes(line.trim()))) covered.push(`seed ${seed}: ${from} to ${to}`);
+      }
+    }
+    // In a crowd of messages, one name can end up on another, as in the SVG.
+    expect(covered.length / named, covered.join('\n')).toBeLessThan(0.005);
+  });
+});

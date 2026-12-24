@@ -381,7 +381,7 @@ expect(installedMermaidVersion).toBe(MERMAID_VERSION_TARGET); // '${MERMAID_VERS
               <tr className="border-t border-border">
                 <td className="px-4 py-2.5 text-foreground">{SOURCE_VERSION}</td>
                 <td className="px-4 py-2.5 text-foreground">mermaid@{MERMAID_VERSION_TARGET}</td>
-                <td className="px-4 py-2.5 text-emerald-600 dark:text-emerald-400 text-xs">source-verified, unreleased</td>
+                <td className="px-4 py-2.5 text-emerald-800 dark:text-emerald-400 text-xs">source-verified, unreleased</td>
               </tr>
               <tr className="border-t border-border">
                 <td className="px-4 py-2.5 text-foreground">{LEGACY_NPM_VERSION}</td>

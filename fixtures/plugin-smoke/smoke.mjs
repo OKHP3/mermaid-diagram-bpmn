@@ -116,8 +116,10 @@ assertContains('SVG contains bpmn-flow-conditional (yes/no branches)', svgPO, 'b
 assertContains('SVG contains bpmn-gateway', svgPO, 'bpmn-gateway');
 
 const { text } = await mermaid.render('smoke-text', PURCHASE_ORDER, { format: 'ascii' });
-assertContains('text output includes participant and task', text, 'Manager | user | Review PO Request');
-assertContains('text output includes the decision branch', text, '[g1] --> [t4] no');
+assertContains('text output draws the lanes', text, '├─ Manager ─');
+assertContains('text output draws the decision branch', text, '<X>─ no ─►│');
+const { text: list } = await mermaid.render('smoke-list', PURCHASE_ORDER, { format: 'ascii', ascii: { maxWidth: 40 } });
+assertContains('a narrow screen gets a list instead', list, 'Manager | user | Review PO Request');
 
 // Other ways in. Each has to give the same drawing.
 console.log('\n── Lazy entry, manifest, script tag and command line ──');
@@ -149,15 +151,16 @@ const page = {};
 vm.runInNewContext(readFileSync(inPackage(jsdelivr), 'utf8'), page);
 assert('script tag queues the plugin for the CDN build', page.mermaidPlugins?.map(({ id, package: name }) => `${name} ${id}`).join(), '@okhp3/mermaid-diagram-bpmn BPMNDiagram');
 
-const cli = (source, format) => {
+const cli = (source, format, ...options) => {
   writeFileSync('smoke.mmd', source);
   const binary = join(dirname(require.resolve('mermaid/package.json')), Object.values(require('mermaid/package.json').bin)[0]);
-  const result = spawnSync(process.execPath, [binary, 'render', 'smoke.mmd', '--format', format, '--plugin', '@okhp3/mermaid-diagram-bpmn'], { encoding: 'utf8' });
+  const result = spawnSync(process.execPath, [binary, 'render', 'smoke.mmd', '--format', format, '--plugin', '@okhp3/mermaid-diagram-bpmn', ...options], { encoding: 'utf8' });
   rmSync('smoke.mmd');
   return result;
 };
 assertContains('mermaid render --format svg', cli(PURCHASE_ORDER, 'svg').stdout, 'bpmn-gateway');
-assertContains('mermaid render --format ascii', cli(PURCHASE_ORDER, 'ascii').stdout, '[g1] --> [t4] no');
+assertContains('mermaid render --format ascii', cli(PURCHASE_ORDER, 'ascii').stdout, '<X>─ no ─►│');
+assertContains('mermaid render --format ascii --width 40', cli(PURCHASE_ORDER, 'ascii', '--width', '40').stdout, '[g1] --> [t4] no');
 const broken = cli('bpmn-beta\ntaks t1 "Check"\n', 'svg');
 assert('a broken file fails the command', broken.status, 1);
 assertContains('and says where and why', broken.stderr, 'line 2, column 1: "taks" is not a bpmn-beta keyword. Did you mean task?');
