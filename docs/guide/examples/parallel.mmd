@@ -12,11 +12,7 @@ task:user t4 "Welcome on day one"
 end e1 "Onboarded"
 
 s1 --> g1
-g1 --> t1
-g1 --> t2
-g1 --> t3
-t1 --> g2
-t2 --> g2
-t3 --> g2
-g2 --> t4
-t4 --> e1
+g1 --> t1 --> g2
+g1 --> t2 --> g2
+g1 --> t3 --> g2
+g2 --> t4 --> e1

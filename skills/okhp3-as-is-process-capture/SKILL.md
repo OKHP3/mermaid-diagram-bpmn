@@ -6,7 +6,11 @@ compatibility: "Interviewing and drafting need no special runtime. scripts/assig
 metadata:
   bp_skill_version: "0.3.0"
   status: "core"
-  version: "0.2.0"
+  version: "0.3.0"
+  origin: "OKHP3/mermaid-diagram-bpmn"
+  author-github: "https://github.com/OKHP3"
+  in_scope: "Current-state process capture and normalization into the documented as-is process artifact."
+  out_of_scope: "Future-state redesign, solution selection, unauthorized publication, or claims beyond supplied process evidence."
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-analysis"
@@ -63,10 +67,10 @@ Parse all process steps in the order they occur. Each step must have:
 
 ### Step 3: Assign stable IDs
 
-Run `scripts/assign-step-ids.mjs` to assign `act-001`, `act-002`, … identifiers. IDs are:
+Write the draft, then run `node scripts/assign-step-ids.mjs draft.yaml > as-is-process.yaml` (YAML or JSON; a list of steps, or a document with `steps[]`, whose other fields are kept). Add `--pir pir.yaml` to copy the intake's `controls[]`, `exceptions[]` and `open_questions[]` where the draft has none. It assigns `act-001`, `act-002`, … identifiers. Set `element_type` (`activity`, `gateway` or `event`) where the wording does not make it clear. IDs are:
 - Sequential within each process
 - Prefixed `act-` for activities, `gw-` for gateways, `evt-` for events
-- Stable: once assigned, they do not change even if steps are reordered
+- Stable: a valid ID is kept even if steps are reordered; an ID that had to be replaced is kept in `source_id`
 
 ### Step 4: Identify current-state gaps
 
@@ -90,11 +94,12 @@ Document:
 
 ## Output Schema
 
-The `as-is-process.yaml` contains:
+The as-is-process.yaml contains:
 - `process_id`: matches PIR `process_id`
 - `baseline_status`: draft | reviewed | approved
 - `captured_date`, `capture_method`, `process_version`
 - `steps[]`: each with `id`, `description`, `actor_role_id`, `entry_criteria`, `exit_criteria`, `capture_quality`, `systems[]`, `notes`
+- `controls[]`, `exceptions[]`: as recorded in the PIR, so that gap analysis sees them
 - `identified_gaps[]`: steps or sections with low capture quality or person-dependency
 - `open_questions[]`: unresolved items from the capture session
 
@@ -102,9 +107,9 @@ The `as-is-process.yaml` contains:
 
 ## Handoff Instruction
 
-Pass `as-is-process.yaml` to `okhp3-process-gap-exception-analysis` to identify deviations, exception paths, and improvement opportunities.
+Pass as-is-process.yaml to `okhp3-process-gap-exception-analysis` to identify deviations, exception paths, and improvement opportunities.
 
-Also pass `pir.yaml` to `okhp3-process-narrative-authoring` when the as-is record is reviewed and approved.
+Also pass pir.yaml to `okhp3-process-narrative-authoring` when the as-is record is reviewed and approved.
 
 ---
 
@@ -135,9 +140,13 @@ Load on demand:
 
 ## Evaluation and release status
 
-No `evals/evals.json` exists for this skill yet, and no root-level `evals/` category (`bpmn-traceability`, `control-coverage`, `discovery-quality`, `narrative-completeness`, `role-consistency`) covers as-is capture output directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/as-is-process-example.yaml`. Evidence status: `not-run` for task quality and skill uplift; treat any quality claim about this skill's output as unverified until a live evaluation exists.
+No evals/evals.json exists for this skill yet, and no root-level `evals/` category (`bpmn-traceability`, `control-coverage`, `discovery-quality`, `narrative-completeness`, `role-consistency`) covers as-is capture output directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/as-is-process-example.yaml`. Evidence status: `not-run` for task quality and skill uplift; treat any quality claim about this skill's output as unverified until a live evaluation exists.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a discovery-time boundary against `okhp3-future-state-change-strategy`. Classified as a minor bump per the versioning table (revised method: a documented fallback behavior did not exist before), not a patch. No regression suite exists to run before this bump, so that limitation is disclosed here rather than implied away.
+
+Version 0.2.1: the script starts on Windows and in folders with a space in the name, and the example has one gap entry corrected. Classified patch per the versioning table.
+
+Version 0.3.0: the command line reads and writes YAML, types a step by whole words and keeps valid IDs. `--pir` carries the intake's controls and exceptions into the as-is file. Classified minor per the versioning table.
 
 ---
 

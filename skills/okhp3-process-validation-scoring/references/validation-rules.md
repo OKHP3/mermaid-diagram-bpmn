@@ -93,21 +93,22 @@
 **Artifact:** pir.yaml
 
 **Checks:**
-- `validation.completeness_score ≥ 70`
-- `validation.ready_for_narrative = true`
+- `validate-pir.mjs` reports no errors
+- The completeness score computed by `score-intake-completeness.mjs` is at least 70 (a score stored in the file is not read)
+- The PIR and PNS have the same `process_id`
 
 **Remediation:** Return to `okhp3-process-intake-and-scope` to complete the PIR.
 
 ---
 
-## V9 — BPMN Model Presence (warning)
+## V9: BPMN Model (error)
 
 **Artifact:** bpmn-beta.mmd
 
 **Checks:**
-- `bpmn-beta.mmd` file is present in the process artifacts directory
-- `validate-bpmn-beta.mjs` exits 0 on the file
-- Diagram contains at least one lane
+- A diagram is given with `--bpmn` (error if not)
+- Every line reads without errors, and the diagram has elements and flows (`validate-bpmn-beta.mjs` in `okhp3-visual-process-modeling` reports the same line errors)
+- Connection warnings, and a diagram with no pool or lane, are warnings
 
 **Remediation:** Run `okhp3-visual-process-modeling` to generate the diagram.
 

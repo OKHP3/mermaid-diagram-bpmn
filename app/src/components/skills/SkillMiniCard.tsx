@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Link } from "wouter";
 import { ArrowRight } from "lucide-react";
 import { type Skill, PIPELINE_LAYERS } from "@/data/skills-registry";
@@ -15,12 +16,11 @@ export function SkillMiniCard({ skill, relation }: SkillMiniCardProps) {
     <Link
       href={`/skills/${skill.id}`}
       className="block p-3.5 rounded-xl border border-border bg-card hover:border-primary/40 hover:shadow-sm transition-all group"
-      style={{ borderTopColor: layerColor, borderTopWidth: 3 }}
+      style={{ "--layer-color": layerColor, borderTopColor: layerColor, borderTopWidth: 3 } as CSSProperties}
     >
       <div className="flex items-start justify-between gap-2 mb-1.5">
         <span
-          className="text-[10px] font-mono font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded"
-          style={{ background: `${layerColor}22`, color: layerColor }}
+          className="text-[10px] font-mono font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded forge-layer-badge"
         >
           {layer?.label}
         </span>
@@ -29,7 +29,7 @@ export function SkillMiniCard({ skill, relation }: SkillMiniCardProps) {
         </span>
       </div>
       {relation && (
-        <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/60 mb-1">
+        <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground mb-1">
           {relation === "upstream" ? "← depends on" : relation === "downstream" ? "→ unlocks" : "related"}
         </p>
       )}

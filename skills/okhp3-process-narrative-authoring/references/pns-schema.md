@@ -1,32 +1,37 @@
 # PNS Schema Reference
 
-## PNS Lifecycle — 9 States
+## File shape
 
-The Process Narrative Specification passes through 9 states:
+A PNS is one YAML document (`pns.yaml`). Every section is a top-level key, never nested under `sections:`. The blank template (`pns-template.yaml`), the validators, the generators and `okhp3-bpmn-to-process-narrative` all use this shape. Write one that passes like `assets/fixtures/pns-example.yaml`.
 
-| State | Description | Trigger |
-|---|---|---|
-| `draft` | Initial authoring in progress | PNS created from PIR |
-| `review-ready` | All 13 sections present, V1–V7 errors resolved | `validate-pns.mjs` passes |
-| `under-review` | Distributed to stakeholders for review | Reviewer assigned |
-| `revisions-requested` | Reviewers have returned comments | Comments recorded in `open_questions[]` |
-| `revised` | Author has addressed review comments | All `open_questions[]` resolved |
-| `approved` | All required approvers have signed off | APPROVALS.yaml updated |
-| `published` | Bundle assembled and distributed | `build-publication-bundle.mjs` succeeds |
-| `superseded` | A newer version has been published | `revision_history[]` updated |
-| `retired` | Process is no longer in use | `status: retired` set |
+Two older spellings are still read by the bundled scripts: sections nested under `sections:`, and the field names of the 0.3.0 blank template (`pns_schema_version`, `process_title`, `step_id`, `action`, `rule_id`, `kpi_id`, `control_id`, `exceptions`, `controls`, `system_touchpoints`, `version_history`). Do not use them in new files.
 
-Valid transitions: `draft → review-ready → under-review → revisions-requested → revised → under-review → approved → published → superseded | retired`
+## PNS Lifecycle: 9 States
 
-## Required YAML Frontmatter
+| State | Set by |
+|---|---|
+| `draft-intake` | `okhp3-process-intake-and-scope` |
+| `scoped` | `okhp3-stakeholder-and-role-mapping` |
+| `elicited` | `okhp3-elicitation-interviews` |
+| `documented-as-is` | `okhp3-as-is-process-capture` |
+| `modeled` | `okhp3-process-narrative-authoring` |
+| `analyzed` | `okhp3-process-gap-exception-analysis` |
+| `validated` | `okhp3-process-validation-scoring` (`--mark-validated`) |
+| `packaged` | `okhp3-publication-handoff-packaging` |
+| `published` | `okhp3-publication-handoff-packaging`, after approval |
+
+A status moves one step forward at a time, except that `--mark-validated` goes from `modeled` to `validated` for a process with no separate analysis step. `validate-pns.mjs` also accepts `deprecated` for a retired process.
+
+## Required Top-Level Fields
 
 ```yaml
-pns_version: "0.1"
+pns_version: "0.3.0"
 process_id: ""
 process_name: ""
 process_owner: ""          # role, not person
 department: ""
-status: draft              # one of the 9 lifecycle states above
+version: "0.1.0"
+status: draft-intake       # one of the states above
 created_date: ""           # ISO 8601
 last_modified_date: ""     # ISO 8601
 pir_ref: ""                # process_id from the source PIR
@@ -38,7 +43,7 @@ apqc_pcf_mapping: ""       # APQC PCF category code (e.g. "4.1.1")
 | Section key | ISO/BABOK reference | Required fields |
 |---|---|---|
 | `process_box` | ISO 9001 §4.4.1 | trigger, inputs[], outputs[], criteria, resources, responsibilities, risks |
-| `activity_sequence` | IEEE 29148 | activities[] (≥3, each with id, description, actor_role_id) |
+| `activity_sequence` | IEEE 29148 | activities[] (≥3, each with id, description, actor_role_id; `next_activity` optional) |
 | `roles_and_raci` | PMI PMBOK | roles[], raci_matrix[] (each with accountable exactly once) |
 | `business_rules` | BABOK §10.11 | id, description, source, applies_to (each entry) |
 | `decision_points` | OMG DMN | id, description, activity_id, criteria, outcomes[] (≥2 per entry) |
@@ -49,7 +54,28 @@ apqc_pcf_mapping: ""       # APQC PCF category code (e.g. "4.1.1")
 | `open_questions` | BABOK §4 | id, question, owner_role_id, target_resolution_date |
 | `babok_core_concepts` | BABOK v3 CCM | change, need, solution, stakeholders, value, context (≥4 populated, ≥20 chars each) |
 | `revision_history` | ISO 9001 §7.5.3 | version, date, author_role, summary |
-| `validation` | BP-SKILL computed | pns_quality_score, ready_for_publication, ready_for_bpmn_modeling |
+| `validation` | BP-SKILL computed, `{}` until validated | pns_quality_score, ready_for_publication, ready_for_bpmn_modeling |
+
+## Order of Steps
+
+Each decision outcome has `label` and `next_activity`. `next_activity` is an activity id, or `end` when the outcome ends the process. `end` cannot be used as an activity id.
+
+A step that has a decision is followed by what its outcomes say. Any other step is followed by the next one listed, unless it has its own `next_activity` (an activity id or `end`). Set it on the last step of a branch that does not simply continue with the next line:
+
+```yaml
+activities:
+  - id: act-004          # after approval
+    next_activity: act-006
+  - id: act-005          # after rejection
+  - id: act-006          # both branches meet here
+decision_points:
+  - activity_id: act-003
+    outcomes:
+      - { label: "Approved", next_activity: act-004 }
+      - { label: "Rejected", next_activity: act-005 }
+```
+
+The SOP and work instructions say "Only when" on a step that every path reaches through particular outcomes, and on no other step. `validate-pns.mjs` warns when the end of one branch is listed just before the start of another and has no `next_activity`.
 
 ## Traceability Requirements
 
@@ -78,5 +104,5 @@ Every `business_rules[].applies_to` must be `"all"` or reference a valid `activi
 | apqc_pcf_mapping | 5 | field non-empty |
 | **Total** | **100** | |
 
-Publication threshold: **≥75** → `ready_for_publication: true`
-BPMN modeling threshold: **≥75** → `ready_for_bpmn_modeling: true`
+Publication threshold: **≥75** and no `validate-pns.mjs` error → `ready_for_publication: true`
+BPMN modeling threshold: the same → `ready_for_bpmn_modeling: true`

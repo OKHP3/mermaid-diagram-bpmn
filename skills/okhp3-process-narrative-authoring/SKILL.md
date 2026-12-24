@@ -6,7 +6,11 @@ compatibility: "Drafting and reviewing the narrative needs no special runtime. s
 metadata:
   bp_skill_version: "0.3.0"
   status: "core"
-  version: "0.2.0"
+  version: "0.3.0"
+  origin: "OKHP3/mermaid-diagram-bpmn"
+  author-github: "https://github.com/OKHP3"
+  in_scope: "Authoring a Process Narrative Specification from a completed intake and stakeholder register."
+  out_of_scope: "Authoring without the required source evidence, unrelated document production, certification claims, or autonomous publication."
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-documentation"
@@ -57,7 +61,7 @@ The PNS is the single source of truth between process discovery and visual model
 
 ### 2. activity_sequence
 
-Ordered activities. Each: `id`, `description` (single imperative per IEEE 29148), `actor_role_id`, `inputs[]`, `outputs[]`, `systems[]`, `preconditions`, `postconditions`.
+Ordered activities. Each: `id`, `description` (single imperative per IEEE 29148), `actor_role_id`, `inputs[]`, `outputs[]`, `systems[]`, `preconditions`, `postconditions`, and optionally `next_activity` (see section 5).
 
 Minimum 3 activities for full quality score.
 
@@ -71,7 +75,9 @@ Minimum 3 activities for full quality score.
 
 ### 5. decision_points
 
-`{ id, description, activity_id, criteria, outcomes[] }`. Each entry must have ≥2 outcomes. Each outcome: `{ label, next_activity }`.
+`{ id, description, activity_id, criteria, outcomes[] }`. Each entry must have ≥2 outcomes. Each outcome: `{ label, next_activity }`, where `next_activity` is an activity id, or `end` when the outcome ends the process.
+
+A step without a decision is followed by the next one listed. Where that is not so, as at the end of a branch, give the activity `next_activity` (an activity id or `end`). The SOP states a condition on a step only where these fields make the step depend on a decision.
 
 ### 6. exception_paths
 
@@ -103,7 +109,13 @@ Minimum 4 of 6 fields populated (≥20 chars each): `change`, `need`, `solution`
 
 ### 13. validation (computed)
 
-`{ pns_quality_score, ready_for_publication, ready_for_bpmn_modeling }`. Populated by `scripts/score-pns-quality.mjs`. Do not author manually.
+`{ pns_quality_score, ready_for_publication, ready_for_bpmn_modeling }`. Leave it as `{}`. `run-validation-suite.mjs --mark-validated` in `okhp3-process-validation-scoring` writes it, with `status: validated`, once everything passes. score-pns-quality.mjs only prints a score. Do not author it manually.
+
+---
+
+### File shape
+
+One YAML document with every section as a top-level key, beside `pns_version`, `process_id`, `process_name`, `process_owner`, `department`, `version` and `status`. See `references/pns-schema.md` and `assets/fixtures/pns-example.yaml`. The bundled YAML reader reads block and inline lists and block text, and stops with a line number on YAML it cannot read. Quote a value that contains `: `.
 
 ---
 
@@ -111,9 +123,9 @@ Minimum 4 of 6 fields populated (≥20 chars each): `change`, `need`, `solution`
 
 | Rule | Severity | Description |
 |---|---|---|
-| V1 | error | Required top-level fields present; status valid; ≥4 babok_core_concepts; all 13 section keys present |
+| V1 | error | Required top-level fields present (including `department`); status valid; ≥4 babok_core_concepts; all 13 section keys present; at least 3 activities with unique IDs; at least one role, with unique IDs |
 | V2 | error | Every activity has non-empty description + actor_role_id; every business rule has non-empty source |
-| V3 | error | Every RACI entry has exactly one Accountable and at least one Responsible; every activity has a RACI entry |
+| V3 | error | Every RACI entry has exactly one Accountable and at least one Responsible; every activity has one RACI entry; every activity and role that any section references exists |
 | V4 | warning | Activity descriptions containing semicolons, >200 chars, or starting with subordinate conjunctions |
 | V5 | error | Every KPI must have non-empty formula and data_source |
 | V6 | error | Every decision_point must have ≥2 outcomes; every exception_path must have non-empty handling |
@@ -149,7 +161,7 @@ Run: `node scripts/score-pns-quality.mjs <pns.yaml>`
 ## Authoring Workflow
 
 Execute in order:
-1. Load PIR: read `pir.yaml` and `stakeholder-register.yaml`
+1. Load PIR: read pir.yaml and stakeholder-register.yaml
 2. Map inputs: PIR actors → roles, steps → activities, rules → business_rules
 3. Draft process_box: trigger, inputs, outputs, criteria, responsibilities, risks
 4. Expand activities: enrich each step with preconditions, postconditions, system assignments
@@ -166,7 +178,7 @@ Execute in order:
 
 ## Handoff Instruction
 
-When validation passes and score ≥ 75, pass `pns.yaml` to:
+When validation passes and score ≥ 75, pass pns.yaml to:
 - `okhp3-visual-process-modeling`: for BPMN diagram generation
 - `okhp3-sop-work-instructions`: for SOP documents
 - `okhp3-raci-governance-matrix`: for standalone RACI matrix
@@ -202,11 +214,16 @@ Load on demand:
 
 ## Evaluation and release status
 
-Three root-level `evals/` categories target this skill's validator, `validatePns()`: `control-coverage` (weight tied to controls_and_compliance coverage), `narrative-completeness` (all-13-sections and not-applicable-with-rationale handling), and `role-consistency` (RACI role-dictionary alignment). **All three currently point `manifest.json`'s `validator_module` at `skills/okhp3-process-narrative/scripts/validate-pns.mjs`, a path that does not exist in this repository.** The real module is `skills/okhp3-process-narrative-authoring/scripts/validate-pns.mjs`. Verified by static path inspection in this session, not by a live run; `node scripts/run-eval-suite.mjs` would currently fail to load all three categories with `Module not found`. Fixing the `validator_module` string in each of those three `manifest.json` files is outside this task's scope (repo-root `evals/`, not `skills/*/SKILL.md`) but is the single highest-leverage follow-up for this skill, given it is the dependency hub every downstream skill relies on — flagged here rather than silently left implied as working.
+Three root-level `evals/` categories target `validatePns()`: `control-coverage`, `narrative-completeness` and `role-consistency`. All pass through `node scripts/run-eval-suite.mjs`.
 
-No dedicated `evals/evals.json` exists in this skill's own package. Evidence status: `not-run` (live) / `analytical` (the path-break above, verified statically) for task quality and skill uplift.
+No dedicated evals/evals.json exists in this skill's own package. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, per-script fallback instructions, and a sharper discovery-time boundary against `okhp3-visual-process-modeling` for quick-diagram requests. Classified minor per the versioning table, not patch. No live regression run backs this bump; that limitation is disclosed, not implied away.
+
+Version 0.2.1 corrects the eval description and the example PNS, which did not pass validate-pns.mjs. Classified patch per the versioning table.
+
+Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read); the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. validate-pns.mjs also requires 3 activities, a department and references that exist. Outcomes may end the process with `next_activity: end`, activities may name what follows, and the scorer does not say ready while validate-pns.mjs fails. Classified minor per the versioning table.
+
 
 ---
 

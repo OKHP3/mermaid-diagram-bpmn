@@ -62,7 +62,30 @@ Use node validate-intake.mjs for these checks. It reads process-bundle.json dire
 
 Use ${directory}/okhp3-stakeholder-and-role-mapping/SKILL.md, then ${directory}/okhp3-process-narrative-authoring/SKILL.md to prepare the stakeholder register and PNS. Follow their readiness gates. Use ${directory}/okhp3-visual-process-modeling/SKILL.md only when the narrative supports it.
 
-For browser-compatible diagram syntax, references/bpmn-beta-standard.md is authoritative. Some portable skill examples describe older notation; do not copy their bracket/arrow shorthand into this browser. Use explicit nodes such as task:user t1 "Review request" and flow t1 -> t2. Preserve established # pns: mappings only when supported by the narrative; list missing or lost mappings rather than inventing IDs.
+For diagram syntax, references/bpmn-beta-standard.md is authoritative. Write one statement per line. A node is a keyword with an optional type, then an id and a quoted label. A flow joins two ids: --> is a sequence flow, ==> is the default flow out of a decision and ~~> is a message flow between pools. There is no flow keyword. This sample shows the shape, not facts about the user's process:
+
+\`\`\`bpmn-beta
+bpmn-beta
+pool team "Team" {
+  lane staff "Staff" {
+    start:message s1 "Request received"
+    %% pns:act-001
+    task:user t1 "Review request"
+    xor g1 "Complete?"
+    task:user t2 "Record request"
+    task:send t3 "Return request"
+    end e1 "Recorded"
+    end e2 "Returned"
+  }
+  s1 --> t1 --> g1
+  g1 --> t2: "yes"
+  g1 ==> t3: "no"
+  t2 --> e1
+  t3 --> e2
+}
+\`\`\`
+
+A "%% pns:" comment on the line above an element records which PNS activity it came from. Preserve established mappings only when the narrative supports them, and list missing or lost mappings rather than inventing IDs.
 
 ## Return files
 

@@ -1,0 +1,82 @@
+%% BPMN MIWG reference model C.6.0, CC BY 3.0, rewritten as text. See README.md.
+bpmn-beta
+intermediate:message t1 "Offer Approved"
+intermediate:message t2 "Cancel Request"
+intermediate:timer t3 "24 Hours"
+throw:compensation t4 "Booking"
+end e5 "Offer Expired"
+end e6 "Request Cancelled"
+task:send t7 "Request\nCredit Card Information"
+event-gateway g8
+start:message s9 "Receive Travel Request"
+end e10 "Booking\nConfirmed"
+end e11 "Failed Credit\nTransaction"
+end e12 "Failed\nBooking"
+subprocess sp13 "Make Booking" {
+  end e14 "Travel Booked"
+  start s15
+  subprocess sp16 "Handle Compensation" {
+    end e17
+    throw:compensation t18 "Hotel"
+    throw:compensation t19 "Flight"
+    start s20 "Booking"
+    and g21
+    and g22
+    g21 --> e17
+    t18 --> g21
+    t19 --> g21
+    g22 --> t18
+    g22 --> t19
+    s20 --> g22
+  }
+  and g23
+  and g24
+  task:service t25 "Cancel Hotel" compensation
+  task:service t26 "Book Hotel"
+  task:service t27 "Book Flight"
+  task:service t28 "Cancel Flight" compensation
+  boundary:compensation b29 "Hotel" on t26
+  boundary:compensation b30 "Flight" on t27
+  s15 --> g23
+  g24 --> e14
+  g23 --> t27
+  t27 --> g24
+  t26 --> g24
+  g23 --> t26
+}
+task:send t31 "Confirm Booking"
+task:send t32 "Notify Failed Booking"
+task:service t33 "Charge Credit Card"
+task:send t34 "Make Flights and Hotel Offer"
+task:service t35 "Update Customer Record"
+task:send t36 "Notify Customer\nOffer Expired"
+task:send t37 "Notify Failed Credit Transaction"
+boundary:error b38 on t33
+boundary:error b39 on sp13
+boundary:timer b40 "24 Hours" on t7
+data:input d41 "Travel Request"
+data:output d42 "Itinerary"
+t1 --> t7
+g8 --> t3
+g8 --> t1
+g8 --> t2
+b38 --> t4
+t31 --> e10
+b39 --> t32
+t32 --> e12
+t33 --> t31
+sp13 --> t33
+s9 --> t34
+t34 --> g8
+t2 --> t35
+t35 --> e6
+t3 --> t36
+t36 --> e5
+b40 --> t36
+t4 --> t37
+t37 --> e11
+t7 --> sp13
+b29 ..> t25
+b30 ..> t28
+t31 ..> d42
+d41 ..> t34

@@ -1,0 +1,21 @@
+%% BPMN MIWG reference model A.2.1, CC BY 3.0, rewritten as text. See README.md.
+bpmn-beta
+start s1 "Start Event"
+task t2 "Task 1"
+end e3 "End Event"
+task t4 "Task 2"
+task t5 "Task 3"
+xor g6 "Gateway\n(Split Flow)"
+task t7 "Task 4"
+xor g8 "Gateway\n(Merge Flows)"
+s1 --> t2
+t2 --> g6
+g6 ==> t4: "Default"
+t4 --> e3: "Condition"
+t5 --> g8
+t7 --> g8: "condition"
+g8 --> e3
+g6 --> t5
+g6 --> t7
+t4 ==> t5
+t7 ==> t5

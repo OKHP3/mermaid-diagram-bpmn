@@ -66,7 +66,7 @@ test.describe('First-visit outcome evaluation — desktop', () => {
         timeout: 30_000,
       });
       await expect(page.getByTestId('version-metadata')).toContainText(
-        '9 rendered · 1 expected error',
+        '13 rendered · 1 expected error',
       );
       await installLink.click();
       await expect(page).toHaveURL(/\/plugin$/);

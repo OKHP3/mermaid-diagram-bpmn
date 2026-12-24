@@ -1,0 +1,74 @@
+%% BPMN MIWG reference model C.2.0, CC BY 3.0, rewritten as text. See README.md.
+bpmn-beta
+pool p1 "Carrier" {
+  task t2 "Deliver Items"
+  task t3 "Load Truck"
+  end e4
+  start:message s5 "Pick items"
+  t2 --> e4
+  t3 --> t2
+  s5 --> t3
+}
+pool p6 "Credit Card Company" {
+  task t7 "Take Payment"
+  start:message s8 "Receive Credit Card Information"
+  end:message e9 "Send Result"
+  t7 --> e9
+  s8 --> t7
+}
+pool p10 "Customer" {
+  start s11
+  task t12 "Add Item to Cart"
+  subprocess sp13 "Checkout" {
+    start s14
+    task t15 "Pay Order"
+    xor g16 "Retry?"
+    xor g17 "Payment accepted?"
+    end:error e18
+    throw:message t19 "Send Order"
+    end e20
+    s14 --> t15
+    t15 --> g17
+    g16 --> t15: "Yes"
+    g16 --> e18: "No"
+    g17 --> g16: "No"
+    g17 --> t19: "Yes"
+    t19 --> e20
+  }
+  boundary:error b21 on sp13
+  end e22
+  task t23 "Receive items"
+  xor g24 "Done Shopping?"
+  task t25 "Browse Products on Amazon"
+  end e26
+  s11 --> t25
+  t12 --> g24
+  t25 --> t12
+  g24 --> sp13: "Yes"
+  sp13 --> t23
+  b21 --> e26
+  t23 --> e22
+  g24 --> t25: "No"
+}
+pool p27 "Amazon" {
+  lane l28 "Picker" {
+    start:message s29 "Receive Order"
+    task t30 "Pick items"
+    task t31 "Place in bin"
+  }
+  lane l32 "Packager" {
+    task t33 "Receive and Package\nitems"
+    task t34 "Send to carrier dock"
+    end e35
+  }
+  s29 --> t30
+  t30 --> t31
+  t31 --> t33
+  t33 --> t34
+  t34 --> e35
+}
+t2 ~~> t23
+t34 ~~> s5
+t19 ~~> s29
+t15 ~~> s8: "Send Credit Card Information"
+e9 ~~> t15

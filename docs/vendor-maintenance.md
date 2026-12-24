@@ -22,8 +22,9 @@ also be dispatched manually. It maintains one candidate branch and review PR.
    official release indexes. CI reads `.node-version` and `.python-version`.
    Node types follow that LTS major. The selected pnpm version is exact in
    `packageManager` and is installed before regenerating lockfiles.
-4. Use the later of the npm and official GitHub release times for Mermaid on both schedules. Synchronize Mermaid's source target, exact source-package peer declaration,
-   fixture, CDN example/tests, current documentation, and release manifest.
+4. Use the later of the npm and official GitHub release times for Mermaid on both schedules. Synchronize Mermaid's source target, fixture, CDN example/tests,
+   current documentation, and release manifest. The plugin's peer range (such as `^13.0.0`) stays while the tested version is
+   inside it, and starts again at the tested version when a new major arrives.
    Historical evidence is excluded from synchronization and covered by tests.
 5. Refresh transitive resolutions within their parent ranges with
    `pnpm -r update --depth Infinity --lockfile-only --no-save`. Use a frozen

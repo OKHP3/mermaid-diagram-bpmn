@@ -6,18 +6,9 @@
 
 import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
+import * as analysis from "@/lib/bpmn-analyze";
 
-const parseSpy = vi.hoisted(() => vi.fn(() => ({
-  getNodes: () => [{ id: "task-1" }],
-})));
-
-vi.mock("@/lib/bpmn-parser", () => ({
-  parse: parseSpy,
-  ParseError: class ParseError extends Error {},
-}));
-
-vi.mock("@/lib/bpmn-lint", () => ({ lint: () => [] }));
-vi.mock("@/lib/bpmn-validate", () => ({ validate: () => [] }));
+vi.mock("@/lib/bpmn-analyze", { spy: true });
 vi.mock("@/lib/bpmn-renderer", () => ({
   BpmnRenderer: () => <svg data-testid="mock-renderer" />,
 }));
@@ -26,9 +17,9 @@ vi.mock("@/components/StatusRibbon", () => ({ StatusRibbon: () => null }));
 import Playground from "@/pages/Playground";
 
 describe("Playground source analysis", () => {
-  it("parses an edited source once before deriving diagnostics", () => {
+  it("reads an edited source once, with the function that the plugin uses", () => {
     render(<Playground />);
-    parseSpy.mockClear();
+    vi.mocked(analysis.analyze).mockClear();
 
     const updatedSource = `bpmn-beta
 start s2 "Updated"
@@ -38,7 +29,6 @@ s2 --> e2`;
       target: { value: updatedSource },
     });
 
-    expect(parseSpy).toHaveBeenCalledTimes(1);
-    expect(parseSpy).toHaveBeenCalledWith(updatedSource);
+    expect(vi.mocked(analysis.analyze).mock.calls).toEqual([[updatedSource, 0]]);
   });
 });

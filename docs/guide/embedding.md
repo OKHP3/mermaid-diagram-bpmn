@@ -65,6 +65,18 @@ await mermaid.run();
 `mermaid.run()` finds each element with the class `mermaid` and replaces its
 text with a drawing.
 
+On a page that rarely shows a process, register the lazy entry instead. It is
+about half a kilobyte, and the rest loads with the first `bpmn-beta` diagram.
+
+```typescript
+import { bpmnLazy } from '@okhp3/mermaid-diagram-bpmn/lazy';
+
+await mermaid.registerPlugins([bpmnLazy]);
+```
+
+Script tags, the command line and editors are in the
+[package guide](../../lib/bpmn-plugin/README.md).
+
 ## Draw one diagram from a string
 
 ```typescript
@@ -83,7 +95,9 @@ console.log(text);
 ```
 
 Box-drawing characters are the default. For plain 7-bit output, pass
-`ascii: { charset: 'ascii' }` in the render options.
+`ascii: { charset: 'ascii' }` in the render options. With `ascii: { maxWidth: 80 }`,
+a drawing that is wider than 80 characters becomes a list, one line for each
+element and flow.
 
 ## What you can rely on
 
@@ -97,10 +111,9 @@ Box-drawing characters are the default. For plain 7-bit output, pass
 
 ## What to plan for
 
-- The keyword is `bpmn-beta`. A first-party Mermaid BPMN package is planned upstream under the same keyword, and Mermaid gives first-party diagram types priority over plugins. If that package ships, this plugin's keyword may need to change. Any change will be documented here.
+- The keyword is `bpmn-beta`. A BPMN diagram of Mermaid's own has been proposed under the same keyword ([#9252](https://github.com/mermaid-js/mermaid/issues/9252), open on 2026-12-24). This plugin reads both spellings. Before Mermaid ships its own, this plugin will move to a keyword and id of its own.
 - The syntax can still change before a stable release.
 - Tools that do not support CSS variables, such as some SVG-to-PNG converters, may draw the picture without its colors. Render through a browser when you need a bitmap.
-- Text output does not shrink to a maximum width. A wide process draws wide.
 
 More detail: [`lib/bpmn-plugin/README.md`](../../lib/bpmn-plugin/README.md) and
 the [plugin page](https://okhp3.github.io/mermaid-diagram-bpmn/plugin).

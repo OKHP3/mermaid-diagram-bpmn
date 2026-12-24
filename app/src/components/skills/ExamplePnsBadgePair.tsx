@@ -8,7 +8,7 @@ export function ExamplePnsBadgePair({
   const setStyle = {
     background: "hsl(var(--primary) / 0.12)",
     borderColor: "hsl(var(--primary) / 0.4)",
-    color: "hsl(var(--primary))",
+    color: "hsl(var(--primary-text))",
   };
   const readStyle = {
     background: "hsl(var(--muted))",
@@ -36,7 +36,7 @@ export function ExamplePnsBadgePair({
       )}
       {produced && (
         <>
-          <span className="text-[9px] text-muted-foreground/40 font-mono">→</span>
+          <span className="text-[9px] text-muted-foreground font-mono">→</span>
           <span
             className="px-1.5 py-0.5 rounded-full border text-[9px] font-mono font-semibold whitespace-nowrap"
             style={setStyle}

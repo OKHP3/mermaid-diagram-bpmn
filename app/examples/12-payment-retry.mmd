@@ -1,0 +1,18 @@
+bpmn-beta
+accTitle: Card Payment with Retry
+accDescr: A card charge can fail or run long. A declined card interrupts the charge and asks for another one. A slow charge is logged without stopping it.
+
+start s1 "Order Placed"
+task:service t1 "Charge Card"
+boundary:error b1 "Card declined" on t1
+boundary:timer b2 "30 seconds" on t1 non-interrupting
+task:send t2 "Ask for Another Card"
+intermediate:message i1 "New Card Received"
+task:service t3 "Log Slow Charge"
+end e1 "Order Paid"
+end e2 "Delay Logged"
+
+s1 --> t1 --> e1
+b1 --> t2 --> i1
+i1 --> t1: "retry"
+b2 --> t3 --> e2

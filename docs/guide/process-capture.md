@@ -112,7 +112,10 @@ diagram. Skill 6 alone turns an existing record into a diagram.
 |---|---|
 | Browser | Open the [skill browser](https://okhp3.github.io/mermaid-diagram-bpmn/skills) and use "Download All Skills" |
 | One skill | `curl -o skills/<name>/SKILL.md https://okhp3.github.io/mermaid-diagram-bpmn/skills/<name>/SKILL.md` |
-| Whole repository | Clone this repository and copy `skills/` into your project |
+| Skills with their scripts | Clone this repository and copy the folders you need from `skills/` |
+
+The first two bring the instructions. The scripts that check a record, a diagram
+or a publication bundle come with the third.
 
 Put the folders where your agent looks for skills. Platform-specific steps are
 in [`docs/agent-skills-install.md`](../agent-skills-install.md).

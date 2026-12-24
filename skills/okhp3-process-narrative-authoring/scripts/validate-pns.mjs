@@ -1,15 +1,16 @@
 /**
  * validate-pns.mjs
  * Applies V1–V7 validation rules to a Process Narrative Specification (PNS).
- * No external dependencies — pure ESM, runs with Node.js built-ins.
+ * No external dependencies: pure ESM, runs with Node.js built-ins.
  *
  * Usage: node scripts/validate-pns.mjs <pns.yaml>
  * Export: validatePns(pns: object) => { valid, errors[], warnings[], rules_fired[] }
  */
 
-import { loadFile } from './parse-yaml-minimal.mjs';
+import { loadDocument } from './parse-yaml-minimal.mjs';
+import { END, normalizePns, pnsFlow } from './pns-shape.mjs';
 
-const REQUIRED_TOP_LEVEL = ['pns_version', 'process_id', 'process_name', 'process_owner_role_id', 'version', 'status'];
+const REQUIRED_TOP_LEVEL = ['pns_version', 'process_id', 'process_name', 'process_owner', 'department', 'version', 'status'];
 const VALID_STATUSES = [
   'draft-intake',
   'scoped',
@@ -20,6 +21,7 @@ const VALID_STATUSES = [
   'validated',
   'packaged',
   'published',
+  'deprecated',
 ];
 const REQUIRED_SECTIONS = [
   'process_box', 'activity_sequence', 'roles_and_raci',
@@ -35,7 +37,8 @@ const SUBORDINATE_CONJUNCTIONS = ['When ', 'If ', 'After ', 'Before ', 'Once ', 
  * @param {object} pns
  * @returns {{ valid: boolean, errors: string[], warnings: string[], rules_fired: string[] }}
  */
-export function validatePns(pns) {
+export function validatePns(input) {
+  const pns = normalizePns(input);
   const errors = [];
   const warnings = [];
   const rules_fired = [];
@@ -56,19 +59,19 @@ export function validatePns(pns) {
   }
 
   if (pns.status && !VALID_STATUSES.includes(String(pns.status))) {
-    errors.push(`[V1] status must be one of: ${VALID_STATUSES.join(', ')} — got "${pns.status}"`);
+    errors.push(`[V1] status must be one of: ${VALID_STATUSES.join(', ')}, got "${pns.status}"`);
   }
 
   const babok = pns.babok_core_concepts || {};
   const populatedBabok = BABOK_FIELDS.filter((f) => babok[f] && String(babok[f]).trim().length >= 20);
   if (populatedBabok.length < 4) {
-    errors.push(`[V1] babok_core_concepts requires at least 4 of 6 fields populated (≥20 chars each) — found ${populatedBabok.length}`);
+    errors.push(`[V1] babok_core_concepts requires at least 4 of 6 fields populated (≥20 chars each), found ${populatedBabok.length}`);
   }
 
-  const sections = pns.sections || {};
+  const sections = pns;
   for (const sectionKey of REQUIRED_SECTIONS) {
     if (!Object.prototype.hasOwnProperty.call(sections, sectionKey)) {
-      errors.push(`[V1] Missing required section: sections.${sectionKey}`);
+      errors.push(`[V1] Missing required section: ${sectionKey}`);
     }
   }
 
@@ -82,7 +85,17 @@ export function validatePns(pns) {
       .filter(Boolean)
   );
 
+  if (activities.length < 3) {
+    errors.push(`[V1] activity_sequence.activities needs at least 3 entries, found ${activities.length}`);
+  }
+  if (!definedRoleIds.size) errors.push('[V1] roles_and_raci.roles is empty');
+  const listOf = (value) => (Array.isArray(value) ? value : value === undefined || value === null || value === '' ? [] : [value]);
+  const repeated = (ids) => [...new Set(ids.filter((id, i) => id && ids.indexOf(id) !== i))];
+  for (const id of repeated(activities.map((a) => a?.id))) errors.push(`[V2] Activity id "${id}" is used more than once`);
+  for (const id of repeated((sections.roles_and_raci?.roles || []).map((r) => r?.role_id))) errors.push(`[V2] Role id "${id}" is used more than once`);
+
   for (const act of activities) {
+    if (!act?.id) errors.push('[V2] An activity has no id');
     const desc = String(act.description || '').trim();
     if (!desc) {
       errors.push(`[V2] Activity "${act.id || '(no id)'}" is missing a description`);
@@ -92,7 +105,7 @@ export function validatePns(pns) {
     const roleId = String(act.actor_role_id || '').trim();
     if (!roleId) {
       errors.push(`[V2] Activity "${act.id || '(no id)'}" is missing actor_role_id`);
-    } else if (definedRoleIds.size > 0 && !definedRoleIds.has(roleId)) {
+    } else if (!definedRoleIds.has(roleId)) {
       errors.push(`[V2] Activity "${act.id || '(no id)'}" actor_role_id "${roleId}" is not defined in roles_and_raci.roles`);
     }
   }
@@ -111,6 +124,22 @@ export function validatePns(pns) {
   const raciMatrix = Array.isArray(raciData.raci_matrix) ? raciData.raci_matrix : [];
   const raciActivityIds = new Set(raciMatrix.map((r) => r.activity_id));
   const activityIds = activities.map((a) => a.id).filter(Boolean);
+  if (!raciMatrix.length) errors.push('[V3] roles_and_raci.raci_matrix is empty');
+  for (const id of repeated(raciMatrix.map((r) => r?.activity_id))) {
+    errors.push(`[V3] Activity "${id}" has more than one RACI entry, so it can have two Accountable roles`);
+  }
+  for (const entry of raciMatrix) {
+    if (!activityIds.includes(entry.activity_id)) errors.push(`[V3] RACI entry refers to unknown activity "${entry.activity_id}"`);
+    if (listOf(entry.accountable).flatMap((a) => String(a).split(/[,;]/)).filter((a) => a.trim()).length > 1) {
+      errors.push(`[V3] RACI entry for activity "${entry.activity_id}" has more than one Accountable role`);
+    }
+    for (const role of ['responsible', 'accountable', 'consulted', 'informed'].flatMap((key) => listOf(entry[key]))) {
+      const names = String(role).split(/[,;]/).map((name) => name.trim()).filter(Boolean);
+      for (const name of names) {
+        if (!definedRoleIds.has(name)) errors.push(`[V3] RACI entry for activity "${entry.activity_id}" names unknown role "${name}"`);
+      }
+    }
+  }
 
   for (const entry of raciMatrix) {
     if (!entry.accountable || String(entry.accountable).trim() === '') {
@@ -144,8 +173,10 @@ export function validatePns(pns) {
         if (r) rolesInMatrix.add(String(r).trim());
       }
     }
+    // An external participant performs no activity here, so RACI need not name it.
+    const external = new Set(sections.roles_and_raci.roles.filter((r) => r?.external).map((r) => String(r.role_id).trim()));
     for (const roleId of definedRoleIds) {
-      if (!rolesInMatrix.has(roleId)) {
+      if (!rolesInMatrix.has(roleId) && !external.has(roleId)) {
         errors.push(`[V3] Role "${roleId}" is defined in roles_and_raci.roles but does not appear in any RACI entry`);
       }
     }
@@ -157,14 +188,14 @@ export function validatePns(pns) {
   for (const act of activities) {
     const desc = String(act.description || '');
     if (desc.includes(';')) {
-      warnings.push(`[V4] Activity "${act.id}" description contains a semicolon — consider splitting into separate activities`);
+      warnings.push(`[V4] Activity "${act.id}" description contains a semicolon: consider splitting into separate activities`);
     }
     if (desc.length > 200) {
-      warnings.push(`[V4] Activity "${act.id}" description exceeds 200 characters — may be a compound statement`);
+      warnings.push(`[V4] Activity "${act.id}" description exceeds 200 characters: it may be a compound statement`);
     }
     for (const conj of SUBORDINATE_CONJUNCTIONS) {
       if (desc.startsWith(conj)) {
-        warnings.push(`[V4] Activity "${act.id}" description starts with subordinate conjunction "${conj.trim()}" — use an imperative verb`);
+        warnings.push(`[V4] Activity "${act.id}" description starts with subordinate conjunction "${conj.trim()}": use an imperative verb`);
         break;
       }
     }
@@ -192,20 +223,67 @@ export function validatePns(pns) {
 
   // If decision points exist, at least one exception path must be documented
   if (decisionPoints.length > 0 && exceptionPaths.length === 0) {
-    errors.push('[V6] Process has decision points but no exception paths — document at least one exception path');
+    errors.push('[V6] Process has decision points but no exception paths: document at least one exception path');
   }
 
   for (const dp of decisionPoints) {
     const outcomes = Array.isArray(dp.outcomes) ? dp.outcomes : [];
     if (outcomes.length < 2) {
-      errors.push(`[V6] Decision point "${dp.id || '(no id)'}" must have at least 2 outcomes — found ${outcomes.length}`);
+      errors.push(`[V6] Decision point "${dp.id || '(no id)'}" must have at least 2 outcomes, found ${outcomes.length}`);
     }
-    // Each outcome with a next_activity must reference an existing activity
+    // Each outcome says where it goes: an activity, or "end". A reversed diagram
+    // may name another element in next_step instead.
     for (const outcome of outcomes) {
       const nextAct = outcome && outcome.next_activity ? String(outcome.next_activity).trim() : '';
-      if (nextAct && !activityIdSet.has(nextAct)) {
+      if (nextAct && nextAct !== END && !activityIdSet.has(nextAct)) {
         errors.push(`[V6] Decision "${dp.id || '(no id)'}" outcome "${outcome.label || ''}" references unknown activity "${nextAct}"`);
+      } else if (!nextAct && !outcome?.next_step) {
+        errors.push(`[V6] Decision "${dp.id || '(no id)'}" outcome "${outcome?.label || ''}" does not say where it goes: set next_activity to an activity id, or to ${END}`);
       }
+    }
+  }
+
+  // ─── What follows each step ──────────────────────────────────────────────
+  if (activityIdSet.has(END)) errors.push(`[V2] "${END}" means the end of the process and cannot be an activity id`);
+  for (const act of activities) {
+    const next = act?.next_activity;
+    if (!next) continue;
+    if (next !== END && !activityIdSet.has(next)) errors.push(`[V6] Activity "${act.id}" next_activity refers to unknown activity "${next}"`);
+    if (decisionPoints.some((dp) => dp.activity_id === act.id)) {
+      warnings.push(`[V6] Activity "${act.id}" has a decision, so its next_activity is not used: the outcomes say what follows`);
+    }
+  }
+  const flow = pnsFlow(sections);
+  if (flow.stated && decisionPoints.length) {
+    activities.forEach((act, i) => {
+      if (!act?.id) return;
+      if (!flow.reached(act.id)) warnings.push(`[V6] No step or outcome leads to activity "${act.id}"`);
+      const after = activities[i + 1]?.id;
+      if (!after || act.next_activity || decisionPoints.some((dp) => dp.activity_id === act.id)) return;
+      // The end of one branch is listed just before the start of another.
+      const mixed = decisionPoints.some((dp) => {
+        const starts = (dp.outcomes || []).filter((o) => o.next_activity === after);
+        return starts.length && flow.conditions(act.id).some((c) => c.decision === dp && !c.outcomes.some((o) => starts.includes(o)));
+      });
+      if (mixed) warnings.push(`[V6] Activity "${act.id}" ends a branch and "${after}", listed next, starts another: set next_activity on "${act.id}"`);
+    });
+  }
+
+  // Every reference to an activity or a role has to lead somewhere.
+  const unknownActivity = (id, where) => {
+    if (id !== 'all' && !activityIdSet.has(id)) errors.push(`[V2] ${where} refers to unknown activity "${id}"`);
+  };
+  for (const rule of businessRules) listOf(rule.applies_to).forEach((id) => unknownActivity(id, `Business rule "${rule.id}"`));
+  for (const dp of decisionPoints) listOf(dp.activity_id).forEach((id) => unknownActivity(id, `Decision point "${dp.id}"`));
+  for (const system of listOf(sections.systems_and_integrations)) {
+    listOf(system?.activities_supported).forEach((id) => unknownActivity(id, `System "${system.system_name}"`));
+  }
+  for (const control of listOf(sections.controls_and_compliance)) {
+    listOf(control?.activities_covered).forEach((id) => unknownActivity(id, `Control "${control.id}"`));
+  }
+  for (const ep of exceptionPaths) {
+    if (ep.owner_role_id && !definedRoleIds.has(String(ep.owner_role_id).trim())) {
+      errors.push(`[V6] Exception path "${ep.id}" owner_role_id "${ep.owner_role_id}" is not defined in roles_and_raci.roles`);
     }
   }
 
@@ -220,7 +298,7 @@ export function validatePns(pns) {
 
   const controls = Array.isArray(sections.controls_and_compliance) ? sections.controls_and_compliance : [];
   if (controls.length === 0) {
-    warnings.push('[V7] controls_and_compliance is empty — add at least one control or document a waiver');
+    warnings.push('[V7] controls_and_compliance is empty: add at least one control or document a waiver');
   } else {
     const coveredActivities = new Set();
     let hasGlobalWaiver = false;
@@ -247,14 +325,14 @@ export function validatePns(pns) {
 }
 
 // ─── CLI runner ───────────────────────────────────────────────────────────────
-if (process.argv[1] && process.argv[1].endsWith('validate-pns.mjs')) {
+if (process.argv[1]?.endsWith('validate-pns.mjs')) {
   const file = process.argv[2];
   if (!file) {
     console.log('Usage: node scripts/validate-pns.mjs <pns.yaml>');
     console.log('Validates a PNS file against V1–V7 rules.');
     process.exit(0);
   }
-  loadFile(file).then((pns) => {
+  loadDocument(file).then((pns) => {
     const result = validatePns(pns);
     if (result.valid) {
       console.log('PNS Validation: PASS');

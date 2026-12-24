@@ -1,0 +1,20 @@
+bpmn-beta
+accTitle: Quote Follow-Up
+accDescr: After a quote is sent, whichever happens first decides the path. A reply moves the deal on, five days of silence trigger one reminder, and a cancellation ends the process.
+
+start s1 "Quote Requested"
+task:send t1 "Send Quote"
+event-gateway g1 "Wait for First"
+intermediate:message i1 "Reply Received"
+intermediate:timer i2 "5 Days Passed"
+intermediate:signal i3 "Product Withdrawn"
+task:user t2 "Prepare Contract"
+task:send t3 "Send Reminder"
+end e1 "Contract Ready"
+end e2 "Reminder Sent"
+end:terminate e3 "Quote Cancelled"
+
+s1 --> t1 --> g1
+g1 --> i1 --> t2 --> e1
+g1 --> i2 --> t3 --> e2
+g1 --> i3 --> e3

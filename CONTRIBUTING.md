@@ -70,7 +70,7 @@ and line plus the local remediation guidance used by CI.
 
 ```text
 app/
-├── src/lib/          parser, layout, renderer, plugin adapter
+├── src/lib/          parser, layout, router, scene, renderer, plugin
 ├── src/pages/        playground and documentation pages
 ├── examples/         canonical .mmd fixture files
 ├── docs/             application documentation
@@ -182,20 +182,22 @@ frontmatter issue before requesting review.
 
 | Category | Elements |
 |---|---|
-| **Implemented** | `start`, `end`; `task`, `task:user`, `task:service`, `task:script`, `task:receive`, `task:send`; `xor`, `and`, `or`; sequence flow `-->`, conditional label syntax `source --> target: "label"`, default flow `==>`; `accTitle`/`accDescr`; auto layout; theme-aware SVG styling |
-| **Experimental** | `pool`, `lane`, message flow `~~>`, pool/lane-aware layout, cross-pool routing |
-| **Plugin path** | `bpmn-plugin.ts` exists as a Mermaid External Diagram adapter; npm packaging and end-to-end `mermaid.render()` host validation remain pending |
-| **Planned** | Intermediate events, timer/message/error markers, text annotations, associations, Langium grammar, full `getStyles` theme-variable binding, parser-enforced BPMN domain rules |
-| **Out of scope (v1)** | BPMN XML import/export, executable semantics, `bpmn-js` runtime dependency, choreography, conversation, complex gateways, event subprocesses |
+| **Implemented** | The language in [`app/docs/dsl-spec.md`](./app/docs/dsl-spec.md): events with triggers, task types, sub-processes, call activities, five gateway kinds, sequence, conditional, default and message flows, associations, data, notes, groups, pools and one-level lanes |
+| **Plugin** | Mermaid 13 `DiagramPlugin`, tested with a real host. 0.2.0 is not yet published; npm 0.1.1 uses the earlier API |
+| **Unstable** | The DSL syntax may change before 1.0 |
+| **Not implemented** | Event sub-processes, transactions, ad-hoc sub-processes, nested lanes, vertical layout |
+| **Out of scope (v1)** | BPMN XML import/export, executable semantics, `bpmn-js` runtime dependency, choreography, conversation |
+
+The [coverage table](./app/docs/conformance.md) compares this with BPMN 2.0.2 Table 2.1. The public claim is always "a documented BPMN 2.0 descriptive subset".
 
 ## Dual-compliance requirement
 
-Every rendered element must satisfy both standards equally. Neither takes priority:
+Every drawn element must satisfy both standards equally. Neither takes priority:
 
-- **Mermaid rendering**: output must render correctly in Mermaid-compatible packaging. Plugin v1 target: `registerExternalDiagrams()` and `mermaid.render()` validation. Current state: standalone React app, direct SVG renderer, and source-level External Diagram adapter.
+- **Mermaid**: the plugin must work through `mermaid.registerPlugins()` and `mermaid.render()` on the pinned Mermaid version.
 - **BPMN 2.0.2 notation**: shapes, markers, and flows must match the OMG specification or cite an explicit project decision.
 
-See [`app/standards/bpmn-spec-reference.md`](./app/standards/bpmn-spec-reference.md) for the element-by-element compliance map.
+See [`app/standards/bpmn-spec-reference.md`](./app/standards/bpmn-spec-reference.md) for the element-by-element map.
 
 ## What we accept
 
@@ -212,21 +214,20 @@ See [`app/standards/bpmn-spec-reference.md`](./app/standards/bpmn-spec-reference
 - `bpmn-js` runtime dependency. The renderer is intentionally hand-written.
 - BPMN XML import or export as v1 scope
 - Backend server, user accounts, or cloud storage
-- New element types outside the Descriptive Conformance subset without an `app/docs/decisions.md` entry
+- New element types beyond the current set (DEC-026) without an `app/docs/decisions.md` entry
 - Breaking DSL changes without a minor version bump and decision log entry
 
 ## Adding a new element type
 
-1. Add or update the typed model in `app/src/lib/bpmn-db.ts`.
-2. Add parsing logic to `app/src/lib/bpmn-parser.ts`.
-3. Add layout dimensions or routing behavior to `app/src/lib/bpmn-layout.ts`.
-4. Add React playground rendering to `app/src/lib/bpmn-renderer.tsx`.
-5. Add or mirror imperative SVG output in `app/src/lib/bpmn-plugin.ts` if the element must work in Mermaid adapter mode.
-6. Add CSS/style support in the applicable style module.
-7. Add an example to `app/examples/` and update `app/src/lib/bpmn-examples.ts`.
-8. Add unit tests to `app/src/lib/__tests__/`.
-9. Update the support matrix on the Home page and in `app/docs/dsl-spec.md`.
-10. Verify notation against `app/standards/bpmn-spec-reference.md`.
+1. Record the decision in `app/docs/decisions.md` and update `app/docs/dsl-spec.md`.
+2. Add the model fields in `app/src/lib/bpmn-db.ts`.
+3. Add the keyword and checks in `app/src/lib/bpmn-parser.ts` (and `bpmn-validate.ts` for BPMN rules).
+4. Add sizes and placement in `app/src/lib/bpmn-layout.ts`.
+5. Draw it once in `app/src/lib/bpmn-scene.ts`, with its classes in `PAINT`. The plugin and the playground both use the scene.
+6. Add an example to `app/examples/` and list it in `app/src/lib/bpmn-examples.ts`.
+7. Add tests in `app/src/lib/__tests__/`.
+8. Update `app/docs/conformance.md`, `app/src/data/capability-registry.ts` and the DSL Reference page.
+9. Verify the notation against `app/standards/bpmn-spec-reference.md`.
 
 ## DSL changes
 

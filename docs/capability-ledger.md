@@ -14,6 +14,12 @@ No results were assumed from prior session notes.
 
 ## Layout, notation and text output — 2026-12-23
 
+Recorded for pull requests #126 and #127, and kept as it was. The next entry replaced its layout and text modules on the
+same day. What it confirms still holds, with other evidence: `bpmn-layout-invariants.test.ts` and
+`bpmn-ascii.test.ts`, which took the place of `bpmn-text.test.ts`, on the fourteen canonical examples and on
+random diagrams. Of what it lists as not implemented, one part has changed: the text output now respects
+`ascii.maxWidth`, and a wider drawing becomes a list.
+
 **Environment:** Linux container, Node 26.15.1, pnpm 12.30.1, Mermaid 13.0.0, Playwright Chromium.
 Firefox, WebKit and the hosted runners are covered by CI for the reviewed commit, not by this entry.
 
@@ -37,6 +43,20 @@ Several had predated the current navigation and passed only inside the compariso
 
 ---
 
+## Source update: 2026-12-23
+
+This entry describes the source. It is not a new maturity review, and the table below keeps its date.
+
+| Capability area | State in source | Evidence |
+|---|---|---|
+| Language | The documented descriptive subset, events with triggers, data and artifacts. Every line is read or reported | `bpmn-parser-language.test.ts`, [DSL spec](../app/docs/dsl-spec.md) |
+| Layout | One column grid across pools and lanes, routed connectors, wrapped labels, a limit on the search | `bpmn-layout-invariants.test.ts` |
+| Text output | The same arrangement in character cells, or a list where it is too wide | `bpmn-ascii.test.ts`, packed consumer |
+| Mermaid host | `mermaid@13.0.0` through `registerPlugins()` | `bpmn-plugin-integration.test.ts` |
+| Other ways in (0.2.0 source) | Lazy entry, script-tag build, command line, plugin discovery | Packed consumer |
+| Editors (0.2.0 source) | Errors, hover, definition, rename, completion, outline, highlighting through Mermaid's language server | `bpmn-language.test.ts`; [compatibility record](mermaid-compatibility.md) |
+| Published package | 0.1.1 fails on Mermaid 13. 0.2.0 is not published | npm; [compatibility record](mermaid-compatibility.md) |
+| Coverage | See the [coverage table](../app/docs/conformance.md) | Not a conformance claim |
 
 ## Current maturity verdict — 2026-08-22
 

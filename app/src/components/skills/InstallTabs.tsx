@@ -64,7 +64,7 @@ export function InstallTabs({ skillId }: InstallTabsProps) {
             className="px-4 py-2.5 text-xs font-medium whitespace-nowrap transition-colors shrink-0"
             style={{
               background: activeTab === p.id ? "hsl(var(--primary) / 0.1)" : "transparent",
-              color: activeTab === p.id ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))",
+              color: activeTab === p.id ? "hsl(var(--primary-text))" : "hsl(var(--muted-foreground))",
               borderBottom: activeTab === p.id ? "2px solid hsl(var(--primary))" : "2px solid transparent",
             }}
           >
@@ -75,7 +75,7 @@ export function InstallTabs({ skillId }: InstallTabsProps) {
 
       {/* Code block */}
       <div className="relative">
-        <pre className="forge-code-panel p-4 text-xs leading-relaxed overflow-x-auto m-0">
+        <pre tabIndex={0} className="forge-code-panel p-4 text-xs leading-relaxed overflow-x-auto m-0">
           {code}
         </pre>
         <button

@@ -60,7 +60,7 @@ the full evidence record and `docs/capability-ledger.md` for the baseline.
   evidence-tier table; every claim backed by a named test or corpus file
 
 Not completed in this phase (still deferred):
-- Native-ESM CDN proof for the pinned Mermaid/plugin pair (V0.9); legacy `<script>` loading and arbitrary versions remain unsupported
+- Native-ESM CDN proof for the pinned Mermaid/plugin pair (V0.9). The 0.2.0 source also builds a script-tag file, a lazy entry and editor support; none of it is published
 
 Resolved after initial V0.6 scope (now closed):
 - Parser errors shown inline in the playground (TD-004) — `Playground.tsx` has been confirmed to
@@ -122,8 +122,7 @@ See `docs/version-checklist.md` V1.0 for the full criterion list.
 - Full BPMN 2.0 execution semantics
 - Choreography diagrams
 - Conversation diagrams
-- Event subprocesses
-- Complex gateways
+- Event sub-processes and transactions
 - bpmn-js runtime dependency
 
 ---
@@ -137,7 +136,8 @@ See `docs/version-checklist.md` V1.0 for the full criterion list.
 | `bpmn-parser.ts` | Active development | Coordinate first |
 | `bpmn-layout.ts` | Active development | Coordinate first |
 | `bpmn-renderer.tsx` | Active development | Coordinate first |
-| `bpmn-plugin.ts` | Source-verified + published | `bpmn-plugin-integration.test.ts` passes; `@okhp3/mermaid-diagram-bpmn@0.1.1` published to npm |
+| `bpmn-scene.ts`, `bpmn-router.ts`, `bpmn-text.ts` | Active development | Coordinate first |
+| `bpmn-plugin.ts` | Source-verified for Mermaid 13 | `bpmn-plugin-integration.test.ts`. `@okhp3/mermaid-diagram-bpmn@0.1.1` was published with the earlier API and fails on Mermaid 13; 0.2.0 is not published |
 | `bpmn-styles.ts` | Stable | Yes |
 | `bpmn-examples.ts` | Stable | Yes (add examples) |
 | Tests | Active | Yes — more is better |

@@ -194,6 +194,39 @@ describe("Playground — copy source button", () => {
   });
 });
 
+describe("Playground — copy the drawing as text", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it("copies the drawing with its title and names", async () => {
+    const writeText = stubClipboardSuccess();
+    render(<Playground />);
+    fireEvent.change(screen.getByTestId("textarea-bpmn-source"), {
+      target: { value: 'bpmn-beta\ntitle Shipping\nstart s\ntask:user t "Pack goods"\ns --> t' },
+    });
+    await clickAndFlush("button-copy-drawing");
+    const drawing = writeText.mock.calls[0][0] as string;
+    expect(drawing.split("\n")[0].trim()).toBe("Shipping");
+    expect(drawing).toContain("( )───►│ Pack goods │");
+    expect(screen.getByTestId("button-copy-drawing").textContent).toBe("Copied!");
+    expect(screen.getByText(/Drawing copied as text\./)).not.toBeNull();
+  });
+
+  it("says so when the clipboard is not available", async () => {
+    stubClipboardFailure();
+    render(<Playground />);
+    await clickAndFlush("button-copy-drawing");
+    expect(screen.getByTestId("button-copy-drawing").textContent).toBe("Failed");
+  });
+
+  it("is off while the source has errors", () => {
+    render(<Playground />);
+    fireEvent.change(screen.getByTestId("textarea-bpmn-source"), { target: { value: "bpmn-beta\ntaks t" } });
+    expect((screen.getByTestId("button-copy-drawing") as HTMLButtonElement).disabled).toBe(true);
+  });
+});
+
 describe("Playground — download .mmd button", () => {
   beforeEach(() => {
     stubDownload();

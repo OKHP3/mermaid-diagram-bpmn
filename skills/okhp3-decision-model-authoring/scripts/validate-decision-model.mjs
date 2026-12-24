@@ -1,11 +1,16 @@
 #!/usr/bin/env node
 /**
  * validate-decision-model.mjs
- * Validates decision model structure, hit policy completeness, and PNS traceability.
+ * Validates decision model structure, overlapping rules under hit policy U and A,
+ * and PNS traceability. It does not check that the rules cover every input.
  *
- * Usage: node validate-decision-model.mjs <decision-model.yaml>
+ * Usage: node validate-decision-model.mjs <decision-model.yaml> [pns.yaml]
+ * With a PNS it also checks that every decision and activity id exists there.
  * Named exports: validateDecisionModel(dm, pns?) → { valid, errors, warnings, rules_fired }
  */
+
+import { loadDocument } from './parse-yaml-minimal.mjs';
+import { normalizePns } from './pns-shape.mjs';
 
 const VALID_HIT_POLICIES = ['U', 'F', 'A', 'C', 'R', 'O'];
 const VALID_TYPES = ['string', 'number', 'boolean', 'date', 'enum'];
@@ -15,7 +20,8 @@ const VALID_TYPES = ['string', 'number', 'boolean', 'date', 'enum'];
  * @param {object} [pns] - Optional parsed pns.yaml for traceability checks
  * @returns {{ valid: boolean, errors: string[], warnings: string[], rules_fired: string[] }}
  */
-export function validateDecisionModel(dm, pns) {
+export function validateDecisionModel(dm, input) {
+  const pns = normalizePns(input);
   const errors = [];
   const warnings = [];
   const rules_fired = [];
@@ -34,6 +40,10 @@ export function validateDecisionModel(dm, pns) {
   }
   rules_fired.push('DM-1: decisions array non-empty');
 
+  if (pns && dm.process_id !== pns.process_id) {
+    errors.push(`DM-6: process_id "${dm.process_id ?? ''}" is not the PNS's process_id "${pns.process_id ?? ''}"`);
+  }
+
   // DM-2: Required fields per decision
   for (const d of decisions) {
     const id = d.decision_id || '(no id)';
@@ -46,7 +56,7 @@ export function validateDecisionModel(dm, pns) {
     if (!d.hit_policy) {
       errors.push(`DM-3: ${id} is missing hit_policy`);
     } else if (!VALID_HIT_POLICIES.includes(d.hit_policy)) {
-      errors.push(`DM-3: ${id} has invalid hit_policy "${d.hit_policy}" — must be one of ${VALID_HIT_POLICIES.join(', ')}`);
+      errors.push(`DM-3: ${id} has invalid hit_policy "${d.hit_policy}". It must be one of ${VALID_HIT_POLICIES.join(', ')}`);
     } else {
       rules_fired.push(`DM-3: ${id} hit_policy=${d.hit_policy} is valid`);
     }
@@ -77,6 +87,23 @@ export function validateDecisionModel(dm, pns) {
       rules_fired.push(`DM-5: ${id} has ${rules.length} rule(s)`);
     }
 
+    // DM-7: two rules that can both match. Conditions are compared as written:
+    // equal values, or one side left open ("any", "-", "*" or not given).
+    if (d.hit_policy === 'U' || d.hit_policy === 'A') {
+      const value = (rule, key) => String(rule.conditions?.[key] ?? 'any').trim().toLowerCase();
+      const open = (text) => ['any', '-', '*', ''].includes(text);
+      const together = (a, b) => Object.keys({ ...a.conditions, ...b.conditions })
+        .every((key) => open(value(a, key)) || open(value(b, key)) || value(a, key) === value(b, key));
+      const output = (rule) => JSON.stringify(Object.entries(rule.output ?? {}).map(([k, v]) => [k, String(v).trim()]).sort());
+      const name = (rule) => rule.rule_id ?? rule.id ?? `#${rules.indexOf(rule) + 1}`;
+      rules.forEach((b, at) => {
+        for (const a of rules.slice(0, at)) {
+          if (!together(a, b) || (d.hit_policy === 'A' && output(a) === output(b))) continue;
+          errors.push(`DM-7: ${id} rules ${name(a)} and ${name(b)} can both match the same input${output(a) === output(b) ? '' : ' with different outputs'}, which hit policy ${d.hit_policy} does not allow`);
+        }
+      });
+    }
+
     // DM-6: PNS traceability (if PNS provided)
     if (pns) {
       const pnsDecisions = Array.isArray(pns.decision_points) ? pns.decision_points : [];
@@ -85,6 +112,14 @@ export function validateDecisionModel(dm, pns) {
         errors.push(`DM-6: decision_id "${d.decision_id}" not found in pns.decision_points[]`);
       } else if (d.decision_id) {
         rules_fired.push(`DM-6: ${d.decision_id} traced to PNS decision_points`);
+        const outcomes = new Set((pnsDecisions.find(p => p.id === d.decision_id).outcomes || []).map(o => String(o?.label ?? '').trim()));
+        const values = [
+          ...outputs.flatMap(o => (Array.isArray(o.values) ? o.values : [])),
+          ...rules.flatMap(r => Object.values(r.output ?? {})),
+        ].map(v => String(v).trim());
+        for (const value of new Set(values)) {
+          if (value !== 'FAIL' && !outcomes.has(value)) errors.push(`DM-6: ${d.decision_id} output "${value}" is not an outcome of that decision point in the PNS`);
+        }
       }
 
       const pnsActivities = Array.isArray(pns.activity_sequence?.activities)
@@ -106,20 +141,21 @@ export function validateDecisionModel(dm, pns) {
 }
 
 // ─── CLI entrypoint ──────────────────────────────────────────────────────────
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
-  const { readFileSync } = await import('node:fs');
-  const filePath = process.argv[2];
+if (process.argv[1]?.endsWith('validate-decision-model.mjs')) {
+  const [filePath, pnsPath] = process.argv.slice(2);
   if (!filePath) {
-    console.error('Usage: node validate-decision-model.mjs <decision-model.yaml>');
+    console.error('Usage: node validate-decision-model.mjs <decision-model.yaml> [pns.yaml]');
     process.exit(1);
   }
-  const raw = readFileSync(filePath, 'utf8');
-  const dm = { decisions: [], process_id: raw.match(/process_id:\s*(\S+)/)?.[1] || '' };
-  const result = validateDecisionModel(dm);
-  if (!result.valid) {
+  try {
+    const result = validateDecisionModel(await loadDocument(filePath), pnsPath && await loadDocument(pnsPath));
+    for (const w of result.warnings) console.warn('WARN:', w);
     for (const e of result.errors) console.error('ERROR:', e);
+    if (!result.valid) process.exit(1);
+    console.log('PASS:', result.rules_fired.length, 'checks passed');
+    if (!pnsPath) console.log('Traceability to the PNS was not checked. Add the PNS file to check it.');
+  } catch (error) {
+    console.error('ERROR:', error.message);
     process.exit(1);
   }
-  for (const w of result.warnings) console.warn('WARN:', w);
-  console.log('PASS:', result.rules_fired.length, 'checks passed');
 }

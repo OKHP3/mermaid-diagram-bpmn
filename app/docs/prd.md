@@ -43,6 +43,11 @@ Neither option is good for documentation that needs to live in version control, 
 
 ## 4. Non-goals (v1)
 
+> **Updated 2026-12-23.** DEC-026 replaces this list. Boundary events, data objects, stores and
+> groups are now in scope and implemented, and since DEC-030 the loop, multi-instance and
+> compensation markers. Still out: event sub-processes, transactions, nested lanes, choreography,
+> conversation, BPMN XML and execution semantics. The list below is the original draft.
+
 - Full BPMN 2.0 specification coverage.
 - BPMN XML import/export.
 - Executable BPMN semantics.

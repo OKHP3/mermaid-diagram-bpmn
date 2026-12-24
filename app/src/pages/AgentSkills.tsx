@@ -179,7 +179,7 @@ export default function AgentSkills() {
 
         {/* Platform badges */}
         <div className="mb-8">
-          <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground/60 mb-3">
+          <p className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground mb-3">
             Agent platforms to check for SKILL.md support
           </p>
           <div className="flex flex-wrap gap-2">
@@ -463,7 +463,7 @@ export default function AgentSkills() {
                         onClick={() => setPnsSectionOpen(pnsSectionOpen === sec.number ? null : sec.number)}
                       >
                         <div className="flex items-center gap-3">
-                          <span className="text-[10px] font-mono font-bold text-muted-foreground/50 w-4 shrink-0">
+                          <span className="text-[10px] font-mono font-bold text-muted-foreground w-4 shrink-0">
                             {String(sec.number).padStart(2, "0")}
                           </span>
                           <span className="text-sm font-medium text-foreground">{sec.title}</span>
@@ -479,15 +479,15 @@ export default function AgentSkills() {
                         <div className="px-4 pb-4 bg-muted/10">
                           <div className="grid sm:grid-cols-3 gap-3 text-xs ml-7">
                             <div>
-                              <p className="font-mono text-muted-foreground/60 text-[9px] uppercase tracking-wider mb-1">Documents</p>
+                              <p className="font-mono text-muted-foreground text-[9px] uppercase tracking-wider mb-1">Documents</p>
                               <p className="text-foreground/80 leading-relaxed">{sec.documents}</p>
                             </div>
                             <div>
-                              <p className="font-mono text-muted-foreground/60 text-[9px] uppercase tracking-wider mb-1">Standard</p>
+                              <p className="font-mono text-muted-foreground text-[9px] uppercase tracking-wider mb-1">Standard</p>
                               <p className="text-foreground/80 leading-relaxed">{sec.standard}</p>
                             </div>
                             <div>
-                              <p className="font-mono text-muted-foreground/60 text-[9px] uppercase tracking-wider mb-1">Not Applicable?</p>
+                              <p className="font-mono text-muted-foreground text-[9px] uppercase tracking-wider mb-1">Not Applicable?</p>
                               <p className="text-foreground/80 leading-relaxed">
                                 {sec.naCondition ?? "Cannot be marked N/A — always required."}
                               </p>

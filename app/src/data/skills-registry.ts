@@ -66,8 +66,27 @@ function installCmd(id: string): string {
   return `# In your agent's skills/ directory:\nmkdir -p skills/${id} && \\\ncurl -o skills/${id}/SKILL.md \\\n  https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/skills/${id}/SKILL.md`;
 }
 
+// Each value matches metadata.version in that skill's SKILL.md (checked by a test).
+const SKILL_VERSIONS: Record<string, string> = {
+  "okhp3-process-intake-and-scope": "0.3.0",
+  "okhp3-stakeholder-and-role-mapping": "0.3.0",
+  "okhp3-elicitation-interviews": "0.3.0",
+  "okhp3-as-is-process-capture": "0.3.0",
+  "okhp3-process-narrative-authoring": "0.3.0",
+  "okhp3-visual-process-modeling": "0.4.0",
+  "okhp3-process-gap-exception-analysis": "0.3.0",
+  "okhp3-future-state-change-strategy": "0.3.0",
+  "okhp3-decision-model-authoring": "0.3.0",
+  "okhp3-process-validation-scoring": "0.3.0",
+  "okhp3-process-measures-controls": "0.3.0",
+  "okhp3-sop-work-instructions": "0.3.0",
+  "okhp3-raci-governance-matrix": "0.3.0",
+  "okhp3-sipoc-generation": "0.3.0",
+  "okhp3-publication-handoff-packaging": "0.3.0",
+};
+
 function previewFrontmatter(id: string, displayName: string, status: string, layer: string, produces: string, consumes: string, dependsOn: string[]): string {
-  return `---\nname: ${id}\ndescription: "<see registry for the full task and trigger description>"\nlicense: "MIT"\ncompatibility: "Requires a skills-compatible agent; bundled scripts run locally with Node.js and no network access."\nmetadata:\n  bp_skill_version: "0.3.0"\n  status: "${status}"\n  version: "0.1.0"\n  author: "OverKill Hill P³"\n  project: "BP-SKILL: Business Process Agent Skill Suite"\n  category: "${layer}"\n  produces: "${produces}"\n  consumes: "${consumes}"\n  depends_on: "${dependsOn.join(", ")}"\n  homepage: "https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/skills/${id}"\n  repository: "https://github.com/OKHP3/mermaid-diagram-bpmn"\n---\n\n## Purpose\n\n## When to Use\n\n## When NOT to Use\n\n## Trigger Conditions\n\n## Required Workflow\n\n## Input Contract\n\n## Output Contract\n\n## Standards References\n\n## Handoff`;
+  return `---\nname: ${id}\ndescription: "<see registry for the full task and trigger description>"\nlicense: "MIT"\ncompatibility: "Requires a skills-compatible agent; bundled scripts run locally with Node.js and no network access."\nmetadata:\n  bp_skill_version: "0.3.0"\n  status: "${status}"\n  version: "${SKILL_VERSIONS[id]}"\n  author: "OverKill Hill P³"\n  project: "BP-SKILL: Business Process Agent Skill Suite"\n  category: "${layer}"\n  produces: "${produces}"\n  consumes: "${consumes}"\n  depends_on: "${dependsOn.join(", ")}"\n  homepage: "https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/skills/${id}"\n  repository: "https://github.com/OKHP3/mermaid-diagram-bpmn"\n---\n\n## Purpose\n\n## When to Use\n\n## When NOT to Use\n\n## Trigger Conditions\n\n## Required Workflow\n\n## Input Contract\n\n## Output Contract\n\n## Standards References\n\n## Handoff`;
 }
 
 export const SKILLS: Skill[] = [
@@ -156,10 +175,10 @@ export const SKILLS: Skill[] = [
     layerLabel: "Narrative",
     pipelineOrder: 5,
     description: "Author the canonical Process Narrative Specification (PNS.md) — the expository prose document that drives the entire suite. Use this skill when as-is process capture is materially complete and a formally structured narrative document is needed.",
-    purpose: "PNS.md is the single handoff artifact that every downstream skill reads. This skill produces it in full: ISO 9001 §4.4.1 conformant, 13 required sections complete, versioned, and aligned to BABOK Core Concept Model, SIPOC, RACI, business rules, decision points, KPIs, and controls. Nothing runs downstream without a modeled PNS.",
+    purpose: "PNS.md is the single handoff artifact that every downstream skill reads. This skill produces it in full: 13 required sections, versioned, organized around ISO 9001 §4.4.1, and aligned to BABOK Core Concept Model, SIPOC, RACI, business rules, decision points, KPIs, and controls. Nothing runs downstream without a modeled PNS.",
     triggerPhrases: ["write the process narrative", "author the PNS", "document this formally", "write the process specification", "create the process document"],
     consumes: ["PNS.md [documented-as-is]", "business-glossary-and-rulebook.md"],
-    produces: ["PNS.md [modeled] — versioned, ISO 9001 §4.4.1 conformant, 13 required sections complete"],
+    produces: ["PNS.md [modeled]: versioned, 13 required sections, organized around ISO 9001 §4.4.1"],
     dependsOn: ["okhp3-process-intake-and-scope", "okhp3-stakeholder-and-role-mapping"],
     standardsRefs: ["BABOK v3 §7.1–7.6", "ISO 9001:2015 §4.4.1", "ISO 9001:2015 §7.5", "IEEE/ISO/IEC 29148:2018", "BPM CBOK v4.0 KA 2"],
     tags: ["pns", "narrative", "iso9001", "babok", "raci", "sipoc", "business-rules", "kpis", "process-documentation"],
@@ -174,13 +193,13 @@ export const SKILLS: Skill[] = [
     layer: 3,
     layerLabel: "Visual Modeling",
     pipelineOrder: 6,
-    description: "Generate conforming visual models from the Process Narrative Specification. Use this skill when a complete PNS.md exists and a BPMN diagram, bpmn-beta rendering, or other visual representation is requested.",
-    purpose: "A modeled PNS contains all the semantic information needed for a visual process model. This skill reads PNS.md and generates a bpmn-beta diagram conforming to BPMN 2.0.2 descriptive subset, with swim lanes, gateways, sequence flows, and message flows derived directly from the narrative — not improvised.",
+    description: "Generate visual models from the Process Narrative Specification. Use this skill when a complete PNS.md exists and a BPMN diagram, bpmn-beta rendering, or other visual representation is requested.",
+    purpose: "A modeled PNS contains all the semantic information needed for a visual process model. This skill reads PNS.md and generates a bpmn-beta diagram in a documented BPMN 2.0 descriptive subset, with swim lanes, gateways, sequence flows, and message flows derived directly from the narrative, not improvised.",
     triggerPhrases: ["create a BPMN diagram", "visualise this process", "draw the swim lanes", "generate the bpmn-beta", "make a process diagram"],
     consumes: ["PNS.md [modeled]", "notation-preferences.md", "role-dictionary.md", "integration-registry.md"],
-    produces: ["BPMN 2.0.2 canonical artifact", "bpmn-beta source (when renderer_target = mermaid_bpmn_beta)", "optional DMN if ≥ 3 policy-logic gateway branches detected"],
+    produces: ["bpmn-beta.mmd (source of truth)", "process-model.svg (optional)", "optional DMN if ≥ 3 policy-logic gateway branches detected"],
     dependsOn: ["okhp3-process-narrative-authoring"],
-    standardsRefs: ["BPMN 2.0.2 / ISO 19510 Clauses 2, 7, 9, 10", "BPM CBOK v4.0 KA 2", "Mermaid 11.x External Diagram API"],
+    standardsRefs: ["BPMN 2.0.2 / ISO 19510 Clauses 2, 7, 9, 10", "BPM CBOK v4.0 KA 2", "Mermaid 13 DiagramPlugin contract"],
     tags: ["bpmn", "mermaid", "bpmn-beta", "visual-modeling", "swimlane", "gateways", "pools", "lanes", "workflow"],
     compatibleWith: COMPATIBLE_PLATFORMS,
     skillMdPreview: previewFrontmatter("okhp3-visual-process-modeling", "Visual Process Modeling", "core", "Visual Modeling", "bpmn-beta.mmd, process-model.svg", "pns.yaml, notation-preferences.md, role-dictionary.md", ["okhp3-process-narrative-authoring"]),
@@ -288,7 +307,7 @@ export const SKILLS: Skill[] = [
     layer: 4,
     layerLabel: "Operational",
     pipelineOrder: 12,
-    description: "Generate ISO 9001-conformant SOPs and role-specific Work Instructions from the validated process narrative. SOPs define what happens, who does it, and in what sequence. Work Instructions define step-by-step how to perform a specific task. All WIs trace back to their parent SOP and PNS step IDs. Use this skill when a validated narrative is intended for operational use.",
+    description: "Generate SOPs laid out for ISO 9001 §7.5 and role-specific Work Instructions from the validated process narrative. SOPs define what happens, who does it, and in what sequence. Work Instructions define step-by-step how to perform a specific task. All WIs trace back to their parent SOP and PNS step IDs. Use this skill when a validated narrative is intended for operational use.",
     purpose: "Validated narratives are authoritative but not operational. This skill converts PNS.md into two tiers of document: a Tier 2 SOP (governance-oriented, what and who) and Tier 3 Work Instructions (execution-oriented, step-by-step how) — all carrying parent_sop_id and source_step_ids for traceability to the ISO 9001 §7.5 documented information requirement.",
     triggerPhrases: ["write the SOP", "create work instructions", "generate the procedure", "document the steps", "operational documentation"],
     consumes: ["PNS.md [validated]", "organization-profile.md", "regional-context.md", "compliance-controls-registry.md", "role-dictionary.md"],
@@ -345,8 +364,8 @@ export const SKILLS: Skill[] = [
     layer: 6,
     layerLabel: "Publication",
     pipelineOrder: 15,
-    description: "Package the approved process artifact set for reuse, review, audit, and downstream implementation. Compiles a versioned, signed publication bundle with manifest, approvals, changelog, and all derived artifacts. Use this skill when a validated process is ready for formal handoff, publication, or archiving.",
-    purpose: "A validated process documentation set must be packaged for handoff with an auditable manifest, approval signatures, and a changelog before it can be considered published. This skill assembles all BP-SKILL outputs into a versioned, signed bundle conforming to ISO 9001 §7.5.3 control of documented information.",
+    description: "Package the approved process artifact set for reuse, review, audit, and downstream implementation. Compiles a versioned publication bundle with a hashed manifest, an approvals record, and all derived artifacts. Use this skill when a validated process is ready for formal handoff, publication, or archiving.",
+    purpose: "A validated process documentation set must be packaged for handoff with an auditable manifest, recorded approvals, and a changelog before it can be considered published. This skill assembles all BP-SKILL outputs into a versioned bundle with the records that ISO 9001 §7.5.3, control of documented information, asks for.",
     triggerPhrases: ["publish this process", "package for handoff", "create the publication bundle", "finalise and archive", "sign off the process"],
     consumes: ["PNS.md [validated]", "all derived artifacts", "all context references", "approval metadata"],
     produces: ["artifacts/<process-id>/publication/", "MANIFEST.yaml", "APPROVALS.yaml", "CHANGELOG.md", "Complete bundle: PNS + BPMN/DMN + SOPs + WIs + RACI + SIPOC"],
@@ -541,19 +560,20 @@ export const PNS_SECTIONS: PnsSection[] = [
 ];
 
 export const PNS_FRONTMATTER_SCHEMA = `---
-pns_schema_version: "0.3.0"
+pns_version: "0.3.0"
 process_id: ""
-process_title: ""
+process_name: ""
 process_owner: ""
+department: ""
 version: "0.1.0"
 status: "draft-intake"
   # Valid values:
   # draft-intake | scoped | elicited | documented-as-is
   # modeled | analyzed | validated | packaged | published | deprecated
 classification: ""    # public | internal | confidential | restricted
-apqc_id: ""          # e.g. "1.1.0" (PCF v7.4 element)
-created: ""          # ISO 8601 date
-last_modified: ""    # ISO 8601 date
+apqc_pcf_mapping: "" # e.g. "1.1.0" (PCF v7.4 element)
+created_date: ""     # ISO 8601 date
+last_modified_date: ""# ISO 8601 date
 review_due: ""       # ISO 8601 date
 approved_by: []      # list of role_ids from role-dictionary.md
 standards:

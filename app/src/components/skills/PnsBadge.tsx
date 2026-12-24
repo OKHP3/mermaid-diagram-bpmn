@@ -9,7 +9,7 @@ interface PnsBadgeProps {
 const setStyle = {
   background: "hsl(var(--primary) / 0.12)",
   borderColor: "hsl(var(--primary) / 0.4)",
-  color: "hsl(var(--primary))",
+  color: "hsl(var(--primary-text))",
 };
 const readStyle = {
   background: "hsl(var(--muted))",
@@ -46,7 +46,7 @@ export function PnsBadge({ skillId, verbose = false }: PnsBadgeProps) {
         )}
         {after && (
           <>
-            <span className="text-[8px] text-muted-foreground/40 font-mono pl-1.5 leading-none">
+            <span className="text-[8px] text-muted-foreground font-mono pl-1.5 leading-none">
               ↓ sets
             </span>
             <span

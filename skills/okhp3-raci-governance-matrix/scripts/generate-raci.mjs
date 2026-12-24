@@ -7,13 +7,16 @@
  * Export: generateRaci(pns) => { valid, errors[], warnings[], raci }
  */
 
-import { loadFile } from './parse-yaml-minimal.mjs';
+import { writeFileSync } from 'node:fs';
+import { loadDocument } from './parse-yaml-minimal.mjs';
+import { normalizePns } from './pns-shape.mjs';
 
 /**
  * @param {object} pns  Parsed PNS object
  * @returns {{ valid: boolean, errors: string[], warnings: string[], raci: object }}
  */
-export function generateRaci(pns) {
+export function generateRaci(input) {
+  const pns = normalizePns(input);
   const errors = [];
   const warnings = [];
 
@@ -22,7 +25,7 @@ export function generateRaci(pns) {
     return { valid: false, errors, warnings, raci: null };
   }
 
-  const sections = pns.sections || {};
+  const sections = pns;
   const raciData = sections.roles_and_raci || {};
   const acts = (sections.activity_sequence && sections.activity_sequence.activities) || [];
   const roles = Array.isArray(raciData.roles) ? raciData.roles : [];
@@ -41,8 +44,15 @@ export function generateRaci(pns) {
     const consulted = Array.isArray(entry.consulted) ? entry.consulted.filter((r) => r && String(r).trim() !== '') : [];
     const informed = Array.isArray(entry.informed) ? entry.informed.filter((r) => r && String(r).trim() !== '') : [];
 
-    if (!raciMap.has(act.id)) {
-      warnings.push(`Activity "${act.id}" has no RACI entry — included with empty assignments`);
+    if (!raciMap.has(act.id)) errors.push(`Activity "${act.id}" has no RACI entry`);
+    else {
+      const accountables = [entry.accountable].flat().flatMap((a) => String(a ?? '').split(/[,;]/)).filter((a) => a.trim());
+      if (accountables.length !== 1) errors.push(`Activity "${act.id}" needs exactly one Accountable role, found ${accountables.length}`);
+      if (!responsible.length) errors.push(`Activity "${act.id}" has no Responsible role`);
+    }
+    if (matrix.filter((r) => r.activity_id === act.id).length > 1) errors.push(`Activity "${act.id}" has more than one RACI entry`);
+    for (const id of [...responsible, accountable, ...consulted, ...informed].filter(Boolean)) {
+      if (!roles.some((r) => r.role_id === id)) errors.push(`Activity "${act.id}" names unknown role "${id}"`);
     }
 
     matrixRows.push({
@@ -63,40 +73,70 @@ export function generateRaci(pns) {
     matrix: matrixRows,
   };
 
-  return { valid: true, errors, warnings, raci };
+  if (!acts.length) errors.push('activity_sequence.activities is empty, so there is no matrix to build');
+
+  return { valid: !errors.length, errors, warnings, raci };
+}
+
+/** Text for one table cell. */
+const cell = (value) => String(value ?? '').replace(/\|/g, '\\|').replace(/\s*[\r\n]+\s*/g, ' ').trim();
+const table = (headers, rows) => [headers, headers.map(() => '---'), ...rows]
+  .map((row) => `| ${row.map(cell).join(' | ')} |`).join('\n');
+
+/** raci.md: one row per activity, one column per role. */
+export function raciMarkdown(raci) {
+  const mark = (row, id) => {
+    const letters = [row.R.includes(id) && 'R', row.A === id && 'A', row.C.includes(id) && 'C', row.I.includes(id) && 'I'].filter(Boolean).join('/');
+    return letters ? (/[RA]/.test(letters) ? `**${letters}**` : letters) : '-';
+  };
+  return `## RACI Matrix: ${raci.process_name} (${raci.process_id})\n\n${table(
+    ['Activity', ...raci.roles.map((r) => r.name || r.id)],
+    raci.matrix.map((row) => [`${row.activity_id}: ${row.description}`, ...raci.roles.map((r) => mark(row, r.id))]),
+  )}\n`;
+}
+
+/**
+ * governance-matrix.md: what the PNS records about each role's authority. A PNS has
+ * no field for delegation or absence cover, so those are left for a person.
+ */
+export function governanceMarkdown(input, raci) {
+  const pns = normalizePns(input);
+  const exceptions = Array.isArray(pns.exception_paths) ? pns.exception_paths : [];
+  const rules = Array.isArray(pns.business_rules) ? pns.business_rules : [];
+  const list = (items) => items.join('; ') || 'Not recorded';
+  return `## Governance Matrix: ${raci.process_name} (${raci.process_id})\n\n${table(
+    ['Role', 'Accountable for', 'Escalation path', 'Delegation rule', 'Absence cover', 'Rules that may limit authority'],
+    raci.roles.map((role) => {
+      const own = raci.matrix.filter((row) => row.A === role.id).map((row) => row.activity_id);
+      return [
+        role.name || role.id,
+        list(own),
+        list(exceptions.filter((e) => e.owner_role_id === role.id && e.escalation_path).map((e) => `${e.id}: ${e.escalation_path}`)),
+        'Not recorded',
+        'Not recorded',
+        list(rules.filter((r) => [r.applies_to].flat().some((id) => own.includes(id))).map((r) => `${r.id}: ${r.description}`)),
+      ];
+    }),
+  )}\n\nReview the last column: it lists the rules on the activities the role is Accountable for.\n`;
 }
 
 // ─── CLI runner ───────────────────────────────────────────────────────────────
-if (process.argv[1] && process.argv[1].endsWith('generate-raci.mjs')) {
-  const file = process.argv[2];
-  if (!file) {
-    console.log('Usage: node scripts/generate-raci.mjs <pns.yaml>');
-    console.log('Generates a RACI matrix from a PNS file.');
-    process.exit(0);
+if (process.argv[1]?.endsWith('generate-raci.mjs')) {
+  const [file, flag, governancePath] = process.argv.slice(2);
+  if (!file || (flag && (flag !== '--governance' || !governancePath))) {
+    console.log('Usage: node scripts/generate-raci.mjs <pns.yaml> [--governance governance-matrix.md]');
+    console.log('Prints raci.md to stdout.');
+    process.exit(file ? 1 : 0);
   }
-  loadFile(file).then((pns) => {
+  loadDocument(file).then((pns) => {
     const result = generateRaci(pns);
+    for (const w of result.warnings) console.error('WARN:', w);
     if (!result.valid) {
-      console.error('Error generating RACI:', result.errors.join('; '));
+      for (const e of result.errors) console.error('ERROR:', e);
       process.exit(1);
     }
-    const { raci } = result;
-    console.log(`RACI Matrix — ${raci.process_name} (${raci.process_id})\n`);
-    console.log('Roles:', raci.roles.map((r) => `${r.id} (${r.name})`).join(', '));
-    console.log('');
-    for (const row of raci.matrix) {
-      console.log(`[${row.activity_id}] ${row.description}`);
-      console.log(`  R: ${row.R.join(', ') || '(none)'}`);
-      console.log(`  A: ${row.A || '(none)'}`);
-      console.log(`  C: ${row.C.join(', ') || '(none)'}`);
-      console.log(`  I: ${row.I.join(', ') || '(none)'}`);
-      console.log('');
-    }
-    if (result.warnings.length > 0) {
-      console.log('Warnings:');
-      result.warnings.forEach((w) => console.log(`  ${w}`));
-    }
-    process.exit(0);
+    process.stdout.write(raciMarkdown(result.raci));
+    if (governancePath) writeFileSync(governancePath, governanceMarkdown(pns, result.raci));
   }).catch((err) => {
     console.error(`Error: ${err.message}`);
     process.exit(1);

@@ -2,20 +2,21 @@
 
 > An experimental Mermaid diagram type, `bpmn-beta`, that draws a subset of BPMN 2.0 from plain text, plus fifteen agent skills (BP-SKILL) that capture a business process as a reviewed Markdown record and produce the diagram from it. No full BPMN conformance, no XML interchange, no process execution.
 
-Start with the agent reference. It holds the grammar, the rules the parser does not enforce, a template and the validation loop on one page.
+Start with the agent reference. It holds the grammar, the modeling rules, a template and the validation loop on one page. Every line of a diagram is read or reported, so a line is never dropped in silence.
 
 ## Guide
 
-- [Agent reference](https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/docs/guide/agents.md): grammar, rules, template, validation loop, what not to claim
+- [Agent reference](https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/docs/guide/agents.md): grammar, modeling rules, template, validation loop, what not to claim
 - [Writing diagrams](https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/docs/guide/writing-diagrams.md): every element and flow with examples
 - [Embedding the plugin](https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/docs/guide/embedding.md): Mermaid 13 registration, picture and text output, versions
 - [Capturing a process](https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/docs/guide/process-capture.md): the fifteen skills and the process record lifecycle
-- [Troubleshooting](https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/docs/guide/troubleshooting.md): symptoms, parse errors, validator rules
+- [Troubleshooting](https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/docs/guide/troubleshooting.md): symptoms, errors, warnings
 - [Guide index](https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/docs/guide/README.md): overview and scope
 
 ## Reference
 
 - [Syntax specification](https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/app/docs/dsl-spec.md)
+- [What is covered of BPMN 2.0.2, and how that was measured](https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/app/docs/conformance.md)
 - [Process record format](https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/docs/pns-schema.md)
 - [Checked examples](https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/docs/guide/examples)
 - [Skills](https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/skills)

@@ -51,7 +51,7 @@ g1 --> e2: "no"`;
           throw new Error(`The BPMN plugin targets Mermaid ${MERMAID_VERSION_TARGET}`);
         }
         mermaid.initialize({ startOnLoad: false, securityLevel: "strict" });
-        await mermaid.registerExternalDiagrams([bpmnPlugin]);
+        await mermaid.registerPlugins([bpmnPlugin]);
         const { svg } = await mermaid.render("browser-cdn-bpmn", SOURCE);
         output.innerHTML = svg;
         status.dataset.state = "ok";

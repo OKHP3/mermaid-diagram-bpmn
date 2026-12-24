@@ -1,0 +1,121 @@
+%% BPMN MIWG reference model C.5.0, CC BY 3.0, rewritten as text. See README.md.
+bpmn-beta
+pool p1 "Bank" {
+  lane l2 "Private Customer Account Manager" {
+    start s3 "Customer interested in Bank offer"
+    task:user t4 "Interview customer"
+    task:user t5 "Prove/Provide identity"
+    xor g6 "Legal entity or individual?"
+    task:user t7 "Obtain supporting data and documents of the customer"
+    task:user t8 "Check customer documents"
+    xor g9 "Data complete?"
+    task:user t10 "Copy, sign, and scan documents"
+    task:user t11 "File documents in customer file"
+    and g12
+    task:user t13 "Add personal data"
+    and g14
+    task:user t15 "Perform risk assessment of the customer"
+    xor g16 "Subject to approval?"
+    task:user t17 "Document risk assessment"
+    call t18 "Check for connected clients"
+    task:user t19 "Create customer in the system"
+    end:signal e20 "Identity determined and new customer created"
+    task:user t21 "Complete data and documents"
+    task:user t22 "Perform know your customer (KYC) activities"
+    xor g23
+    xor g24
+    xor g25
+    data d26 "ID document [for analysis]"
+    data d27 "ID document [analysed]"
+    data d28 "ID document [scanned]"
+    data d29 "Customer data [for KYC analysis]"
+    data d30 "Customer data [for risk assessment]"
+    data d31 "Customer data [with connected clients analysis]"
+    store d32 "Bank System"
+    store d33 "Customer Data (temporary storage)"
+    store d34 "Customer Data (temporary storage)"
+  }
+  lane l35 "Corporate Account Manager" {
+    task:user t36 "Document the identity of the economic owner"
+    xor g37 "Identity of the economic owner certifiable?"
+    task:user t38 "End business relation"
+    end e39 "Business relation ended"
+  }
+  lane l40 "Head of Market Service" {
+    task:user t41 "Check risk and decide about approval"
+    xor g42 "Approval?"
+    task t43 "Reject customer request"
+    end:signal e44 "No business relation created"
+  }
+  s3 --> t4
+  t4 --> t5
+  t5 --> g6
+  g6 --> g23: "Individual Person"
+  t7 --> t8
+  t8 --> g9
+  g9 --> g24: "Yes"
+  t10 --> t11
+  t11 --> g12
+  g12 --> t13
+  t13 --> g14
+  g14 --> t15
+  t15 --> g16
+  g16 --> g25: "No"
+  t17 --> t18
+  t18 --> t19
+  t19 --> e20
+  g9 --> t21: "No"
+  t21 --> g24
+  g12 --> t22
+  t22 --> g14
+  g6 --> t36: "Legal Entity"
+  t36 --> g37
+  g37 --> g23: "Yes"
+  g37 --> t38: "No"
+  t38 --> e39
+  g16 --> t41: "Yes"
+  t41 --> g42
+  g42 --> g25: "Yes"
+  g42 --> t43: "No"
+  t43 --> e44
+  g23 --> t7
+  g24 --> t10
+  g25 --> t17
+}
+start s45 "Check for connected clients"
+task:user t46 "Check if group of connected clients exists"
+xor g47 "Group of connected Clients existing?"
+task:user t48 "Document group of connected clients according to Capital Requirements Regulation (CRR)"
+end e49
+xor g50
+s45 --> t46
+t46 --> g47
+g47 --> t48: "Yes"
+t48 --> g50
+g50 --> e49
+g47 --> g50: "No"
+t5 ..> d26
+d26 ..> t7
+d26 ..> t8
+t8 ..> d27
+d27 ..> t10
+t10 ..> d28
+d28 ..> t11
+t11 ..> d34
+t13 ..> d29
+t13 ..> d34
+d30 ..> t15
+t15 ..> d34
+d30 ..> t17
+t17 ..> d34
+d30 ..> t18
+t18 ..> d31
+d31 ..> t19
+d33 ..> t19
+t19 ..> d32
+t21 ..> d27
+d29 ..> t22
+t22 ..> d30
+t22 ..> d34
+d26 ..> t36
+d30 ..> t41

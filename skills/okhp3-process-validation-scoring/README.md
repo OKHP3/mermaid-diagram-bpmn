@@ -17,6 +17,8 @@ Runs 9 validation rules across PIR, PNS, and BPMN artifacts and produces a compo
 node scripts/run-validation-suite.mjs --pir <pir.yaml> --pns <pns.yaml> [--bpmn <bpmn.mmd>]
 ```
 
+It exits 0 with no validation errors, 1 with errors, and 2 for bad arguments or a file it cannot read.
+
 ## Tests
 
 ```bash

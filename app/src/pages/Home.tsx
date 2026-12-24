@@ -1,8 +1,9 @@
 import { Link } from "wouter";
-import { useEffect, type CSSProperties } from "react";
+import { lazy, Suspense, useEffect, type CSSProperties } from "react";
 import { ArrowRight, GitBranch, FileCode2, Layers, CheckCircle2, CheckCheck, FlaskConical, Clock, XCircle, Users, Building2, Bot, BookOpen, GitPullRequest } from "lucide-react";
 import { StatusRibbon } from "@/components/StatusRibbon";
 import { ExternalLinkAnchor } from "@/components/ExternalLinkAnchor";
+import heroExample from "../../examples/08-purchase-order-approval.mmd?raw";
 import {
   BPMN_MERMAID_VERIFIED,
   BPMN_PLAYGROUND_ONLY,
@@ -10,6 +11,10 @@ import {
   BPMN_DEFERRED,
   BPMN_OUT_OF_SCOPE,
 } from "@/data/capability-registry";
+
+// ── The drawing at the top ───────────────────────────────────────────────────
+
+const BpmnRenderer = lazy(() => import("@/lib/bpmn-renderer").then(module => ({ default: module.BpmnRenderer })));
 
 // ── Path cards (above-the-fold chooser) ─────────────────────────────────────
 
@@ -23,7 +28,7 @@ const PATH_CARDS = [
     heading: "Write BPMN as text",
     body: "Author process diagrams in a readable DSL. Commit them to Git, diff them in pull requests, render them in browser — no XML, no heavy modeler.",
     cta: { label: "Open Workbench", href: "/playground", testId: "button-open-playground-details" },
-    limitation: "Prototype parser — not production-grade.",
+    limitation: "Pre-1.0 language. Syntax may still change.",
     testId: "path-card-create",
   },
   {
@@ -35,14 +40,14 @@ const PATH_CARDS = [
     heading: "Add BPMN to your Mermaid setup",
     body: "Register bpmn-beta as an external plugin. BPMN shapes, gateways, and pools render alongside your existing flowcharts and sequence diagrams.",
     cta: { label: "See the Plugin Demo", href: "/mermaid-host-demo", testId: "button-plugin-demo" },
-    limitation: "External plugin — not core Mermaid yet. Manual registration required.",
+    limitation: "External plugin, not core Mermaid. Mermaid 13 needs a source build; the npm release needs Mermaid 12.4.1.",
     testId: "path-card-plugin",
   },
   {
     id: "skills",
     layerColor: "#e6a03c", // forge amber — accent
     icon: GitBranch,
-    iconClass: "text-amber-600 dark:text-amber-400",
+    iconClass: "text-amber-800 dark:text-amber-400",
     audience: "Process analysts · AI toolers",
     heading: "15 agent skills for the full lifecycle",
     body: "BP-SKILL brings BABOK v3, BPMN 2.0.2, and BPM CBOK into portable SKILL.md files. Take a process from intake to publication with your AI agent.",
@@ -84,7 +89,7 @@ const DISTINCTIONS = [
 
 const PRINCIPLES = [
   { icon: FileCode2, title: "Text-First", body: "Write BPMN as code. Version-control it, diff it, review it in pull requests. No proprietary file formats." },
-  { icon: GitBranch, title: "Mermaid-Native", body: "Follows Mermaid DSL conventions. Designed to render wherever Mermaid renders once registered as an external diagram plugin." },
+  { icon: GitBranch, title: "Mermaid-Native", body: "Follows Mermaid DSL conventions. Renders in Mermaid hosts that let you register an external plugin." },
   { icon: Layers, title: "Scoped Subset", body: "A documented BPMN 2.0 descriptive subset — not a full implementation. Clarity and usability over exhaustive compliance." },
   { icon: CheckCircle2, title: "Plugin-First Path", body: "Starts as an external plugin for fast iteration. Community discussion and upstream proposal come after validation." },
 ];
@@ -93,15 +98,16 @@ const RELATED_ISSUES = [
   { id: "#7699", title: "Native BPMN 2.0 support proposal", url: "https://github.com/mermaid-js/mermaid/issues/7699" },
   { id: "#2623", title: "BPMN support discussion", url: "https://github.com/mermaid-js/mermaid/issues/2623" },
   { id: "#660", title: "Older BPMN 2.0 diagram request", url: "https://github.com/mermaid-js/mermaid/issues/660" },
+  { id: "#9252", title: "Proposed first-party bpmn-beta package", url: "https://github.com/mermaid-js/mermaid/issues/9252" },
 ];
 
 // Support matrix is derived from the canonical capability registry.
 // Edit app/src/data/capability-registry.ts to change claims — do not hardcode here.
 const SUPPORT_MATRIX = {
-  // All source-verified + packaged items (verified against real mermaid.render())
+  // Source-verified and packaged items first (checked against real mermaid.render())
   implemented: [
     ...BPMN_MERMAID_VERIFIED.map(c => c.label),
-    // playground-only items follow (tested in BpmnRenderer, not in Mermaid integration test)
+    // items with unit tests but no Mermaid host assertion of their own
     ...BPMN_PLAYGROUND_ONLY.map(c => c.label),
   ],
   experimental: BPMN_EXPERIMENTAL.map(c => c.label),
@@ -145,7 +151,7 @@ function PathCard({ card }: PathCardProps) {
       </Link>
 
       {/* Limitation */}
-      <p className="text-[11px] text-muted-foreground/60 flex items-start gap-1.5">
+      <p className="text-[11px] text-muted-foreground flex items-start gap-1.5">
         <XCircle size={11} className="shrink-0 mt-0.5" />
         {card.limitation}
       </p>
@@ -197,17 +203,17 @@ export default function Home() {
           <h1 data-testid="heading-hero">Make the way work happens clear.</h1>
           <p>Start with a familiar process. See who does what, follow the decisions, and shape a diagram your team can review.</p>
           <div className="analyst-hero-actions">
-            <Link href="/playground?example=02-gateway&view=diagram" className="forge-btn-primary" data-testid="button-open-playground">Try purchase approval <ArrowRight size={17} /></Link>
+            <Link href="/playground?example=08-purchase-order-approval&view=diagram" className="forge-btn-primary" data-testid="button-open-playground">Try purchase approval <ArrowRight size={17} /></Link>
             <Link href="/playground?view=split" className="forge-btn-outline">Open editor</Link>
           </div>
           <p className="analyst-reassurance">No account required. Works in your browser. Keep your source and SVG.</p>
         </div>
-        <figure className="analyst-example" aria-label="Purchase approval illustration">
+        <figure className="analyst-example">
           <figcaption><span className="workbench-eyebrow">A familiar place to begin</span><h2>Purchase approval</h2><p>One request. A clear decision. A visible next step.</p></figcaption>
-          <ol className="analyst-process-path"><li><span>01 / REQUESTER</span><strong>Submit request</strong></li><li aria-hidden="true" className="analyst-process-arrow">↓</li><li><span>02 / APPROVER</span><strong>Review purchase</strong></li></ol>
-          <div className="analyst-decision"><span>Approved?</span></div>
-          <div className="analyst-outcomes"><p><span>YES</span>Process order</p><p><span>NO</span>Notify requester</p></div>
-          <p className="analyst-example-note">Illustrated overview. Open the example to explore the complete diagram.</p>
+          <div className="analyst-diagram" tabIndex={0}>
+            <Suspense fallback={null}><BpmnRenderer source={heroExample} /></Suspense>
+          </div>
+          <p className="analyst-example-note">Drawn from {heroExample.trim().split(/\s*\n\s*/).length} lines of text. <Link href="/playground?example=08-purchase-order-approval&view=split" className="text-primary underline underline-offset-2">See the text and change it</Link></p>
         </figure>
       </section>
       <section className="analyst-next" aria-label="Your next step">
@@ -233,21 +239,21 @@ export default function Home() {
             >
               bpmn-beta
             </p>
-            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground/60 mb-4">
+            <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-4">
               Standards-aware · Text-first · Git-native
             </p>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-2xl mb-6">
               A Mermaid-native diagram type for business process modeling. Text-first, version-controllable,
               Markdown-compatible. Write BPMN the way you write flowcharts — then commit it.
               The process-structure and notation layer of the{" "}
-              <Link href="/about" className="text-primary underline underline-offset-2 hover:text-primary/80">
+              <Link href="/about" className="text-primary underline underline-offset-2 hover:text-primary">
                 OKHP³ Visual Language Stack
               </Link>.
             </p>
 
             {/* Project thesis card */}
             <div className="forge-card mb-6">
-              <p className="forge-eyebrow mb-2 text-primary/70">Project thesis</p>
+              <p className="forge-eyebrow mb-2 text-primary">Project thesis</p>
               <p className="text-sm text-foreground leading-relaxed">
                 Mermaid has a material diagram-type gap: BPMN 2.0 is not represented as a native syntax.
                 The credible path is not to force BPMN through{" "}
@@ -311,7 +317,7 @@ export default function Home() {
             Current support
           </h2>
           <p className="mt-1.5 text-sm text-muted-foreground max-w-2xl">
-            What renders today (Mermaid-verified or React playground), what is experimental, what is deferred, and what is explicitly out of scope.
+            What the source renders today, what may still change, what is deferred, and what is out of scope. The published npm 0.1.1 package covers less.
           </p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -326,21 +332,21 @@ export default function Home() {
             icon={FlaskConical}
             label="Experimental"
             items={SUPPORT_MATRIX.experimental}
-            iconClass="text-amber-600 dark:text-amber-400"
+            iconClass="text-amber-800 dark:text-amber-400"
             headerClass="bg-amber-50/60 dark:bg-amber-900/20"
           />
           <MatrixCol
             icon={Clock}
             label="Deferred"
             items={SUPPORT_MATRIX.deferred}
-            iconClass="text-primary/70"
+            iconClass="text-primary"
             headerClass="bg-primary/5"
           />
           <MatrixCol
             icon={XCircle}
             label="Out of scope (v1)"
             items={SUPPORT_MATRIX.outOfScope}
-            iconClass="text-muted-foreground/60"
+            iconClass="text-muted-foreground"
             headerClass="bg-muted/50"
           />
         </div>
@@ -379,7 +385,7 @@ export default function Home() {
             {/* Right: pipeline snippet */}
             <div className="shrink-0 w-full lg:w-72">
               <div className="forge-card p-3 space-y-1.5">
-                <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/60 mb-2">
+                <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-2">
                   Pipeline overview
                 </p>
                 {[
@@ -392,11 +398,11 @@ export default function Home() {
                 ].map((row) => (
                   <div key={row.n} className="flex items-center gap-2.5">
                     <div className="w-1 h-5 rounded-full shrink-0 forge-layer-dot" style={{ "--layer-color": row.layer } as CSSProperties} />
-                    <span className="text-[9px] font-mono text-muted-foreground/50 shrink-0 w-4">{row.n}</span>
+                    <span className="text-[9px] font-mono text-muted-foreground shrink-0 w-4">{row.n}</span>
                     <span className="text-[10px] text-foreground font-medium leading-tight">{row.name}</span>
                   </div>
                 ))}
-                <p className="text-[9px] text-muted-foreground/40 pt-1 font-mono">+9 more skills …</p>
+                <p className="text-[9px] text-muted-foreground pt-1 font-mono">+9 more skills …</p>
               </div>
             </div>
           </div>
@@ -437,7 +443,7 @@ export default function Home() {
             that belong in Markdown, Git, documentation portals, architecture repositories, and AI workbenches.
           </p>
           <div className="rounded-lg border border-border overflow-hidden">
-            <div className="overflow-x-auto">
+            <div tabIndex={0} className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
                   <tr className="border-b border-border bg-muted/50">
@@ -495,6 +501,7 @@ export default function Home() {
               <span className="text-xs font-mono text-muted-foreground">approval.bpmn-beta</span>
             </div>
             <pre
+              tabIndex={0}
               className="p-4 text-xs font-mono text-foreground bg-card overflow-x-auto leading-relaxed whitespace-pre"
               data-testid="code-preview-home"
             >{`bpmn-beta
@@ -512,9 +519,9 @@ end e2 "Rejected"
 s1 --> t1
 t1 --> g1
 g1 --> t2: "yes"
-g1 --> t3: "no"
+g1 ==> t3: "no"
 t2 --> e1
-t3 ==> e2`}</pre>
+t3 --> e2`}</pre>
           </div>
         </div>
       </section>

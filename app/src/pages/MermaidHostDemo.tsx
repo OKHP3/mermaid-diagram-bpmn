@@ -9,6 +9,10 @@ import example08 from '../../examples/08-purchase-order-approval.mmd?raw';
 import example07 from '../../examples/07-employee-onboarding.mmd?raw';
 import example09 from '../../examples/09-quote-to-order.mmd?raw';
 import example10 from '../../examples/10-support-ticket-triage.mmd?raw';
+import example11 from '../../examples/11-insurance-claim.mmd?raw';
+import example12 from '../../examples/12-payment-retry.mmd?raw';
+import example13 from '../../examples/13-event-based-gateway.mmd?raw';
+import example14 from '../../examples/14-refund-agent.mmd?raw';
 
 // ── Error-case fixture ────────────────────────────────────────────────────────
 // Intentionally invalid bpmn-beta source used to exercise the error render path.
@@ -58,7 +62,7 @@ type ProcessTextState =
 function Badge({ label, value, ok }: { label: string; value: string; ok?: boolean }) {
   return (
     <div className="flex items-center gap-2 text-xs font-mono">
-      <span className="text-muted-foreground/60">{label}</span>
+      <span className="text-muted-foreground">{label}</span>
       <code
         className={`px-1.5 py-0.5 rounded text-[11px] ${
           ok === true
@@ -126,7 +130,7 @@ function ProcessText({ id, source }: { id: string; source: string }) {
       )}
       {state.phase === 'ready' && (
         <>
-          <pre id={`${id}-text`} className="mt-3 overflow-x-auto whitespace-pre font-mono text-xs leading-[1.2] text-foreground">{state.text}</pre>
+          <pre id={`${id}-text`} tabIndex={0} aria-label="Diagram as text" className="mt-3 overflow-x-auto font-mono text-[11px] leading-[1.25] text-foreground">{state.text}</pre>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <button type="button" className="forge-btn-outline inline-flex items-center gap-2" onClick={() => void copyText(state.text)}>
               <Copy size={13} aria-hidden="true" />
@@ -156,8 +160,8 @@ function DiagramPanel({ result }: { result: DiagramResult }) {
             type="button"
             onClick={() => downloadSvg(result)}
             disabled={!result.svg}
-            className="inline-flex items-center gap-1 text-[10px] font-mono text-muted-foreground/60 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 transition-colors"
-            aria-label={`Download ${result.title} as SVG`}
+            className="inline-flex items-center gap-1 text-[10px] font-mono text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-40 transition-colors"
+            aria-label={`Download SVG: ${result.title}`}
             data-testid={`button-export-svg-${result.id}`}
           >
             <Download size={11} aria-hidden="true" />
@@ -166,7 +170,7 @@ function DiagramPanel({ result }: { result: DiagramResult }) {
           <button
             type="button"
             onClick={() => setShowSource(s => !s)}
-            className="text-[10px] font-mono text-muted-foreground/60 hover:text-foreground transition-colors"
+            className="text-[10px] font-mono text-muted-foreground hover:text-foreground transition-colors"
           >
             {showSource ? 'hide source' : 'show source'}
           </button>
@@ -175,7 +179,7 @@ function DiagramPanel({ result }: { result: DiagramResult }) {
 
       {/* Source (collapsible) */}
       {showSource && (
-        <pre className="px-4 py-3 text-[11px] font-mono text-muted-foreground bg-muted/20 border-b border-border overflow-x-auto whitespace-pre">
+        <pre tabIndex={0} className="px-4 py-3 text-[11px] font-mono text-muted-foreground bg-muted/20 border-b border-border overflow-x-auto whitespace-pre">
           {result.source}
         </pre>
       )}
@@ -191,19 +195,19 @@ function DiagramPanel({ result }: { result: DiagramResult }) {
             <p className="text-xs font-mono text-destructive font-semibold mb-1">
               Render error
             </p>
-            <p className="text-xs font-mono text-destructive/80 whitespace-pre-wrap break-all">
+            <p className="text-xs font-mono text-destructive whitespace-pre-wrap break-all">
               {result.error}
             </p>
           </div>
         ) : result.svg ? (
           <div
-            className="w-full overflow-x-auto [&>svg]:mx-auto [&>svg]:block [&>svg]:max-w-full [&>svg]:h-auto"
+            className="w-full [&>svg]:w-full [&>svg]:h-auto"
             data-testid={`svg-output-${result.id}`}
             /* eslint-disable-next-line react/no-danger */
             dangerouslySetInnerHTML={{ __html: result.svg }}
           />
         ) : (
-          <span className="text-xs font-mono text-muted-foreground/40">rendering…</span>
+          <span className="text-xs font-mono text-muted-foreground">rendering…</span>
         )}
       </div>
       {result.svg && <ProcessText id={result.id} source={result.source} />}
@@ -226,22 +230,26 @@ export default function MermaidHostDemo() {
           startOnLoad: false,
           theme: 'default',
         });
-        await mermaid.registerExternalDiagrams([bpmnPlugin]);
+        await mermaid.registerPlugins([bpmnPlugin]);
 
         // ── Render corpus examples covering all required E2E types ──────────
         // Flat flow, subprocess, gateway, pool/lane, cross-pool message flow,
         // and error case.
         const DIAGRAMS = [
-          { id: 'demo-linear',         title: '01 — Flat flow',                source: example01 },
+          { id: 'demo-linear',         title: '01: Flat flow',                source: example01 },
           { id: 'demo-intermediate-event', title: 'Intermediate event',          source: INTERMEDIATE_EVENT_SOURCE },
           { id: 'demo-collapsed-subprocess', title: 'Collapsed subprocess',      source: COLLAPSED_SUBPROCESS_SOURCE },
-          { id: 'demo-gateway',        title: '02 — Gateway decision',         source: example02 },
-          { id: 'demo-purchase-order', title: '08 — Pool / lane collaboration', source: example08 },
-          { id: 'demo-cross-pool',     title: '06 — Cross-pool message flow',  source: example06 },
-          { id: 'demo-employee-onboarding', title: '07 — Employee onboarding', source: example07 },
-          { id: 'demo-quote-to-order', title: '09 — Quote to order', source: example09 },
-          { id: 'demo-support-ticket', title: '10 — Support ticket triage', source: example10 },
-          { id: 'demo-error-case',     title: 'Error case — invalid source',   source: INVALID_SOURCE },
+          { id: 'demo-gateway',        title: '02: Gateway decision',         source: example02 },
+          { id: 'demo-purchase-order', title: '08: Pool / lane collaboration', source: example08 },
+          { id: 'demo-cross-pool',     title: '06: Cross-pool message flow',  source: example06 },
+          { id: 'demo-employee-onboarding', title: '07: Employee onboarding', source: example07 },
+          { id: 'demo-quote-to-order', title: '09: Quote to order', source: example09 },
+          { id: 'demo-support-ticket', title: '10: Support ticket triage', source: example10 },
+          { id: 'demo-insurance-claim', title: '11: Insurance claim', source: example11 },
+          { id: 'demo-payment-retry', title: '12: Payment with retry', source: example12 },
+          { id: 'demo-event-gateway', title: '13: Event-based gateway', source: example13 },
+          { id: 'demo-refund-agent', title: '14: Refund with an AI agent', source: example14 },
+          { id: 'demo-error-case',     title: 'Error case: invalid source',   source: INVALID_SOURCE },
         ];
 
         const results: DiagramResult[] = await Promise.all(
@@ -284,7 +292,7 @@ export default function MermaidHostDemo() {
         <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
           Renders <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">bpmn-beta</code>{' '}
           diagrams through{' '}
-          <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">mermaid.registerExternalDiagrams()</code>{' '}
+          <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">mermaid.registerPlugins()</code>{' '}
           and{' '}
           <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">mermaid.render()</code>{' '}
           in this browser with Mermaid&apos;s default strict security level. Open Process text below a diagram to see its text rendering.
@@ -334,7 +342,7 @@ export default function MermaidHostDemo() {
           <p className="text-sm font-semibold text-destructive mb-2">
             Plugin registration failed
           </p>
-          <p className="text-xs font-mono text-destructive/80 whitespace-pre-wrap break-all">
+          <p className="text-xs font-mono text-destructive whitespace-pre-wrap break-all">
             {state.message}
           </p>
         </div>
@@ -366,7 +374,7 @@ export default function MermaidHostDemo() {
 
       {/* ── Evidence note ─────────────────────────────────────────────────── */}
       <div className="mt-10 pt-6 border-t border-border">
-        <p className="text-xs text-muted-foreground/60 leading-relaxed max-w-2xl">
+        <p className="text-xs text-muted-foreground leading-relaxed max-w-2xl">
           <a
             href="https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/mermaid-compatibility.md"
             target="_blank"

@@ -691,7 +691,7 @@ export default function ProcessIntake() {
                             (actor) => actor.role_id === step.actor_role_id,
                           ) && (
                             <option value={step.actor_role_id}>
-                              Unresolved: {step.actor_role_id}
+                              Unknown role, not in the list above
                             </option>
                           )}
                         {bundle.pir.actors.map((actor) => (

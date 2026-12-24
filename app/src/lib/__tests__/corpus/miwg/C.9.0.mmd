@@ -1,0 +1,52 @@
+%% BPMN MIWG reference model C.9.0, CC BY 3.0, rewritten as text. See README.md.
+bpmn-beta
+pool p1 "Customer Onboarding" {
+  start s2 "Application received"
+  subprocess sp3 {
+    end:message e4 "Timeout handled"
+    start s5 "Timeout"
+    task:user t6 "Handle Timeout"
+    s5 --> t6
+    t6 --> e4
+  }
+  subprocess sp7 {
+    start:message s8 "Cancelation requested"
+    task:service t9 "Cancel application"
+    end:message e10 "Customer notified about successful cancelation"
+    and g11
+    end:message e12 "Operations Team notified about successful cancelation"
+    s8 --> t9
+    t9 --> g11
+    g11 --> e10
+    g11 --> e12
+  }
+  call t13 "Manual Check"
+  end e14 "Application\nissued"
+  task:service t15 "Send confirmation"
+  task:service t16 "Deliver confirmation"
+  xor g17 "Decision?"
+  end e18 "Application\nrejected"
+  task:service t19 "Reject application"
+  task:service t20 "Send rejection"
+  boundary:error b21 "Fraud detected" on t13
+  task:send t22 "Report fraud"
+  end:terminate e23 "Application canceled due to fraud"
+  xor g24 "Risk?"
+  task:rule t25 "Check application automatically"
+  task:service t26 "Get credit score"
+  t26 --> t25
+  t19 --> t20
+  t20 --> e18
+  g24 --> t19: "Red (severe risk)"
+  t25 --> g24
+  g24 ==> t16: "Green (no risk)"
+  t16 --> t15
+  t15 --> e14
+  g17 --> t16: "Application accepted"
+  g17 --> t19: "Application declined"
+  s2 --> t26
+  g24 --> t13: "Yellow (moderate risk)"
+  t13 --> g17
+  b21 --> t22
+  t22 --> e23
+}

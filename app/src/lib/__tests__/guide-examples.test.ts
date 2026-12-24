@@ -1,50 +1,57 @@
-import { describe, expect, it } from 'vitest';
-import { readdirSync, readFileSync } from 'fs';
-import { join } from 'path';
-import { parse } from '../bpmn-parser';
-import { layoutGraph } from '../bpmn-layout';
-
 /**
- * The user guide in docs/guide/ shows diagram text to people and to agents.
- * This test keeps every complete example readable by the parser, so the guide
- * cannot teach syntax that the project does not accept.
+ * The user guide in docs/guide/ shows diagrams to people and to agents. Its
+ * pictures and text drawings are what the plugin draws from the example files,
+ * and an example that a page prints is one of those files. That every sample in
+ * the guide reads without a problem is checked in documented-samples.test.ts.
+ *
+ * After an intended change: `vitest run guide-examples -u`.
  */
 
-const GUIDE_DIR = join(__dirname, '../../../../docs/guide');
-const NODE_LINE = /^(start|end|intermediate|subprocess|task(?::[a-zA-Z]+)?|xor|or|and|note)\s/;
-const FLOW_LINE = /\s(-->|==>|~~>|---)\s/;
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { createMermaid } from 'mermaid';
+import { describe, expect, it } from 'vitest';
+import { bpmnPlugin } from '../bpmn-plugin';
 
-function guideExamples(): { name: string; source: string }[] {
-  const found: { name: string; source: string }[] = [];
-  for (const file of readdirSync(join(GUIDE_DIR, 'examples')).filter((f) => f.endsWith('.mmd')).sort()) {
-    found.push({ name: `examples/${file}`, source: readFileSync(join(GUIDE_DIR, 'examples', file), 'utf8') });
-  }
-  for (const file of readdirSync(GUIDE_DIR).filter((f) => f.endsWith('.md')).sort()) {
-    const text = readFileSync(join(GUIDE_DIR, file), 'utf8');
-    let index = 0;
-    for (const match of text.matchAll(/```bpmn-beta\r?\n([\s\S]*?)```/g)) {
-      found.push({ name: `${file} block ${++index}`, source: match[1] });
-    }
-  }
-  return found;
+const GUIDE = resolve(__dirname, '../../../../docs/guide');
+const read = (path: string) => readFileSync(join(GUIDE, path), 'utf8').replace(/\r\n/g, '\n');
+const EXAMPLES = readdirSync(join(GUIDE, 'examples')).map(file => file.replace(/\.mmd$/, ''));
+const PAGES = readdirSync(GUIDE).filter(file => file.endsWith('.md'));
+
+/** Diagrams that a page prints without a file of their own. */
+const PRINTED_ONLY = ['agents.md'];
+
+async function host() {
+  const mermaid = createMermaid();
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'default' });
+  await mermaid.registerPlugins([bpmnPlugin]);
+  return mermaid;
 }
 
-describe('user guide examples', () => {
-  it('reads every statement of every complete example', () => {
-    const examples = guideExamples();
-    expect(examples.length).toBeGreaterThanOrEqual(10);
-    for (const { name, source } of examples) {
-      const lines = source.split(/\r?\n/).map((line) => line.trim());
-      const db = parse(source);
-      const layout = layoutGraph(db);
-      const declared = lines.filter((line) => NODE_LINE.test(line)).length;
-      const connected = lines.filter((line) => !line.startsWith('%%') && FLOW_LINE.test(line)).length;
-      expect(lines[0], name).toBe('bpmn-beta');
-      expect(declared, `${name}: declarations`).toBeGreaterThan(0);
-      expect(db.getNodes().length, `${name}: every declaration is read`).toBe(declared);
-      expect(db.getFlows().length, `${name}: every flow is read`).toBe(connected);
-      expect(layout.nodes.length, `${name}: every element is drawn`).toBe(declared);
-      expect(layout.edges.length, `${name}: every flow is drawn`).toBe(connected);
+describe('user guide', () => {
+  it.each(EXAMPLES)('shows what the plugin draws from %s', async name => {
+    const mermaid = await host();
+    const source = read(`examples/${name}.mmd`);
+    const { svg } = await mermaid.render(`guide-${name}`, source);
+    const { text } = await mermaid.render(`guide-${name}-text`, source, { format: 'ascii' });
+    // The page behind a picture can be dark, so the picture brings its own white.
+    await expect(svg.replace('style="', 'style="background:#fff;')).toMatchFileSnapshot(join(GUIDE, `figures/${name}.svg`));
+    await expect(`${text.trimEnd()}\n`).toMatchFileSnapshot(join(GUIDE, `figures/${name}.txt`));
+  });
+
+  it('prints example files, not versions of its own', () => {
+    const files = EXAMPLES.map(name => read(`examples/${name}.mmd`));
+    for (const page of PAGES.filter(page => !PRINTED_ONLY.includes(page))) {
+      for (const [, block] of read(page).matchAll(/```bpmn-beta\n([\s\S]*?)```/g)) {
+        expect(files, `${page}: ${block.slice(0, 60)}`).toContain(block);
+      }
     }
+  });
+
+  it('prints the text drawing of its first example, and links to pictures that exist', () => {
+    const index = read('README.md');
+    expect(index).toContain(`\`\`\`text\n${read('figures/first-diagram.txt')}\`\`\``);
+    const shown = PAGES.flatMap(page => [...read(page).matchAll(/\]\(figures\/([\w-]+)\.(?:svg|txt)\)/g)].map(match => match[1]));
+    expect([...new Set(shown)].sort()).toEqual([...EXAMPLES].sort());
   });
 });

@@ -1,17 +1,18 @@
 pns_version: 0.1
 process_id: proc-purchase-order-approval
 process_name: "Purchase Order Approval"
+process_description: "Requester submits a PO request. Manager reviews and approves or rejects. Procurement issues the PO on approval."
 process_owner: null
 department: null
 status: draft
-created_date: 2026-08-29
-last_modified_date: 2026-08-29
+created_date: 2026-12-23
+last_modified_date: 2026-12-23
 pir_ref: null
 apqc_pcf_mapping: null
 narrative_provenance: diagram-derived
 source_diagram:
   file: "app/examples/08-purchase-order-approval.mmd"
-  parsed_date: 2026-08-29
+  parsed_date: 2026-12-23
   element_count: 8
   flow_count: 7
   pool_count: 1
@@ -43,6 +44,10 @@ activity_sequence:
   activities:
     - id: t1
       description: "Submit PO Request"
+      activity_type: task
+      task_type: user
+      part_of: null
+      note: null
       actor_role_id: role-requester
       inputs: []
       outputs: []
@@ -58,6 +63,10 @@ activity_sequence:
       source_element_id: t1
     - id: t2
       description: "Review PO Request"
+      activity_type: task
+      task_type: user
+      part_of: null
+      note: null
       actor_role_id: role-manager
       inputs: []
       outputs: []
@@ -73,6 +82,10 @@ activity_sequence:
       source_element_id: t2
     - id: t3
       description: "Issue Purchase Order"
+      activity_type: task
+      task_type: service
+      part_of: null
+      note: null
       actor_role_id: role-procurement
       inputs: []
       outputs: []
@@ -88,6 +101,10 @@ activity_sequence:
       source_element_id: t3
     - id: t4
       description: "Send Rejection Notice"
+      activity_type: task
+      task_type: service
+      part_of: null
+      note: null
       actor_role_id: role-manager
       inputs: []
       outputs: []
@@ -101,6 +118,60 @@ activity_sequence:
         - preconditions
         - postconditions
       source_element_id: t4
+  events:
+    - id: s1
+      description: "PO Request Submitted"
+      behavior: starts
+      trigger: null
+      part_of: null
+      actor_role_id: role-requester
+      source_element_id: s1
+    - id: e1
+      description: "PO Issued"
+      behavior: ends
+      trigger: null
+      part_of: null
+      actor_role_id: role-procurement
+      source_element_id: e1
+    - id: e2
+      description: "Request Rejected"
+      behavior: ends
+      trigger: null
+      part_of: null
+      actor_role_id: role-requester
+      source_element_id: e2
+  flows:
+    - from: s1
+      to: t1
+      kind: sequence
+      label: null
+    - from: t1
+      to: t2
+      kind: sequence
+      label: null
+    - from: t2
+      to: g1
+      kind: sequence
+      label: null
+    - from: g1
+      to: t3
+      kind: conditional
+      label: yes
+    - from: g1
+      to: t4
+      kind: conditional
+      label: no
+    - from: t3
+      to: e1
+      kind: sequence
+      label: null
+    - from: t4
+      to: e2
+      kind: sequence
+      label: null
+  data_objects: []
+  annotations: []
+  groups: []
 roles_and_raci:
   roles:
     - role_id: role-requester
@@ -190,7 +261,7 @@ open_questions:
     owner_role_id: null
     target_resolution_date: null
   - id: oq-diagram-004
-    question: "What controls, compliance standards, and systems/integrations govern this process? None is encoded in bpmn-beta source beyond an optional, unresolved task-type hint (e.g. \"task:service\")."
+    question: "What controls, compliance standards, and systems/integrations govern this process? bpmn-beta encodes at most data stores and task-type hints (e.g. \"task:service\")."
     owner_role_id: null
     target_resolution_date: null
   - id: oq-diagram-005
@@ -213,7 +284,7 @@ babok_core_concepts:
     - context
 revision_history:
   - version: 0.1
-    date: 2026-08-29
+    date: 2026-12-23
     author_role: "okhp3-bpmn-to-process-narrative (automated)"
     summary: "Reconstructed from bpmn-beta source (app/examples/08-purchase-order-approval.mmd) by parsing the diagram's own DSL text. Not human-authored; not elicited. Treat as a first-draft skeleton requiring SME review before narrative-authored status."
 validation:

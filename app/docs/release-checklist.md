@@ -16,17 +16,17 @@ Use this checklist before tagging and deploying any release.
 
 ## Pre-release: Mermaid compatibility
 
-- [ ] `MERMAID_VERSION_TARGET` constant in `bpmn-plugin.ts` reflects the intended target version
-- [ ] `ExternalDiagramDefinition` shape verified against Mermaid source for target version
-- [ ] `docs/mermaid-compatibility.md` updated if any contract changed
-- [ ] `bpmn-plugin.ts` loader, parser.yy, draw, and styles all present and typed correctly
+- [ ] `MERMAID_VERSION_TARGET` in `bpmn-plugin.ts` is the Mermaid version that was tested, and `peerDependencies`
+  in `lib/bpmn-plugin/package.json` allows it
+- [ ] `docs/mermaid-compatibility.md` updated if Mermaid's `DiagramPlugin` contract changed
+- [ ] `node scripts/run-plugin-smoke.mjs` passes: the packed package, installed next to that Mermaid version
 
 ---
 
 ## Pre-release: tests and typecheck
 
 - [ ] `pnpm --filter @workspace/mermaid-diagram-bpmn run check:browser` — confirm Chromium can launch before local E2E work; if native libraries are missing, check `.replit` `[nix]` and run `playwright install --with-deps chromium`
-- [ ] `pnpm --filter @workspace/mermaid-diagram-bpmn run test` — all tests pass (see `docs/version-checklist.md` for current count; 1234 as of 2026-12-23)
+- [ ] `pnpm --filter @workspace/mermaid-diagram-bpmn run test` — all tests pass (see `docs/version-checklist.md` for current count; 1673 as of 2026-12-24)
 - [ ] `pnpm --filter @workspace/mermaid-diagram-bpmn run typecheck` — zero errors
 - [ ] No `console.log` in any lib module (test files excepted)
 
@@ -98,18 +98,42 @@ Run `pnpm run check:roadmap-evidence` to confirm that
 - [ ] Type invalid syntax into playground
 - [ ] Error message displays (not a blank canvas) — *(TD-004 resolved 2026-08-05; hardened 2026-08-07: parse-error badge (`data-testid="text-parse-error"`) and accessible detail bar (`role="alert"`, `aria-live="polite"`, `data-testid="text-parse-error-detail"`) render on invalid syntax; line number is carried from `ParseError.line` and surfaced in the message string and via `data-parse-error-line` attribute)*
 
-### Test D — All 5 examples
-- [ ] Load each of the 5 examples from the selector
-- [ ] All render without error
+### Test D: all examples
+- [ ] Load each example from the selector
+- [ ] All render without an error or a warning
 
 ---
 
 ## Release steps
 
-1. Update `CHANGELOG.md` — move [Unreleased] items to versioned section with date
-2. Bump version in `package.json`
-3. Run full checklist above
-4. Tag: `git tag v0.X.Y && git push origin v0.X.Y`
-5. Push to main → GitHub Actions deploys to GitHub Pages automatically
-6. Create GitHub Release with CHANGELOG notes
-7. If publishing npm package (v0.1.0+): `pnpm publish` from artifact root
+1. Give the version in `CHANGELOG.md` its date. The version number itself is in `lib/bpmn-plugin/package.json`.
+2. Run the checklist above.
+3. Merge to `main`. GitHub Actions then deploys the site to GitHub Pages.
+4. Start "Publish to npm" by hand with "Dry run" on. It runs all checks and publishes nothing.
+5. Create a GitHub Release with the tag `v0.X.Y` on `main` and the changelog entry as its text. Publishing the
+   release starts the same workflow, and it publishes the package.
+6. Run `npm view @okhp3/mermaid-diagram-bpmn version`, then install the package in an empty folder and draw an example.
+7. Tell people on an older version what to do:
+   `npm deprecate "@okhp3/mermaid-diagram-bpmn@<0.2.0" "Does not work with Mermaid 13. Use 0.2.0 or later."`
+8. Correct the pages that say the version is not published yet: search the repository for "not yet published" and
+   "not published".
+
+### Once: let this workflow publish
+
+The workflow has no npm token. npm trusts the workflow itself, which it calls
+[trusted publishing](https://docs.npmjs.com/trusted-publishers). Tokens are no alternative any more: those that can
+publish live for at most 90 days, and npm plans to stop
+[publishing with them](https://docs.npmjs.com/about-access-tokens) in January 2027.
+
+On npmjs.com, open the package, then its settings, then "Trusted Publisher". Choose GitHub Actions and enter these
+values. npm compares them letter by letter.
+
+| Field | Value |
+|---|---|
+| Organization or user | `OKHP3` |
+| Repository | `mermaid-diagram-bpmn` |
+| Workflow filename | `publish-npm.yml` |
+| Environment name | (empty) |
+| Allowed actions | tick `npm publish`, which is off by default |
+
+After the first release that worked this way, delete the repository secret `NPM_TOKEN`.

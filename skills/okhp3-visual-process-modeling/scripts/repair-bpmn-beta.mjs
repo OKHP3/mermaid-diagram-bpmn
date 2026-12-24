@@ -1,63 +1,24 @@
 /**
  * repair-bpmn-beta.mjs
- * Auto-repairs common repairable errors in bpmn-beta diagrams.
+ * Fixes the errors that have one safe answer. It edits single lines, never
+ * removes one, and never invents a step, an event or an id.
  *
- * Repairs applied (in order):
- *   R1 — Missing bpmn-beta header -> prepend
- *   R2 — Unquoted element labels containing spaces -> wrap in double quotes
- *   R3 — Node IDs containing hyphens -> convert to underscores; fix all flow references
- *   R4 — Duplicate element IDs -> rename duplicate(s) with _dup2, _dup3 suffix
- *   R5 — Missing start event -> insert stub start declaration
- *   R6 — Missing end event -> append stub end declaration
+ *   R1  Missing bpmn-beta header
+ *   R2  Unquoted element label
+ *   R3  "# pns:" trace line, which is not a comment (use "%% pns:")
+ *   R4  "-.->" and "..." (write "~~>" and "---")
+ *   R5  "event:message" and "event:timer" (write "intermediate:...")
  *
+ * Everything else is reported for a person to decide.
  * Usage: node scripts/repair-bpmn-beta.mjs <file.mmd> [--write]
- * Export: repairBpmnBeta(source: string) => { valid, errors[], warnings[], repaired: string, repairs_applied: string[] }
  */
 
+import { readBpmnBeta } from './bpmn-beta-reader.mjs';
 import { validateBpmnBeta } from './validate-bpmn-beta.mjs';
 
-const INIT_BLOCK_RE = /%%\{[\s\S]*?\}%%/g;
-const ELEMENT_KEYWORDS_RE = /^(start|end|event:[a-z:]+|task(?::[a-z]+)?|xor|or|and)\s+/;
-const ELEMENT_DECL_FULL_RE = /^(\s*(?:start|end|event:[a-z:]+|task(?::[a-z]+)?|xor|or|and)\s+)([^\s]+)((?:\s+.*)?)$/;
-const UNQUOTED_LABEL_RE = /^(\s*(?:start|end|event:[a-z:]+|task(?::[a-z]+)?|xor|or|and)\s+[a-zA-Z][a-zA-Z0-9_-]*\s+)([^"\n{].+)$/;
-
-function hasInvalidIdChars(id) {
-  return /[^a-zA-Z0-9_]/.test(id);
-}
-
-function sanitizeId(id) {
-  return id.replace(/[^a-zA-Z0-9_]+/g, '_').replace(/^_+|_+$/g, '') || 'id_auto';
-}
-
-function escapeRegex(str) {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
-function replaceIdOutsideQuotes(text, oldId, newId) {
-  let result = '';
-  let i = 0;
-  const re = new RegExp(`\\b${escapeRegex(oldId)}\\b`, 'g');
-  while (i < text.length) {
-    if (text[i] === '"') {
-      const j = text.indexOf('"', i + 1);
-      if (j === -1) { result += text.slice(i); break; }
-      result += text.slice(i, j + 1);
-      i = j + 1;
-    } else {
-      const j = text.indexOf('"', i);
-      const segment = j === -1 ? text.slice(i) : text.slice(i, j);
-      result += segment.replace(re, newId);
-      if (j === -1) break;
-      i = j;
-    }
-  }
-  return result;
-}
-
-function extractId(trimmed) {
-  const m = trimmed.match(/^(?:start|end|event:[a-z:]+|task(?::[a-z]+)?|xor|or|and)\s+([a-zA-Z][a-zA-Z0-9_-]*)/);
-  return m ? m[1] : null;
-}
+const UNQUOTED = /^(\s*(start|end|intermediate|throw|boundary|task|subprocess|call|xor|and|or|event-gateway|complex|note|data|store|pool|lane|group)(?::[\w-]+)?\s+([\p{L}\p{N}_-]+)\s+)([^"'[\](){}\n]+?)(\s+on\s+[\p{L}\p{N}_-]+(?:\s+non-interrupting)?)?(\s*\{)?(\s*%%.*)?$/u;
+/** `start message s1` is a spelling problem, not a missing pair of quotes. */
+const TRIGGER_WORDS = /^(none|message|timer|conditional|signal|error|escalation|link|terminate|cancel|compensation|multiple|parallel-multiple)$/;
 
 /**
  * @param {string} source
@@ -65,156 +26,73 @@ function extractId(trimmed) {
  */
 export function repairBpmnBeta(source) {
   const repairs = [];
-  let lines = source.split('\n');
-
-  // ── R1: Missing bpmn-beta header ─────────────────────────────────────────
-  const strippedForHeader = source.replace(INIT_BLOCK_RE, '');
-  const firstNonEmpty = strippedForHeader.split('\n')
-    .map(l => l.trim())
-    .find(l => l && !l.startsWith('%'));
-  if (firstNonEmpty !== 'bpmn-beta') {
-    lines.unshift('bpmn-beta');
-    repairs.push('R1: Prepended missing bpmn-beta header');
-  }
-
-  // ── R2: Unquoted element labels ───────────────────────────────────────────
-  lines = lines.map((line, i) => {
-    const m = line.match(UNQUOTED_LABEL_RE);
-    if (m) {
-      const label = m[2].trim();
-      if (!label.startsWith('"') && !label.startsWith('{') && label !== '') {
-        repairs.push(`R2: Line ${i + 1}: wrapped unquoted label "${label}" in double quotes`);
-        return `${m[1]}"${label}"`;
-      }
-    }
-    return line;
-  });
-
-  // ── R3: Element IDs with non-alphanumeric/non-underscore characters ──────
-  const idRenames = new Map();
-  lines = lines.map((line, i) => {
-    const trimmed = line.trim();
-    if (!ELEMENT_KEYWORDS_RE.test(trimmed)) return line;
-    const m = line.match(ELEMENT_DECL_FULL_RE);
-    if (!m) return line;
-    const [, prefix, rawId, rest] = m;
-    if (!hasInvalidIdChars(rawId)) return line;
-    const newId = sanitizeId(rawId);
-    if (newId === rawId) return line;
-    if (!idRenames.has(rawId)) idRenames.set(rawId, newId);
-    repairs.push(`R3: Line ${i + 1}: sanitized ID '${rawId}' -> '${newId}' (invalid chars -> underscores)`);
-    return `${prefix}${newId}${rest}`;
-  });
-  if (idRenames.size > 0) {
-    lines = lines.map(line => {
-      const t = line.trim();
-      if (/-->|==>|~~>/.test(t) || ELEMENT_KEYWORDS_RE.test(t)) {
-        let updated = line;
-        for (const [oldId, newId] of idRenames) {
-          updated = replaceIdOutsideQuotes(updated, oldId, newId);
-        }
-        return updated;
-      }
-      return line;
-    });
-  }
-
-  // ── R4: Duplicate element IDs ─────────────────────────────────────────────
-  const seenIds = new Map();
-  lines.forEach((line, i) => {
-    const trimmed = line.trim();
-    if (ELEMENT_KEYWORDS_RE.test(trimmed)) {
-      const id = extractId(trimmed);
-      if (id) {
-        if (!seenIds.has(id)) seenIds.set(id, [i]);
-        else seenIds.get(id).push(i);
-      }
-    }
-  });
-  for (const [id, lineIndices] of seenIds) {
-    if (lineIndices.length > 1) {
-      for (let k = 1; k < lineIndices.length; k++) {
-        const newId = `${id}_dup${k + 1}`;
-        const m = lines[lineIndices[k]].match(ELEMENT_DECL_FULL_RE);
-        if (m && m[2] === id) {
-          lines[lineIndices[k]] = `${m[1]}${newId}${m[3]}`;
-          repairs.push(`R4: Renamed duplicate ID '${id}' at line ${lineIndices[k] + 1} -> '${newId}' (orphaned — add flows manually)`);
-        }
-      }
-    }
-  }
-
-  // ── R5 + R6: Missing start / end events ──────────────────────────────────
-  const joined = lines.join('\n');
-  const hasStart = /\bstart\s+[a-zA-Z][a-zA-Z0-9_]*\s+"/.test(joined);
-  const hasEnd = /\bend\s+[a-zA-Z][a-zA-Z0-9_]*\s+"/.test(joined);
-
-  if (!hasStart || !hasEnd) {
-    let insertIdx = lines.findIndex(l => l.trim() === 'bpmn-beta');
-    if (insertIdx === -1) insertIdx = 0;
-    insertIdx++;
-    while (insertIdx < lines.length) {
-      const t = lines[insertIdx].trim();
-      if (t.startsWith('accTitle') || t.startsWith('accDescr') || t === '') insertIdx++;
-      else break;
-    }
-    if (!hasStart) {
-      lines.splice(insertIdx, 0, 'start s_auto "Process Start"');
-      repairs.push('R5: Inserted stub start event s_auto — connect it to your first task');
-      insertIdx++;
-    }
-    if (!hasEnd) {
-      lines.push('end e_auto "Process End"');
-      repairs.push('R6: Appended stub end event e_auto — connect your last task to it');
-    }
-  }
-
-  const repairedCode = lines.join('\n');
-  const validation = validateBpmnBeta(repairedCode);
-
-  return {
-    valid: validation.errors.length === 0,
-    errors: validation.errors,
-    warnings: validation.warnings,
-    repaired: repairedCode,
-    repairs_applied: repairs,
+  const eol = /\r\n?|\n/.exec(source)?.[0] ?? '\n';
+  const lines = source.split(/\r\n?|\n/);
+  const edit = (i, next, rule, what) => {
+    if (next === lines[i]) return;
+    lines[i] = next;
+    repairs.push(`${rule}: line ${i + 1}: ${what}`);
   };
+
+  lines.forEach((line, i) => {
+    edit(i, line.replace(/^(\s*)#\s*(pns:\S+)\s*$/, '$1%% $2'), 'R3', 'wrote the trace line as a %% comment');
+    edit(i, lines[i].replace(/^(\s*)event:(message|timer)\b/, '$1intermediate:$2'), 'R5', 'wrote event:... as intermediate:...');
+    // Only between two ids at the start of a line, so label text is never touched.
+    edit(i, lines[i].replace(/^(\s*[\p{L}\p{N}_-]+\s*)-\.+->/u, '$1~~>').replace(/^(\s*[\p{L}\p{N}_-]+\s*)\.\.\.+/u, '$1---'), 'R4', 'wrote the flow operator the canonical way');
+  });
+
+  for (const issue of readBpmnBeta(lines.join('\n')).issues) {
+    if (issue.code !== 'UNEXPECTED_TEXT') continue;
+    const i = issue.line - 1;
+    const found = UNQUOTED.exec(lines[i]);
+    if (!found || TRIGGER_WORDS.test(found[3])) continue;
+    const [, head, , , label, on = '', brace = '', comment = ''] = found;
+    edit(i, `${head}"${label.trim()}"${on}${brace}${comment}`, 'R2', `quoted the label "${label.trim()}"`);
+  }
+
+  if (readBpmnBeta(lines.join('\n')).issues.some((i) => i.code === 'MISSING_HEADER')) {
+    // Only front matter and %%{ } directives may stand above the header.
+    const before = /^(?:\s*\n)*(?:---\n[\s\S]*?\n---\n)?(?:\s*%%\{[\s\S]*?\}%%[ \t]*\n)*/.exec(lines.join('\n'))[0];
+    lines.splice(before.split('\n').length - 1, 0, 'bpmn-beta');
+    repairs.push('R1: added the missing bpmn-beta header');
+  }
+
+  const repaired = lines.join(eol);
+  const { valid, errors, warnings } = validateBpmnBeta(repaired);
+  return { valid, errors, warnings, repaired, repairs_applied: repairs };
 }
 
 // ─── CLI runner ───────────────────────────────────────────────────────────────
 
-if (process.argv[1] && process.argv[1].endsWith('repair-bpmn-beta.mjs')) {
+if (process.argv[1]?.endsWith('repair-bpmn-beta.mjs')) {
   import('node:fs').then(({ readFileSync, writeFileSync }) => {
-    import('node:path').then(({ resolve }) => {
-      const file = process.argv[2];
-      if (!file) {
-        console.log('Usage: node scripts/repair-bpmn-beta.mjs <file.mmd> [--write]');
-        console.log('Auto-repairs common bpmn-beta errors. Use --write to overwrite the input file.');
-        process.exit(0);
+    const file = process.argv[2];
+    if (!file) {
+      console.log('Usage: node scripts/repair-bpmn-beta.mjs <file.mmd> [--write]');
+      process.exit(0);
+    }
+    try {
+      const result = repairBpmnBeta(readFileSync(file, 'utf8'));
+      if (!readBpmnBeta(result.repaired).nodes.length) throw new Error(`${file} has no bpmn-beta elements to repair`);
+      console.log(`Repairs applied: ${result.repairs_applied.length}`);
+      result.repairs_applied.forEach((r) => console.log(`  ${r}`));
+      if (result.valid) {
+        console.log('Post-repair check: PASS');
+      } else {
+        console.log(`Post-repair check: FAIL (${result.errors.length} error(s) need a person)`);
+        result.errors.forEach((e, i) => console.log(`  [${i + 1}] [${e.ruleId}] ${e.message}`));
       }
-      try {
-        const code = readFileSync(resolve(file), 'utf8');
-        const result = repairBpmnBeta(code);
-        console.log(`Repairs applied: ${result.repairs_applied.length}`);
-        result.repairs_applied.forEach(r => console.log(`  ${r}`));
-        if (result.valid) {
-          console.log('Post-repair validation: PASS');
-        } else {
-          console.log(`Post-repair validation: FAIL (${result.errors.length} remaining issue(s))`);
-          result.errors.forEach((e, i) => console.log(`  [${i + 1}] [${e.ruleId}] ${e.message}`));
-        }
-        if (process.argv.includes('--write')) {
-          writeFileSync(resolve(file), result.repaired, 'utf8');
-          console.log(`Wrote repaired diagram to: ${file}`);
-        } else {
-          console.log('\n--- Repaired diagram ---');
-          console.log(result.repaired);
-        }
-        process.exit(result.valid ? 0 : 1);
-      } catch (err) {
-        console.error(`Error: ${err.message}`);
-        process.exit(1);
+      if (process.argv.includes('--write')) {
+        writeFileSync(file, result.repaired, 'utf8');
+        console.log(`Wrote repaired diagram to: ${file}`);
+      } else {
+        console.log('\n--- Repaired diagram ---');
+        console.log(result.repaired);
       }
-    });
+      process.exit(result.valid ? 0 : 1);
+    } catch (err) {
+      console.error(`Error: ${err.message}`);
+      process.exit(1);
+    }
   });
 }

@@ -1,13 +1,8 @@
-Element reference
-
-                                                                                                              ╭───────────────────╮
-                ╭───────────────────╮   ╭─ user ────────────╮   ╭─ service ─────────╮                         │     Collapsed     │    Exclusive?  Option A   ╭─ script ──────────╮   ╭─ receive ─────────╮
-     ( )───────▶│        Task       │──▶│     User task     │──▶│    Service task   │──────────▶(◎)──────────▶│     subprocess    │──────▶<X>────────────────▶│    Script task    │─┬▶│    Receive task   │──────▶(●)
- Start event    ╰───────────────────╯   ╰───────────────────╯   ╰───────────────────╯    Intermediate event   │                   │        │                  ╰───────────────────╯ │ ╰───────────────────╯    End event
-                                                                     ·                                        ╰────────[+]────────╯        │                                        │
-                                                                     ·                                                                     │                                        │
-                                                                ┌                                                                          │                                        │
-                                                                │  A note explains                                                         │                  ╭─ send ────────────╮ │
-                                                                │       a step                                                             └─────────────────▶│     Send task     │─┘
-                                                                │                                                                                             ╰───────────────────╯
-                                                                └
+                                                                        Common elements
+               ╭─────────╮    ╭─ user ────╮    ╭─ service ────╮                 ╭─────────────╮ Exclusive?         ╭─ script ────╮    ╭─ manual ────╮
+  (message)───►│  Task   ├───►│ User task ├───►│ Service task ├───►((timer))───►│  Collapsed  ├───►<X>─ Option A ─►│ Script task ├───►│ Manual task ├───►(●)
+Message start  ╰─────────╯    ╰───────────╯    ╰──────────────╯       Wait      │ sub-process │     /              ╰─────────────╯    ╰─────────────╯ End event
+                                                      ·                         ╰─────[+]─────╯     │                                        ▲
+                                                      ·                                             │               ╭─ send ────╮            │
+                                           [ A note explains a step                                 └ Otherwise ───►│ Send task ├────────────┘
+                                                                                                                    ╰───────────╯

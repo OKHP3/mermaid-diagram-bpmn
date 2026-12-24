@@ -23,7 +23,8 @@
  *   4. Add at least one fixture test in `__tests__/bpmn-lint.test.ts`.
  */
 
-import type { BpmnDb } from './bpmn-db';
+import { isActivity } from './bpmn-db';
+import type { BpmnDb, BpmnNode } from './bpmn-db';
 
 // ── Warning codes ─────────────────────────────────────────────────────────────
 
@@ -32,9 +33,7 @@ import type { BpmnDb } from './bpmn-db';
  * Each code maps to exactly one lint rule.
  */
 export type LintWarningCode =
-  /** A pool block declares no lanes — swimlane structure is empty. */
-  | 'POOL_NO_LANES'
-  /** A gateway has fewer than 2 outgoing flows — branching has no effect. */
+  /** A gateway neither splits nor joins the flow. */
   | 'GATEWAY_SINGLE_OUTFLOW'
   /** The process has tasks or gateways but no start event. */
   | 'NO_START_EVENT'
@@ -67,12 +66,12 @@ export interface LintWarning {
   /** Human-readable advisory message for display in the Playground UI. */
   readonly message: string;
   /**
-   * ID of the pool or node the warning relates to, if applicable.
+   * ID of the node the warning relates to, if applicable.
    * Absent for process-level warnings (e.g. NO_START_EVENT).
    */
   readonly nodeId?: string;
   /**
-   * 1-based physical source line of the related pool or node, when available.
+   * 1-based physical source line of the related node, when available.
    * Absent for process-level warnings and programmatically constructed diagrams.
    */
   readonly sourceLine?: number;
@@ -82,46 +81,31 @@ export interface LintWarning {
 
 type LintRule = (db: BpmnDb) => LintWarning[];
 
-// ── Rule implementations ──────────────────────────────────────────────────────
+/** An activity or a gateway: a diagram of nothing but events needs neither a start nor an end. */
+const isWork = (node: BpmnNode) => isActivity(node) || node.kind === 'gateway';
 
-/**
- * POOL_NO_LANES
- *
- * A pool block with no lane declarations is legal syntax but produces a
- * featureless container that adds visual noise without conveying any
- * responsibility assignments. Pools exist to partition a process into
- * swimlanes; a laneless pool is almost always an authoring error.
- */
-const rulePoolNoLanes: LintRule = (db) =>
-  db.getPools()
-    .filter((pool) => pool.laneIds.length === 0)
-    .map((pool) => ({
-      code: 'POOL_NO_LANES' as const,
-      message: `Pool "${pool.label}" has no lane declarations. Add at least one lane block to structure tasks into swimlanes, or remove the pool block.`,
-      nodeId: pool.id,
-      sourceLine: pool.sourceLine,
-    }));
+// ── Rule implementations ──────────────────────────────────────────────────────
 
 /**
  * GATEWAY_SINGLE_OUTFLOW
  *
- * XOR, OR, and AND gateways are routing constructs — they exist to branch a
- * flow between two or more alternative paths. A gateway with fewer than two
- * outgoing flows does not branch anything and is almost always an authoring
- * error (a missing second branch) or a node that should be a task instead.
+ * A gateway splits one path into several, or joins several into one. With one
+ * way in and one way out it does neither, and most often a branch is missing.
+ * Several ways in and one way out is a join, which is correct.
  */
 const ruleGatewaySingleOutflow: LintRule = (db) => {
-  const flows = db.getFlows();
+  const flows = db.getFlows().filter((f) => f.kind === 'sequence' || f.kind === 'conditional' || f.kind === 'default');
   return db.getNodes()
     .filter((n) => n.kind === 'gateway')
     .flatMap((gw) => {
       const outCount = flows.filter((f) => f.source === gw.id).length;
-      if (outCount >= 2) return [];
+      const inCount = flows.filter((f) => f.target === gw.id).length;
+      if (outCount >= 2 || (outCount === 1 && inCount >= 2)) return [];
       return [{
         code: 'GATEWAY_SINGLE_OUTFLOW' as const,
-        message:
-          `Gateway "${gw.label || gw.id}" has ${outCount === 0 ? 'no' : 'only one'} outgoing flow. ` +
-          `Add a second branch to create a meaningful route, or replace the gateway with a task.`,
+        message: outCount === 0
+          ? `Gateway "${gw.label || gw.id}" has no outgoing flow, so the process stops there. Add the paths that leave it.`
+          : `Gateway "${gw.label || gw.id}" has one way in and only one outgoing flow, so it decides nothing. Add the other path, or remove the gateway.`,
         nodeId: gw.id,
         sourceLine: gw.sourceLine,
       }];
@@ -131,17 +115,12 @@ const ruleGatewaySingleOutflow: LintRule = (db) => {
 /**
  * NO_START_EVENT
  *
- * BPMN requires every process to have a well-defined entry point. A diagram
- * that contains executable elements (tasks, gateways) without a start event
- * is missing its trigger and cannot be understood as a complete process.
- *
- * This rule only fires when the diagram has at least one task or gateway node;
- * a diagram with only events (e.g. a pure event chain) is exempt.
+ * BPMN lets an author leave out the start event, but a reader then has to guess
+ * what sets the process off.
  */
 const ruleNoStartEvent: LintRule = (db) => {
   const nodes = db.getNodes();
-  const hasExecutable = nodes.some((n) => n.kind === 'task' || n.kind === 'gateway');
-  if (!hasExecutable) return [];
+  if (!nodes.some(isWork)) return [];
   const hasStart = nodes.some((n) => n.kind === 'event' && n.position === 'start');
   if (hasStart) return [];
   return [{
@@ -153,17 +132,12 @@ const ruleNoStartEvent: LintRule = (db) => {
 /**
  * NO_END_EVENT
  *
- * A process without a defined termination point is structurally incomplete.
- * Without an end event the diagram cannot clearly communicate where each
- * process path concludes.
- *
- * This rule only fires when the diagram has at least one task or gateway node;
- * a diagram with only events is exempt.
+ * BPMN lets an author leave out the end event, but a reader then cannot tell a
+ * finished path from an unfinished drawing.
  */
 const ruleNoEndEvent: LintRule = (db) => {
   const nodes = db.getNodes();
-  const hasExecutable = nodes.some((n) => n.kind === 'task' || n.kind === 'gateway');
-  if (!hasExecutable) return [];
+  if (!nodes.some(isWork)) return [];
   const hasEnd = nodes.some((n) => n.kind === 'event' && n.position === 'end');
   if (hasEnd) return [];
   return [{
@@ -184,7 +158,6 @@ const RULES: LintRule[] = [
   ruleNoStartEvent,
   ruleNoEndEvent,
   ruleGatewaySingleOutflow,
-  rulePoolNoLanes,
 ];
 
 // ── Public API ────────────────────────────────────────────────────────────────

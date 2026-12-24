@@ -445,10 +445,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
             >
               Replit
             </a>
-            <span className="text-muted-foreground/30" aria-hidden="true">·</span>
+            <span aria-hidden="true">·</span>
             <Link
               href="/privacy"
-              className="text-muted-foreground/60 hover:text-foreground transition-colors"
+              className="forge-footer-slug underline underline-offset-2"
               data-testid="link-privacy-notice"
             >
               Privacy

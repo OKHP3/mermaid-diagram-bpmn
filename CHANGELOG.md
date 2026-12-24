@@ -9,41 +9,97 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
-### Added
-- User guide in `docs/guide/`: quick start, syntax with a drawing for each construct, plugin embedding, process capture, troubleshooting and a one-page agent reference. Every complete example is parsed by a test.
-- `llms.txt` at the site root, an index of the guide for AI agents.
-- `.gitattributes` and `.editorconfig`: text is stored with LF line endings on every platform.
-- `docs/skill-ownership.md` and `pnpm run check:skill-mirror`, which compares the BP-SKILL packages with their mirror in `OKHP3/skillz`.
-- `bpmn-layout.ts`: lane-aware layered layout. All lanes and pools share one set of columns. Sequence flows advance the column, and a message receiver sits at or after its sender.
-- Orthogonal flow routing through channels between rows and columns, with separate tracks for flows that share a channel. A flow never passes through a node, and unrelated flows are kept off each other's lines.
-- Separate connection points on a task edge that flows both enter and leave, so an arriving message never runs along a departing one.
-- Wrapped labels in tasks, annotations, pool and lane headers, on flows, and beside events and gateways. Shapes, rows and columns grow to fit the text. No label is truncated.
-- `bpmn-text.ts`: the Mermaid 13 text format (`format: 'ascii'`) draws the diagram in character cells with pools, lanes, typed tasks, gateways, arrowheads, dotted message flows and branch labels. Unicode by default, 7-bit ASCII on request, with East Asian wide characters kept in column.
-- Layout invariant tests for the ten canonical examples, ten harder diagrams and 400 seeded random diagrams, plus a pinned text drawing.
+---
 
-### Fixed
-- The skill validator `validate-bpmn-beta.mjs` now accepts `intermediate`, `subprocess`, `note`, the `---` association and one unlabeled default flow at an exclusive gateway. It rejected all of them while the parser accepted them.
-- Two handoffs that cross between the same pair of rows no longer share a stretch of line. One of them now steps through the channel between the rows, so the two cross once.
-- Return flows from two rows of one column no longer share a stub in the channel between those rows. Row channels now order their tracks the way column channels do.
-- A gateway corner that receives a return no longer also sends a branch: the branch leaves through the side.
-- Opposite flows between two shapes run as two parallel lines. A flow that travels down attaches right of center, one that travels up left of it. This applies to events and gateways as well as tasks.
-- A flow label that wraps to several lines reserves its height above the row or channel it sits on. It no longer runs outside the drawing or over the row above.
-- The text format prints a title only when the source sets one.
+## [0.2.0] - not yet published
+
+Needs Mermaid 13. The syntax of valid files has not changed. Files with lines that the old parser skipped
+in silence now fail with a message, which is the reason for the new minor version (DEC-028).
+
+### Added
+- **Mermaid 13.** The plugin implements the `DiagramPlugin` contract and runs without a browser.
+- **The rest of the descriptive element set** (DEC-026): triggers on events, throwing and boundary events,
+  manual and rule tasks, call activities, expanded sub-processes, event-based and complex gateways, data
+  objects, data stores, groups, directed associations, and messages to or from a whole pool.
+- **Markers on activities** (DEC-030): `loop`, `parallel`, `sequential` and `compensation` after the label. A call
+  can have contents, and `call:user` and its like run a single task that is defined elsewhere.
+- Chained flows, labels on every kind of flow, a drawn `title`, and ids and labels in any script.
+- **Both spellings of `bpmn-beta`** are read: this project's, and the one proposed for Mermaid itself (DEC-027).
+- **Ways to load it:** a lazy entry of half a kilobyte, a script-tag build, and a manifest, so that
+  `mermaid render --plugin` and `@mermaid-js/plugin-autoload` find the package.
+- **Editor support:** mistakes while you type, completion, hover, rename and an outline, in any editor that
+  runs Mermaid's language server with plugins allowed, for `.mmd` files and for diagrams inside Markdown.
+- **Names for screen readers** on every element and connector, such as "Sequence flow from Review request to Approved?".
+- Options under `bpmn`: `fontSize`, `rankSpacing`, `nodeSpacing` and `useMaxWidth`.
+- **The drawing as text.** `mermaid render --format ascii` draws the process in characters, for terminals, code
+  comments and pull requests. Where that is wider than asked for, it prints a list of the same facts instead.
+  The playground copies it with one button. (DEC-029)
+- Warnings for diagrams that draw but break a rule of BPMN: messages to a gateway or to an event that cannot
+  receive one, flows into data objects, boundary events that lead nowhere, default flows with no alternative.
+- The playground lists every error, takes you to each one, and keeps the last correct drawing while you type.
+- **A map for agent skills.** `okhp3-visual-process-modeling` 0.4.0 can draw a skill's workflow in its `SKILL.md`, and
+  `check-skill-map.mjs` fails when the drawing and the skill's step files no longer agree.
+- Four canonical examples: an insurance claim, a payment with a retry, an event-based gateway, and a refund
+  that a person and an AI agent handle together.
+- A user guide in `docs/guide/`: quick start, the syntax with a drawing for each construct, embedding, process
+  capture, troubleshooting, and one page for agents. A test parses every complete example in it.
+- `llms.txt` at the site root, an index of the guide for AI agents.
+- `docs/skill-ownership.md` and `pnpm run check:skill-mirror`, which compares the process skills with their copies
+  in `OKHP3/skillz`. Text files are stored with LF line endings on every platform.
+- The 22 reference models of the BPMN Model Interchange Working Group, written in `bpmn-beta`, as tests. The
+  [coverage page](app/docs/conformance.md) says what each one needs that this language cannot write (DEC-031).
 
 ### Changed
-- Events follow BPMN: a start event is one thin ring, an intermediate event a thin double ring, an end event one thick ring. The tinted inner disc of the start event and the second ring of the end event are gone.
-- Text annotations draw the BPMN open bracket instead of a folded-corner note.
-- Send tasks show a filled envelope and receive tasks an open one. Collapsed subprocesses show the boxed plus marker.
-- Message flows start with an open circle and end with an open arrowhead. Default flows keep their slash.
-- Pool and lane names read bottom to top in a narrow header. Pools share one width, and lanes fill their pool.
-- Gateway labels sit above the diamond and move below when a flow leaves through the top.
-- Default shape sizes: tasks 132 by 64, events 36, gateways 48.
-- The workbench renderer and the Mermaid 13 plugin draw every flow as one path with its own arrowhead. The workbench no longer uses shared SVG marker ids.
-- The host demo shows diagrams at their natural size and the process text in a fixed-width block.
-- Refreshed the Linux visual baselines, including pages whose baselines predated the current navigation.
+- **Messages and associations reach the element inside an expanded sub-process.** They used to stop at its
+  border, and a message from inside it to a whole pool was not drawn at all.
+- Notes and data written outside the lanes stand with the element they are connected to, not in a lane without a name.
+- A call activity shows the plus of a collapsed activity, and boundary events no longer cover such markers.
+- Long words break after a hyphen or a slash first.
+- **Every line is either understood or reported.** Errors carry a line, a column and, where one is likely, the
+  correction. One pass finds them all.
+- **New layout.** Time reads left to right across all lanes and pools. Connectors are orthogonal and go around
+  shapes instead of through them. Labels wrap and are never cut off. Where branches leave a gateway as one line,
+  each name stands on the part that belongs to its own branch. Two messages between the same shapes, such as a
+  question and its answer, run next to each other. Pools share one width, and their names read from bottom to top
+  in a narrow header.
+- **Corrected notation:** one ring for start events, one thick ring for end events, a filled envelope for send
+  tasks, a plain circle for inclusive gateways, an open bracket for notes, a circle at the start of a message.
+- The playground and the plugin draw from the same scene, so they always show the same diagram.
+- Colors come from the same theme variables as Mermaid's flowcharts. Every built-in theme works, `auto` included.
+- The peer range is `^13.0.0`. It used to be one exact version.
 
-### Removed
-- `truncateLabel`, `taskMarkerSvg`, `gatewayMarkerSvg` and the truncation constants from `bpmn-shapes.ts`.
+### Fixed
+- Messages to a boundary event that ended at the task it stands on.
+- Steps, flows and labels that disappeared without a message: misspelled keywords, single-dash arrows, labels
+  written as `-->|yes|`, elements outside lanes, and messages to a pool.
+- Advice in the playground that called join gateways and pools without lanes mistakes.
+- Outlines, small text and buttons on the site that were too faint, and pages that scrolled sideways on a phone.
+
+### Process skills
+- The skills teach the current language, and their checks agree with the plugin's for this project's spelling of it.
+- The validation suite runs the PIR and PNS validators and reads the diagram itself. It compares activity names with
+  the diagram's tasks. The decision-model check is separate.
+- The publication script asks for the suite's report and refuses a PIR, PNS or diagram that changed after it. No score
+  says ready for a file its validator rejects.
+- What one step writes, the next one reads. Decisions, exceptions and open questions arrive in the SOP, and the SOP
+  states a condition on a step only where the PNS does. A decision outcome can end the process with `end`.
+- Gap analysis, future state, question plan and decision model scripts read the whole file. They used to keep only
+  the process ID and report on an empty process.
+- The publication script writes `MANIFEST.yaml` and `APPROVALS.yaml`. It used to print a count.
+- A YAML file that cannot be read stops with the line number. All skills read one PNS shape, and older spellings still work.
+- Every script starts on Windows, in folders with a space in the name, and through links.
+- Four canonical examples that showed incorrect BPMN: default flows leaving a task with only one way out, a
+  message leaving a gateway, and service tasks that send messages.
+
+---
+
+## [0.1.1] - 2026-08-06
+
+### Changed
+- The npm package declares `sideEffects: false`.
+
+This version uses the older plugin API. It needs Mermaid 12.4.1 or earlier. Its peer range (`>=10.0.0`) also
+admits Mermaid 13, where it fails with `plugin.parse is not a function`.
 
 ---
 

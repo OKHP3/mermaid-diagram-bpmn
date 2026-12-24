@@ -3,61 +3,67 @@
   "pluginPackage": "@okhp3/mermaid-diagram-bpmn",
   "pluginVersion": "0.2.0",
   "mermaidVersionTarget": "13.0.0",
-  "mermaidCompatRange": "13.0.0",
-  "generatedDate": "2026-12-22",
+  "mermaidCompatRange": "^13.0.0",
+  "generatedDate": "2026-12-24",
   "evidenceTiers": [
     {
       "id": "playground-renders",
-      "claim": "React Playground renders supported DSL syntax",
-      "evidence": "868 tests across 47 files passed on Linux in CI run 41567449202, November 3, 2026",
+      "claim": "The playground draws every documented element",
+      "evidence": "1,673 unit and integration tests in 70 files passed on Linux on December 24, 2026",
       "tier": "confirmed"
     },
     {
       "id": "mermaid-integration",
-      "claim": "Historical Mermaid 12 integration",
-      "evidence": "Mermaid 12.2.0 source integration and 12 packed-plugin smoke assertions passed in CI run 41567449202, November 3, 2026",
+      "claim": "Mermaid 13 integration (0.2.0 source, not on npm)",
+      "evidence": "Tests against mermaid@13.0.0 passed on December 23, 2026, and so did 29 checks of the packed package in a clean install: browser, Node, script tag, command line and plugin discovery",
       "tier": "supported"
     },
     {
       "id": "e2e-browser",
-      "claim": "Historical Mermaid 12 browser checks on Linux",
-      "evidence": "CI run 41567449202 passed 93 Chromium, 88 Firefox, and 88 WebKit browser cases on November 3, 2026; native Windows/macOS and assistive technology remain separate",
+      "claim": "Mermaid 13 browser checks on Linux",
+      "evidence": "150 Chromium, 122 Firefox and 122 WebKit cases passed on December 23, 2026. Windows and macOS browsers have not been tested",
       "tier": "browser-verified"
+    },
+    {
+      "id": "editor-support",
+      "claim": "Editor support through the Mermaid language server",
+      "evidence": "The packed 0.2.0 package gave errors, hover, definition, rename, completion and outline over the protocol with @mermaid-js/language-server 13.0.0 on December 23, 2026. No editor was tested by hand",
+      "tier": "supported"
     },
     {
       "id": "accessibility",
       "claim": "WCAG 2.2 AA accessibility gate",
-      "evidence": "axe-core checks and Playwright visual/mobile assertions pass; contrast, touch, and complete keyboard work-surface behavior remain unproven (2026-08-22)",
+      "evidence": "Automated rules (axe-core) found nothing on 19 pages in both themes, and no page scrolls sideways at 360 px, on December 23, 2026. Nobody has tested it with a screen reader",
       "tier": "provisional"
     },
     {
       "id": "theme-binding",
-      "claim": "Live theme-variable binding (FR-018)",
-      "evidence": "bpmn-plugin-integration.test.ts FR-018 block supplies resolved themeVariables at render time; reviewed 2026-08-22",
+      "claim": "Colors come from the Mermaid theme (FR-018)",
+      "evidence": "bpmn-plugin-integration.test.ts changes theme variables at render time and checks the drawing, theme \"auto\" included; December 23, 2026",
       "tier": "supported"
     },
     {
       "id": "bundle-size",
-      "claim": "Plugin bundle size < 200 kB gzip NFR",
-      "evidence": "ESM: 20.08 kB / 5.94 kB gzip; CJS: 16.78 kB / 5.44 kB gzip — plugin build on 2026-08-22",
+      "claim": "Plugin bundle size < 50 kB gzip",
+      "evidence": "index.mjs 46.7 kB, index.cjs 41.2 kB, script-tag file 41.1 kB, lazy entry 0.5 kB, all gzip; plugin build on December 23, 2026",
       "tier": "supported"
     },
     {
       "id": "npm-published",
-      "claim": "Legacy 0.1.1 package published to npm registry",
-      "evidence": "npm registry version endpoint returned HTTP 200 for 0.1.1 and packed install smoke passed 12/12 on 2026-08-22",
+      "claim": "Version 0.1.1 is on npm, for Mermaid 12.4.1 and earlier",
+      "evidence": "It installs next to Mermaid 13 without a warning, and every diagram then fails with \"plugin.parse is not a function\" (reproduced on December 23, 2026). Version 0.2.0 fixes that and is not published yet",
       "tier": "supported"
     },
     {
       "id": "visual-regression",
       "claim": "Pixel-diff visual regression blocks PRs on unexpected layout change",
-      "evidence": "Playwright visual spec with 17 Linux/Chromium baselines and 2–3% thresholds; source/CI configuration reviewed 2026-08-22",
+      "evidence": "Playwright visual spec with 23 Linux/Chromium baselines and 2 to 3% thresholds; baselines renewed and looked at on December 23, 2026",
       "tier": "supported"
     },
     {
       "id": "bp-skill-validator",
-      "claim": "BP-SKILL validator passes 15 core + 3 supplemental packages",
-      "evidence": "pnpm run skill:test 196/196, skill:validate 235/235, eval:run 14/14 on 2026-08-22",
+      "claim": "BP-SKILL validator passes 15 core + 4 supplemental packages",
+      "evidence": "pnpm run skill:test 273/273, skill:validate 267/267, eval:run 14/14 on December 23, 2026",
       "tier": "supported"
     }
   ]

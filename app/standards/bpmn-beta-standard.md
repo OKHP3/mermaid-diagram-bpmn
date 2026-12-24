@@ -14,10 +14,10 @@ This project has two co-equal hard requirements. **Failure on either side produc
 
 | Standard | Authority | Current state | Acceptance target |
 |---|---|---|---|
-| **Mermaid rendering** | Mermaid `registerExternalDiagrams()` API | React playground and source-level External Diagram adapter exist | Plugin renders through `registerExternalDiagrams()` and `mermaid.render()` in supported Mermaid hosts |
-| **BPMN 2.0.2 notation** | OMG BPMN 2.0.2 Formal Specification — Descriptive Conformance Sub-Class | Supported elements are rendered as BPMN notation, with experimental pool/lane/message routing | Supported elements match the spec notation or cite an explicit decision-log exception |
+| **Mermaid rendering** | Mermaid 13 `DiagramPlugin` contract | The source plugin and the playground draw the same scene | Plugin renders through `registerPlugins()` and `mermaid.render()` on `mermaid@13.0.0` |
+| **BPMN 2.0.2 notation** | OMG BPMN 2.0.2 Formal Specification: Descriptive Conformance Sub-Class | Elements in the documented subset are drawn in BPMN notation | Supported elements match the spec notation or cite an explicit decision-log exception |
 
-When these two requirements create tension, open a `docs/decisions.md` entry and document the trade-off explicitly. Do not silently favor one over the other.
+When these two requirements create tension, open a `app/docs/decisions.md` entry and document the trade-off explicitly. Do not silently favor one over the other.
 
 ---
 
@@ -36,12 +36,12 @@ When these two requirements create tension, open a `docs/decisions.md` entry and
 
 | Resource | Location |
 |---|---|
-| Plugin contract | `src/lib/bpmn-plugin.ts` |
+| Plugin contract | `app/src/lib/bpmn-plugin.ts` |
 | Compatibility reference | `docs/mermaid-compatibility.md` |
 | Mermaid API docs | https://mermaid.js.org |
-| Detector key | `DETECTOR_KEY` in `bpmn-detector.ts` |
+| Detector key | `DETECTOR_KEY` in `app/src/lib/bpmn-detector.ts` |
 
-This project targets a documented BPMN 2.0 descriptive process-modeling subset. Any element outside that target requires a `docs/decisions.md` entry before implementation.
+This project targets a documented BPMN 2.0 descriptive process-modeling subset. Any element outside that target requires a `app/docs/decisions.md` entry before implementation.
 
 ---
 
@@ -78,29 +78,30 @@ Never use:
 
 ## 2. Architecture standard
 
-### 2.1 Pipeline immutability
+### 2.1 Pipeline
 
-The five-stage pipeline is fixed. Stages must not be collapsed, merged, or bypassed:
+The stages are fixed. They must not be merged or bypassed:
 
 ```text
-detect → parse → layout → render → styles
+detect → parse → layout → scene → output
 ```
 
 | Stage | Module | Input | Output |
 |---|---|---|---|
 | Detect | `bpmn-detector.ts` | Raw text | `boolean` |
-| Parse | `bpmn-parser.ts` | Raw text | `BpmnDb` |
-| Layout | `bpmn-layout.ts` | `BpmnDb` | `BpmnLayout` |
-| Render | `bpmn-renderer.tsx` or `bpmn-plugin.ts` | `BpmnDb` + `BpmnLayout` | SVG |
-| Style | `bpmn-styles.ts` | `BpmnThemeOptions` | CSS string |
+| Parse | `bpmn-parser.ts` (`parseSource`, `parse`) | Raw text | `BpmnDb`, issues, symbols, spans |
+| Validate | `bpmn-validate.ts` | `BpmnDb` | BPMN warnings |
+| Layout | `bpmn-layout.ts` and `bpmn-router.ts` | `BpmnDb` | `BpmnLayout` |
+| Scene | `bpmn-scene.ts` | `BpmnDb` + `BpmnLayout` | Drawing primitives |
+| Output | `bpmn-plugin.ts` or `bpmn-renderer.tsx` | Scene | SVG |
+
+`bpmn-scene.ts` alone decides what an element looks like (DEC-028). `bpmn-styles.ts` builds the
+playground's stylesheet from the scene's `PAINT` table.
 
 ### 2.2 BpmnDb as canonical store
 
-All data flows through `BpmnDb`. No data structure may pass between pipeline stages except:
-
-- `BpmnDb` instance between parse → layout → render
-- `BpmnLayout` instance between layout → render
-- `BpmnThemeOptions` between style → render
+The model between parse, layout and scene is a `BpmnDb`. The plugin passes it between host stages
+as a plain object that can cross a worker boundary.
 
 ### 2.3 No bpmn-js dependency
 
@@ -116,103 +117,81 @@ All parsing, layout, and rendering must run in the browser with no server round-
 
 ### 2.6 Mermaid plugin contract
 
-The plugin must maintain a valid External Diagram Definition object in `bpmn-plugin.ts`:
+`bpmn-plugin.ts` exports one Mermaid 13 `DiagramPlugin`:
 
 ```ts
-{
-  id: DETECTOR_KEY,       // 'BPMNDiagram'
-  detector: detect,       // (text, config?) => boolean
-  loader: async () => ({
-    id: DETECTOR_KEY,
-    diagram: {
-      db,                 // BpmnDb instance
-      renderer: { draw }, // (text, id, version, obj) => void | Promise<void>
-      parser: parserDef,  // { parse(text): void; yy: db }
-      styles,
-    },
-  }),
-}
+export const bpmnPlugin: Plugin = {
+  kind: 'diagram',
+  id: DETECTOR_KEY,          // 'BPMNDiagram'
+  configSection: 'bpmn',
+  configDefaults: { useMaxWidth: true },
+  detector: detect,
+  layoutKind: 'custom',
+  formats: ['svg', 'ascii'],
+  parse,                     // returns a model and diagnostics with ranges
+  labels,
+  layout,
+  render,                    // writes through the host's SVG writer
+  ascii,                     // the text view
+};
 ```
+
+No stage may need a DOM. The host escapes text and owns the theme.
+
+`bpmn-language.ts` is the editor facet. It shares `bpmn-analyze.ts` with the plugin, so both report
+the same problems.
 
 ---
 
 ## 3. DSL standard
 
-### 3.1 Header
-
-Every `bpmn-beta` diagram must start with the keyword `bpmn-beta` on the first non-blank, non-comment line. The detector/parser must tolerate or strip:
-
-- YAML front matter (`--- ... ---`)
-- Mermaid init directives (`%%{...}%%`)
-- Line comments (`%%...`)
-
-### 3.2 Node ID rules
-
-- Must be unique within a diagram.
-- Must match `[a-zA-Z][a-zA-Z0-9_]*`.
-- Must not be a reserved keyword.
-
-### 3.3 Node types
-
-| Keyword | Kind | Subtype | Visual |
-|---|---|---|---|
-| `start` | event | start | Thin circle |
-| `end` | event | end | Thick circle |
-| `task` | task | none | Rounded rect |
-| `task:user` | task | user | Person marker |
-| `task:service` | task | service | Gear marker |
-| `task:script` | task | script | Script marker |
-| `task:receive` | task | receive | Envelope marker |
-| `task:send` | task | send | Filled envelope |
-| `xor` | gateway | xor | Diamond + X |
-| `and` | gateway | and | Diamond + + |
-| `or` | gateway | or | Diamond + O |
-
-### 3.4 Flow operators
-
-| Syntax | Kind | Notes |
-|---|---|---|
-| `A --> B` | sequence | Standard sequence flow |
-| `A --> B: "label"` | conditional | Label is the condition expression; this is the current parser syntax |
-| `A ==> B` | default | Slash marker on source side |
-| `A ~~> B` | message | Dashed line; top-level only |
-
-Do not document `A -->|"label"| B` as canonical syntax unless the parser is explicitly changed to support it.
-
-### 3.5 Message flow constraint
-
-Message flows (`~~>`) must be declared at the top level of the diagram. A parser error must be thrown if `~~>` appears inside a `pool` or `lane` block:
+The [DSL specification](../docs/dsl-spec.md) is the full definition of the language. This section is
+a summary that stands on its own, because the process handoff package ships this file to agents
+without the specification.
 
 ```text
-ParseError: Line N: message flows (~~>) must be declared at the top level, not inside a pool or lane block
-```
+bpmn-beta
+accTitle: Order check
 
-### 3.6 Pool and lane blocks
-
-```text
-pool <id> "<label>" {
-  lane <id> "<label>" {
-    <node declarations>
+pool shop "Web Shop" {
+  lane sales "Sales" {
+    start:message s1 "Order received"
+    task:user t1 "Check order"
+    xor g1 "In stock?"
+    task:service t2 "Reserve goods"
+    task:send t3 "Decline order"
+    end e1 "Reserved"
+    end e2 "Declined"
   }
+  s1 --> t1 --> g1
+  g1 --> t2: "yes"
+  g1 ==> t3: "no"
+  t2 --> e1
+  t3 --> e2
 }
+
+pool customer "Customer"
+customer ~~> s1: "order"
 ```
 
-Rules:
-
-- Pool IDs and lane IDs must be unique across the diagram.
-- Lanes must be directly inside a pool block.
-- Nested lanes are not supported.
-- Message flows that cross pool boundaries must be declared outside all pool blocks.
-- Pool and lane rendering remains experimental until routing is deterministic.
-
-### 3.7 Directives
-
-| Keyword | Purpose |
+| Topic | Rule |
 |---|---|
-| `accTitle: <text>` | Accessibility title, emitted as SVG `<title>` |
-| `accDescr: <text>` | Accessibility description, emitted as SVG `<desc>` |
+| Header | The first statement is `bpmn-beta`. Front matter, directives and `%%` comments may come before it |
+| Statements | `<keyword>[:<type>] <id> "<label>"`, or a flow. One per line |
+| Ids | Unique letters, digits, `_` and `-` between them |
+| Events | `start`, `intermediate`, `throw`, `end`; `boundary:<trigger> <id> "<label>" on <activityId> [non-interrupting]` |
+| Triggers | `message`, `timer`, `conditional`, `signal`, `error`, `escalation`, `link`, `terminate`, `cancel`, `compensation`, `multiple`, `parallel-multiple`. Not every trigger is allowed in every position |
+| Activities | `task`, `task:user`, `task:service`, `task:script`, `task:send`, `task:receive`, `task:manual`, `task:rule`, `subprocess` and `call` (with or without `{ }`), `call:task`, `call:user`, `call:manual`, `call:script`, `call:rule` |
+| Markers | After the label of an activity: one of `loop`, `parallel`, `sequential`, and `compensation` |
+| Gateways | `xor`, `and`, `or`, `event-gateway`, `complex` |
+| Data and artifacts | `data`, `data:input`, `data:output`, `data:collection`, `store`, `note`, `group <id> "<label>" { }` |
+| Flows | `-->` sequence, `--> ...: "label"` conditional, `==>` default, `~~>` message, `---` association, `..>` directed association |
+| Pools and lanes | `pool <id> "<label>" { lane <id> "<label>" { } }`, one level of lanes. A pool may have no block |
+| Message flows | Between pools only, outside every block, never on a gateway |
+| Directives | `title`, `accTitle:`, `accDescr:` or `accDescr { }` |
 
-No other directives are supported in v1.
+Every line is either understood or reported, with line and column, in one pass (DEC-028). A syntax
+change needs a decision-log entry, the specification, examples and parser tests.
 
 ---
 
@@ -220,52 +199,31 @@ No other directives are supported in v1.
 
 ### 4.1 CSS class names
 
-All SVG shapes must use `.bpmn-*` class names. Avoid inline `style` attributes on rendered shapes.
+Every shape carries a `bpmn-*` class. The list and the inks for each class are the `PAINT` table in
+`bpmn-scene.ts`. Do not add a class without a `PAINT` entry. The families are:
 
-| Class | Element |
+| Prefix or class | Draws |
 |---|---|
-| `.bpmn-event` | Start event circle |
-| `.bpmn-event-inner` | Inner ring of an intermediate event |
-| `.bpmn-event-end` | End event circle |
-| `.bpmn-task` | Task rectangle |
-| `.bpmn-task-marker` | Task type marker shapes |
-| `.bpmn-gateway` | Gateway diamond |
-| `.bpmn-gateway-marker` | XOR/AND marker lines |
-| `.bpmn-gateway-or-marker` | OR marker circle/lines |
-| `.bpmn-pool` | Pool container border |
-| `.bpmn-pool-header` | Pool header fill |
-| `.bpmn-lane` | Lane border |
-| `.bpmn-lane-header` | Lane header fill |
-| `.bpmn-flow-sequence` | Sequence flow line |
-| `.bpmn-flow-conditional` | Conditional flow line |
-| `.bpmn-flow-default` | Default flow line |
-| `.bpmn-flow-message` | Message flow line |
-| `.bpmn-flow-association` | Association line, planned |
-| `.bpmn-arrow` | Filled arrowhead |
-| `.bpmn-arrow-open` | Open arrowhead for message flow |
-| `.bpmn-slash` | Default flow slash marker |
-| `.bpmn-text` | Node labels |
-| `.bpmn-text-muted` | Flow labels |
-| `.bpmn-text-label` | Pool/lane header labels |
+| `.bpmn-pool`, `.bpmn-pool-header`, `.bpmn-lane`, `.bpmn-group`, `.bpmn-frame` | Containers |
+| `.bpmn-task`, `.bpmn-call`, `.bpmn-data`, `.bpmn-annotation` | Activities, data and notes |
+| `.bpmn-event*` | Event rings, including `-end`, `-inner` and `-waiting` (non-interrupting) |
+| `.bpmn-gateway*` | Gateway diamonds, markers and rings |
+| `.bpmn-marker*`, `.bpmn-subprocess-marker` | Task and event markers |
+| `.bpmn-flow-sequence`, `-conditional`, `-default`, `-message`, `-association` | Connectors |
+| `.bpmn-arrow`, `-open`, `-line`, `.bpmn-message-start`, `.bpmn-condition`, `.bpmn-slash` | Connector ends |
+| `.bpmn-chip`, `.bpmn-text*`, `.bpmn-title` | Label backgrounds and text |
 
 ### 4.2 SVG accessibility
 
-Every rendered SVG must emit:
+The plugin's root `<svg>` carries `role="img"`, `aria-labelledby` pointing at a `<title>`
+(`accTitle`, else `title`, else `BPMN diagram`) and `aria-describedby` pointing at a `<desc>`
+(`accDescr`, else a count of elements and connections). Each item is a group with its own
+`aria-label`. The playground uses a labelled group so that interactive nodes stay reachable.
 
-- `role="img"` on the root `<svg>` element.
-- `aria-labelledby="${id}-title ${id}-desc"` on the root `<svg>` element.
-- `<title id="${id}-title">` with the `accTitle` value, or `BPMN Diagram` fallback.
-- `<desc id="${id}-desc">` with the `accDescr` value.
+### 4.3 No shared ids
 
-### 4.3 Marker ID scoping
-
-Arrow and slash marker IDs in `<defs>` must be scoped with the diagram ID to prevent conflicts when multiple diagrams appear on the same page:
-
-```text
-${diagramId}-arrow
-${diagramId}-arrow-msg
-${diagramId}-slash
-```
+Arrowheads and slashes are drawn as paths and polygons, not as SVG `<marker>` references, so two
+diagrams on one page cannot collide.
 
 ---
 
@@ -273,16 +231,20 @@ ${diagramId}-slash
 
 ### 5.1 Theme variable mapping
 
-When running inside Mermaid, the styles function must read from Mermaid theme variables, not static site constants.
+Inside Mermaid, colors come from the host theme, from the same variables as flowcharts:
 
-| BpmnThemeOptions key | Mermaid themeVariables source | Fallback |
-|---|---|---|
-| `primaryColor` | `themeVariables.primaryColor` | `#1890ff` |
-| `lineColor` | `themeVariables.lineColor` | `#333333` |
-| `mainBkg` | `themeVariables.mainBkg` | `#ffffff` |
-| `nodeBorder` | `themeVariables.nodeBorder` | `#999999` |
-| `clusterBkg` | `themeVariables.clusterBkg` | `#efefef` |
-| `textColor` | `themeVariables.textColor` | `#333333` |
+| Ink | Mermaid theme variable |
+|---|---|
+| `node` | `mainBkg` |
+| `border`, `accent` | `nodeBorder` |
+| `ink` | `nodeTextColor` |
+| `line` | `lineColor` |
+| `text` | `textColor` |
+| `frame` | `clusterBorder` |
+| `header` | `clusterBkg` |
+| `chip` | `edgeLabelBackground` |
+
+`fontFamily` and `fontSize` also come from the theme.
 
 ### 5.2 CSS custom properties
 
@@ -292,15 +254,16 @@ Playground CSS custom properties are for the React app only. Do not rely on site
 
 ## 6. Testing standard
 
-| Test type | Required for | Typical location |
+| Test type | Required for | Typical location under `app/src/lib/__tests__/` |
 |---|---|---|
-| Detector unit tests | Every syntax pattern the detector handles | `__tests__/bpmn-detector.test.ts` |
-| DB unit tests | Every `BpmnDb` method | `__tests__/bpmn-db.test.ts` |
-| Parser unit tests | Every node type, flow type, and error condition | `__tests__/bpmn-parser.test.ts` |
-| Corpus tests | Every `examples/*.mmd` file | `__tests__/bpmn-parser-corpus.test.ts` |
-| Renderer snapshot tests | Every SVG output pattern | `__tests__/bpmn-renderer.test.ts` |
-| Layout regression tests | Pool widths and node positions | `__tests__/bpmn-layout.test.ts` |
-| Mermaid adapter tests | External Diagram adapter behavior | `__tests__/bpmn-plugin.test.ts` |
+| Detector unit tests | Every syntax pattern the detector handles | `bpmn-detector.test.ts` |
+| DB unit tests | Every `BpmnDb` method | `bpmn-db.test.ts` |
+| Parser tests | Every node type, flow type and diagnostic | `bpmn-parser.test.ts`, `bpmn-parser-language.test.ts` |
+| Corpus tests | Every `examples/*.mmd` file | `bpmn-parser-corpus.test.ts` |
+| Renderer tests | SVG output patterns | `bpmn-renderer.test.tsx`, `bpmn-renderer-snapshots.test.tsx` |
+| Layout tests | Positions and layout rules | `bpmn-layout-regression.test.ts`, `bpmn-layout-invariants.test.ts` |
+| Mermaid host tests | Plugin behavior | `bpmn-plugin-integration.test.ts` |
+| Documented samples | Samples in docs and site pages | `app/src/__tests__/documented-samples.test.ts` |
 
 All tests must pass before any commit that touches parser, layout, renderer, or plugin adapter code. Corpus tests must be updated when a new `.mmd` example is added.
 

@@ -94,11 +94,10 @@ test('downloads association styling without flow markers in exported SVG', async
 
   const diagram = page.locator('[data-testid="div-diagram-preview"] svg');
   await expect(diagram).toBeVisible();
-  const association = diagram.locator('.bpmn-flow--association');
+  const association = diagram.locator('g:has(> .bpmn-flow-association)');
   await expect(association).toHaveCount(1);
-  await expect(association).toHaveAttribute('stroke-dasharray', '2 3');
-  await expect(association).not.toHaveAttribute('marker-start', /.+/);
-  await expect(association).not.toHaveAttribute('marker-end', /.+/);
+  await expect(association.locator('> *')).toHaveCount(1);
+  await expect(association.locator('.bpmn-flow-association')).toHaveCSS('stroke-dasharray', '1px, 4px');
 
   const downloadPromise = page.waitForEvent('download');
   await page.getByTestId('button-export-svg').click();
@@ -108,8 +107,9 @@ test('downloads association styling without flow markers in exported SVG', async
   const exportedPath = await download.path();
   expect(exportedPath, 'SVG download should have a readable temporary path').toBeTruthy();
   const exportedSvg = readFileSync(exportedPath!, 'utf8');
-  expect(exportedSvg).toContain('bpmn-flow--association');
-  expect(exportedSvg).toContain('stroke-dasharray="2 3"');
-  expect(exportedSvg).not.toMatch(/class="[^"]*bpmn-flow--association[^"]*"[^>]*marker-start="/);
-  expect(exportedSvg).not.toMatch(/class="[^"]*bpmn-flow--association[^"]*"[^>]*marker-end="/);
+  expect(exportedSvg).toMatch(/<g[^>]*><path [^>]*class="bpmn-flow-association"[^>]*(\/>|><\/path>)<\/g>/);
+  expect(exportedSvg).toMatch(/\.bpmn-flow-association \{[^}]*stroke-dasharray: 1 4/);
+  // A document viewer does not know the site's custom properties.
+  expect(exportedSvg).not.toContain('var(--border');
+  expect(exportedSvg).not.toContain('hsl(');
 });

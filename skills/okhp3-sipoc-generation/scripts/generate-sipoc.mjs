@@ -13,13 +13,15 @@
  * Export: generateSipoc(pns) => { valid, errors[], warnings[], sipoc }
  */
 
-import { loadFile } from './parse-yaml-minimal.mjs';
+import { loadDocument } from './parse-yaml-minimal.mjs';
+import { normalizePns } from './pns-shape.mjs';
 
 /**
  * @param {object} pns  Parsed PNS object
  * @returns {{ valid: boolean, errors: string[], warnings: string[], sipoc: object }}
  */
-export function generateSipoc(pns) {
+export function generateSipoc(input) {
+  const pns = normalizePns(input);
   const errors = [];
   const warnings = [];
 
@@ -28,7 +30,7 @@ export function generateSipoc(pns) {
     return { valid: false, errors, warnings, sipoc: null };
   }
 
-  const sections = pns.sections || {};
+  const sections = pns;
   const pb = sections.process_box || {};
   const acts = (sections.activity_sequence && sections.activity_sequence.activities) || [];
 
@@ -60,41 +62,39 @@ export function generateSipoc(pns) {
     customers,
   };
 
-  return { valid: true, errors, warnings, sipoc };
+  if (!acts.length) errors.push('activity_sequence.activities is empty, so there is no process to summarize');
+
+  return { valid: !errors.length, errors, warnings, sipoc };
+}
+
+/** Text for one table cell. */
+const cell = (value) => String(value ?? '').replace(/\|/g, '\\|').replace(/\s*[\r\n]+\s*/g, ' ').trim();
+const table = (headers, rows) => [headers, headers.map(() => '---'), ...rows]
+  .map((row) => `| ${row.map(cell).join(' | ')} |`).join('\n');
+
+/** sipoc.md: the five columns side by side. */
+export function sipocMarkdown(sipoc) {
+  const columns = [sipoc.suppliers, sipoc.inputs, sipoc.process.map((p) => `${p.step}. ${p.description}`), sipoc.outputs, sipoc.customers];
+  const rows = Array.from({ length: Math.max(...columns.map((c) => c.length)) }, (_, i) => columns.map((c) => c[i] ?? ''));
+  return `## SIPOC: ${sipoc.process_name} (${sipoc.process_id})\n\n${table(['Suppliers', 'Inputs', 'Process Steps', 'Outputs', 'Customers'], rows)}\n`;
 }
 
 // ─── CLI runner ───────────────────────────────────────────────────────────────
-if (process.argv[1] && process.argv[1].endsWith('generate-sipoc.mjs')) {
+if (process.argv[1]?.endsWith('generate-sipoc.mjs')) {
   const file = process.argv[2];
   if (!file) {
     console.log('Usage: node scripts/generate-sipoc.mjs <pns.yaml>');
-    console.log('Generates a SIPOC table from a PNS file.');
+    console.log('Prints sipoc.md to stdout.');
     process.exit(0);
   }
-  loadFile(file).then((pns) => {
+  loadDocument(file).then((pns) => {
     const result = generateSipoc(pns);
+    for (const w of result.warnings) console.error('WARN:', w);
     if (!result.valid) {
-      console.error('Error generating SIPOC:', result.errors.join('; '));
+      for (const e of result.errors) console.error('ERROR:', e);
       process.exit(1);
     }
-    const { sipoc } = result;
-    console.log(`SIPOC Table — ${sipoc.process_name} (${sipoc.process_id})\n`);
-    const col = (label, items) => {
-      console.log(`${label}:`);
-      if (items.length === 0) console.log('  (none)');
-      else items.forEach((item, i) => console.log(`  ${i + 1}. ${typeof item === 'object' ? `[${item.id}] ${item.description}` : item}`));
-      console.log('');
-    };
-    col('SUPPLIERS', sipoc.suppliers);
-    col('INPUTS', sipoc.inputs);
-    col('PROCESS', sipoc.process);
-    col('OUTPUTS', sipoc.outputs);
-    col('CUSTOMERS', sipoc.customers);
-    if (result.warnings.length > 0) {
-      console.log('Warnings:');
-      result.warnings.forEach((w) => console.log(`  ${w}`));
-    }
-    process.exit(0);
+    process.stdout.write(sipocMarkdown(result.sipoc));
   }).catch((err) => {
     console.error(`Error: ${err.message}`);
     process.exit(1);

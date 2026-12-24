@@ -21,6 +21,7 @@ import { readFileSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { BpmnRenderer } from '../bpmn-renderer';
+import { EVENT_TRIGGERS, TASK_TYPES } from '../bpmn-parser';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -71,6 +72,18 @@ describe('BpmnRenderer snapshots', () => {
     expect(svg).toMatchSnapshot();
   });
 
+  it('11-insurance-claim: SVG matches snapshot (sub-process, boundary event, data, black-box pool)', () => {
+    expect(renderSvg(fixture('11-insurance-claim.mmd'))).toMatchSnapshot();
+  });
+
+  it('every event trigger and task type: SVG matches snapshot', () => {
+    const events = Object.entries(EVENT_TRIGGERS).flatMap(([trigger, positions]) => positions
+      .filter(position => position !== 'boundary')
+      .map(position => `${position}:${trigger} ${position}_${trigger.replace('-', '_')} "${trigger}"`));
+    const tasks = TASK_TYPES.map(type => `task:${type} ${type}_task "${type}"`);
+    expect(renderSvg(['bpmn-beta', ...events, ...tasks].join('\n'))).toMatchSnapshot();
+  });
+
   it('intermediate event: SVG matches snapshot', () => {
     const svg = renderSvg(`bpmn-beta
 start s1 "Start"
@@ -116,7 +129,7 @@ describe('BpmnRenderer structural class presence', () => {
     expect(container.querySelector('.bpmn-event-end')).not.toBeNull();
     expect(container.querySelector('.bpmn-task')).not.toBeNull();
     expect(container.querySelector('.bpmn-flow-sequence')).not.toBeNull();
-    expect(container.querySelector('.bpmn-task-marker')).not.toBeNull();
+    expect(container.querySelector('.bpmn-marker')).not.toBeNull();
   });
 
   it('pool/lane diagram has expected CSS classes', () => {
@@ -124,7 +137,6 @@ describe('BpmnRenderer structural class presence', () => {
     expect(container.querySelector('.bpmn-pool')).not.toBeNull();
     expect(container.querySelector('.bpmn-pool-header')).not.toBeNull();
     expect(container.querySelector('.bpmn-lane')).not.toBeNull();
-    expect(container.querySelector('.bpmn-lane-header')).not.toBeNull();
     expect(container.querySelector('.bpmn-gateway')).not.toBeNull();
     expect(container.querySelector('.bpmn-flow-conditional')).not.toBeNull();
   });
@@ -133,6 +145,5 @@ describe('BpmnRenderer structural class presence', () => {
     const { container } = render(<BpmnRenderer source={`bpmn-beta
 note n1 "See SLA policy"`} />);
     expect(container.querySelector('.bpmn-annotation')).not.toBeNull();
-    expect(container.querySelector('.bpmn-annotation-body')).not.toBeNull();
   });
 });

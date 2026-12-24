@@ -29,7 +29,7 @@ const CONTRIBUTE_LINKS = [
   { label: "GitHub issue #7699 — Native BPMN 2.0 support", url: "https://github.com/mermaid-js/mermaid/issues/7699" },
   { label: "GitHub issue #2623 — BPMN support discussion", url: "https://github.com/mermaid-js/mermaid/issues/2623" },
   { label: "GitHub issue #660 — Older BPMN diagram request", url: "https://github.com/mermaid-js/mermaid/issues/660" },
-  { label: "Mermaid — registerDiagram() API docs", url: "https://mermaid.js.org/config/theming.html" },
+  { label: "Mermaid plugin maker's guide", url: "https://mermaid.ai/open-source/community/plugin-makers-guide.html" },
   { label: "OMG BPMN 2.0 specification", url: "https://www.omg.org/spec/BPMN/" },
   { label: "bpmn.org", url: "https://www.bpmn.org/" },
 ];
@@ -81,7 +81,7 @@ export default function About() {
           >
             Read the canonical decision log
           </ExternalLinkAnchor>
-          <p className="mt-3 text-xs text-muted-foreground/70 leading-relaxed">
+          <p className="mt-3 text-xs text-muted-foreground leading-relaxed">
             Contributors: update <code className="font-mono">app/docs/decisions.md</code> when
             a decision changes; this page intentionally does not duplicate those records.
           </p>
@@ -94,7 +94,7 @@ export default function About() {
           Risk register
         </h2>
         <div className="rounded-lg border border-border overflow-hidden">
-          <div className="overflow-x-auto">
+          <div tabIndex={0} className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
@@ -133,11 +133,11 @@ export default function About() {
             the way to a styled, documented, published artifact.
           </p>
           <div className="font-mono text-xs leading-relaxed text-muted-foreground bg-muted/40 rounded px-4 py-3 border border-border">
-            <div>ReFolDec <span className="text-foreground/40">— recursive fold/unfold transformation theory</span></div>
-            <div className="pl-4">└─ <span className="text-primary font-semibold">BPMN for Mermaid</span> <span className="text-foreground/40">— process-structure and notation layer</span></div>
-            <div className="pl-10">└─ Mermaid Theme Builder <span className="text-foreground/40">— visual governance and renderer profiles</span></div>
-            <div className="mt-1">skillz / BP-SKILL <span className="text-foreground/40">— executable agent workflows for the process lifecycle</span></div>
-            <div>OverKill Hill <span className="text-foreground/40">— public narrative and routing surface</span></div>
+            <div>ReFolDec <span className="text-muted-foreground">— recursive fold/unfold transformation theory</span></div>
+            <div className="pl-4">└─ <span className="text-primary font-semibold">BPMN for Mermaid</span> <span className="text-muted-foreground">— process-structure and notation layer</span></div>
+            <div className="pl-10">└─ Mermaid Theme Builder <span className="text-muted-foreground">— visual governance and renderer profiles</span></div>
+            <div className="mt-1">skillz / BP-SKILL <span className="text-muted-foreground">— executable agent workflows for the process lifecycle</span></div>
+            <div>OverKill Hill <span className="text-muted-foreground">— public narrative and routing surface</span></div>
           </div>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
@@ -155,12 +155,12 @@ export default function About() {
                 "Publication — skillz packaging",
               ].map((step, i) => (
                 <li key={i} className="flex gap-2">
-                  <span className={`font-mono font-bold shrink-0 ${i >= 3 && i <= 5 ? "text-primary" : "text-muted-foreground/50"}`}>{i + 1}.</span>
+                  <span className={`font-mono font-bold shrink-0 ${i >= 3 && i <= 5 ? "text-primary" : "text-muted-foreground"}`}>{i + 1}.</span>
                   <span className={i >= 3 && i <= 5 ? "text-foreground" : ""}>{step}</span>
                 </li>
               ))}
             </ol>
-            <p className="text-xs text-muted-foreground/60 mt-3 border-t border-border pt-2">
+            <p className="text-xs text-muted-foreground mt-3 border-t border-border pt-2">
               This project owns steps 4–6. Steps 1–3 are BP-SKILL. Steps 7–8 are Mermaid Theme Builder and BP-SKILL respectively.
             </p>
           </div>
@@ -190,7 +190,7 @@ export default function About() {
           <strong className="text-foreground">BPMN descriptive diagrams for Markdown-first, Git-native, AI-assisted documentation workflows.</strong>
         </p>
         <div className="rounded-lg border border-border overflow-hidden">
-          <div className="overflow-x-auto">
+          <div tabIndex={0} className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
@@ -231,22 +231,22 @@ export default function About() {
         </p>
         <div className="flex flex-col gap-3">
           {[
-            { label: "Not an official Mermaid diagram type", intentional: false, note: "The plugin adapter (@okhp3/mermaid-diagram-bpmn) registers via registerExternalDiagrams() and is source-verified against mermaid.render(). Upstream core inclusion requires community review and is not yet proposed." },
+            { label: "Not an official Mermaid diagram type", intentional: false, note: "The plugin adapter (@okhp3/mermaid-diagram-bpmn) registers with mermaid.registerPlugins() and is tested against mermaid.render() on Mermaid 13. It is not yet published. This project has not proposed it for Mermaid core. Mermaid issue #9252 proposes a first-party diagram with the same keyword." },
             { label: "Parser is hand-written", intentional: false, note: "The external plugin retains this parser. A core migration depends on maintainer direction; current guidance targets Chevrotain." },
-            { label: "Layout is automatic, not optimal", intentional: false, note: "Lanes and pools share one set of columns, flows run on horizontal and vertical lines and never through a node, and labels wrap. The engine does not minimize crossings, so a dense process can still need a manual reorder of declarations. Verify output before relying on it." },
-            { label: "Message flow syntax is experimental", intentional: false, note: "Message flows (~~>) are routed between pools, straight down where the sender and receiver line up and around nodes where they do not. The syntax itself may still change." },
+            { label: "The language is not stable", intentional: false, note: "Syntax may change before 1.0. Changes are recorded in the decision log." },
+            { label: "Some elements are missing", intentional: false, note: "No event sub-processes, transactions or nested lanes." },
             { label: "No BPMN XML import/export", intentional: true, note: "Intentional for v1. User writes lightweight DSL, not BPMN XML. XML is deliberately decoupled from diagram authoring." },
             { label: "No execution semantics", intentional: true, note: "Intentional. The target is descriptive diagramming, not workflow execution. This is also not in scope for a Mermaid diagram type." },
-            { label: "No formal conformance certification", intentional: true, note: "The project avoids claiming full BPMN 2.0 conformance. It targets the Descriptive Conformance sub-class only." },
-            { label: "Layout engine is prototype-grade", intentional: false, note: "Usable for prototype validation but will need improvement for production adoption. Constraint-based layout with dagre/ELK integration is planned." },
+            { label: "No formal conformance certification", intentional: true, note: "The project avoids claiming full BPMN 2.0 conformance. The claim is a documented BPMN 2.0 descriptive subset." },
+            { label: "Layout is left to right only", intentional: false, note: "Placement is automatic on one column grid. There is no vertical layout and no manual positioning. Check large diagrams before relying on them." },
           ].map((item, i) => (
             <div key={i} className="flex items-start gap-3 p-4 rounded-lg border border-border bg-card">
-              <AlertTriangle size={13} className={`shrink-0 mt-0.5 ${item.intentional ? "text-primary/50" : "text-amber-600 dark:text-amber-400"}`} />
+              <AlertTriangle size={13} className={`shrink-0 mt-0.5 ${item.intentional ? "text-primary" : "text-amber-800 dark:text-amber-400"}`} />
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <span className="text-xs font-semibold text-foreground">{item.label}</span>
                   {item.intentional && (
-                    <span className="text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary/70 border border-primary/20 font-mono">intentional</span>
+                    <span className="text-xs px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-mono">intentional</span>
                   )}
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed">{item.note}</p>

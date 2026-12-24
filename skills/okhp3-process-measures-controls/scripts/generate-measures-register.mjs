@@ -4,9 +4,18 @@
  * Scaffolds measures (KPIs) and controls registers from PNS kpis and
  * controls_and_compliance sections.
  *
- * Usage: node generate-measures-register.mjs <pns.yaml>
+ * Usage: node generate-measures-register.mjs <pns.yaml> [--out-dir <folder>]
  * Named exports: generateMeasuresRegister(pns) → { valid, errors, warnings, measuresRegister, controlsRegister }
  */
+
+import { writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { loadDocument } from './parse-yaml-minimal.mjs';
+import { toYaml } from './write-yaml-minimal.mjs';
+
+/** The register copies the PNS. What the PNS does not hold is said to be missing. */
+const NOT_RECORDED = 'not recorded';
+import { normalizePns } from './pns-shape.mjs';
 
 const KPI_COUNTER_START = 1;
 const CTRL_COUNTER_START = 1;
@@ -19,7 +28,8 @@ function pad(prefix, n) {
  * @param {object} pns - Parsed pns.yaml object
  * @returns {{ valid: boolean, errors: string[], warnings: string[], measuresRegister: object, controlsRegister: object }}
  */
-export function generateMeasuresRegister(pns) {
+export function generateMeasuresRegister(input) {
+  const pns = normalizePns(input);
   const errors = [];
   const warnings = [];
 
@@ -37,38 +47,38 @@ export function generateMeasuresRegister(pns) {
     const entry = {
       kpi_id: k.kpi_id || k.id || pad('kpi', KPI_COUNTER_START + i),
       name: k.name || '',
-      category: k.category || 'cycle_time',
+      category: k.category || NOT_RECORDED,
       formula: k.formula || '',
       data_source: k.data_source || '',
       target: k.target || 'TBD',
-      frequency: k.frequency || 'monthly',
+      frequency: k.frequency || NOT_RECORDED,
       owner_role_id: k.owner_role_id || '',
       activities_measured: Array.isArray(k.activities_measured) ? k.activities_measured : [],
     };
-    if (!entry.formula) warnings.push(`KPI "${entry.kpi_id}" has no formula — set to empty`);
-    if (!entry.data_source) warnings.push(`KPI "${entry.kpi_id}" has no data_source — set to empty`);
+    if (!entry.formula) warnings.push(`KPI "${entry.kpi_id}" has no formula: left empty`);
+    if (!entry.data_source) warnings.push(`KPI "${entry.kpi_id}" has no data_source: left empty`);
     return entry;
   });
 
   if (kpis.length === 0) {
-    warnings.push('No KPIs found in pns.kpis[] — measures register will be empty');
+    warnings.push('No KPIs found in pns.kpis[]: the measures register will be empty');
   }
 
   // Derive controls from pns.controls_and_compliance[]
   const pnsControls = Array.isArray(pns.controls_and_compliance) ? pns.controls_and_compliance : [];
   const controls = pnsControls.map((c, i) => ({
     control_id: c.control_id || c.id || pad('ctrl', CTRL_COUNTER_START + i),
-    type: c.type || 'detective',
+    type: c.type || NOT_RECORDED,
     description: c.description || '',
     standard_ref: c.standard_ref || '',
     activities_covered: Array.isArray(c.activities_covered) ? c.activities_covered : [],
-    frequency: c.frequency || 'per-transaction',
+    frequency: c.frequency || NOT_RECORDED,
     evidence_required: c.evidence_required || '',
     owner_role_id: c.owner_role_id || '',
   }));
 
   if (controls.length === 0) {
-    warnings.push('No controls found in pns.controls_and_compliance[] — controls register will be empty');
+    warnings.push('No controls found in pns.controls_and_compliance[]: the controls register will be empty');
   }
 
   const measuresRegister = {
@@ -95,21 +105,32 @@ export function generateMeasuresRegister(pns) {
 }
 
 // ─── CLI entrypoint ──────────────────────────────────────────────────────────
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
-  const { readFileSync } = await import('node:fs');
-  const filePath = process.argv[2];
-  if (!filePath) {
-    console.error('Usage: node generate-measures-register.mjs <pns.yaml>');
+if (process.argv[1]?.endsWith('generate-measures-register.mjs')) {
+  const [filePath, flag, outDir] = process.argv.slice(2);
+  if (!filePath || (flag && (flag !== '--out-dir' || !outDir))) {
+    console.error('Usage: node generate-measures-register.mjs <pns.yaml> [--out-dir <folder>]');
     process.exit(1);
   }
-  const raw = readFileSync(filePath, 'utf8');
-  const pns = { process_id: raw.match(/process_id:\s*(\S+)/)?.[1] || '', kpis: [], controls_and_compliance: [] };
+  let pns;
+  try {
+    pns = await loadDocument(filePath);
+  } catch (error) {
+    console.error(`Cannot read ${filePath}: ${error.message}`);
+    process.exit(2);
+  }
   const result = generateMeasuresRegister(pns);
-  if (!result.valid) {
+  for (const w of result.warnings) console.warn('WARN:', w);
+  const { measuresRegister: measures, controlsRegister: controls } = result;
+  if (!result.valid || (!measures.kpis.length && !controls.controls.length)) {
     for (const e of result.errors) console.error('ERROR:', e);
+    console.error('ERROR: the PNS has no kpis[] and no controls_and_compliance[], so there is nothing to register');
     process.exit(1);
   }
-  for (const w of result.warnings) console.warn('WARN:', w);
-  console.log('Measures register KPIs:', result.measuresRegister.kpis.length);
-  console.log('Controls register controls:', result.controlsRegister.controls.length);
+  if (!outDir) process.stdout.write(toYaml({ measures, controls }));
+  else {
+    for (const [name, register] of [['measures-register.yaml', measures], ['controls-register.yaml', controls]]) {
+      writeFileSync(join(outDir, name), toYaml(register));
+      console.log(`Wrote ${join(outDir, name)}`);
+    }
+  }
 }

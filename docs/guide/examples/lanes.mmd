@@ -14,9 +14,7 @@ pool org "Acme Supplies" {
     task:service t3 "Create purchase order"
     end e1 "Order created"
   }
-  s1 --> t1
-  t1 --> t2
-  t2 --> g1
+  s1 --> t1 --> t2 --> g1
   g1 --> t3: "Approve"
   g1 --> t4: "Send back"
   t4 --> t2

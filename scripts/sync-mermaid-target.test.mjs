@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { synchronizationPlan } from './sync-mermaid-target.mjs';
+import { peerRange, synchronizationPlan } from './sync-mermaid-target.mjs';
 
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
 function candidateRead(file) {
@@ -17,13 +17,22 @@ test('coordinates future major pins and keeps historical evidence untouched', ()
   assert.match(plan.get('app/src/lib/bpmn-plugin.ts'), /MERMAID_VERSION_TARGET = '14\.2\.0'/);
   assert.match(plan.get('app/public/browser-cdn-example.html'), /mermaid@14\.2\.0/);
   assert.equal(JSON.parse(plan.get('fixtures/plugin-smoke/package.json')).dependencies.mermaid, '14.2.0');
-  assert.equal(JSON.parse(plan.get('lib/bpmn-plugin/package.json')).peerDependencies.mermaid, '14.2.0');
+  assert.equal(JSON.parse(plan.get('lib/bpmn-plugin/package.json')).peerDependencies.mermaid, '^14.2.0');
   for (const file of ['docs/mermaid-compatibility.md', 'app/docs/competitive-landscape.md']) {
     assert.match(plan.get(file), /11\.4\.1/);
     const oldHistorical = read(file).split('\n').filter((line) => line.includes('11.4.1'));
     assert.deepEqual(plan.get(file).split('\n').filter((line) => line.includes('11.4.1')), oldHistorical);
   }
 });
+test('widens the peer range only when the tested version leaves it', () => {
+  assert.equal(peerRange('^13.0.0', '13.0.0'), '^13.0.0');
+  assert.equal(peerRange('^13.0.0', '13.2.1'), '^13.0.0');
+  assert.equal(peerRange('^13.2.0', '13.1.9'), '^13.1.9');
+  assert.equal(peerRange('^13.0.0', '14.0.0'), '^14.0.0');
+  assert.equal(peerRange('13.0.0', '13.0.0'), '^13.0.0');
+  assert.equal(peerRange(undefined, '13.0.0'), '^13.0.0');
+});
+
 test('rejects ranges and prereleases rather than inventing a pin', () => {
   for (const version of ['^12.2.0', '13.0.0-beta.1']) {
     assert.throws(() => synchronizationPlan((file) => file === 'app/package.json'

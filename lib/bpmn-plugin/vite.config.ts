@@ -14,7 +14,7 @@ export default defineConfig({
     rollupOptions: {
       // No external dependencies — all bpmn-* source files are bundled in.
       // mermaid is a peer dependency consumed by the host; the plugin itself
-      // does not import mermaid (it is registered via registerExternalDiagrams).
+      // does not import mermaid (it is registered via registerPlugins).
       external: [],
       output: {
         // Suppress the mixed-exports warning: the plugin exports both named
