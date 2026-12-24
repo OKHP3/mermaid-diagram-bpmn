@@ -11,8 +11,15 @@ repository, and how to check that a mirror still matches.
 | The 15 core BP-SKILL packages and `okhp3-recurring-task-capture` | This repository, `skills/` | `OKHP3/skillz`, `process-capture/` | The tests, validators and evaluation suites for these packages live here. |
 | `okhp3-bpmn-recoverability-audit`, `okhp3-bpmn-to-process-narrative` | This repository, `skills/` | `OKHP3/skillz`, `process-capture/`, from the first copy after 2026-12-23 | Recommended reverse-direction extensions. |
 | `okhp3-skill-promotion` | `OKHP3/skillz`, `universal/` | This repository, `skills/` | A supplemental package. Change it in `skillz`. |
-| The Mermaid family (`okhp3-mermaid-*`) | `OKHP3/mermaid-theme-builder`, `skills/` | `OKHP3/skillz`, `mermaid/` | Not part of this repository. Listed because the BPMN skill in that family draws a flowchart for hosts without this plugin. Its `origin` field names Theme Builder, and the packages there are the newer ones. |
+| The Mermaid family (`okhp3-mermaid-*`), except governance | `OKHP3/mermaid-theme-builder`, `skills/` | `OKHP3/skillz`, `mermaid/` | Not part of this repository. Listed because the BPMN skill in that family draws a flowchart for hosts without this plugin. On 2026-12-23 the origin held version 0.3.0 and the mirror 0.2.0. |
+| `okhp3-mermaid-governance` | `OKHP3/skillz`, `mermaid/` | `OKHP3/mermaid-theme-builder`, `skills/` | Same version in both on 2026-12-23. |
 | Project-local support skills under `.agents/skills/` | Their upstream sources | This repository | Third-party entries are pinned in `skills-lock.json`. |
+
+## How to tell which repository owns a skill
+
+Read the `origin` field in the `metadata` block of the mirrored `SKILL.md`. It
+names the owning repository. Compare versions on fresh checkouts of both
+repositories; a stale local clone gives the wrong answer.
 
 ## Rules
 
