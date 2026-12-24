@@ -9,9 +9,12 @@
  * This does NOT run the V1-V9 publication-readiness suite and NEVER sets
  * ready_for_publication. Use okhp3-process-validation-scoring for that.
  *
- * Usage: node audit-diagram-fidelity.mjs
+ * Usage: node audit-diagram-fidelity.mjs --pns <pns.yaml> [--pir <pir.yaml>]
  * Named export: auditDiagramFidelity({ pns, pir }) -> { valid, errors, warnings, report }
  */
+
+import { fileURLToPath } from 'node:url';
+import { loadFile } from './parse-yaml-minimal.mjs';
 
 // ─── Per-section "is there real content here" checks ────────────────────────
 // Keyed narrowly (section.subfield) so two rows in the same pns.yaml section
@@ -293,12 +296,41 @@ export function auditDiagramFidelity({ pns, pir } = {}) {
 }
 
 // ─── CLI entrypoint ───────────────────────────────────────────────────────────
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
-  const result = auditDiagramFidelity({});
-  console.log('Completeness verdict:', result.report.completeness_verdict);
-  console.log('Recommended next action:', result.report.recommended_next_action);
-  if (result.errors.length > 0) {
-    for (const e of result.errors) console.error('ERROR:', e);
-    process.exit(1);
+const USAGE = 'Usage: node audit-diagram-fidelity.mjs --pns <pns.yaml> [--pir <pir.yaml>]';
+
+/**
+ * Prints the report as JSON (which is also YAML) and warnings on stderr.
+ * Exit 0: audited. Exit 1: audit errors. Exit 2: bad arguments or an unreadable file.
+ */
+async function main(argv) {
+  const stop = (message) => { console.error(message); console.error(USAGE); process.exit(2); };
+  if (argv.includes('--help')) { console.log(USAGE); return; }
+  const paths = {};
+  for (let i = 0; i < argv.length; i += 2) {
+    const name = /^--(pns|pir)$/.exec(argv[i])?.[1];
+    if (!name) stop(`Unknown argument: ${argv[i]}`);
+    if (!argv[i + 1] || argv[i + 1].startsWith('--')) stop(`${argv[i]} needs a file path.`);
+    paths[name] = argv[i + 1];
   }
+  if (!paths.pns) stop('--pns is required.');
+
+  const opts = {};
+  for (const [name, path] of Object.entries(paths)) {
+    try {
+      opts[name] = await loadFile(path);
+    } catch (error) {
+      stop(`Cannot read the --${name} file ${path}: ${error.message}`);
+    }
+    if (typeof opts[name] !== 'object' || !opts[name] || Array.isArray(opts[name])) {
+      stop(`The --${name} file ${path} does not hold a map of fields.`);
+    }
+  }
+
+  const result = auditDiagramFidelity(opts);
+  console.log(JSON.stringify(result.report, null, 2));
+  for (const w of result.warnings) console.error('WARN:', w);
+  for (const e of result.errors) console.error('ERROR:', e);
+  if (result.errors.length > 0) process.exitCode = 1;
 }
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main(process.argv.slice(2));

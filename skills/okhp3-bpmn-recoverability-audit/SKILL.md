@@ -91,7 +91,7 @@ The full field-by-field table, with the reasoning behind every row, lives in `re
 3. **Classify every section against the boundary table.** For each row in `references/recoverability-boundary.md`, decide whether the field is populated in this PNS and bucket it into `recoverable_from_diagram` or `unrecoverable_from_diagram` accordingly. Honor any `unrecoverable_fields` the producing skill already declared; flag any that don't match the known table for review.
 4. **Flag contradictions, don't resolve them silently.** A diagram-derived tag alongside a qualifying PIR, or a nominally unrecoverable field that's populated anyway, is a warning to surface — not a discrepancy to quietly patch over.
 5. **Set the verdict and the next action.** Use `insufficient` when the diagram itself gave too little to work with, `partial-diagram-derived` for the normal case, `full` only when a real PIR makes this audit moot. Name the specific gaps in `recommended_next_action`.
-6. **Validate with the script.** Run `scripts/audit-diagram-fidelity.mjs` (or call `auditDiagramFidelity` directly) and report its `errors`/`warnings` alongside the report.
+6. **Validate with the script.** Run `scripts/audit-diagram-fidelity.mjs --pns <pns.yaml> [--pir <pir.yaml>]` (or call `auditDiagramFidelity` directly) and report its `errors`/`warnings` alongside the report.
 
 ---
 

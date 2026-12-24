@@ -92,7 +92,7 @@ Publication gate: **Band A or B** (score ≥ 75) → `ready_for_publication: tru
 
 ## Orchestration Workflow
 
-`scripts/run-validation-suite.mjs` executes in order:
+`node scripts/run-validation-suite.mjs --pir <pir.yaml> --pns <pns.yaml> [--bpmn <bpmn.mmd>]` executes in order:
 
 1. Validate PIR: run `validate-pir.mjs`; record V8 pass/fail
 2. Validate PNS: run `validate-pns.mjs`; record V1–V7 findings

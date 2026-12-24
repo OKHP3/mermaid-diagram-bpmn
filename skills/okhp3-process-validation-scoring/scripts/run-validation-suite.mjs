@@ -8,7 +8,9 @@
  * Named exports: runValidationSuite(opts) → { valid, errors, warnings, report }
  */
 
+import { fileURLToPath } from 'node:url';
 import { readBpmnBeta } from './bpmn-beta-reader.mjs';
+import { loadFile } from './parse-yaml-minimal.mjs';
 
 const BLOCKING_RULES = new Set(['V1', 'V2', 'V3', 'V5', 'V6', 'V8']);
 
@@ -257,12 +259,41 @@ export function runValidationSuite(opts = {}) {
 }
 
 // ─── CLI entrypoint ───────────────────────────────────────────────────────────
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
-  const result = runValidationSuite({});
+const USAGE = 'Usage: node run-validation-suite.mjs --pir <pir.yaml> --pns <pns.yaml> [--bpmn <bpmn.mmd>]';
+
+/** Exit 0: no errors. Exit 1: validation errors. Exit 2: bad arguments or an unreadable file. */
+async function main(argv) {
+  const stop = (message) => { console.error(message); console.error(USAGE); process.exit(2); };
+  if (argv.includes('--help')) { console.log(USAGE); return; }
+  const paths = {};
+  for (let i = 0; i < argv.length; i += 2) {
+    const name = /^--(pir|pns|bpmn)$/.exec(argv[i])?.[1];
+    if (!name) stop(`Unknown argument: ${argv[i]}`);
+    if (!argv[i + 1] || argv[i + 1].startsWith('--')) stop(`${argv[i]} needs a file path.`);
+    paths[name] = argv[i + 1];
+  }
+  for (const name of ['pir', 'pns']) if (!paths[name]) stop(`--${name} is required.`);
+
+  const { readFileSync } = await import('node:fs');
+  const opts = {};
+  for (const [name, path] of Object.entries(paths)) {
+    try {
+      opts[name] = name === 'bpmn' ? readFileSync(path, 'utf8') : await loadFile(path);
+    } catch (error) {
+      stop(`Cannot read the --${name} file ${path}: ${error.message}`);
+    }
+    if (name !== 'bpmn' && (typeof opts[name] !== 'object' || !opts[name] || Array.isArray(opts[name]))) {
+      stop(`The --${name} file ${path} does not hold a map of fields.`);
+    }
+    if (name === 'bpmn' && !opts.bpmn.trim()) stop(`The --bpmn file ${path} is empty.`);
+  }
+
+  const result = runValidationSuite(opts);
   console.log('Composite score:', result.report.composite_score, '| Band:', result.report.band);
   console.log('Ready for publication:', result.report.ready_for_publication);
-  if (result.errors.length > 0) {
-    for (const e of result.errors) console.error('ERROR:', e);
-    process.exit(1);
-  }
+  for (const w of result.warnings) console.log('WARN:', w);
+  for (const e of result.errors) console.error('ERROR:', e);
+  if (result.errors.length > 0) process.exitCode = 1;
 }
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) await main(process.argv.slice(2));
