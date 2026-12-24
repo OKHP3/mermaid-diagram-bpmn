@@ -207,6 +207,67 @@ b --> e
 c --> a: "Resubmitted with the missing documents attached to the request"
 a --> a: "Ask for one more document before deciding"`;
 
+// Return flows from two rows of one column that meet in the channel between those rows.
+const RETURNS_IN_ONE_CHANNEL = `bpmn-beta
+task n1 "n1"
+task n2 "n2"
+task n3 "n3"
+task n4 "n4"
+task n5 "n5"
+task n6 "n6"
+task n8 "n8"
+n1 --> n6
+n2 --> n3
+n3 --> n2
+n3 --> n4
+n4 --> n5
+n5 --> n3
+n5 --> n4
+n5 --> n6
+n6 --> n5
+n8 --> n3`;
+
+// A gateway that sends a branch down and receives the return, and a pair of gateways that exchange messages.
+const GATEWAY_ROUND_TRIPS = `bpmn-beta
+pool p0 "Front office" {
+  start s "Start"
+  and g0 "Split"
+  and g1 "Again?"
+  xor g4 "Ask"
+  g0 --> g1
+  g1 --> g0
+  s --> g0
+  g0 --> g4
+}
+pool p1 "Back office" {
+  xor g5 "Answer"
+  task t "Record"
+  g5 --> t
+}
+g4 ~~> g5
+g5 ~~> g4`;
+
+// Two flows that cross inside one row channel between the same two columns.
+const CROSSING_RETURNS = `bpmn-beta
+xor n0 "Node 0"
+start n1 "Node 1"
+task n2 "Node 2"
+task n3 "Node 3"
+intermediate n4 "Node 4"
+xor n5 "Node 5"
+task:user n6 "Node 6"
+n2 --> n0
+n0 --> n4
+n3 --> n5
+n6 --> n4
+n1 --> n4: "c4"
+n5 --> n3: "c5"
+n4 --> n1
+n3 --> n0: "c7"
+n1 --> n1
+n3 --> n6
+n0 --> n2`;
+
 const CASES: [string, string][] = [
   ...readdirSync(EXAMPLES).filter(name => name.endsWith('.mmd')).sort().map(name => [name, fixture(name)] as [string, string]),
   ['rework loop with annotation', REWORK],
@@ -216,6 +277,9 @@ const CASES: [string, string][] = [
   ['messages in both directions on one task', TWO_WAY_MESSAGES],
   ['handoffs that cross each other', CROSSING_HANDOFFS],
   ['long wrapped flow labels', LONG_FLOW_LABELS],
+  ['return flows that meet in one channel', RETURNS_IN_ONE_CHANNEL],
+  ['gateways that send and receive through one corner', GATEWAY_ROUND_TRIPS],
+  ['return flows that cross in one channel', CROSSING_RETURNS],
 ];
 
 interface Box { id: string; left: number; right: number; top: number; bottom: number }
@@ -387,6 +451,72 @@ describe.each(CASES)('layoutGraph invariants: %s', (_name, source) => {
       expect(box.left).toBeGreaterThan(band.x + band.headerWidth);
       expect(box.right).toBeLessThan(band.x + band.width);
     }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Seeded random diagrams: flat, with lanes, with several pools, with return
+// flows, self loops and messages. The generator is deterministic, so a failure
+// names a seed that reproduces it.
+// ---------------------------------------------------------------------------
+function randomDiagram(seed: number): string {
+  let state = seed;
+  const next = () => { state = (state * 1664525 + 1013904223) >>> 0; return state / 4294967296; };
+  const pick = (n: number) => Math.floor(next() * n);
+  const count = 3 + pick(seed % 3 === 0 ? 16 : 8);
+  const kinds = ['task', 'task', 'task:user', 'xor', 'and', 'start', 'end', 'intermediate'];
+  const lanes = next() < 0.5 ? 0 : 1 + pick(3);
+  const pools = lanes ? 1 + pick(2) : 0;
+  const groups: string[][] = Array.from({ length: Math.max(1, pools * Math.max(1, lanes)) }, () => []);
+  for (let i = 0; i < count; i++) groups[pick(groups.length)].push(`${kinds[pick(kinds.length)]} n${i} "Node ${i}"`);
+  const lines = ['bpmn-beta'];
+  let group = 0;
+  if (!pools) lines.push(...groups[0]);
+  for (let p = 0; p < pools; p++) {
+    lines.push(`pool p${p} "Pool ${p}" {`);
+    for (let l = 0; l < lanes; l++) lines.push(`lane l${p}_${l} "Lane ${l}" {`, ...groups[group++], '}');
+    lines.push('}');
+  }
+  const seen = new Set<string>();
+  const messages: string[] = [];
+  const flows = count - 1 + pick(count);
+  for (let i = 0; i < flows; i++) {
+    const a = pick(count), b = pick(count);
+    if (seen.has(`${a}:${b}`)) continue;
+    seen.add(`${a}:${b}`);
+    const roll = next();
+    if (roll < 0.12 && pools > 1) messages.push(`n${a} ~~> n${b}`);
+    else lines.push(roll < 0.3 ? `n${a} --> n${b}: "c${i}"` : `n${a} --> n${b}`);
+  }
+  return [...lines, ...messages].join('\n');
+}
+
+describe('layoutGraph: seeded random diagrams', () => {
+  it('keeps 400 random diagrams orthogonal, clear of nodes and free of shared lines', () => {
+    const failures: string[] = [];
+    for (let seed = 1; seed <= 400; seed++) {
+      const db = parse(randomDiagram(seed));
+      const layout = layoutGraph(db);
+      const all = boxes(layout);
+      const edges = routed(db, layout);
+      const problems = new Set<string>();
+      if (/NaN|null/.test(JSON.stringify(layout))) problems.add('not a number');
+      for (const edge of edges) {
+        for (const segment of segments(edge)) {
+          if (segment[0].x !== segment[1].x && segment[0].y !== segment[1].y) problems.add('diagonal');
+          if (all.some(box => box.id !== edge.from && box.id !== edge.to && crosses(segment, box))) problems.add('through a node');
+        }
+      }
+      for (let i = 0; i < edges.length; i++) {
+        for (let j = i + 1; j < edges.length; j++) {
+          const a = edges[i], b = edges[j];
+          if (a.from === b.from || a.to === b.to) continue;
+          if (segments(a).some(s => segments(b).some(t => sharedLength(s, t) > 0.01))) problems.add('shared line');
+        }
+      }
+      if (problems.size) failures.push(`seed ${seed}: ${[...problems].join(', ')}`);
+    }
+    expect(failures).toEqual([]);
   });
 });
 
@@ -567,6 +697,39 @@ a --> b: "The request is approved only after the reviewer has checked all suppor
     expect(label.y - (label.lines.length * label.lineHeight) / 2).toBeGreaterThanOrEqual(0);
     // The label ends above the line it describes.
     expect(label.y + (label.lines.length * label.lineHeight) / 2).toBeLessThanOrEqual(layout.edges[0].points[0].y);
+  });
+
+  it('runs opposite messages between two shapes as two parallel lines', () => {
+    const layout = layoutGraph(parse(`bpmn-beta
+pool p0 "Front office" {
+  xor g4 "Ask"
+}
+pool p1 "Back office" {
+  xor g5 "Answer"
+}
+g4 ~~> g5
+g5 ~~> g4`));
+    const ask = layout.edges.find(edge => edge.from === 'g4' && edge.to === 'g5')!;
+    const answer = layout.edges.find(edge => edge.from === 'g5' && edge.to === 'g4')!;
+    expect(ask.points).toHaveLength(2);
+    expect(answer.points).toHaveLength(2);
+    // The message that travels down runs right of center, the one that travels up left of it.
+    expect(ask.points[0].x).toBe(ask.points[1].x);
+    expect(answer.points[0].x).toBe(answer.points[1].x);
+    expect(ask.points[0].x).toBeGreaterThan(answer.points[0].x);
+  });
+
+  it('sends a gateway branch out through the side when the corner below receives a return', () => {
+    const layout = layoutGraph(parse(`bpmn-beta
+and g0 "Split"
+and g1 "Join"
+task t "Work"
+g0 --> t
+g0 --> g1
+g1 --> g0`));
+    const gateway = layout.nodes.find(node => node.id === 'g0')!;
+    const leaving = layout.edges.filter(edge => edge.from === 'g0');
+    for (const edge of leaving) expect(edge.points[0]).toEqual({ x: gateway.x + gateway.width / 2, y: gateway.y });
   });
 
   it('tolerates a diagram that is one cycle with no entry', () => {

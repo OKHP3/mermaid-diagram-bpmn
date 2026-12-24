@@ -368,7 +368,7 @@ const READINESS_STEPS: ReadinessStep[] = [
   {
     icon: AlignVerticalJustifyStart,
     title: "Deterministic pool/lane layout",
-    current: "Layered layout with one set of columns across all lanes and pools. Flows run on horizontal and vertical lines, never through a node, and unrelated flows never share a line. Labels wrap. Pools share one width.",
+    current: "Layered layout with one set of columns across all lanes and pools. Flows run on horizontal and vertical lines, never through a node, and unrelated flows are kept off each other's lines. Labels wrap. Pools share one width.",
     target: "Crossing minimization between rows, and balanced placement of branches that rejoin far downstream.",
     status: "done",
   },

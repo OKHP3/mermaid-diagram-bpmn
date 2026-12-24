@@ -89,7 +89,7 @@ Pass `ascii: { charset: 'ascii' }` for 7-bit output. The host demo lets readers 
 
 ### Layout
 
-Layout is automatic. Every lane and pool shares one set of columns, so a handoff always reads left to right. Flows run on horizontal and vertical lines with rounded corners, never pass through a node, and never share a line with an unrelated flow. Labels wrap instead of being cut off, and shapes grow to fit them. The engine does not minimize crossings. See `app/docs/architecture.md` for how it works.
+Layout is automatic. Every lane and pool shares one set of columns, so a handoff always reads left to right. Flows run on horizontal and vertical lines with rounded corners. They are routed around nodes and kept off the lines of unrelated flows; the test suite checks both for twenty diagrams and 400 seeded random ones. Labels wrap instead of being cut off, and shapes grow to fit them. The engine does not minimize crossings. See `app/docs/architecture.md` for how it works.
 
 See the [Plugin Setup page](https://okhp3.github.io/mermaid-diagram-bpmn/plugin) for the full guide including version compatibility, testing notes, and DSL reference links.
 

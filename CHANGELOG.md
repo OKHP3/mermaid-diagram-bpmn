@@ -11,14 +11,17 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ### Added
 - `bpmn-layout.ts`: lane-aware layered layout. All lanes and pools share one set of columns. Sequence flows advance the column, and a message receiver sits at or after its sender.
-- Orthogonal flow routing through channels between rows and columns, with separate tracks for flows that share a channel. A flow never passes through a node, and two unrelated flows never share a stretch of line.
+- Orthogonal flow routing through channels between rows and columns, with separate tracks for flows that share a channel. A flow never passes through a node, and unrelated flows are kept off each other's lines.
 - Separate connection points on a task edge that flows both enter and leave, so an arriving message never runs along a departing one.
 - Wrapped labels in tasks, annotations, pool and lane headers, on flows, and beside events and gateways. Shapes, rows and columns grow to fit the text. No label is truncated.
 - `bpmn-text.ts`: the Mermaid 13 text format (`format: 'ascii'`) draws the diagram in character cells with pools, lanes, typed tasks, gateways, arrowheads, dotted message flows and branch labels. Unicode by default, 7-bit ASCII on request, with East Asian wide characters kept in column.
-- Layout invariant tests for the ten canonical examples and seven harder diagrams, plus a pinned text drawing.
+- Layout invariant tests for the ten canonical examples, ten harder diagrams and 400 seeded random diagrams, plus a pinned text drawing.
 
 ### Fixed
 - Two handoffs that cross between the same pair of rows no longer share a stretch of line. One of them now steps through the channel between the rows, so the two cross once.
+- Return flows from two rows of one column no longer share a stub in the channel between those rows. Row channels now order their tracks the way column channels do.
+- A gateway corner that receives a return no longer also sends a branch: the branch leaves through the side.
+- Opposite flows between two shapes run as two parallel lines. A flow that travels down attaches right of center, one that travels up left of it. This applies to events and gateways as well as tasks.
 - A flow label that wraps to several lines reserves its height above the row or channel it sits on. It no longer runs outside the drawing or over the row above.
 - The text format prints a title only when the source sets one.
 

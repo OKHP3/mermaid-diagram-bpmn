@@ -205,7 +205,7 @@ export const BPMN_CAPABILITIES: BpmnCapability[] = [
     id: 'orthogonal-routing',
     label: 'Orthogonal flow routing',
     tier: 'implemented',
-    evidence: 'bpmn-layout-regression.test.ts — horizontal and vertical segments only, no flow through a node, no shared line between unrelated flows, for seventeen diagrams',
+    evidence: 'bpmn-layout-regression.test.ts — horizontal and vertical segments only, no flow through a node, no shared line between unrelated flows, for twenty diagrams',
   },
   {
     id: 'deterministic-layout',
