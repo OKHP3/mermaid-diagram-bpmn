@@ -73,7 +73,7 @@ pnpm run plugin:build
 pnpm --dir lib/bpmn-plugin pack
 ```
 
-Install the tarball and its exact peer in your consuming project. See the [package guide](lib/bpmn-plugin/README.md) for the install command and browser example. For the existing npm release, pair plugin 0.1.1 with Mermaid 12.4.1. It cannot render on Mermaid 13.
+Install the tarball next to Mermaid 13 in your own project. See the [package guide](lib/bpmn-plugin/README.md) for the install command and browser example. For the existing npm release, pair plugin 0.1.1 with Mermaid 12.4.1. It cannot render on Mermaid 13.
 
 ```typescript
 import mermaid from 'mermaid';

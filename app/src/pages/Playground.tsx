@@ -985,22 +985,24 @@ export default function Playground({ processSession }: { processSession?: { sour
             />
           </div>
           {hasErrors && (
-            <div className="workbench-errors border-t text-xs font-mono forge-parse-error-bar" data-testid="div-errors">
-              {/* Only the first error is announced. Reading all of them out on every key press would not help. */}
-              <div
-                role="alert"
-                aria-live="polite"
-                aria-atomic="true"
-                data-testid="text-parse-error-detail"
-                {...(errors[0].line != null ? { "data-parse-error-line": errors[0].line } : {})}
-              >
-                <ErrorRow problem={errors[0]} onGo={goTo} />
+            <div className="forge-code-panel shrink-0">
+              <div className="workbench-errors border-t text-xs font-mono forge-parse-error-bar" data-testid="div-errors">
+                {/* Only the first error is announced. Reading all of them out on every key press would not help. */}
+                <div
+                  role="alert"
+                  aria-live="polite"
+                  aria-atomic="true"
+                  data-testid="text-parse-error-detail"
+                  {...(errors[0].line != null ? { "data-parse-error-line": errors[0].line } : {})}
+                >
+                  <ErrorRow problem={errors[0]} onGo={goTo} />
+                </div>
+                {errors.length > 1 && (
+                  <ul aria-label="More errors">
+                    {errors.slice(1).map((problem, i) => <li key={i}><ErrorRow problem={problem} onGo={goTo} /></li>)}
+                  </ul>
+                )}
               </div>
-              {errors.length > 1 && (
-                <ul aria-label="More errors">
-                  {errors.slice(1).map((problem, i) => <li key={i}><ErrorRow problem={problem} onGo={goTo} /></li>)}
-                </ul>
-              )}
             </div>
           )}
 

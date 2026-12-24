@@ -35,13 +35,10 @@ g1 ==> e2: "no"
 | 0.2.x | 13 |
 | 0.1.1 | 12.4.1 or earlier. It does **not** work with Mermaid 13, although npm allows that install. |
 
-Version 0.2.0 may not be on npm yet. Check with `npm view @okhp3/mermaid-diagram-bpmn version`. Until it
-is, [build it from source](#build-from-source).
-
 ## Use it
 
 ```sh
-npm install mermaid @okhp3/mermaid-diagram-bpmn
+npm install mermaid@13 @okhp3/mermaid-diagram-bpmn@0.2
 ```
 
 Installing the package does not switch it on. Register it once, before you render:

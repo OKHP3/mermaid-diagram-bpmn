@@ -532,17 +532,15 @@
   }
 
   .forge-parse-error-text {
-    color: #9a3412;
+    color: #e87c5c;
   }
 
+  /* A tint for the dark panel. On paper, this salmon would be too light to read. */
   .forge-parse-error-bar {
-    border-color: rgba(154, 52, 18, 0.35);
+    border-color: #4a2018;
     background: rgba(196, 106, 44, 0.12);
-    color: #9a3412;
+    color: #e87c5c;
   }
-
-  .dark .forge-parse-error-text { color: #f0977a; }
-  .dark .forge-parse-error-bar { border-color: #4a2018; color: #f0977a; }
 
   .forge-editor-error-line {
     background: linear-gradient(90deg, rgba(196, 106, 44, 0.30), rgba(196, 106, 44, 0.12));

@@ -356,17 +356,16 @@ mermaid-language-server --stdio
       {/* ── Version compatibility ─────────────────────────────────────────────── */}
       <Section title="Version compatibility" testId="section-version">
         <p className="text-sm text-muted-foreground mb-4">
-          The plugin exports{" "}
-          <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">MERMAID_VERSION_TARGET</code>{" "}
-          with the exact Mermaid version it targets. Use this value to check your installed host version in tests.
+          The plugin accepts every Mermaid 13 release. It exports{" "}
+          <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">MERMAID_VERSION_TARGET</code>,
+          the release that this build was tested with.
         </p>
         <CodeBlock
           language="typescript"
           testId="code-version-assert"
           code={`import { MERMAID_VERSION_TARGET } from '@okhp3/mermaid-diagram-bpmn';
 
-// In your test suite:
-expect(installedMermaidVersion).toBe(MERMAID_VERSION_TARGET); // '${MERMAID_VERSION_TARGET}'`}
+console.log(MERMAID_VERSION_TARGET); // '${MERMAID_VERSION_TARGET}'`}
         />
         <div tabIndex={0} className="mt-4 overflow-x-auto" data-testid="compat-table">
           <table className="w-full text-sm font-mono border border-border rounded-md overflow-hidden">
