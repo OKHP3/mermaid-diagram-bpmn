@@ -159,13 +159,13 @@ sections:
       description: Purchases under $1,000 may be approved by Finance Manager without Director sign-off
       source: policy
       applies_to: act-003
-      rationale: Finance Policy FP-003 §3.2, delegated approval authority
+      rationale: "Finance Policy FP-003 §3.2, delegated approval authority"
 
     - id: rule-002
       description: Purchases over $10,000 require Director approval
       source: policy
       applies_to: act-003
-      rationale: Finance Policy FP-003 §3.3, escalated approval threshold
+      rationale: "Finance Policy FP-003 §3.3, escalated approval threshold"
 
   decision_points:
     - id: gw-001
@@ -197,14 +197,14 @@ sections:
     - id: kpi-001
       name: PO Approval Cycle Time
       formula: Average elapsed time from PO submission timestamp to approval timestamp across all POs in the period
-      data_source: ERP Portal: submission and approval timestamp fields on PO records
+      data_source: "ERP Portal: submission and approval timestamp fields on PO records"
       target: "2 business days"
       frequency: monthly
 
     - id: kpi-002
       name: PO Rejection Rate
       formula: Count of POs rejected / total POs submitted × 100
-      data_source: ERP Portal: status field on PO records
+      data_source: "ERP Portal: status field on PO records"
       target: "< 5%"
       frequency: monthly
 

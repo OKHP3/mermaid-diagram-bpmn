@@ -109,7 +109,7 @@ Minimum 4 of 6 fields populated (≥20 chars each): `change`, `need`, `solution`
 
 ### File shape that `validate-pns.mjs` reads
 
-`pns_version`, `process_id`, `process_name`, `process_owner_role_id`, `version`, `status` and `babok_core_concepts` are top-level keys. The other sections are nested under `sections:`. Write lists one item per line; the bundled YAML reader does not read `[a, b]`. See `assets/fixtures/pns-example.yaml`. `okhp3-process-validation-scoring` and `okhp3-bpmn-to-process-narrative` still use a flat shape, so a file for one does not pass the other unchanged.
+`pns_version`, `process_id`, `process_name`, `process_owner_role_id`, `version`, `status` and `babok_core_concepts` are top-level keys. The other sections are nested under `sections:`. The bundled YAML reader reads block and inline lists and block text, and stops with a line number on YAML it cannot read. Quote a value that contains `: `. See `assets/fixtures/pns-example.yaml`. `okhp3-process-validation-scoring` and `okhp3-bpmn-to-process-narrative` still use a flat shape, so a file for one does not pass the other unchanged.
 
 ---
 
