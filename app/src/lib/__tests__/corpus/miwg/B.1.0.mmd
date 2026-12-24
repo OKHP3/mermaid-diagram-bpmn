@@ -1,0 +1,72 @@
+%% BPMN MIWG reference model B.1.0, CC BY 3.0, rewritten as text. See README.md.
+bpmn-beta
+pool p1 "Participant" {
+  start:timer s2 "Start Event Timer"
+  end e3 "End Event None 1"
+  task t4 "Abstract Task 1"
+  task:user t5 "User\nTask 2"
+  task:service t6 "Service Task 3"
+  s2 --> t4
+  t4 --> t5
+  t5 --> t6
+  t6 --> e3
+}
+pool p7 "Pool" {
+  lane l8 "Lane 1" {
+    end:message e9 "End Event Message"
+    call:task t10 "Call Activity Calling a Global Task"
+    call t11 "Call Activity - Expanded" {
+      start s12 "Start Event None 1"
+      task t13 "Abstract Task 4"
+      end e14 "End Event None 2"
+      s12 --> t13
+      t13 --> e14
+    }
+    xor g15 "Exclusive Gateway Convergence 1"
+    xor g16 "Exclusive Gateway Divergence 1"
+    start:message s17 "Start Event\nMessage"
+    and g18 "Parallel Gateway Divergence"
+    call t19 "Call Activity Collapsed"
+  }
+  lane l20 "Lane 2" {
+    group t21 "Group" {
+      subprocess sp22 "Collapsed Sub-Process"
+      task:user t23 "User Task 5"
+      xor g24 "Exclusive Gateway Divergence 2"
+    }
+    xor g25 "Exclusive Gateway Convergence 2"
+    subprocess sp26 "Sub Process - Expanded" {
+      start s27 "Start Event None 2"
+      task t28 "Abstract Task 6"
+      end e29 "End Event None 3"
+      s27 --> t28
+      t28 --> e29
+    }
+    task:service t30 "Service Task 7"
+    end:terminate e31 "End Event Terminate"
+    data d32 "Data Object"
+    store d33 "Data\nStore Reference"
+  }
+  note n34 "Text Annotation"
+  s17 --> g18
+  g18 --> t23
+  sp26 --> g25
+  g18 --> g16
+  t19 --> t11
+  sp22 --> sp26
+  t10 --> g15
+  t23 --> g24
+  g24 --> sp22
+  g24 --> t30
+  t11 --> g15
+  t30 --> g25
+  g25 --> e31
+  g16 --> t19
+  g16 --> t10
+  g15 --> e9
+}
+t19 --- n34
+d32 ..> t30
+t30 ..> d33
+t4 ~~> s17: "Message Flow 1"
+e9 ~~> t6: "Message\nFlow 2"

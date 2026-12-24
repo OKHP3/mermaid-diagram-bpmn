@@ -35,7 +35,7 @@ describe('layout invariants on the shipped examples', () => {
   it.each([8, 20, 32])('holds at a font size of %i', (fontSize) => {
     for (const file of examples) {
       const { db, layout } = draw(readFileSync(resolve(EXAMPLES, file), 'utf-8'), { fontSize });
-      expect(inspect(db, layout).defects, file).toEqual([]);
+      expect(inspect(db, layout, fontSize).defects, file).toEqual([]);
     }
   });
 });

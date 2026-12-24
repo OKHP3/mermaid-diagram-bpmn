@@ -6,7 +6,37 @@ This document is the canonical strategy record for the project. It replaces any 
 
 ## Thesis
 
-Mermaid has no BPMN diagram type. Business analysts, developers, and architects who document processes in Markdown-native tools must either use PlantUML (verbose, XML-flavored), bpmn.io (GUI-only, not plain-text), or draw.io (not version-controllable). A readable, Mermaid-native `bpmn-beta` diagram type covers 80–90% of real-world process documentation use cases without requiring knowledge of BPMN's execution model.
+Mermaid ships no BPMN diagram type (checked 2026-12-23). People who document processes next to their code either draw them in a graphical tool, write BPMN XML, or bend a flowchart into something that looks like BPMN. A readable `bpmn-beta` diagram type covers what a process description needs without any knowledge of BPMN's execution model.
+
+The diagram is the smaller half of the problem. Somebody has to find out what the process is before anyone can draw it. The BP-SKILL suite is for that half, and it is where this project has most to add.
+
+---
+
+## Where Mermaid, BPMN and agent skills meet (2026-12-23)
+
+A written procedure for an agent and a business process have the same parts: steps, an order, decisions, exceptions, and somebody who acts. Three layers describe them, and each has its own job:
+
+| Layer | Says | Written as |
+|---|---|---|
+| Process | Who acts, when, what waits for a person, what happens when it goes wrong | `bpmn-beta` |
+| Skill | How one step is done | `SKILL.md` and its files |
+| Run | What a machine does right now | An engine, a script, or Mermaid's `agentflow` |
+
+BPMN has a sign for the seam between the first two: the plus on an activity means "the steps are somewhere else". A skill's reference file is that somewhere else. `check-skill-map.mjs` in `okhp3-visual-process-modeling` checks that the two agree.
+
+| Neighbor | Mermaid | BPMN | Skills |
+|---|---|---|---|
+| Mermaid `agentflow` (since 12.0) and Mermaid Flow | Yes | No. Five shapes of its own, no people, roles or messages | Reads a skill file as input |
+| [#9252](https://github.com/mermaid-js/mermaid/issues/9252), a first-party `bpmn-beta` | Yes | Planned. No marker for loops or repeated work | No |
+| [`mermaid-bpmn`](https://github.com/derari/mermaid-bpmn) by Arian Treffer | Yes, on Mermaid 11 | Yes, with BPMN XML in and out | No |
+| [`bpmn-skill`](https://github.com/rwspatin/bpmn-skill) by rwspatin | A Mermaid-like language | Yes, with XML out | One skill, which reads processes out of code |
+| [`tok`](https://github.com/tok-lang-bpm/tok) by Marek Deja | No | Yes, in full, with XML and DMN | Two skills |
+| [Camunda skills](https://github.com/camunda/skills) | No | Yes, executable XML | Yes, for building on Camunda |
+| This project | Yes | A documented descriptive subset | From the first interview to the published page |
+
+**What nobody else in this list does:** start with the people who do the work, and end with a diagram and a document that can be checked against each other.
+
+**What would change this plan:** Mermaid ships its own BPMN diagram. This plugin then gives up the `bpmn-beta` keyword, and the method and the skills stay.
 
 ---
 
@@ -22,7 +52,7 @@ Mermaid has no BPMN diagram type. Business analysts, developers, and architects 
 
 - A Mermaid-native DSL (`bpmn-beta`) that is readable as plain text and renderable as SVG
 - A reference implementation (parser + renderer + layout) built as a Mermaid external diagram plugin
-- A 15-skill BP-SKILL agent suite that packages the full business process documentation lifecycle as portable SKILL.md files
+- A 15-skill BP-SKILL agent suite (with four supplemental skills) that packages the full business process documentation lifecycle as portable SKILL.md files
 - A contributor prototype designed to support a formal upstream Mermaid PR at V1.0
 
 ---
@@ -95,12 +125,12 @@ Each step is owned by a distinct layer. BPMN for Mermaid owns steps 4–6.
 |---|---|---|
 | [#7699](https://github.com/mermaid-js/mermaid/issues/7699) | BPMN support (Andreas Emrich, DFKI, 2026-05-02) | Primary upstream reference. Proposes a metadata-heavy DSL. Our `bpmn-beta` is a deliberately readable alternative. |
 | [#2623](https://github.com/mermaid-js/mermaid/issues/2623) | BPMN diagram type request | Earlier community request; useful as evidence of demand. |
-| [#660](https://github.com/mermaid-js/mermaid/issues/660) | Swimlane / pool support | Broader pool/lane request; relevant to our pool/lane syntax decisions. |
+| [#660](https://github.com/mermaid-js/mermaid/issues/660) | BPMN 2.0 diagram | The first detailed request, from 2018-05-08. Closed. |
 
 ### What #9252 means (2026-12-23)
 
-- [#9252](https://github.com/mermaid-js/mermaid/issues/9252) proposes a first-party `@mermaid-js/diagram-bpmn` with the `bpmn-beta` keyword and an indentation syntax. Filip Sajdak opened it on 2026-11-12. No maintainer decision was visible on 2026-12-23.
-- If it ships, the first-party package takes the `bpmn-beta` id. A host that wants this plugin instead must register it with `{ replace: true }`.
+- [#9252](https://github.com/mermaid-js/mermaid/issues/9252) proposes a first-party `@mermaid-js/diagram-bpmn` with the `bpmn-beta` keyword and an indentation syntax. Filip Sajdak opened it on 2026-11-12. It is assigned, and its open questions were not confirmed on 2026-12-24.
+- If it ships, the first-party package takes the `bpmn-beta` id. Before that, this plugin moves to a keyword and id of its own. That was [promised on the issue](https://github.com/mermaid-js/mermaid/issues/9252#issuecomment-8021898901) on 2026-12-24.
 - The parser reads both spellings, so diagrams do not need a rewrite (DEC-027).
 - Offering this work upstream is not decided.
 - Status elsewhere: #8160 closed on 2026-12-12; #8166, #7699 and #2623 are open.

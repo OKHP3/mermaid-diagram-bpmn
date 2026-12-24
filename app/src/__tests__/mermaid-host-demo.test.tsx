@@ -153,7 +153,7 @@ describe('MermaidHostDemo — diagram rendering', () => {
     render(<MermaidHostDemo />);
     // The rendered demo catalog includes the collapsed subprocess regression
     // case in addition to the original examples and the error case.
-    await waitFor(() => expect(mockRender).toHaveBeenCalledTimes(13));
+    await waitFor(() => expect(mockRender).toHaveBeenCalledTimes(14));
 
     const renderIds = mockRender.mock.calls.map(([id]: [string]) => id);
     expect(new Set(renderIds)).toEqual(new Set([
@@ -167,6 +167,7 @@ describe('MermaidHostDemo — diagram rendering', () => {
       'demo-insurance-claim',
       'demo-payment-retry',
       'demo-event-gateway',
+      'demo-refund-agent',
       'demo-support-ticket',
       'demo-collapsed-subprocess',
       'demo-error-case',

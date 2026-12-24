@@ -1,0 +1,27 @@
+bpmn-beta
+accTitle: Order and delivery
+accDescr: A customer places an order and a shop confirms and ships it. Messages cross between the two pools.
+
+pool customer "Customer" {
+  start s1 "Wants item"
+  task:send t1 "Place order"
+  task:receive t2 "Receive confirmation"
+  end e1 "Order confirmed"
+  s1 --> t1 --> t2 --> e1
+}
+
+pool shop "Shop" {
+  lane sales "Sales" {
+    start:message s2 "Order received"
+    task:user t3 "Check stock"
+    task:send t4 "Confirm order"
+  }
+  lane ware "Warehouse" {
+    task:user t5 "Pack and ship"
+    end e2 "Shipped"
+  }
+  s2 --> t3 --> t4 --> t5 --> e2
+}
+
+t1 ~~> s2: "order"
+t4 ~~> t2: "confirmation"

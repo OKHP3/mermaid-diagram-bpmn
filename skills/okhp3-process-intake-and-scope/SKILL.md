@@ -4,15 +4,19 @@ description: "Conduct structured process intake and scope definition using BABOK
 license: "MIT"
 compatibility: "The intake conversation itself needs no special runtime. scripts/generate-pir.mjs, scripts/validate-pir.mjs, and scripts/score-intake-completeness.mjs need a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If they cannot run, draft and score the PIR by hand against references/pir-schema.md and say so in your output rather than presenting the result as machine-validated."
 metadata:
-  bp_skill_version: "0.3.0"
+  bp_skill_version: 0.3.0
   status: "core"
   version: "0.3.0"
+  origin: "OKHP3/mermaid-diagram-bpmn"
+  author-github: "https://github.com/OKHP3"
+  in_scope: "First-pass process intake, boundary definition, business-rule capture, and Process Intake Record creation."
+  out_of_scope: "Detailed current-state validation, future-state redesign, implementation, or invented process facts."
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-analysis"
   standards_refs: "BABOK v3 §4 (Elicitation and Collaboration); BABOK v3 §10.14 (Document Analysis); BABOK v3 §10.25 (Interviews); BPM CBOK v4 §4 (Process Modelling); ISO 9001:2015 §4.4 (Quality Management System and its processes)"
-  consumes: "request-brief.md, organization-profile.md, process-taxonomy.md (optional)"
-  produces: "pir.yaml, scope-statement.md"
+  consumes: request-brief.md, organization-profile.md, process-taxonomy.md (optional)
+  produces: pir.yaml, scope-statement.md
   depends_on: ""
   tags: "process-intake, scope-definition, elicitation, BABOK, PIR, business-analysis, intake, process-boundary"
   triggers: "document this process; help me scope this workflow; capture the process steps; process intake; define process boundaries; what are the inputs and outputs; map this business process; process discovery; elicit requirements"
@@ -144,17 +148,17 @@ Record all unresolved gaps as `open_questions`: do not assume answers.
 
 ## Output Format
 
-1. Produce `pir.yaml` using `assets/fixtures/intake-purchase-approval.yaml` as the schema reference
+1. Produce pir.yaml using `assets/fixtures/intake-purchase-approval.yaml` as the schema reference
 2. Run `scripts/score-intake-completeness.mjs` to compute `completeness_score` and `ready_for_narrative`
-3. Write `scope-statement.md` yourself (no script produces it), summarising process name, trigger, boundary, exclusions, and success criteria
+3. Write scope-statement.md yourself (no script produces it), summarising process name, trigger, boundary, exclusions, and success criteria
 
 ---
 
 ## Handoff Instruction
 
 When `ready_for_narrative: true`:
-- Pass `pir.yaml` to `okhp3-stakeholder-and-role-mapping` to derive the stakeholder register
-- Then pass `pir.yaml` + `stakeholder-register.yaml` to `okhp3-process-narrative-authoring`
+- Pass pir.yaml to `okhp3-stakeholder-and-role-mapping` to derive the stakeholder register
+- Then pass pir.yaml + stakeholder-register.yaml to `okhp3-process-narrative-authoring`
 
 When `ready_for_narrative: false`, report missing sections and ask targeted follow-up questions, or hand off to `okhp3-elicitation-interviews` for a structured question plan.
 
@@ -189,15 +193,15 @@ Load on demand:
 
 ## Evaluation and release status
 
-The root-level eval category `evals/discovery-quality/` (weight 20, V8 gate) exercises `validatePir()` against three fixtures (`good-intake-purchase-approval.yaml`: pass; `poor-intake-missing-trigger.yaml`: fail; `poor-intake-missing-scope.yaml`: fail) and passes through `node scripts/run-eval-suite.mjs`.
+The root-level eval category `evals/discovery-quality/` (weight 20, V8 gate) exercises `validatePir()` against three fixtures (good-intake-purchase-approval.yaml: pass; poor-intake-missing-trigger.yaml: fail; poor-intake-missing-scope.yaml: fail) and passes through `node scripts/run-eval-suite.mjs`.
 
-No dedicated `evals/evals.json` exists in this skill's own package. Evidence status: `not-run` for task quality and skill uplift.
+This package has no evaluation file of its own. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, per-script fallback instructions, and a discovery-time boundary clarifying this is the first-pass intake skill (not the gap-filling one — see `okhp3-elicitation-interviews`). Classified minor per the versioning table, not patch. No live regression run backs this bump; that limitation is disclosed, not implied away.
 
 Version 0.2.1 corrects the description of the root-level eval categories. Classified patch per the versioning table.
 
-Version 0.3.0: the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. `generate-pir.mjs --out` writes the file, and the score explains which steps and fields earned no points. The scorer says why each point was lost and does not say ready while `validate-pir.mjs` fails; the schema lists input, output and control fields. Classified minor per the versioning table.
+Version 0.3.0: the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. `generate-pir.mjs --out` writes the file, and the score explains which steps and fields earned no points. The scorer says why each point was lost and does not say ready while validate-pir.mjs fails; the schema lists input, output and control fields. Classified minor per the versioning table.
 
 ---
 

@@ -4,15 +4,19 @@ description: "Capture and normalise a current-state process description into a s
 license: "MIT"
 compatibility: "Interviewing and drafting need no special runtime. scripts/assign-step-ids.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, assign act-NNN/gw-NNN/evt-NNN identifiers by hand following references/as-is-capture-rules.md and say so in your output rather than presenting the result as machine-validated."
 metadata:
-  bp_skill_version: "0.3.0"
+  bp_skill_version: 0.3.0
   status: "core"
   version: "0.3.0"
+  origin: "OKHP3/mermaid-diagram-bpmn"
+  author-github: "https://github.com/OKHP3"
+  in_scope: "Current-state process capture and normalization into the documented as-is process artifact."
+  out_of_scope: "Future-state redesign, solution selection, unauthorized publication, or claims beyond supplied process evidence."
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-analysis"
   standards_refs: "BPM CBOK v4 §4.2 (As-Is Process Modelling); BABOK v3 §10.14 (Document Analysis); ISO 9001:2015 §4.4 (Quality Management System and its processes)"
-  produces: "as-is-process.yaml"
-  consumes: "pir.yaml"
+  produces: as-is-process.yaml
+  consumes: pir.yaml
   depends_on: "okhp3-process-intake-and-scope"
   tags: "as-is-capture, current-state, baseline, process-documentation, step-normalisation, BPM-CBOK"
   triggers: "document the current process; baseline the process; capture what we do today; as-is process; current state; document existing steps; process baseline"
@@ -90,7 +94,7 @@ Document:
 
 ## Output Schema
 
-The `as-is-process.yaml` contains:
+The as-is-process.yaml contains:
 - `process_id`: matches PIR `process_id`
 - `baseline_status`: draft | reviewed | approved
 - `captured_date`, `capture_method`, `process_version`
@@ -103,9 +107,9 @@ The `as-is-process.yaml` contains:
 
 ## Handoff Instruction
 
-Pass `as-is-process.yaml` to `okhp3-process-gap-exception-analysis` to identify deviations, exception paths, and improvement opportunities.
+Pass as-is-process.yaml to `okhp3-process-gap-exception-analysis` to identify deviations, exception paths, and improvement opportunities.
 
-Also pass `pir.yaml` to `okhp3-process-narrative-authoring` when the as-is record is reviewed and approved.
+Also pass pir.yaml to `okhp3-process-narrative-authoring` when the as-is record is reviewed and approved.
 
 ---
 
@@ -136,7 +140,7 @@ Load on demand:
 
 ## Evaluation and release status
 
-No `evals/evals.json` exists for this skill yet, and no root-level `evals/` category (`bpmn-traceability`, `control-coverage`, `discovery-quality`, `narrative-completeness`, `role-consistency`) covers as-is capture output directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/as-is-process-example.yaml`. Evidence status: `not-run` for task quality and skill uplift; treat any quality claim about this skill's output as unverified until a live evaluation exists.
+This package has no evaluation file yet, and no root-level `evals/` category (`bpmn-traceability`, `control-coverage`, `discovery-quality`, `narrative-completeness`, `role-consistency`) covers as-is capture output directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/as-is-process-example.yaml`. Evidence status: `not-run` for task quality and skill uplift; treat any quality claim about this skill's output as unverified until a live evaluation exists.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a discovery-time boundary against `okhp3-future-state-change-strategy`. Classified as a minor bump per the versioning table (revised method: a documented fallback behavior did not exist before), not a patch. No regression suite exists to run before this bump, so that limitation is disclosed here rather than implied away.
 

@@ -234,7 +234,7 @@ export default function About() {
             { label: "Not an official Mermaid diagram type", intentional: false, note: "The plugin adapter (@okhp3/mermaid-diagram-bpmn) registers with mermaid.registerPlugins() and is tested against mermaid.render() on Mermaid 13. This project has not proposed it for Mermaid core. Mermaid issue #9252 proposes a first-party diagram with the same keyword." },
             { label: "Parser is hand-written", intentional: false, note: "The external plugin retains this parser. A core migration depends on maintainer direction; current guidance targets Chevrotain." },
             { label: "The language is not stable", intentional: false, note: "Syntax may change before 1.0. Changes are recorded in the decision log." },
-            { label: "Some elements are missing", intentional: false, note: "No event sub-processes, transactions, loop or multi-instance markers, or nested lanes." },
+            { label: "Some elements are missing", intentional: false, note: "No event sub-processes, transactions or nested lanes." },
             { label: "No BPMN XML import/export", intentional: true, note: "Intentional for v1. User writes lightweight DSL, not BPMN XML. XML is deliberately decoupled from diagram authoring." },
             { label: "No execution semantics", intentional: true, note: "Intentional. The target is descriptive diagramming, not workflow execution. This is also not in scope for a Mermaid diagram type." },
             { label: "No formal conformance certification", intentional: true, note: "The project avoids claiming full BPMN 2.0 conformance. The claim is a documented BPMN 2.0 descriptive subset." },

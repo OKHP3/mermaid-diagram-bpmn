@@ -40,7 +40,7 @@ const PATH_CARDS = [
     heading: "Add BPMN to your Mermaid setup",
     body: "Register bpmn-beta as an external plugin. BPMN shapes, gateways, and pools render alongside your existing flowcharts and sequence diagrams.",
     cta: { label: "See the Plugin Demo", href: "/mermaid-host-demo", testId: "button-plugin-demo" },
-    limitation: "External plugin, not core Mermaid. Mermaid 13 needs a source build; the npm release needs Mermaid 12.4.1.",
+    limitation: "External plugin, not core Mermaid. Version 0.2.0 needs Mermaid 13. For Mermaid 12.4.1, use 0.1.1.",
     testId: "path-card-plugin",
   },
   {
@@ -222,7 +222,7 @@ export default function Home() {
         <div><span className="workbench-eyebrow">03 / Keep</span><h2>Take it to your team</h2><p>Download an SVG for review and keep the editable source for the next revision.</p></div>
       </section>
       <section className="analyst-resources" aria-label="Continue learning">
-        <div><h2>Start with the process you know.</h2><p>Capture a brief, carry the right questions to your agent, and bring back a diagram to review.</p></div>
+          <div><h2>Start with the process you know.</h2><p>Use the <Link href="/guide" className="underline underline-offset-2">illustrated user guide</Link> to capture a brief, ask an agent for help and review the result.</p></div>
         <div><Link href="/intake" className="forge-btn-primary">Describe your process <ArrowRight size={16} /></Link><Link href="/walkthrough" className="forge-btn-outline">Follow a walkthrough</Link><Link href="/skills" className="forge-btn-outline">Explore process skills</Link></div>
       </section>
       <details className="analyst-project-details">

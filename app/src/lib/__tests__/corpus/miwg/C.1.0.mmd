@@ -1,0 +1,60 @@
+%% BPMN MIWG reference model C.1.0, CC BY 3.0, rewritten as text. See README.md.
+bpmn-beta
+pool p1 "Team-Assistant" {
+  lane l2 {
+    start:message s3 "Invoice\nreceived"
+    task t4 "Scan Invoice"
+    task t5 "Archive\noriginal"
+    end e6
+    intermediate:message t7 "Approver to\nbe assigned"
+    task t8 "Assign approver"
+    event-gateway g9
+    intermediate:message t10 "Invoice review\nneeded"
+    task t11 "Review and document result"
+    intermediate:timer t12 "7 days"
+    end e13
+  }
+  g9 --> t12
+  t5 --> t7
+  t7 --> t8
+  t4 --> t5
+  g9 --> t10
+  t11 --> e13
+  t10 --> t11
+  t12 --> e6
+  t8 --> g9
+  s3 --> t4
+}
+pool p14 "Process Engine - Invoice Receipt" {
+  lane l15 "Approver" {
+    task:user t16 "Approve Invoice"
+    xor g17 "Invoice\napproved?"
+  }
+  lane l18 "Team Assistant" {
+    task:user t19 "Assign\nApprover"
+    task:user t20 "Rechnung klären"
+    xor g21 "Review\nsuccessful?"
+    end e22 "Invoice not\nprocessed"
+    start:message s23 "Invoice\nreceived"
+  }
+  lane l24 "Accountant" {
+    task:user t25 "Prepare\nBank\nTransfer"
+    end e26 "Invoice\nprocessed"
+    task:service t27 "Archive\nInvoice"
+  }
+  g17 --> t25: "yes"
+  g17 --> t20: "no"
+  g21 --> t16: "yes"
+  g21 --> e22: "no"
+  t16 --> g17
+  t20 --> g21
+  t19 --> t16
+  t25 --> t27
+  t27 --> e26
+  s23 --> t19
+}
+t11 ~~> t20
+t8 ~~> t19
+t4 ~~> s23
+t19 ~~> t7
+t20 ~~> t10

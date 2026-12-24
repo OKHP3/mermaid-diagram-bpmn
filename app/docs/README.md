@@ -51,9 +51,9 @@ Lead with:
 
 ## v1 scope (topline)
 
-**In scope:** events with triggers (start, intermediate, throw, boundary, end), task types, sub-processes, call activities, gateways (XOR, AND, OR, event-based, complex), sequence, conditional, default and message flows, associations, data, annotations, groups, pools, one-level lanes, `accTitle`/`accDescr`, theme-aware SVG. See [conformance.md](./conformance.md).
+**In scope:** events with triggers (start, intermediate, throw, boundary, end), task types, sub-processes, call activities, loop, multi-instance and compensation markers, gateways (XOR, AND, OR, event-based, complex), sequence, conditional, default and message flows, associations, data, annotations, groups, pools, one-level lanes, `accTitle`/`accDescr`, theme-aware SVG. See [conformance.md](./conformance.md).
 
-**Not included:** event sub-processes, transactions, choreography, conversation diagrams, BPMN XML import/export, execution semantics, loop and multi-instance markers, compensation behavior, nested lanes.
+**Not included:** event sub-processes, transactions, choreography, conversation diagrams, BPMN XML import/export, execution semantics, nested lanes.
 
 ---
 

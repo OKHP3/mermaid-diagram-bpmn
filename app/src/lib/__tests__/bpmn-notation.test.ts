@@ -10,7 +10,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { layoutGraph } from '../bpmn-layout';
-import { EVENT_TRIGGERS, TASK_TYPES, parse } from '../bpmn-parser';
+import { EVENT_TRIGGERS, GLOBAL_TASK_TYPES, TASK_TYPES, parse } from '../bpmn-parser';
 import { PAINT, buildScene } from '../bpmn-scene';
 import type { Prim } from '../bpmn-scene';
 
@@ -119,8 +119,68 @@ describe('activities', () => {
     expect(marks(shapes('t', 'task:receive t'), 'bpmn-marker-filled')).toHaveLength(0);
   });
 
-  it('call activity: one thick line (p. 183)', () => {
-    expect(paint(only(shapes('c', 'call c "C"'))).width).toBeGreaterThanOrEqual(3);
+  it('call activity: one thick line, around the marks of what it calls (p. 182, 183)', () => {
+    const plain = (prims: Prim[]) => prims.slice(1).map(prim => prim.cls);
+    for (const type of GLOBAL_TASK_TYPES) {
+      const called = shapes('c', `call:${type} c "C"`);
+      expect(paint(called[0]).width).toBeGreaterThanOrEqual(3);
+      expect(plain(called), type).toEqual(plain(shapes('c', `${type === 'task' ? 'task' : `task:${type}`} c "C"`)));
+    }
+    const process = shapes('c', 'call c "C"');
+    expect(paint(process[0]).width).toBeGreaterThanOrEqual(3);
+    expect(process.slice(1)).toEqual(shapes('c', 'subprocess c "C"').slice(1));
+    const [frame] = sceneOf('call c "C" {', '  task a "A"', '}').item('c').prims;
+    expect(paint(frame)).toMatchObject({ width: paint(process[0]).width, fill: 'none' });
+  });
+
+  /** Left and right edge of every shape a marker is made of, at the lower edge of the activity. */
+  const reach = (prims: Prim[]) => {
+    const xs = prims.flatMap(prim => (prim.tag === 'rect' ? [prim.x, prim.x + prim.width] : prim.tag === 'polygon' ? prim.points.filter((_, i) => i % 2 === 0) : []));
+    return [Math.min(...xs), Math.max(...xs)];
+  };
+
+  it('several times: three upright lines for all at once, three level ones for one after the other (p. 190)', () => {
+    for (const [word, upright] of [['parallel', true], ['sequential', false]] as const) {
+      const [box, ...bars] = shapes('t', `task t "T" ${word}`) as Extract<Prim, { tag: 'rect' }>[];
+      expect(bars).toHaveLength(3);
+      for (const bar of bars) expect(bar.height > bar.width, word).toBe(upright);
+      const [left, right] = reach(bars);
+      expect((left + right) / 2).toBeCloseTo(box.x + box.width / 2);
+      expect(Math.max(...bars.map(bar => bar.y + bar.height))).toBeLessThan(box.y + box.height);
+    }
+  });
+
+  it('loop: a line that curls back on itself, with an arrowhead (p. 189)', () => {
+    const [, curl, head] = shapes('t', 'task t "T" loop') as Extract<Prim, { tag: 'path' }>[];
+    expect(curl.d.map(([command]) => command)).toEqual(['M', 'A']);
+    expect(head.d.map(step => step.slice(-2))).toContainEqual(curl.d[1].slice(-2));
+  });
+
+  it('compensation: two triangles that point left, beside a loop or several-times marker (p. 155)', () => {
+    const [, ...marks] = shapes('t', 'task t "T" parallel compensation');
+    expect(marks.map(prim => prim.tag)).toEqual(['rect', 'rect', 'rect', 'polygon', 'polygon']);
+    for (const { points } of marks.slice(3) as Extract<Prim, { tag: 'polygon' }>[]) {
+      expect(points[4]).toBeLessThan(points[0]);
+      expect(points[0]).toBe(points[2]);
+    }
+    expect(reach(marks.slice(0, 3))[1]).toBeLessThan(reach(marks.slice(3))[0]);
+  });
+
+  it('markers of a sub-process stand in one group in the middle, the plus last (p. 173)', () => {
+    const [box, ...marks] = shapes('s', 'subprocess s "S" sequential compensation');
+    const [left, right] = reach(marks);
+    const [start, end] = reach([box]);
+    expect((left + right) / 2).toBeCloseTo((start + end) / 2, -1);
+    expect(marks.map(prim => prim.cls).lastIndexOf('bpmn-subprocess-marker')).toBe(marks.length - 1);
+  });
+
+  it('no boundary event covers the markers of its activity', () => {
+    const { item } = sceneOf('subprocess s "S" loop', ...[1, 2, 3].map(n => `boundary:timer b${n} "B" on s`));
+    const [left, right] = reach(item('s').prims.filter(prim => prim.cls === 'bpmn-subprocess-marker'));
+    for (const n of [1, 2, 3]) {
+      const [ring] = item(`b${n}`).prims as Extract<Prim, { tag: 'circle' }>[];
+      expect(ring.cx + ring.r < left || ring.cx - ring.r > right, `b${n}`).toBe(true);
+    }
   });
 
   it('collapsed sub-process: a plus in a small square at the bottom center (p. 171)', () => {

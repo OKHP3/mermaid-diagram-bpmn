@@ -202,6 +202,12 @@ export const BPMN_CAPABILITIES: BpmnCapability[] = [
     evidence: 'bpmn-plugin-integration.test.ts renders every file in app/examples',
   },
   {
+    id: 'activity-markers',
+    label: 'Loop, multi-instance and compensation markers',
+    tier: 'source-verified',
+    evidence: 'bpmn-notation.test.ts checks each marker against BPMN 2.0.2',
+  },
+  {
     id: 'event-gateway',
     label: 'Event-based gateways',
     tier: 'source-verified',
@@ -292,11 +298,6 @@ export const BPMN_CAPABILITIES: BpmnCapability[] = [
   {
     id: 'event-subprocesses',
     label: 'Event sub-processes and transactions',
-    tier: 'deferred',
-  },
-  {
-    id: 'loop-markers',
-    label: 'Loop and multi-instance markers',
     tier: 'deferred',
   },
   {

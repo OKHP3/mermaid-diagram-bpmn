@@ -11,6 +11,7 @@
  * apart stays apart here.
  */
 
+import { edgeMarkers } from './bpmn-db';
 import type { BpmnDb, BpmnFlow, BpmnNode } from './bpmn-db';
 import { conditionsOf, labelRect } from './bpmn-layout';
 import type { BpmnLayout, LabelBox, Point } from './bpmn-layout';
@@ -270,8 +271,9 @@ class Plan {
       const [x1, y1, x2, y2] = [box.x - box.width / 2, box.y - box.height / 2, box.x + box.width / 2, box.y + box.height / 2];
       const base = { node, lines, symbol: '', cy: box.y, middle: this.x.at(box.x) };
       let shape: Shape;
-      if (node.kind === 'subprocess' && node.expanded && layout.nodes.some(other => other.depth > box.depth && nodes.get(other.id)?.parentId === box.id)) {
-        shape = { ...base, form: 'frame', ...this.addFrame(x1, y1, box.width, box.height, box.id, lines.join(' '), { round: true }) };
+      if (node.expanded && layout.nodes.some(other => other.depth > box.depth && nodes.get(other.id)?.parentId === box.id)) {
+        const title = [node.kind === 'call' && 'call:', ...lines, footOf(node)].filter(Boolean).join(' ');
+        shape = { ...base, form: 'frame', ...this.addFrame(x1, y1, box.width, box.height, box.id, title, { round: true }) };
         this.shapes.set(box.id, shape);
         continue;
       }
@@ -287,7 +289,7 @@ class Plan {
         [width, height] = [widest + 2, Math.max(1, lines.length)];
       } else {
         form = node.kind === 'call' ? 'heavy' : 'box';
-        width = Math.max(widest + 4, cellWidth(typeOf(node)) + 6, 11);
+        width = Math.max(widest + 4, typeOf(node).length + 6, footOf(node).length + 4, 11);
         height = Math.max(1, lines.length) + 2;
       }
       const [left, up] = [Math.floor((width - 1) / 2), Math.floor((height - 1) / 2)];
@@ -304,10 +306,11 @@ class Plan {
       if (host) {
         this.x.after(host.left, span.left, 1);
         this.x.after(span.right, host.right, 1);
-        // The plus of a sub-process stands on the same border.
-        if (host.node.kind === 'subprocess' && host.form !== 'frame') {
-          if (this.x.before(host.middle, x)) this.x.after(host.middle, span.left, 2);
-          else this.x.after(span.right, host.middle, 2);
+        // The markers of its host stand on the same border.
+        const foot = host.form === 'frame' ? 0 : footOf(host.node).length;
+        if (foot) {
+          if (this.x.before(host.middle, x)) this.x.after(host.middle, span.left, Math.floor(foot / 2) + 2);
+          else this.x.after(span.right, host.middle, Math.floor((foot - 1) / 2) + 2);
         }
       }
       shape = { ...base, form, ...span };
@@ -526,7 +529,8 @@ class Plan {
     else canvas.box(x1, y1, x2, y2, true, false);
     const type = typeOf(shape.node);
     if (type) canvas.write(x1 + 2, y1, ` ${type} `);
-    if (shape.node.kind === 'subprocess') canvas.write(this.x.of(shape.middle) - 1, y2, '[+]');
+    const foot = footOf(shape.node);
+    if (foot) canvas.write(this.x.of(shape.middle) - Math.floor((foot.length - 1) / 2), y2, foot);
     const first = y1 + 1 + Math.floor((y2 - y1 - 1 - shape.lines.length) / 2);
     shape.lines.forEach((line, i) => canvas.write(x1 + 1 + Math.floor((width - 2 - cellWidth(line)) / 2), first + i, line));
   }
@@ -548,9 +552,15 @@ class Plan {
   }
 }
 
-/** The word on the top border of an activity. */
+/** The words on the top border of an activity. */
 function typeOf(node: BpmnNode): string {
-  return node.kind === 'call' ? 'call' : node.kind === 'task' ? node.subtype ?? '' : '';
+  return [node.kind === 'call' && 'call', node.kind !== 'subprocess' && node.subtype].filter(Boolean).join(' ');
+}
+
+/** The markers on its bottom border, such as `[+]` or `[loop]`. */
+function footOf(node: BpmnNode): string {
+  const words = edgeMarkers(node).map(marker => (marker === 'collapsed' ? '+' : marker));
+  return words.length ? `[${words.join(' ')}]` : '';
 }
 
 /** Widens `(timer)` or `<X>` evenly when its connectors need the room. */

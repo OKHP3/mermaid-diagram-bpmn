@@ -30,11 +30,13 @@ export type ParseErrorCode =
   | 'NESTED_POOL'               // pool declared inside another block
   | 'LANE_OUTSIDE_POOL'         // lane block declared outside a pool block
   | 'NESTED_LANE'               // lane declared inside another lane
+  | 'NESTED_GROUP'              // group declared directly inside another group
   | 'NESTED_TOO_DEEP'           // more levels of blocks than a drawing can show
   | 'MESSAGE_FLOW_INSIDE_BLOCK' // ~~> flow inside a pool or lane block
   | 'DIRECTION_IGNORED'         // warning: only left-to-right is drawn
   | 'UNCLOSED_DIRECTIVE'        // warning: `%%{` with no `}%%`, read as a comment
   | 'REPEATED_LINE'             // warning: a second header, title or description
+  | 'EMPTY_GROUP'               // warning: a group with nothing to draw a frame around
   | 'TRIGGER_READ_AS_ID';       // warning: `start message "..."` names the event "message"
 
 // ---------------------------------------------------------------------------

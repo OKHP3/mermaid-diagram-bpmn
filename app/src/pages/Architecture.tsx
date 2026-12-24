@@ -105,7 +105,7 @@ const MODULES: Module[] = [
     file: "examples/",
     responsibility: "Canonical .mmd files for docs, tests and the playground.",
     status: "in-progress",
-    notes: "13 examples in app/examples, imported with Vite ?raw."
+    notes: "14 examples in app/examples, imported with Vite ?raw."
   },
   {
     name: "Tests",

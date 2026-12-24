@@ -18,7 +18,11 @@ node scripts/validate-bpmn-beta.mjs <diagram.mmd>
 node scripts/normalize-bpmn-beta.mjs <diagram.mmd>
 node scripts/repair-bpmn-beta.mjs <diagram.mmd>
 node scripts/lint-process-model.mjs <diagram.mmd>
+node scripts/check-skill-map.mjs <skill-folder>
 ```
+
+The last one is for people who write agent skills. Draw the workflow of a skill in its `SKILL.md`, give each
+`call` a file `references/step-<id>.md`, and the check fails when the drawing and the files no longer agree.
 
 ## Tests
 

@@ -4,15 +4,19 @@ description: "Orchestrate the full V1–V9 validation suite across all BP-SKILL 
 license: "MIT"
 compatibility: "Interpreting the result needs no special runtime. scripts/run-validation-suite.mjs orchestrates five underlying .mjs validators and needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, run each artifact's own validate script individually and combine results by hand per references/validation-rules.md, and say so in your output rather than presenting a composite score as machine-computed."
 metadata:
-  bp_skill_version: "0.3.0"
+  bp_skill_version: 0.3.0
   status: "core"
   version: "0.3.0"
+  origin: "OKHP3/mermaid-diagram-bpmn"
+  author-github: "https://github.com/OKHP3"
+  in_scope: "V1 to V9 validation and quality scoring across a complete process documentation set."
+  out_of_scope: "Single-artifact validation, fabricated evidence, production certification, or publication without the required gate."
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-quality"
   standards_refs: "ISO 9001:2015 §9.1 (Monitoring, measurement, analysis and evaluation); BABOK v3 §7.6 (Analyse Potential Value and Recommend Solution); BPM CBOK v4 §8 (Process Performance Management)"
-  produces: "validation-report.yaml"
-  consumes: "pns.yaml, pir.yaml"
+  produces: validation-report.yaml
+  consumes: pns.yaml, pir.yaml
   depends_on: "okhp3-process-narrative-authoring"
   tags: "validation, quality-scoring, V1-V9, publication-gate, process-quality, ISO9001, BPM-CBOK"
   triggers: "validate the process; quality check; is this ready to publish; run the validation suite; quality score; publication gate; check the process docs; V1 through V9"
@@ -57,7 +61,7 @@ Orchestrate the full validation suite across all BP-SKILL process artifacts and 
 | V5 | error | pns.yaml | Every KPI must have non-empty formula and data_source |
 | V6 | error | pns.yaml | Every decision_point must have ≥2 outcomes; every exception_path must have non-empty handling |
 | V7 | warning | pns.yaml | controls_and_compliance is empty; activities not covered by any control |
-| V8 | error | pir.yaml | The PIR passes `validate-pir.mjs`, its computed completeness score is ≥ 70, and its `process_id` is the PNS's. A score stored in the file is not read |
+| V8 | error | pir.yaml | The PIR passes validate-pir.mjs, its computed completeness score is ≥ 70, and its `process_id` is the PNS's. A score stored in the file is not read |
 | V9 | error | bpmn-beta.mmd | A diagram is given, reads without errors and has elements and flows. Connection warnings and a missing pool or lane are warnings |
 
 ---
@@ -79,7 +83,7 @@ Publication gate: **Band A or B** (score ≥ 75) → `ready_for_publication: tru
 
 `--out validation-report.yaml` writes the report. Without `--out` the command prints only the score, verdict and findings, and writes no file.
 
-`validation-report.yaml` contains:
+validation-report.yaml contains:
 
 - `input_hashes`: SHA-256 of the PIR, PNS and diagram that were checked, with line endings normalized
 - `process_id`: from PIR
@@ -98,10 +102,10 @@ Publication gate: **Band A or B** (score ≥ 75) → `ready_for_publication: tru
 
 `node scripts/run-validation-suite.mjs --pir pir.yaml --pns pns.yaml --bpmn bpmn-beta.mmd --out validation-report.yaml [--by <role>] [--mark-validated]` executes in order:
 
-1. Validate PIR: run `validate-pir.mjs`; record V8 pass/fail
-2. Validate PNS: run `validate-pns.mjs`; record V1–V7 findings
-3. Score PNS: run `score-pns-quality.mjs`; record weighted score
-4. Score PIR: run `score-intake-completeness.mjs`; record completeness score
+1. Validate PIR: run validate-pir.mjs; record V8 pass/fail
+2. Validate PNS: run validate-pns.mjs; record V1–V7 findings
+3. Score PNS: run score-pns-quality.mjs; record weighted score
+4. Score PIR: run score-intake-completeness.mjs; record completeness score
 5. Check the diagram with `scripts/bpmn-beta-reader.mjs`; record V9 pass/fail. Without `--bpmn`, V9 fails
 6. Compute composite score: weighted average across artifact scores
 7. Classify band: assign A/B/C/D based on composite score
@@ -151,7 +155,7 @@ Load on demand:
 
 ## Evaluation and release status
 
-This skill orchestrates the validators (`validate-pir.mjs`, `validate-pns.mjs`) that four of the five root-level `evals/` categories exercise; all four pass. This skill's own orchestration logic (`run-validation-suite.mjs`) has no dedicated eval coverage beyond the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/validation-report-example.yaml` and, notably, nothing currently proves the *composite scoring and band classification* logic itself is correct, only that the fixture round-trips. Evidence status: `not-run` for task quality and skill uplift.
+This skill orchestrates the validators (validate-pir.mjs, validate-pns.mjs) that four of the five root-level `evals/` categories exercise; all four pass. This skill's own orchestration logic (run-validation-suite.mjs) has no dedicated eval coverage beyond the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/validation-report-example.yaml` and, notably, nothing currently proves the *composite scoring and band classification* logic itself is correct, only that the fixture round-trips. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the orchestrator fallback instruction, and a sharper discovery-time boundary against single-artifact validation. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 

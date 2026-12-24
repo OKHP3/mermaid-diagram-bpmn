@@ -1,0 +1,13 @@
+                                             Damage claim
+                      [ Once for each photo
+                                ·
+               ╭─ Assess damage ·────────────────╮
+               │                ·                │    ┏━ call ━━━━┓    ╭─ send ────────╮
+  (message)───►│        ╭─ user ────────╮        ├───►┃ Calculate ┃───►│ Send decision ├─────►(●)
+Claim received │ ( )───►│ Inspect photo ├───►(●) │    ┃  payment  ┃    ╰───────────────╯ Claim decided
+               │        ╰───[parallel]──╯        │    ┗━━━━[+]━━━━┛
+               ╰─────────────────────────────────╯          ·
+                                ^                           ·
+                                ·                           v
+                              [data]                     {store}
+                              Photos                      Claims

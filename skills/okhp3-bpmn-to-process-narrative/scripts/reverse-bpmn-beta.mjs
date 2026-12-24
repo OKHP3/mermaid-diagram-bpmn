@@ -272,8 +272,16 @@ export function reverseBpmnBeta(source, opts = {}) {
       };
     });
 
+  // Kept with their type: an "and" that joins waits for every path, an "xor" does not.
+  const structural_gateways = [];
   for (const g of gateways.filter((n) => n.subtype === 'and' || isJoin(n))) {
-    warnings.push(`${g.subtype === 'and' ? 'A parallel ("and") gateway' : 'A joining gateway'} "${g.label || g.id}" splits or joins paths without choosing one, so it is not a decision point; its flows are in activity_sequence.flows.`);
+    structural_gateways.push({
+      id: ref(g.id),
+      gateway_type: { and: 'parallel', xor: 'exclusive', or: 'inclusive', event: 'event-based', complex: 'complex' }[g.subtype],
+      behavior: isJoin(g) ? 'join' : 'split',
+      label: g.label || null,
+    });
+    warnings.push(`${g.subtype === 'and' ? 'A parallel ("and") gateway' : 'A joining gateway'} "${g.label || g.id}" splits or joins paths without choosing one, so it is not a decision point; it is in activity_sequence.structural_gateways and its flows in activity_sequence.flows.`);
   }
 
   // ── exception_paths (boundary events, and ends that report a failure) ────
@@ -426,6 +434,7 @@ export function reverseBpmnBeta(source, opts = {}) {
       activities,
       events: eventEntries,
       flows: flowEntries,
+      structural_gateways,
       data_objects,
       annotations,
       groups: group_list,
@@ -583,6 +592,8 @@ export function toMarkdown(pns) {
   section('events', seq.events.map((e) => `- \`${e.id}\`: ${e.behavior.replace('_', ' ')}: ${e.description}${e.trigger ? ` (${e.trigger})` : ''}${e.part_of ? ` [part of \`${e.part_of}\`]` : ''}`));
 
   section('flows', seq.flows.map((f) => `- \`${f.from}\` → \`${f.to}\` (${f.kind}${f.label ? `: ${f.label}` : ''})`));
+
+  section('structural_gateways', seq.structural_gateways.map((g) => `- \`${g.id}\`: ${g.gateway_type} ${g.behavior}${g.label ? `: ${one(g.label)}` : ''}`));
 
   section('decision_points', pns.decision_points.map((d) => [
     `- \`${d.id}\`: ${one(d.description)} (${d.gateway_type})`,

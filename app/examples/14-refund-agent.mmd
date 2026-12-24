@@ -1,0 +1,36 @@
+bpmn-beta
+accTitle: Refund Request with an AI Agent
+accDescr: An AI agent reads a refund request and checks each item against the policy. A team lead approves large amounts. The agent pays the refund, which can be taken back, and rewrites its reply until it passes the check.
+
+pool customer "Customer"
+pool support "Support" {
+  lane agent "AI Agent" {
+    start:message s1 "Refund Requested"
+    call read "Read the Request"
+    note n1 "A call is a skill: its steps are in a file of their own"
+    call:rule check "Check Item Against Policy" parallel
+    xor g1 "Over 500?"
+    xor g2
+    task:service pay "Pay Refund"
+    boundary:compensation b1 on pay
+    task:service undo "Take Refund Back" compensation
+    call reply "Write the Reply" loop
+    end:message e1 "Reply Sent"
+  }
+  lane lead "Team Lead" {
+    task:user approve "Approve Refund"
+    boundary:timer b2 "1 day" on approve non-interrupting
+    task:send remind "Send Reminder"
+    end e2 "Reminded"
+  }
+}
+
+s1 --> read --> check --> g1
+read --- n1
+g1 --> approve: "yes"
+g1 ==> g2: "no"
+approve --> g2 --> pay --> reply --> e1
+b2 --> remind --> e2
+b1 ..> undo
+customer ~~> s1: "request"
+e1 ~~> customer: "reply"

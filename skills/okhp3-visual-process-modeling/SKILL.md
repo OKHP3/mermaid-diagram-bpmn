@@ -1,21 +1,25 @@
 ---
 name: okhp3-visual-process-modeling
-description: "Generate, validate, normalise, and explain Mermaid-native bpmn-beta diagrams from a Process Narrative Specification. Use this skill when the user wants to convert a PNS or process notes into a visual diagram; when they ask for BPMN, a process flow, a swimlane diagram, or a workflow diagram; when they want to validate or repair existing bpmn-beta code; when they mention pools, lanes, gateways, tasks, events, or BPMN 2.0; when they want a Mermaid-native process model they can commit to a repo; when the PNS has three or more gateway decision points and a DMN decision table is warranted. Do not use it for a non-BPMN diagram type (flowchart, sequence, ER) ; use standard Mermaid syntax for those instead. Produces bpmn-beta.mmd and, optionally, a rendered process-model.svg."
+description: "Generate, validate, normalise, and explain Mermaid-native bpmn-beta diagrams from a Process Narrative Specification. Use this skill when the user wants to convert a PNS or process notes into a visual diagram; when they ask for BPMN, a process flow, a swimlane diagram, or a workflow diagram; when they want to validate or repair existing bpmn-beta code; when they mention pools, lanes, gateways, tasks, events, or BPMN 2.0; when they want a Mermaid-native process model they can commit to a repo; when they want to draw the workflow of an agent skill and keep the drawing and its step files in agreement; when the PNS has three or more gateway decision points and a DMN decision table is warranted. Do not use it for a non-BPMN diagram type (flowchart, sequence, ER) ; use standard Mermaid syntax for those instead. Produces bpmn-beta.mmd and, optionally, a rendered process-model.svg."
 license: "MIT"
-compatibility: "Reading a PNS and drafting the diagram by hand needs no special runtime. scripts/validate-bpmn-beta.mjs, scripts/normalize-bpmn-beta.mjs, scripts/repair-bpmn-beta.mjs, and scripts/lint-process-model.mjs need a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If they cannot run, check the diagram by hand against references/bpmn-beta-syntax.md and say so in your output rather than presenting an unrun validator's checks as passed."
+compatibility: "Reading a PNS and drafting the diagram by hand needs no special runtime. scripts/validate-bpmn-beta.mjs, scripts/normalize-bpmn-beta.mjs, scripts/repair-bpmn-beta.mjs, scripts/lint-process-model.mjs, and scripts/check-skill-map.mjs need a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If they cannot run, check the diagram by hand against references/bpmn-beta-syntax.md and say so in your output rather than presenting an unrun validator's checks as passed."
 metadata:
-  bp_skill_version: "0.3.0"
+  bp_skill_version: 0.4.0
   status: "core"
-  version: "0.3.0"
+  version: "0.4.0"
+  origin: "OKHP3/mermaid-diagram-bpmn"
+  author-github: "https://github.com/OKHP3"
+  in_scope: "Mermaid-native bpmn-beta process models derived from a Process Narrative Specification."
+  out_of_scope: "Non-BPMN diagram authoring, unsupported renderer guarantees, production system changes, or unauthorized publication."
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-diagramming"
   standards_refs: "BPMN 2.0.2 (OMG formal/2013-12-09), documented descriptive subset; Mermaid 13 DiagramPlugin contract; BPM CBOK v4 §6 (Process Modeling)"
-  produces: "bpmn-beta.mmd, process-model.svg"
-  consumes: "pns.yaml"
+  produces: bpmn-beta.mmd, process-model.svg
+  consumes: pns.yaml
   depends_on: "okhp3-process-narrative-authoring"
   tags: "bpmn, mermaid, bpmn-beta, visual-modeling, process-flow, swimlane, gateways, pools, lanes, workflow"
-  triggers: "create a BPMN diagram; draw a business process; convert process to mermaid; bpmn-beta; swimlane diagram; process flow with gateways; validate BPMN; pools and lanes; model this workflow"
+  triggers: "create a BPMN diagram; draw a business process; draw an agent skill's workflow; convert process to mermaid; bpmn-beta; swimlane diagram; process flow with gateways; validate BPMN; pools and lanes; model this workflow"
   homepage: "https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/skills/okhp3-visual-process-modeling"
   repository: "https://github.com/OKHP3/mermaid-diagram-bpmn"
 ---
@@ -54,6 +58,9 @@ Generate a Mermaid-native `bpmn-beta` diagram from a validated PNS. `bpmn-beta` 
 | `activity_sequence.activities[]` | `task:<type>`; `subprocess` for a group of steps; `call` for work done by a process defined elsewhere |
 | `decision_points[]` | `xor`, `or` or `complex` gateway; `event-gateway` when whichever event happens first decides; an outcome with `next_activity: end` flows to an end event, and an activity's `next_activity` is its sequence flow |
 | Parallel work | `and` gateway to split, a second `and` gateway to join |
+| "For each item" | The word `parallel` (all at once) or `sequential` (one by one) after the activity's label |
+| "Repeat until" one activity is done | The word `loop` after its label. For a loop over several steps, draw the flow back |
+| A step that undoes another | `boundary:compensation` on the activity, `..>` to a task that ends in `compensation` |
 | `exception_paths[]` | A timeout, error or cancellation on an activity is a `boundary:<trigger>` event `on` it; a path that fails for good ends in `end:error` or another typed end |
 | `roles_and_raci.roles[]` | `lane` labels |
 | `process_box.trigger` | `start`, `start:message` or `start:timer` |
@@ -78,6 +85,27 @@ that the referenced business fact is still current, complete, or approved.
 If no trusted PNS identifier exists, leave the mapping unresolved rather than
 inventing one. The older `# pns:` form is not a comment and stops the diagram
 from drawing.
+
+---
+
+## An agent skill as a process
+
+A skill is a written procedure, so it can be drawn like one. Draw it when the skill has branches, people or
+exceptions. A short list of steps in a row needs no diagram.
+
+- **Lanes** say who acts: the agent, a person, another system.
+- **`call`** is a step with a file of its own. The plus means "the steps are elsewhere", and in a skill that is a
+  file under `references/`, named "step-" and the id of the call, which the agent opens only when it gets there.
+  **`task`** is a step that its label explains.
+- **`task:user`** is where the agent stops and waits for a person. Add a `boundary:timer` for what happens if
+  nobody answers.
+- **`boundary:error`** is what to do when a step fails.
+
+Put the diagram in `SKILL.md` in a `mermaid` block, tell the agent to open the step file with the same id, and
+run `scripts/check-skill-map.mjs <skill-folder>`. It fails when a step has no file or a file has no step.
+
+A diagram tells an agent the order and the roles. It does not enforce them: a rule that must hold belongs in a
+script or in the runtime. Whether a diagram makes a given model follow a skill better has not been measured here.
 
 ---
 
@@ -147,7 +175,8 @@ Rules:
 - Every boundary event leads somewhere (a compensation event is the exception)
 - An `event-gateway` leads only to catching intermediate events or `task:receive`
 - Nothing flows into a start or boundary event, and nothing flows out of an end event
-- A sub-process is connected from outside as one element
+- A sub-process or call is connected from outside as one element. Messages and data can go to an element inside it
+- `loop`, `parallel` and `sequential` exclude each other; `compensation` goes with any of them, and no sequence flow touches it
 
 ---
 
@@ -157,12 +186,13 @@ Rules:
 - `scripts/repair-bpmn-beta.mjs <file.mmd> [--write]`: fixes a missing header, unquoted labels, `# pns:` lines and a few old spellings. It never adds a step or removes a line.
 - `scripts/normalize-bpmn-beta.mjs <file.mmd>`: indentation and blank lines only
 - `scripts/lint-process-model.mjs <file.mmd>`: naming, accessibility title and structure advice
+- `scripts/check-skill-map.mjs <skill-folder>`: whether the diagram in a `SKILL.md` and its step files agree
 
 ---
 
 ## Handoff Instruction
 
-Pass `bpmn-beta.mmd` to `okhp3-publication-handoff-packaging` for bundle assembly. If ≥3 gateways, also pass `pns.yaml` to `okhp3-decision-model-authoring`.
+Pass bpmn-beta.mmd to `okhp3-publication-handoff-packaging` for bundle assembly. If ≥3 gateways, also pass pns.yaml to `okhp3-decision-model-authoring`.
 
 ---
 
@@ -176,7 +206,7 @@ Apply this contract on every run so the artifact is trustworthy and reusable:
 4. Validate the result with the bundled script or fixture when available. Report validation status, warnings, and any manual review still required.
 5. Stop and request the missing input when a boundary, approval authority, or safety-critical rule cannot be inferred. A partial artifact with clearly marked open questions is safer than a confident fabrication.
 
-If any of the four scripts cannot run, check the diagram by hand against `references/bpmn-beta-syntax.md`, and state in the output which of validation, normalisation, repair, or linting was not run.
+If any of the scripts cannot run, check the diagram by hand against `references/bpmn-beta-syntax.md`, and state in the output which of validation, normalisation, repair, or linting was not run.
 
 ## References
 
@@ -189,6 +219,7 @@ Load on demand:
 - `scripts/normalize-bpmn-beta.mjs`: indentation and blank lines
 - `scripts/repair-bpmn-beta.mjs`: repair for errors that have one safe answer
 - `scripts/lint-process-model.mjs`: naming and structure lint
+- `scripts/check-skill-map.mjs`: a skill's diagram against its step files
 - `scripts/bpmn-beta-reader.mjs`: the dependency-free reader the other scripts use
 
 ## Assets
@@ -199,9 +230,9 @@ Load on demand:
 
 The root-level `evals/bpmn-traceability/` category checks that each diagram parses and that each event, task, sub-process, call activity and gateway carries a `pns:` trace comment on the preceding line, with one fixture expected to pass and one expected to fail. It runs through `../../scripts/run-eval-suite.mjs`.
 
-No dedicated `evals/evals.json` exists in this skill's own package. Evidence status: `not-run` for task quality and skill uplift.
+This package has no evaluation file of its own. Evidence status: `not-run` for task quality and skill uplift.
 
-Version 0.3.0 rewrote the syntax guidance and the scripts to match the current `bpmn-beta` language. Classified minor per the versioning table. Script behavior is covered by tests; task quality has not been re-benchmarked. Its reader follows the current app parser, and the normalize, lint and repair scripts refuse a diagram with no elements.
+Version 0.4.0 adds the markers for repeated work and compensation, calls with contents, and the map of an agent skill with its check. Version 0.3.0 rewrote the syntax guidance and the scripts to match the current `bpmn-beta` language. Both are minor per the versioning table. Script behavior is covered by tests; task quality has not been re-benchmarked. Its reader follows the current app parser, and the normalize, lint and repair scripts refuse a diagram with no elements.
 
 ---
 

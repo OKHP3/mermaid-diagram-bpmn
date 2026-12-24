@@ -17,12 +17,13 @@
  * layout is a pure function of its input: the same source gives the same bytes.
  */
 
+import { cornerMarker, edgeMarkers, isActivity } from './bpmn-db';
 import type { BpmnDb, BpmnFlow, BpmnLane, BpmnNode, BpmnPool } from './bpmn-db';
 import { Router, assignTracks, collisions } from './bpmn-router';
 import type { GridPoint, Route, RouteRequest, Run, Side, Terminal } from './bpmn-router';
 import {
-  BASE_FONT_SIZE, DATA_HEIGHT, DATA_WIDTH, EVENT_RADIUS, GATEWAY_HALF, LINE_HEIGHT,
-  STORE_HEIGHT, STORE_WIDTH, SUBPROCESS_MARKER, TASK_HEIGHT, TASK_WIDTHS,
+  BASE_FONT_SIZE, DATA_HEIGHT, DATA_WIDTH, EDGE_MARKER, EDGE_MARKER_GAP, EVENT_RADIUS, GATEWAY_HALF, LINE_HEIGHT,
+  STORE_HEIGHT, STORE_WIDTH, TASK_HEIGHT, TASK_WIDTHS,
 } from './bpmn-shapes';
 import { approximateWidth, longestWord, wrapText } from './bpmn-text';
 import type { Measure } from './bpmn-text';
@@ -128,8 +129,15 @@ interface Box {
   row: number;
   placed: boolean;
   artifact: boolean;
-  /** Contents of an expanded sub-process. */
-  inner?: BpmnLayout;
+  /** Height kept free at the lower edge for markers, and half the width they take. */
+  foot: number;
+  marks: number;
+  /** Contents of an expanded sub-process or call. */
+  inner?: Contents;
+  /** The connectors that run through its border to an element inside, by flow. */
+  doors: Map<number, Door>;
+  /** Left end of the name of a frame, from its center. Without it, the name stands in the corner. */
+  titleAt?: number;
   /** Events on the border, left to right. */
   riders: Box[];
   host?: Box;
@@ -155,6 +163,8 @@ interface Link {
   /** The boundary event it goes to, as a message can. */
   into?: Box;
   family: 'sequence' | 'message' | 'association';
+  /** Its target follows its source in the process. */
+  step: boolean;
   /** Closes a loop, or points back in time. */
   back: boolean;
   min: 0 | 1;
@@ -162,8 +172,16 @@ interface Link {
   pair?: string;
 }
 
-/** A message flow with a whole pool at one end or both. */
-interface PoolLink { flow: BpmnFlow; index: number; from: Box | BpmnPool; to: Box | BpmnPool; pair?: string }
+type Level = 'N' | 'S';
+/** The upper or lower border of the expanded sub-process that is being laid out. */
+interface Border { border: Level }
+/** A connector with a whole pool at one end or both, or one that leaves the sub-process. */
+interface PoolLink { flow: BpmnFlow; index: number; from: Box | BpmnPool; to: Box | BpmnPool | Border; pair?: string }
+
+/** A sub-process that is laid out, with the paths of the connectors that leave it, from the element to the border. */
+interface Contents extends BpmnLayout { exits: Map<number, { side: Level; path: Point[] }> }
+/** Where such a path meets the border: its distance from the middle. */
+interface Door { side: Level; offset: number; path: Point[] }
 
 interface Band { pool?: BpmnPool; lane?: BpmnLane; members: Box[]; first: number; rows: number }
 
@@ -199,7 +217,7 @@ interface Style {
   work: { left: number };
 }
 
-const isBox = (end: Box | BpmnPool): end is Box => 'shape' in end;
+const isBox = (end: Box | BpmnPool | Border): end is Box => 'shape' in end;
 /** Shapes that connectors meet in one point on each side. */
 const isRound = (box: Box) => box.shape === 'event' || box.shape === 'gateway';
 const isArtifact = (node: BpmnNode) => node.kind === 'note' || node.kind === 'data' || node.kind === 'store';
@@ -233,7 +251,14 @@ export function layoutGraph(db: BpmnDb, options: LayoutOptions = {}): BpmnLayout
 
 // ── Scopes ────────────────────────────────────────────────────────────────────
 
-interface Scope { nodes: BpmnNode[]; flows: { flow: BpmnFlow; index: number; from: string; to: string }[] }
+interface Scope {
+  nodes: BpmnNode[];
+  flows: { flow: BpmnFlow; index: number; from: string; to: string }[];
+  /** Messages with a whole pool at one end or both. */
+  toPools: { flow: BpmnFlow; index: number; from: string; to: string }[];
+  /** Connectors that go on from `id` through the border of this sub-process. */
+  exits: { flow: BpmnFlow; index: number; id: string; side: Level }[];
+}
 
 /**
  * Splits the diagram by sub-process. A flow belongs to the innermost scope that
@@ -241,27 +266,41 @@ interface Scope { nodes: BpmnNode[]; flows: { flow: BpmnFlow; index: number; fro
  */
 function scopesOf(db: BpmnDb): Map<string | undefined, Scope> {
   const byId = new Map(db.getNodes().map(node => [node.id, node]));
-  const scopes = new Map<string | undefined, Scope>([[undefined, { nodes: [], flows: [] }]]);
+  const pools = new Map(db.getPools().map((pool, place) => [pool.id, place]));
+  const scopes = new Map<string | undefined, Scope>();
   const scope = (id: string | undefined) => {
     let found = scopes.get(id);
-    if (!found) scopes.set(id, found = { nodes: [], flows: [] });
+    if (!found) scopes.set(id, found = { nodes: [], flows: [], toPools: [], exits: [] });
     return found;
   };
   const scopeId = (node: BpmnNode) => (node.parentId !== undefined && byId.has(node.parentId) ? node.parentId : undefined);
+  scope(undefined);
   for (const node of db.getNodes()) scope(scopeId(node)).nodes.push(node);
   const chain = (id: string) => {
     const nodes: BpmnNode[] = [];
     for (let node = byId.get(id); node; node = scopeId(node) === undefined ? undefined : byId.get(scopeId(node)!)) nodes.push(node);
     return nodes;
   };
+  /** Where an end stands from top to bottom: its pool, or below all of them. */
+  const placeOf = (id: string) => pools.get(byId.has(id) ? byId.get(id)!.poolId ?? '' : id) ?? pools.size;
   db.getFlows().forEach((flow, index) => {
-    const sources = chain(flow.source);
-    const targets = chain(flow.target);
-    for (const from of sources) {
-      const to = targets.find(candidate => scopeId(candidate) === scopeId(from));
-      if (!to) continue;
-      scope(scopeId(from)).flows.push({ flow, index, from: from.id, to: to.id });
-      return;
+    const [sources, targets] = [chain(flow.source), chain(flow.target)];
+    const from = sources.find(source => targets.some(target => scopeId(target) === scopeId(source))) ?? sources.at(-1);
+    const to = targets.find(target => from && scopeId(target) === scopeId(from)) ?? targets.at(-1);
+    const entry = { flow, index, from: from?.id ?? flow.source, to: to?.id ?? flow.target };
+    if (from && to) scope(scopeId(from)).flows.push(entry);
+    else if (flow.kind === 'message') scope(undefined).toPools.push(entry);
+    const exit = (inside: BpmnNode[], outer: BpmnNode | undefined, side: Level) => {
+      for (const node of inside.slice(0, inside.indexOf(outer!))) scope(scopeId(node)).exits.push({ flow, index, id: node.id, side });
+    };
+    // Messages and associations go on to the element inside. A sequence flow may not (7.6.1), so it ends at the border.
+    if (flow.kind === 'message') {
+      const way = placeOf(flow.target) - placeOf(flow.source);
+      if (way) { exit(sources, from, way > 0 ? 'S' : 'N'); exit(targets, to, way > 0 ? 'N' : 'S'); }
+    } else if (flow.kind === 'association') {
+      // Notes stand above what they explain, and data below what it belongs to.
+      exit(sources, from, to?.kind === 'note' ? 'N' : 'S');
+      exit(targets, to, from?.kind === 'note' ? 'N' : 'S');
     }
   });
   return scopes;
@@ -269,13 +308,19 @@ function scopesOf(db: BpmnDb): Map<string | undefined, Scope> {
 
 // ── Boxes ─────────────────────────────────────────────────────────────────────
 
-function makeBox(node: BpmnNode, order: number, style: Style, inner?: BpmnLayout): Box {
+function makeBox(node: BpmnNode, order: number, style: Style, inner?: Contents): Box {
   const { k, size, small, measure } = style;
   const box: Box = {
     node, order, shape: 'task', w: 0, h: 0, lines: [], textWidth: 0, nudge: 0, band: 0, col: 0, row: 0,
     placed: false, artifact: isArtifact(node), riders: [], shift: 0, up: 0, down: 0, left: 0, right: 0,
-    used: new Map(), labelAt: 'below', inner,
+    used: new Map(), labelAt: 'below', inner, foot: 0, marks: 0, doors: new Map(),
   };
+  for (const [index, { side, path }] of inner?.exits ?? []) box.doors.set(index, { side, path, offset: path[path.length - 1].x - inner!.width / 2 });
+  const markers = edgeMarkers(node).length;
+  if (markers) {
+    box.foot = (EDGE_MARKER + 2 * EDGE_MARKER_GAP) * k;
+    box.marks = (markers * (EDGE_MARKER + EDGE_MARKER_GAP) - EDGE_MARKER_GAP) * k / 2;
+  }
   const text = node.label ?? '';
   const wrap = (limit: number, fontSize: number) => {
     const wrapped = wrapText(text, limit, fontSize, measure);
@@ -284,10 +329,18 @@ function makeBox(node: BpmnNode, order: number, style: Style, inner?: BpmnLayout
   };
   if (inner) {
     box.shape = 'frame';
-    wrap(Math.max(inner.width, 120 * k), size);
+    const limit = Math.max(inner.width, 120 * k);
+    wrap(limit, size);
+    // The name stands on the first stretch of the upper edge that is wide enough and that no connector crosses.
+    const cuts = [...box.doors.values()].filter(({ side }) => side === 'N').map(({ offset }) => offset).sort((a, b) => a - b);
+    const corner = -Math.max(inner.width, box.textWidth) / 2;
+    const stretches = [corner, ...cuts.map(cut => cut + 6 * k)].map((from, i) => ({ from, room: (cuts[i] - 6 * k || limit / 2) - from }));
+    const stretch = stretches.find(({ room }) => room >= box.textWidth) ?? stretches.reduce((a, b) => (b.room > a.room ? b : a));
+    if (cuts.length && stretch.room < box.textWidth) wrap(Math.max(60 * k, stretch.room), size);
+    if (stretch !== stretches[0]) box.titleAt = stretch.from;
     const title = box.lines.length * size * LINE_HEIGHT;
     box.w = Math.max(inner.width, box.textWidth) + 24 * k;
-    box.h = inner.height + title + 26 * k;
+    box.h = inner.height + title + 26 * k + box.foot;
     box.labelAt = 'inside';
   } else if (node.kind === 'event') {
     box.shape = 'event';
@@ -316,17 +369,16 @@ function makeBox(node: BpmnNode, order: number, style: Style, inner?: BpmnLayout
       if (box.lines.length <= 3) break;
     }
     const textHeight = box.lines.length * size * LINE_HEIGHT;
-    const foot = node.kind === 'subprocess' ? (SUBPROCESS_MARKER + 4) * k : 0;
     // Text wide enough to reach the type marker starts below it.
-    const corner = node.kind === 'task' && node.subtype && box.w / 2 - box.textWidth / 2 < 28 * k ? 25 * k : 0;
-    box.h = Math.max(TASK_HEIGHT * k, textHeight + (corner || 11 * k) + (foot || 10 * k));
-    const room = box.h - foot;
+    const corner = cornerMarker(node) && box.w / 2 - box.textWidth / 2 < 28 * k ? 25 * k : 0;
+    box.h = Math.max(TASK_HEIGHT * k, textHeight + (corner || 11 * k) + (box.foot || 10 * k));
+    const room = box.h - box.foot;
     box.nudge = Math.max((room - textHeight) / 2, corner) + textHeight / 2 - box.h / 2;
   }
   return box;
 }
 
-/** Sets events on the bottom border, from the right corner inward, with room for their names. */
+/** Sets events on the bottom border, from the right corner inward, with room for their names and clear of what is there. */
 function placeRiders(box: Box, style: Style) {
   const { k, small, size, measure } = style;
   if (!box.riders.length) return;
@@ -338,11 +390,22 @@ function placeRiders(box: Box, style: Style) {
   const room = (rider: Box) => rider.w + (rider.textWidth ? rider.textWidth + 12 * k : 14 * k);
   const inner = box.riders.slice(0, -1).reduce((sum, rider) => sum + room(rider), 0);
   box.w = Math.max(box.w, inner + 54 * k);
-  let x = box.w / 2 - 12 * k - box.riders[box.riders.length - 1].w / 2;
-  for (let i = box.riders.length - 1; i >= 0; i--) {
-    box.riders[i].shift = x;
-    if (i) x -= room(box.riders[i - 1]);
-  }
+  /** What stands on the lower border already: the markers, and connectors from inside. From right to left. */
+  const taken = [...(box.marks ? [[-box.marks, box.marks]] : []), ...[...box.doors.values()].filter(({ side }) => side === 'S').map(({ offset }) => [offset, offset])].sort(([a], [b]) => b - a);
+  /** Returns how far the first one stands too close to the left corner. */
+  const place = () => {
+    let x = box.w / 2 - 12 * k - box.riders[box.riders.length - 1].w / 2;
+    for (let i = box.riders.length - 1; i >= 0; i--) {
+      const rider = box.riders[i];
+      const reach = 3 * k + rider.w / 2;
+      for (const [from, to] of taken) if (x > from - reach && x < to + reach) x = from - reach;
+      rider.shift = x;
+      if (i) x -= room(box.riders[i - 1]);
+    }
+    return box.riders[0].w / 2 + 6 * k - (box.riders[0].shift + box.w / 2);
+  };
+  const short = place();
+  if (short > 0) { box.w += 2 * short; place(); }
   if (box.shape === 'task') {
     // Lift the text clear of the rings.
     const below = box.h / 2 - box.nudge - (box.lines.length * size * LINE_HEIGHT) / 2;
@@ -388,7 +451,7 @@ function measureExtents(box: Box, style: Style) {
  * has another way out (8.4.13). A label on the only way out is just its name.
  */
 export function conditionsOf(db: BpmnDb): Set<string> {
-  const activities = new Set(db.getNodes().filter(({ kind }) => kind === 'task' || kind === 'subprocess' || kind === 'call').map(({ id }) => id));
+  const activities = new Set(db.getNodes().filter(isActivity).map(({ id }) => id));
   const sequence = db.getFlows().filter(({ kind, source }) => kind !== 'message' && kind !== 'association' && activities.has(source));
   return new Set([...groupBy(sequence, flow => flow.source).values()]
     .flatMap(flows => (flows.length > 1 ? flows.filter(flow => flow.kind === 'conditional') : [])).map(flow => flow.id));
@@ -405,7 +468,7 @@ function groupBy<T, K>(items: readonly T[], key: (item: T) => K): Map<K, T[]> {
 }
 
 function assignColumns(boxes: Box[], links: Link[]) {
-  const flows = links.filter(link => link.family === 'sequence' && link.from !== link.to && !link.from.artifact && !link.to.artifact);
+  const flows = links.filter(link => link.step && link.from !== link.to && !link.from.artifact && !link.to.artifact);
   for (const link of links) if (link.from === link.to) link.back = true;
   const leaving = groupBy(flows, link => link.from);
   const entered = new Set(flows.map(link => link.to));
@@ -476,9 +539,9 @@ function assignColumns(boxes: Box[], links: Link[]) {
 function assignRows(bands: Band[], links: Link[]) {
   const cells = bands.map(() => new Map<number, Box>());
   const held = bands.map(() => new Map<number, number>());
-  const entering = groupBy(links.filter(link => !link.back && link.family === 'sequence'), link => link.to);
-  const leaving = groupBy(links.filter(link => !link.back && link.family === 'sequence'), link => link.from);
-  const connected = new Set(links.filter(link => link.family !== 'association').flatMap(link => [link.from, link.to]));
+  const entering = groupBy(links.filter(link => !link.back && link.step), link => link.to);
+  const leaving = groupBy(links.filter(link => !link.back && link.step), link => link.from);
+  const connected = new Set(links.filter(link => link.step || link.family === 'message').flatMap(link => [link.from, link.to]));
   /** The lowest row in use in each band. */
   const last = bands.map(() => -1);
   const put = (box: Box, row: number) => {
@@ -601,7 +664,7 @@ function freeSide(box: Box, side: Side, k: number): [number, number] {
 }
 
 /** The end of a connector on one side of a shape. `turn` says to which hand the connector bends first: 0 when it is straight. */
-interface Port { segment: Segment; turn: number; box: Box; side: Side; kind: string }
+interface Port { segment: Segment; turn: number; box: Box; side: Side; kind: string; /** The connector goes on inside, from this place. */ door?: Door }
 
 /** Groups the sides that straight connectors join. Such a connector has one place for both of its ends. */
 function joinedSides(ports: Map<string, Port[]>): Port[][][] {
@@ -622,6 +685,7 @@ function joinedSides(ports: Map<string, Port[]>): Port[][][] {
 function placePorts(lists: Port[][], flowLabels: Map<number, FlowLabel>, k: number) {
   const placed = new Set<Segment>();
   const place = ({ segment }: Port, offset: number) => { segment.offset = offset; placed.add(segment); };
+  for (const list of lists) for (const entry of list) if (entry.door) place(entry, entry.door.offset);
   // A connector that bends soon stands outside of one that bends later, so they do not cross.
   const reach = ({ segment }: Port) => segment.b - segment.a;
   const order = (p: Port, q: Port) => p.turn - q.turn || p.turn * (reach(q) - reach(p)) || p.segment.link - q.segment.link;
@@ -656,7 +720,7 @@ function placePorts(lists: Port[][], flowLabels: Map<number, FlowLabel>, k: numb
   const high = Math.min(...sides.map(({ to, after }) => to - (after.length ? PORT * k : 0)));
   const straight = [...new Map(sides.flatMap(({ own }) => own).map(entry => [entry.segment, entry])).values()].sort(order);
   const open = straight.filter(entry => !placed.has(entry.segment));
-  const held = straight.filter(entry => placed.has(entry.segment)).map(entry => entry.segment.offset);
+  const held = [...new Set(straight.filter(entry => placed.has(entry.segment)).map(entry => entry.segment.offset))].filter(offset => offset > low && offset < high).sort((a, b) => a - b);
   const wide = Math.max(0, ...straight.map(entry => flowLabels.get(entry.segment.link)?.width ?? 0));
   const apart = straight.length > 2 && wide && !level ? wide / 2 + 10 * k : PORT * k;
   if (open.length && !held.length) {
@@ -665,11 +729,10 @@ function placePorts(lists: Port[][], flowLabels: Map<number, FlowLabel>, k: numb
     const middle = Math.min(Math.max(0, low + half), high - half);
     open.forEach((entry, i) => place(entry, middle - half + i * step));
   } else if (open.length) {
-    // Some have their place from a round shape. The others stand beside them, where there is more room.
-    const [first, last] = [Math.min(...held), Math.max(...held)];
-    const [left, right] = [Math.max(0, first - low), Math.max(0, high - last)];
-    const step = Math.min(apart, Math.max(left, right) / open.length);
-    open.forEach((entry, i) => place(entry, right >= left ? last + (i + 1) * step : first - (open.length - i) * step));
+    // Some have their place from a round shape or from inside a sub-process. The others stand beside them, where there is most room.
+    const { at, from, to } = [...held, high].map((to, at) => ({ at, from: at ? held[at - 1] : low, to })).reduceRight((a, b) => (b.to - b.from > a.to - a.from ? b : a));
+    const step = Math.min(apart, (to - from) / (open.length + (at && at < held.length ? 1 : 0)));
+    open.forEach((entry, i) => place(entry, at ? from + (i + 1) * step : to - (open.length - i) * step));
   }
 
   // The others stand around them. Names of several rows on level lines need the lines further apart.
@@ -684,7 +747,8 @@ function placePorts(lists: Port[][], flowLabels: Map<number, FlowLabel>, k: numb
       continue;
     }
     const offsets = own.map(entry => entry.segment.offset);
-    const [first, last] = [Math.min(...offsets), Math.max(...offsets)];
+    // A connector from inside can stand past a boundary event. The others stay on the free part.
+    const [first, last] = [Math.min(...offsets, to + port), Math.max(...offsets, from - port)];
     before.forEach((entry, i) => place(entry, first - (i + 1) * Math.min(port, Math.max(0, first - from) / before.length)));
     after.forEach((entry, i) => place(entry, last + (i + 1) * Math.min(port, Math.max(0, to - last) / after.length)));
   }
@@ -708,6 +772,7 @@ function partPorts(groups: Port[][][], open: ReadonlyMap<Segment, number>, k: nu
     if (!clear(0)) {
       const rooms = group.map(list => {
         const { box, side } = list[0];
+        if (list.some(entry => entry.door)) return [0, 0];
         const base = box.host ? box.shift : 0;
         const [from, to] = isRound(box) ? [base + 3 * k - box.w / 2, base + box.w / 2 - 3 * k] : freeSide(box, side, k);
         const offsets = list.map(entry => entry.segment.offset);
@@ -766,11 +831,11 @@ function sidesFor(box: Box, link: Pick<Link, 'family' | 'back' | 'rider' | 'into
 
 // ── One scope ─────────────────────────────────────────────────────────────────
 
-function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string | undefined, style: Style, depth: number): BpmnLayout {
+function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string | undefined, style: Style, depth: number): Contents {
   const { k, size, small, measure } = style;
-  const { nodes, flows } = scopes.get(id) ?? { nodes: [], flows: [] };
+  const { nodes, flows, toPools, exits } = scopes.get(id)!;
   const pools = id === undefined ? db.getPools() : [];
-  const result: BpmnLayout = { nodes: [], edges: [], pools: [], lanes: [], groups: [], width: 0, height: 0, hasPools: pools.length > 0 };
+  const result: Contents = { nodes: [], edges: [], pools: [], lanes: [], groups: [], width: 0, height: 0, hasPools: pools.length > 0, exits: new Map() };
   if (!nodes.length && !pools.length) return result;
 
   // Elements, with nested diagrams laid out first.
@@ -792,14 +857,25 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
   const band = (pool: BpmnPool | undefined, lane: BpmnLane | undefined, members: Box[]) =>
     bands.push({ pool, lane, members, first: 0, rows: 1 });
   const known = new Set(pools.map(pool => pool.id));
+  // Notes and data have no lane of their own (10.8), and a note no pool either. One that is
+  // written outside them, and in no group, stands with the element it is connected to.
+  const homes = new Map<Box, BpmnNode>();
+  for (const { from, to } of pools.length ? flows : []) {
+    const [source, target] = [boxes.get(from)!, boxes.get(to)!];
+    for (const [box, { artifact, node }] of [[source, target], [target, source]] as const) {
+      if (!box.artifact || artifact || homes.has(box) || box.node.laneId !== undefined || box.node.groupId !== undefined) continue;
+      if (box.node.poolId === node.poolId || (box.node.kind === 'note' && box.node.poolId === undefined)) homes.set(box, node);
+    }
+  }
+  const home = (box: Box) => homes.get(box) ?? box.node;
   for (const pool of pools) {
-    const members = cells.filter(box => box.node.poolId === pool.id);
+    const members = cells.filter(box => home(box).poolId === pool.id);
     const lanes = db.getLanes().filter(lane => lane.poolId === pool.id);
-    for (const lane of lanes) band(pool, lane, members.filter(box => box.node.laneId === lane.id));
-    const rest = members.filter(box => !lanes.some(lane => lane.id === box.node.laneId));
+    for (const lane of lanes) band(pool, lane, members.filter(box => home(box).laneId === lane.id));
+    const rest = members.filter(box => !lanes.some(lane => lane.id === home(box).laneId));
     if (rest.length || !lanes.length) band(pool, undefined, rest);
   }
-  const outside = cells.filter(box => !known.has(box.node.poolId ?? ''));
+  const outside = cells.filter(box => !known.has(home(box).poolId ?? ''));
   if (outside.length || !bands.length) band(undefined, undefined, outside);
   bands.forEach((entry, index) => entry.members.forEach(box => { box.band = index; }));
 
@@ -810,6 +886,8 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     links.push({
       flow, index, from: source.host ?? source, to: target.host ?? target, rider: source.host ? source : undefined, into: target.host ? target : undefined,
       family: flow.kind === 'message' ? 'message' : flow.kind === 'association' ? 'association' : 'sequence',
+      // A compensation event leads to its handler by an association (10.7.1), and the handler stands where a next step would.
+      step: flow.kind === 'association' ? !!source.host && isActivity(target.node) : flow.kind !== 'message',
       back: false, min: 1,
       pair: flow.kind === 'message' && !source.host && !target.host ? [from, to].sort().join('\0') : undefined,
     });
@@ -862,27 +940,28 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
 
   const outCount = groupBy(links.filter(link => link.family === 'sequence' && link.from !== link.to), link => link.rider ?? link.from);
   const inCount = groupBy(links.filter(link => link.family === 'sequence' && link.from !== link.to), link => link.to);
-  const terminal = (box: Box, link: Pick<Link, 'family' | 'back' | 'rider' | 'into' | 'pair'>, role: 'out' | 'in'): Terminal => ({
-    x: columnLine(box.col), y: rowLine[box.row],
-    sides: sidesFor(box, link, role, (role === 'out' ? outCount : inCount).get(box)?.length ?? 0, k),
-  });
+  const terminal = (box: Box, link: Pick<Link, 'index' | 'family' | 'back' | 'rider' | 'into' | 'pair'>, role: 'out' | 'in'): Terminal => {
+    const door = box.doors.get(link.index);
+    return {
+      x: columnLine(box.col), y: rowLine[box.row],
+      sides: door ? { [door.side]: 0 } : sidesFor(box, link, role, (role === 'out' ? outCount : inCount).get(box)?.length ?? 0, k),
+    };
+  };
   const use = (box: Box, side: Side, role: 'out' | 'in', family: Link['family'], pair?: string) => {
     const uses = box.used.get(side);
     if (uses) uses.push({ family, role, pair });
     else box.used.set(side, [{ family, role, pair }]);
   };
 
-  // Message flows that end at a pool instead of an element inside it.
+  // Message flows that end at a pool instead of an element inside it, and connectors that leave this sub-process.
   const poolLinks: PoolLink[] = [];
-  if (id === undefined) {
-    const poolById = new Map(pools.map(pool => [pool.id, pool]));
-    db.getFlows().forEach((flow, index) => {
-      if (flow.kind !== 'message') return;
-      const from = boxes.get(flow.source) ?? poolById.get(flow.source);
-      const to = boxes.get(flow.target) ?? poolById.get(flow.target);
-      if (from && to && (!isBox(from) || !isBox(to))) poolLinks.push({ flow, index, from, to, pair: [flow.source, flow.target].sort().join('\0') });
-    });
+  const poolById = new Map(pools.map(pool => [pool.id, pool]));
+  for (const entry of toPools) {
+    const from = boxes.get(entry.from) ?? poolById.get(entry.from);
+    const to = boxes.get(entry.to) ?? poolById.get(entry.to);
+    if (from && to) poolLinks.push({ flow: entry.flow, index: entry.index, from, to, pair: [entry.flow.source, entry.flow.target].sort().join('\0') });
   }
+  for (const { flow, index, id: inside, side } of exits) poolLinks.push({ flow, index, from: boxes.get(inside)!, to: { border: side } });
 
   /** Routes everything in one order. Earlier connectors get the better paths. */
   function routeAll(order: Link[]): { paths: Map<number, Path>; score: number; used: Box['used'][] } {
@@ -920,21 +999,23 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
       use(to, route.entry, 'in', link.family, link.pair);
       paths.set(link.index, { route, segments: segmentsOf(route.points, link.index, false), reversed: false });
     }
-    for (const { index, from, to, pair } of poolLinks) {
+    for (const { flow, index, from, to, pair } of poolLinks) {
       if (isBox(from) === isBox(to)) continue;
       const box = isBox(from) ? from : to as Box;
-      const pool = isBox(from) ? to as BpmnPool : from;
+      const pool = isBox(from) ? to as BpmnPool | Border : from;
       const cell = box.host ?? box;
       if (bands[cell.band].pool === pool) continue;
-      const target = poolSpan(pool);
-      const below = target.from > rowLine[cell.row];
+      const span = 'border' in pool ? undefined : poolSpan(pool);
+      const below = 'border' in pool ? pool.border === 'S' : span!.from > rowLine[cell.row];
+      const line = span ? (below ? span.from - 1 : span.to + 1) : below ? rowLines.length - 1 : 0;
+      const family = flow.kind === 'association' ? 'association' : 'message';
       const route = router.route({
-        from: terminal(cell, { family: 'message', back: false, rider: box.host ? box : undefined, pair }, 'out'),
-        to: { line: below ? target.from - 1 : target.to + 1, side: below ? 'S' : 'N', near: columnLine(cell.col) },
-        minY: 0, maxY: rowLines.length - 1, fromKey: `${box.node.id}>`, toKey: `>${pool.id}:${index}`, pair,
+        from: terminal(cell, { index, family, back: false, rider: box.host ? box : undefined, pair }, 'out'),
+        to: { line, side: below ? 'S' : 'N', near: columnLine(cell.col) },
+        minY: 0, maxY: rowLines.length - 1, fromKey: `${box.node.id}>`, toKey: `>${'id' in pool ? pool.id : pool.border}:${index}`, pair,
       });
       if (!route) continue;
-      use(cell, route.exit, isBox(from) ? 'out' : 'in', 'message', pair);
+      use(cell, route.exit, isBox(from) ? 'out' : 'in', family, pair);
       paths.set(index, { route, segments: segmentsOf(route.points, index, true), reversed: !isBox(from) });
     }
     style.work.left -= router.work;
@@ -958,21 +1039,30 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
   const { paths } = chosen;
   cells.forEach((box, i) => { box.used = chosen.used[i]; });
 
-  // A boundary event can stand to the side of a narrow shape right below it. A straight run would miss that shape.
+  // A boundary event, or the part of an edge that boundary events leave free, can stand to the side of a narrow
+  // shape right below it. A straight run would miss that shape.
   for (const link of links) {
-    const rider = link.rider ?? link.into;
     const path = paths.get(link.index);
-    if (!rider || path?.segments.length !== 1 || !path.segments[0].vertical) continue;
-    const other = link.rider ? link.to : link.from;
-    const [low, high] = isRound(other) ? [-6 * k, 6 * k] : freeSide(other, 'N', k);
-    if (rider.shift >= low && rider.shift <= high) continue;
+    if (path?.segments.length !== 1 || !path.segments[0].vertical) continue;
+    const down = path.route.points[0].y < path.route.points[1].y;
+    const [above, below] = down ? [link.from, link.to] : [link.to, link.from];
+    const rider = down ? link.rider : link.into;
+    const room = (box: Box, side: Side) => {
+      const door = box.doors.get(link.index);
+      return door ? [door.offset, door.offset] : isRound(box) ? [-6 * k, 6 * k] : freeSide(box, side, k);
+    };
+    const [left, right] = rider ? [rider.shift, rider.shift] : room(above, 'S');
+    const [low, high] = room(below, 'N');
+    // Several connectors on a round shape stand up to 10 beside its middle, so they need all of that.
+    const several = !rider && isRound(below) && (below.used.get('N')?.length ?? 0) > 1;
+    if (several ? left <= -10 * k && right >= 10 * k : left <= high && right >= low) continue;
     const { line, a, b } = path.segments[0];
-    const [bend, way] = [b - 1, Math.sign(rider.shift)];
+    const [bend, way] = [b - 1, left > high ? 1 : -1];
     const piece = { link: link.index, track: 0, offset: 0, port: false };
     const upper: Segment = { ...piece, vertical: true, line, a, b: bend, turnA: 0, turnB: -way };
     const level: Segment = { ...piece, vertical: false, line: bend, a: line, b: line, turnA: way, turnB: -way };
     const lower: Segment = { ...piece, vertical: true, line, a: bend, b, turnA: way, turnB: 0 };
-    path.segments = link.rider ? [upper, level, lower] : [lower, level, upper];
+    path.segments = down ? [upper, level, lower] : [lower, level, upper];
     const [first, last] = path.route.points;
     path.route = { ...path.route, points: [first, { x: line, y: bend }, { x: line, y: bend }, last] };
   }
@@ -980,7 +1070,7 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
   const flowLabels = new Map<number, FlowLabel>();
   const conditions = conditionsOf(db);
   for (const link of [...links, ...poolLinks]) {
-    if (!link.flow.label) continue;
+    if (!link.flow.label || 'border' in link.to) continue;
     const wrapped = wrapText(link.flow.label, 104 * k, small, style.measureFlowLabel);
     // The marks at the start of a connector: a diamond, a circle, or a slash.
     const lead = (conditions.has(link.flow.id) ? 18 : link.flow.kind === 'default' ? 16 : link.flow.kind === 'message' ? 10 : 0) * k;
@@ -993,9 +1083,12 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
   const attach = (box: Box, side: Side, segment: Segment, turn: number, kind: string) => {
     segment.port = true;
     const key = `${box.node.id}\0${side}`;
+    const door = box.doors.get(segment.link);
+    // The other connectors on that side stand around a door as they do around a straight one.
+    const port = { segment, turn: door ? 0 : turn, box, side, kind, door };
     const list = ports.get(key);
-    if (list) list.push({ segment, turn, box, side, kind });
-    else ports.set(key, [{ segment, turn, box, side, kind }]);
+    if (list) list.push(port);
+    else ports.set(key, [port]);
   };
   for (const [index, { route, segments }] of paths) {
     const first = segments[0];
@@ -1057,16 +1150,17 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
   const inner = [...paths.values()].flatMap(path => path.segments).filter(segment => !segment.port);
   const portRuns = [...paths.values()].flatMap(path => path.segments).filter(segment => segment.port);
   const portsOf = groupBy([...ports.values()].flatMap(list => list.map(entry => ({ list, entry }))), ({ entry }) => entry.segment);
+  /** Where the end of a connector can stand on the shapes it touches. */
+  const rangeOf = (segment: Segment) => portsOf.get(segment)!.reduce(([least, most], { entry: { box, side } }) => {
+    const base = box.host ? box.shift : 0;
+    const [from, to] = isRound(box) ? [base + 3 * k - box.w / 2, base + box.w / 2 - 3 * k] : freeSide(box, side, k);
+    return [Math.max(least, from), Math.min(most, to)];
+  }, [-Infinity, Infinity]);
   /** Moves the end of a connector along its shape, by at least 8 to one side, to a place where nothing else runs. */
   const nudge = (segment: Segment, way: number): boolean => {
-    let [least, most] = [-Infinity, Infinity];
-    for (const { list, entry: { box, side, kind } } of portsOf.get(segment)!) {
-      // Several connectors of one kind leave a round shape as one line.
-      if (isRound(box) && list.filter(entry => entry.kind === kind).length > 1) return false;
-      const base = box.host ? box.shift : 0;
-      const [from, to] = isRound(box) ? [base + 3 * k - box.w / 2, base + box.w / 2 - 3 * k] : freeSide(box, side, k);
-      [least, most] = [Math.max(least, from), Math.min(most, to)];
-    }
+    // Several connectors of one kind leave a round shape as one line.
+    if (portsOf.get(segment)!.some(({ list, entry: { box, kind, door } }) => door || (isRound(box) && list.filter(entry => entry.kind === kind).length > 1))) return false;
+    const [least, most] = rangeOf(segment);
     const rivals = portRuns.filter(run => run !== segment && run.vertical === segment.vertical && run.line === segment.line && run.a <= segment.b && segment.a <= run.b);
     for (let step = 8 * k; step <= 24 * k; step += 2 * k) {
       const offset = segment.offset + way * step;
@@ -1103,7 +1197,7 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
           const [mine, other] = [beside(p, end), beside(q, end)];
           const moved = [mine, other].find(next => next && (nudge(next, 1) || nudge(next, -1))) ?? mine ?? other;
           if (!moved) continue;
-          if (moved.offset === exact) moved.offset += 8 * k;
+          if (moved.offset === exact) moved.offset += (moved.offset + 8 * k > rangeOf(moved)[1] ? -8 : 8) * k;
           const run = moved === mine ? p : q;
           if (run.a === end) run.exactA = moved.offset;
           else run.exactB = moved.offset;
@@ -1116,7 +1210,8 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
       const [under, over] = [Math.max(...met) + 10 + width / 2, Math.min(...met) - 10 - width / 2];
       const shift = !met.length || (under - width / 2 >= 22 && over + width / 2 <= -22) ? 0 : under <= -over ? Math.max(12, under) : Math.min(-12, over);
       for (const run of runs) run.offset = (at[run.track] - width / 2 + shift) * k;
-      widths.set(line, width);
+      // The channel is centered on its line, so tracks that stand far to one side need a wider one.
+      widths.set(line, width + 2 * Math.max(0, Math.abs(shift) - 12));
     }
     return widths;
   };
@@ -1146,6 +1241,13 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
   const colRight = extent(columnCount, box => box.right, box => box.col);
   const rowUp = extent(rowCount, box => box.up, box => box.row);
   const rowDown = extent(rowCount, box => box.down, box => box.row);
+  // Connectors that pass through empty cells need their room in the row or column too.
+  for (const { vertical, line, offset } of inner) {
+    const [before, after, at] = vertical ? [colLeft, colRight, (line - 1) / 2] : [rowUp, rowDown, rowLine.indexOf(line)];
+    if (before[at] === undefined) continue;
+    before[at] = Math.max(before[at], 10 * k - offset);
+    after[at] = Math.max(after[at], 10 * k + offset);
+  }
   const channel = Array.from({ length: columnCount + 1 }, (_, c) => {
     const tracks = columnTracks.get(2 * c);
     const edge = c === 0 || c === columnCount;
@@ -1377,7 +1479,7 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     let label: LabelBox | undefined;
     const base = { lines: box.lines, width: box.textWidth, height: textHeight, size: small };
     if (box.lines.length) {
-      if (box.shape === 'frame') label = { ...base, size, x: center.x - box.w / 2 + 12 * k, y: center.y - box.h / 2 + 9 * k + textHeight / 2, anchor: 'start' };
+      if (box.shape === 'frame') label = { ...base, size, x: box.titleAt === undefined ? center.x - box.w / 2 + 12 * k : center.x + box.titleAt, y: center.y - box.h / 2 + 9 * k + textHeight / 2, anchor: 'start' };
       else if (box.shape === 'note') label = { ...base, x: center.x - box.w / 2 + 10 * k, y: center.y, anchor: 'start' };
       else if (box.labelAt === 'inside') label = { ...base, size, x: center.x, y: center.y + box.nudge, anchor: 'middle' };
       else if (box.host) label = { ...base, x: center.x + box.w / 2 + 3 * k, y: center.y + 7 * k + textHeight / 2, anchor: 'start' };
@@ -1393,8 +1495,11 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     result.nodes.push({ id: box.node.id, x: center.x, y: center.y, width: box.w, height: box.h, label, depth });
     if (box.inner) {
       const dx = center.x - box.inner.width / 2;
-      const dy = center.y + box.h / 2 - 10 * k - box.inner.height;
+      const dy = center.y + box.h / 2 - 10 * k - box.foot - box.inner.height;
       merge(result, box.inner, dx, dy);
+      for (const door of box.doors.values()) {
+        door.path = [...door.path.map(point => ({ x: point.x + dx, y: point.y + dy })), { x: center.x + door.offset, y: center.y + (door.side === 'S' ? 1 : -1) * box.h / 2 }];
+      }
     }
     for (const rider of box.riders) emit(rider, { x: center.x + rider.shift, y: center.y + box.h / 2 });
   };
@@ -1410,7 +1515,8 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     if (side === 'E' || side === 'W') return { x: center.x + (side === 'E' ? 1 : -1) * reach(box, offset, box.w / 2), y: center.y + offset };
     return { x: center.x + offset, y: center.y + (side === 'S' ? 1 : -1) * reach(box, offset, box.h / 2) };
   };
-  const poolBorder = (pool: BpmnPool, side: 'top' | 'bottom') => {
+  const poolBorder = (pool: BpmnPool | Border, side: 'top' | 'bottom') => {
+    if ('border' in pool) return pool.border === 'S' ? height : 0;
     const row = poolRows.find(candidate => candidate.pool === pool)!;
     return side === 'top' ? row.y : row.y + row.height;
   };
@@ -1430,14 +1536,21 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     }
     if (full) points.push(border(full.to, route.entry, segments[segments.length - 1].offset, full.into));
     else {
-      const pool = ('shape' in link.from ? link.to : link.from) as BpmnPool;
+      const pool = ('shape' in link.from ? link.to : link.from) as BpmnPool | Border;
       const last = segments[segments.length - 1];
       const px = last.vertical ? at(last) : lineX[route.points[route.points.length - 1].x];
       if (!last.vertical) points.push({ x: px, y: at(last) });
       points.push({ x: px, y: poolBorder(pool, route.entry === 'S' ? 'top' : 'bottom') });
     }
-    if (reversed) points.reverse();
-    const edge: BpmnLayoutEdge = { id: link.flow.id, from: link.flow.source, to: link.flow.target, points: tidy(points), depth };
+    // From the element inside a sub-process to its border, and on.
+    const inside = (box: Box | undefined) => box?.doors.get(link.index)?.path ?? [];
+    const whole = [...inside(start), ...points, ...[...inside(full?.to)].reverse()];
+    if ('border' in link.to) {
+      result.exits.set(link.index, { side: link.to.border, path: tidy(whole) });
+      return;
+    }
+    if (reversed) whole.reverse();
+    const edge: BpmnLayoutEdge = { id: link.flow.id, from: link.flow.source, to: link.flow.target, points: tidy(whole), depth };
     const part = full && ownParts.get(link.index);
     if (part) {
       const legs = ways.get(link.index)!;

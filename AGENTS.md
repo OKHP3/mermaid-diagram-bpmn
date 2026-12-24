@@ -115,6 +115,7 @@ app/                         React/Vite static application package
   public/                    static assets plus generated skill/context files
   scripts/generate-skill-files.mjs
                              generator for public skill and context files
+  scripts/pns-template.mjs   source of the blank PNS template
   .replit-artifact/artifact.toml
                              required Replit registration file
 scripts/                     root validation and packaging scripts package
@@ -324,6 +325,29 @@ Generated or derived files that must not be hand-edited:
 - `app/public/bp-skill-readme.md`
 - `app/public/skill-dependency-flow.md`
 - `app/dist/`
+
+People and agents who want to use the platform, not change it, should read
+`docs/guide/` (start at `docs/guide/README.md`; agents at `docs/guide/agents.md`).
+Every complete example in the guide is parsed by `guide-examples.test.ts`, so
+update the guide when the syntax changes. The figures in `docs/guide/figures/`
+are rendered from `docs/guide/examples/` through the built plugin.
+The in-app guide at `/guide` reads the Workbench examples and
+`docs/guide/agent-tasks.json`. Keep the tasks, `docs/guide/workbench.md`,
+`docs/guide/agents.md` and `app/public/llms.txt` aligned with the intake
+and transcript handoff contracts. Check the printed guide, mobile diagrams,
+downloads and the first-visit browser tests after changing those paths.
+
+This repository owns the 15 core BP-SKILL packages and the two reverse-direction
+extensions. Check ownership before editing supplemental packages. In particular,
+reconcile the extra files in `okhp3-recurring-task-capture` before syncing it.
+`docs/skill-ownership.md` lists which repository owns which skills and how to
+compare the two with `pnpm run check:skill-mirror`. Add `--strict` to fail
+on differences in any existing copy, including changes confined to `SKILL.md`.
+Check missing packages separately against the intended distribution list.
+
+Text files are stored with LF line endings (`.gitattributes`). Do not commit
+CRLF: it changes file hashes and makes mirrored skills look different when
+their content is the same.
 
 After intentional changes to `skills/` or `context/`, run the application
 `skill:generate` command. Before proposing skill changes, run the root skill

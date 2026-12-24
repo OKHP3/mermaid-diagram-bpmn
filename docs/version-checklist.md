@@ -167,7 +167,7 @@ the earlier Langium assumption in DEC-013. See the
 
 Hardening before community exposure.
 
-- [x] Full BPMN 2.0.2 Descriptive Conformance Sub-Class element matrix published
+- [x] Coverage of the BPMN 2.0.2 Descriptive sub-class published element by element (`app/docs/conformance.md`)
   _(2026-12-23: `app/docs/conformance.md`. It is a coverage table, not a conformance claim)_
 - [ ] Accessibility audit — WCAG 2.1 AA on all rendered SVG output
 - [x] Bundle size baseline documented (< 50 kB gzip target): the plugin build was under the target on 2026-12-23; `pnpm run plugin:build` prints the current sizes

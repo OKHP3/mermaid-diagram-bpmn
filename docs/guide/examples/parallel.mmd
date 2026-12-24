@@ -1,0 +1,18 @@
+bpmn-beta
+accTitle: New hire setup
+accDescr: Account, equipment and payroll setup run in parallel before the first day.
+
+start s1 "Offer accepted"
+and g1 "Start setup"
+task:service t1 "Create accounts"
+task:user t2 "Order equipment"
+task:user t3 "Enroll in payroll"
+and g2 "Setup complete"
+task:user t4 "Welcome on day one"
+end e1 "Onboarded"
+
+s1 --> g1
+g1 --> t1 --> g2
+g1 --> t2 --> g2
+g1 --> t3 --> g2
+g2 --> t4 --> e1

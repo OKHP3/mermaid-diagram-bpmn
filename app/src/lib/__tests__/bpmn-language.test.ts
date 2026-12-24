@@ -48,6 +48,7 @@ describe('completion', () => {
     expect(complete(`${HEAD}end:^`)).not.toContain('timer');
     expect(complete(`${HEAD}start:^`)).not.toContain('error');
     expect(complete(`${HEAD}xor:^`)).toEqual([]);
+    expect(complete(`${HEAD}call:^`)).toEqual(['task', 'user', 'manual', 'script', 'rule']);
   });
 
   it('offers ids after a flow operator, and pools only for messages', () => {
@@ -61,6 +62,12 @@ describe('completion', () => {
     expect(complete(`${HEAD}boundary:timer b1 "Late" on ^`)).toEqual(['t1']);
     expect(complete(`${HEAD}boundary:timer b1 ^`)).toEqual(['on']);
     expect(complete(`${HEAD}boundary:timer b1 on t1 ^`)).toEqual(['non-interrupting']);
+    for (const activity of ['task a "A"', 'task:user a "A"', 'user task a "A"', 'subprocess "A"', 'call:rule a "A"']) {
+      expect(complete(`${HEAD}${activity} ^`), activity).toEqual(['loop', 'parallel', 'sequential', 'compensation']);
+    }
+    expect(complete(`${HEAD}task a "A" compensation ^`)).toEqual(['loop', 'parallel', 'sequential']);
+    expect(complete(`${HEAD}task a "A" loop c^`)).toEqual(['compensation']);
+    expect(complete(`${HEAD}start a "A" ^`)).toEqual([]);
   });
 
   it('stays quiet inside labels, comments, descriptions and front matter', () => {

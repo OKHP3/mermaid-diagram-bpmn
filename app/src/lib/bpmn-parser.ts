@@ -14,7 +14,7 @@
  * (`user task t1`, indentation, `-.->`). Both are read. See DEC-027.
  */
 
-import { BpmnDb } from './bpmn-db';
+import { BpmnDb, isActivity } from './bpmn-db';
 import type { BpmnFlow, BpmnNode, EventTrigger } from './bpmn-db';
 import { ParseError } from './bpmn-error';
 import type { ParseErrorCode } from './bpmn-error';
@@ -47,6 +47,10 @@ export const EVENT_TRIGGERS: Readonly<Record<EventTrigger, readonly Position[]>>
 const ALWAYS_SOLID: ReadonlySet<string> = new Set(['error', 'cancel', 'compensation']);
 
 export const TASK_TYPES = ['user', 'service', 'script', 'send', 'receive', 'manual', 'rule'] as const;
+/** What a call can run instead of a process (BPMN 2.0.2, 10.3.7). */
+export const GLOBAL_TASK_TYPES = ['task', 'user', 'manual', 'script', 'rule'] as const;
+/** Words after the label of an activity, drawn at its lower edge. */
+export const ACTIVITY_MARKERS = ['loop', 'parallel', 'sequential', 'compensation'] as const;
 export const DATA_ROLES = ['input', 'output', 'collection'] as const;
 
 const TASK_ALIASES: Readonly<Record<string, string>> = {
@@ -295,7 +299,10 @@ const oneOf = (words: readonly string[]) =>
 interface Depth { indent: number; wide: number }
 
 interface Context extends Depth {
+  /** A call with contents is a `subprocess` here: both hold a flow of their own. */
   type: 'pool' | 'lane' | 'group' | 'subprocess';
+  /** The keyword that opened it. */
+  word: string;
   id: string;
   /** Closed by `}`. Without it, the block ends where the indentation does. */
   braces: boolean;
@@ -323,6 +330,8 @@ export function parseSource(source: string): ParsedSource {
   const declared = new Map<string, number>();
   const counters = new Map<string, number>();
   const boundaries: { node: BpmnNode; host?: Lexeme; line: number; at: Piece }[] = [];
+  /** Groups to look into at the end, when it is clear what they hold. */
+  let groupLines: { id: string; at: Piece; line: number }[] = [];
   let flows = 0;
   let headerSeen = false;
   let headerMissing = false;
@@ -440,10 +449,10 @@ export function parseSource(source: string): ParsedSource {
     report('MIXED_INDENT', `Tabs and spaces are mixed, so it is not clear whether this belongs to the ${what} on line ${outer.line}. Indent both lines the same way.`, at);
   }
 
-  function openBlock(type: Context['type'], id: string, indent: number, braces: boolean, span: SourceBlock, open: Piece) {
+  function openBlock(type: Context['type'], id: string, indent: number, braces: boolean, span: SourceBlock, open: Piece, word: string = type) {
     // Nobody can read a drawing this deep, and the layout works from the inside out.
     if (stack.length === MAX_NESTING) report('NESTED_TOO_DEEP', `Blocks are nested more than ${MAX_NESTING} deep. Give the inner process a diagram of its own.`, open);
-    stack.push({ type, id, indent, wide, braces, line, open, span });
+    stack.push({ type, word, id, indent, wide, braces, line, open, span });
   }
 
   function declaration(items: Lexeme[], indent: number, span: Piece) {
@@ -511,6 +520,21 @@ export function parseSource(source: string): ParsedSource {
     }
     const nonInterrupting = boundary && rest[0]?.type === 'word' && rest[0].text === 'non-interrupting';
     if (nonInterrupting) { paint('keyword', rest[0]); rest = rest.slice(1); }
+    let markers: Lexeme[] = [];
+    if ('kind' in declares && isActivity(declares)) {
+      const words = rest.findIndex(item => item.type !== 'word');
+      const run = words < 0 ? rest : rest.slice(0, words);
+      if (run.every(item => (ACTIVITY_MARKERS as readonly string[]).includes(item.text))) {
+        markers = run;
+        markers.forEach(item => paint('keyword', item));
+        rest = rest.slice(run.length);
+        if (markers.length && !label && rest[0]?.type === 'label') {
+          label = rest[0];
+          paint('label', rest[0]);
+          rest = rest.slice(1);
+        }
+      }
+    }
     const brace = rest[0]?.type === 'open' ? rest[0] : undefined;
     if (brace) { paint('brace', brace); rest = rest.slice(1); }
     // `pool p "P" { }` on one line.
@@ -533,7 +557,7 @@ export function parseSource(source: string): ParsedSource {
       container(declares.block, id, label, indent, brace, closed, keyword, span);
       return;
     }
-    element(declares, keyword, subtype, id, label, host, nonInterrupting, indent, brace, closed, span);
+    element(declares, keyword, subtype, id, label, host, nonInterrupting, markers, indent, brace, closed, span);
   }
 
   function container(type: 'pool' | 'lane' | 'group', id: Piece | undefined, label: Piece | undefined, indent: number, brace: Lexeme | undefined, closed: Lexeme | undefined, keyword: Piece, span: Piece) {
@@ -550,6 +574,13 @@ export function parseSource(source: string): ParsedSource {
     }
     const name = id?.text ?? generatedId(type);
     const text = label?.text ?? id?.text ?? '';
+    if (type === 'group') {
+      const outer = stack.findLast(context => context.type === 'group' || context.type === 'subprocess');
+      if (outer?.type === 'group') {
+        report('NESTED_GROUP', 'A group cannot hold another group. Close the first one before this one.', keyword);
+        groupLines = groupLines.filter(group => group.id !== outer.id);
+      } else groupLines.push({ id: name, at: keyword, line });
+    }
     if (id) claim(type === 'lane' ? `lane:${pool?.id ?? IMPLICIT_POOL}` : type === 'pool' ? 'pool' : 'node', id, type);
     const block: SourceBlock = { id: name, type, start: span.start, end: closed?.end ?? span.end };
     spans.push(block);
@@ -566,7 +597,7 @@ export function parseSource(source: string): ParsedSource {
     if (!closed) openBlock(type, name, indent, !!brace, block, brace ?? keyword);
   }
 
-  function element(declares: Extract<Declares, { kind: string }>, keyword: Piece, subtype: Lexeme | undefined, id: Piece | undefined, label: Piece | undefined, host: Lexeme | undefined, nonInterrupting: boolean, indent: number, brace: Lexeme | undefined, closed: Lexeme | undefined, span: Piece) {
+  function element(declares: Extract<Declares, { kind: string }>, keyword: Piece, subtype: Lexeme | undefined, id: Piece | undefined, label: Piece | undefined, host: Lexeme | undefined, nonInterrupting: boolean, markers: Lexeme[], indent: number, brace: Lexeme | undefined, closed: Lexeme | undefined, span: Piece) {
     const name = id?.text ?? generatedId(keyword.text);
     if (id && !claim('node', id, 'node')) return;
     if (!id) declared.set(`node\0${name}`, line);
@@ -607,6 +638,12 @@ export function parseSource(source: string): ParsedSource {
           report('UNKNOWN_SUBTYPE', `There is no "${subtype.text}" task. ${guess ? `Did you mean task:${guess}?` : `Use ${oneOf(TASK_TYPES)}.`}`, subtype);
         }
       }
+    } else if (declares.kind === 'call') {
+      if (subtype) {
+        const type = subtype.text === 'task' ? 'task' : taskType(subtype.text);
+        if ((GLOBAL_TASK_TYPES as readonly string[]).includes(type ?? '')) node.subtype = type;
+        else report('UNKNOWN_SUBTYPE', `A call runs a process, or one of these tasks: ${oneOf(GLOBAL_TASK_TYPES)}. BPMN has no global "${subtype.text}" task.`, subtype);
+      }
     } else {
       node.subtype = declares.subtype;
       if (subtype) {
@@ -614,14 +651,20 @@ export function parseSource(source: string): ParsedSource {
         else report('UNKNOWN_SUBTYPE', declares.kind === 'data' ? `There is no "${subtype.text}" data object. Use ${oneOf(DATA_ROLES)}.` : `"${keyword.text}" has no "${subtype.text}" type.`, subtype);
       }
     }
+    for (const marker of markers) {
+      if (marker.text === 'compensation') node.compensation = true;
+      else if (!node.repeat) node.repeat = marker.text as BpmnNode['repeat'];
+      else report('UNEXPECTED_TEXT', `An activity repeats in one way. Keep ${node.repeat} or ${marker.text}.`, marker);
+    }
     db.addNode(node);
     const block: SourceBlock = { id: name, type: node.kind, start: span.start, end: closed?.end ?? span.end };
     spans.push(block);
-    if (node.kind === 'task' || node.kind === 'subprocess' || node.kind === 'call') hosts.push({ id: name, line, indent, wide });
-    if (node.kind === 'subprocess') {
-      if (!closed) openBlock('subprocess', name, indent, !!brace, block, brace ?? keyword);
+    if (isActivity(node)) hosts.push({ id: name, line, indent, wide });
+    if (node.kind === 'subprocess' || (node.kind === 'call' && !node.subtype)) {
+      if (!closed) openBlock('subprocess', name, indent, !!brace, block, brace ?? keyword, keyword.text);
     } else if (brace) {
-      report('UNEXPECTED_TEXT', `Only pool, lane, group and subprocess can open a block. Remove { after this ${keyword.text}.`, brace);
+      report('UNEXPECTED_TEXT', node.kind === 'call' ? `A task has no contents. Remove { after this call, or write call without :${node.subtype}.`
+        : `Only pool, lane, group, subprocess and call can open a block. Remove { after this ${keyword.text}.`, brace);
       if (!closed) openBlock('group', name, indent, true, block, brace);
     }
   }
@@ -778,10 +821,10 @@ export function parseSource(source: string): ParsedSource {
       const top = stack[stack.length - 1];
       paint('brace', first);
       if (top && !top.braces) { top.braces = true; top.open = first; }
-      else report('UNEXPECTED_TEXT', 'This { does not follow a pool, lane, group or subprocess.', first);
+      else report('UNEXPECTED_TEXT', 'This { does not follow a pool, lane, group, subprocess or call.', first);
       continue;
     }
-    for (const context of stack) if (!context.braces) checkDepth(indent, context, context.type, first);
+    for (const context of stack) if (!context.braces) checkDepth(indent, context, context.word, first);
     while (stack.length && !stack[stack.length - 1].braces && indent <= stack[stack.length - 1].indent) {
       stack.pop();
     }
@@ -815,7 +858,7 @@ export function parseSource(source: string): ParsedSource {
   if (frontTitle) db.setDiagramTitle(frontTitle);
   for (const context of stack) {
     if (context.braces) {
-      report('UNCLOSED_BLOCK', `This ${context.type} is never closed. Add } on its own line after its last element.`, context.open, 'error', context.line);
+      report('UNCLOSED_BLOCK', `This ${context.word} is never closed. Add } on its own line after its last element.`, context.open, 'error', context.line);
     }
   }
   if (description) report('UNCLOSED_BLOCK', 'accDescr { is never closed. Add } after the description.', { start: description.start, end: description.start + 8 }, 'error', description.line);
@@ -824,7 +867,7 @@ export function parseSource(source: string): ParsedSource {
   const activities = new Map(db.getNodes().map(node => [node.id, node]));
   for (const { node, host, line: on, at: where } of boundaries) {
     const target = node.attachedTo === undefined ? undefined : activities.get(node.attachedTo);
-    if (target && (target.kind === 'task' || target.kind === 'subprocess' || target.kind === 'call')) {
+    if (target && isActivity(target)) {
       // It stands where its host stands, also when it is written in the host's own block.
       Object.assign(node, { laneId: target.laneId, poolId: target.poolId, parentId: target.parentId });
       if (node.groupId !== target.groupId) node.groupId = target.groupId;
@@ -834,6 +877,9 @@ export function parseSource(source: string): ParsedSource {
       ? `"${host.text}" is not a task, subprocess or call. A boundary event attaches to an activity.`
       : `A boundary event needs an activity to sit on: boundary:timer ${node.id} on t1 "2 days".`, host ?? where, 'error', on);
     node.attachedTo = undefined;
+  }
+  for (const { id, at, line: on } of groupLines) {
+    if (!db.getNodes().some(node => node.groupId === id)) report('EMPTY_GROUP', 'This group has no elements, so nothing is drawn for it.', at, 'warning', on);
   }
   for (const { parentId } of db.getNodes()) {
     const parent = parentId === undefined ? undefined : activities.get(parentId);

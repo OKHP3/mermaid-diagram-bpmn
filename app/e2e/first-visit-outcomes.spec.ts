@@ -6,6 +6,7 @@
  * artifact or verification point without maintainer guidance.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
 const route = (path: string) => path.replace(/^\/+/, '');
 
@@ -24,6 +25,47 @@ async function openHome(page: Page) {
 
 test.describe('First-visit outcome evaluation — desktop', () => {
   test.use({ viewport: { width: 1280, height: 800 } });
+
+  test('the guide opens the same source it teaches and supplies the agent files', async ({ page }) => {
+    await openHome(page);
+    await page.getByTestId('nav-learn-dropdown').click();
+    await page.getByRole('menuitem', { name: 'User guide' }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Read your first process diagram');
+    const figure = page.locator('figure:visible');
+    for (const [label, line] of [
+      ['A decision', 'g1 ==> t3: "no"'],
+      ['Parallel work', 'and g2 "Join"'],
+      ['A handoff', 't5 ~~> t3'],
+    ]) {
+      await page.getByRole('button', { name: label, exact: true }).click();
+      await expect(figure.locator('.guide-canvas svg')).toBeVisible();
+      await figure.locator('summary').click();
+      await expect(figure.locator('pre')).toContainText(line);
+    }
+    const shown = await figure.locator('pre').innerText();
+    const tasks = page.getByLabel('What should your agent do?');
+    await tasks.selectOption('session');
+    await expect(page.locator('.guide-requests blockquote')).toContainText('session-result.json');
+    await tasks.selectOption('intake');
+    await expect(page.locator('.guide-requests blockquote')).toContainText('process-bundle.json');
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+    await page.getByRole('button', { name: 'Copy request' }).click();
+    await expect(page.locator('.guide-requests [role="status"]')).toContainText('copy it manually');
+    for (const name of ['agent-tasks.json', 'agents.md']) {
+      const pending = page.waitForEvent('download');
+      await page.locator(`[download="${name}"]`).click();
+      const file = await pending;
+      expect(file.suggestedFilename()).toBe(name);
+      const expected = readFileSync(new URL(`../../docs/guide/${name}`, import.meta.url), 'utf8');
+      const actual = readFileSync(await file.path(), 'utf8');
+      if (name.endsWith('.json')) expect(JSON.parse(actual)).toEqual(JSON.parse(expected));
+      else expect(actual).toBe(expected);
+    }
+    await figure.getByRole('link', { name: 'Open in Workbench' }).click();
+    await expect(page.getByTestId('select-example')).toHaveValue('03-pool-lane');
+    await expect(page.getByRole('tab', { name: 'Split' })).toHaveAttribute('aria-selected', 'true');
+    expect((await page.getByTestId('textarea-bpmn-source').inputValue()).trim()).toBe(shown.trim());
+  });
 
   test('Create a diagram: reach a usable source and export controls', async ({ page, browserName }) => {
     await openHome(page);
@@ -66,7 +108,7 @@ test.describe('First-visit outcome evaluation — desktop', () => {
         timeout: 30_000,
       });
       await expect(page.getByTestId('version-metadata')).toContainText(
-        '12 rendered · 1 expected error',
+        '13 rendered · 1 expected error',
       );
       await installLink.click();
       await expect(page).toHaveURL(/\/plugin$/);
@@ -98,6 +140,19 @@ test.describe('First-visit outcome evaluation — desktop', () => {
 
 test.describe('First-visit outcome evaluation — small screen and recovery', () => {
   test.use({ viewport: { width: 375, height: 812 } });
+
+  test('the guide fits a full handoff on a phone and prints all lessons', async ({ page }) => {
+    await page.goto(route('/guide'));
+    await page.getByRole('button', { name: 'A handoff' }).click();
+    await page.getByRole('button', { name: 'Fit whole diagram' }).click();
+    const canvas = page.locator('.guide-canvas:visible');
+    expect(await canvas.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await page.getByRole('button', { name: 'Enlarge labels' }).click();
+    expect(await canvas.evaluate(el => el.scrollWidth > el.clientWidth)).toBe(true);
+    await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('.guide-canvas:visible')).toHaveCount(3);
+    await expect(page.locator('.guide-print-task:visible')).toHaveCount(7);
+  });
 
   test('mobile path chooser remains actionable and keyboard activation reaches Playground', async ({
     page,

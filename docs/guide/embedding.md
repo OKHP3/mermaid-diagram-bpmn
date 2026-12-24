@@ -1,0 +1,109 @@
+# Embedding the plugin
+
+How to draw `bpmn-beta` diagrams in your own page, site generator or script.
+The diagram type is a Mermaid plugin. Mermaid does the hosting, this package
+adds the diagram.
+
+## Which version to use
+
+| You have | Use | Status |
+|---|---|---|
+| Mermaid 13.0.0 | `@okhp3/mermaid-diagram-bpmn@0.2.0` from npm | Published. Everything in this guide describes it. |
+| Mermaid 12.4.1 | `@okhp3/mermaid-diagram-bpmn@0.1.1` from npm | Published. Older API and older layout. |
+
+A host that bundles its own Mermaid, such as GitHub, GitLab, Notion or
+Obsidian, will not draw `bpmn-beta` unless that host loads the plugin. Mermaid
+never loads a plugin because diagram text asks for it.
+
+## How a render works
+
+```mermaid
+sequenceDiagram
+    participant Page as Your page
+    participant M as Mermaid 13
+    participant P as bpmn-beta plugin
+    Page->>M: registerPlugins([bpmnPlugin])
+    Page->>M: render(id, text)
+    M->>P: detector(text)
+    P-->>M: true when the text starts with bpmn-beta
+    M->>P: parse(text)
+    M->>P: layout(model)
+    M->>P: render(model, layout)
+    M-->>Page: svg, or text when format is ascii
+```
+
+The plugin needs no browser document. It runs in a page, in Node, and in a
+worker.
+
+## Install
+
+```sh
+npm install --save-exact mermaid@13.0.0 @okhp3/mermaid-diagram-bpmn@0.2.0
+```
+
+## Draw every diagram on a page
+
+```typescript
+import mermaid from 'mermaid';
+import { bpmnPlugin } from '@okhp3/mermaid-diagram-bpmn';
+
+mermaid.initialize({ startOnLoad: false });
+await mermaid.registerPlugins([bpmnPlugin]);
+await mermaid.run();
+```
+
+`mermaid.run()` finds each element with the class `mermaid` and replaces its
+text with a drawing.
+
+On a page that rarely shows a process, register the lazy entry instead. It is
+about half a kilobyte, and the rest loads with the first `bpmn-beta` diagram.
+
+```typescript
+import { bpmnLazy } from '@okhp3/mermaid-diagram-bpmn/lazy';
+
+await mermaid.registerPlugins([bpmnLazy]);
+```
+
+Script tags, the command line and editors are in the
+[package guide](../../lib/bpmn-plugin/README.md).
+
+## Draw one diagram from a string
+
+```typescript
+const { svg } = await mermaid.render('expense-claim', source);
+document.querySelector('#target').innerHTML = svg;
+```
+
+## Get a text drawing
+
+The same source and the same layout, drawn in character cells for a terminal,
+a chat reply, a log or a code comment.
+
+```typescript
+const { text } = await mermaid.render('expense-claim', source, { format: 'ascii' });
+console.log(text);
+```
+
+Box-drawing characters are the default. For plain 7-bit output, pass
+`ascii: { charset: 'ascii' }` in the render options. With `ascii: { maxWidth: 80 }`,
+a drawing that is wider than 80 characters becomes a list, one line for each
+element and flow.
+
+## What you can rely on
+
+| Property | Detail |
+|---|---|
+| Same input, same output | Layout is deterministic. No randomness, no clock. |
+| No network | The plugin loads nothing at render time |
+| Strict mode | Works under Mermaid's default `securityLevel: 'strict'` |
+| Accessibility | `accTitle` and `accDescr` become the picture's title and description |
+| Theme | Colors come from the active Mermaid theme |
+
+## What to plan for
+
+- The keyword is `bpmn-beta`. A BPMN diagram of Mermaid's own has been proposed under the same keyword ([#9252](https://github.com/mermaid-js/mermaid/issues/9252), open on 2026-12-24). This plugin reads both spellings. Before Mermaid ships its own, this plugin will move to a keyword and id of its own.
+- The syntax can still change before a stable release.
+- Tools that do not support CSS variables, such as some SVG-to-PNG converters, may draw the picture without its colors. Render through a browser when you need a bitmap.
+
+More detail: [`lib/bpmn-plugin/README.md`](../../lib/bpmn-plugin/README.md) and
+the [plugin page](https://okhp3.github.io/mermaid-diagram-bpmn/plugin).

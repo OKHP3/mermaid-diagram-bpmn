@@ -4,15 +4,19 @@ description: "Author and validate a Process Narrative Specification (PNS) from a
 license: "MIT"
 compatibility: "Drafting and reviewing the narrative needs no special runtime. scripts/validate-pns.mjs and scripts/score-pns-quality.mjs need a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If they cannot run, check the V1–V7 rules and the weighted score by hand against references/pns-schema.md and say so in your output rather than presenting the PNS as machine-validated."
 metadata:
-  bp_skill_version: "0.3.0"
+  bp_skill_version: 0.3.0
   status: "core"
   version: "0.3.0"
+  origin: "OKHP3/mermaid-diagram-bpmn"
+  author-github: "https://github.com/OKHP3"
+  in_scope: "Authoring a Process Narrative Specification from a completed intake and stakeholder register."
+  out_of_scope: "Authoring without the required source evidence, unrelated document production, certification claims, or autonomous publication."
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-documentation"
   standards_refs: "ISO 9001:2015 §4.4.1 (Quality Management System and its processes); BABOK v3 §7 (Solution Evaluation); BABOK v3 Core Concept Model; BPM CBOK v4 §5 (Process Analysis)"
-  produces: "pns.yaml, pns.md"
-  consumes: "pir.yaml, stakeholder-register.yaml"
+  produces: pns.yaml, pns.md
+  consumes: pir.yaml, stakeholder-register.yaml
   depends_on: "okhp3-process-intake-and-scope; okhp3-stakeholder-and-role-mapping"
   tags: "process-narrative, pns, iso9001, babok, raci, sipoc, business-rules, kpis, process-documentation"
   triggers: "write the process narrative; author the PNS; process narrative specification; document the process formally; ISO 9001 process document; narrative from PIR; RACI matrix; SIPOC table"
@@ -105,7 +109,7 @@ Minimum 4 of 6 fields populated (≥20 chars each): `change`, `need`, `solution`
 
 ### 13. validation (computed)
 
-`{ pns_quality_score, ready_for_publication, ready_for_bpmn_modeling }`. Leave it as `{}`. `run-validation-suite.mjs --mark-validated` in `okhp3-process-validation-scoring` writes it, with `status: validated`, once everything passes. `score-pns-quality.mjs` only prints a score. Do not author it manually.
+`{ pns_quality_score, ready_for_publication, ready_for_bpmn_modeling }`. Leave it as `{}`. `run-validation-suite.mjs --mark-validated` in `okhp3-process-validation-scoring` writes it, with `status: validated`, once everything passes. score-pns-quality.mjs only prints a score. Do not author it manually.
 
 ---
 
@@ -157,7 +161,7 @@ Run: `node scripts/score-pns-quality.mjs <pns.yaml>`
 ## Authoring Workflow
 
 Execute in order:
-1. Load PIR: read `pir.yaml` and `stakeholder-register.yaml`
+1. Load PIR: read pir.yaml and stakeholder-register.yaml
 2. Map inputs: PIR actors → roles, steps → activities, rules → business_rules
 3. Draft process_box: trigger, inputs, outputs, criteria, responsibilities, risks
 4. Expand activities: enrich each step with preconditions, postconditions, system assignments
@@ -174,7 +178,7 @@ Execute in order:
 
 ## Handoff Instruction
 
-When validation passes and score ≥ 75, pass `pns.yaml` to:
+When validation passes and score ≥ 75, pass pns.yaml to:
 - `okhp3-visual-process-modeling`: for BPMN diagram generation
 - `okhp3-sop-work-instructions`: for SOP documents
 - `okhp3-raci-governance-matrix`: for standalone RACI matrix
@@ -212,13 +216,13 @@ Load on demand:
 
 Three root-level `evals/` categories target `validatePns()`: `control-coverage`, `narrative-completeness` and `role-consistency`. All pass through `node scripts/run-eval-suite.mjs`.
 
-No dedicated `evals/evals.json` exists in this skill's own package. Evidence status: `not-run` for task quality and skill uplift.
+This package has no evaluation file of its own. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, per-script fallback instructions, and a sharper discovery-time boundary against `okhp3-visual-process-modeling` for quick-diagram requests. Classified minor per the versioning table, not patch. No live regression run backs this bump; that limitation is disclosed, not implied away.
 
-Version 0.2.1 corrects the eval description and the example PNS, which did not pass `validate-pns.mjs`. Classified patch per the versioning table.
+Version 0.2.1 corrects the eval description and the example PNS, which did not pass validate-pns.mjs. Classified patch per the versioning table.
 
-Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read); the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. `validate-pns.mjs` also requires 3 activities, a department and references that exist. Outcomes may end the process with `next_activity: end`, activities may name what follows, and the scorer does not say ready while `validate-pns.mjs` fails. Classified minor per the versioning table.
+Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read); the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. validate-pns.mjs also requires 3 activities, a department and references that exist. Outcomes may end the process with `next_activity: end`, activities may name what follows, and the scorer does not say ready while validate-pns.mjs fails. Classified minor per the versioning table.
 
 
 ---

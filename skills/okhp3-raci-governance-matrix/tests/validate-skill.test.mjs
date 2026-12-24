@@ -43,7 +43,7 @@ const FILES = [
   'scripts/generate-raci.mjs',
   'assets/fixtures/raci-example.yaml',
 ];
-for (const f of FILES) test(`exists: ${f}`, () => assert.ok(exists(f)));
+for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
 
 test('generateRaci exports named function', async () => {
   const mod = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/generate-raci.mjs')).href);

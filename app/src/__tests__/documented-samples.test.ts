@@ -2,8 +2,8 @@
  * Every bpmn-beta sample that readers can copy must read cleanly: no parse
  * errors, no parse warnings and nothing for the validator to report.
  *
- * Covered: README.md, the package README, app/docs, app/standards, docs and
- * every string in app/src/pages. A sample is any text that starts like a bpmn-beta diagram, or a
+ * Covered: README.md, the package README, app/docs, app/standards, docs, the
+ * user guide and every string in app/src/pages. A sample is any text that starts like a bpmn-beta diagram, or a
  * fence tagged bpmn-beta. Samples inside TypeScript, JavaScript and HTML fences
  * count too. A line holding only `...` marks text left out on purpose. A page
  * string built with `+` or `join` is not put together, so it is not checked.
@@ -35,6 +35,8 @@ const FILES = [
   ...inDirectory('app/docs', '.md'),
   ...inDirectory('app/standards', '.md'),
   ...inDirectory('docs', '.md'),
+  ...inDirectory('docs/guide', '.md'),
+  ...inDirectory('docs/guide/examples', '.mmd'),
   ...inDirectory('app/src/pages', '.tsx'),
 ];
 
@@ -99,6 +101,7 @@ function fromMarkdown(name: string, markdown: string): Sample[] {
 
 function samplesOf(name: string): Sample[] {
   const text = readFileSync(join(ROOT, name), 'utf8').replace(/\r\n/g, '\n');
+  if (name.endsWith('.mmd')) return [{ where: `${name}:1`, source: text }];
   return name.endsWith('.md') ? fromMarkdown(name, text) : fromScript(text, line => `${name}:${line + 1}`);
 }
 

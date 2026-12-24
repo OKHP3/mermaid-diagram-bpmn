@@ -23,6 +23,7 @@
  *   4. Add at least one fixture test in `__tests__/bpmn-lint.test.ts`.
  */
 
+import { isActivity } from './bpmn-db';
 import type { BpmnDb, BpmnNode } from './bpmn-db';
 
 // ── Warning codes ─────────────────────────────────────────────────────────────
@@ -81,7 +82,7 @@ export interface LintWarning {
 type LintRule = (db: BpmnDb) => LintWarning[];
 
 /** An activity or a gateway: a diagram of nothing but events needs neither a start nor an end. */
-const isWork = ({ kind }: BpmnNode) => kind === 'task' || kind === 'subprocess' || kind === 'call' || kind === 'gateway';
+const isWork = (node: BpmnNode) => isActivity(node) || node.kind === 'gateway';
 
 // ── Rule implementations ──────────────────────────────────────────────────────
 

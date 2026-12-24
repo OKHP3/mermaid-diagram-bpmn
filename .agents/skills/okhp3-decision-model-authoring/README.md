@@ -14,7 +14,7 @@ Authors structured decision tables from PNS decision points using OMG DMN hit po
 ## Scripts
 
 ```bash
-node scripts/validate-decision-model.mjs <decision-model.yaml>
+node scripts/validate-decision-model.mjs <decision-model.yaml> [pns.yaml]
 ```
 
 ## Tests

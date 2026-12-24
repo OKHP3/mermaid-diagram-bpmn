@@ -74,6 +74,11 @@ m --- n`.replace(' non-interrupting', ''));
     for (const sign of ['(timer)', '((► signal))', '((error))', '<⌂>', '<+>', '<O>', '<*>', '[data]', '{store}', '[ Remember', '┏━ call ━', '[+]', '┌┄ Later ┄']) expect(text).toContain(sign);
   });
 
+  it('writes the markers of an activity on its lower border, and what a call runs on the upper one', () => {
+    const { text } = draw('bpmn-beta\ntask:user a "Check" parallel\nsubprocess b "Ship" loop\ncall:rule c "Rate"\ntask d "Undo" sequential compensation\ncall e "Bill" loop {\n  task f "Add"\n}');
+    for (const sign of ['─ user ─', '[parallel]', '[loop +]', '━ call rule ━', '[sequential compensation]', '╭─ call: Bill [loop] ─']) expect(text).toContain(sign);
+  });
+
   it('marks what a timer leaves running', () => {
     expect(draw('bpmn-beta\ntask t "Wait"\nboundary:timer b on t non-interrupting\ntask u\nb --> u').text).toContain('(┄timer┄)');
   });

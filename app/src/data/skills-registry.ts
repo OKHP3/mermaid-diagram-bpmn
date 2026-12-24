@@ -73,7 +73,7 @@ const SKILL_VERSIONS: Record<string, string> = {
   "okhp3-elicitation-interviews": "0.3.0",
   "okhp3-as-is-process-capture": "0.3.0",
   "okhp3-process-narrative-authoring": "0.3.0",
-  "okhp3-visual-process-modeling": "0.3.0",
+  "okhp3-visual-process-modeling": "0.4.0",
   "okhp3-process-gap-exception-analysis": "0.3.0",
   "okhp3-future-state-change-strategy": "0.3.0",
   "okhp3-decision-model-authoring": "0.3.0",

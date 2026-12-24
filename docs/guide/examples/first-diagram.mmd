@@ -1,0 +1,17 @@
+bpmn-beta
+accTitle: Expense claim
+accDescr: An employee submits a claim, a manager decides, and finance pays approved claims.
+
+start s1 "Claim submitted"
+task:user t1 "Review claim"
+xor g1 "Approved?"
+task:service t2 "Pay claim"
+task:send t3 "Send rejection"
+end e1 "Claim paid"
+end e2 "Claim rejected"
+
+s1 --> t1 --> g1
+g1 --> t2: "Yes"
+g1 --> t3: "No"
+t2 --> e1
+t3 --> e2

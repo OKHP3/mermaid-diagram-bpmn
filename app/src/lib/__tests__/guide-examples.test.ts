@@ -1,0 +1,57 @@
+/**
+ * The user guide in docs/guide/ shows diagrams to people and to agents. Its
+ * pictures and text drawings are what the plugin draws from the example files,
+ * and an example that a page prints is one of those files. That every sample in
+ * the guide reads without a problem is checked in documented-samples.test.ts.
+ *
+ * After an intended change: `vitest run guide-examples -u`.
+ */
+
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { createMermaid } from 'mermaid';
+import { describe, expect, it } from 'vitest';
+import { bpmnPlugin } from '../bpmn-plugin';
+
+const GUIDE = resolve(__dirname, '../../../../docs/guide');
+const read = (path: string) => readFileSync(join(GUIDE, path), 'utf8').replace(/\r\n/g, '\n');
+const EXAMPLES = readdirSync(join(GUIDE, 'examples')).map(file => file.replace(/\.mmd$/, ''));
+const PAGES = readdirSync(GUIDE).filter(file => file.endsWith('.md'));
+
+/** Diagrams that a page prints without a file of their own. */
+const PRINTED_ONLY = ['agents.md'];
+
+async function host() {
+  const mermaid = createMermaid();
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'default' });
+  await mermaid.registerPlugins([bpmnPlugin]);
+  return mermaid;
+}
+
+describe('user guide', () => {
+  it.each(EXAMPLES)('shows what the plugin draws from %s', async name => {
+    const mermaid = await host();
+    const source = read(`examples/${name}.mmd`);
+    const { svg } = await mermaid.render(`guide-${name}`, source);
+    const { text } = await mermaid.render(`guide-${name}-text`, source, { format: 'ascii' });
+    // The page behind a picture can be dark, so the picture brings its own white.
+    await expect(svg.replace('style="', 'style="background:#fff;')).toMatchFileSnapshot(join(GUIDE, `figures/${name}.svg`));
+    await expect(`${text.trimEnd()}\n`).toMatchFileSnapshot(join(GUIDE, `figures/${name}.txt`));
+  });
+
+  it('prints example files, not versions of its own', () => {
+    const files = EXAMPLES.map(name => read(`examples/${name}.mmd`));
+    for (const page of PAGES.filter(page => !PRINTED_ONLY.includes(page))) {
+      for (const [, block] of read(page).matchAll(/```bpmn-beta\n([\s\S]*?)```/g)) {
+        expect(files, `${page}: ${block.slice(0, 60)}`).toContain(block);
+      }
+    }
+  });
+
+  it('prints the text drawing of its first example, and links to pictures that exist', () => {
+    const index = read('README.md');
+    expect(index).toContain(`\`\`\`text\n${read('figures/first-diagram.txt')}\`\`\``);
+    const shown = PAGES.flatMap(page => [...read(page).matchAll(/\]\(figures\/([\w-]+)\.(?:svg|txt)\)/g)].map(match => match[1]));
+    expect([...new Set(shown)].sort()).toEqual([...EXAMPLES].sort());
+  });
+});

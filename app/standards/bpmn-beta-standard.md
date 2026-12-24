@@ -15,7 +15,7 @@ This project has two co-equal hard requirements. **Failure on either side produc
 | Standard | Authority | Current state | Acceptance target |
 |---|---|---|---|
 | **Mermaid rendering** | Mermaid 13 `DiagramPlugin` contract | The source plugin and the playground draw the same scene | Plugin renders through `registerPlugins()` and `mermaid.render()` on `mermaid@13.0.0` |
-| **BPMN 2.0.2 notation** | OMG BPMN 2.0.2 Formal Specification: Descriptive Conformance Sub-Class | Elements in the documented subset are drawn in BPMN notation | Supported elements match the spec notation or cite an explicit decision-log exception |
+| **BPMN 2.0.2 notation** | OMG BPMN 2.0.2 Formal Specification. The project draws a subset and claims no conformance class: see [`conformance.md`](../docs/conformance.md) | Elements in the documented subset are drawn in BPMN notation | Supported elements match the spec notation or cite an explicit decision-log exception |
 
 When these two requirements create tension, open a `app/docs/decisions.md` entry and document the trade-off explicitly. Do not silently favor one over the other.
 
@@ -181,7 +181,8 @@ customer ~~> s1: "order"
 | Ids | Unique letters, digits, `_` and `-` between them |
 | Events | `start`, `intermediate`, `throw`, `end`; `boundary:<trigger> <id> "<label>" on <activityId> [non-interrupting]` |
 | Triggers | `message`, `timer`, `conditional`, `signal`, `error`, `escalation`, `link`, `terminate`, `cancel`, `compensation`, `multiple`, `parallel-multiple`. Not every trigger is allowed in every position |
-| Activities | `task`, `task:user`, `task:service`, `task:script`, `task:send`, `task:receive`, `task:manual`, `task:rule`, `subprocess` (with or without `{ }`), `call` |
+| Activities | `task`, `task:user`, `task:service`, `task:script`, `task:send`, `task:receive`, `task:manual`, `task:rule`, `subprocess` and `call` (with or without `{ }`), `call:task`, `call:user`, `call:manual`, `call:script`, `call:rule` |
+| Markers | After the label of an activity: one of `loop`, `parallel`, `sequential`, and `compensation` |
 | Gateways | `xor`, `and`, `or`, `event-gateway`, `complex` |
 | Data and artifacts | `data`, `data:input`, `data:output`, `data:collection`, `store`, `note`, `group <id> "<label>" { }` |
 | Flows | `-->` sequence, `--> ...: "label"` conditional, `==>` default, `~~>` message, `---` association, `..>` directed association |

@@ -9,7 +9,8 @@
 import type { DiagramPlugin } from 'mermaid';
 import { analyze } from './bpmn-analyze.js';
 import { DETECTOR_KEY } from './bpmn-detector.js';
-import { DATA_ROLES, EVENT_TRIGGERS, KEYWORDS, TASK_TYPES, WORD_PATTERN } from './bpmn-parser.js';
+import { activityName, isActivity } from './bpmn-db.js';
+import { ACTIVITY_MARKERS, DATA_ROLES, EVENT_TRIGGERS, GLOBAL_TASK_TYPES, KEYWORDS, TASK_TYPES, WORD_PATTERN } from './bpmn-parser.js';
 import type { BpmnGroup, BpmnLane, BpmnNode, BpmnPool, EventTrigger, TokenKind } from './bpmn-parser.js';
 
 // ── Contract ──────────────────────────────────────────────────────────────────
@@ -159,7 +160,11 @@ const DOCS: Readonly<Record<string, string>> = {
   'non-interrupting': 'The boundary event does not stop its activity. Drawn with dashed rings.',
   task: 'An activity. A type after the colon sets its marker: `task:user`.',
   subprocess: 'A sub-process. With a `{ }` block it holds its own flow; without one, the contents are in another diagram.',
-  call: 'Call activity: runs a process that is defined elsewhere.',
+  call: 'Call activity: runs a process that is defined elsewhere. `call:user` runs a task that is.',
+  loop: 'The activity repeats until it is done.',
+  parallel: 'The activity runs once for each item, all at the same time.',
+  sequential: 'The activity runs once for each item, one after the other.',
+  compensation: 'The activity undoes another one. A `boundary:compensation` event leads to it by an association.',
   xor: 'Exclusive gateway: one path.',
   and: 'Parallel gateway: all paths.',
   or: 'Inclusive gateway: one or more paths.',
@@ -173,7 +178,7 @@ const DOCS: Readonly<Record<string, string>> = {
 const TYPE_DOCS: Readonly<Record<string, string>> = {
   user: 'User task (person marker).', service: 'Service task (gear marker).', script: 'Script task (script marker).',
   send: 'Send task (filled envelope).', receive: 'Receive task (open envelope).', manual: 'Manual task (hand marker).',
-  rule: 'Business rule task (table marker).',
+  rule: 'Business rule task (table marker).', task: 'Global task with no type.',
   input: 'Data input (open arrow).', output: 'Data output (filled arrow).', collection: 'Data collection (three bars).',
 };
 const OPERATOR_DOCS: readonly (readonly [RegExp, string])[] = [
@@ -194,12 +199,13 @@ const typeDoc = (word: string) => (Object.hasOwn(EVENT_TRIGGERS, word)
 const GATEWAYS: Readonly<Record<string, string>> = { xor: 'exclusive', and: 'parallel', or: 'inclusive', event: 'event-based', complex: 'complex' };
 
 /** "User task", "Timer boundary event". */
-function elementName({ kind, subtype, position, attachedTo, throwing }: BpmnNode): string {
+function elementName(node: BpmnNode): string {
+  const { kind, subtype, position, attachedTo, throwing } = node;
   const words = kind === 'event' ? [subtype, attachedTo ? 'boundary' : throwing ? 'throwing' : position, 'event']
-    : kind === 'task' ? [subtype === 'rule' ? 'business rule' : subtype, 'task']
+    : isActivity(node) ? [activityName(node)]
     : kind === 'gateway' ? [GATEWAYS[subtype ?? ''], 'gateway']
     : kind === 'data' ? ['data', subtype ?? 'object']
-    : [{ subprocess: 'sub-process', call: 'call activity', note: 'annotation', store: 'data store' }[kind]];
+    : [kind === 'store' ? 'data store' : 'annotation'];
   return capital(words.filter(Boolean).join(' '));
 }
 
@@ -256,9 +262,9 @@ function completions(probe: Probe, { text, result }: Doc): CompletionItem[] {
     return head ? [] : matching([item('bpmn-beta', 'keyword', undefined, DOCS['bpmn-beta'])]);
   }
 
-  const slot = /^(start|intermediate|throw|boundary|end|task|data)\s*:$/.exec(head)?.[1];
+  const slot = /^(start|intermediate|throw|boundary|end|task|call|data)\s*:$/.exec(head)?.[1];
   if (slot) {
-    const words: readonly string[] = slot === 'task' ? TASK_TYPES : slot === 'data' ? DATA_ROLES
+    const words: readonly string[] = slot === 'task' ? TASK_TYPES : slot === 'call' ? GLOBAL_TASK_TYPES : slot === 'data' ? DATA_ROLES
       : Object.keys(EVENT_TRIGGERS).filter(trigger => (positions(trigger) as readonly string[]).includes(slot));
     return matching(words.map(word => item(word, 'constant', undefined, typeDoc(word))));
   }
@@ -269,10 +275,18 @@ function completions(probe: Probe, { text, result }: Doc): CompletionItem[] {
   const arrow = AFTER_FLOW.exec(head);
   if (arrow) return matching([...ids(), ...(/^(~~|-\.)/.test(arrow[0]) ? poolIds() : [])]);
   if (/^boundary\b/.test(head)) {
-    if (/\son$/.test(head)) return matching(ids(node => node.kind === 'task' || node.kind === 'subprocess' || node.kind === 'call'));
+    if (/\son$/.test(head)) return matching(ids(isActivity));
     const next = /\son\s+\S+(\s+"")?$/.test(head) ? 'non-interrupting'
       : /^boundary(\s*:\s*[\w-]+)?\s+[^\s:"]+(\s+"")?$/.test(head) ? 'on' : undefined;
     if (next) return matching([item(next, 'keyword', undefined, DOCS[next])]);
+  }
+  // Markers follow the label of an activity.
+  const markers = /^(?:\w+\s+task|(?:task|subprocess|call)(?:\s*:\s*[\w-]+)?)\s+(?:[^\s:"]+\s+)?""((?:\s+\w+)*)$/.exec(head)?.[1].trim();
+  if (markers !== undefined) {
+    const used = markers ? markers.split(/\s+/) : [];
+    const repeats = used.some(word => word !== 'compensation');
+    return matching(ACTIVITY_MARKERS.filter(word => !used.includes(word) && (word === 'compensation' || !repeats))
+      .map(word => item(word, 'keyword', undefined, DOCS[word])));
   }
   return [];
 }

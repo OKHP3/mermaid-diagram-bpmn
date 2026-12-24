@@ -1,0 +1,23 @@
+bpmn-beta
+accTitle: Common elements
+accDescr: The common events, tasks and gateways in one flow, with a note.
+
+start:message s1 "Message start"
+task t1 "Task"
+task:user t2 "User task"
+task:service t3 "Service task"
+intermediate:timer i1 "Wait"
+subprocess sp1 "Collapsed sub-process"
+xor g1 "Exclusive?"
+task:script t4 "Script task"
+task:send t5 "Send task"
+task:manual t6 "Manual task"
+end e1 "End event"
+note n1 "A note explains a step"
+
+s1 --> t1 --> t2 --> t3 --> i1 --> sp1 --> g1
+g1 --> t4: "Option A"
+g1 ==> t5: "Otherwise"
+t4 --> t6
+t5 --> t6 --> e1
+n1 --- t3

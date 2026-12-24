@@ -67,7 +67,7 @@ A trigger follows a colon, as in `start:timer`. BPMN does not allow every trigge
 | `multiple` | yes | yes | yes | yes | yes |
 | `parallel-multiple` | yes | yes | | yes | |
 
-A **boundary event** is how you show a timeout, an error or a cancellation on a task, sub-process or call activity. It names its activity after `on`. It stops the activity unless the line ends in `non-interrupting`, which `error`, `cancel` and `compensation` do not allow. Nothing flows into it. It needs a trigger; `cancel` sits only on a sub-process, and `compensation` leads to its handler with `---`.
+A **boundary event** is how you show a timeout, an error or a cancellation on a task, sub-process or call activity. It names its activity after `on`. It stops the activity unless the line ends in `non-interrupting`, which `error`, `cancel` and `compensation` do not allow. Nothing flows into it. It needs a trigger; `cancel` sits only on a sub-process, and `compensation` leads to its handler with `..>`.
 
 ```
 bpmn-beta
@@ -98,6 +98,30 @@ b2 --> t3 --> e3
 | `subprocess` | A group of steps drawn in another diagram |
 | `subprocess ... { }` | A group of steps shown inside its frame |
 | `call` | Work done by a process that is defined elsewhere and reused |
+| `call ... { }` | The same, with the steps of that process shown inside its frame |
+| `call:user`, `call:manual`, `call:script`, `call:rule`, `call:task` | One task that is defined elsewhere and reused |
+
+A word after the label says how often an activity runs, or that it undoes another one:
+
+| Word | Meaning |
+|---|---|
+| `loop` | Again until it is done |
+| `parallel` | Once for each item, all at the same time |
+| `sequential` | Once for each item, one after the other |
+| `compensation` | Undoes another activity. It stands outside the flow, and `boundary:compensation` leads to it |
+
+```
+bpmn-beta
+start s1 "Order Placed"
+task:user t1 "Check Each Line" parallel
+task:service t2 "Charge Card"
+boundary:compensation b1 on t2
+task:service t3 "Refund Card" compensation
+end e1 "Order Paid"
+
+s1 --> t1 --> t2 --> e1
+b1 ..> t3
+```
 
 A sub-process written with braces holds its own flow. Connect the sub-process itself, never an element inside it.
 
@@ -216,7 +240,9 @@ t2 ~~> courier: "pickup request"
 | `==>` out of an event, an `and` gateway or an `event-gateway` | `-->`. None of them chooses a path by condition. |
 | `~~>` to or from any other event | Receive with `start:message`, `intermediate:message` or `boundary:message`; send with `throw:message` or `end:message` |
 | `-->` or `~~>` to `data`, `store` or `note` | `..>` for data and stores, `---` for notes |
-| `boundary` without a trigger, `boundary:cancel` on a task, or `-->` out of `boundary:compensation` | Name a trigger; use `cancel` on a sub-process only; lead to a compensation handler with `---` |
+| `boundary` without a trigger, `boundary:cancel` on a task, or `-->` out of `boundary:compensation` | Name a trigger; use `cancel` on a sub-process only; lead to a compensation handler with `..>` |
+| `-->` to or from an activity that ends in `compensation` | Only the event on the activity it undoes leads to it, with `..>` |
+| `task t1 "Check" loop parallel` | One of `loop`, `parallel` and `sequential` |
 | `-->` from a pool to an element outside every pool, or `~~>` between two elements outside every pool | Put the element in a pool, or use `-->` within one process |
 | A boundary event that nothing follows | Add the flow for what happens then (not needed for `boundary:compensation`) |
 | An `event-gateway` leading to a gateway, a send or an ordinary task | A catching `intermediate` event or `task:receive` first |
@@ -228,6 +254,6 @@ t2 ~~> courier: "pickup request"
 
 ## Not supported
 
-Event sub-processes, transactions, loop and multi-instance markers, nested lanes, vertical layout, choreography and conversation diagrams, BPMN XML and execution semantics. Say so when a process needs one of these; do not invent syntax for it.
+Event sub-processes, transactions, ad-hoc sub-processes, nested lanes, vertical layout, choreography and conversation diagrams, BPMN XML and execution semantics. Say so when a process needs one of these; do not invent syntax for it.
 
 A second spelling (indented blocks, `user task t1`, `-.->`) has been proposed for Mermaid. The application reads it, but the scripts in this skill report it. Write the spelling on this page.

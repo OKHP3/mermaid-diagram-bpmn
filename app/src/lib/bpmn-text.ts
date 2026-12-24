@@ -40,15 +40,20 @@ export interface WrappedText {
 /** Splits at written breaks: a newline, `\n`, or `<br>`. */
 const hardLines = (text: string): string[] => text.split(/\\n|<br\s*\/?>|\n/i);
 
+/** Breaks a word that is too long for a line: after a hyphen or a slash if that helps, else anywhere. */
 function breakWord(word: string, limit: number, width: (s: string) => number): string[] {
   const parts: string[] = [];
   let part = '';
-  for (const char of word) {
-    if (part && width(part + char) > limit) {
+  const add = (text: string) => {
+    if (part && width(part + text) > limit) {
       parts.push(part);
       part = '';
     }
-    part += char;
+    part += text;
+  };
+  for (const piece of word.match(/[^-/]*[-/]+|[^-/]+/g) ?? []) {
+    if (width(piece) <= limit) add(piece);
+    else for (const char of piece) add(char);
   }
   if (part) parts.push(part);
   return parts;

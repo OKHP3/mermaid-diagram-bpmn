@@ -259,8 +259,10 @@ documentation and skills keep the spelling in sections 3 to 5 of the [DSL specif
 both costs little, and a file written for the other one keeps working here whatever Mermaid decides.
 
 **Consequence if Mermaid ships its own:** A first-party diagram takes precedence over an external one with
-the same type. A host then has to register this plugin with `{ replace: true }` to keep using it, and the
-README must say so. The keyword stays `bpmn-beta` until there is a reason to change it.
+the same type. Jamie Hill has therefore [told the authors of the proposal](https://github.com/mermaid-js/mermaid/issues/9252#issuecomment-8021898901)
+(2026-12-24) that this plugin moves to another keyword and id before theirs ships, and that the change will be
+documented for anyone who has both. Until then the keyword stays `bpmn-beta`. Which name follows is a decision
+of its own.
 
 **Not decided here:** Whether to offer this implementation upstream. That is a conversation to have on the
 existing issues, not a claim to make in this repository.
@@ -323,3 +325,80 @@ for a screen reader, and `--width 1` always gives it.
 
 **Not a compatibility promise:** The characters and distances can change in any version. Compare the source,
 or the list, not the drawing.
+
+---
+
+## DEC-030: Markers on activities, and calls that say what they run
+
+**Status:** Accepted (2026-12-23)
+
+A word after the label of a task, sub-process or call adds a marker: `loop`, `parallel`, `sequential` or
+`compensation`. A call can have contents, and `call:task`, `call:user`, `call:manual`, `call:script` and
+`call:rule` run a single task that is defined elsewhere. A plain `call` now shows the plus that BPMN asks for.
+
+1. **Why now.** Loops and repeated work were on the list of things left out. They are not extras: the Analytic
+   sub-class requires both (BPMN 2.0.2, table 2.2). "Do this for each item" is also the most common sentence
+   in a written procedure that the language could not say.
+2. **Words after the label,** as `non-interrupting` already is on a boundary event. A second type such as
+   `task:user:loop` would mix what a task is with how often it runs.
+3. **`parallel` and `sequential`, not `multi-instance`.** The words say what happens. One of them, or `loop`, is
+   allowed at a time, as in the standard.
+4. **A compensation activity stands outside the flow** (10.7.1). A sequence flow to or from it is a warning, and
+   the drawing puts it where the next step after its boundary event would be.
+5. **No condition, count or collection.** A drawing has no place for them. Put them in the label or in a note.
+
+**Consequence:** `call` looks different from before, and `loop`, `parallel`, `sequential` and `compensation` after a
+label used to be an error. No valid file changes its meaning. The proposal for Mermaid itself
+([#9252](https://github.com/mermaid-js/mermaid/issues/9252)) has no syntax for these markers yet.
+
+---
+
+## DEC-031: Measured on models that others wrote
+
+**Status:** Accepted (2026-12-23)
+
+The 22 reference models of the BPMN Model Interchange Working Group are test fixtures. Each is written in
+`bpmn-beta` and compared with a separate count of the shapes and connectors in its published XML
+([coverage page](./conformance.md)).
+
+**Rationale:** The examples in this repository show what the language can say, because whoever wrote them knew
+its limits. Models from outside show what it cannot. On the first run they found five defects that 1,556 tests
+and 54,000 random diagrams had not: a message from inside a sub-process to a whole pool was not drawn at all, a
+call had no plus, the plus of a sub-process could disappear behind a boundary event, data outside the lanes got
+a nameless lane of its own, and a long word broke in the middle instead of at its hyphen. They also showed that
+loops and repeated work were missing, which led to DEC-030.
+
+**What this is not:** a conformance claim, or a result in the working group's own tests. Those compare BPMN XML,
+which this project neither reads nor writes. Three models need event sub-processes, and one needs vertical
+pools. The fixtures say so, and those gaps stay open.
+
+---
+
+## DEC-032: Four repositories, one owner for everything in them
+
+**Status:** Accepted (2026-12-23)
+
+`mermaid-diagram-bpmn`, `mermaid-theme-builder`, `skillz` and `first-diagram-is-a-liar` stay separate. What
+changes is that nothing is maintained in two of them.
+
+1. **A skill is edited in the repository that can prove it wrong.** The process skills need the `bpmn-beta`
+   parser, so they belong here. The styling skills need the theme code, so they belong in Theme Builder. The
+   `origin` field of each skill names that repository, and `docs/skill-ownership.md` has the list.
+2. **Everywhere else it is an exact copy.** What a catalog needs, such as `origin` or `in_scope`, is written at
+   the source. A copy that differs is then a mistake, and a script can find it: `check-skill-mirror.mjs` here,
+   and the ledger proposed in OKHP3/skillz#352 for all four repositories.
+3. **Code crosses a repository only as a published package.** Theme Builder draws `bpmn-beta` with the npm
+   package of this plugin, not with a copy of its source.
+4. **First Diagram is a finished publication.** It keeps its address and its license.
+
+**Why not one repository.** The two apps share almost no code: 2 identical source files. One repository would
+break 299 links on the website to the four repositories and 245 to their pages, because GitHub redirects
+neither after a merge, and npm's trusted publishing is bound to this repository. A failing check in one
+project would hold up the others.
+
+**Why not leave it as it was.** 27 skill folders in Skillz had a twin in the repository of the app they belong
+to. Without counting line endings, every pair differed, and 19 of the pairs carried the same version number.
+Someone who installed a skill could not know which one they had.
+
+**What would change this:** Mermaid ships its own BPMN diagram, or the two apps start to share real code. In
+either case the playground can move into Theme Builder.

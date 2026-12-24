@@ -110,7 +110,7 @@ const VERSION_LADDER: VersionStep[] = [
     title: "Quality gates",
     status: "planned",
     deliverables: [
-      "BPMN 2.0.2 Descriptive Conformance Sub-Class element matrix published (done)",
+      "Coverage of the BPMN 2.0.2 Descriptive sub-class published element by element (done)",
       "WCAG 2.1 AA accessibility audit on all rendered SVG output",
       "Bundle size baseline documented; dependency audit with no critical CVEs (done)",
       "LLM benchmark prompts tested across ChatGPT, Claude, Gemini for bpmn-beta generation accuracy",
@@ -176,7 +176,8 @@ const MVP_SCOPE = [
   "Event triggers",
   "Plain and typed tasks",
   "Sub-processes (collapsed and expanded)",
-  "Call activities",
+  "Call activities (of a process or a task)",
+  "Loop, multi-instance and compensation markers",
   "Exclusive, parallel and inclusive gateways",
   "Event-based and complex gateways",
   "Sequence, conditional and default flows",
@@ -194,8 +195,7 @@ const MVP_SCOPE = [
 const DEFERRED = [
   "Event subprocesses",
   "Transaction subprocesses",
-  "Loop and multi-instance markers",
-  "Compensation behavior",
+  "Ad-hoc subprocesses",
   "Correlation keys",
   "Nested lanes",
   "Vertical layout",

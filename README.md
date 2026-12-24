@@ -19,6 +19,19 @@ This repository contains three related assets:
 
 ---
 
+## User guide
+
+Open **Guides → User guide** in the app to explore three diagrams, open the
+same examples in the Workbench or print the guide. For a real process, use the
+[handbook](docs/guide/workbench.md) to choose between a sketch, a brief and
+a transcript. The [illustrated reference](docs/guide/README.md) covers syntax,
+embedding, process capture and troubleshooting.
+
+Give your agent the [agent reference](docs/guide/agents.md) and a short
+request. The [task list](docs/guide/agent-tasks.json) pairs each request with
+the input it needs and the result to check. Both are indexed in
+[`llms.txt`](app/public/llms.txt).
+
 ## Current status
 
 **Version 0.2.0 is on npm. It needs Mermaid 13.** The older 0.1.1 does not work there: npm installs it without a warning, and it then fails with `plugin.parse is not a function`. Use 0.1.1 only with Mermaid 12.4.1 or earlier.
@@ -44,13 +57,30 @@ It is not a BPMN engine and does not read or write BPMN XML. The [maturity basel
 | Group | Elements |
 |---|---|
 | Events | Start, intermediate, throw, boundary (interrupting or not), end, with BPMN triggers |
-| Activities | Seven task types and the plain task, sub-processes (collapsed and expanded), call activities |
+| Activities | Seven task types and the plain task, sub-processes and call activities (collapsed and expanded), calls of a single task, and markers for loops, repeated work and compensation |
 | Gateways | Exclusive, parallel, inclusive, event-based, complex |
 | Flows | Sequence, conditional, default, message, association |
 | Data and artifacts | Data objects, inputs, outputs, collections, data stores, notes, groups |
 | Participants | Pools, including pools without contents, and lanes (one level) |
 
-**Not drawn:** event sub-processes, transactions, loop and multi-instance markers, nested lanes, vertical layout, choreography and conversation diagrams. The [coverage table](app/docs/conformance.md) compares this with BPMN 2.0.2 Table 2.1. The [DSL specification](app/docs/dsl-spec.md) has the syntax.
+**Not drawn:** event sub-processes, transactions, nested lanes, vertical layout, choreography and conversation diagrams. The [coverage table](app/docs/conformance.md) compares this with BPMN 2.0.2 Table 2.1. The [DSL specification](app/docs/dsl-spec.md) has the syntax.
+
+---
+
+## Why this exists
+
+I didn't set out to build a product. I saw a gap and it needed fixing. People have asked for BPMN in Mermaid [since 2018](https://github.com/mermaid-js/mermaid/issues/660), and the [request from 2022](https://github.com/mermaid-js/mermaid/issues/2623) is still open. In May 2026 I started on it here.
+
+The notation was only one of the gaps. The missing visual templates looked like an even bigger miss to me, and [Mermaid Theme Builder](https://github.com/OKHP3/mermaid-theme-builder) is my answer to that. And the part I know best happens before there is anything to draw. Somebody has to ask the people who do the work what they do, in what order, and what happens when it goes wrong, and then write it down so that others can check it. The agent skills in this repository are for that, and they are the contribution I care about most.
+
+Jamie Hill, OverKill Hill P³
+
+| Repository | What it owns |
+|---|---|
+| **mermaid-diagram-bpmn** (this one) | The `bpmn-beta` language and plugin, and the skills that turn a conversation into a process record and a diagram |
+| [mermaid-theme-builder](https://github.com/OKHP3/mermaid-theme-builder) | How Mermaid diagrams look: palettes, theme code, and the skills for styling, repairing and publishing them |
+| [skillz](https://github.com/OKHP3/skillz) | The catalog where the skills can be found and installed. A skill that another repository owns is a copy there |
+| [first-diagram-is-a-liar](https://github.com/OKHP3/first-diagram-is-a-liar) | The essay and field guide this grew out of, kept as published |
 
 ---
 
@@ -104,7 +134,7 @@ Pass `ascii: { charset: 'ascii' }` for 7-bit characters. The playground copies t
 
 Layout is automatic. All lanes and pools share one set of columns, so a handoff always reads left to right. Connectors run on horizontal and vertical lines and go around shapes. Labels wrap, and shapes grow to fit them. See [how it works](app/docs/architecture.md).
 
-Both `bpmn-beta` spellings are read (the one above and the indented one in [#9252](https://github.com/mermaid-js/mermaid/issues/9252)). If Mermaid ships its own diagram with this keyword, register this plugin with `mermaid.registerPlugins([bpmnPlugin], { replace: true })` to keep using it.
+Both `bpmn-beta` spellings are read (the one above and the indented one in [#9252](https://github.com/mermaid-js/mermaid/issues/9252)). Mermaid may ship its own diagram with this keyword. Before it does, this plugin [will move](https://github.com/mermaid-js/mermaid/issues/9252#issuecomment-8021898901) to a keyword and id of its own.
 
 See the [Plugin Setup page](https://okhp3.github.io/mermaid-diagram-bpmn/plugin) for the full guide including version compatibility, testing notes, and DSL reference links.
 

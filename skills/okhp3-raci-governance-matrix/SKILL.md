@@ -4,15 +4,19 @@ description: "Generate and validate a RACI matrix and governance responsibility 
 license: "MIT"
 compatibility: "Reviewing and presenting the matrix needs no special runtime. scripts/generate-raci.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, build the RACI and governance tables by hand from PNS roles_and_raci and business_rules using references/raci-design-rules.md and say so in your output rather than presenting the result as machine-derived."
 metadata:
-  bp_skill_version: "0.3.0"
+  bp_skill_version: 0.3.0
   status: "core"
   version: "0.3.0"
+  origin: "OKHP3/mermaid-diagram-bpmn"
+  author-github: "https://github.com/OKHP3"
+  in_scope: "Standalone RACI and governance responsibility documents derived from a validated process narrative."
+  out_of_scope: "Unvalidated role assignments, unrelated organizational design, authorization decisions, or unsupported accountability claims."
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-governance"
   standards_refs: "PMI PMBOK v7 §2.2 (Stakeholder Performance Domain); BABOK v3 §3.2 (Stakeholder Analysis); ISO 9001:2015 §5.3 (Organizational roles, responsibilities and authorities)"
-  produces: "raci.md, governance-matrix.md"
-  consumes: "pns.yaml"
+  produces: raci.md, governance-matrix.md
+  consumes: pns.yaml
   depends_on: "okhp3-process-narrative-authoring"
   tags: "RACI, governance-matrix, responsibility-assignment, roles, accountability, PMI, ISO9001"
   triggers: "generate RACI matrix; RACI table; responsibility matrix; governance matrix; who is responsible; accountability matrix; roles and responsibilities"
@@ -52,7 +56,7 @@ Generate a standalone RACI matrix and governance responsibility document from a 
 
 - Iterates activities in sequence order
 - Joins RACI entries by `activity_id`
-- Prints `raci.md` as a Markdown table on stdout; redirect it to the file. The `generateRaci` export returns `{ roles[], matrix[{ activity_id, description, R[], A, C[], I[] }] }`
+- Prints raci.md as a Markdown table on stdout; redirect it to the file. The `generateRaci` export returns `{ roles[], matrix[{ activity_id, description, R[], A, C[], I[] }] }`
 - With `--governance governance-matrix.md` it also writes the governance matrix
 - Stops with exit code 1 and prints no table when an activity has no RACI entry, no **R**, not exactly one **A**, a duplicate entry, or a role that is not in `roles_and_raci.roles[]`
 
@@ -76,7 +80,7 @@ node scripts/generate-raci.mjs pns.yaml --governance governance-matrix.md > raci
 
 ## Governance Matrix
 
-`governance-matrix.md` has one row per role with these columns:
+governance-matrix.md has one row per role with these columns:
 - **Accountable for**: the activities the role is Accountable for
 - **Escalation path**: from the `exception_paths[]` the role owns
 - **Delegation rule** and **Absence cover**: the PNS holds neither, so the script writes "Not recorded". Fill them in by hand, only from what the user says
@@ -96,7 +100,7 @@ Every RACI matrix must satisfy:
 
 ## Handoff Instruction
 
-Pass `raci.md` and `governance-matrix.md` to `okhp3-publication-handoff-packaging` for bundle assembly.
+Pass raci.md and governance-matrix.md to `okhp3-publication-handoff-packaging` for bundle assembly.
 
 ---
 
@@ -127,7 +131,7 @@ Load on demand:
 
 ## Evaluation and release status
 
-No `evals/evals.json` exists for this skill yet, and none of the five root-level `evals/` categories cover standalone RACI output directly (the closest, `role-consistency`, targets the PNS's own `validate-pns.mjs`, not this skill's `generate-raci.mjs`). The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/raci-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
+This package has no evaluation file yet, and none of the five root-level `evals/` categories cover standalone RACI output directly (the closest, `role-consistency`, targets the PNS's own validate-pns.mjs, not this skill's generate-raci.mjs). The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/raci-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a discovery-time boundary against the RACI table already embedded in `okhp3-sop-work-instructions` — the pair's trigger terms otherwise overlap ("who is responsible for this step"). Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 

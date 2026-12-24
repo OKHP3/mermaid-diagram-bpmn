@@ -123,7 +123,6 @@ See `docs/version-checklist.md` V1.0 for the full criterion list.
 - Choreography diagrams
 - Conversation diagrams
 - Event sub-processes and transactions
-- Loop and multi-instance markers
 - bpmn-js runtime dependency
 
 ---

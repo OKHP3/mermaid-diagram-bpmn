@@ -33,7 +33,7 @@ Neither option is good for documentation that needs to live in version control, 
 
 ## 3. Goals (v1)
 
-- Provide a Mermaid-native `bpmn-beta` diagram type covering the BPMN 2.0 Descriptive Conformance subset.
+- Provide a Mermaid-native `bpmn-beta` diagram type that covers a readable subset of BPMN 2.0. [`conformance.md`](./conformance.md) lists the elements.
 - Maintain visual fidelity to standard BPMN notation.
 - Author experience: readable to non-experts, writable without XML.
 - Ship as External Diagram plugin first; upstream later.
@@ -44,8 +44,8 @@ Neither option is good for documentation that needs to live in version control, 
 ## 4. Non-goals (v1)
 
 > **Updated 2026-12-23.** DEC-026 replaces this list. Boundary events, data objects, stores and
-> groups are now in scope and implemented. Still out: event sub-processes, transactions,
-> multi-instance and loop markers, compensation behavior, nested lanes, choreography,
+> groups are now in scope and implemented, and since DEC-030 the loop, multi-instance and
+> compensation markers. Still out: event sub-processes, transactions, nested lanes, choreography,
 > conversation, BPMN XML and execution semantics. The list below is the original draft.
 
 - Full BPMN 2.0 specification coverage.
