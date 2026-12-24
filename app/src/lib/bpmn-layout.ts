@@ -62,7 +62,9 @@ export interface BpmnLayoutEdge {
   /** Border to border, corners included. */
   points: Point[];
   /** Length of the start that lies on another connector's, as on the trunk below a gateway. */
-  own?: number;
+  sharedStart?: number;
+  /** The same for the end, as before a gateway where branches meet. */
+  sharedEnd?: number;
   label?: LabelBox;
   depth: number;
 }
@@ -173,8 +175,6 @@ interface Segment extends Run {
   offset: number;
   /** Attached to a port at its start or end, so its offset is the port's. */
   port: boolean;
-  /** Runs together with other connectors, so a label here could be any of theirs. */
-  shared?: boolean;
 }
 
 interface Path { segments: Segment[]; route: Route; reversed: boolean }
@@ -600,6 +600,134 @@ function freeSide(box: Box, side: Side, k: number): [number, number] {
   return from > -half && half - from > high - low ? [from, half] : [low, high];
 }
 
+/** The end of a connector on one side of a shape. `turn` says to which hand the connector bends first: 0 when it is straight. */
+interface Port { segment: Segment; turn: number; box: Box; side: Side; kind: string }
+
+/** Groups the sides that straight connectors join. Such a connector has one place for both of its ends. */
+function joinedSides(ports: Map<string, Port[]>): Port[][][] {
+  const on = groupBy([...ports.values()].flatMap(list => list.map(entry => ({ list, entry }))), ({ entry }) => entry.segment);
+  const seen = new Set<Port[]>();
+  return [...ports.values()].flatMap(start => {
+    if (seen.has(start)) return [];
+    seen.add(start);
+    const group = [start];
+    for (const list of group) for (const entry of list) for (const { list: other } of on.get(entry.segment)!) {
+      if (!seen.has(other)) { seen.add(other); group.push(other); }
+    }
+    return [group];
+  });
+}
+
+/** Places the ends of all connectors on sides that belong together. Their offsets count from the middle of the shape. */
+function placePorts(lists: Port[][], flowLabels: Map<number, FlowLabel>, k: number) {
+  const placed = new Set<Segment>();
+  const place = ({ segment }: Port, offset: number) => { segment.offset = offset; placed.add(segment); };
+  // A connector that bends soon stands outside of one that bends later, so they do not cross.
+  const reach = ({ segment }: Port) => segment.b - segment.a;
+  const order = (p: Port, q: Port) => p.turn - q.turn || p.turn * (reach(q) - reach(p)) || p.segment.link - q.segment.link;
+  for (const list of lists) list.sort(order);
+
+  // Round shapes: one point for each kind of connector, so an arrival never lies on a departure.
+  for (const list of lists) {
+    const { box } = list[0];
+    if (!isRound(box)) continue;
+    const base = box.host ? box.shift : 0;
+    const kinds = [...groupBy(list, entry => entry.kind).values()];
+    const step = Math.min(10 * k, (box.w - 6 * k) / kinds.length);
+    // A straight run may have its place from the shape at its other end. The rest go around it.
+    const spots: (number | undefined)[] = kinds.map(entries => entries.find(entry => placed.has(entry.segment))?.segment.offset);
+    const fresh = spots.every(spot => spot === undefined);
+    // From the middle outward, first one side, then the other.
+    const free = kinds.flatMap((_, i) => (i ? [base + i * step, base - i * step] : [base])).filter(offset => !spots.some(spot => spot !== undefined && Math.abs(spot - offset) < step / 2));
+    kinds.forEach((entries, i) => {
+      const spot = fresh ? base + (i - (kinds.length - 1) / 2) * step : spots[i] ?? free.shift() ?? base;
+      for (const entry of entries) place(entry, spot);
+    });
+  }
+
+  // On straight sides, straight runs keep the middle, side by side.
+  const sides = lists.filter(([{ box }]) => !isRound(box)).map(list => {
+    const [from, to] = freeSide(list[0].box, list[0].side, k);
+    return { list, from, to, before: list.filter(entry => entry.turn < 0).reverse(), after: list.filter(entry => entry.turn > 0), own: list.filter(entry => !entry.turn) };
+  });
+  if (!sides.length) return;
+  const level = lists[0][0].side === 'E' || lists[0][0].side === 'W';
+  const low = Math.max(...sides.map(({ from, before }) => from + (before.length ? PORT * k : 0)));
+  const high = Math.min(...sides.map(({ to, after }) => to - (after.length ? PORT * k : 0)));
+  const straight = [...new Map(sides.flatMap(({ own }) => own).map(entry => [entry.segment, entry])).values()].sort(order);
+  const open = straight.filter(entry => !placed.has(entry.segment));
+  const held = straight.filter(entry => placed.has(entry.segment)).map(entry => entry.segment.offset);
+  const wide = Math.max(0, ...straight.map(entry => flowLabels.get(entry.segment.link)?.width ?? 0));
+  const apart = straight.length > 2 && wide && !level ? wide / 2 + 10 * k : PORT * k;
+  if (open.length && !held.length) {
+    const step = Math.min(apart, Math.max(0, high - low) / Math.max(1, open.length - 1));
+    const half = (open.length - 1) / 2 * step;
+    const middle = Math.min(Math.max(0, low + half), high - half);
+    open.forEach((entry, i) => place(entry, middle - half + i * step));
+  } else if (open.length) {
+    // Some have their place from a round shape. The others stand beside them, where there is more room.
+    const [first, last] = [Math.min(...held), Math.max(...held)];
+    const [left, right] = [Math.max(0, first - low), Math.max(0, high - last)];
+    const step = Math.min(apart, Math.max(left, right) / open.length);
+    open.forEach((entry, i) => place(entry, right >= left ? last + (i + 1) * step : first - (open.length - i) * step));
+  }
+
+  // The others stand around them. Names of several rows on level lines need the lines further apart.
+  for (const { list, from, to, before, after, own } of sides) {
+    const tallest = level ? Math.max(0, ...list.map(entry => flowLabels.get(entry.segment.link)?.height ?? 0)) : 0;
+    const port = Math.max(PORT * k, tallest / 2 + 6 * k);
+    if (!own.length) {
+      const step = Math.min(port, (to - from) / Math.max(1, list.length - 1));
+      const half = (list.length - 1) / 2 * step;
+      const middle = Math.min(Math.max(0, from + half), to - half);
+      list.forEach((entry, i) => place(entry, middle - half + i * step));
+      continue;
+    }
+    const offsets = own.map(entry => entry.segment.offset);
+    const [first, last] = [Math.min(...offsets), Math.max(...offsets)];
+    before.forEach((entry, i) => place(entry, first - (i + 1) * Math.min(port, Math.max(0, first - from) / before.length)));
+    after.forEach((entry, i) => place(entry, last + (i + 1) * Math.min(port, Math.max(0, to - last) / after.length)));
+  }
+}
+
+/**
+ * Moves the connectors of a shape along its side where they would lie on those of a shape that
+ * faces it. `open` holds the links that end at a pool: they cross the whole gap in front of it.
+ */
+function partPorts(groups: Port[][][], open: ReadonlySet<number>, k: number) {
+  const over = (segment: Segment) => (open.has(segment.link) ? 0.3 : 0);
+  const pass = (p: Segment, q: Segment) => p.a - over(p) < q.b + over(q) && q.a - over(q) < p.b + over(p);
+  const lines = new Map<string, Segment[]>();
+  for (const group of groups) {
+    const segments = [...new Set(group.flat().map(entry => entry.segment))];
+    const met = segments.flatMap(segment => (lines.get(`${segment.vertical} ${segment.line}`) ?? []).filter(other => pass(segment, other))
+      .map(other => ({ segment, offset: other.offset })));
+    const clear = (shift: number) => met.every(({ segment, offset }) => Math.abs(segment.offset + shift - offset) >= 9 * k);
+    if (!clear(0)) {
+      const rooms = group.map(list => {
+        const { box, side } = list[0];
+        const base = box.host ? box.shift : 0;
+        const [from, to] = isRound(box) ? [base + 3 * k - box.w / 2, base + box.w / 2 - 3 * k] : freeSide(box, side, k);
+        const offsets = list.map(entry => entry.segment.offset);
+        return [from - Math.min(...offsets), to - Math.max(...offsets)];
+      });
+      const [least, most] = [Math.max(...rooms.map(([from]) => from)), Math.min(...rooms.map(([, to]) => to))];
+      for (let shift = k; shift <= Math.max(-least, most); shift += k) {
+        const way = shift <= most && clear(shift) ? 1 : -shift >= least && clear(-shift) ? -1 : 0;
+        if (!way) continue;
+        for (const segment of segments) segment.offset += way * shift;
+        break;
+      }
+    }
+    for (const segment of segments) {
+      const key = `${segment.vertical} ${segment.line}`;
+      const line = lines.get(key);
+      if (line) line.push(segment);
+      else lines.set(key, [segment]);
+    }
+  }
+}
+
 /** What leaving (or entering) each side of a shape costs a connector. */
 function sidesFor(box: Box, link: Pick<Link, 'family' | 'back' | 'rider' | 'into' | 'pair'>, role: 'out' | 'in', branches: number, k: number): Terminal['sides'] {
   // A boundary event stands on the lower edge, so its connectors come and go below.
@@ -847,9 +975,6 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     path.route = { ...path.route, points: [first, { x: line, y: bend }, { x: line, y: bend }, last] };
   }
 
-  for (const box of cells) measureExtents(box, style);
-
-  // ── Offsets: ports, then tracks ──
   const flowLabels = new Map<number, FlowLabel>();
   const conditions = conditionsOf(db);
   for (const link of [...links, ...poolLinks]) {
@@ -859,13 +984,13 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     const lead = (conditions.has(link.flow.id) ? 18 : link.flow.kind === 'default' ? 16 : link.flow.kind === 'message' ? 10 : 0) * k;
     flowLabels.set(link.index, { ...wrapped, height: wrapped.lines.length * small * LINE_HEIGHT, lead });
   }
+
+  // ── Ends on the shapes ──
   const linkByIndex = new Map(links.map(link => [link.index, link]));
-  interface Port { segment: Segment; turn: number; box: Box; side: Side; kind: string }
   const ports = new Map<string, Port[]>();
-  const portKey = (box: Box, side: Side) => `${box.node.id}\0${side}`;
   const attach = (box: Box, side: Side, segment: Segment, turn: number, kind: string) => {
     segment.port = true;
-    const key = portKey(box, side);
+    const key = `${box.node.id}\0${side}`;
     const list = ports.get(key);
     if (list) list.push({ segment, turn, box, side, kind });
     else ports.set(key, [{ segment, turn, box, side, kind }]);
@@ -874,9 +999,8 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     const first = segments[0];
     const last = segments[segments.length - 1];
     const link = linkByIndex.get(index);
-    const single = segments.length === 1;
     const turnOf = (segment: Segment, start: boolean) => {
-      if (single) return 0;
+      if (segments.length === 1) return 0;
       const forward = start ? route.points[1] : route.points[route.points.length - 2];
       const atB = segment.vertical ? forward.y === segment.b : forward.x === segment.b;
       return atB ? segment.turnB : segment.turnA;
@@ -884,64 +1008,35 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     const family = link?.family ?? 'message';
     // On a round shape, connectors of one kind meet in one point. Messages each have their own.
     const kind = family === 'message' ? `message ${index}` : family;
-    // A straight run takes its place from a boundary event at one of its ends.
-    if (!(single && link?.into)) attach(link?.rider ?? link?.from ?? boxAt(index), route.exit, first, turnOf(first, true), `out ${kind}`);
-    if (link && !(single && link.rider)) attach(link.into ?? link.to, route.entry, last, turnOf(last, false), `in ${kind}`);
+    attach(link?.rider ?? link?.from ?? boxAt(index), route.exit, first, turnOf(first, true), `out ${kind}`);
+    if (link) attach(link.into ?? link.to, route.entry, last, turnOf(last, false), `in ${kind}`);
   }
   function boxAt(index: number): Box {
     const link = poolLinks.find(candidate => candidate.index === index)!;
     return (isBox(link.from) ? link.from : link.to) as Box;
   }
-  for (const list of ports.values()) {
-    const { box, side } = list[0];
-    list.sort((p, q) => p.turn - q.turn || p.segment.link - q.segment.link);
-    if (isRound(box)) {
-      // One point for each kind of connector, so an arrival never lies on a departure.
-      const kinds = [...new Set(list.map(entry => entry.kind))];
-      const base = box.host ? box.shift : 0;
-      const step = Math.min(10 * k, (box.w - 6 * k) / kinds.length);
-      for (const entry of list) {
-        entry.segment.offset = base + (kinds.indexOf(entry.kind) - (kinds.length - 1) / 2) * step;
-        entry.segment.shared = list.some(other => other !== entry && other.kind === entry.kind);
-      }
-      continue;
-    }
-    const [from, to] = freeSide(box, side, k);
-    const straight = list.filter(entry => entry.turn === 0);
-    if (!straight.length) {
-      const step = Math.min(PORT * k, (to - from) / Math.max(1, list.length - 1));
-      const half = (list.length - 1) / 2 * step;
-      const middle = Math.min(Math.max(0, from + half), to - half);
-      list.forEach((entry, i) => { entry.segment.offset = middle - half + i * step; });
-      continue;
-    }
-    // Straight connectors keep the middle, side by side, at the same place on both shapes. The others stand around them.
-    const link = linkByIndex.get(straight[0].segment.link);
-    const route = paths.get(straight[0].segment.link)!.route;
-    let [low, high] = [-Infinity, Infinity];
-    for (const [shape, at] of link ? [[link.from, route.exit], [link.to, route.entry]] as const : [[box, side]] as const) {
-      if (isRound(shape)) {
-        low = Math.max(low, 3 * k - shape.w / 2);
-        high = Math.min(high, shape.w / 2 - 3 * k);
-        continue;
-      }
-      const others = ports.get(portKey(shape, at)) ?? [];
-      const free = freeSide(shape, at, k);
-      low = Math.max(low, free[0] + (others.some(entry => entry.turn < 0) ? PORT * k : 0));
-      high = Math.min(high, free[1] - (others.some(entry => entry.turn > 0) ? PORT * k : 0));
-    }
-    // Three or more names need the width of the shape; two find room on the outside.
-    const wide = Math.max(0, ...straight.map(entry => flowLabels.get(entry.segment.link)?.width ?? 0));
-    const apart = Math.min(straight.length > 2 && wide ? wide / 2 + 10 * k : PORT * k, Math.max(0, high - low) / Math.max(1, straight.length - 1));
-    const half = (straight.length - 1) / 2 * apart;
-    const middle = Math.min(Math.max(0, low + half), high - half);
-    straight.forEach((entry, i) => { entry.segment.offset = middle - half + i * apart; });
-    const before = list.filter(entry => entry.turn < 0).reverse();
-    const after = list.filter(entry => entry.turn > 0);
-    before.forEach((entry, i) => { entry.segment.offset = middle - half - (i + 1) * Math.min(PORT * k, (middle - half - from) / before.length); });
-    after.forEach((entry, i) => { entry.segment.offset = middle + half + (i + 1) * Math.min(PORT * k, (to - middle - half) / after.length); });
+
+  // Two messages side by side have their names on the outside. With more of them, the names in between
+  // stand on their own lines, so the lines need distance, and the shapes the width for it.
+  const facing = joinedSides(ports);
+  const staggered = new Map<number, Side>();
+  for (const lists of facing) {
+    if (lists[0][0].side === 'E' || lists[0][0].side === 'W') continue;
+    const straight = [...new Set(lists.flat().filter(entry => entry.turn === 0).map(entry => entry.segment.link))];
+    const wide = Math.max(0, ...straight.map(index => flowLabels.get(index)?.width ?? 0));
+    if (straight.length < 3 || !wide) continue;
+    const need = Math.min(480 * k, (straight.length - 1) * (wide / 2 + 10 * k) + 20 * k);
+    for (const [{ box }] of lists) if (!isRound(box)) box.w = Math.max(box.w, need);
+    // From four names on, neighbors take turns, one high and one low, right beside the shape that has the most.
+    const [{ side }] = lists.reduce((most, list) => (list.length > most.length ? list : most));
+    if (straight.length > 3) for (const index of straight) staggered.set(index, side);
   }
 
+  for (const box of cells) measureExtents(box, style);
+
+  // ── Offsets: ports, then tracks ──
+  for (const lists of facing) placePorts(lists, flowLabels, k);
+  partPorts(facing, new Set(poolLinks.map(link => link.index)), k);
   for (const { segments } of paths.values()) {
     segments.forEach((segment, i) => {
       for (const next of [segments[i - 1], segments[i + 1]]) {
@@ -964,8 +1059,8 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
       if (!vertical) for (const run of runs) tall[run.track] = Math.max(tall[run.track], (flowLabels.get(run.link)?.height ?? 0) / k);
       const at = [0];
       for (let track = 1; track < count; track++) {
-        const label = Math.max(tall[track], tall[track - 1]);
-        at[track] = at[track - 1] + (label ? Math.max(2 * TRACK, label / 2 + 8) : TRACK);
+        const [p, q] = [tall[track], tall[track - 1]];
+        at[track] = at[track - 1] + (p || q ? Math.max(2 * TRACK, (p + q) / 2 + (p && q ? 5 : 8)) : TRACK);
       }
       // Two connectors that trade rows inside one channel meet at one end whatever the
       // order of their tracks. Moving one end a little along its shape parts them.
@@ -983,8 +1078,12 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
         }
       }
       const width = at[count - 1];
-      const clash = portRuns.some(port => port.vertical === vertical && port.line === line && runs.some(run => run.a < port.b && port.a < run.b));
-      for (const run of runs) run.offset = (at[run.track] - width / 2 + (clash ? 12 : 0)) * k;
+      // Two runs that only meet at a corner overlap when each turns on the far side of the other.
+      const ahead = (p: Segment, q: Segment) => p.a < q.b || (p.a === q.b && (p.exactA ?? 0) < (q.exactB ?? 0));
+      const met = portRuns.filter(port => port.vertical === vertical && port.line === line && runs.some(run => ahead(run, port) && ahead(port, run))).map(port => port.offset / k);
+      const [under, over] = [Math.max(...met) + 10 + width / 2, Math.min(...met) - 10 - width / 2];
+      const shift = !met.length || (under - width / 2 >= 22 && over + width / 2 <= -22) ? 0 : under <= -over ? Math.max(12, under) : Math.min(-12, over);
+      for (const run of runs) run.offset = (at[run.track] - width / 2 + shift) * k;
       widths.set(line, width);
     }
     return widths;
@@ -1022,39 +1121,74 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     rowPad.set(Math.max(...rows) + 1, Math.max(rowPad.get(Math.max(...rows) + 1) ?? 0, 16 * k));
   }
 
-  // Room for flow labels, on the longest horizontal run of each connector.
-  for (const link of links) {
-    const label = flowLabels.get(link.index);
-    const path = paths.get(link.index);
-    if (!label || !path) continue;
-    const runs = path.segments.filter(segment => !segment.vertical);
-    const alone = runs.filter(run => !run.shared);
-    const room = (alone.length ? alone : runs).map(run => {
-      let length = 0;
-      let widen = -1;
-      for (let c = Math.ceil(run.a / 2); 2 * c <= run.b; c++) {
-        // A run that turns inside a channel only has half of it.
-        const share = 2 * c === run.a || 2 * c === run.b ? 0.5 : 1;
-        length += channel[c] * share;
-        if (widen < 0 || share === 1) widen = c;
-      }
-      for (let c = 0; c < columnCount; c++) {
-        const line = columnLine(c);
-        if (line > run.a && line < run.b) length += colLeft[c] + colRight[c];
-        // From the center or border of the end shape to the edge of its column.
-        if (line === run.a) length += colRight[c] - (run === path.segments[0] && link.from.col === c ? link.from.w / 2 : 0);
-        if (line === run.b) length += colLeft[c] - (link.to.col === c && run.port ? link.to.w / 2 : 0);
-      }
-      return { run, length, widen };
-    }).sort((p, q) => q.length - p.length)[0];
-    if (!room || room.widen < 0) continue;
-    // Lines that cross the run in that channel leave only the part beside them.
-    const crossed = inner.some(segment => segment.vertical && segment.line === 2 * room.widen && segment.link !== link.index
-      && segment.a < room.run.line && segment.b > room.run.line);
-    const need = crossed ? 2 * label.width + ((columnTracks.get(2 * room.widen) ?? 0) + 44) * k : label.width + 26 * k + (room.run === path.segments[0] ? label.lead : 0);
-    if (room.length >= need) continue;
-    const half = 2 * room.widen === room.run.a || 2 * room.widen === room.run.b;
-    channel[room.widen] += (need - room.length) * (half ? 2 : 1);
+  // Room for the name of each flow, on a level stretch that is only its own and clear of other connectors.
+  const ways = new Map([...paths].map(([index, path]) => {
+    const link = linkByIndex.get(index);
+    return [index, legsOf(path, (link?.from ?? boxAt(index)).w / 2, (link?.to.w ?? 0) / 2)];
+  }));
+  const [uprights, levels] = [true, false].map(vertical => groupBy([...ways].flatMap(([index, legs]) =>
+    legs.filter(leg => leg.vertical === vertical).map(leg => ({ index, ...leg }))), leg => leg.at.line));
+  const ownParts = findOwnParts(links, paths, ways);
+  /** From one column line to the next: half a channel, and one side of a column. */
+  const gridStep = (line: number) => (line % 2 ? Math.max(14 * k, colRight[(line - 1) / 2]) + channel[(line + 1) / 2] / 2
+    : channel[line / 2] / 2 + Math.max(14 * k, colLeft[line / 2]));
+  const distance = (u: Spot, v: Spot) => {
+    let sum = v.off - u.off;
+    for (let line = u.line; line < v.line; line++) sum += gridStep(line);
+    return sum;
+  };
+  for (const { index } of [...links, ...poolLinks]) {
+    const label = flowLabels.get(index);
+    const legs = ways.get(index);
+    if (!label || !legs) continue;
+    const half = label.height / 2 + 3 * k;
+    let least = Infinity;
+    let widen = -1;
+    // Best on its own part, clear of everything. Then beside a parallel line, and only then where several run as one.
+    for (const strict of [2, 1, 0]) {
+      const { start, end } = strict ? ownParts.get(index)! : wholePath(legs);
+      legs.forEach((leg, i) => {
+        if (leg.vertical || i < start.leg || i > end.leg) return;
+        const first = i === start.leg ? start.at : leg.from;
+        const last = i === end.leg ? end.at : leg.to;
+        const [low, high] = isBefore(first, last) ? [first, last] : [last, first];
+        const [above, below] = [{ ...leg.at, off: leg.at.off - half }, { ...leg.at, off: leg.at.off + half }];
+        // Whatever a name on this line would cover, from where to where.
+        const blocks: [Spot, Spot][] = [];
+        if (strict > 1) for (const other of levels.get(leg.at.line) ?? []) {
+          const [from, to] = isBefore(other.from, other.to) ? [other.from, other.to] : [other.to, other.from];
+          if (other.index !== index && Math.abs(other.at.off - leg.at.off) < half && isBefore(low, to) && isBefore(from, high)) blocks.push([from, to]);
+        }
+        if (strict) for (let line = low.line; line <= high.line; line++) {
+          for (const { index: other, at, from, to } of uprights.get(line) ?? []) {
+            if (other === index || !isBefore(low, at) || !isBefore(at, high)) continue;
+            const [top, bottom] = isBefore(from, to) ? [from, to] : [to, from];
+            if (isBefore(top, below) && isBefore(above, bottom)) blocks.push([at, at]);
+          }
+        }
+        blocks.sort(([p], [q]) => p.line - q.line || p.off - q.off);
+        const alone = !blocks.length && first === leg.from && last === leg.to;
+        const tip = i === legs.length - 1 && end.at === leg.to ? leg.to : undefined;
+        const consider = (u: Spot, v: Spot) => {
+          if (least <= 0 || u.line === v.line) return;
+          // The arrowhead takes 12, and next to a corner or a crossing a name needs a little more air.
+          const need = label.width + ((alone || u === tip || v === tip ? 26 : 14) + (alone && !i ? 0 : 4)) * k + (i === start.leg && (u === first || v === first) ? label.lead : 0);
+          const missing = need - distance(u, v);
+          // A channel at the end of the stretch is only half in it.
+          const whole = Math.ceil(v.line / 2) - 1;
+          const [at, growth] = 2 * whole > u.line ? [whole, missing] : [v.line % 2 ? u.line / 2 : v.line / 2, 2 * missing];
+          if (growth < least) { least = growth; widen = at; }
+        };
+        let free = low;
+        for (const [from, to] of blocks) {
+          if (isBefore(free, from)) consider(free, from);
+          if (isBefore(free, to)) free = to;
+        }
+        if (isBefore(free, high)) consider(free, high);
+      });
+      if (widen >= 0) break;
+    }
+    if (widen >= 0 && least > 0) channel[widen] += least;
   }
 
   // ── Pixels: rows, then the headers that depend on their heights ──
@@ -1062,7 +1196,11 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
   for (const [index, { segments: [run, ...more] }] of paths) {
     const label = flowLabels.get(index);
     if (!label || more.length || !run.vertical) continue;
-    for (let i = run.a; i <= run.b; i++) if (rowLines[i].type === 'gap') named[i] = Math.max(named[i], label.height + 24 * k);
+    const gaps: number[] = [];
+    for (let i = run.a; i <= run.b; i++) if (rowLines[i].type === 'gap') gaps.push(i);
+    const busy = staggered.get(index);
+    const both = busy === undefined ? undefined : busy === 'S' ? gaps[0] : gaps[gaps.length - 1];
+    for (const i of gaps) named[i] = Math.max(named[i], (i === both ? 2 * label.height + 16 * k : label.height) + 24 * k);
   }
   const poolPairs = poolLinks.filter(link => !isBox(link.from) && !isBox(link.to) && link.from !== link.to);
   for (const link of poolPairs) {
@@ -1232,6 +1370,7 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     const row = poolRows.find(candidate => candidate.pool === pool)!;
     return side === 'top' ? row.y : row.y + row.height;
   };
+  const lengthOf = (points: Point[]) => points.reduce((sum, q, i) => (i ? sum + Math.abs(q.x - points[i - 1].x) + Math.abs(q.y - points[i - 1].y) : 0), 0);
   const connect = (link: Link | PoolLink) => {
     const path = paths.get(link.index);
     if (!path) return;
@@ -1254,7 +1393,15 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
       points.push({ x: px, y: poolBorder(pool, route.entry === 'S' ? 'top' : 'bottom') });
     }
     if (reversed) points.reverse();
-    result.edges.push({ id: link.flow.id, from: link.flow.source, to: link.flow.target, points: tidy(points), depth });
+    const edge: BpmnLayoutEdge = { id: link.flow.id, from: link.flow.source, to: link.flow.target, points: tidy(points), depth };
+    const part = full && ownParts.get(link.index);
+    if (part) {
+      const legs = ways.get(link.index)!;
+      const upTo = ({ leg, at }: Mark) => lengthOf([...points.slice(0, leg + 1), legs[leg].vertical ? { x: points[leg].x, y: lineY[at.line] + at.off } : { x: lineX[at.line] + at.off, y: points[leg].y }]);
+      if (part.start.at !== legs[0].from) edge.sharedStart = upTo(part.start);
+      if (part.end.at !== legs[legs.length - 1].to) edge.sharedEnd = lengthOf(points) - upTo(part.end);
+    }
+    result.edges.push(edge);
   };
   for (const link of links) connect(link);
   for (const link of poolLinks) if (isBox(link.from) !== isBox(link.to)) connect(link);
@@ -1290,7 +1437,6 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
 
   result.width = width;
   result.height = height;
-  markOwnParts(result.edges.filter(edge => edge.depth === depth));
   placeFlowLabels(result, depth, flowLabels, [...links, ...poolLinks], style);
   // Keep the order of declaration, whatever order things were placed in.
   const order = new Map(db.getNodes().map((node, i) => [node.id, i]));
@@ -1298,6 +1444,89 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
   const flowOrder = new Map(db.getFlows().map((flow, i) => [flow.id, i]));
   result.edges.sort((a, b) => flowOrder.get(a.id)! - flowOrder.get(b.id)!);
   return result;
+}
+
+/** A place on one axis of the grid: a line, and a distance from it. */
+interface Spot { line: number; off: number }
+const isBefore = (a: Spot, b: Spot) => a.line < b.line || (a.line === b.line && a.off < b.off - 0.5);
+
+/** One straight piece of a path, in the direction of the path. `at` is its own line, `from` and `to` lie along it. */
+interface Leg { vertical: boolean; at: Spot; from: Spot; to: Spot }
+/** A place on a path. */
+interface Mark { leg: number; at: Spot }
+
+function legsOf({ segments, route }: Path, exitHalf: number, entryHalf: number): Leg[] {
+  const end = (segment: Segment, point: GridPoint, side: Side, half: number): Spot =>
+    ({ line: segment.vertical ? point.y : point.x, off: side === 'E' ? half : side === 'W' ? -half : 0 });
+  return segments.map((segment, i) => {
+    const [before, after] = [segments[i - 1], segments[i + 1]];
+    return {
+      vertical: segment.vertical,
+      at: { line: segment.line, off: segment.offset },
+      from: before ? { line: before.line, off: before.offset } : end(segment, route.points[0], route.exit, exitHalf),
+      to: after ? { line: after.line, off: after.offset } : end(segment, route.points[route.points.length - 1], route.entry, entryHalf),
+    };
+  });
+}
+
+/** Puts paths from one point in an order in which each stands next to the one it shares the most with. */
+function comparePaths(a: readonly Leg[], b: readonly Leg[]): number {
+  for (let i = 0; i < a.length && i < b.length; i++) {
+    const [p, q] = [a[i], b[i]];
+    const forward = isBefore(p.from, p.to);
+    const order = Number(p.vertical) - Number(q.vertical) || p.at.line - q.at.line || p.at.off - q.at.off
+      || Number(forward) - Number(isBefore(q.from, q.to)) || (forward ? 1 : -1) * (p.to.line - q.to.line || p.to.off - q.to.off);
+    if (order) return order;
+  }
+  return a.length - b.length;
+}
+
+/** Where path `a` stops being one line with `b`, which starts at the same point. */
+function parting(a: readonly Leg[], b: readonly Leg[]): Mark {
+  const last = a.length - 1;
+  for (let i = 0; i <= last; i++) {
+    const [p, q] = [a[i], b[i]];
+    const forward = isBefore(p.from, p.to);
+    if (!q || p.vertical !== q.vertical || isBefore(p.at, q.at) || isBefore(q.at, p.at) || forward !== isBefore(q.from, q.to)) return { leg: i, at: p.from };
+    if (forward ? isBefore(q.to, p.to) : isBefore(p.to, q.to)) return { leg: i, at: q.to };
+    if (isBefore(p.to, q.to) || isBefore(q.to, p.to)) return i < last ? { leg: i + 1, at: a[i + 1].from } : { leg: i, at: p.to };
+  }
+  return { leg: last, at: a[last].to };
+}
+
+const wholePath = (legs: Leg[]) => ({ start: { leg: 0, at: legs[0].from }, end: { leg: legs.length - 1, at: legs[legs.length - 1].to } });
+
+/**
+ * The part of each connector that is only its own: after it leaves the others that start
+ * at the same point, as below a gateway, and before it joins others that end at the same point.
+ */
+function findOwnParts(links: Link[], paths: Map<number, Path>, ways: Map<number, Leg[]>): Map<number, { start: Mark; end: Mark }> {
+  const parts = new Map([...ways].map(([index, legs]) => [index, wholePath(legs)]));
+  const drawn = links.filter(link => paths.has(link.index));
+  const beyond = (legs: Leg[], a: Mark, b: Mark) => a.leg > b.leg
+    || (a.leg === b.leg && (isBefore(legs[a.leg].from, legs[a.leg].to) ? isBefore(b.at, a.at) : isBefore(a.at, b.at)));
+  for (const back of [false, true]) {
+    const point = ({ index, from, rider, to, into }: Link) => {
+      const { segments, route } = paths.get(index)!;
+      return back ? `${(into ?? to).node.id} ${route.entry} ${segments[segments.length - 1].offset.toFixed(1)}` : `${(rider ?? from).node.id} ${route.exit} ${segments[0].offset.toFixed(1)}`;
+    };
+    for (const group of groupBy(drawn, point).values()) {
+      if (group.length < 2) continue;
+      const all = group.map(({ index }) => {
+        const legs = ways.get(index)!;
+        return { index, legs: back ? legs.map(leg => ({ ...leg, from: leg.to, to: leg.from })).reverse() : legs };
+      }).sort((a, b) => comparePaths(a.legs, b.legs));
+      all.forEach(({ index, legs }, i) => {
+        const marks = [all[i - 1], all[i + 1]].flatMap(other => (other ? [parting(legs, other.legs)] : []));
+        const mark = marks.length > 1 && beyond(legs, marks[1], marks[0]) ? marks[1] : marks[0];
+        if (back) parts.get(index)!.end = { leg: legs.length - 1 - mark.leg, at: mark.at };
+        else parts.get(index)!.start = mark;
+      });
+    }
+  }
+  // Without a part of its own, a connector has to share all of it.
+  for (const [index, { start, end }] of parts) if (!beyond(ways.get(index)!, end, start)) parts.set(index, wholePath(ways.get(index)!));
+  return parts;
 }
 
 function segmentsOf(points: GridPoint[], link: number, open: boolean): Segment[] {
@@ -1358,28 +1587,6 @@ export function labelRect(label: LabelBox): Rect {
   return { x1, y1: label.y - h / 2, x2: x1 + w, y2: label.y + h / 2 };
 }
 
-/** Measures how far each connector runs in one line with another from the same point, such as the trunk below a gateway. */
-function markOwnParts(edges: BpmnLayoutEdge[]) {
-  const together = (a: Point[], b: Point[]) => {
-    let length = 0;
-    for (let i = 1; i < a.length && i < b.length; i++) {
-      const [p, q, r] = [a[i - 1], a[i], b[i]];
-      const [m, n] = [Math.abs(q.x - p.x) + Math.abs(q.y - p.y), Math.abs(r.x - p.x) + Math.abs(r.y - p.y)];
-      if (Math.sign(q.x - p.x) !== Math.sign(r.x - p.x) || Math.sign(q.y - p.y) !== Math.sign(r.y - p.y)) break;
-      length += Math.min(m, n);
-      if (Math.abs(m - n) > 0.5) break;
-    }
-    return length;
-  };
-  for (const group of groupBy(edges, ({ from, points: [p] }) => `${from} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).values()) {
-    for (const edge of group) {
-      const shared = Math.max(0, ...group.map(other => (other === edge ? 0 : together(edge.points, other.points))));
-      const length = edge.points.reduce((sum, q, i, all) => (i ? sum + Math.abs(q.x - all[i - 1].x) + Math.abs(q.y - all[i - 1].y) : 0), 0);
-      if (shared && shared < length) edge.own = shared;
-    }
-  }
-}
-
 /** Puts each flow label on its connector where it covers the least. */
 function placeFlowLabels(layout: BpmnLayout, depth: number, labels: Map<number, FlowLabel>, links: { flow: BpmnFlow; index: number }[], style: Style) {
   const { k, small } = style;
@@ -1390,6 +1597,12 @@ function placeFlowLabels(layout: BpmnLayout, depth: number, labels: Map<number, 
     if (node.label) taken.push(labelRect(node.label));
   }
   for (const frame of [...layout.pools, ...layout.lanes]) if (frame.text) taken.push(labelRect(frame.text));
+  for (const { points, depth: level } of layout.edges) {
+    if (level !== depth) continue;
+    const [p, q] = points.slice(-2);
+    const [dx, dy] = [Math.sign(q.x - p.x), Math.sign(q.y - p.y)];
+    taken.push({ x1: q.x - 11 * k * Math.max(dx, 0) - 5 * k * Math.abs(dy), x2: q.x + 11 * k * Math.max(-dx, 0) + 5 * k * Math.abs(dy), y1: q.y - 11 * k * Math.max(dy, 0) - 5 * k * Math.abs(dx), y2: q.y + 11 * k * Math.max(-dy, 0) + 5 * k * Math.abs(dx) });
+  }
   const edgeOf = new Map(layout.edges.map(edge => [edge.id, edge]));
   const runs = layout.edges.flatMap(edge => edge.points.slice(1).map((q, i) => {
     const p = edge.points[i];
@@ -1406,6 +1619,7 @@ function placeFlowLabels(layout: BpmnLayout, depth: number, labels: Map<number, 
     let best: { x: number; y: number } | undefined;
     let least = Infinity;
     let walked = 0;
+    const total = edge.points.reduce((sum, q, i, all) => (i ? sum + Math.abs(q.x - all[i - 1].x) + Math.abs(q.y - all[i - 1].y) : 0), 0);
     for (let i = 1; i < edge.points.length; i++) {
       const p = edge.points[i - 1];
       const q = edge.points[i];
@@ -1413,20 +1627,34 @@ function placeFlowLabels(layout: BpmnLayout, depth: number, labels: Map<number, 
       const horizontal = p.y === q.y;
       const along = horizontal ? w : h;
       // The arrowhead needs the last few pixels and the start mark the first. On a trunk, the mark and the name belong after it.
-      const own = (edge.own ?? 0) + label.lead - walked;
+      const last = i === edge.points.length - 1;
+      const start = (edge.sharedStart ?? 0) + label.lead - walked;
+      const end = Math.min(length - (last ? 12 * k : 0), total - (edge.sharedEnd ?? 0) - walked);
       const around = { x1: Math.min(p.x, q.x) - w - 3 * k, y1: Math.min(p.y, q.y) - h, x2: Math.max(p.x, q.x) + w + 3 * k, y2: Math.max(p.y, q.y) + h };
       const near = taken.filter(other => meets(around, other));
       const others = runs.filter(run => run.edge !== edge && meets(around, run));
-      const starts = !edge.own ? [i === 1 ? label.lead : 0] : own > 0 && own < length - along ? [0, own] : [0];
+      const lead = i === 1 && !edge.sharedStart ? label.lead : 0;
+      const usable = length - lead - (last ? 12 * k : 0);
+      const spots = [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82].map(t => lead + usable * t);
+      // The middle of each stretch that is only its own and clear of other connectors.
+      if (horizontal) {
+        const blocks = others.filter(run => run.y1 < p.y + h / 2 && run.y2 > p.y - h / 2)
+          .map(run => (q.x > p.x ? [run.x1 - p.x, run.x2 - p.x] : [p.x - run.x2, p.x - run.x1])).sort(([a], [b]) => a - b);
+        const own = Math.max(0, start);
+        if (end - own > along) spots.push((own + end) / 2);
+        let free = own;
+        for (const [from, to] of [...blocks, [end, end]]) {
+          if (Math.min(from, end) - free > along) spots.push((Math.min(from, end) + free) / 2);
+          free = Math.max(free, to);
+        }
+      }
       // An upright line also has room beside it.
-      for (const lead of starts) for (const aside of horizontal ? [0] : [0, -1, 1]) for (const t of [0.5, 0.42, 0.58, 0.34, 0.66, 0.26, 0.74, 0.18, 0.82]) {
-        const usable = length - lead - (i === edge.points.length - 1 ? 12 * k : 0);
-        const d = lead + usable * t;
+      for (const aside of horizontal ? [0] : [0, -1, 1]) for (const d of spots) {
         const x = horizontal ? p.x + Math.sign(q.x - p.x) * d : p.x + aside * (w / 2 + 3 * k);
         const y = horizontal ? p.y : p.y + Math.sign(q.y - p.y) * d;
         const rect = { x1: x - w / 2, y1: y - h / 2, x2: x + w / 2, y2: y + h / 2 };
-        let cost = (walked + d) * 0.02 + Math.abs(t - 0.5) * 4 + (horizontal ? 0 : 6) + (label.side === undefined ? (aside ? 5 : 0) : aside === label.side ? 0 : 30);
-        if (aside ? h > length : along + 8 * k > usable) cost += 40;
+        let cost = (walked + d) * 0.02 + Math.abs((d - lead) / (usable || 1) - 0.5) * 4 + (horizontal ? 0 : 6) + (label.side === undefined ? (aside ? 5 : 0) : aside === label.side ? 0 : 30);
+        if (aside ? h > length : along + 5 * k > usable) cost += 40;
         else if (!aside && (d - lead < along / 2 + 2 * k || lead + usable - d < along / 2 + 2 * k)) cost += 20;
         for (const other of near) cost += area(rect, other) * 0.6;
         // Hiding a piece of another connector is worse than sitting off center.
@@ -1434,7 +1662,8 @@ function placeFlowLabels(layout: BpmnLayout, depth: number, labels: Map<number, 
         for (const line of borders) if (meets(rect, line)) cost += 8;
         // Between two pools, a name can only belong to the message.
         if (!horizontal && layout.pools.some(pool => y > pool.y && y < pool.y + pool.height)) cost += 4;
-        if (edge.own && d - along / 2 < own) cost += 12;
+        // Where connectors run in one line, nobody can tell whose name it is.
+        if ((edge.sharedStart && d - along / 2 < start) || (edge.sharedEnd && d + along / 2 > end + 1)) cost += 34;
         if (rect.x1 < 0 || rect.y1 < 0 || rect.x2 > layout.width || rect.y2 > layout.height) cost += 200;
         if (cost < least) { least = cost; best = { x, y }; }
       }

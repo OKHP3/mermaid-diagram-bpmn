@@ -14,6 +14,7 @@
 import type { BpmnDb, BpmnFlow, BpmnNode } from './bpmn-db';
 import { conditionsOf, labelRect } from './bpmn-layout';
 import type { BpmnLayout, LabelBox, Point } from './bpmn-layout';
+import { wrapText } from './bpmn-text';
 
 export interface TextDrawingOptions {
   /** Draw with 7-bit characters. Labels keep theirs. */
@@ -38,8 +39,8 @@ function cellsOf(glyph: string): number {
   if (/^\p{M}|^[\u200b-\u200d\ufeff]/u.test(glyph)) return 0;
   return (code >= 0x1100 && code <= 0x115f) || (code >= 0x2e80 && code <= 0xa4cf) || (code >= 0xac00 && code <= 0xd7a3)
     || (code >= 0xf900 && code <= 0xfaff) || (code >= 0xfe30 && code <= 0xfe6f) || (code >= 0xff00 && code <= 0xff60)
-    || (code >= 0xffe0 && code <= 0xffe6) || (code >= 0x1f300 && code <= 0x1faff) || (code >= 0x20000 && code <= 0x3fffd)
-    || glyph.includes('\ufe0f') ? 2 : 1;
+    || (code >= 0xffe0 && code <= 0xffe6) || (code >= 0x20000 && code <= 0x3fffd)
+    || /^\p{Emoji_Presentation}|\ufe0f/u.test(glyph) ? 2 : 1;
 }
 export const cellWidth = (text: string): number => glyphs(text).reduce((sum, glyph) => sum + cellsOf(glyph), 0);
 
@@ -143,8 +144,14 @@ interface Shape extends Span {
   middle: At;
 }
 
-interface Words { text: string[]; at: { x: At; y: At }; anchor: LabelBox['anchor'] }
-interface Route { flow: BpmnFlow; xs: At[]; ys: At[]; points: Point[]; mark: string; from?: Shape }
+interface Words {
+  text: string[];
+  at: { x: At; y: At };
+  anchor: LabelBox['anchor'];
+  /** The upright line it names, when it stands beside one, and on which side. */
+  beside?: { line: At; side: number };
+}
+interface Route { flow: BpmnFlow; xs: At[]; ys: At[]; points: Point[]; mark: string; markAt: { x: At; y: At }; from?: Shape }
 interface Frame extends Span { title: string; dotted: boolean; round: boolean }
 
 const EVENT_MARK: Readonly<Record<string, string>> = { 'parallel-multiple': 'parallel' };
@@ -173,8 +180,9 @@ export function drawInCells(db: BpmnDb, layout: BpmnLayout, options: TextDrawing
   const drawing = plan.solve() ? plan.draw(options) : undefined;
   const title = printable(db.getDiagramTitle() ?? '').trim();
   if (drawing === undefined || !title) return drawing;
-  const width = Math.max(...drawing.split('\n').map(cellWidth));
-  return `${' '.repeat(Math.max(0, Math.floor((width - cellWidth(title)) / 2)))}${title}\n${drawing}`;
+  const lines = options.maxWidth === undefined ? [title] : wrapText(title, options.maxWidth, 1, cellWidth).lines;
+  const width = Math.max(...[...lines, ...drawing.split('\n')].map(cellWidth));
+  return [...lines.map(line => ' '.repeat(Math.floor((width - cellWidth(line)) / 2)) + line), drawing].join('\n');
 }
 
 class Plan {
@@ -308,14 +316,14 @@ class Plan {
     }
   }
 
-  private addWords(text: string[], label: LabelBox, owner: string, near: readonly string[] = []) {
+  private addWords(text: string[], label: LabelBox, owner: string, near: readonly string[] = [], line?: Words['beside']) {
     const at = { x: this.x.at(label.x), y: this.y.at(label.y) };
     const width = Math.max(...text.map(cellWidth));
     const up = Math.floor((text.length - 1) / 2);
     const left = label.anchor === 'start' ? 0 : label.anchor === 'end' ? width - 1 : Math.floor((width - 1) / 2);
     const span: Span = { left: beside(at.x, -left), right: beside(at.x, width - 1 - left), top: beside(at.y, -up), bottom: beside(at.y, text.length - 1 - up) };
     this.items.push({ ...labelRect(label), ...span, solid: true, owner, near, name: true });
-    this.words.push({ text, at, anchor: label.anchor });
+    this.words.push({ text, at, anchor: label.anchor, beside: line });
     return span;
   }
 
@@ -355,7 +363,19 @@ class Plan {
 
       const mark = flow.kind === 'message' ? '○' : flow.kind === 'default' ? '/' : conditions.has(flow.id) ? '◇' : '';
       const head = headOf(flow) ? 1 : 0;
-      this.routes.push({ flow, xs, ys, points, mark, from });
+      // Where branches leave a gateway as one line, the mark stands on the part that is only this one's.
+      const long = (i: number) => Math.abs(edge.points[i + 1].x - edge.points[i].x) + Math.abs(edge.points[i + 1].y - edge.points[i].y);
+      let own = 0;
+      let before = edge.sharedStart ?? 0;
+      while (own < last - 1 && before > long(own) - 1) before -= long(own++);
+      const apart = edge.sharedStart === undefined ? undefined : (() => {
+        const [p, q] = [edge.points[own], edge.points[own + 1]];
+        const flat = points[own].y === points[own + 1].y;
+        const fork = flat ? this.x.at(p.x + Math.sign(q.x - p.x) * before) : this.y.at(p.y + Math.sign(q.y - p.y) * before);
+        return { flat, fork, way: Math.sign(flat ? q.x - p.x : q.y - p.y) };
+      })();
+      const markAt = !apart ? { x: xs[0], y: ys[0] } : apart.flat ? { x: beside(apart.fork, apart.way), y: ys[own] } : { x: xs[own], y: beside(apart.fork, apart.way) };
+      this.routes.push({ flow, xs, ys, points, mark, markAt, from });
       const label = edge.label;
       let labelled = !label || !label.lines.length;
       for (let i = 0; i < last; i++) {
@@ -363,10 +383,13 @@ class Plan {
         const flat = p.y === q.y;
         const forward = flat ? q.x >= p.x : q.y >= p.y;
         const [a, b] = flat ? (forward ? [xs[i], xs[i + 1]] : [xs[i + 1], xs[i]]) : (forward ? [ys[i], ys[i + 1]] : [ys[i + 1], ys[i]]);
-        const start = i === 0 && mark ? 1 : 0;
+        const start = i === 0 && mark && !apart ? 1 : 0;
         const end = i === last - 1 ? head : 0;
         const axis = flat ? this.x : this.y;
         axis.after(a, b, flat ? start + end + (last === 1 ? 2 : 1) : Math.max(1, start + end));
+        // Past the fork, one cell for the mark.
+        const fork = apart && mark && i === own ? apart.fork : undefined;
+        if (fork) axis.after(forward ? fork : a, forward ? b : fork, 2);
         this.items.push({
           x1: Math.min(p.x, q.x), x2: Math.max(p.x, q.x), y1: Math.min(p.y, q.y), y2: Math.max(p.y, q.y),
           ...(flat ? { left: a, right: b, top: ys[i], bottom: ys[i] } : { left: xs[i], right: xs[i], top: a, bottom: b }),
@@ -386,8 +409,13 @@ class Plan {
         const [first, final] = flat ? [span.left, span.right] : [span.top, span.bottom];
         axis.after(a, first, 1 + (forward ? start : end));
         axis.after(final, b, 1 + (forward ? end : start));
+        const middle = flat ? this.x.at(label.x) : this.y.at(label.y);
+        if (fork && (forward ? axis.before(fork, middle) : axis.before(middle, fork))) axis.after(forward ? fork : final, forward ? first : fork, 2);
       }
-      if (!labelled && label) this.addWords(label.lines.map(line => printable(line).trim()), label, `${flow.id} label`);
+      if (labelled || !label) continue;
+      const i = points.findIndex((p, j) => j < last && p.x === points[j + 1].x && Math.abs(Math.abs(label.x - p.x) - label.width / 2) < label.size
+        && label.y > Math.min(p.y, points[j + 1].y) && label.y < Math.max(p.y, points[j + 1].y));
+      this.addWords(label.lines.map(line => printable(line).trim()), label, `${flow.id} label`, [], i < 0 ? undefined : { line: xs[i], side: Math.sign(label.x - points[i].x) });
     }
   }
 
@@ -461,11 +489,21 @@ class Plan {
     }
     for (const route of this.routes) this.drawRoute(canvas, route);
     for (const rider of riders) canvas.write(x.of(rider.left), y.of(rider.top), pad(rider.symbol, x.of(rider.right) - x.of(rider.left) + 1));
-    for (const { text, at, anchor } of this.words) {
+    for (const { text, at, anchor, beside: next } of [...this.words].sort((a, b) => Number(!!a.beside) - Number(!!b.beside))) {
       const row = y.of(at.y) - Math.floor((text.length - 1) / 2);
+      const widest = Math.max(...text.map(cellWidth));
+      let left = x.of(at.x) - (anchor === 'start' ? 0 : anchor === 'end' ? widest - 1 : Math.floor((widest - 1) / 2));
+      let align = anchor;
+      if (next) {
+        // A name beside a line goes right up to it, as far as nothing is in the way.
+        const goal = x.of(next.line) + (next.side > 0 ? 2 : -1 - widest);
+        const way = Math.sign(goal - left);
+        while (left !== goal && canvas.isFree(way > 0 ? left + widest + 1 : left - 2, row, text.length)) left += way;
+        align = next.side > 0 ? 'start' : 'end';
+      }
       text.forEach((line, i) => {
-        const cells = cellWidth(line);
-        canvas.write(x.of(at.x) - (anchor === 'start' ? 0 : anchor === 'end' ? cells - 1 : Math.floor((cells - 1) / 2)), row + i, line);
+        const spare = widest - cellWidth(line);
+        canvas.write(left + (align === 'start' ? 0 : align === 'end' ? spare : Math.floor(spare / 2)), row + i, line);
       });
     }
     return canvas.toString(!!ascii);
@@ -492,7 +530,7 @@ class Plan {
     shape.lines.forEach((line, i) => canvas.write(x1 + 1 + Math.floor((width - 2 - cellWidth(line)) / 2), first + i, line));
   }
 
-  private drawRoute(canvas: Canvas, { flow, xs, ys, mark, from }: Route) {
+  private drawRoute(canvas: Canvas, { flow, xs, ys, mark, markAt, from }: Route) {
     const cells = xs.map((at, i) => ({ x: this.x.of(at), y: this.y.of(ys[i]) }));
     const last = cells.length - 1;
     const look = flow.kind === 'message' ? 'dotted' : flow.kind === 'association' ? 'dots' : 'solid';
@@ -502,7 +540,7 @@ class Plan {
     // The line starts at the border of its shape, which gets a branch where it is a box.
     if (look !== 'dots') canvas.join(cells[0].x, cells[0].y, -out.x, -out.y, look);
     if (from && (from.form === 'box' || from.form === 'frame') && look !== 'dots') canvas.branch(cells[0].x - out.x, cells[0].y - out.y, out.x, out.y);
-    if (mark) canvas.glyph(cells[0].x, cells[0].y, mark);
+    if (mark) canvas.glyph(this.x.of(markAt.x), this.y.of(markAt.y), mark);
     const heads = headOf(flow);
     const into = step(cells[last - 1], cells[last]);
     if (heads) canvas.glyph(cells[last].x, cells[last].y, heads[into.x > 0 ? 0 : into.x < 0 ? 1 : into.y > 0 ? 2 : 3]);
@@ -556,6 +594,15 @@ class Canvas {
   private cell(x: number, y: number): number {
     const [column, row] = [x + this.dx, y + this.dy];
     return column < 0 || row < 0 || column >= this.width || row >= this.height ? -1 : row * this.width + column;
+  }
+
+  /** Whether a column of cells is empty. */
+  isFree(x: number, y: number, rows: number): boolean {
+    for (let row = y; row < y + rows; row++) {
+      const cell = this.cell(x, row);
+      if (cell >= 0 && (this.arms[cell] || this.marks[cell] !== undefined || this.text[cell] !== undefined)) return false;
+    }
+    return true;
   }
 
   glyph(x: number, y: number, mark: string) {

@@ -68,7 +68,7 @@ export const PAINT: Readonly<Record<string, Paint>> = {
   'bpmn-message-start': { fill: 'node', stroke: 'line', width: 1.4 },
   'bpmn-condition': { fill: 'node', stroke: 'line', width: 1.4 },
   'bpmn-slash': { fill: 'none', stroke: 'line', width: 1.8, round: true },
-  'bpmn-chip': { fill: 'chip', opacity: 0.94 },
+  'bpmn-chip': { fill: 'chip' },
   'bpmn-text': { fill: 'ink' },
   'bpmn-text-outer': { fill: 'text' },
   'bpmn-text-label': { fill: 'text' },
@@ -398,7 +398,7 @@ function drawFlow(item: BpmnFlow, edge: BpmnLayoutEdge, condition: boolean, k: n
   }
   if (item.kind === 'default') {
     // Where branches leave a gateway as one line, the slash stands on the part that is only this one's.
-    let before = edge.own ?? 0;
+    let before = edge.sharedStart ?? 0;
     let i = 1;
     for (; i < points.length - 1; i++) {
       const length = Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);

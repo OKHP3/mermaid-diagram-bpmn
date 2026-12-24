@@ -8,7 +8,7 @@
 
 import type { BpmnDb, BpmnNode } from '../../bpmn-db';
 import { labelRect } from '../../bpmn-layout';
-import type { BpmnLayout, BpmnLayoutNode, Point } from '../../bpmn-layout';
+import type { BpmnLayout, BpmnLayoutEdge, BpmnLayoutNode, Point } from '../../bpmn-layout';
 
 interface Rect { x1: number; y1: number; x2: number; y2: number }
 const overlap = (a: Rect, b: Rect, slack: number) =>
@@ -93,6 +93,7 @@ export function inspect(db: BpmnDb, layout: BpmnLayout): { defects: string[]; fl
     if (offOutline(edge.from, edge.points[0]) > 1) defects.push(`flow ${edge.from} to ${edge.to} does not start at ${edge.from}`);
     if (offOutline(edge.to, edge.points[edge.points.length - 1]) > 1) defects.push(`flow ${edge.from} to ${edge.to} does not end at ${edge.to}`);
   }
+  const kinds = new Map(db.getFlows().map(flow => [flow.id, flow.kind]));
   const runs = layout.edges.flatMap(edge => edge.points.slice(1).map((q, i) => ({ edge, p: edge.points[i], q, rect: runOf(edge.points[i], q) })));
   for (const { edge, p, q, rect } of runs) {
     const name = `${edge.from} to ${edge.to}`;
@@ -116,8 +117,10 @@ export function inspect(db: BpmnDb, layout: BpmnLayout): { defects: string[]; fl
       const apart = vertical ? Math.abs(a.p.x - b.p.x) : Math.abs(a.p.y - b.p.y);
       const shared = vertical ? Math.min(a.rect.y2, b.rect.y2) - Math.max(a.rect.y1, b.rect.y1) : Math.min(a.rect.x2, b.rect.x2) - Math.max(a.rect.x1, b.rect.x1);
       if (apart > 1.5 || shared < 3) continue;
-      const [start, end] = [a.edge.from === b.edge.from, a.edge.to === b.edge.to];
-      // All connectors of one kind meet a boundary event in one point.
+      // Connectors of one kind meet an event or a gateway in one point. Messages never do, and other shapes have room for each.
+      const family = ({ id }: BpmnLayoutEdge) => (/message|association/.exec(kinds.get(id)!)?.[0] ?? 'sequence');
+      const joint = (id: string) => family(a.edge) === family(b.edge) && family(a.edge) !== 'message' && byId.has(id) && round(byId.get(id)!);
+      const [start, end] = [a.edge.from === b.edge.from && joint(a.edge.from), a.edge.to === b.edge.to && joint(a.edge.to)];
       const loop = a.edge.from === a.edge.to || byId.get(a.edge.from)?.attachedTo !== undefined || byId.get(a.edge.to)?.attachedTo !== undefined;
       if (start && end ? !loop : !start && !end) flaws.push(`flows ${a.edge.from} to ${a.edge.to} and ${b.edge.from} to ${b.edge.to} share a line`);
     }
@@ -139,9 +142,23 @@ export function inspect(db: BpmnDb, layout: BpmnLayout): { defects: string[]; fl
     for (const other of labels.slice(i + 1)) if (overlap(rect, other.rect, 1)) flaws.push(`${name} touches that of ${other.edge.from} to ${other.edge.to}`);
     for (const head of heads) if (head.edge.depth === edge.depth && overlap(rect, head.rect, 1)) flaws.push(`${name} covers the arrowhead of ${head.edge.from} to ${head.edge.to}`);
     for (const run of runs) {
-      const joined = run.edge.from === edge.from || run.edge.to === edge.to;
-      if (run.edge.depth === edge.depth && !joined && overlap(shrink(run.rect, -0.5), rect, 0.2)) flaws.push(`${name} covers flow ${run.edge.from} to ${run.edge.to}`);
+      if (run.edge === edge || run.edge.depth !== edge.depth || !overlap(shrink(run.rect, -0.5), rect, 0.2)) continue;
+      // Where connectors run in one line, a name on it hides none of them.
+      const upright = run.p.x === run.q.x;
+      const together = (run.edge.from === edge.from || run.edge.to === edge.to) && runs.some(mine => mine.edge === edge && (mine.p.x === mine.q.x) === upright
+        && Math.abs(upright ? mine.p.x - run.p.x : mine.p.y - run.p.y) < 1.5 && overlap(shrink(mine.rect, -0.5), rect, 0.2));
+      if (!together) flaws.push(`${name} covers flow ${run.edge.from} to ${run.edge.to}`);
     }
+    // A name stands on its connector or right beside it, and not where that is one line with others.
+    let skip = edge.sharedStart ?? 0;
+    const near = edge.points.slice(1).some((q, j) => {
+      const p = edge.points[j];
+      const length = Math.abs(q.x - p.x) + Math.abs(q.y - p.y);
+      const t = Math.min(1, skip / (length || 1));
+      skip = Math.max(0, skip - length);
+      return t < 1 && overlap(shrink(runOf({ x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t }, q), -8), rect, 0);
+    });
+    if (!near) flaws.push(`${name} stands away from its own line`);
   });
 
   // ── Groups ──
