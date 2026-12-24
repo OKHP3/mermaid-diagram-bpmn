@@ -42,10 +42,11 @@ Request in ╰─────────╯     /          Done
                                     Declined`);
   });
 
-  it('gives what the package README shows', () => {
-    const readme = readFileSync(resolve(EXAMPLES, '../../lib/bpmn-plugin/README.md'), 'utf-8').replace(/\r\n/g, '\n');
-    const blocks = [...readme.matchAll(/^```\w*\n([^]*?)^```$/gm)].map(([, block]) => block.trimEnd());
-    expect(blocks.find(block => block.includes('╭─'))).toBe(draw(blocks.find(block => block.startsWith('bpmn-beta'))!).text);
+  it.each(['README.md', 'lib/bpmn-plugin/README.md'])('gives what %s shows', file => {
+    const readme = readFileSync(resolve(EXAMPLES, '../..', file), 'utf-8').replace(/\r\n/g, '\n');
+    const [, source] = /(?:^```\n|`)(bpmn-beta\n[^`]*)/m.exec(readme)!;
+    const drawing = [...readme.matchAll(/^```text\n([^]*?)^```$/gm)].map(([, block]) => block.trimEnd()).find(block => block.includes('╭─'));
+    expect(drawing).toBe(draw(source).text);
   });
 
   it('has a sign for every kind of element', () => {

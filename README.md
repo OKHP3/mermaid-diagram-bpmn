@@ -2,6 +2,13 @@
 
 **Text-first. Standards-aware. Git-native.**
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/order-fulfillment-dark.svg">
+  <img src="docs/assets/order-fulfillment-light.svg" alt="Order fulfillment. In the pool Web Shop, the lane Sales checks an order and declines it or passes it to the lane Warehouse, which packs the goods and warns of a delay after two days. Three messages connect Web Shop with the pool Customer.">
+</picture>
+
+The plugin drew this from [31 lines of text](#a-sample).
+
 This repository contains three related assets:
 
 1. **bpmn-beta**: a text-first DSL for BPMN process diagrams, drawn by a Mermaid 13 plugin. No XML and no BPMN runtime. Process models live next to your code and diff like it.
@@ -22,7 +29,7 @@ This repository contains three related assets:
 | Errors | Every line is read or reported, with line and column |
 | Layout | One column grid across pools and lanes, routed connectors, wrapped labels |
 | Mermaid plugin | 0.2.0 source candidate (`DiagramPlugin`), browser-tested against `mermaid@13.0.0` |
-| Output | SVG in the host theme, and a text view |
+| Output | SVG in the host theme, and the same process drawn in text characters |
 | Loading (0.2.0 source) | `registerPlugins`, lazy entry, script tag, `mermaid render --plugin` |
 | Editors (0.2.0 source) | Errors, hover, rename, completion and outline through Mermaid's language server, with plugins allowed |
 | npm | 0.1.1 published (legacy API). 0.2.0 not published |
@@ -75,16 +82,19 @@ import { bpmnPlugin } from '@okhp3/mermaid-diagram-bpmn';
 mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
 await mermaid.registerPlugins([bpmnPlugin]);
 const source = `bpmn-beta
-start s1 "Begin"
-task:user t1 "Review"
-end e1 "Done"
-s1 --> t1
-t1 --> e1`;
+start s1 "Request in"
+task:user t1 "Review request"
+xor g1 "Approved?"
+end e1 "Approved"
+end e2 "Rejected"
+s1 --> t1 --> g1
+g1 --> e1: "yes"
+g1 ==> e2: "no"`;
 const { svg } = await mermaid.render('review', source);
 const { text } = await mermaid.render('review-text', source, { format: 'ascii' });
 ```
 
-The text format draws the same process in characters, for terminals, code comments and pull requests:
+The second call draws the process in characters, for terminals, code comments and pull requests:
 
 ```text
            ╭─ user ─────────╮ Approved?

@@ -7,14 +7,19 @@
  * fence tagged bpmn-beta. Samples inside TypeScript, JavaScript and HTML fences
  * count too. A line holding only `...` marks text left out on purpose. A page
  * string built with `+` or `join` is not put together, so it is not checked.
+ *
+ * The picture at the top of README.md must be what the plugin draws from the
+ * sample in it. After an intended change: `vitest run documented-samples -u`.
  */
 
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { createMermaid } from 'mermaid';
 import { parseSync } from 'vite';
 import { describe, expect, it } from 'vitest';
 import { detect } from '../lib/bpmn-detector';
 import { parseSource } from '../lib/bpmn-parser';
+import { bpmnPlugin } from '../lib/bpmn-plugin';
 import { validate } from '../lib/bpmn-validate';
 
 const ROOT = resolve(__dirname, '../../..');
@@ -128,5 +133,14 @@ describe('documented bpmn-beta samples', () => {
   it.each(INTENDED_ERRORS)('keeps the deliberate $code sample in $file', ({ file, code }) => {
     expect(SAMPLES.filter(sample => intendedError(sample)?.code === code && sample.where.startsWith(`${file}:`)))
       .toHaveLength(1);
+  });
+
+  it.each([['light', 'default'], ['dark', 'dark']] as const)('is what the picture in README.md shows (%s)', async (name, theme) => {
+    const mermaid = createMermaid();
+    mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme });
+    await mermaid.registerPlugins([bpmnPlugin]);
+    const { source } = SAMPLES.find(sample => sample.where.startsWith('README.md:') && sample.source.includes('Order fulfillment'))!;
+    const { svg } = await mermaid.render('order-fulfillment', source);
+    await expect(svg).toMatchFileSnapshot(join(ROOT, `docs/assets/order-fulfillment-${name}.svg`));
   });
 });

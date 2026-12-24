@@ -153,7 +153,9 @@ Start it with `mermaid-language-server --stdio` and allow plugins, which are off
 
 Add `"markdown": true` next to `plugins` to check the Mermaid fences inside Markdown files too.
 [Mermaid's instructions](https://github.com/mermaid-js/mermaid/tree/develop/packages/language-server) have
-the settings for Neovim, Helix and VS Code. For CodeMirror or Monaco in a page of your own, pass the facet in yourself:
+the settings for Neovim, Helix and VS Code.
+
+For CodeMirror or Monaco in a page of your own, install `@mermaid-js/language-service` and pass the facet in yourself:
 
 ```js
 import { createLanguageService } from '@mermaid-js/language-service';
