@@ -1,0 +1,39 @@
+%% BPMN MIWG reference model C.9.2, CC BY 3.0, rewritten as text. See README.md.
+bpmn-beta
+pool p1 "Manual Check" {
+  task:user t2 "Decide on application"
+  start s3 "Decide Manually"
+  boundary:timer b4 "Timeout (7 days)" on t2
+  subprocess sp5 {
+    start:message s6 "Document requested"
+    end e7 "Document Received"
+    call t8 "Document Request" parallel
+    s6 --> t8
+    t8 --> e7
+  }
+  subprocess sp9 {
+    start:timer s10 "Accelerated decision"
+    task:user t11 "Accelerate decision making"
+    end e12 "Decision accelerated"
+    task:send t13 "Notify customer about delay"
+    s10 --> t13
+    t11 --> e12
+    t13 --> t11
+  }
+  subprocess sp14 {
+    task:user t15 "Check for Fraud"
+    start:message s16 "Fraud suspected"
+    end:error e17 "Fraud Detected"
+    xor g18 "Fraud detected?"
+    end e19 "Fraud no detected"
+    s16 --> t15
+    g18 --> e17: "Yes"
+    t15 --> g18
+    g18 ==> e19: "No"
+  }
+  end:error e20 "Timeout"
+  end e21 "Manually Decided"
+  s3 --> t2
+  t2 --> e21
+  b4 --> e20
+}

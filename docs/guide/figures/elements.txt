@@ -1,0 +1,8 @@
+                                                                        Common elements
+               ╭─────────╮    ╭─ user ────╮    ╭─ service ────╮                 ╭─────────────╮ Exclusive?         ╭─ script ────╮    ╭─ manual ────╮
+  (message)───►│  Task   ├───►│ User task ├───►│ Service task ├───►((timer))───►│  Collapsed  ├───►<X>─ Option A ─►│ Script task ├───►│ Manual task ├───►(●)
+Message start  ╰─────────╯    ╰───────────╯    ╰──────────────╯       Wait      │ sub-process │     /              ╰─────────────╯    ╰─────────────╯ End event
+                                                      ·                         ╰─────[+]─────╯     │                                        ▲
+                                                      ·                                             │               ╭─ send ────╮            │
+                                           [ A note explains a step                                 └ Otherwise ───►│ Send task ├────────────┘
+                                                                                                                    ╰───────────╯

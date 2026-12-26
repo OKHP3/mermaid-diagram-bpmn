@@ -124,7 +124,7 @@ export function ExamplePromptPanel({ steps, downloadFilename, storageKey }: Exam
         <div className="flex items-center gap-2.5">
           <Copy size={14} className="text-primary shrink-0" />
           <span className="text-sm font-semibold text-foreground">Copy prompt sequence</span>
-          <span className="hidden sm:inline text-[10px] font-mono text-muted-foreground/60 border border-border rounded px-1.5 py-0.5">
+          <span className="hidden sm:inline text-[10px] font-mono text-muted-foreground border border-border rounded px-1.5 py-0.5">
             {steps.length} triggers
           </span>
         </div>
@@ -180,7 +180,7 @@ export function ExamplePromptPanel({ steps, downloadFilename, storageKey }: Exam
                   background: copied
                     ? "hsl(var(--primary) / 0.12)"
                     : "hsl(var(--primary))",
-                  color: copied ? "hsl(var(--primary))" : "#fff",
+                  color: copied ? "hsl(var(--primary-text))" : "hsl(var(--primary-foreground))",
                   borderColor: copied ? "hsl(var(--primary) / 0.4)" : "transparent",
                   border: copied ? "1px solid" : "1px solid transparent",
                 }}
@@ -208,7 +208,7 @@ export function ExamplePromptPanel({ steps, downloadFilename, storageKey }: Exam
                   </span>
                   <div className="flex-1 min-w-0">
                     {skill && (
-                      <p className="text-[9px] font-mono text-muted-foreground/50 mb-1">
+                      <p className="text-[9px] font-mono text-muted-foreground mb-1">
                         {skill.displayName}
                       </p>
                     )}

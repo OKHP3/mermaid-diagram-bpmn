@@ -43,7 +43,7 @@ const FILES = [
   'scripts/generate-sipoc.mjs',
   'assets/fixtures/sipoc-example.yaml',
 ];
-for (const f of FILES) test(`exists: ${f}`, () => assert.ok(exists(f)));
+for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
 
 test('generateSipoc exports named function', async () => {
   const mod = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/generate-sipoc.mjs')).href);

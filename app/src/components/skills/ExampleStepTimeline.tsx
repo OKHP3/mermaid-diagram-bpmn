@@ -53,8 +53,8 @@ export function ExampleStepTimeline({
             {/* Step circle */}
             <div className="shrink-0 flex flex-col items-center z-10">
               <div
-                className="w-10 h-10 rounded-full border-2 flex items-center justify-center text-[10px] font-mono font-bold text-white shrink-0"
-                style={{ background: layerColor, borderColor: layerColor }}
+                className="w-10 h-10 rounded-full border-2 flex items-center justify-center text-[10px] font-mono font-bold shrink-0 forge-layer-badge--filled"
+                style={{ "--layer-color": layerColor, borderColor: layerColor } as CSSProperties}
               >
                 {String(skill.pipelineOrder).padStart(2, "0")}
               </div>
@@ -62,7 +62,7 @@ export function ExampleStepTimeline({
 
             {/* Step card */}
             <div
-              className="flex-1 rounded-xl border border-border bg-card overflow-hidden mb-0"
+              className="flex-1 min-w-0 rounded-xl border border-border bg-card overflow-hidden mb-0"
               style={{ "--layer-color": layerColor } as CSSProperties}
             >
               {/* Card header */}
@@ -74,12 +74,7 @@ export function ExampleStepTimeline({
                   {skill.displayName}
                 </Link>
                 <span
-                  className="text-[8px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded-full border"
-                  style={{
-                    background: `${layerColor}18`,
-                    borderColor: `${layerColor}60`,
-                    color: layerColor,
-                  }}
+                  className="text-[8px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded-full forge-layer-badge--soft"
                 >
                   {skill.layerLabel}
                 </span>
@@ -89,18 +84,18 @@ export function ExampleStepTimeline({
               {/* Card body */}
               <div className="divide-y divide-border">
                 {/* Trigger */}
-                <div className="px-4 py-3 grid grid-cols-[80px_1fr] sm:grid-cols-[100px_1fr] gap-x-4 gap-y-1 items-start">
-                  <span className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/60 mt-0.5 shrink-0">Trigger</span>
+                <div className="px-4 py-3 grid grid-cols-[80px_minmax(0,1fr)] sm:grid-cols-[100px_minmax(0,1fr)] gap-x-4 gap-y-1 items-start">
+                  <span className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground mt-0.5 shrink-0">Trigger</span>
                   <p className="text-xs text-muted-foreground italic leading-relaxed">
                     &ldquo;{step.triggerUsed}&rdquo;
                   </p>
                 </div>
 
                 {/* Input */}
-                <div className="px-4 py-3 grid grid-cols-[80px_1fr] sm:grid-cols-[100px_1fr] gap-x-4 items-start">
-                  <span className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/60 mt-0.5 shrink-0">Input</span>
+                <div className="px-4 py-3 grid grid-cols-[80px_minmax(0,1fr)] sm:grid-cols-[100px_minmax(0,1fr)] gap-x-4 items-start">
+                  <span className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground mt-0.5 shrink-0">Input</span>
                   <div>
-                    <p className="text-[9px] font-mono text-muted-foreground/70 mb-1">{step.inputLabel}</p>
+                    <p className="text-[9px] font-mono text-muted-foreground mb-1">{step.inputLabel}</p>
                     <pre className="text-[10px] font-mono text-foreground/70 leading-relaxed whitespace-pre-wrap bg-muted/40 rounded px-2.5 py-2 border border-border/50 overflow-x-auto">
                       {step.inputSnippet}
                     </pre>
@@ -108,10 +103,10 @@ export function ExampleStepTimeline({
                 </div>
 
                 {/* Output */}
-                <div className="px-4 py-3 grid grid-cols-[80px_1fr] sm:grid-cols-[100px_1fr] gap-x-4 items-start">
-                  <span className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/60 mt-0.5 shrink-0">Output</span>
+                <div className="px-4 py-3 grid grid-cols-[80px_minmax(0,1fr)] sm:grid-cols-[100px_minmax(0,1fr)] gap-x-4 items-start">
+                  <span className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground mt-0.5 shrink-0">Output</span>
                   <div>
-                    <p className="text-[9px] font-mono text-muted-foreground/70 mb-1">{step.outputLabel}</p>
+                    <p className="text-[9px] font-mono text-muted-foreground mb-1">{step.outputLabel}</p>
                     {step.hasDiagram ? (
                       <div className="rounded-lg border border-border bg-card overflow-x-auto">
                         <div style={{ minWidth: 640, padding: "8px 12px" }}>
@@ -145,11 +140,11 @@ export function ExampleStepTimeline({
               borderColor: "hsl(var(--primary) / 0.4)",
             }}
           >
-            <CheckCircle2 size={18} style={{ color: "hsl(var(--primary))" }} />
+            <CheckCircle2 size={18} style={{ color: "hsl(var(--primary-text))" }} />
           </div>
         </div>
         <div className="flex items-center">
-          <p className="text-sm font-semibold" style={{ color: "hsl(var(--primary))" }}>
+          <p className="text-sm font-semibold" style={{ color: "hsl(var(--primary-text))" }}>
             {endLabel}
           </p>
           <span className="ml-2 text-xs text-muted-foreground">

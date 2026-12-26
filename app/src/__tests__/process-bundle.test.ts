@@ -17,7 +17,7 @@ import {
 import { buildHandoffFiles } from "@/lib/process-handoff-download";
 import { validatePir } from "../../../skills/okhp3-process-intake-and-scope/scripts/validate-pir.mjs";
 
-const validSource = 'bpmn-beta\nstart s "Start"\nend e "End"\nflow s -> e';
+const validSource = 'bpmn-beta\nstart s "Start"\nend e "End"\ns --> e';
 describe("process bundle contract", () => {
   it("accepts leading comments using the same header detector as the workbench", () => {
     const commented = `%% Process evidence\n\n${validSource}`;
@@ -132,7 +132,7 @@ describe("process bundle contract", () => {
     expect(imported.pir.steps[0].actor_role_id).toBe("missing-role");
     expect(
       intakeQuestions(imported).some((question) =>
-        question.includes("step-submit"),
+        question.includes('for "Submit purchase request"'),
       ),
     ).toBe(true);
   });
@@ -166,6 +166,13 @@ describe("process bundle contract", () => {
   it("keeps syntax diagnostics separate from stakeholder review", () => {
     expect(diagramCheck(validSource).error).toBeNull();
     expect(diagramCheck("bpmn-beta").error).toMatch(/no process nodes/);
+    expect(diagramCheck("flowchart LR\nA --> B").error).toMatch(/Expected bpmn-beta/);
+  });
+  it("asks for a repair when a line would be lost", () => {
+    // Older handoffs told agents to write this form, and the flows vanished without a word.
+    expect(diagramCheck('bpmn-beta\nstart s\nend e\nflow s -> e').error).toMatch(/^Line 4: /);
+    expect(diagramCheck('bpmn-beta\nstart s\nend e\ns --> x\ns -> e').error).toMatch(/^Line 5: .*not a flow operator/);
+    expect(diagramCheck('bpmn-beta\nstart s\nend e\ns --> x\ne --> y').error).toMatch(/^Line 4: .*"x".*\(and 1 more\)$/);
     expect(purchaseBundle().review.status).toBe("not-reviewed");
   });
   it("writes quoted YAML scalars without interpreting user text as structure", () => {

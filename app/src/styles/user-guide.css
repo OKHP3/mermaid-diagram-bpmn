@@ -1,0 +1,126 @@
+.user-guide {
+  max-width: 1056px;
+  margin: 0 auto;
+  padding: clamp(30px, 5vw, 66px) clamp(18px, 4vw, 48px);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.user-guide h1, .user-guide h2, .user-guide h3 {
+  font-family: var(--app-font-sans);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.16;
+  text-wrap: balance;
+}
+.user-guide h1 { margin: 12px 0; font-size: clamp(2rem, 4.5vw, 3.25rem); }
+.user-guide h2 { font-size: clamp(1.55rem, 3vw, 2rem); margin-bottom: 18px; }
+.user-guide h3 { font-size: 1.3rem; letter-spacing: -.02em; }
+.user-guide .guide-intro { max-width: 66ch; font-size: 1.125rem; }
+.user-guide nav, .guide-options { display: flex; gap: 6px 22px; flex-wrap: wrap; }
+.user-guide nav { margin: 20px 0 24px; font-size: .95rem; }
+.user-guide a:not(.forge-btn-outline) {
+  color: hsl(var(--primary-text)); font-weight: 650;
+  text-decoration: underline; text-underline-offset: .2em;
+}
+.user-guide a:hover { text-decoration-thickness: 2px; }
+.user-guide :focus-visible { outline: 3px solid hsl(var(--foreground)); outline-offset: 4px; }
+.user-guide section[id] { padding: 36px 0; scroll-margin-top: 72px; border-top: 1px solid hsl(var(--border)); }
+.user-guide section > p, .user-guide ol:not(.guide-flow) { max-width: 78ch; }
+.user-guide p + p, .user-guide details + p, .user-guide figcaption p { margin-top: .75rem; }
+.user-guide code { font-size: .9em; background: hsl(var(--muted)); padding: .12em .36em; border-radius: 4px; }
+.guide-lesson, .guide-requests {
+  background: hsl(var(--card)); border: 1px solid hsl(var(--card-border)); border-radius: 16px;
+}
+.guide-lesson { margin-bottom: 40px; box-shadow: var(--forge-shadow-sm); }
+.guide-size, .guide-print { display: none; }
+.user-guide button { cursor: pointer; }
+.guide-options { padding: 12px; gap: 4px; }
+.guide-options button {
+  min-height: 42px; padding: 6px 16px; border-radius: 8px; cursor: pointer; font-weight: 600;
+}
+.guide-options button[aria-pressed="true"] { color: var(--okh-header-text); background: var(--okh-header-bg); }
+.guide-options button[aria-pressed="false"]:hover { background: hsl(var(--muted)); }
+.guide-canvas {
+  padding: 16px; overflow: auto; background: hsl(var(--background));
+  border-block: 1px solid hsl(var(--border));
+  background-image: radial-gradient(hsl(var(--border)) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.guide-lesson figcaption {
+  display: flex; align-items: start; flex-wrap: wrap; gap: 20px; padding: clamp(18px, 3vw, 30px);
+}
+.guide-lesson figcaption > div { flex: 1 1 420px; }
+.guide-lesson .guide-line { display: inline-block; margin-top: 12px; padding: 4px 10px; }
+.user-guide ol:not(.guide-flow) { list-style: decimal; padding-left: 1.6rem; }
+.user-guide ol:not(.guide-flow) li { margin: 12px 0; padding-left: 6px; }
+.user-guide li::marker { font-weight: 700; color: hsl(var(--primary-text)); }
+.guide-flow {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px;
+  background: var(--okh-header-bg); color: var(--okh-header-text);
+  padding: 22px; margin: 22px 0; border-radius: 12px;
+}
+.guide-flow li { position: relative; font-weight: 600; }
+.guide-flow li + li::before { content: "→"; position: absolute; left: -27px; top: 18%; }
+.guide-flow span { display: block; color: var(--okh-forge-amber); font: 600 .875rem/1.8 var(--app-font-mono); }
+.user-guide details { background: hsl(var(--card)); margin: 10px 0; padding: 0 18px; border: 1px solid hsl(var(--border)); border-radius: 10px; }
+.user-guide summary { cursor: pointer; padding: 16px 0; font-weight: 650; }
+.user-guide .guide-source { margin: 0 16px 16px; }
+.guide-source pre { white-space: pre-wrap; font-size: .9rem; padding-bottom: 16px; }
+.user-guide aside { margin-top: 28px; background: hsl(var(--card)); border-left: 4px solid hsl(var(--primary)); padding: 22px; }
+.guide-requests { padding: clamp(16px, 3vw, 28px); margin-top: 22px; }
+.guide-requests label { display: block; font-weight: 700; }
+.guide-requests select {
+  display: block; background: hsl(var(--background)); color: hsl(var(--foreground)); width: min(100%, 26rem);
+  margin: 8px 0 18px; border: 1px solid hsl(var(--muted-foreground)); border-radius: 6px; padding: 10px;
+}
+.guide-requests blockquote { margin: 16px 0; border-left: 4px solid hsl(var(--primary)); padding: 14px 18px; background: hsl(var(--background)); }
+.guide-requests [role="status"]:not(:empty) { margin-top: 14px; }
+.guide-link { display: inline-flex; gap: 6px; align-items: center; }
+.user-guide dl { display: grid; grid-template-columns: 9rem 1fr; gap: 16px 22px; }
+.user-guide dt { font-weight: 700; }
+@media screen and (max-width: 1000px) {
+  .guide-size { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: .875rem; padding: 0 14px 12px; }
+  .guide-size button { min-height: 34px; font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
+}
+@media screen and (max-width: 720px) {
+  .guide-options button { font-size: .875rem; padding: 6px 10px; }
+  .guide-flow, .user-guide dl { display: block; }
+  .guide-flow li { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; }
+  .guide-flow li + li { margin-top: 24px; }
+  .guide-flow li + li::before { content: "↓"; left: 0; top: -25px; }
+  .user-guide dt:not(:first-child) { margin-top: 16px; }
+}
+@media print {
+  body:has(.user-guide), .forge-shell:has(.user-guide), .forge-main:has(.user-guide), .user-guide {
+    display: block; padding: 0; margin: 0; max-width: none; background: white; color: var(--okh-forge-ink);
+    --foreground: 222 47% 11%; --card: 34 35% 95%; --muted: 38 20% 89%; --background: 0 0% 100%;
+    --primary-text: 25 63% 35%; --muted-foreground: 33 18% 35%; --border: 38 28% 80%; --primary: 25 62% 47%;
+  }
+  .forge-shell:has(.user-guide) > :not(main), .user-guide nav, .user-guide button,
+  .guide-lesson [aria-live] > div:last-child .guide-source, .guide-requests, .guide-options { display: none; }
+  .guide-lesson a.forge-btn-outline { border: none; padding: 0; text-decoration: underline; background: none; font-size: 9pt; }
+  .guide-source pre { font-size: 8.7pt; line-height: 1.15; padding-bottom: 8pt; }
+  .user-guide { font-size: 10.5pt; line-height: 1.45; print-color-adjust: exact; }
+  .guide-print { display: block; }
+  .user-guide h1 { font-size: 32pt; }
+  .user-guide h2 { font-size: 20pt; margin: 0 0 8pt; }
+  .user-guide h3 { font-size: 13pt; }
+  .user-guide section[id] { padding: 12pt 0; }
+  .guide-lesson { margin: 12pt 0 0; border: none; box-shadow: none; background: transparent; }
+  .guide-lesson [aria-live] > div:not(:last-child), #draw, #capture, #agent { break-after: page; }
+  .guide-lesson [aria-live] > div, .guide-print-task, .guide-flow, .user-guide details { break-inside: avoid; }
+  .guide-lesson figcaption { display: block; padding: 8pt 0; }
+  .guide-canvas { padding: 5pt; }
+  .guide-canvas > div { min-width: 0; }
+  .guide-canvas svg { max-height: 2.45in; }
+  .guide-lesson [aria-live] > div:first-child svg { max-height: 1.76in; }
+  .guide-lesson [aria-live] > div:first-child .guide-source pre { font-size: 8.5pt; line-height: 1.12; }
+  .guide-print-task { border-top: 1px solid hsl(var(--border)); padding-top: 9pt; margin-top: 10pt; }
+  .guide-print-task blockquote { border-left: 2pt solid hsl(var(--primary)); padding-left: 9pt; margin-top: 3pt; font-weight: 600; }
+  .guide-flow { padding: 10pt; gap: 24pt; margin: 10pt 0; font-size: 9pt; }
+  .guide-flow span { font-size: 9pt; }
+  .user-guide details { padding: 0 10pt; }
+  .user-guide summary { padding: 6pt 0; list-style: none; }
+  .user-guide ol:not(.guide-flow) li { margin: 4pt 0; }
+  .user-guide details::details-content { content-visibility: visible; }
+}

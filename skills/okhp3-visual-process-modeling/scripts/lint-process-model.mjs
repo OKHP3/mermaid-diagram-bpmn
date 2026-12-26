@@ -1,15 +1,10 @@
 /**
  * lint-process-model.mjs
  * Process modeling quality checks for bpmn-beta diagrams.
- * No external dependencies — runs with: node scripts/lint-process-model.mjs
+ * No external dependencies. Run with: node scripts/lint-process-model.mjs
  */
 
-const INIT_BLOCK_RE = /%%\{[\s\S]*?\}%%/g;
-const NODE_RE = /^(start|end|event:(?:message|timer|error)|task(?::[a-zA-Z]+)?|xor|or|and)\s+([a-zA-Z][a-zA-Z0-9_]*)\s+"([^"]*)"\s*$/;
-const FLOW_RE = /^([a-zA-Z][a-zA-Z0-9_]*)\s+(-->|==>|~~>)\s+([a-zA-Z][a-zA-Z0-9_]*)(.*)$/;
-const POOL_RE = /^pool\s+([a-zA-Z][a-zA-Z0-9_]*)\s+"([^"]*)"/;
-const LANE_RE = /^lane\s+([a-zA-Z][a-zA-Z0-9_]*)\s+"([^"]*)"/;
-const ACC_TITLE_RE = /^accTitle:\s*(.+)$/;
+import { readBpmnBeta } from './bpmn-beta-reader.mjs';
 
 const GENERIC_GATEWAY_LABELS = new Set(['gateway', 'g1', 'g2', 'g3', 'g4', 'g5', 'decision', 'choice', 'branch']);
 const GENERIC_TASK_LABELS = new Set(['task', 't1', 't2', 't3', 't4', 't5', 'step', 'action', 'activity', 'process']);
@@ -21,48 +16,26 @@ const MAX_LANE_ELEMENTS = 15;
  * Lint a bpmn-beta diagram for process modeling quality.
  *
  * @param {string} bpmnBetaCode
- * @returns {{ score: number, issues: Array<{ type: 'quality'|'naming'|'accessibility', message: string, suggestion: string }> }}
+ * @returns {{ score: number, issues: Array<{ type: 'syntax'|'quality'|'naming'|'accessibility', message: string, suggestion: string }> }}
  */
 export function lintProcessModel(bpmnBetaCode) {
-  const issues = [];
-  const stripped = bpmnBetaCode.replace(INIT_BLOCK_RE, '').trim();
-  const lines = stripped.split('\n').map(l => l.trim()).filter(l => l && !l.startsWith('%%'));
+  const model = readBpmnBeta(bpmnBetaCode);
+  const issues = model.issues.filter((i) => i.severity === 'error').map((i) => ({
+    type: 'syntax',
+    message: `Line ${i.line}: ${i.message}`,
+    suggestion: 'Fix this first. The checks below cover only the lines that could be read.',
+  }));
 
-  const elements = [];
-  const flows = [];
-  let accTitle = '';
-  let currentLane = null;
+  const elements = model.nodes.map((n) => ({
+    ...n,
+    keyword: n.kind === 'gateway' ? n.subtype : n.kind,
+    lane: n.laneId ? `${n.poolId}/${n.laneId}` : null,
+  }));
+  const flows = model.flows;
+  const accTitle = model.accTitle ?? '';
   const laneElementCounts = new Map();
-
-  for (const line of lines) {
-    if (line === 'bpmn-beta' || line === '{' || line === '}') continue;
-    if (line.startsWith('accTitle:')) {
-      const m = line.match(ACC_TITLE_RE);
-      accTitle = m ? m[1].trim() : '';
-      continue;
-    }
-    if (line.startsWith('accDescr:')) continue;
-
-    const laneM = line.match(LANE_RE);
-    if (laneM) { currentLane = laneM[1]; laneElementCounts.set(currentLane, 0); continue; }
-    const poolM = line.match(POOL_RE);
-    if (poolM) { currentLane = null; continue; }
-
-    const nodeM = line.match(NODE_RE);
-    if (nodeM) {
-      const [, keyword, id, label] = nodeM;
-      elements.push({ keyword, id, label, lane: currentLane });
-      if (currentLane) {
-        laneElementCounts.set(currentLane, (laneElementCounts.get(currentLane) || 0) + 1);
-      }
-      continue;
-    }
-
-    const flowM = line.match(FLOW_RE);
-    if (flowM) {
-      const label = flowM[4]?.replace(/^:\s*"?|"?\s*$/g, '').trim() || '';
-      flows.push({ source: flowM[1], op: flowM[2], target: flowM[3], label });
-    }
+  for (const e of elements) {
+    if (e.lane) laneElementCounts.set(e.lane, (laneElementCounts.get(e.lane) || 0) + 1);
   }
 
   // ── Quality Checks ──────────────────────────────────────────────────────────
@@ -81,8 +54,10 @@ export function lintProcessModel(bpmnBetaCode) {
     });
   }
 
-  const gateways = elements.filter(e => ['xor', 'and', 'or'].includes(e.keyword));
+  const gateways = elements.filter(e => e.kind === 'gateway');
   for (const gw of gateways) {
+    // A join needs no name, and an unnamed gateway is drawn without one.
+    if (!gw.label) continue;
     if (GENERIC_GATEWAY_LABELS.has(gw.label.toLowerCase()) || gw.label.toLowerCase() === gw.id.toLowerCase()) {
       issues.push({
         type: 'naming',
@@ -92,7 +67,7 @@ export function lintProcessModel(bpmnBetaCode) {
     }
   }
 
-  const tasks = elements.filter(e => e.keyword.startsWith('task'));
+  const tasks = elements.filter(e => ['task', 'subprocess', 'call'].includes(e.kind));
   for (const task of tasks) {
     if (GENERIC_TASK_LABELS.has(task.label.toLowerCase()) || task.label.toLowerCase() === task.id.toLowerCase()) {
       issues.push({
@@ -127,7 +102,7 @@ export function lintProcessModel(bpmnBetaCode) {
     issues.push({
       type: 'quality',
       message: `Found ${andSplits.length} AND split gateway(s) but only ${andJoins.length} AND join gateway(s).`,
-      suggestion: 'Add a parallel AND join gateway to re-merge the split branches, or route each branch to a separate end event.',
+      suggestion: 'Add a parallel (and) join gateway to re-merge the split branches, or route each branch to a separate end event.',
     });
   }
 
@@ -136,12 +111,12 @@ export function lintProcessModel(bpmnBetaCode) {
     issues.push({
       type: 'quality',
       message: 'Process has 5+ tasks but no gateways.',
-      suggestion: 'Complex processes typically have decision points (XOR) or parallel paths (AND). If this is intentional, ignore this hint.',
+      suggestion: 'Longer processes usually have decisions (xor) or parallel paths (and). If this is intentional, ignore this hint.',
     });
   }
 
   const deductions = issues.reduce((sum, issue) => {
-    if (issue.type === 'accessibility') return sum + 15;
+    if (issue.type === 'syntax' || issue.type === 'accessibility') return sum + 15;
     if (issue.type === 'naming') return sum + 8;
     if (issue.type === 'quality') return sum + 5;
     return sum + 5;
@@ -154,7 +129,7 @@ export function lintProcessModel(bpmnBetaCode) {
 
 // ─── CLI runner ───────────────────────────────────────────────────────────────
 
-if (process.argv[1] && process.argv[1].endsWith('lint-process-model.mjs')) {
+if (process.argv[1]?.endsWith('lint-process-model.mjs')) {
   import('node:fs').then(({ readFileSync }) => {
     import('node:path').then(({ resolve }) => {
       const file = process.argv[2];
@@ -164,6 +139,11 @@ if (process.argv[1] && process.argv[1].endsWith('lint-process-model.mjs')) {
       }
       try {
         const code = readFileSync(resolve(file), 'utf8');
+        const read = readBpmnBeta(code);
+        const unread = read.issues.filter((issue) => issue.severity === 'error');
+        if (unread.length || !read.nodes.length) {
+          throw new Error(unread.length ? `the diagram does not read, so it was not scored: line ${unread[0].line}: ${unread[0].message}` : `${file} has no bpmn-beta elements to score`);
+        }
         const { score, issues } = lintProcessModel(code);
         console.log(`Process Model Quality Score: ${score}/100`);
         if (issues.length === 0) {

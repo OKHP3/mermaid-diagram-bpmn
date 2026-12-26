@@ -4,7 +4,7 @@
  * Playwright configuration for the real-browser E2E suite.
  *
  * Covers browser spec files:
- *   - e2e/host-demo.spec.ts               — mermaid.registerExternalDiagrams() integration
+ *   - e2e/host-demo.spec.ts               — mermaid.registerPlugins() integration
  *   - e2e/playground-error-highlight.spec.ts — Playground source diagnostics and compressed URL fallback
  *   - e2e/url-sharing.spec.ts             — canonical and custom Playground shared URLs
  *   - e2e/lint-warnings.spec.ts           — Playground advisory-warning rendering

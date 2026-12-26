@@ -87,7 +87,7 @@
   /* ---- Header — always-dark, never theme-responsive ------------- */
   --okh-header-bg:     #1c3a34;                    /* forge teal — was dark olive   */
   --okh-header-text:   #e5e7eb;                    /* neutral near-white            */
-  --okh-header-muted:  rgba(229, 231, 235, 0.52);  /* match new text base color     */
+  --okh-header-muted:  rgba(229, 231, 235, 0.7);   /* 5:1 on the header and on badges */
   --okh-header-border: rgba(255, 255, 255, 0.07);  /* was solid #2a3124             */
   --okh-header-active: var(--okh-forge-rust);
   --okh-header-hover:  rgba(255, 255, 255, 0.07);
@@ -104,19 +104,21 @@
   --popover-foreground:     222 47% 11%;
 
   --primary:                 25 62% 47%;   /* rust-orange #c46a2c */
-  --primary-foreground:       0  0% 100%;
+  --primary-foreground:     222 47% 11%;   /* as in Mermaid Theme Builder; white would only reach 3.9:1 */
+  --primary-text:            25 63% 35%;   /* rust for small text on paper, 5:1 */
 
   --secondary:               38 22% 88%;
   --secondary-foreground:   222 47% 11%;
 
   --muted:                   38 20% 89%;
-  --muted-foreground:        33 18% 44%;
+  --muted-foreground:        33 18% 35%;   /* 5:1 on every light surface */
 
   --accent:                  36 70% 91%;   /* amber tint  #f7ecce */
   --accent-foreground:       19 60% 22%;   /* dark rust             */
   --accent-border:           36 50% 78%;
 
   --destructive:              0 78% 55%;
+  --destructive-text:         0 72% 42%;
   --destructive-foreground:   0  0% 100%;
 
   --border:                  38 28% 80%;
@@ -137,7 +139,8 @@
   --popover-foreground:     220 14% 92%;
 
   --primary:                 25 63% 58%;   /* #d4803a rust lightened  */
-  --primary-foreground:       0  0% 100%;
+  --primary-foreground:     222 47% 11%;
+  --primary-text:            25 63% 58%;
 
   --secondary:              224 20% 15%;
   --secondary-foreground:   220 14% 92%;
@@ -150,6 +153,7 @@
   --accent-border:          224 20% 24%;
 
   --destructive:              0 62% 45%;
+  --destructive-text:         0 80% 70%;
   --destructive-foreground:   0  0% 100%;
 
   --border:                 224 20% 18%;
@@ -165,6 +169,8 @@
   body { @apply font-sans antialiased bg-background text-foreground; }
   h1, h2 { font-family: var(--app-font-display); }
   code, pre, textarea.code-area { font-family: var(--app-font-mono); }
+  /* The font would draw --> and ~~> as arrows. Readers have to see what to type. */
+  code, pre, textarea, .font-mono { font-variant-ligatures: none; }
 }
 
 /* ================================================================== *
@@ -216,12 +222,25 @@
   .forge-main {
     @apply flex-1 flex flex-col;
   }
+  /* A centered page in a flex column is as wide as its content unless told otherwise. */
+  .forge-main > * {
+    width: 100%;
+  }
 
   .forge-footer {
     @apply border-t;
     background: var(--okh-header-bg);
     border-color: var(--okh-header-border);
   }
+
+  /* ---- Rust as text --------------------------------------------- */
+
+  /* The brand rust itself is for shapes and lines. It is too light for small text on paper. */
+  .text-primary,
+  .hover\:text-primary:hover,
+  .group:hover .group-hover\:text-primary { color: hsl(var(--primary-text)); }
+  .forge-code-panel .text-primary { color: hsl(25 63% 58%); }
+  .text-destructive { color: hsl(var(--destructive-text)); }
 
   /* ---- Header nav links ----------------------------------------- */
 
@@ -325,10 +344,10 @@
     color: var(--okh-header-text);
   }
 
-  /* ---- Footer Replit brand link (official Replit orange) -------- */
+  /* ---- Footer Replit brand link (Replit orange, lightened to 5:1) */
 
   .forge-footer-replit {
-    color: #F26207;
+    color: #ff8a3d;
     font-weight: 500;
     transition: opacity 150ms;
   }
@@ -337,10 +356,10 @@
     opacity: 0.8;
   }
 
-  /* ---- Footer Mermaid brand link (official Mermaid pink) --------- */
+  /* ---- Footer Mermaid brand link (Mermaid pink, lightened to 5:1)  */
 
   .forge-footer-mermaid {
-    color: #FF3670;
+    color: #ff7ba1;
     font-weight: 500;
     transition: opacity 150ms;
   }
@@ -461,9 +480,10 @@
     @apply inline-flex items-center gap-2 px-6 py-2.5 rounded-full
            border-2 border-foreground/20 bg-card text-foreground
            text-sm font-semibold
-           hover:border-primary/50 hover:text-primary
+           hover:border-primary/50
            transition-colors;
   }
+  .forge-btn-outline:hover { color: hsl(var(--primary-text)); }
 
   .forge-btn-accent {
     @apply inline-flex items-center gap-2 px-5 py-2 rounded-full
@@ -515,6 +535,7 @@
     color: #e87c5c;
   }
 
+  /* A tint for the dark panel. On paper, this salmon would be too light to read. */
   .forge-parse-error-bar {
     border-color: #4a2018;
     background: rgba(196, 106, 44, 0.12);
@@ -537,13 +558,17 @@
 
   .forge-pipeline-end {
     background: rgba(119, 119, 119, 0.094);
-    color: #777;
+    color: hsl(var(--muted-foreground));
     border: 1px solid rgba(119, 119, 119, 0.188);
   }
 
   /* ---- Layer-color dynamic classes ------------------------------ *
    * Set --layer-color on the element or a container ancestor.       *
    * All forge-layer-* classes read var(--layer-color).              *
+   *                                                                 *
+   * The layer colors are mid-tones. As text they are mixed with the *
+   * ink of the theme, and under white text with black, so that both *
+   * reach 4.5:1.                                                    *
    * ---------------------------------------------------------------- */
 
   .forge-layer-dot {
@@ -553,26 +578,26 @@
   /* Tinted bg + color text — most common layer badge */
   .forge-layer-badge {
     background: color-mix(in srgb, var(--layer-color) 13%, transparent);
-    color: var(--layer-color);
+    color: color-mix(in srgb, var(--layer-color) 50%, hsl(var(--foreground)));
   }
 
   /* Tinted bg + color text + border — walkthrough table layer label */
   .forge-layer-badge--soft {
     background: color-mix(in srgb, var(--layer-color) 10%, transparent);
-    color: var(--layer-color);
+    color: color-mix(in srgb, var(--layer-color) 50%, hsl(var(--foreground)));
     border: 1px solid color-mix(in srgb, var(--layer-color) 21%, transparent);
   }
 
   /* Solid bg + white text — CORE badge, pipeline position highlight */
   .forge-layer-badge--filled {
-    background: var(--layer-color);
+    background: color-mix(in srgb, var(--layer-color) 72%, #000);
     color: white;
   }
 
   /* Dashed border + color text — EXTENSION badge */
   .forge-layer-badge--outlined {
     border: 1px dashed color-mix(in srgb, var(--layer-color) 35%, transparent);
-    color: var(--layer-color);
+    color: color-mix(in srgb, var(--layer-color) 50%, hsl(var(--foreground)));
   }
 
   /* 4px top border accent (SkillDetail header) */
@@ -589,13 +614,13 @@
 
   /* Text colored with layer color */
   .forge-layer-text {
-    color: var(--layer-color);
+    color: color-mix(in srgb, var(--layer-color) 50%, hsl(var(--foreground)));
   }
 
   /* Active layer-filter tab — overrides forge-tab with layer color */
   .forge-layer-tab-active {
     @apply px-3 py-1 rounded-full text-xs font-medium;
-    background: var(--layer-color);
+    background: color-mix(in srgb, var(--layer-color) 72%, #000);
     color: white;
     box-shadow: var(--forge-shadow-sm);
   }
@@ -658,6 +683,9 @@
 .workbench-renderer > div { width: 100%; height: 100%; }
 .workbench-source textarea { font-size: 13px; line-height: 1.65; }
 .workbench-source [data-testid="div-lint-warnings"] { max-height: 160px; overflow-y: auto; flex-shrink: 0; }
+.workbench-errors { max-height: 160px; overflow-y: auto; flex-shrink: 0; padding: 4px 0; }
+.workbench-error { display: flex; align-items: baseline; gap: 10px; padding: 4px 16px; }
+.workbench-error button { flex-shrink: 0; min-height: 24px; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 .workbench[data-view="split"] .workbench-panels { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
 .workbench[data-view="split"] .workbench-source { border-right: 1px solid hsl(var(--border)); }
 .workbench-preview > div:first-child button { min-width: 38px; min-height: 40px; }
@@ -666,7 +694,7 @@
 .workbench-finish summary { cursor: pointer; padding: 12px 0; color: hsl(var(--foreground)); }
 .workbench-finish ul { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
 .workbench-finish li { padding: 12px; border: 1px solid hsl(var(--border)); border-radius: 8px; overflow-wrap: anywhere; background: hsl(var(--card)); }
-.analyst-hero { width: 100%; max-width: 1280px; padding: 64px 24px 56px; margin: auto; display: grid; grid-template-columns: 1.1fr 1fr; gap: 64px; align-items: center; }
+.analyst-hero { width: 100%; max-width: 1280px; padding: 64px 24px 56px; margin: auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 56px; align-items: center; }
 .analyst-hero h1 { font-size: clamp(2.5rem, 4.8vw, 4.4rem); font-weight: 600; line-height: 1.06; max-width: 12ch; margin: 20px 0 24px; }
 .analyst-hero-copy > p:not(.workbench-eyebrow) { color: hsl(var(--muted-foreground)); font-size: 17px; line-height: 1.7; max-width: 46ch; }
 .analyst-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 16px; }
@@ -675,16 +703,8 @@
 .analyst-example { border: 1px solid hsl(var(--border)); border-radius: 16px; background: hsl(var(--card)); padding: 28px; box-shadow: 0 14px 32px rgb(0 0 0 / .04); }
 .analyst-example h2 { font-size: 24px; font-weight: 600; margin: 8px 0 4px; }
 .analyst-example figcaption > p { color: hsl(var(--muted-foreground)); font-size: 13px; }
-.analyst-process-path { margin: 24px auto 0; max-width: 240px; text-align: center; }
-.analyst-process-path li:not(.analyst-process-arrow) { padding: 14px; border: 1px solid hsl(var(--border)); border-radius: 8px; background: hsl(var(--background)); }
-.analyst-process-path span { display: block; color: hsl(var(--muted-foreground)); font-size: 10px; letter-spacing: .06em; margin-bottom: 4px; }
-.analyst-process-path strong { font-size: 15px; font-weight: 550; }
-.analyst-process-arrow { color: hsl(var(--muted-foreground)); padding: 3px; }
-.analyst-decision { margin: 0 auto; padding: 12px 0; text-align: center; color: hsl(var(--primary)); font-size: 13px; }
-.analyst-decision::before { content: '↓'; display: block; margin-bottom: 6px; color: hsl(var(--muted-foreground)); }
-.analyst-outcomes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.analyst-outcomes p { border-top: 2px solid hsl(var(--border)); padding: 10px 8px; text-align: center; font-size: 13px; }
-.analyst-outcomes span { display: block; font-size: 10px; font-weight: 650; color: hsl(var(--muted-foreground)); margin-bottom: 5px; }
+.analyst-diagram { overflow-x: auto; margin-top: 18px; }
+.analyst-diagram > div { min-width: 520px; aspect-ratio: 760 / 290; }
 .analyst-example-note { font-size: 11px; color: hsl(var(--muted-foreground)); margin-top: 14px; text-align: center; }
 .analyst-next, .analyst-resources { max-width: 1232px; width: calc(100% - 48px); margin: 0 auto; border-top: 1px solid hsl(var(--border)); padding: 32px 0; display: grid; gap: 32px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .analyst-next h2, .analyst-resources h2 { font-size: 20px; font-weight: 600; margin: 12px 0 10px; }
@@ -701,13 +721,15 @@
   .workbench-controls { gap: 10px; }
   .workbench-view-tabs { width: 100%; }
   .workbench-view-tabs button { flex: 1; padding: 8px 12px; }
-  .workbench-exports { width: 100%; }
-  .workbench-exports button { flex: 1; justify-content: center; padding: 8px; }
+  /* First row: the source. Second row: the drawing. */
+  .workbench-exports { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); width: 100%; }
+  .workbench-exports button { grid-column: span 2; justify-content: center; padding: 8px; }
+  .workbench-exports button:nth-child(n + 4) { grid-column: span 3; }
   .workbench[data-view="split"] .workbench-panels { grid-template-columns: minmax(0, 1fr); }
   .workbench[data-view="split"] .workbench-source { border-right: 0; border-bottom: 1px solid hsl(var(--border)); }
   .workbench-source, .workbench-preview { min-height: 360px; height: 440px; }
   .workbench [data-testid="canvas-hint"] { font-size: 10px; }
-  .analyst-hero { padding: 36px 20px; gap: 28px; grid-template-columns: 1fr; }
+  .analyst-hero { padding: 36px 20px; gap: 28px; grid-template-columns: minmax(0, 1fr); }
   .analyst-hero h1 { max-width: 14ch; }
   .analyst-example { padding: 22px; }
   .analyst-next, .analyst-resources { width: calc(100% - 40px); grid-template-columns: 1fr; gap: 24px; }
@@ -736,6 +758,7 @@
 .intake-step-number { font-variant-numeric: tabular-nums; font-size: 12px; color: hsl(var(--foreground)); }
 .intake-sidebar-note { margin-top: 40px; padding: 24px 12px; border-top: 1px solid hsl(var(--border)); }
 .intake-sidebar-note svg { color: var(--okh-forge-teal); margin-bottom: 16px; }
+.dark .intake-sidebar-note svg { color: hsl(var(--muted-foreground)); }
 .intake-sidebar-note h2 { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
 .intake-sidebar-note p, .intake-help { font-size: 13px; line-height: 1.7; color: hsl(var(--muted-foreground)); }
 .intake-text-link { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; padding: 12px; text-decoration: underline; text-underline-offset: 4px; }

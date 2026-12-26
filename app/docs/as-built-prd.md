@@ -1,3 +1,5 @@
+> **Historical record.** It describes an earlier version. For current behavior see the [DSL specification](./dsl-spec.md) and [coverage table](./conformance.md).
+
 ---
 > **Historical document — as of 2026-08-04 this record is partially superseded.**
 > The `registerExternalDiagrams()` GAP (FR-016) is now **resolved** — see `docs/mermaid-compatibility.md` for the current evidence-tier table.

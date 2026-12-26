@@ -47,7 +47,7 @@ const FILES = [
   'scripts/generate-stakeholder-register.mjs',
   'assets/fixtures/stakeholder-register-example.yaml',
 ];
-for (const f of FILES) test(`exists: ${f}`, () => assert.ok(exists(f)));
+for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
 
 test('generateStakeholderRegister exports named function', async () => {
   const mod = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/generate-stakeholder-register.mjs')).href);

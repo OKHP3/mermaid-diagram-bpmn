@@ -139,6 +139,9 @@
 .session-context > svg {
   color: var(--okh-forge-teal);
 }
+.dark .session-context > svg {
+  color: hsl(var(--muted-foreground));
+}
 .session-actions {
   display: flex;
   gap: 12px;

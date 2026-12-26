@@ -12,6 +12,51 @@ No results were assumed from prior session notes.
 
 ---
 
+## Layout, notation and text output — 2026-12-23
+
+Recorded for pull requests #126 and #127, and kept as it was. The next entry replaced its layout and text modules on the
+same day. What it confirms still holds, with other evidence: `bpmn-layout-invariants.test.ts` and
+`bpmn-ascii.test.ts`, which took the place of `bpmn-text.test.ts`, on the fourteen canonical examples and on
+random diagrams. Of what it lists as not implemented, one part has changed: the text output now respects
+`ascii.maxWidth`, and a wider drawing becomes a list.
+
+**Environment:** Linux container, Node 26.15.1, pnpm 12.30.1, Mermaid 13.0.0, Playwright Chromium.
+Firefox, WebKit and the hosted runners are covered by CI for the reviewed commit, not by this entry.
+
+| Claim | Status | Evidence |
+|---|---|---|
+| Lanes and pools share one set of columns | **confirmed** | `bpmn-layout-regression.test.ts`: reading direction and cross-lane alignment |
+| Flows use horizontal and vertical segments and never pass through a node | **confirmed** | Same suite, twenty diagrams: the ten canonical examples plus a rework loop, a three-pool collaboration, loops across lanes, skip flows, two-way messages, crossing handoffs, long flow labels and return flows that meet or cross in one channel |
+| Unrelated flows are kept off each other's lines | **confirmed for the tested set** | Same suite, same twenty diagrams |
+| Pools share one width and lanes fill their pool | **confirmed** | Same suite |
+| Labels are wrapped, never truncated | **confirmed** | Same suite, and `bpmn-plugin-integration.test.ts` for all ten canonical examples through `mermaid.render()` |
+| Event, annotation and task-marker notation follows BPMN | **confirmed** | `bpmn-plugin-integration.test.ts` and `bpmn-renderer.test.tsx` |
+| Text output draws the diagram in character cells | **confirmed** | `bpmn-text.test.ts` pins a drawing; `bpmn-plugin-integration.test.ts` renders it through `mermaid.render()`; the packed consumer checks it under plain Node |
+| Seeded random diagrams hold the routing properties | **confirmed** | 400 seeds in `bpmn-layout-regression.test.ts`. A one-off run of 80,000 random dense graphs found no flow through a node and one pair of flows sharing a line (seed 97099 of the wider generator). |
+| Layout is deterministic | **confirmed** | Repeated layouts compare equal for all twenty diagrams |
+| Crossing minimization | **not implemented** | The engine keeps declaration order within a column |
+| Text output fits `ascii.maxWidth` | **not implemented** | Wide processes produce wide drawings |
+
+Local results: 1233 application tests, 23 packed-consumer assertions, 128 Chromium browser cases
+and 66 visual and layout checks. The visual baselines were regenerated in this environment.
+Several had predated the current navigation and passed only inside the comparison tolerance.
+
+---
+
+## Source update: 2026-12-23
+
+This entry describes the source. It is not a new maturity review, and the table below keeps its date.
+
+| Capability area | State in source | Evidence |
+|---|---|---|
+| Language | The documented descriptive subset, events with triggers, data and artifacts. Every line is read or reported | `bpmn-parser-language.test.ts`, [DSL spec](../app/docs/dsl-spec.md) |
+| Layout | One column grid across pools and lanes, routed connectors, wrapped labels, a limit on the search | `bpmn-layout-invariants.test.ts` |
+| Text output | The same arrangement in character cells, or a list where it is too wide | `bpmn-ascii.test.ts`, packed consumer |
+| Mermaid host | `mermaid@13.0.0` through `registerPlugins()` | `bpmn-plugin-integration.test.ts` |
+| Other ways in | Lazy entry, script-tag build, command line, plugin discovery | Packed consumer |
+| Editors | Errors, hover, definition, rename, completion, outline, highlighting through Mermaid's language server | `bpmn-language.test.ts`; [compatibility record](mermaid-compatibility.md) |
+| Published package | 0.2.0 for Mermaid 13. 0.1.1 fails there | npm; [compatibility record](mermaid-compatibility.md) |
+| Coverage | See the [coverage table](../app/docs/conformance.md) | Not a conformance claim |
 
 ## Current maturity verdict — 2026-08-22
 

@@ -43,7 +43,7 @@ const FILES = [
   'scripts/generate-question-plan.mjs',
   'assets/fixtures/question-plan-example.yaml',
 ];
-for (const f of FILES) test(`exists: ${f}`, () => assert.ok(exists(f)));
+for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
 
 test('generateQuestionPlan exports named function', async () => {
   const mod = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/generate-question-plan.mjs')).href);

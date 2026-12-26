@@ -14,6 +14,8 @@ export default defineConfig({
     },
   },
   test: {
+    // The tests on thousands of random diagrams take several seconds on a shared runner.
+    testTimeout: 30_000,
     globals: true,
     environment: 'node',
     include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],

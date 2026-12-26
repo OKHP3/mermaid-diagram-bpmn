@@ -25,7 +25,7 @@ BPMN 2.0.2 is a standard published by the Object Management Group (OMG) (documen
 
 A copy of the specification PDF is included in this repository at `standards/omg-bpmn-2.0.2-formal-specification.pdf`. OMG publishes its specifications for free public use; including a copy here is consistent with their standard distribution policy and provides an offline reference for contributors and AI agents working in this codebase.
 
-**BPMN for Mermaid targets the Descriptive Conformance Sub-Class** defined in BPMN 2.0.2 Section 2.1. This is the subset intended for human-readable process documentation. It does not implement BPMN execution semantics, choreography, or conversation diagrams.
+**BPMN for Mermaid is based on BPMN 2.0.2. It does not claim compliance or conformance.** The compliance notice in the specification allows only the first statement for software that matches a part of a conformance class. [`conformance.md`](./conformance.md) lists what is covered. The project does not implement BPMN execution semantics, choreography, or conversation diagrams.
 
 Rendered elements (shapes, markers, flow lines) are required to conform to the notation defined in the specification. See `standards/bpmn-spec-reference.md` for the section-by-section compliance map.
 
@@ -41,7 +41,7 @@ The DSL keyword `bpmn-beta` is original to this project. "BPMN" as a term is wid
 
 ## 3. Relationship to Mermaid
 
-This project uses Mermaid's public `registerExternalDiagrams()` API to register the `bpmn-beta` diagram type as a third-party plugin. It does not fork, copy, or redistribute Mermaid source code.
+This project uses Mermaid's public plugin API (`registerPlugins()`) to register the `bpmn-beta` diagram type as a third-party plugin. It does not fork, copy, or redistribute Mermaid source code.
 
 The Mermaid library is published under the MIT License. Use of its public API does not require affiliation with or approval from the Mermaid maintainers.
 

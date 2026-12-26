@@ -8,6 +8,9 @@
  * Named exports: generateQuestionPlan(pir) → { valid, errors, warnings, plan }
  */
 
+import { loadDocument } from './parse-yaml-minimal.mjs';
+import { toYaml } from './write-yaml-minimal.mjs';
+
 /**
  * @param {object} pir - Parsed PIR object (from pir.yaml)
  * @returns {{ valid: boolean, errors: string[], warnings: string[], plan: object }}
@@ -115,9 +118,9 @@ export function generateQuestionPlan(pir) {
   // Open questions from PIR
   const openQs = Array.isArray(pir.open_questions) ? pir.open_questions : [];
   for (const oq of openQs) {
-    if (oq.question) {
-      addQ('open_question', 'follow-up', oq.question, '', `resolution of ${oq.id || 'open question'}`);
-    }
+    // The web intake writes plain strings; a PIR may also write { id, question }.
+    const question = typeof oq === 'string' ? oq : oq?.question;
+    if (question) addQ('open_question', 'follow-up', question, '', `resolution of ${oq.id || 'open question'}`);
   }
 
   if (questions.length === 0) {
@@ -141,19 +144,19 @@ export function generateQuestionPlan(pir) {
 }
 
 // ─── CLI entrypoint ──────────────────────────────────────────────────────────
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
-  const { readFileSync } = await import('node:fs');
+if (process.argv[1]?.endsWith('generate-question-plan.mjs')) {
   const filePath = process.argv[2];
   if (!filePath) {
     console.error('Usage: node generate-question-plan.mjs <pir.yaml>');
     process.exit(1);
   }
-  const raw = readFileSync(filePath, 'utf8');
-  const pir = { process_id: raw.match(/process_id:\s*(\S+)/)?.[1] || '' };
-  const result = generateQuestionPlan(pir);
-  if (!result.valid) {
-    for (const e of result.errors) console.error('ERROR:', e);
+  try {
+    const result = generateQuestionPlan(await loadDocument(filePath, ['pir_version', 'process_id', 'process_name', 'trigger', 'actors', 'steps']));
+    if (!result.valid) throw new Error(result.errors.join('; '));
+    for (const w of result.warnings) console.warn('WARN:', w);
+    process.stdout.write(toYaml(result.plan));
+  } catch (error) {
+    console.error('ERROR:', error.message);
     process.exit(1);
   }
-  console.log(JSON.stringify(result.plan, null, 2));
 }

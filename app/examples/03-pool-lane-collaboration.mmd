@@ -10,12 +10,16 @@ pool buyer "Buyer" {
   lane mgr "Manager" {
     task:user t2 "Review Request"
     xor g1 "Approved?"
+    task:send t5 "Send PO"
     end e2 "Rejected"
+    end e3 "PO Sent"
   }
   s1 --> t1
   t1 --> t2
   t2 --> g1
+  g1 --> t5: "yes"
   g1 --> e2: "no"
+  t5 --> e3
 }
 
 pool supplier "Supplier" {
@@ -26,4 +30,4 @@ pool supplier "Supplier" {
   t4 --> e1
 }
 
-g1 ~~> t3
+t5 ~~> t3

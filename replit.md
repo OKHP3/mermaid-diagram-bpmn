@@ -4,7 +4,7 @@ A contributor-facing prototype and documentation workspace for a Mermaid-native 
 
 ## Related work
 
-- Andreas Emrich (DFKI) filed [mermaid-js/mermaid#7699](https://github.com/mermaid-js/mermaid/issues/7699) on 2026-05-02 with a metadata-heavy DSL proposal. Our `bpmn-beta` is a deliberately readable alternative. See Notion proposal for engagement strategy.
+- Andreas Emrich (DFKI) filed [mermaid-js/mermaid#7699](https://github.com/mermaid-js/mermaid/issues/7699) on 2026-05-02 with a metadata-heavy DSL proposal. Our `bpmn-beta` is a deliberately readable alternative. [#9252](https://github.com/mermaid-js/mermaid/issues/9252) proposes a first-party package with the same keyword and is open. See `docs/strategy.md`.
 
 ## Run & Operate
 
@@ -38,34 +38,40 @@ Current versions and supported-runtime exceptions are recorded in
 
 - `app/src/lib/` — all library modules
   - `bpmn-detector.ts` — `detect(text): boolean`, `DETECTOR_KEY = 'BPMNDiagram'`
-  - `bpmn-db.ts` — `BpmnDb` class with typed nodes, flows, pools, lanes
-  - `bpmn-parser.ts` — `parse(source): BpmnDb`; stack-based block parser for pools/lanes
-  - `bpmn-layout.ts` — `layoutGraph(db): BpmnLayout`; flat + pool/lane layout modes
-  - `bpmn-renderer.tsx` — `<BpmnRenderer source={…} />`; SVG with bpmn-* CSS classes
-  - `bpmn-styles.ts` — `getStyles(BpmnThemeOptions): string`; injected into SVG `<defs>`
+  - `bpmn-db.ts`: `BpmnDb` with typed nodes, flows, pools, lanes, groups
+  - `bpmn-parser.ts`: `parseSource(source)` returns the model and every issue; `parse(source)` returns the model
+  - `bpmn-validate.ts`: warnings about BPMN rules
+  - `bpmn-layout.ts`, `bpmn-router.ts`, `bpmn-text.ts`: columns, routed connectors, wrapped labels
+  - `bpmn-scene.ts`: drawing primitives and the `PAINT` class table
+  - `bpmn-ascii.ts`: the drawing in character cells, for Mermaid's text format and the playground's Text button
+  - `bpmn-plugin.ts`: Mermaid 13 `DiagramPlugin`
+  - `bpmn-language.ts`: editor support; `bpmn-analyze.ts`: diagnosis it shares with the plugin
+  - `bpmn-diagnose.ts`: every error and warning with its line, for the playground and the intake page
+  - `bpmn-renderer.tsx`: `<BpmnRenderer source={…} />`, draws the scene
+  - `bpmn-styles.ts`: playground stylesheet built from `PAINT`
   - `bpmn-examples.ts` — `BPMN_EXAMPLES[]` with `?raw` imports from `examples/`
-  - `__tests__/` — unit tests (detector, db, parser) + corpus tests
+  - `__tests__/`: unit, corpus, layout, renderer and Mermaid host tests
 - `app/examples/` — canonical `.mmd` fixture files
 - `app/src/pages/` — Home, Playground, Architecture, DslReference, Roadmap, About
 - `app/` is the web application package (`@workspace/mermaid-diagram-bpmn`); was previously `artifacts/mermaid-diagram-bpmn/`
 
 ## Architecture decisions
 
-- **No bpmn-js dependency**: The renderer is hand-written SVG in React. Avoids coupling to a heavyweight library with different design goals.
+- **No bpmn-js dependency**: Drawing is hand-written SVG. Avoids coupling to a heavyweight library with different design goals.
 - **bpmn-beta keyword only**: `beta` belongs only in the DSL header keyword. The project title is "BPMN for Mermaid" throughout.
-- **Plugin-first path**: Targets Mermaid's `registerExternalDiagrams()` API. Upstream core proposal comes after syntax stabilizes.
+- **Plugin-first path**: A Mermaid 13 `DiagramPlugin`, registered with `registerPlugins()`. Upstream is not decided.
 - **Client-side only**: No backend routes for diagram rendering. Parser, layout, and renderer all run in the browser.
-- **Descriptive subset**: Explicitly not full BPMN 2.0. MVP scope is documented and deferred features are named.
-- **BpmnDb as canonical store**: Parser populates a `BpmnDb` instance (not a plain object). Layout and renderer read from `db.getNodes()` / `db.getFlows()` / `db.getPools()` / `db.getLanes()`.
-- **bpmn-* CSS class names**: All SVG shapes carry `.bpmn-event`, `.bpmn-task`, etc. class names. Colors come from an injected `<style>` block via `getStyles()`, not inline props.
+- **Descriptive subset**: Explicitly not full BPMN 2.0. The element set and what is missing are in `app/docs/conformance.md`.
+- **BpmnDb as canonical store**: Parser populates a `BpmnDb`. Layout and scene read from it.
+- **bpmn-* CSS class names**: All SVG shapes carry `.bpmn-event`, `.bpmn-task`, etc. class names. In the playground, colors come from `getStyles()`. In Mermaid, they come from the host theme.
 
 ## Product
 
 - **Home**: Project thesis, strategic positioning, DSL preview, related GitHub issues
-- **Playground**: Live two-panel `bpmn-beta` editor with real SVG rendering; 5 examples including pools/lanes
-- **DSL Reference**: Full syntax tables for node types, flow operators, pool/lane blocks, directives
+- **Playground**: Live two-panel `bpmn-beta` editor with real SVG rendering; examples from `app/examples/`
+- **DSL Reference**: Syntax tables for elements, triggers, flows, pools and lanes, options and errors
 - **Architecture**: Module workstream map with current file structure
-- **Roadmap**: MVP in-scope (pools/lanes now included) / deferred split + progressive contribution path
+- **Roadmap**: Current scope, what is missing, and the contribution path
 - **About**: Key decisions, risk register, how to contribute
 
 ## User preferences
@@ -78,8 +84,8 @@ Current versions and supported-runtime exceptions are recorded in
 
 ## Gotchas
 
-- The `bpmn-beta` parser uses a stack for block contexts; closing `}` must match an open `pool` or `lane` block
-- Message flows (`~~>`) must be declared at the top level, not inside pool/lane blocks
+- A closing `}` must match an open `pool`, `lane`, `subprocess` or `group` block; blocks may also be written by indentation (DEC-027)
+- Message flows (`~~>`) stand at the top level, outside every block with braces
 - The `@theme inline` block in `index.css` requires all referenced CSS vars to be defined in `:root`/`.dark`
 - Google Fonts import must be the first line in `index.css` before any other `@import`
 - `**/*.test.ts` is excluded from the main tsconfig; tests run via `vitest.config.ts` independently
@@ -87,7 +93,7 @@ Current versions and supported-runtime exceptions are recorded in
 
 ## Pointers
 
-- Mermaid diagram extension API: https://mermaid.js.org
+- Mermaid plugin guide: https://mermaid.ai/open-source/community/plugin-makers-guide.html
 - Mermaid BPMN issue #7699: https://github.com/mermaid-js/mermaid/issues/7699
 - OMG BPMN 2.0 spec: https://www.omg.org/spec/BPMN/
 - Strategy and positioning: docs/strategy.md

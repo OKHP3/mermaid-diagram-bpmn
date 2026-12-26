@@ -1,120 +1,161 @@
-# bpmn-beta Element Coverage vs @knsv's MVP Scope
+# Element coverage: BPMN 2.0.2 Descriptive and Analytic sub-classes
 
-**Source:** @knsv (Mermaid creator, COLLABORATOR) comment on [issue #2623](https://github.com/mermaid-js/mermaid/issues/2623#issuecomment-4003175792), 2026-03-01.
-**Checked:** 2026-08-21
-**bpmn-beta revision checked against:** parser at `app/src/lib/bpmn-parser.ts`, renderer at `app/src/lib/bpmn-renderer.tsx`
+**Checked:** 2026-12-23 against `app/src/lib/bpmn-parser.ts` and `app/src/lib/bpmn-scene.ts`.
 
----
+This page is a coverage table, not a conformance claim. The project's claim is "a documented
+BPMN 2.0 descriptive subset". To claim a sub-class itself, a tool must support every listed
+element and every listed attribute (BPMN 2.0.2, clause 2.2.2). A text drawing has no place for
+some of those attributes, and it has no BPMN XML interchange. The compliance notice at the front
+of the specification says what is left: software that matches a part may claim that it is based
+on the specification, and may not claim compliance or conformance.
 
-## @knsv's stated MVP scope
+What can be said, and what the tests check: every element of the two tables below that has a
+shape in a diagram can be written and is drawn, and so can the two reference models that the BPMN
+Model Interchange Working Group made to hold every element of each table.
 
-On 2026-03-01, @knsv scoped the BPMN-for-Mermaid effort around the BPMN 2.0 Descriptive Conformance sub-class (Level 1). Community consensus in the following thread was overwhelmingly Level 1-first. The element list he cited verbatim:
+The syntax is defined in the [DSL specification](./dsl-spec.md). The decisions are
+[DEC-026, DEC-030 and DEC-031](./decisions.md). In the syntax columns, `a` and `b` are any two
+elements and `t` is the activity an event sits on.
 
-> **Level 1: Descriptive** (the core set most people actually use day-to-day):
-> - Events: start, end, intermediate (simple circle notation)
-> - Activities: tasks, subprocesses (collapsed/expanded)
-> - Gateways: XOR (exclusive), AND (parallel), OR (inclusive)
-> - Connecting objects: sequence flows, message flows
-> - Swimlanes: pools and lanes
-> - Basic artifacts: data objects, annotations, groups
+## Table 2.1 of BPMN 2.0.2: Descriptive
 
-He also mentioned Level 2 elements (timer/message/signal/error events, event subprocesses, event-based gateways, more task types) and Level 3 (execution semantics) as explicitly out of scope for the MVP.
-
-Note: @knsv mentioned swimlanes as a prerequisite and pointed to issue #2028 for parallel discussions.
-
----
-
-## Coverage table
-
-| @knsv MVP element | bpmn-beta status | DSL syntax | Notes |
+| Element in Table 2.1 | Drawn | Syntax | Limits |
 |---|---|---|---|
-| **EVENTS** | | | |
-| Start event | ✅ Supported | `start id "label"` | Rendered as double circle (thin inner ring) |
-| End event | ✅ Supported | `end id "label"` | Rendered as double circle (thick inner ring) |
-| Intermediate event | ❌ Not yet | — | `BpmnDb` type has `position: 'intermediate'` but no parser keyword or renderer shape exists |
-| **ACTIVITIES** | | | |
-| Task (generic) | ✅ Supported | `task id "label"` | Plain rounded rectangle |
-| Task: user | ✅ Supported | `task:user id "label"` | Person icon at top-left |
-| Task: service | ✅ Supported | `task:service id "label"` | Gear icon at top-left |
-| Task: script | ✅ Supported | `task:script id "label"` | Document icon at top-left |
-| Task: send | ✅ Supported | `task:send id "label"` | Filled envelope icon at top-left |
-| Task: receive | ✅ Supported | `task:receive id "label"` | Open envelope icon at top-left |
-| Task: manual | 🟡 Parsed, no icon | `task:manual id "label"` | Parser accepts any `:subtype`; renderer has no manual-task icon (renders as plain task) |
-| Task: business rule | 🟡 Parsed, no icon | `task:businessrule id "label"` | Same — parsed, no distinct icon |
-| Subprocess (collapsed) | ❌ Not yet | — | `BpmnDb` kind `'subprocess'` defined but no parser keyword or renderer shape |
-| Subprocess (expanded) | ❌ Not yet | — | No parser or renderer support; would require nested block syntax |
-| Call activity | ❌ Not yet | — | `BpmnDb` kind `'call'` defined but no parser keyword or renderer shape |
-| **GATEWAYS** | | | |
-| XOR / Exclusive gateway | ✅ Supported | `xor id "label"` | Diamond with X marker |
-| AND / Parallel gateway | ✅ Supported | `and id "label"` | Diamond with + marker |
-| OR / Inclusive gateway | ✅ Supported | `or id "label"` | Diamond with circle+cross marker |
-| Event-based gateway | ❌ Not yet | — | Level 2 in @knsv's framing; out of scope for MVP |
-| Complex gateway | ❌ Not yet | — | Level 2+; out of scope |
-| **CONNECTING OBJECTS** | | | |
-| Sequence flow | ✅ Supported | `src --> tgt` | Solid arrow |
-| Conditional sequence flow | ✅ Supported | `src --> tgt: "condition"` | Solid arrow with label |
-| Default flow | ✅ Supported | `src ==> tgt` | Slash marker at source, solid arrow |
-| Message flow | ✅ Supported | `src ~~> tgt` | Dashed line with open arrowhead; top-level only (error inside pool/lane block) |
-| Association flow | ⚠️ Partial | `---` | Parser and DB support the association operator; dashed rendering remains a follow-up |
-| **SWIMLANES** | | | |
-| Pool | ✅ Supported | `pool id "label" { … }` | Header sidebar with rotated label |
-| Lane (one level) | ✅ Supported | `lane id "label" { … }` | Inside a pool block |
-| Nested lanes (>1 level) | 🚫 Out of scope | — | Parser throws `NESTED_LANE` error; PRD non-goal |
-| **BASIC ARTIFACTS** | | | |
-| Data objects | 🚫 Out of scope | — | Explicitly in PRD v1 non-goals; no plans for v1 |
-| Annotations / Notes | ⚠️ Partial | `note <id> "<label>"` | Parser accepts note declarations; renderer shape remains a follow-up |
-| Groups | 🚫 Out of scope | — | Explicitly in PRD v1 non-goals |
+| participant (pool) | Yes | `pool id "Name" { }` or `pool id "Name"` | No process reference |
+| laneSet | Yes | `lane id "Name"`, inside a pool with a block | One level. No child lane sets |
+| sequenceFlow (unconditional) | Yes | `a --> b` | |
+| messageFlow | Yes | `a ~~> b` | |
+| exclusiveGateway | Yes | `xor id` | |
+| parallelGateway | Yes | `and id` | |
+| task (None) | Yes | `task id "Name"` | |
+| userTask | Yes | `task:user id "Name"` | |
+| serviceTask | Yes | `task:service id "Name"` | |
+| subProcess (expanded) | Yes | `subprocess id "Name" { }` | |
+| subProcess (collapsed) | Yes | `subprocess id "Name"` | |
+| CallActivity | Yes | `call id "Name"`, `call:user id "Name"` | A process, with or without its contents, or a task of a type. No reference to what is called |
+| DataObject | Yes | `data id "Name"` | |
+| TextAnnotation | Yes | `note id "Text"` | |
+| association and dataAssociation | Yes | `a --- b`, `a ..> b` | One direction or none |
+| dataStoreReference | Yes | `store id "Name"` | |
+| startEvent (None) | Yes | `start id` | |
+| endEvent (None) | Yes | `end id` | |
+| messageStartEvent | Yes | `start:message id` | |
+| messageEndEvent | Yes | `end:message id` | |
+| timerStartEvent | Yes | `start:timer id` | |
+| terminateEndEvent | Yes | `end:terminate id` | |
+| documentation | No | None | Not a visible element. There is no syntax for it |
+| Group | Yes | `group id "Name" { }` | No category reference |
 
-**Legend:**
-- ✅ Supported — parser accepts and renderer draws the correct BPMN shape
-- 🟡 Parsed, no icon — parser accepts but renderer does not draw a subtype-specific marker
-- ❌ Not yet — element is in-scope but not yet implemented
-- 🚫 Out of scope — explicitly excluded from bpmn-beta v1; PRD non-goal
+## Table 2.2 of BPMN 2.0.2: Analytic
 
----
+The Analytic sub-class adds these elements to those of Table 2.1.
 
-## Gap analysis against @knsv's MVP
-
-### Gaps that are in-scope and easy to close
-
-These gaps fall inside @knsv's MVP Level 1 list, have partial infrastructure in the codebase already, and are realistic additions before a Mermaid upstream PR.
-
-| Gap | Effort estimate | Existing infrastructure | Recommended priority |
+| Element in Table 2.2 | Drawn | Syntax | Limits |
 |---|---|---|---|
-| **Intermediate event** | Medium | `BpmnNode.position = 'intermediate'` already in `BpmnDb`; needs parser keyword (`intermediate id "label"`) and renderer shape (double circle, no inner ring) | High — @knsv listed it as a Level 1 element; omitting it from a PR would be a notable gap |
-| **Annotation / Note** | Medium | `BpmnNode.kind = 'note'`; parser accepts `note` declarations, but no renderer shape yet | Medium — @knsv listed annotations in Level 1 |
-| **Association flow** | Low–Medium | `BpmnFlow.kind = 'association'`; parser accepts `---`; renderer still needs dashed-line-no-arrowhead treatment | Medium — needed to connect annotations to process elements |
-| **Subprocess (collapsed)** | High | Only DB type exists; needs parser keyword, renderer (rounded rectangle + `+` marker at bottom-center), and layout treatment | Low for MVP — @knsv listed it, but collapsed subprocesses are often used as a summary shape and the lack doesn't block core flow authoring |
+| sequenceFlow (conditional) | Yes | `a --> b: "yes"` | The label is the condition. No expression |
+| sequenceFlow (default) | Yes | `a ==> b` | |
+| sendTask | Yes | `task:send id "Name"` | |
+| receiveTask | Yes | `task:receive id "Name"` | |
+| Looping Activity | Yes | `task id "Name" loop` | No condition and no maximum |
+| MultiInstance Activity | Yes | `task id "Name" parallel`, `task id "Name" sequential` | No collection |
+| exclusiveGateway (default attribute) | Yes | `a ==> b`, from an `xor` | |
+| inclusiveGateway | Yes | `or id` | |
+| eventBasedGateway | Yes | `event-gateway id` | Not at the start of a process |
+| Link catch and throw Intermediate Event | Yes | `intermediate:link id "Name"`, `throw:link id "Name"` | The two are paired by name only |
+| signalStartEvent | Yes | `start:signal id` | |
+| signalEndEvent | Yes | `end:signal id` | |
+| Catching message Intermediate Event | Yes | `intermediate:message id` | |
+| Throwing message Intermediate Event | Yes | `throw:message id` | |
+| Boundary message Intermediate Event | Yes | `boundary:message id on t` | |
+| Non-interrupting Boundary message Intermediate Event | Yes | `boundary:message id on t non-interrupting` | |
+| Catching timer Intermediate Event | Yes | `intermediate:timer id` | |
+| Boundary timer Intermediate Event | Yes | `boundary:timer id on t` | |
+| Non-interrupting Boundary timer Intermediate Event | Yes | `boundary:timer id on t non-interrupting` | |
+| Boundary error Intermediate Event | Yes | `boundary:error id on t` | |
+| errorEndEvent | Yes | `end:error id` | |
+| Non-interrupting Boundary escalation Intermediate Event | Yes | `boundary:escalation id on t non-interrupting` | |
+| Throwing escalation Intermediate Event | Yes | `throw:escalation id` | |
+| escalationEndEvent | Yes | `end:escalation id` | |
+| Catching signal Intermediate Event | Yes | `intermediate:signal id` | |
+| Throwing signal Intermediate Event | Yes | `throw:signal id` | |
+| Boundary signal Intermediate Event | Yes | `boundary:signal id on t` | |
+| Non-interrupting Boundary signal Intermediate Event | Yes | `boundary:signal id on t non-interrupting` | |
+| conditionalStartEvent | Yes | `start:conditional id` | |
+| Catching conditional Intermediate Event | Yes | `intermediate:conditional id` | |
+| Boundary conditional Intermediate Event | Yes | `boundary:conditional id on t` | |
+| Non-interrupting Boundary conditional Intermediate Event | Yes | `boundary:conditional id on t non-interrupting` | |
+| message (the messageRef of a messageFlow) | As a label | `a ~~> b: "order"` between two pools | The message has no envelope of its own on the flow |
 
-### Gaps that are deliberately out of scope
+## Reference models
 
-These are not gaps — they are intentional scope limits documented in `prd.md`. They should be explicitly noted in any upstream PR description to set reviewer expectations:
+The [BPMN Model Interchange Working Group](https://github.com/bpmn-miwg/bpmn-miwg-test-suite) publishes 22
+models so that tools can compare what they read and write. They are a fair yardstick, because people outside
+this project chose what is in them. All 22 are written in `bpmn-beta` in
+[`corpus/miwg`](../src/lib/__tests__/corpus/miwg/README.md) and checked against a count of the shapes and
+connectors in the published XML: 1,159 of them, with their types and their names.
 
-- Data objects and stores
-- Groups
-- Nested lanes (>1 level)
-- Boundary events
-- Event subprocesses, transactions
-- Multi-instance markers, compensation
-- Event-based gateways, complex gateways
-- BPMN XML import/export
+| Model | Subject | Shapes and connectors | What the text cannot say |
+|---|---|---|---|
+| A.1.0 | Elements on one line | 9 | |
+| A.2.0 | Splits and joins | 17 | |
+| A.2.1 | Splits and joins, with kinds of sequence flow | 19 | |
+| A.3.0 | Events on the border of an activity | 18 | |
+| A.4.0 | Sub-processes, lanes and pools | 35 | |
+| A.4.1 | The same, drawn from top to bottom | 37 | 2 vertical pools, drawn as horizontal ones |
+| B.1.0 | Every element of the Descriptive sub-class | 63 | |
+| B.2.0 | Every element of the Analytic sub-class | 186 | |
+| C.1.0 | Invoices | 52 | |
+| C.1.1 | Invoices, for execution | 26 | |
+| C.10.0 | Planning a trip to a client | 76 | |
+| C.2.0 | Buying in an online shop | 65 | |
+| C.3.0 | A refrigerator repair service | 29 | |
+| C.4.0 | A new employee | 107 | |
+| C.5.0 | A new bank customer | 115 | |
+| C.6.0 | Booking a trip | 78 | 1 event sub-process, and its compensation start event |
+| C.7.0 | Advertising a job | 36 | |
+| C.8.0 | A vacation request | 46 | |
+| C.8.1 | A vacation request, automated | 47 | |
+| C.9.0 | A new customer | 47 | 2 event sub-processes, and the error start event of one |
+| C.9.1 | Asking a customer for a document | 18 | |
+| C.9.2 | Checking a customer by hand | 33 | 3 event sub-processes, whose start events do not interrupt |
 
-### Beyond the MVP (Level 2 / Level 3)
+Not measured: anything a drawing does not show, such as expressions, forms, assignments and extensions. This is
+not a result in the working group's own tests, which compare BPMN XML. `bpmn-beta` neither reads nor writes it.
 
-bpmn-beta's `task:user`, `task:service`, `task:script`, `task:send`, `task:receive` subtypes are technically Level 2 elements in @knsv's framing (he listed them under "more task types" in Level 2). However, they are already implemented with distinct icons and represent high-value differentiation for documentation-grade diagrams. An upstream PR should frame them as the Level 2 additions the implementation already makes because of their low cost and high readability value.
+## The maintainer's starting list
 
----
+On 2026-03-01, @knsv
+[described a first scope](https://github.com/mermaid-js/mermaid/issues/2623#issuecomment-4003175792)
+for BPMN in Mermaid, based on the Descriptive sub-class. That comment is the reason for this list.
+It was read on 2026-08-21 and has not been read again for this update.
 
-## Summary verdict
+| Listed | Status |
+|---|---|
+| Start, end and simple intermediate events | Drawn |
+| Tasks, collapsed and expanded sub-processes | Drawn |
+| Exclusive, parallel and inclusive gateways | Drawn |
+| Sequence and message flows | Drawn |
+| Pools and lanes | Drawn |
+| Data objects, annotations and groups | Drawn |
 
-bpmn-beta covers **6 of @knsv's 9 major Level 1 element categories** fully (start event, end event, all three gateways, sequence/message flows, pools and lanes) plus five task subtypes that are technically Level 2. The three meaningful gaps against the MVP definition are:
+## Beyond the two tables
 
-1. **Intermediate events** — needs a parser keyword and a distinct renderer shape (simple intermediate circle, no inner ring decoration for plain intermediate).
-2. **Annotations / Notes with association flows** — parser and DB syntax now exist; rendering remains.
-3. **Collapsed subprocesses** — DB type exists; parser and renderer not yet written.
+Also drawn: `cancel`, `compensation`, `multiple` and `parallel-multiple` events, manual, business rule and
+script tasks, compensation activities, complex gateways, and data inputs, outputs and collections.
 
-Of these, intermediate events are the highest-priority gap: @knsv listed them explicitly in Level 1, they are the most visibly missing standard shape, and the DB infrastructure (`position: 'intermediate'`) already exists.
+## Not drawn
 
----
+Event sub-processes, transactions, ad-hoc sub-processes, nested lanes, choreography and conversation
+diagrams, BPMN XML and execution semantics. Pools are always horizontal.
 
-*Generated 2026-08-21. Recheck after each parser or renderer change. See `competitive-landscape.md` for the competitive context and upstream engagement strategy.*
+## Evidence
+
+- `app/src/lib/__tests__/bpmn-coverage.test.ts`: every row of the tables above, read from this page, and the
+  22 reference models.
+- `app/src/lib/__tests__/bpmn-notation.test.ts`: the marks of each element, one rule of the standard at a time.
+- `app/src/lib/__tests__/bpmn-parser-language.test.ts`: the vocabulary and every trigger position.
+- `app/src/lib/__tests__/bpmn-plugin-integration.test.ts`: every file in `app/examples/` through
+  a real Mermaid host, with shape counts.
+- `app/src/lib/__tests__/bpmn-layout-invariants.test.ts`: layout rules on examples and random diagrams.
+
+These tests do not replace a review of the notation by a BPMN practitioner. None is recorded.

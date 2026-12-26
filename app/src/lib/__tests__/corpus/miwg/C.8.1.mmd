@@ -1,0 +1,50 @@
+%% BPMN MIWG reference model C.8.1, CC BY 3.0, rewritten as text. See README.md.
+bpmn-beta
+pool p1 "Vacation Request" {
+  start s2 "Vacation Request Received"
+  task:service t3 "Fetch Vacation Information"
+  task:rule t4 "Vacation Approval"
+  xor g5
+  end e6 "Vacation Refused Automatically"
+  task:send t7 "Notify Employee of Refusal"
+  task:user t8 "Manually Approve Vacation"
+  task:send t9 "Notify Employee of Approval"
+  end e10 "Vacation Approved Automatically"
+  end e11 "Vacation Approved by Manager"
+  xor g12
+  task:send t13 "Notify Employee of Approval"
+  task:send t14 "Notify Employee of Refusal"
+  end e15 "Vacation Refused by Manager"
+  task:service t16 "Update Remaining Vacation"
+  task:service t17 "Update Remaining Vacation"
+  end e18 "Employee not found"
+  boundary:error b19 on t3
+  data d20 "Current Vacation Status"
+  data:input d21 "Employee Badge Number"
+  data:input d22 "From"
+  data:input d23 "To"
+  data:output d24 "Vacation Approval"
+  data:output d25 "Reason"
+  s2 --> t3
+  t4 --> g5
+  g5 ==> t7: "Refused"
+  t7 --> e6
+  g5 --> t8: "Manual Validation Required"
+  g5 --> t9: "Approved"
+  t9 --> t16
+  t8 --> g12
+  g12 --> t13: "Approved"
+  g12 ==> t14: "Refused"
+  t14 --> e15
+  t16 --> e10
+  t13 --> t17
+  t17 --> e11
+  b19 --> e18
+  t3 --> t4
+}
+d21 ..> t3
+t3 ..> d20
+d22 ..> t4
+d23 ..> t4
+t4 ..> d24
+t4 ..> d25

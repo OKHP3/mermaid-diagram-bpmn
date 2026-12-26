@@ -22,7 +22,7 @@ const VERSION_LADDER: VersionStep[] = [
     status: "done",
     deliverables: [
       "Hand-written parser with stack-based pool/lane block parsing",
-      "SVG renderer in React — all BPMN shape types, bpmn-* CSS classes",
+      "SVG renderer in React for the shapes of that version, with bpmn-* CSS classes",
       "getStyles() — theme-aware CSS injected into SVG <defs>",
       "layoutGraph() — flat + pool/lane-aware layout modes",
       "Playground, DSL Reference, Architecture pages",
@@ -35,7 +35,7 @@ const VERSION_LADDER: VersionStep[] = [
     title: "BP-SKILL pilot — 4 skills",
     status: "done",
     deliverables: [
-      "4 okhp3-* skills with full SKILL.md content (process-discovery, process-narrative, bpmn-for-mermaid, mermaid-theme-builder)",
+      "4 okhp3-* skills with full SKILL.md content (process-discovery, process-narrative, bpmn-for-mermaid, mermaid-theme-builder), since replaced",
       "context/ variable layer — 9 context template files with YAML frontmatter",
       "GitHub repository scaffolded (OKHP3/mermaid-diagram-bpmn)",
     ],
@@ -54,7 +54,7 @@ const VERSION_LADDER: VersionStep[] = [
       "Documentation rewrite: README, AGENTS, 6 docs/ files",
       "GitHub Pages deployment workflow",
       "bp_skill_version: \"0.3.0\" across all 15 source SKILL.md files",
-      "okhp3-* skills deprecated in frontmatter",
+      "The 4 V0.2 pilot skills deprecated in frontmatter, and since removed",
       "Version checklist published at docs/version-checklist.md",
     ],
   },
@@ -66,7 +66,8 @@ const VERSION_LADDER: VersionStep[] = [
       "Interactive pipeline diagram — click any skill to navigate to its detail page",
       "PNS.md lifecycle advancement shown per skill in Walkthrough table",
       "Purchase-approval worked example tracing all 15 skills end-to-end",
-      "Skill dependency flow diagram surfaced on the Architecture page",
+      "Skill dependency flow diagram on the Architecture page (today it is on the Process skills page, /skills)",
+      "bp_skill_version 0.4.0 across the skill files (they read 0.3.0)",
     ],
   },
   {
@@ -86,11 +87,11 @@ const VERSION_LADDER: VersionStep[] = [
     status: "done",
     shippedDate: "2026-08-04",
     deliverables: [
-      "Mermaid 13 registration, parsing, custom layout, SVG and process text",
-      "Theme variable binding — getStyles() reads live Mermaid themeVariables at render time (FR-018)",
+      "Plugin registration, parsing, custom layout, SVG and process text (moved to Mermaid 13 on 2026-12-22)",
+      "Colors follow the Mermaid host theme (FR-018)",
       "Plugin entry point exported from @okhp3/mermaid-diagram-bpmn package (npm publication tracked in V0.9)",
       "Host demo page (/mermaid-host-demo) — live Mermaid-rendered bpmn-beta output, no securityLevel:loose",
-      "Deferred from V0.6; completed narrowly in V0.9 via native-ESM CDN proof for the pinned Mermaid/plugin pair. Legacy <script> loading and arbitrary versions remain unsupported",
+      "Deferred from V0.6; completed narrowly in V0.9 via native-ESM CDN proof for the pinned Mermaid/plugin pair. Version 0.2.0 also has a script-tag file and a lazy entry",
     ],
   },
   {
@@ -99,9 +100,9 @@ const VERSION_LADDER: VersionStep[] = [
     status: "planned",
     deliverables: [
       "Confirm syntax and distribution with the existing upstream BPMN effort before a parser migration",
-      "Error recovery — invalid lines produce a diagnostic, not a crash",
-      "Parser snapshot + visual regression test suite",
-      "LSP support: hover, completion, and diagnostics in VS Code",
+      "Error recovery: invalid lines produce a diagnostic, not a crash (done)",
+      "Parser snapshot and visual regression tests (done)",
+      "LSP support: hover, completion, and diagnostics in VS Code (the editor facet exists in source; a VS Code setup is not verified)",
     ],
   },
   {
@@ -109,11 +110,11 @@ const VERSION_LADDER: VersionStep[] = [
     title: "Quality gates",
     status: "planned",
     deliverables: [
-      "BPMN 2.0.2 Descriptive Conformance Sub-Class element matrix published",
+      "Coverage of the BPMN 2.0.2 Descriptive sub-class published element by element (done)",
       "WCAG 2.1 AA accessibility audit on all rendered SVG output",
-      "Bundle size baseline documented; dependency audit — no critical CVEs",
+      "Bundle size baseline documented; dependency audit with no critical CVEs (done)",
       "LLM benchmark prompts tested across ChatGPT, Claude, Gemini for bpmn-beta generation accuracy",
-      "CONTRIBUTING.md, SECURITY.md, CODE_OF_CONDUCT.md added",
+      "CONTRIBUTING.md, SECURITY.md, CODE_OF_CONDUCT.md added (done)",
     ],
   },
   {
@@ -132,7 +133,7 @@ const VERSION_LADDER: VersionStep[] = [
         {" engaged with prototype link"}
       </>,
       "BP-SKILL suite listed in public Agent Skills registries",
-      "Comparison matrix: bpmn-beta vs. PlantUML, bpmn.io, Visio, Mermaid flowchart",
+      "Comparison matrix: bpmn-beta vs. DFKI #7699, @derari, PlantUML, Mermaid flowchart",
     ],
   },
   {
@@ -169,52 +170,39 @@ const VERSION_STATUS_CONFIG: Record<VersionStatus, { label: string; pill: string
 // ─── MVP Scope / Deferred ──────────────────────────────────────────────────────
 
 const MVP_SCOPE = [
-  "Start events",
-  "End events",
-  "Generic tasks",
-  "User tasks",
-  "Service tasks",
-  "Script tasks",
-  "Receive tasks",
-  "Send tasks",
-  "Exclusive gateways (XOR)",
-  "Parallel gateways (AND)",
-  "Inclusive gateways (OR)",
-  "Sequence flows",
-  "Conditional sequence flow labels",
-  "Default sequence flow marker",
-  "Pools",
-  "Lanes (one-level)",
+  "Start and end events",
+  "Intermediate and throwing events",
+  "Boundary events",
+  "Event triggers",
+  "Plain and typed tasks",
+  "Sub-processes (collapsed and expanded)",
+  "Call activities (of a process or a task)",
+  "Loop, multi-instance and compensation markers",
+  "Exclusive, parallel and inclusive gateways",
+  "Event-based and complex gateways",
+  "Sequence, conditional and default flows",
   "Message flows",
-  "Accessibility title (accTitle)",
-  "Accessibility description (accDescr)",
-  "Theme-aware SVG styling via getStyles()",
-  "Auto left-to-right layout",
-  "Pool/lane-aware layout",
+  "Associations",
+  "Data objects and data stores",
+  "Text annotations and groups",
+  "Pools and lanes (one level)",
+  "Titles and accessibility text",
+  "Errors with line and column",
+  "Colors from the Mermaid theme",
+  "Column layout with routed connectors",
 ];
 
 const DEFERRED = [
-  "Intermediate events",
-  "Timer / message / error markers",
-  "Call activities",
-  "Collapsed subprocesses",
-  "Event-based gateways",
-  "Boundary events",
   "Event subprocesses",
   "Transaction subprocesses",
-  "Multi-instance markers",
-  "Compensation behavior",
-  "Data objects and data stores",
-  "Text annotations",
-  "Associations",
-  "Groups",
+  "Ad-hoc subprocesses",
   "Correlation keys",
-  "Complex gateway",
+  "Nested lanes",
+  "Vertical layout",
   "Choreography diagrams",
   "Conversation diagrams",
   "BPMN XML import / export",
   "Full BPMN 2.0 execution semantics",
-  "Deeply nested lanes",
 ];
 
 const GITHUB_ISSUE_BASE = "https://github.com/mermaid-js/mermaid/issues/";
@@ -290,7 +278,7 @@ const CONTRIBUTION_STEPS: { n: string; title: string; body: React.ReactNode; sta
     n: "05",
     title: "Agree on the core parser path",
     status: "pending",
-    body: "Keep the existing parser for the external plugin. Coordinate with Mermaid #8160 and #7699 before a core migration. Current guidance targets Chevrotain next to the diagram; verify corpus parity and diagnostics before replacing the parser.",
+    body: "Keep the existing parser for the external plugin. Coordinate with Mermaid #9252 and #7699 before a core migration. Guidance recorded before Mermaid 13 pointed to Chevrotain, so confirm it again; verify corpus parity and diagnostics before replacing the parser.",
   },
   {
     n: "06",
@@ -302,19 +290,19 @@ const CONTRIBUTION_STEPS: { n: string; title: string; body: React.ReactNode; sta
     n: "07",
     title: "Harden quality gates",
     status: "pending",
-    body: "Add parser tests, renderer snapshots, visual regression tests, invalid syntax fixtures, and accessibility checks. Formalize pool/lane/message-flow validation. Document bundle size and dependency posture. Pass all Mermaid quality standards.",
+    body: "Parser tests, renderer snapshots, pixel comparison in CI and message-flow warnings exist. Still to do: an accessibility audit and a review against Mermaid quality standards.",
   },
   {
     n: "08",
     title: "Polish commercial readiness",
     status: "pending",
-    body: "Add a demo GIF or screenshots. Add export-to-SVG/PNG download. Improve layout determinism. Add comparison matrix against PlantUML, bpmn.io, flowchart, and Visio. Engage Mermaid community on issue #7699 with prototype link.",
+    body: "Add a demo GIF or screenshots. Add PNG download next to SVG export. Keep the comparison page current, including the first-party proposal in Mermaid issue #9252.",
   },
   {
     n: "09",
     title: "Propose upstream inclusion",
     status: "pending",
-    body: "Coordinate with the existing BPMN PR series under #8160 on syntax and core-versus-external distribution before proposing a separate core contribution. Maintainer acceptance remains unverified.",
+    body: "Coordinate with the first-party proposal in Mermaid #9252 (the earlier tracker #8160 is closed) on syntax and core-versus-external distribution before proposing a separate core contribution. Maintainer acceptance remains unverified.",
   },
 ];
 
@@ -330,44 +318,44 @@ const READINESS_STEPS: ReadinessStep[] = [
   {
     icon: GitBranch,
     title: "Parser",
-    current: "Hand-written line parser with stack-based block parsing for pools and lanes.",
-    target: "A formal parser following current maintainer direction, with corpus parity and useful diagnostics. Current core guidance targets Chevrotain.",
+    current: "Hand-written parser. Every line is read or reported with line and column, in one pass.",
+    target: "A formal parser following current maintainer direction, with corpus parity and useful diagnostics. Guidance recorded before Mermaid 13 pointed to Chevrotain.",
     status: "experimental",
   },
   {
     icon: Database,
     title: "DiagramDB",
-    current: "BpmnDb class with typed add/get API — nodes, flows, pools, lanes, accessibility metadata.",
-    target: "Stable public API surface, frozen before upstream proposal. Must match Mermaid's internal DiagramDB contract.",
+    current: "BpmnDb class with typed add/get API: nodes, flows, pools, lanes, groups, accessibility metadata.",
+    target: "Stable public API surface, frozen before an upstream proposal.",
     status: "experimental",
   },
   {
     icon: Puzzle,
-    title: "Mermaid External Diagram API",
-    current: "The source adapter supports Mermaid 13 SVG and process text. The published npm 0.1.1 package uses the legacy API.",
+    title: "Mermaid plugin API",
+    current: "The plugin draws SVG and process text on Mermaid 13. Version 0.2.0 is on npm. Version 0.1.1 uses the legacy API and fails on Mermaid 13.",
     target: "Upstream core inclusion — formal PR to mermaid-js/mermaid proposing bpmn-beta as a native diagram type (V1.0 target).",
     status: "done",
   },
   {
     icon: Palette,
-    title: "Theme integration via getStyles()",
-    current: "Theme variable binding complete (V0.6) — getStyles() reads live Mermaid themeVariables at render time, not a static fallback. Verified via bpmn-plugin-integration.test.ts FR-018 describe block.",
+    title: "Theme integration",
+    current: "The plugin takes its colors from the Mermaid host theme. Verified in bpmn-plugin-integration.test.ts.",
     target: "Full upstream theme contract — align token names with Mermaid's documented themeVariables API before upstream PR.",
     status: "done",
   },
   {
     icon: Shield,
-    title: "Parser-enforced BPMN domain rules",
-    current: "Parser accepts any syntactically valid line. No semantic validation (e.g. gateway fan-in/fan-out rules).",
-    target: "Meaningful errors for invalid BPMN patterns. Gateway rules, event lifecycle constraints, lane membership.",
-    status: "planned",
+    title: "BPMN domain rules",
+    current: "Disallowed triggers and broken references are errors. Flow rules, such as a sequence flow between pools, are warnings.",
+    target: "Review of the rules by BPMN practitioners.",
+    status: "experimental",
   },
   {
     icon: AlignVerticalJustifyStart,
-    title: "Deterministic pool/lane layout",
-    current: "Heuristic topological layout per lane. Cross-lane flow ordering is approximate. Pool widths may not align.",
-    target: "Constraint-based layout that aligns pool widths, respects cross-lane dependencies, routes message flows around pool boundaries.",
-    status: "planned",
+    title: "Pool and lane layout",
+    current: "One column grid across pools and lanes, connectors routed around shapes, wrapped labels.",
+    target: "Evidence from larger real-world diagrams. Vertical layout is not supported.",
+    status: "done",
   },
 ];
 
@@ -380,12 +368,12 @@ const STATUS_CONFIG = {
   experimental: {
     icon: FlaskConical,
     label: "Experimental",
-    pill: "text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800",
+    pill: "text-amber-800 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800",
   },
   planned: {
     icon: Clock,
     label: "Planned",
-    pill: "text-primary/80 bg-primary/8 border-primary/25",
+    pill: "text-primary bg-primary/8 border-primary/25",
   },
 };
 
@@ -397,9 +385,8 @@ export default function Roadmap() {
           MVP Scope & Roadmap
         </h1>
         <p className="mt-2 text-sm text-muted-foreground max-w-2xl leading-relaxed">
-          The v1 proof-of-concept targets a minimal vertical slice — enough to validate the DSL,
-          the rendering model, and the Mermaid integration path. Deferred features are explicitly named
-          to avoid scope creep and to set clear expectations with contributors and users.
+          The language covers a documented BPMN 2.0 descriptive subset. Deferred features are named
+          so contributors and users know what to expect. This is version 0.2.0. Version 0.1.1 covers less.
         </p>
       </div>
 
@@ -470,7 +457,7 @@ export default function Roadmap() {
                       {step.deliverables.map((d, j) => (
                         <li key={j} className="flex items-start gap-2 text-xs text-muted-foreground leading-relaxed">
                           <span className="shrink-0 mt-1.5 w-1 h-1 rounded-full bg-muted-foreground/30" />
-                          {d}
+                          <span className="min-w-0">{d}</span>
                         </li>
                       ))}
                     </ul>
@@ -487,7 +474,7 @@ export default function Roadmap() {
         <div className="rounded-lg border border-border overflow-hidden">
           <div className="px-4 py-3 border-b border-border bg-accent/30">
             <p className="text-sm font-semibold text-foreground" data-testid="heading-in-scope">In scope — v1 MVP</p>
-            <p className="text-xs text-muted-foreground mt-0.5">{MVP_SCOPE.length} elements targeted</p>
+            <p className="text-xs text-muted-foreground mt-0.5">{MVP_SCOPE.length} element groups read and drawn by the current source</p>
           </div>
           <ul className="divide-y divide-border">
             {MVP_SCOPE.map(item => (
@@ -527,9 +514,8 @@ export default function Roadmap() {
           requiring them to understand BPMN's full execution model or XML interchange format.
         </p>
         <p className="text-xs text-muted-foreground leading-relaxed mt-2">
-          Features are deferred, not abandoned. Each item in the deferred list has a natural implementation
-          order. Intermediate events and subprocesses come next after the base pool/lane/flow set stabilizes.
-          Execution semantics are a separate effort and may never be in scope for a Mermaid diagram type.
+          Missing features are named so nobody has to guess. Each needs a decision-log entry before work
+          starts. Execution semantics are a separate effort and may never be in scope for a Mermaid diagram type.
         </p>
       </div>
 
@@ -565,7 +551,7 @@ export default function Roadmap() {
                     <p className="text-xs text-muted-foreground leading-relaxed">{step.current}</p>
                   </div>
                   <div className="px-4 py-3">
-                    <p className="forge-eyebrow mb-1.5 text-primary/60" style={{ fontSize: "0.6rem" }}>Target (contribution-ready)</p>
+                    <p className="forge-eyebrow mb-1.5 text-primary" style={{ fontSize: "0.6rem" }}>Target (contribution-ready)</p>
                     <p className="text-xs text-foreground leading-relaxed">{step.target}</p>
                   </div>
                 </div>

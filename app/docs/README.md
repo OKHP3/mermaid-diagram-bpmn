@@ -1,8 +1,8 @@
 # BPMN for Mermaid — bpmn-beta Diagram Type Proposal
 
-> **Status:** Prototype / Proof-of-concept — DSL unstable. Not full BPMN 2.0. No BPMN XML. No bpmn-js runtime.
+> **Status:** Contributor prototype. DSL unstable before 1.0. A documented BPMN 2.0 descriptive subset. No BPMN XML. No bpmn-js runtime.
 
-A Mermaid-native diagram type for business process modeling. Text-first, version-controllable, Markdown-compatible. Write BPMN the way you write flowcharts — then commit it.
+An external Mermaid diagram type for business process modeling. Text-first, version-controllable, Markdown-compatible. Write BPMN the way you write flowcharts, then commit it.
 
 ---
 
@@ -23,7 +23,7 @@ A Mermaid-native diagram type for business process modeling. Text-first, version
 **Project type:** Open-source contribution concept, Mermaid diagram-type proposal, BPMN 2.0 descriptive subset renderer  
 **Repo:** [OKHP3/mermaid-diagram-bpmn](https://github.com/OKHP3/mermaid-diagram-bpmn)  
 **Live playground:** [okhp3.github.io/mermaid-diagram-bpmn](https://okhp3.github.io/mermaid-diagram-bpmn/)  
-**Status:** Concept capture → convergence phase  
+**Status:** 0.2.0 on npm, before 1.0  
 **Created:** 2026-05-05
 
 ### Primary thesis
@@ -34,7 +34,7 @@ Mermaid has a material diagram-type gap: BPMN 2.0 is not represented as a native
 
 BPMN is one of the standard visual languages for business process modeling. It sits directly in the overlap between enterprise architecture, process capture, workflow automation, and AI-assisted diagramming.
 
-Mermaid already supports many diagram types, including recent beta additions such as Venn and Ishikawa. BPMN is conspicuously absent. That absence creates a contribution opportunity: a text-first, version-controllable BPMN notation that fits Markdown, GitHub, Notion, documentation portals, architecture repositories, and AI-generated process artifacts.
+Mermaid already supports many diagram types, including recent beta additions such as Venn and Ishikawa. BPMN is conspicuously absent. That absence creates a contribution opportunity: a text-first, version-controllable BPMN notation that fits Markdown, documentation portals, architecture repositories, and AI-generated process artifacts.
 
 ### Strategic positioning
 
@@ -51,9 +51,9 @@ Lead with:
 
 ## v1 scope (topline)
 
-**In scope:** start/end events, core tasks (generic, user, service, script, receive, send), common gateways (XOR, AND, OR), sequence flows, conditional/default flows, message flows, pools, one-level lanes, `accTitle`/`accDescr`, theme-aware SVG.
+**In scope:** events with triggers (start, intermediate, throw, boundary, end), task types, sub-processes, call activities, loop, multi-instance and compensation markers, gateways (XOR, AND, OR, event-based, complex), sequence, conditional, default and message flows, associations, data, annotations, groups, pools, one-level lanes, `accTitle`/`accDescr`, theme-aware SVG. See [conformance.md](./conformance.md).
 
-**Deferred:** intermediate events, boundary events, event subprocesses, transactions, choreography, conversation diagrams, BPMN XML import/export, full execution semantics, multi-instance markers, compensation, data objects/stores, groups, deep nested lanes.
+**Not included:** event sub-processes, transactions, choreography, conversation diagrams, BPMN XML import/export, execution semantics, nested lanes.
 
 ---
 
@@ -61,7 +61,7 @@ Lead with:
 
 1. Engage on existing Mermaid BPMN issues (#7699, #2623, #660).
 2. Publish a scoped `bpmn-beta` DSL proposal.
-3. Build an external Mermaid diagram plugin (`registerExternalDiagrams()`).
+3. Build an external Mermaid diagram plugin (`registerPlugins()` on Mermaid 13).
 4. Document supported BPMN elements and deferred features.
 5. Collect examples, feedback, and usage.
 6. Harden parser, renderer, layout, accessibility, styles, and tests.

@@ -15,6 +15,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { parse } from '../bpmn-parser';
+import { BPMN_EXAMPLES } from '../bpmn-examples';
 import { lint } from '../bpmn-lint';
 import type { LintWarning } from '../bpmn-lint';
 
@@ -28,84 +29,24 @@ function warningCodes(source: string) {
   return lintSource(source).map((w) => w.code);
 }
 
-// ── POOL_NO_LANES ─────────────────────────────────────────────────────────────
+// ── The examples ──────────────────────────────────────────────────────────────
 
-describe('lint rule: POOL_NO_LANES', () => {
-  const POOL_WITH_NO_LANES = `bpmn-beta
-pool p1 "Procurement" {
-  start s1 "Start"
-  task t1 "Order"
-  end e1 "Done"
-  s1 --> t1
-  t1 --> e1
-}`;
-
-  const POOL_WITH_ONE_LANE = `bpmn-beta
-pool p1 "Procurement" {
-  lane l1 "Buyer" {
-    start s1 "Start"
-    task t1 "Order"
-    end e1 "Done"
+it('has nothing to say about the canonical examples', () => {
+  for (const example of BPMN_EXAMPLES) {
+    expect(lintSource(example.source).map((w) => w.message), example.name).toEqual([]);
   }
-  s1 --> t1
-  t1 --> e1
-}`;
+});
 
-  const TWO_POOLS_ONE_EMPTY = `bpmn-beta
-pool p1 "Pool A" {
-  lane l1 "Lane" {
-    start s1 "Start"
-    end e1 "Done"
-  }
-  s1 --> e1
+it('accepts a pool without lanes, with or without its process', () => {
+  expect(warningCodes(`bpmn-beta
+pool shop "Shop" {
+  start s1 "Order received"
+  task t1 "Pack"
+  end e1 "Sent"
+  s1 --> t1 --> e1
 }
-pool p2 "Pool B" {
-  task t1 "Task"
-}`;
-
-  it('emits POOL_NO_LANES when a pool has no lane declarations', () => {
-    const warnings = lintSource(POOL_WITH_NO_LANES);
-    expect(warnings.some((w) => w.code === 'POOL_NO_LANES')).toBe(true);
-  });
-
-  it('warning message mentions the pool label', () => {
-    const warnings = lintSource(POOL_WITH_NO_LANES);
-    const w = warnings.find((w) => w.code === 'POOL_NO_LANES');
-    expect(w?.message).toContain('Procurement');
-  });
-
-  it('warning carries the pool id in nodeId', () => {
-    const warnings = lintSource(POOL_WITH_NO_LANES);
-    const w = warnings.find((w) => w.code === 'POOL_NO_LANES');
-    expect(w?.nodeId).toBe('p1');
-  });
-
-  it('warning carries the source line of the laneless pool', () => {
-    const warnings = lintSource(POOL_WITH_NO_LANES);
-    const w = warnings.find((w) => w.code === 'POOL_NO_LANES');
-    expect(w?.sourceLine).toBe(2);
-  });
-
-  it('no POOL_NO_LANES warning when pool has at least one lane', () => {
-    expect(warningCodes(POOL_WITH_ONE_LANE)).not.toContain('POOL_NO_LANES');
-  });
-
-  it('only the empty pool generates a warning when one pool has lanes and one does not', () => {
-    const warnings = lintSource(TWO_POOLS_ONE_EMPTY);
-    const poolWarnings = warnings.filter((w) => w.code === 'POOL_NO_LANES');
-    expect(poolWarnings).toHaveLength(1);
-    expect(poolWarnings[0].nodeId).toBe('p2');
-  });
-
-  it('no POOL_NO_LANES warning when there are no pools at all', () => {
-    const src = `bpmn-beta
-start s1 "Start"
-task t1 "Task"
-end e1 "End"
-s1 --> t1
-t1 --> e1`;
-    expect(warningCodes(src)).not.toContain('POOL_NO_LANES');
-  });
+pool customer "Customer"
+customer ~~> s1`)).toEqual([]);
 });
 
 // ── GATEWAY_SINGLE_OUTFLOW ────────────────────────────────────────────────────
@@ -169,6 +110,33 @@ g2 --> e1`;
     const warnings = lintSource(GW_ONE_OUTFLOW);
     const w = warnings.find((w) => w.code === 'GATEWAY_SINGLE_OUTFLOW');
     expect(w?.sourceLine).toBe(3);
+  });
+
+  it('no GATEWAY_SINGLE_OUTFLOW for a gateway that joins several paths into one', () => {
+    for (const gateway of ['xor', 'and', 'or']) {
+      expect(warningCodes(`bpmn-beta
+start s1
+${gateway} split "Split"
+task t1 "A"
+task t2 "B"
+${gateway} join "Join"
+end e1
+s1 --> split
+split --> t1 --> join
+split --> t2 --> join
+join --> e1`)).toEqual([]);
+    }
+  });
+
+  it('counts sequence flows only', () => {
+    expect(warningCodes(`bpmn-beta
+start s1
+xor g1 "Which?"
+task t1
+end e1
+note n1 "Ask finance"
+s1 --> g1 --> t1 --> e1
+g1 --- n1`)).toEqual(['GATEWAY_SINGLE_OUTFLOW']);
   });
 
   it('no GATEWAY_SINGLE_OUTFLOW when gateway has 2 outgoing flows', () => {

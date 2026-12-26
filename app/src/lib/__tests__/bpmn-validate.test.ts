@@ -201,27 +201,23 @@ t1 --> e1`;
     expect(errorCodes(src)).not.toContain('ORPHAN_NODE');
   });
 
-  it('message flows do not count as connectivity for orphan detection', () => {
-    // A node connected only via a message flow (~~>) is still orphaned in terms
-    // of the process path.
+  it('counts every kind of connector, messages included', () => {
     const src = `bpmn-beta
-pool p1 "Pool A" {
-  start s1 "Start"
-  task t1 "Task"
-  task t2 "Orphan"
-  end e1 "End"
-  s1 --> t1
-  t1 --> e1
+pool customer "Customer" {
+  task c1 "Send order"
 }
-pool p2 "Pool B" {
-  task t3 "Receiver"
-  end e2 "Done"
-  t3 --> e2
+pool shop "Shop" {
+  start:message s1 "Order received"
+  task t1 "Pack"
+  end e1 "Sent"
+  s1 --> t1 --> e1
 }
-t1 ~~> t3`;
-    // t2 is orphaned even though t1 has a message flow going out
-    const errs = errorsWithCode(src, 'ORPHAN_NODE');
-    expect(errs.some(e => e.nodeId === 't2')).toBe(true);
+c1 ~~> s1`;
+    expect(errorCodes(src)).toEqual([]);
+  });
+
+  it('lets a note stand on its own', () => {
+    expect(errorCodes(`${VALID_LINEAR}\nnote n1 "Draft for review"`)).toEqual([]);
   });
 
   it('error line matches the physical source line of the orphaned node', () => {
@@ -232,11 +228,6 @@ t1 ~~> t3`;
   });
 
   it('no ORPHAN_NODE for an intermediate event wired to a task via an association flow', () => {
-    // Intermediate events attached to a task (e.g. boundary error events) use
-    // association flows in the DB.  They have no sequence inflow/outflow of their
-    // own and were wrongly flagged as orphans before CONNECTIVITY_KINDS was
-    // introduced.  Build the DB directly since the parser has no association
-    // flow token yet.
     const db = new BpmnDb();
     db.addNode({ id: 's1', kind: 'event', position: 'start', label: 'Start' });
     db.addNode({ id: 't1', kind: 'task', label: 'Review' });
@@ -261,21 +252,100 @@ t1 --- n1`;
     const orphans = errorsWithCode(src, 'ORPHAN_NODE');
     expect(orphans.some(e => e.nodeId === 'n1')).toBe(false);
   });
+});
 
-  it('a node connected only via message flow (not association) is still an orphan', () => {
-    // Regression guard: message flows still do not count for orphan connectivity.
-    // Only association flows were promoted by CONNECTIVITY_KINDS.
-    const db = new BpmnDb();
-    db.addNode({ id: 's1', kind: 'event', position: 'start', label: 'Start' });
-    db.addNode({ id: 't1', kind: 'task', label: 'Task' });
-    db.addNode({ id: 'e1', kind: 'event', position: 'end', label: 'End' });
-    db.addNode({ id: 'iso', kind: 'task', label: 'Isolated' });
-    db.addFlow({ id: 'f1', source: 's1', target: 't1', kind: 'sequence' });
-    db.addFlow({ id: 'f2', source: 't1', target: 'e1', kind: 'sequence' });
-    db.addFlow({ id: 'f3', source: 't1', target: 'iso', kind: 'message' });
-    const orphans = validate(db).filter(e => e.code === 'ORPHAN_NODE');
-    // 'iso' has only a message inflow — still counted as an orphan
-    expect(orphans.some(e => e.nodeId === 'iso')).toBe(true);
+// ── Default flows ─────────────────────────────────────────────────────────────
+
+describe('validation rule: default flows', () => {
+  const FROM = (source: string, ...flows: string[]) => `bpmn-beta\nstart s1\n${source}\ntask a\ntask b\nend e1\n${flows.join('\n')}\na --> e1\nb --> e1`;
+
+  it('warns when the default flow is the only way out', () => {
+    const errors = errorsWithCode(FROM('task t1 "Check"', 's1 --> t1', 't1 ==> a', 's1 --> b'), 'DEFAULT_FLOW_ALONE');
+    expect(errors).toMatchObject([{ line: 8, message: expect.stringContaining('"Check"') }]);
+  });
+
+  it('accepts a default flow beside another path', () => {
+    for (const source of ['task t1', 'xor t1', 'or t1', 'complex t1', 'call t1']) {
+      expect(errorCodes(FROM(source, 's1 --> t1', 't1 --> a: "yes"', 't1 ==> b: "otherwise"')), source).toEqual([]);
+    }
+  });
+
+  it('warns where nothing is chosen by condition', () => {
+    for (const source of ['and t1', 'intermediate t1']) {
+      expect(errorCodes(FROM(source, 's1 --> t1', 't1 --> a', 't1 ==> b')), source).toEqual(['DEFAULT_FLOW_NOT_ALLOWED']);
+    }
+    expect(errorCodes(FROM('event-gateway t1', 's1 --> t1', 't1 --> a', 't1 ==> b'))).toContain('DEFAULT_FLOW_NOT_ALLOWED');
+  });
+});
+
+// ── What may connect to what ──────────────────────────────────────────────────
+
+describe('validation rules: what may connect to what', () => {
+  const POOLS = (a: string, b: string) => `bpmn-beta\npool p {\n${a}\n}\npool q {\n${b}\n}\na ~~> b`;
+
+  it('treats everything outside the pools as one participant', () => {
+    expect(errorCodes('bpmn-beta\ntask a\ntask b\na ~~> b')).toEqual(['MESSAGE_FLOW_SAME_POOL']);
+    expect(errorCodes('bpmn-beta\ntask a\npool p {\ntask b\n}\na --> b')).toEqual(['CROSS_POOL_SEQUENCE_FLOW']);
+    expect(errorCodes('bpmn-beta\ntask a\npool p {\ntask b\n}\na ~~> b')).toEqual([]);
+  });
+
+  it('knows which boundary events BPMN allows (table 10.90)', () => {
+    const on = (host: string, event: string, ...flows: string[]) => errorCodes(['bpmn-beta', `${host} h`, `boundary${event} b on h`, 'task x', 'h --> x', ...flows].join('\n'));
+    expect(on('task', ':timer', 'b --> x')).toEqual([]);
+    expect(on('task', '', 'b --> x')).toEqual(['BOUNDARY_EVENT_MISUSED']);
+    expect(on('task', ':cancel', 'b --> x')).toEqual(['BOUNDARY_EVENT_MISUSED']);
+    expect(on('subprocess', ':cancel', 'b --> x')).toEqual([]);
+    expect(on('task', ':compensation', 'b --> x')).toEqual(['BOUNDARY_EVENT_MISUSED']);
+    expect(on('task', ':compensation', 'b --- x')).toEqual([]);
+  });
+
+  it('keeps a compensation activity out of the flow (10.7.1)', () => {
+    const undo = (...flows: string[]) => errorCodes(['bpmn-beta', 'task a', 'boundary:compensation b on a', 'task u "Undo" compensation', 'task z', 'a --> z', ...flows].join('\n'));
+    expect(undo('b ..> u')).toEqual([]);
+    expect(undo('b ..> u', 'u --> z')).toEqual(['COMPENSATION_IN_FLOW']);
+    expect(undo('b ..> u', 'a --> u')).toEqual(['COMPENSATION_IN_FLOW']);
+  });
+
+  it('names the border a sequence flow crosses', () => {
+    const crossing = (block: string) => validate(parse(`bpmn-beta\n${block} s {\n  task a\n}\ntask b\na --> b`)).find(({ code }) => code === 'FLOW_CROSSES_SUBPROCESS')?.message;
+    expect(crossing('subprocess')).toContain('Connect the sub-process itself');
+    expect(crossing('call')).toContain('Connect the call itself');
+  });
+
+  it('lets events send and receive messages where BPMN does (table 7.4)', () => {
+    for (const [from, to] of [
+      ['task a', 'start:message b'], ['task a', 'intermediate:message b'], ['end:message a', 'task b'], ['throw:message a', 'task b'],
+      ['task a', 'task h\nboundary:message b on h\ntask x\nb --> x'], ['end:multiple a', 'start:multiple b'],
+    ]) {
+      expect(errorCodes(POOLS(from, to)).filter(code => code.startsWith('MESSAGE')), `${from} to ${to}`).toEqual([]);
+    }
+    for (const [from, to] of [
+      ['task a', 'start b'], ['task a', 'start:timer b'], ['task a', 'end:message b'], ['task a', 'throw:message b'],
+      ['start:message a', 'task b'], ['intermediate:message a', 'task b'], ['end a', 'task b'],
+    ]) {
+      expect(errorCodes(POOLS(from, to)).filter(code => code.startsWith('MESSAGE')), `${from} to ${to}`).toEqual(['MESSAGE_FLOW_ON_EVENT']);
+    }
+  });
+
+  it('keeps sequence and message flows away from data and notes', () => {
+    for (const artifact of ['data d1', 'store d1', 'note d1 "N"']) {
+      expect(errorCodes(`bpmn-beta\ntask t1\n${artifact}\nt1 --> d1`), artifact).toEqual(['FLOW_ON_ARTIFACT']);
+      expect(errorCodes(`bpmn-beta\ntask t1\n${artifact}\nt1 --- d1`), artifact).toEqual([]);
+    }
+    expect(errorCodes('bpmn-beta\ntask t1\ndata d1\nt1 ..> d1')).toEqual([]);
+  });
+
+  it('asks what happens after a boundary event', () => {
+    const after = (event: string, flow = '') => errorCodes(`bpmn-beta\ntask t1\ntask t2\n${event} on t1\nt1 --> t2${flow}`);
+    expect(after('boundary:timer b1')).toEqual(['BOUNDARY_EVENT_NO_OUTFLOW']);
+    expect(after('boundary:timer b1', '\nb1 --> t2')).toEqual([]);
+    expect(after('boundary:compensation b1')).toEqual([]);
+  });
+
+  it('wants an event after an event-based gateway (10.6.6)', () => {
+    const next = (target: string) => errorCodes(`bpmn-beta\nstart s1\nevent-gateway g1\n${target} a\nintermediate:timer b\nend e1\ns1 --> g1\ng1 --> a --> e1\ng1 --> b --> e1`);
+    for (const target of ['intermediate:message', 'task:receive']) expect(next(target), target).toEqual([]);
+    for (const target of ['task', 'throw:message', 'xor']) expect(next(target), target).toEqual(['EVENT_GATEWAY_TARGET']);
   });
 });
 

@@ -44,7 +44,7 @@ const FILES = [
   'assets/skill-skeleton-example.md',
   'evals/evals.json',
 ];
-for (const f of FILES) test(`exists: ${f}`, () => assert.ok(exists(f)));
+for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
 
 test('SKILL.md links every reference and asset file it names', () => {
   const content = read('SKILL.md');

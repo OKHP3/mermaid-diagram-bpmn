@@ -1,0 +1,60 @@
+bpmn-beta
+accTitle: Insurance Claim Handling
+accDescr: A policy holder files a claim. The insurer checks coverage, assesses the damage in a sub-process, pays through a separate payment process and sends a decision. A timer hands slow registrations to a supervisor. The bank is a participant whose process is not shown.
+
+pool customer "Policy Holder" {
+  start c1 "Loss Occurs"
+  task:send c2 "File Claim"
+  intermediate:message c3 "Decision Received"
+  end c4 "Claim Closed"
+  c1 --> c2 --> c3 --> c4
+}
+
+pool insurer "Insurer" {
+
+  lane desk "Claims Desk" {
+    start:message s1 "Claim Received"
+    task:user t1 "Register Claim and Check Coverage"
+    boundary:timer b1 "2 business days" on t1
+    data d1 "Claim Form"
+    xor g1 "Covered?"
+    task:send t2 "Send Decision Letter"
+    end:message e1 "Decision Sent"
+  }
+
+  lane adjuster "Adjuster" {
+    subprocess sp1 "Assess Damage" {
+      start a1
+      task:user a2 "Inspect Photos"
+      xor a3 "Clear?"
+      task:manual a4 "Visit Site"
+      end a5
+      a1 --> a2 --> a3
+      a3 --> a5: "yes"
+      a3 --> a4: "no"
+      a4 --> a5
+    }
+    task:rule t3 "Apply Payout Table"
+    note n1 "Payouts above 25,000 need a second adjuster"
+  }
+
+  lane supervisor "Supervisor" {
+    task:user t4 "Reassign Claim"
+    call c5 "Run Payment Process"
+  }
+
+  s1 --> t1 --> g1
+  b1 --> t4 --> t1
+  g1 --> sp1: "yes"
+  g1 ==> t2: "no"
+  sp1 --> t3 --> c5 --> t2 --> e1
+  d1 ..> t1
+  n1 --- t3
+}
+
+pool bank "Bank"
+
+%% Message flows between participants
+c2 ~~> s1: "claim"
+c5 ~~> bank: "payment order"
+e1 ~~> c3: "letter"

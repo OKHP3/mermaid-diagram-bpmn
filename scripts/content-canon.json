@@ -12,7 +12,7 @@
     "  app/src/lib/bpmn-plugin.ts and lib/bpmn-plugin/package.json respectively.",
     "  They do not live here — do not add them."
   ],
-  "testCount": 973,
-  "testCountUpdated": "2026-12-22",
+  "testCount": 1674,
+  "testCountUpdated": "2026-12-24",
   "bundleSizeCeilingKbGzip": 150
 }

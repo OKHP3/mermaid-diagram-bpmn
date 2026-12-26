@@ -27,11 +27,18 @@ not a current production guarantee.
 
 ## Current status
 
-The project is a working prototype and documentation site, not a finished npm
-plugin or BPMN execution platform.
+The project is a working prototype and documentation site, not a finished
+product or a BPMN execution platform. Version 0.2.0 is on npm and needs
+Mermaid 13. Version 0.1.1 uses the earlier Mermaid API and fails on Mermaid 13.
 
-- The parser, typed `BpmnDb`, layout engine, React SVG renderer, detector, and
-  source-level Mermaid adapter are present under `app/src/lib/`.
+- The parser, `BpmnDb`, validation, layout, router, scene, React renderer,
+  detector, and Mermaid plugin are present under `app/src/lib/`. Every source
+  line is read or reported (DEC-028). Both `bpmn-beta` spellings are read
+  (DEC-027). The element set follows DEC-026.
+- `bpmn-language.ts` is the editor facet for Mermaid's language service, shipped
+  as the package's `/language` entry. `bpmn-analyze.ts` is the diagnosis it
+  shares with the plugin. `bpmn-diagnose.ts` gives the playground and the intake
+  page every error and warning with its line.
 - The playground and documentation routes are present under `app/src/pages/`.
 - Guided process intake and agent handoff are available at `/intake`. The
   version 1 process bundle wraps the existing PIR 0.1 contract, scope, diagram
@@ -44,15 +51,15 @@ plugin or BPMN execution platform.
   externally prepared Notion snapshots and reported agent execution receipts;
   see `docs/session-bridge-pilot.md`. Live provider feeds and in-browser AI remain
   outside the implemented scope. Hash bindings detect mismatches, not authenticity.
-- Pools, lanes, message flows, task markers, gateways, accessibility metadata,
-  and multiple example diagrams are represented in the current source.
+- The public claim is always "a documented BPMN 2.0 descriptive subset". See
+  `app/docs/conformance.md`.
 - `app/src/lib/bpmn-plugin.ts` implements Mermaid's DOM-free DiagramPlugin API.
   It uses the host SVG writer and supports review text through the ASCII format.
   `app/src/lib/__tests__/bpmn-plugin-integration.test.ts` is a CI check
   which runs real `mermaid@13.0.0` against the canonical corpus. Both the
   application and packed consumer use strict mode. The browser example pairs
-  a pinned CDN host with the locally built module. The published 0.1.1 plugin
-  uses the legacy API. Check `docs/mermaid-compatibility.md` before making
+  a pinned CDN host with the locally built module. Version 0.1.1 uses the
+  legacy API. Check `docs/mermaid-compatibility.md` before making
   compatibility or publication claims.
 - The 15 source skills and five evaluation suites are present. Generated skill
   and context copies are present under `app/public/`.
@@ -61,16 +68,14 @@ plugin or BPMN execution platform.
 
 The following baseline notes describe the current repository state:
 
-- `node scripts/validate-skills.mjs` passes for the 15 core BP-SKILL packages
-  plus three supplemental/meta packages, and all nine context templates. The
-  separate `.agents/skills` validator passes for all 18 local packages.
-- All generated files (`pns-transitions-auto.ts`, `skill-deps-auto.ts`) are
-  confirmed up to date as of the 2026-08-04 baseline run.
+- `pnpm run skill:validate` checks the 15 core BP-SKILL packages, the
+  supplemental packages and the nine context templates. `pnpm run
+  skill:validate:agents` checks the `.agents/skills` packages.
+- `pnpm run check:generated` confirms that the generated data files are current.
 - The Pages deployment workflow (`deploy-gh-pages.yml`) runs typecheck, app
   tests, skill tests, and skill validation before the build step.
-- The full O1 verification suite passes on Linux: typecheck, app tests (390/390),
-  skill tests (196/196), check:generated, skill:validate (235/235), eval:run
-  (14/14), and build. See `docs/capability-ledger.md` for the baseline record.
+- Test counts and bundle sizes change. Run the commands below to see them.
+  `docs/capability-ledger.md` records dated baselines.
 
 Treat these as evidence-backed risks. Do not silently describe them as fixed.
 
@@ -110,11 +115,12 @@ app/                         React/Vite static application package
   public/                    static assets plus generated skill/context files
   scripts/generate-skill-files.mjs
                              generator for public skill and context files
+  scripts/pns-template.mjs   source of the blank PNS template
   .replit-artifact/artifact.toml
                              required Replit registration file
 scripts/                     root validation and packaging scripts package
   src/parse-yaml-minimal.mjs shared YAML helper used by root scripts
-skills/                      15 core BP-SKILL packages plus three supplemental/meta packages
+skills/                      15 core BP-SKILL packages plus supplemental ones
 context/                     nine source variable-layer templates
 evals/                       five evaluation suites
 docs/                        repository-level documentation
@@ -141,27 +147,30 @@ Preserve this application pipeline:
 ```text
 bpmn-beta text
   -> bpmn-detector.ts
-  -> bpmn-parser.ts
-  -> BpmnDb
-  -> bpmn-layout.ts
-  -> bpmn-renderer.tsx
-  -> SVG
+  -> bpmn-parser.ts        (BpmnDb, issues; bpmn-validate.ts warns)
+  -> bpmn-layout.ts        (bpmn-router.ts, bpmn-text.ts)
+  -> bpmn-scene.ts         (what every element looks like)
+  -> bpmn-plugin.ts (Mermaid SVG) or bpmn-renderer.tsx (playground SVG)
+
+bpmn-layout.ts -> bpmn-ascii.ts (the same arrangement in character cells, for the plugin's text format and the playground)
+
+bpmn-parser.ts -> bpmn-analyze.ts -> bpmn-plugin.ts and bpmn-language.ts (editors)
+                                  -> bpmn-diagnose.ts (playground and intake, with bpmn-lint.ts advice)
 ```
 
-The Mermaid adapter in `bpmn-plugin.ts` reuses the detector, parser, database,
-layout and shared geometry. It emits checked SVG primitives and text using a
-separate model and theme for each render. The React playground renderer and the
-Mermaid adapter are separate output paths over the same model pipeline.
+`bpmn-plugin.ts` is a DOM-free Mermaid 13 `DiagramPlugin`, registered with
+`mermaid.registerPlugins([bpmnPlugin])`. It and the React renderer draw the same
+scene, so a shape is changed in one place.
 
-The parser source and the formal DSL reference are the authorities for syntax:
+The authorities for syntax are:
 
+- `app/docs/dsl-spec.md`
 - `app/src/lib/bpmn-parser.ts`
-- `app/standards/bpmn-beta-standard.md`
-- `app/standards/parser-safety-checklist.md`
+- `app/standards/bpmn-beta-standard.md` and `app/standards/parser-safety-checklist.md` for engineering rules
 
-Use syntax such as `task:user t1 "Review Request"`, `start s1`, and
-`flow t1 -> g1` only when it matches the current parser and standard. Do not
-introduce flowchart metadata syntax as bpmn-beta syntax.
+Use syntax such as `task:user t1 "Review Request"`, `start s1`, and `t1 --> g1`.
+Do not introduce flowchart metadata syntax as bpmn-beta syntax. Samples in the
+docs and site pages are checked by `app/src/__tests__/documented-samples.test.ts`.
 
 ## Technology and runtime
 
@@ -316,6 +325,29 @@ Generated or derived files that must not be hand-edited:
 - `app/public/bp-skill-readme.md`
 - `app/public/skill-dependency-flow.md`
 - `app/dist/`
+
+People and agents who want to use the platform, not change it, should read
+`docs/guide/` (start at `docs/guide/README.md`; agents at `docs/guide/agents.md`).
+Every complete example in the guide is parsed by `guide-examples.test.ts`, so
+update the guide when the syntax changes. The figures in `docs/guide/figures/`
+are rendered from `docs/guide/examples/` through the built plugin.
+The in-app guide at `/guide` reads the Workbench examples and
+`docs/guide/agent-tasks.json`. Keep the tasks, `docs/guide/workbench.md`,
+`docs/guide/agents.md` and `app/public/llms.txt` aligned with the intake
+and transcript handoff contracts. Check the printed guide, mobile diagrams,
+downloads and the first-visit browser tests after changing those paths.
+
+This repository owns the 15 core BP-SKILL packages and the two reverse-direction
+extensions. Check ownership before editing supplemental packages. In particular,
+reconcile the extra files in `okhp3-recurring-task-capture` before syncing it.
+`docs/skill-ownership.md` lists which repository owns which skills and how to
+compare the two with `pnpm run check:skill-mirror`. Add `--strict` to fail
+on differences in any existing copy, including changes confined to `SKILL.md`.
+Check missing packages separately against the intended distribution list.
+
+Text files are stored with LF line endings (`.gitattributes`). Do not commit
+CRLF: it changes file hashes and makes mirrored skills look different when
+their content is the same.
 
 After intentional changes to `skills/` or `context/`, run the application
 `skill:generate` command. Before proposing skill changes, run the root skill

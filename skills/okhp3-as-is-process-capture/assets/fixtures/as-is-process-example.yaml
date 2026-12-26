@@ -86,8 +86,7 @@ identified_gaps:
     severity: major
     capture_quality_flag: medium
 
-  - gap-002:
-    gap_id: gap-002
+  - gap_id: gap-002
     gap_type: execution
     affected_step: act-006
     description: Requester notification is a manual email with no SLA or template

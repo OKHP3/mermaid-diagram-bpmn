@@ -1,0 +1,12 @@
+                                  New hire setup
+           Start setup ╭─ service ───────╮ Setup complete ╭─ user ─────╮
+     ( )──────►<+>────►│ Create accounts ├─────►<+>──────►│  Welcome   ├───►(●)
+Offer accepted  │      ╰─────────────────╯       ▲        │ on day one │ Onboarded
+                │                                │        ╰────────────╯
+                │      ╭─ user ──────────╮       │
+                ├─────►│ Order equipment ├───────┤
+                │      ╰─────────────────╯       │
+                │                                │
+                │     ╭─ user ────────────╮      │
+                └────►│ Enroll in payroll ├──────┘
+                      ╰───────────────────╯

@@ -23,9 +23,9 @@ s1 --> t1
 t1 --> t2
 t2 --> g1
 g1 --> t3: "yes"
-g1 --> t4: "no"
+g1 ==> t4: "no"
 t3 --> e1
-t4 ==> e2`;
+t4 --> e2`;
 
 // Verbatim from Andreas Emrich's 2026-05-24 comment on mermaid-js/mermaid#7699.
 // This is the author's later proposed simple/default layer, shown exactly as published.
@@ -120,15 +120,15 @@ const SYNTAXES = [
     ],
     tradeoffs: [
       "External plugin — not a core Mermaid diagram type yet",
-      "Hand-written prototype parser (Langium planned for v1)",
-      "Pool/lane layout is prototype-grade",
+      "Hand-written parser; the language may change before 1.0",
+      "Left-to-right layout only",
     ],
   },
   {
     id: "dfki-7699",
       label: "DFKI #7699 — current proposal",
       tag: "Proposed — author update, verbatim",
-    tagClass: "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/20",
+    tagClass: "bg-amber-500/10 text-amber-800 dark:text-amber-400 border-amber-500/20",
     code: DFKI_7699,
     lineCount: DFKI_7699.trim().split("\n").length,
     charCount: DFKI_7699.trim().length,
@@ -213,7 +213,7 @@ const CAPABILITY_MATRIX = [
   {
     capability: "Renders in GitHub / Notion / Obsidian natively",
     notes: {
-      "bpmn-beta": "via external plugin",
+      "bpmn-beta": "only where the host loads the plugin",
       "dfki-7699": "no implementation yet",
       "derari": "via live external prototype",
       "plantuml": "GitLab / Confluence (not GitHub/Notion)",
@@ -223,7 +223,7 @@ const CAPABILITY_MATRIX = [
   {
     capability: "BPMN event circles (start / end / intermediate)",
     notes: {
-      "bpmn-beta": "✓ start, end (more planned)",
+      "bpmn-beta": "✓ start, intermediate, throw, boundary and end, with triggers",
       "dfki-7699": "proposed — original issue targets all subtypes",
       "derari": "✓ broad event vocabulary",
       "plantuml": "approximate via activity shapes",
@@ -233,7 +233,7 @@ const CAPABILITY_MATRIX = [
   {
     capability: "Gateway diamonds with BPMN markers (XOR / AND / OR)",
     notes: {
-      "bpmn-beta": "✓ xor, and, or",
+      "bpmn-beta": "✓ xor, and, or, event-based, complex",
       "dfki-7699": "proposed",
       "derari": "✓ exclusive / parallel gates",
       "plantuml": "if/else branching only",
@@ -243,7 +243,7 @@ const CAPABILITY_MATRIX = [
   {
     capability: "Task subtypes (user, service, script, send, receive)",
     notes: {
-      "bpmn-beta": "✓ task:user, task:service, task:script, task:send, task:receive",
+      "bpmn-beta": "✓ user, service, script, send, receive, manual, business rule",
       "dfki-7699": "proposed via optional detailed syntax",
       "derari": "✓ user, service, send, receive, and more",
       "plantuml": "not natively differentiated",
@@ -263,7 +263,7 @@ const CAPABILITY_MATRIX = [
   {
     capability: "Message flows between pools",
     notes: {
-      "bpmn-beta": "✓ ~~> operator (experimental)",
+      "bpmn-beta": "✓ ~~> operator",
       "dfki-7699": "proposed",
       "derari": "✓ pool-to-event links",
       "plantuml": "not native BPMN message flow",
@@ -324,18 +324,18 @@ function CodeBlock({ label, tag, tagClass, code, lineCount, charCount }: {
 }) {
   return (
     <div className="rounded-lg border border-border overflow-hidden flex flex-col">
-      <div className="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-border bg-muted/50">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 border-b border-border bg-muted/50">
         <div className="flex items-center gap-2 min-w-0">
           <div className="flex gap-1.5 shrink-0">
             <div className="w-2.5 h-2.5 rounded-full bg-muted-foreground/30" />
             <div className="w-2.5 h-2.5 rounded-full bg-muted-foreground/30" />
             <div className="w-2.5 h-2.5 rounded-full bg-muted-foreground/30" />
           </div>
-          <span className="text-xs font-semibold text-foreground truncate">{label}</span>
+          <span className="text-xs font-semibold text-foreground">{label}</span>
         </div>
-        <span className={`shrink-0 text-xs px-1.5 py-0.5 rounded border font-mono ${tagClass}`}>{tag}</span>
+        <span className={`text-xs px-1.5 py-0.5 rounded border font-mono ${tagClass}`}>{tag}</span>
       </div>
-      <pre className="p-4 text-xs font-mono text-foreground bg-card overflow-x-auto leading-relaxed whitespace-pre flex-1">
+      <pre tabIndex={0} className="p-4 text-xs font-mono text-foreground bg-card overflow-x-auto leading-relaxed whitespace-pre flex-1">
         {code}
       </pre>
       <div className="flex gap-4 px-4 py-2 border-t border-border bg-muted/30 text-xs text-muted-foreground font-mono">
@@ -451,7 +451,7 @@ export default function SyntaxComparison() {
             <div key={s.id} className="rounded-lg border border-border bg-card p-5">
               <div className="flex items-start justify-between gap-2 mb-3">
                 <span className="text-sm font-semibold text-foreground">{s.label}</span>
-                <span className={`shrink-0 text-xs px-1.5 py-0.5 rounded border font-mono ${s.tagClass}`}>{s.tag}</span>
+                <span className={`text-xs px-1.5 py-0.5 rounded border font-mono ${s.tagClass}`}>{s.tag}</span>
               </div>
               <div className="mb-3">
                 <p className="text-xs font-semibold text-foreground mb-1.5 uppercase tracking-wide">Strengths</p>
@@ -469,7 +469,7 @@ export default function SyntaxComparison() {
                 <ul className="flex flex-col gap-1">
                   {s.tradeoffs.map((pt, i) => (
                     <li key={i} className="text-xs text-muted-foreground leading-relaxed flex gap-2">
-                      <span className="text-muted-foreground/50 shrink-0 mt-0.5">–</span>
+                      <span className="text-muted-foreground shrink-0 mt-0.5">–</span>
                       <span>{pt}</span>
                     </li>
                   ))}
@@ -486,11 +486,11 @@ export default function SyntaxComparison() {
           Capability matrix
         </h2>
         <p className="text-xs text-muted-foreground mb-6 max-w-2xl leading-relaxed">
-          Feature-by-feature comparison across all four notations.
+          Feature-by-feature comparison across all five notations.
           ✓ = supported. ✗ = not supported. All other cells describe the level or caveat.
         </p>
         <div className="rounded-lg border border-border overflow-hidden">
-          <div className="overflow-x-auto">
+          <div tabIndex={0} className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
@@ -540,7 +540,7 @@ export default function SyntaxComparison() {
             <p className="text-xs font-semibold text-foreground mb-1.5">DFKI #7699 example source</p>
             <p className="text-xs text-muted-foreground leading-relaxed">
               The DFKI column is the <strong className="text-foreground">complete verbatim simple/default example</strong> from{" "}
-              <a href="https://github.com/mermaid-js/mermaid/issues/7699" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline inline-flex items-center gap-1">
+              <a href="https://github.com/mermaid-js/mermaid/issues/7699" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2 inline-flex items-center gap-1">
                 Mermaid issue #7699 <ExternalLink size={10} />
               </a>{" "}
               — the later 2026-05-24 author update by Andreas Emrich. It is reproduced exactly, with
@@ -553,18 +553,22 @@ export default function SyntaxComparison() {
             <p className="mt-2 text-xs text-muted-foreground leading-relaxed">
               A separate contributor, @filipsajdak, linked a native BPMN PR series on September 10.
               The series is tracked in{" "}
-              <a href="https://github.com/mermaid-js/mermaid/issues/8160" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+              <a href="https://github.com/mermaid-js/mermaid/issues/8160" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">
                 Mermaid issue #8160
               </a>. The tracking issue closed on December 12, 2026. The diagram and syntax
               documentation pull requests (#8166 and #8167) remained open on December 22.
-              The contributor's acknowledgment of this project does not establish maintainer endorsement.
+              The contributor's acknowledgment of this project does not establish maintainer endorsement. The same contributor later opened{" "}
+              <a href="https://github.com/mermaid-js/mermaid/issues/9252" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">
+                issue #9252
+              </a>, which proposes a first-party Mermaid 13 BPMN diagram with the <code>bpmn-beta</code> keyword. It
+              was open and undecided on December 23, 2026. This project's parser also reads that spelling.
             </p>
           </div>
           <div className="p-4 rounded-lg border border-border bg-card">
             <p className="text-xs font-semibold text-foreground mb-1.5">@derari live prototype</p>
             <p className="text-xs text-muted-foreground leading-relaxed">
               The @derari syntax column is based on the{" "}
-              <a href="https://derari.github.io/mermaid-bpmn/editor.html" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline inline-flex items-center gap-1">
+              <a href="https://derari.github.io/mermaid-bpmn/editor.html" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2 inline-flex items-center gap-1">
                 live editor <ExternalLink size={10} />
               </a>
               {" "}checked 2026-08-21. Its technical approach is a regex parser with BPMN XML import
@@ -580,7 +584,7 @@ export default function SyntaxComparison() {
                   href="https://arxiv.org/abs/2507.11356"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-primary hover:underline"
+                  className="text-primary underline underline-offset-2"
                 >
                   arXiv 2507.11356
                 </a>

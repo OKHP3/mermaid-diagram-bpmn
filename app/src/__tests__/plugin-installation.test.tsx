@@ -116,10 +116,17 @@ describe("PluginInstallation installation paths", () => {
     );
   });
 
+  it("installs the current release from npm, next to the Mermaid version it was tested with", () => {
+    setup();
+    expect(screen.getByTestId("code-install").querySelector("code")?.textContent).toMatch(
+      new RegExp(`^npm install mermaid@${MERMAID_VERSION_TARGET} @okhp3/mermaid-diagram-bpmn@\\d+\\.\\d+\\.\\d+$`),
+    );
+  });
+
   it("installs the source tarball with the current exact Mermaid pin", () => {
     setup();
     expect(screen.getByTestId("code-build-source").textContent).toContain("pnpm plugin:build");
-    const command = screen.getByTestId("code-install").querySelector("code")?.textContent;
+    const command = screen.getByTestId("code-install-source").querySelector("code")?.textContent;
     expect(command).toContain(`npm install --save-exact mermaid@${MERMAID_VERSION_TARGET} `);
     expect(command).toContain("/lib/bpmn-plugin/okhp3-mermaid-diagram-bpmn-");
     expect(command).toMatch(/\.tgz"$/);

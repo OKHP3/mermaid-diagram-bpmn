@@ -44,9 +44,11 @@ const FILES = [
   'scripts/normalize-bpmn-beta.mjs',
   'scripts/repair-bpmn-beta.mjs',
   'scripts/lint-process-model.mjs',
+  'scripts/check-skill-map.mjs',
+  'scripts/bpmn-beta-reader.mjs',
   'assets/fixtures/process-model-example.yaml',
 ];
-for (const f of FILES) test(`exists: ${f}`, () => assert.ok(exists(f)));
+for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
 
 test('SKILL.md documents DMN trigger rule (≥3 gateways)', () => {
   assert.ok(read('SKILL.md').includes('≥3') || read('SKILL.md').includes('>= 3') || read('SKILL.md').includes('three or more'));
@@ -54,7 +56,7 @@ test('SKILL.md documents DMN trigger rule (≥3 gateways)', () => {
 
 test('SKILL.md documents the PNS representation trace convention', () => {
   const content = read('SKILL.md');
-  assert.ok(content.includes('# pns:act-001'));
+  assert.ok(content.includes('%% pns:act-001'));
   assert.ok(content.includes('reverse observation'));
   assert.ok(content.includes('not proof'));
 });
@@ -64,6 +66,97 @@ test('validateBpmnBeta exports named function', async () => {
   assert.equal(typeof mod.validateBpmnBeta, 'function');
 });
 
+test('repair fixes safe errors without inventing or dropping anything', async () => {
+  const { repairBpmnBeta } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/repair-bpmn-beta.mjs')).href);
+  const result = repairBpmnBeta('# pns:act-001\ntask t1 Review request\nevent:timer i1 "a ... b"\nt1 --> i1');
+  assert.equal(result.repaired, 'bpmn-beta\n%% pns:act-001\ntask t1 "Review request"\nintermediate:timer i1 "a ... b"\nt1 --> i1');
+  assert.ok(result.valid);
+});
+
+test('normalize changes whitespace only and keeps CRLF', async () => {
+  const { normalizeBpmnBeta } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/normalize-bpmn-beta.mjs')).href);
+  const { normalized } = normalizeBpmnBeta('bpmn-beta\r\nsubprocess s-1 "A {" {\r\ntask t-1\r\n}\r\n\r\n\r\n');
+  assert.equal(normalized, 'bpmn-beta\r\nsubprocess s-1 "A {" {\r\n  task t-1\r\n}\r\n');
+});
+
+test('validator accepts every element and flow the parser reads', async () => {
+  const mod = await import('../scripts/validate-bpmn-beta.mjs');
+  const source = [
+    'bpmn-beta',
+    'start s1 "Start"',
+    'task t1 "Work"',
+    'intermediate i1 "Waited"',
+    'subprocess sp1 "Nested work"',
+    'xor g1 "Which way?"',
+    'task t2 "Option A"',
+    'task t3 "Otherwise"',
+    'end e1 "Done"',
+    'note n1 "Explains the work"',
+    's1 --> t1',
+    't1 --> i1',
+    'i1 --> sp1',
+    'sp1 --> g1',
+    'g1 --> t2: "A"',
+    'g1 ==> t3',
+    't2 --> e1',
+    't3 --> e1',
+    'n1 --- t1',
+  ].join('\n');
+  const result = mod.validateBpmnBeta(source);
+  assert.deepEqual(result.errors, []);
+});
+
+test('validator warns about a branch without a name at an exclusive gateway', async () => {
+  const mod = await import('../scripts/validate-bpmn-beta.mjs');
+  const source = ['bpmn-beta', 'start s1 "S"', 'xor g1 "Q?"', 'end e1 "A"', 'end e2 "B"', 's1 --> g1', 'g1 --> e1', 'g1 ==> e2'].join('\n');
+  const { errors, warnings } = mod.validateBpmnBeta(source);
+  assert.deepEqual([errors.length, warnings.map(warning => warning.ruleId)], [0, ['UNLABELED_BRANCH']]);
+});
+
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
+});
+
+// ── The map of an agent skill ──
+
+const { checkSkillMap, compareMap, findMap } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/check-skill-map.mjs')));
+const MAP = 'bpmn-beta\nstart s1\ncall read-request "Read the Request"\ntask pay "Pay"\ncall reply "Write the Reply" loop\nend e1\ns1 --> read-request --> pay --> reply --> e1';
+
+test('a map agrees with one step file for each call', () => {
+  assert.deepEqual(compareMap(MAP, ['step-read-request.md', 'step-reply.md', 'glossary.md']), { valid: true, problems: [], steps: ['read-request', 'reply'] });
+});
+test('a call without a file and a file without a call are both reported', () => {
+  const { valid, problems } = compareMap(MAP, ['step-read-request.md', 'step-refund.md']);
+  assert.equal(valid, false);
+  assert.equal(problems.length, 2);
+  assert.match(problems[0], /"Write the Reply" has no file\. Write references\/step-reply\.md/);
+  assert.match(problems[1], /step-refund\.md is not on the map/);
+});
+test('a sub-process with its steps on the map, and a call of a single task, need no file', () => {
+  const map = 'bpmn-beta\nsubprocess a "A" {\n  task b "B"\n}\ncall:user c "C"\ncall d "D"\na --> c --> d';
+  assert.deepEqual(compareMap(map, ['step-d.md']).steps, ['d']);
+});
+test('a map that does not parse is reported with its line', () => {
+  const { valid, problems } = compareMap('bpmn-beta\ncal read "Read"', []);
+  assert.equal(valid, false);
+  assert.match(problems[0], /Line 2/);
+});
+test('the map is the first bpmn-beta block of the Markdown', () => {
+  const text = ['# Skill', '```mermaid', 'flowchart LR', '```', '````mermaid', '---', 'title: T', '---', MAP, '````'].join('\n');
+  assert.ok(findMap(text).includes('read-request'));
+  assert.equal(findMap('```mermaid\nflowchart LR\n```'), undefined);
+});
+test('a skill folder is checked from its SKILL.md', async () => {
+  const { mkdtempSync, mkdirSync, rmSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const folder = mkdtempSync(join(tmpdir(), 'skill-map-'));
+  try {
+    writeFileSync(join(folder, 'SKILL.md'), `# Refund\n\n\`\`\`mermaid\n${MAP}\n\`\`\`\n`);
+    assert.equal(checkSkillMap(folder).problems.length, 2);
+    mkdirSync(join(folder, 'references'));
+    for (const id of ['read-request', 'reply']) writeFileSync(join(folder, 'references', `step-${id}.md`), `# ${id}\n`);
+    assert.equal(checkSkillMap(folder).valid, true);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
 });

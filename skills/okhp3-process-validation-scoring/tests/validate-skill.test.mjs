@@ -3,7 +3,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -43,7 +45,7 @@ const FILES = [
   'scripts/run-validation-suite.mjs',
   'assets/fixtures/validation-report-example.yaml',
 ];
-for (const f of FILES) test(`exists: ${f}`, () => assert.ok(exists(f)));
+for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
 
 test('runValidationSuite exports named function', async () => {
   const mod = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/run-validation-suite.mjs')).href);
@@ -195,9 +197,12 @@ test('V9 passes for a structurally sound bpmn-beta diagram with pool/lane', asyn
   const { runValidationSuite } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/run-validation-suite.mjs')).href);
   const bpmn = [
     'bpmn-beta',
-    'pool Purchasing {',
-    '  lane Requester {',
-    '    start(S) --> task(Submit) --> end(E)',
+    'pool purchasing "Purchasing" {',
+    '  lane requester "Requester" {',
+    '    start s "Need identified"',
+    '    task t "Submit"',
+    '    end e "Done"',
+    '    s --> t --> e',
     '  }',
     '}',
   ].join('\n');
@@ -205,4 +210,43 @@ test('V9 passes for a structurally sound bpmn-beta diagram with pool/lane', asyn
   const v9 = result.report.rules_run.find(r => r.rule_id === 'V9');
   assert.ok(v9, 'V9 must be in rules_run');
   assert.equal(v9.status, 'pass', `expected V9 pass, got warnings: ${JSON.stringify(v9.findings)}`);
+});
+
+// ─── Command line ────────────────────────────────────────────────────────────
+
+const cli = (...args) => spawnSync(process.execPath, [join(SKILL_ROOT, 'scripts/run-validation-suite.mjs'), ...args], { encoding: 'utf8' });
+
+test('CLI reads the files it is given', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'suite-'));
+  const file = (name, text) => { writeFileSync(join(dir, name), text); return join(dir, name); };
+  const pir = file('pir.yaml', 'validation:\n  completeness_score: 90\n  ready_for_narrative: true\n');
+  const pns = file('pns.yaml', 'process_id: p1\nactivity_sequence:\n  activities: [{id: act-042, description: Review}]\n');
+  const bpmn = file('d.mmd', 'bpmn-beta\ntaks a\n');
+  const run = cli('--pir', pir, '--pns', pns, '--bpmn', bpmn);
+  assert.equal(run.status, 1);
+  assert.match(run.stderr, /V2: Activity "act-042" is missing actor_role_id/);
+  assert.match(run.stderr, /V9: line 2: /);
+  // The stored score of 90 is not trusted: the PIR itself is empty.
+  assert.match(run.stderr, /V8: PIR completeness score is 0/);
+});
+
+test('CLI exits 2 with a clear message for bad arguments and unreadable files', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'suite-'));
+  writeFileSync(join(dir, 'ok.yaml'), 'a: 1\n');
+  writeFileSync(join(dir, 'bad.yaml'), 'a: 1\nnot yaml\n');
+  const ok = join(dir, 'ok.yaml');
+  for (const [args, message] of [
+    [[], /--pir is required/],
+    [['--pir', ok], /--pns is required/],
+    [['--pir'], /--pir needs a file path/],
+    [['--what', ok], /Unknown argument/],
+    [['--pir', ok, '--pns', join(dir, 'none.yaml')], /Cannot read the --pns file .*ENOENT/],
+    [['--pir', ok, '--pns', dir], /Cannot read the --pns file/],
+    [['--pir', ok, '--pns', join(dir, 'bad.yaml')], /YAML line 2/],
+    [['--pir', ok, '--pns', ok, '--bpmn', join(dir, 'none.mmd')], /Cannot read the --bpmn file/],
+  ]) {
+    const run = cli(...args);
+    assert.equal(run.status, 2, args.join(' '));
+    assert.match(run.stderr, message);
+  }
 });

@@ -15,8 +15,10 @@ This is **not** a duplicate of `okhp3-process-validation-scoring`. That skill ru
 ## Scripts
 
 ```bash
-node scripts/audit-diagram-fidelity.mjs
+node scripts/audit-diagram-fidelity.mjs --pns <pns.yaml> [--pir <pir.yaml>]
 ```
+
+It prints the report as JSON, which is also valid YAML, and warnings on stderr. It exits 2 for bad arguments or a file it cannot read.
 
 Named export: `auditDiagramFidelity({ pns, pir })` → `{ valid, errors, warnings, report }`
 

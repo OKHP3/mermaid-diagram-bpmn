@@ -2,28 +2,94 @@
 /**
  * generate-sop.mjs
  * Generates sop.md from a validated PNS YAML.
- * Produces ISO 9001 §7.5-compliant Standard Operating Procedure Markdown.
+ * The headings follow references/sop-structure-rules.md. Approval and compliance are for people to decide.
  *
- * Usage: node generate-sop.mjs <pns.yaml>
+ * Usage: node generate-sop.mjs <pns.yaml> [--work-instructions work-instructions.md]
  * Named exports: generateSop(pns) → { valid, errors, warnings, sop }
  */
+
+import { writeFileSync } from 'node:fs';
+import { loadDocument } from './parse-yaml-minimal.mjs';
+import { END, normalizePns, pnsFlow } from './pns-shape.mjs';
 
 function heading(level, text) {
   return `${'#'.repeat(level)} ${text}`;
 }
 
 function table(headers, rows) {
-  const header = `| ${headers.join(' | ')} |`;
-  const sep = `| ${headers.map(() => '---').join(' | ')} |`;
-  const body = rows.map(row => `| ${row.join(' | ')} |`).join('\n');
-  return [header, sep, body].join('\n');
+  const cell = (value) => String(value ?? '').replace(/\|/g, '\\|').replace(/\s*[\r\n]+\s*/g, ' ').trim();
+  return [headers, headers.map(() => '---'), ...rows].map(row => `| ${row.map(cell).join(' | ')} |`).join('\n');
+}
+
+const listOf = (value) => (Array.isArray(value) ? value : []);
+
+/** The decisions, exceptions and names that both documents use. */
+function reader(pns) {
+  const activities = listOf(pns.activity_sequence?.activities);
+  const roles = listOf(pns.roles_and_raci?.roles);
+  const roleName = (id) => roles.find(r => r.role_id === id)?.role_name || id || 'Unspecified';
+  const stepOf = (id) => {
+    const at = activities.findIndex(a => a.id === id);
+    return at < 0 ? undefined : `Step ${at + 1} (${activities[at].description || id})`;
+  };
+  const events = listOf(pns.activity_sequence?.events);
+  /** Where an outcome or a step leads, as far as the PNS says. */
+  const leadsTo = (from) => {
+    if (from?.next_activity === END) return 'the procedure ends here';
+    const event = events.find(e => e.id === from?.next_step);
+    if (event?.type === 'end') return `the procedure ends here (${event.name || event.id})`;
+    const to = stepOf(from?.next_activity) || from?.next_step || from?.next_activity;
+    return to ? `go to ${to}` : 'not recorded';
+  };
+  const flow = pnsFlow(pns);
+  const decisions = listOf(pns.decision_points);
+  const question = (d) => d.description || d.id;
+  return {
+    activities, roles, roleName, stepOf, leadsTo, decisions, question,
+    exceptions: listOf(pns.exception_paths),
+    outcomes: (d) => listOf(d.outcomes).map(o => `- If "${o.label ?? 'unlabeled'}": ${leadsTo(o)}`),
+    /** The line that says when a step applies, if the PNS makes it depend on a decision. */
+    onlyWhen: (act) => {
+      const needs = flow.conditions(act.id).map(({ decision, outcomes }) =>
+        `"${question(decision)}" is ${outcomes.map(o => `"${o.label ?? 'unlabeled'}"`).join(' or ')}`);
+      return needs.length ? [`- **Only when:** ${needs.join(', and ')}`] : [];
+    },
+    /** What to do after a step, where the PNS says it is not simply the next one. */
+    then: (act) => (act.next_activity && !decisions.some(d => d.activity_id === act.id)
+      ? ['', `**After this step:** ${leadsTo(act)}`] : []),
+  };
+}
+
+/** work-instructions.md: the steps, decisions and exceptions of each role. */
+export function generateWorkInstructions(input) {
+  const pns = normalizePns(input);
+  const view = reader(pns);
+  const lines = [heading(1, `Work Instructions: ${pns.process_name || 'Unnamed Process'}`), ''];
+  for (const role of view.roles) {
+    const own = view.activities.filter(a => a.actor_role_id === role.role_id);
+    const owned = view.exceptions.filter(e => e.owner_role_id === role.role_id);
+    if (!own.length && !owned.length) continue;
+    lines.push(heading(2, role.role_name || role.role_id), '');
+    for (const act of own) {
+      lines.push(heading(3, view.stepOf(act.id)), ...view.onlyWhen(act));
+      for (const d of view.decisions.filter(d => d.activity_id === act.id)) {
+        lines.push('', `**Then decide:** ${view.question(d)}`, ...view.outcomes(d));
+      }
+      lines.push(...view.then(act), '');
+    }
+    for (const e of owned) {
+      lines.push(heading(3, `Exception ${e.id}: ${e.description || e.trigger || ''}`), `- **When:** ${e.trigger || 'not recorded'}`, `- **Do:** ${e.handling || 'not recorded'}`, '');
+    }
+  }
+  return lines.join('\n');
 }
 
 /**
  * @param {object} pns - Parsed pns.yaml object
  * @returns {{ valid: boolean, errors: string[], warnings: string[], sop: string }}
  */
-export function generateSop(pns) {
+export function generateSop(input) {
+  const pns = normalizePns(input);
   const errors = [];
   const warnings = [];
 
@@ -39,12 +105,13 @@ export function generateSop(pns) {
   const status = pns.status || 'draft';
 
   if (!processId) warnings.push('pns.process_id is empty');
-  if (status !== 'approved') warnings.push(`pns.status is "${status}" — SOP should be generated from an approved PNS`);
+  if (!['validated', 'packaged', 'published'].includes(status)) warnings.push(`pns.status is "${status}": an SOP should be generated from a validated PNS`);
 
+  const view = reader(pns);
   const lines = [];
 
   // Header
-  lines.push(heading(1, `Standard Operating Procedure — ${processName}`));
+  lines.push(heading(1, `Standard Operating Procedure: ${processName}`));
   lines.push('');
   lines.push(table(
     ['Field', 'Value'],
@@ -52,9 +119,12 @@ export function generateSop(pns) {
       ['Document ID', `SOP-${processId}-v1.0`],
       ['Version', '1.0'],
       ['Status', status],
-      ['Process Owner', processOwner],
+      ['Process Owner', processOwner ? view.roleName(processOwner) : 'Not recorded'],
       ['Department', department],
       ['Process ID', processId],
+      ['Effective date', 'Not recorded'],
+      ['Review date', 'Not recorded'],
+      ['Approved by', 'Not yet approved'],
     ]
   ));
   lines.push('');
@@ -69,7 +139,7 @@ export function generateSop(pns) {
     lines.push(`This procedure governs the ${processName} process, triggered when: ${trigger}`);
   } else {
     lines.push(`This procedure governs the ${processName} process.`);
-    warnings.push('No babok_core_concepts.need or process_box.trigger — purpose section is minimal');
+    warnings.push('No babok_core_concepts.need or process_box.trigger, so the purpose section is minimal');
   }
   lines.push('');
 
@@ -77,16 +147,27 @@ export function generateSop(pns) {
   lines.push(heading(2, '2. Scope'));
   const inputs = Array.isArray(pns.process_box?.inputs) ? pns.process_box.inputs : [];
   const outputs = Array.isArray(pns.process_box?.outputs) ? pns.process_box.outputs : [];
-  if (inputs.length > 0) {
-    lines.push(`**In scope — this procedure begins when:** ${inputs.map(i => i.name).join(', ')} are received.`);
-  }
-  if (outputs.length > 0) {
-    lines.push(`**This procedure ends when:** ${outputs.map(o => o.name).join(', ')} are delivered.`);
-  }
+  // Each line repeats one process_box field. Inputs and outputs are not turned
+  // into start or end conditions, because the PNS does not state them as such.
+  const criteria = pns.process_box?.criteria || '';
+  const names = (list) => list.map(x => x.name).join(', ');
+  if (trigger) lines.push(`- **Trigger:** ${trigger}`);
+  if (inputs.length > 0) lines.push(`- **Inputs:** ${names(inputs)}`);
+  if (outputs.length > 0) lines.push(`- **Outputs:** ${names(outputs)}`);
+  if (criteria) lines.push(`- **Criteria:** ${Array.isArray(criteria) ? criteria.join('; ') : criteria}`);
+  lines.push('');
+
+  // Definitions: the names the PNS uses. Meanings are for a person to add.
+  lines.push(heading(2, '3. Definitions'));
+  const terms = [
+    ...view.roles.map(r => [r.role_name || r.role_id, `Role (${r.role_id})`]),
+    ...listOf(pns.systems_and_integrations).map(s => [s.system_name, `System${s.role ? `, ${s.role}` : ''}`]),
+  ];
+  lines.push(terms.length ? table(['Term', 'Meaning'], terms) : '_The PNS names no roles or systems._');
   lines.push('');
 
   // Responsibilities
-  lines.push(heading(2, '3. Responsibilities (RACI Summary)'));
+  lines.push(heading(2, '4. Responsibilities (RACI Summary)'));
   const roles = (pns.roles_and_raci?.roles || []).map(r => r.role_name || r.role_id);
   const matrix = pns.roles_and_raci?.raci_matrix || [];
   const activities = pns.activity_sequence?.activities || [];
@@ -104,50 +185,59 @@ export function generateSop(pns) {
           const a = entry.accountable === roleId ? '**A**' : '';
           const c = (entry.consulted || []).includes(roleId) ? 'C' : '';
           const i_ = (entry.informed || []).includes(roleId) ? 'I' : '';
-          return [r, a, c, i_].filter(Boolean).join('/') || '—';
+          return [r, a, c, i_].filter(Boolean).join('/') || '-';
         }),
       ];
     });
     lines.push(table(headers, rows));
   } else {
-    lines.push('_RACI matrix not available — complete roles_and_raci in the PNS._');
-    warnings.push('roles_and_raci is empty — RACI table not generated');
+    lines.push('_RACI matrix not available: complete roles_and_raci in the PNS._');
+    warnings.push('roles_and_raci is empty, so the RACI table not generated');
   }
   lines.push('');
 
   // Procedure steps
-  lines.push(heading(2, '4. Procedure'));
+  lines.push(heading(2, '5. Procedure'));
   if (activities.length === 0) {
-    lines.push('_No activities defined in activity_sequence — procedure steps not generated._');
+    lines.push('_No activities defined in activity_sequence, so procedure steps not generated._');
     warnings.push('activity_sequence.activities is empty');
   } else {
     for (let i = 0; i < activities.length; i++) {
       const act = activities[i];
       lines.push(heading(3, `Step ${i + 1}: ${act.description || act.id}`));
-      lines.push(`**Actor:** ${act.actor_role_id || 'Unspecified'}`);
-      if (Array.isArray(act.inputs) && act.inputs.length > 0) lines.push(`**Input:** ${act.inputs.join(', ')}`);
-      if (Array.isArray(act.outputs) && act.outputs.length > 0) lines.push(`**Output:** ${act.outputs.join(', ')}`);
-      if (Array.isArray(act.systems) && act.systems.length > 0) lines.push(`**System:** ${act.systems.join(', ')}`);
-      lines.push('');
+      lines.push(...view.onlyWhen(act));
+      lines.push(`- **Actor:** ${view.roleName(act.actor_role_id)}`);
+      if (Array.isArray(act.inputs) && act.inputs.length > 0) lines.push(`- **Input:** ${act.inputs.join(', ')}`);
+      if (Array.isArray(act.outputs) && act.outputs.length > 0) lines.push(`- **Output:** ${act.outputs.join(', ')}`);
+      if (Array.isArray(act.systems) && act.systems.length > 0) lines.push(`- **System:** ${act.systems.join(', ')}`);
+      for (const d of view.decisions.filter(d => d.activity_id === act.id)) {
+        lines.push('', `**Decision (${d.id}):** ${view.question(d)}`, ...view.outcomes(d));
+      }
+      for (const e of view.exceptions.filter(e => e.activity_id === act.id)) lines.push('', `**Exception (${e.id}):** ${e.trigger || e.description || ''}`);
+      lines.push(...view.then(act), '');
     }
+  }
+  // A decision that no step claims is still part of the procedure.
+  for (const d of view.decisions.filter(d => !view.stepOf(d.activity_id))) {
+    lines.push(heading(3, `Decision (${d.id}): ${view.question(d)}`), ...view.outcomes(d), '');
   }
 
   // Exception handling
-  lines.push(heading(2, '5. Exception Handling'));
+  lines.push(heading(2, '6. Exception Handling'));
   const exceptions = Array.isArray(pns.exception_paths) ? pns.exception_paths : [];
   if (exceptions.length > 0) {
     lines.push(table(
-      ['Exception ID', 'Trigger', 'Handling', 'Owner'],
-      exceptions.map(e => [e.id || '', e.trigger || '', e.handling || '', e.owner_role_id || ''])
+      ['Exception ID', 'Trigger', 'Handling', 'Escalation', 'Owner'],
+      exceptions.map(e => [e.id || '', e.trigger || e.description || '', e.handling || '', e.escalation_path || '', view.roleName(e.owner_role_id)])
     ));
   } else {
     lines.push('_No exception paths defined in PNS._');
-    warnings.push('exception_paths is empty — exception table not generated');
+    warnings.push('exception_paths is empty, so the exception table not generated');
   }
   lines.push('');
 
   // Business rules
-  lines.push(heading(2, '6. Business Rules'));
+  lines.push(heading(2, '7. Business Rules'));
   const rules = Array.isArray(pns.business_rules) ? pns.business_rules : [];
   if (rules.length > 0) {
     for (const r of rules) {
@@ -155,12 +245,16 @@ export function generateSop(pns) {
     }
   } else {
     lines.push('_No business rules defined in PNS._');
-    warnings.push('business_rules is empty — rules section minimal');
+    warnings.push('business_rules is empty, so the rules section minimal');
   }
   lines.push('');
 
+  lines.push(heading(2, '8. Related Documents'));
+  lines.push('Kept with this procedure in the same folder, where they exist: `pir.yaml`, `pns.yaml`, `bpmn-beta.mmd`, `raci.md`, `sipoc.md`.');
+  lines.push('');
+
   // Revision history
-  lines.push(heading(2, '7. Revision History'));
+  lines.push(heading(2, '9. Revision History'));
   const history = Array.isArray(pns.revision_history) ? pns.revision_history : [];
   if (history.length > 0) {
     lines.push(table(
@@ -173,6 +267,15 @@ export function generateSop(pns) {
   }
   lines.push('');
 
+  const questions = listOf(pns.open_questions);
+  if (questions.length) {
+    lines.push(heading(2, '10. Open Questions'), 'Not yet settled. Ask the process owner before relying on a step that one of these touches.', '');
+    for (const q of questions) lines.push(`- ${typeof q === 'string' ? q : `${q.id ? `**${q.id}**: ` : ''}${q.question || q.description || ''}`}`);
+    lines.push('');
+  }
+
+  if (!activities.length) errors.push('activity_sequence.activities is empty, so there is no procedure to write');
+
   return {
     valid: errors.length === 0,
     errors,
@@ -182,24 +285,25 @@ export function generateSop(pns) {
 }
 
 // ─── CLI entrypoint ──────────────────────────────────────────────────────────
-if (process.argv[1] && new URL(import.meta.url).pathname === process.argv[1]) {
-  const { readFileSync } = await import('node:fs');
-  const filePath = process.argv[2];
-  if (!filePath) {
-    console.error('Usage: node generate-sop.mjs <pns.yaml>');
+if (process.argv[1]?.endsWith('generate-sop.mjs')) {
+  const [filePath, flag, instructionsPath] = process.argv.slice(2);
+  if (!filePath || (flag && (flag !== '--work-instructions' || !instructionsPath))) {
+    console.error('Usage: node generate-sop.mjs <pns.yaml> [--work-instructions work-instructions.md]');
     process.exit(1);
   }
-  const raw = readFileSync(filePath, 'utf8');
-  const pns = {
-    process_id: raw.match(/process_id:\s*(\S+)/)?.[1] || '',
-    process_name: raw.match(/process_name:\s*(.+)/)?.[1]?.trim().replace(/^"|"$/g, '') || '',
-    status: raw.match(/^status:\s*(\S+)/m)?.[1] || 'draft',
-  };
+  let pns;
+  try {
+    pns = await loadDocument(filePath);
+  } catch (error) {
+    console.error(`Cannot read ${filePath}: ${error.message}`);
+    process.exit(2);
+  }
   const result = generateSop(pns);
+  for (const w of result.warnings) console.warn('WARN:', w);
   if (!result.valid) {
     for (const e of result.errors) console.error('ERROR:', e);
     process.exit(1);
   }
-  for (const w of result.warnings) console.warn('WARN:', w);
   console.log(result.sop);
+  if (instructionsPath) writeFileSync(instructionsPath, generateWorkInstructions(pns));
 }

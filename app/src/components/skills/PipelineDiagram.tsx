@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { useState } from "react";
 import { Link } from "wouter";
 import { SKILLS, PIPELINE_LAYERS, PNS_LIFECYCLE } from "@/data/skills-registry";
@@ -28,16 +29,12 @@ function SkillNode({ skill, layerColor }: { skill: typeof SKILLS[0]; layerColor:
       >
         <div className="flex items-start justify-between gap-1 mb-1">
           <span
-            className="text-[8px] font-mono font-bold px-1 py-0.5 rounded"
-            style={{
-              background: isCore ? layerColor : "transparent",
-              color: isCore ? "#fff" : layerColor,
-              border: isCore ? "none" : `1px dashed ${layerColor}`,
-            }}
+            className={`text-[8px] font-mono font-bold px-1 py-0.5 rounded ${isCore ? "forge-layer-badge--filled" : "forge-layer-badge--outlined"}`}
+            style={{ "--layer-color": layerColor } as CSSProperties}
           >
             {isCore ? "CORE" : "EXT"}
           </span>
-          <span className="text-[8px] font-mono text-muted-foreground/50">
+          <span className="text-[8px] font-mono text-muted-foreground">
             {String(skill.pipelineOrder).padStart(2, "0")}
           </span>
         </div>
@@ -52,7 +49,7 @@ function SkillNode({ skill, layerColor }: { skill: typeof SKILLS[0]; layerColor:
           className="absolute z-50 left-0 top-full mt-1 rounded-lg border border-border bg-card shadow-lg p-2.5"
           style={{ width: 180, pointerEvents: "none" }}
         >
-          <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/60 mb-1.5">
+          <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground mb-1.5">
             Triggers
           </p>
           {skill.triggerPhrases.slice(0, 3).map((t) => (
@@ -73,7 +70,7 @@ function Arrow() {
         className="w-full h-px"
         style={{ background: "hsl(var(--border))" }}
       />
-      <span className="text-[8px] text-muted-foreground/40 ml-[-1px]">›</span>
+      <span className="text-[8px] text-muted-foreground ml-[-1px]">›</span>
     </div>
   );
 }
@@ -136,7 +133,7 @@ export function PipelineDiagram() {
               className="mt-4 rounded-xl border p-3"
               style={{ borderColor: "hsl(var(--primary) / 0.3)", background: "hsl(var(--primary) / 0.04)" }}
             >
-              <p className="text-[9px] font-mono font-bold uppercase tracking-wider text-primary/70 mb-2">
+              <p className="text-[9px] font-mono font-bold uppercase tracking-wider text-primary mb-2">
                 PNS.md lifecycle ↓
               </p>
               <div className="flex items-center gap-1 overflow-x-auto pb-1">
@@ -146,14 +143,14 @@ export function PipelineDiagram() {
                       className="px-2 py-0.5 rounded-full text-[9px] font-mono"
                       style={{
                         background: "hsl(var(--primary) / 0.12)",
-                        color: "hsl(var(--primary))",
+                        color: "hsl(var(--primary-text))",
                         border: "1px solid hsl(var(--primary) / 0.25)",
                       }}
                     >
                       {state.status}
                     </span>
                     {i < PNS_LIFECYCLE.length - 1 && (
-                      <span className="text-muted-foreground/30 text-[9px]">→</span>
+                      <span className="text-muted-foreground text-[9px]">→</span>
                     )}
                   </div>
                 ))}
@@ -209,7 +206,7 @@ export function PipelineDiagram() {
                         {skill.status === "core" ? "Core" : "Extension"}
                       </p>
                     </div>
-                    <span className="text-muted-foreground/40 text-xs">›</span>
+                    <span className="text-muted-foreground text-xs">›</span>
                   </Link>
                 ))}
               </div>
@@ -220,7 +217,7 @@ export function PipelineDiagram() {
 
       {/* Legend */}
       <div className="mt-4 flex flex-wrap gap-3 items-center">
-        <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/60">
+        <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground">
           Legend:
         </p>
         <div className="flex items-center gap-1.5">

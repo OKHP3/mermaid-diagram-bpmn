@@ -1,0 +1,20 @@
+%% BPMN MIWG reference model A.3.0, CC BY 3.0, rewritten as text. See README.md.
+bpmn-beta
+start s1 "Start Event"
+task t2 "Task 1"
+subprocess sp3 "Collapsed\nSub-Process"
+boundary:message b4 "Boundary Intermediate Event Non-Interrupting Message" on sp3 non-interrupting
+boundary:escalation b5 "Boundary Intermediate Event Interrupting Escalation" on sp3
+task t6 "Task 4"
+end e7 "End Event 1"
+task t8 "Task 3"
+task t9 "Task 2"
+end e10 "End Event 2"
+s1 --> t2
+t2 --> sp3
+b5 --> t6
+b4 --> t8
+sp3 --> t9
+t9 --> e7
+t8 --> e7
+t6 --> e10

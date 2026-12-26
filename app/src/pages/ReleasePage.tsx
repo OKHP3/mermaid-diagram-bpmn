@@ -20,7 +20,7 @@ const TIER_META = {
     badge:
       "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 border-amber-300/60",
     dot: "bg-amber-400",
-    iconColor: "text-amber-600 dark:text-amber-400",
+    iconColor: "text-amber-800 dark:text-amber-400",
     description: "Evidence exists, but an important boundary or uncertainty remains.",
   },
   disputed: {
@@ -83,7 +83,7 @@ const TIER_META = {
     badge:
       "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400 border-amber-300/60",
     dot: "bg-amber-400",
-    iconColor: "text-amber-600 dark:text-amber-400",
+    iconColor: "text-amber-800 dark:text-amber-400",
     description: "Requirement identified but not yet satisfied.",
   },
 } as const;
@@ -146,7 +146,7 @@ export default function ReleasePage() {
         </h1>
         <p className="mt-2 text-sm text-muted-foreground max-w-2xl">
           Machine-generated reference for package versions, compatibility targets, source commit,
-          and dated evidence. The npm release 0.1.1 uses the legacy API. CI
+          and dated evidence. Evidence entries are dated records and may describe earlier builds. Version 0.1.1 uses the legacy API and does not work on Mermaid 13. CI
           fails if this file diverges from{" "}
           <code className="font-mono text-xs bg-muted px-1 py-0.5 rounded">
             lib/bpmn-plugin/package.json
@@ -313,7 +313,7 @@ export default function ReleasePage() {
       </section>
 
       {/* ── Schema version note ──────────────────────────────────────────────── */}
-      <p className="text-xs text-muted-foreground/60 text-right font-mono">
+      <p className="text-xs text-muted-foreground text-right font-mono">
         manifest schema v{m.schemaVersion} · generated {m.generatedDate}
       </p>
     </div>

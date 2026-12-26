@@ -1,8 +1,13 @@
 #!/usr/bin/env node
 // Exercise the installed package in plain Node with no DOM shim.
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import mermaid from 'mermaid';
+import { dirname, join } from 'node:path';
+import vm from 'node:vm';
+import mermaid, { createMermaid } from 'mermaid';
 import { bpmnPlugin, MERMAID_VERSION_TARGET } from '@okhp3/mermaid-diagram-bpmn';
+import { bpmnLazy } from '@okhp3/mermaid-diagram-bpmn/lazy';
 
 const require = createRequire(import.meta.url);
 mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
@@ -53,7 +58,7 @@ pool po_process "Purchase Order Process" {
 }
 `;
 
-// ── 5. Assertions ─────────────────────────────────────────────────────────────
+// ── Assertions ────────────────────────────────────────────────────────────────
 
 let pass = 0;
 let fail = 0;
@@ -111,10 +116,56 @@ assertContains('SVG contains bpmn-flow-conditional (yes/no branches)', svgPO, 'b
 assertContains('SVG contains bpmn-gateway', svgPO, 'bpmn-gateway');
 
 const { text } = await mermaid.render('smoke-text', PURCHASE_ORDER, { format: 'ascii' });
-assertContains('text output includes participant and task', text, 'Manager | user | Review PO Request');
-assertContains('text output includes the decision branch', text, '[g1] --> [t4] no');
+assertContains('text output draws the lanes', text, '├─ Manager ─');
+assertContains('text output draws the decision branch', text, '<X>─ no ─►│');
+const { text: list } = await mermaid.render('smoke-list', PURCHASE_ORDER, { format: 'ascii', ascii: { maxWidth: 40 } });
+assertContains('a narrow screen gets a list instead', list, 'Manager | user | Review PO Request');
 
-// ── 6. Summary ───────────────────────────────────────────────────────────────
+// Other ways in. Each has to give the same drawing.
+console.log('\n── Lazy entry, manifest, script tag and command line ──');
+const packageFile = require.resolve('@okhp3/mermaid-diagram-bpmn/package.json');
+const inPackage = (path) => join(dirname(packageFile), path);
+const { mermaid: manifest, exports, jsdelivr } = require(packageFile);
+const renderWith = async (plugin) => {
+  const host = createMermaid();
+  await host.registerPlugins([plugin]);
+  return (await host.render('smoke-purchase-order', PURCHASE_ORDER)).svg;
+};
+const reference = await renderWith(bpmnPlugin);
+assert('lazy entry draws the same', await renderWith(bpmnLazy), reference);
+
+// What Mermaid's autoload and command line do with the manifest.
+const files = [manifest.entry, manifest.detector, manifest.language, jsdelivr, ...Object.values(exports).flatMap(function paths(value) {
+  return typeof value === 'string' ? [value] : Object.values(value).flatMap(paths);
+})];
+assert('every file that the package names exists', files.filter((path) => !existsSync(inPackage(path))).join(), '');
+const { detector } = await import(inPackage(manifest.detector));
+const viaManifest = { id: manifest.id, detector, loader: async () => (await import(inPackage(manifest.entry)))[manifest.export] };
+assert('manifest entry draws the same', await renderWith(viaManifest), reference);
+
+const { language } = await import(inPackage(manifest.language));
+const found = language.parse('bpmn-beta\ntaks t1 "Check"\n', { keepTokens: true }).diagnostics;
+assert('editor support reports the same mistake', found.map(({ code, range }) => `${code} ${range.start}`).join(), 'UNKNOWN_STATEMENT 10');
+
+const page = {};
+vm.runInNewContext(readFileSync(inPackage(jsdelivr), 'utf8'), page);
+assert('script tag queues the plugin for the CDN build', page.mermaidPlugins?.map(({ id, package: name }) => `${name} ${id}`).join(), '@okhp3/mermaid-diagram-bpmn BPMNDiagram');
+
+const cli = (source, format, ...options) => {
+  writeFileSync('smoke.mmd', source);
+  const binary = join(dirname(require.resolve('mermaid/package.json')), Object.values(require('mermaid/package.json').bin)[0]);
+  const result = spawnSync(process.execPath, [binary, 'render', 'smoke.mmd', '--format', format, '--plugin', '@okhp3/mermaid-diagram-bpmn', ...options], { encoding: 'utf8' });
+  rmSync('smoke.mmd');
+  return result;
+};
+assertContains('mermaid render --format svg', cli(PURCHASE_ORDER, 'svg').stdout, 'bpmn-gateway');
+assertContains('mermaid render --format ascii', cli(PURCHASE_ORDER, 'ascii').stdout, '<X>─ no ─►│');
+assertContains('mermaid render --format ascii --width 40', cli(PURCHASE_ORDER, 'ascii', '--width', '40').stdout, '[g1] --> [t4] no');
+const broken = cli('bpmn-beta\ntaks t1 "Check"\n', 'svg');
+assert('a broken file fails the command', broken.status, 1);
+assertContains('and says where and why', broken.stderr, 'line 2, column 1: "taks" is not a bpmn-beta keyword. Did you mean task?');
+
+// ── Summary ──────────────────────────────────────────────────────────────────
 
 console.log(`\n  ${fail === 0 ? '✅ ALL PASS' : '❌ FAILURES'}  ${pass}/${pass + fail} assertions passed\n`);
 

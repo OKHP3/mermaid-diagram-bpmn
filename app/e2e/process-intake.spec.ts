@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import axe from "axe-core";
 
 const source =
-  'bpmn-beta\naccTitle: Team purchase review\nstart s "Request"\ntask:user t "Review request"\nend e "Decision"\nflow s -> t\nflow t -> e';
+  'bpmn-beta\naccTitle: Team purchase review\nstart s "Request"\ntask:user t "Review request"\nend e "Decision"\ns --> t\nt --> e';
 async function downloadText(download: Download) {
   const stream = await download.createReadStream();
   const chunks: Buffer[] = [];
@@ -120,6 +120,8 @@ test("intake controls and labels pass accessibility checks in both themes", asyn
 }) => {
   await page.goto("intake");
   await page.getByRole("button", { name: "Use purchase starter" }).click();
+  // Measure the colors of each theme, not those halfway between the two.
+  await page.addStyleTag({ content: "* { transition: none !important; }" });
   for (const theme of ["light", "dark"]) {
     await page.evaluate((theme) => {
       document.documentElement.classList.toggle("dark", theme === "dark");

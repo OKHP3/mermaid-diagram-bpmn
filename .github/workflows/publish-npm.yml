@@ -3,9 +3,11 @@ name: Publish to npm
 # Triggered when a GitHub Release is published (tag: v0.x.y).
 # Also available as a manual dispatch for testing with --dry-run.
 #
-# Required repo secret: NPM_TOKEN
-#   Create at https://www.npmjs.com/settings/~/tokens
-#   Add as a GitHub Actions secret named NPM_TOKEN in the repo settings.
+# There is no npm token. npm trusts this workflow by its repository and file name
+# (https://docs.npmjs.com/trusted-publishers), and pnpm asks for a short-lived
+# credential when it publishes. The owner sets this up once on npmjs.com:
+# see "Once: let this workflow publish" in app/docs/release-checklist.md.
+# Do not rename this file without changing it there too.
 
 on:
   release:
@@ -24,6 +26,9 @@ jobs:
   publish:
     name: Build, smoke-test, and publish @okhp3/mermaid-diagram-bpmn
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # proves to npm which workflow is publishing
 
     steps:
       - name: Checkout
@@ -64,12 +69,8 @@ jobs:
 
       - name: Publish (dry run)
         if: ${{ inputs.dry_run == true }}
-        run: pnpm --filter @okhp3/mermaid-diagram-bpmn publish --dry-run --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: pnpm --filter @okhp3/mermaid-diagram-bpmn publish --dry-run --access public --no-git-checks
 
       - name: Publish to npm
         if: ${{ github.event_name == 'release' || inputs.dry_run == false }}
         run: pnpm --filter @okhp3/mermaid-diagram-bpmn publish --access public --no-git-checks
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

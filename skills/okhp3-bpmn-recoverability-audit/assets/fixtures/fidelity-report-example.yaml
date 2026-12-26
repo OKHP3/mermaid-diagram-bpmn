@@ -47,6 +47,24 @@ recoverable_from_diagram:
     caveat: "Names an owning lane; mapping it to a validated actor_role_id from role-dictionary.md is an inference."
     populated_in_this_pns: true
 
+  - section: process_box
+    field: "inputs[]"
+    diagram_signal: "Data input element (data:input)"
+    caveat: "Names an input only when the author drew it; its source is not encoded."
+    populated_in_this_pns: false
+
+  - section: activity_sequence
+    field: "activities[].inputs, outputs"
+    diagram_signal: "Data or store elements joined to the activity with ..>"
+    caveat: "Only the documents and records the author drew; the list is not known to be complete."
+    populated_in_this_pns: false
+
+  - section: activity_sequence
+    field: "activities[].systems"
+    diagram_signal: "Data store joined to the activity; the task type as a hint"
+    caveat: "A task type such as service is not a system name."
+    populated_in_this_pns: true
+
   - section: roles_and_raci
     field: "roles[] (role list)"
     diagram_signal: Pool and lane names
@@ -72,20 +90,32 @@ recoverable_from_diagram:
     populated_in_this_pns: true
 
   - section: exception_paths
-    field: existence of an exception path
-    diagram_signal: Error / intermediate-error event and its attachment point
-    caveat: "Confirms an exception path exists and roughly where it attaches; weaker than a fully elicited exception register entry."
-    populated_in_this_pns: true
+    field: "existence of an exception path"
+    diagram_signal: "Boundary event on an activity, or an error, escalation or cancel end event"
+    caveat: "Confirms an exception path exists and where it attaches; weaker than a fully elicited exception register entry."
+    populated_in_this_pns: false
+
+  - section: exception_paths
+    field: "handling"
+    diagram_signal: "The steps that follow a boundary event"
+    caveat: "Shows which steps run next, not the procedure for doing them."
+    populated_in_this_pns: false
+
+  - section: systems_and_integrations
+    field: "system_name, integration_type, activities_supported"
+    diagram_signal: "Data store element and its associations"
+    caveat: "Shows data stores only; other systems and integration methods are not encoded."
+    populated_in_this_pns: false
 
 unrecoverable_from_diagram:
   - section: process_box
-    field: "inputs[], criteria, resources, responsibilities, risks"
-    reason: "No bpmn-beta element carries input-artifact provenance, success-criteria prose, named resources, accountability prose, or risk narrative."
+    field: "criteria, resources, responsibilities, risks"
+    reason: "No bpmn-beta element carries success-criteria prose, named resources, accountability prose, or risk narrative."
     populated_in_this_pns: false
 
   - section: activity_sequence
-    field: "activities[].inputs, outputs, systems, preconditions, postconditions"
-    reason: "Task node grammar carries only a label and a lane; per-activity artifact/system/pre-post detail has no dedicated element."
+    field: "activities[].preconditions, postconditions"
+    reason: "Pre and postcondition prose has no bpmn-beta element."
     populated_in_this_pns: false
 
   - section: roles_and_raci
@@ -104,13 +134,8 @@ unrecoverable_from_diagram:
     populated_in_this_pns: false
 
   - section: exception_paths
-    field: "handling, escalation_path"
-    reason: "The handling procedure and escalation chain are prose fields with no dedicated bpmn-beta grammar."
-    populated_in_this_pns: false
-
-  - section: systems_and_integrations
-    field: "system_name, integration_type, activities_supported"
-    reason: "bpmn-beta has no system/tool node type; an occasional system name inside a task label is unreliable inference, not structural encoding."
+    field: "escalation_path"
+    reason: "The escalation chain is prose with no dedicated bpmn-beta element."
     populated_in_this_pns: false
 
   - section: kpis
@@ -147,11 +172,11 @@ completeness_verdict: partial-diagram-derived
 
 recommended_next_action: >
   Route to okhp3-elicitation-interviews for a targeted follow-up pass covering:
-  process_box.inputs[], criteria, resources, responsibilities, risks;
-  activity_sequence.activities[].inputs, outputs, systems, preconditions, postconditions;
+  process_box.criteria, resources, responsibilities, risks;
+  activity_sequence.activities[].preconditions, postconditions;
   roles_and_raci.raci_matrix[] (accountable/responsible/consulted/informed);
   business_rules.source, rationale; decision_points.criteria, authority;
-  exception_paths.handling, escalation_path; systems_and_integrations;
+  exception_paths.escalation_path;
   kpis; controls_and_compliance; open_questions; babok_core_concepts;
   revision_history; validation. Do not run okhp3-process-validation-scoring's
   full V1-V9 suite against this PNS as-is: its V8 rule hard-gates on pir.yaml

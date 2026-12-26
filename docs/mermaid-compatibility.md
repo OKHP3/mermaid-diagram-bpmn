@@ -9,19 +9,36 @@ Current CDN target: `mermaid@13.0.0` with the local `bpmn-plugin.mjs` asset.
 
 | Distribution | Host | What to use |
 | --- | --- | --- |
-| 0.2.0 source candidate | 13.0.0 | Build and pack the checkout, or use the [browser example](../app/public/browser-cdn-example.html) with its neighboring generated module. |
-| Published npm 0.1.1 | 12.4.1 | Pin the legacy pair. The published peer range predates the API change and permits an incompatible major. |
+| npm 0.2.0 | 13.0.0 | `npm install mermaid@13 @okhp3/mermaid-diagram-bpmn`, or the [browser example](../app/public/browser-cdn-example.html) with its neighboring generated module. |
+| npm 0.1.1 | 12.4.1 | Pin the legacy pair. The published peer range predates the API change and permits an incompatible major. |
 
 The [v13 migration guide](https://mermaid.ai/open-source/config/migration.html) replaces the v12 parser and renderer contract. The [failed update](https://github.com/OKHP3/mermaid-diagram-bpmn/actions/runs/51116539067/job/157850625765) identified the missing plugin parse function. Updating a version constant alone leaves the old loader unusable.
 
-The new adapter implements the [diagram plugin interface](https://mermaid.ai/open-source/community/plugin-makers-guide.html). Each parse returns a serializable model, source ranges and diagnostics. Layout reuses the workbench engine. A render receives its own theme and writes escaped text and geometry through Mermaid's SVG writer. Directional polygons and paths replace marker references. Pool headers read horizontally. The text format lists participants, steps and connectors for review. It does not replace the editable DSL.
+The adapter implements the [diagram plugin interface](https://mermaid.ai/open-source/community/plugin-makers-guide.html). Each parse returns a serializable model, source ranges and diagnostics. Layout and drawing are the workbench's own engine. A render receives its own theme and writes escaped text and geometry through Mermaid's SVG writer.
 
-- The real host suite registers through both public APIs, renders all ten canonical examples, and checks labels, accessibility metadata, themed output, process text and recovery after an error.
-- The packed consumer runs under Node without browser globals or a DOM shim. Its 18 checks cover ESM, the CommonJS plugin export, the exact host, SVG output, escaped labels and process text.
-- The host demo uses `mermaid/slim` with default strict security. The CDN sample uses the full pinned browser ESM distribution and a same-origin plugin from the same checkout. Run the production build before previewing it.
-- The source build and browser example do not publish new bytes to npm. Stock Markdown hosts need explicit plugin support. There is no claim of upstream inclusion, executable semantics or complete BPMN coverage.
+### What the package offers a Mermaid 13 host
 
-Local Windows verification used Node 26.15.1 and pnpm 12.30.1. All 87 focused Playwright cases passed across Chromium, Firefox and WebKit under the Pages subpath. This evidence covers the host demo, installation path, first visits and CDN success and failure. Linux CI, user studies and manual assistive-technology observations have separate evidence requirements.
+| Way in | How | Checked by |
+| --- | --- | --- |
+| Main entry | `registerPlugins([bpmnPlugin])` | `bpmn-plugin-integration.test.ts`, packed consumer |
+| Lazy entry | `registerPlugins([bpmnLazy])` from `/lazy` | Packed consumer |
+| Script tag | `dist/browser.js` queues itself on `globalThis.mermaidPlugins` | Packed consumer |
+| Command line | `mermaid render --plugin @okhp3/mermaid-diagram-bpmn` | Packed consumer |
+| Discovery | The `mermaid` key in `package.json`, read by `@mermaid-js/plugin-autoload` | Packed consumer reads the manifest the same way. The real `autoload` 13.0.0 was run by hand on 2026-12-23. |
+| CommonJS | `require('@okhp3/mermaid-diagram-bpmn').bpmnPlugin` | Packed consumer |
+| Editors | The `language` key in the same manifest, read by `@mermaid-js/language-server` when a client allows plugins | `bpmn-language.test.ts`, packed consumer loads the facet. The real server 13.0.0 was run over its protocol by hand on 2026-12-23. |
+
+The peer range is `^13.0.0`: the oldest tested version up to the next major. `scripts/sync-mermaid-target.mjs` keeps it while the tested version is inside it.
+
+### What is tested against the contract
+
+- Every canonical example renders through both registration APIs, twice with the same bytes, and without a warning.
+- Every model survives `structuredClone`, so a host can lay out and draw in a worker.
+- Hostile text stays text in titles, names, labels and descriptions.
+- `theme: 'auto'` writes both palettes, scoped to the diagram. Options and titles are read from front matter.
+- A diagram with several mistakes reports each at its own position, and an editor reports the same ones.
+
+Stock Markdown hosts such as GitHub need Mermaid to load an external plugin, which they do not do. There is no claim of upstream inclusion, executable semantics or complete BPMN coverage. The host demo uses `mermaid/slim` with default strict security. Run the production build before previewing the CDN example.
 
 ## Earlier evidence
 

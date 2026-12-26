@@ -43,7 +43,7 @@ const FILES = [
   'scripts/analyze-gaps.mjs',
   'assets/fixtures/gap-analysis-example.yaml',
 ];
-for (const f of FILES) test(`exists: ${f}`, () => assert.ok(exists(f)));
+for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
 
 test('analyzeGaps exports named function', async () => {
   const mod = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/analyze-gaps.mjs')).href);

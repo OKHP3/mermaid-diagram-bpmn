@@ -196,7 +196,7 @@ export default function SkillDetail() {
                       >
                         {prevSkill.pipelineOrder}. {prevSkill.displayName}
                       </Link>
-                      <span className="text-muted-foreground/40 text-xs">→</span>
+                      <span className="text-muted-foreground text-xs">→</span>
                     </>
                   )}
                   <span
@@ -206,7 +206,7 @@ export default function SkillDetail() {
                   </span>
                   {nextSkill && (
                     <>
-                      <span className="text-muted-foreground/40 text-xs">→</span>
+                      <span className="text-muted-foreground text-xs">→</span>
                       <Link
                         href={`/skills/${nextSkill.id}`}
                         className="text-[10px] font-mono px-2 py-1 rounded border border-border bg-muted text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors"
@@ -225,7 +225,7 @@ export default function SkillDetail() {
               <ul className="flex flex-col gap-1">
                 {skill.consumes.map((c) => (
                   <li key={c} className="flex items-start gap-2 text-xs text-foreground/80">
-                    <span className="text-muted-foreground/40 mt-px shrink-0">→</span>
+                    <span className="text-muted-foreground mt-px shrink-0">→</span>
                     <code className="font-mono">{c}</code>
                   </li>
                 ))}
@@ -263,7 +263,7 @@ export default function SkillDetail() {
         <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-10">
           <h2 className="text-lg font-bold text-foreground mb-4">Standards References</h2>
           <div className="rounded-xl border border-border overflow-hidden">
-            <div className="overflow-x-auto">
+            <div tabIndex={0} className="overflow-x-auto">
               <table className="w-full text-xs">
                 <thead>
                   <tr className="bg-muted/50 border-b border-border">

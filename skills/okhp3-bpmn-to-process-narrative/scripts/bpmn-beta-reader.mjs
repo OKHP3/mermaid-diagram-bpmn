@@ -1,0 +1,587 @@
+/**
+ * bpmn-beta-reader.mjs
+ * Small dependency-free reader for the canonical bpmn-beta spelling (braces,
+ * `keyword:type id "label"`, `~~>`). Every line is read or reported.
+ *
+ * Skills stay portable, so identical copies of this file live in each skill
+ * that reads diagrams. A repository test keeps the copies identical and keeps
+ * them in agreement with the application parser. Edit one, then copy it.
+ *
+ * The other proposed spelling (indented blocks, `user task t1`, `-.->`) is not
+ * read here. It is reported, with the canonical form where that is simple.
+ */
+
+const TRIGGERS = {
+  message: ['start', 'intermediate', 'throw', 'boundary', 'end'],
+  timer: ['start', 'intermediate', 'boundary'],
+  conditional: ['start', 'intermediate', 'boundary'],
+  signal: ['start', 'intermediate', 'throw', 'boundary', 'end'],
+  error: ['boundary', 'end'],
+  escalation: ['throw', 'boundary', 'end'],
+  link: ['intermediate', 'throw'],
+  terminate: ['end'],
+  cancel: ['boundary', 'end'],
+  compensation: ['throw', 'boundary', 'end'],
+  multiple: ['start', 'intermediate', 'throw', 'boundary', 'end'],
+  'parallel-multiple': ['start', 'intermediate', 'boundary'],
+};
+const TASK_TYPES = ['user', 'service', 'script', 'send', 'receive', 'manual', 'rule'];
+const TASK_ALIASES = { businessrule: 'rule', 'business-rule': 'rule', business_rule: 'rule' };
+/** What a call can run instead of a process. */
+const GLOBAL_TASK_TYPES = ['task', 'user', 'manual', 'script', 'rule'];
+/** Words after the label of an activity. */
+const MARKERS = ['loop', 'parallel', 'sequential', 'compensation'];
+const DATA_ROLES = ['input', 'output', 'collection'];
+const EVENTS = ['start', 'intermediate', 'throw', 'boundary', 'end'];
+const BLOCKS = ['pool', 'lane', 'group'];
+const GATEWAYS = { xor: 'xor', and: 'and', or: 'or', 'event-gateway': 'event', complex: 'complex' };
+const OTHER = ['task', 'subprocess', 'call', 'note', 'data', 'store'];
+const KEYWORDS = new Set([...EVENTS, ...BLOCKS, ...Object.keys(GATEWAYS), ...OTHER]);
+const ACTIVITIES = ['task', 'subprocess', 'call'];
+const SEQUENCE = ['sequence', 'conditional', 'default'];
+const ARTIFACTS = ['data', 'store', 'note'];
+
+/** A word: letters of any script with their combining marks and joiners, digits, `_` and inner hyphens. */
+const PART = '[\\p{L}\\p{N}_][\\p{L}\\p{M}\\p{N}_\\u200c\\u200d]*';
+const WORD = new RegExp(`${PART}(?:-${PART})*`, 'uy');
+/** An arrow in a label that has no quotes is the next flow, not text. */
+const ARROW = /--+>|==+>|~~+>|\.\.+>|-\.+->|---/;
+/** Boundary events that BPMN has no non-interrupting form of. */
+const ALWAYS_SOLID = ['error', 'cancel', 'compensation'];
+const OPERATORS = [
+  [/-\.+->/y, 'other', '~~>'],
+  [/~~+>/y, 'message'],
+  [/==+>/y, 'default'],
+  [/--+>/y, 'sequence'],
+  [/\.\.+>/y, 'directed'],
+  [/---+(?![->])/y, 'association'],
+  [/\.\.\.+/y, 'other', '---'],
+];
+const LABELED_FLOW = /--\s+(\S.*?)\s+--+>/y;
+const QUOTES = { '"': '"', "'": "'", '\u201c': '\u201d', '\u201d': '\u201d', '\u2018': '\u2019', '\u2019': '\u2019' };
+
+/** Throwing events send, catching ones receive, and both need a trigger that says so. */
+const carriesMessage = ({ position, throwing, subtype }, way) => (position === 'end' || (position === 'intermediate' && !!throwing)) === (way === 'out')
+  && ['message', 'multiple', 'parallel-multiple'].includes(subtype);
+
+const match = (pattern, text, index) => {
+  pattern.lastIndex = index;
+  return pattern.exec(text);
+};
+const unquote = (text) => /^(["'\u2018\u201c])(.*)(["'\u2019\u201d])$/s.exec(text)?.[2] ?? text;
+const withArticle = (word) => `${/^[aeiou]/.test(word) ? 'an' : 'a'} ${word}`;
+const decode = (text) => text
+  .replace(/\\(["'])/g, '$1')
+  .replace(/\\n|<br\s*\/?>/gi, '\n')
+  .replace(/[#&](quot|amp|lt|gt|apos|\d{1,6});/g, (whole, name) => {
+    const named = { quot: '"', amp: '&', lt: '<', gt: '>', apos: "'" };
+    const code = Number(name);
+    return named[name] ?? (code > 31 && code <= 0x10ffff ? String.fromCodePoint(code) : whole);
+  });
+
+function lex(text) {
+  const out = [];
+  const lastArrow = text.lastIndexOf('-->');
+  let i = 0;
+  while (i < text.length) {
+    const char = text[i];
+    if (/\s/.test(char)) { i++; continue; }
+    if (text.startsWith('%%', i)) break;
+    const closing = QUOTES[char];
+    if (closing) {
+      let end = i + 1;
+      // An apostrophe inside a word does not close a single-quoted label.
+      while (end < text.length) {
+        const next = text[end];
+        if ((next === closing || (closing === '\u201d' && next === '"'))
+          && !((closing === "'" || closing === '\u2019') && /^[\p{L}\p{N}]/u.test(text.slice(end + 1)))) break;
+        end += next === '\\' ? 2 : 1;
+      }
+      const closed = end < text.length;
+      out.push({ type: 'label', text: decode(text.slice(i + 1, closed ? end : text.length)), closed });
+      i = closed ? end + 1 : text.length;
+      continue;
+    }
+    const word = match(WORD, text, i);
+    if (word) { out.push({ type: 'word', text: word[0] }); i += word[0].length; continue; }
+    if (char === '{' || char === '}') { out.push({ type: char, text: char }); i++; continue; }
+    if (char === ':') {
+      out.push({ type: ':', text: char });
+      i++;
+      // After a flow comes its label. Without quotes it takes the rest of the line.
+      if (out.some((item) => item.type === 'flow')) {
+        const start = i + /^\s*/.exec(text.slice(i))[0].length;
+        if (QUOTES[text[start]]) { i = start; continue; }
+        const comment = text.indexOf('%%', start);
+        const words = (comment < 0 ? text.slice(start) : text.slice(start, comment)).trimEnd();
+        if (words) out.push({ type: 'label', text: decode(words), closed: true, bare: true });
+        break;
+      }
+      continue;
+    }
+    const labeled = i < lastArrow && match(LABELED_FLOW, text, i);
+    if (labeled) {
+      out.push({ type: 'flow', flow: 'sequence', label: decode(unquote(labeled[1])) });
+      i += labeled[0].length;
+      continue;
+    }
+    const operator = OPERATORS.find(([pattern]) => match(pattern, text, i));
+    if (operator) {
+      const [pattern, flow, instead] = operator;
+      const found = match(pattern, text, i)[0];
+      i += found.length;
+      const pipe = match(/\s*\|([^|]*)\|/y, text, i);
+      if (pipe) i += pipe[0].length;
+      out.push({ type: 'flow', flow, text: found, instead, label: pipe ? decode(unquote(pipe[1].trim())) : undefined });
+      continue;
+    }
+    const junk = match(/[^\s\w"'{}:]+|./suy, text, i)[0];
+    out.push({ type: 'junk', text: junk });
+    i += junk.length;
+  }
+  return out;
+}
+
+/**
+ * Read bpmn-beta text. Never throws: every problem is in `issues`.
+ *
+ * @param {string} source
+ * @returns {{ valid: boolean, issues: Array<{severity: 'error'|'warning', code: string, message: string, line: number, element?: string}>,
+ *   nodes: object[], flows: object[], pools: object[], lanes: object[], groups: object[],
+ *   title: string|null, accTitle: string|null, accDescr: string|null }}
+ */
+export function readBpmnBeta(source) {
+  const issues = [];
+  const nodes = [];
+  const flows = [];
+  const pools = [];
+  const lanes = [];
+  const groups = [];
+  const meta = { title: null, accTitle: null, accDescr: null };
+  const declared = new Map();
+  const counters = {};
+  const stack = [];
+  let line = 0;
+  let headerSeen = false;
+  let frontTitle = null;
+  let trace = null;
+  let inDirective = false;
+  let inFrontMatter = false;
+  let description = null;
+  /** A block written without braces holds nothing, so nothing may be indented under it. */
+  let bare = null;
+  let previous = null;
+
+  const report = (code, message, extra = {}) => issues.push({ severity: 'error', code, message, line, ...extra });
+  const warn = (code, message, extra = {}) => report(code, message, { severity: 'warning', ...extra });
+  // The space keeps a made-up id apart from anything an author can write.
+  const generatedId = (keyword) => `${keyword} ${(counters[keyword] = (counters[keyword] ?? 0) + 1)}`;
+  const inside = (type) => stack.findLast((block) => block.type === type);
+  const claim = (space, id) => {
+    const key = `${space}\0${id}`;
+    const first = declared.get(key);
+    if (first !== undefined) {
+      report('DUPLICATE_ID', `The id "${id}" is already used on line ${first}. Ids must be unique.`, { element: id });
+      return false;
+    }
+    declared.set(key, line);
+    return true;
+  };
+  /** A call with contents is a `subprocess` here: both hold a flow of their own. */
+  const open = (type, id, word = type) => {
+    if (stack.length === 20) report('NESTED_TOO_DEEP', 'Blocks are nested more than 20 deep.');
+    stack.push({ type, id, word, line });
+  };
+
+  function declaration(items, indent) {
+    const keyword = items[0].text;
+    let rest = items.slice(1);
+    let subtype;
+    if (rest[0]?.type === ':') {
+      if (rest[1]?.type !== 'word') return report('UNKNOWN_SUBTYPE', `Write a type after the colon, for example: ${keyword === 'task' ? 'task:user' : 'start:timer'}.`);
+      subtype = rest[1].text;
+      rest = rest.slice(2);
+    }
+    const boundary = keyword === 'boundary';
+    let id;
+    if (rest[0]?.type === 'word' && !(rest[0].text === 'on' && rest[1]?.type === 'word')) id = rest.shift().text;
+    let label;
+    const takeLabel = () => {
+      if (rest[0]?.type !== 'label') return;
+      if (!rest[0].closed) report('UNTERMINATED_LABEL', 'This label has no closing quote.');
+      label = rest.shift().text;
+    };
+    takeLabel();
+    let host;
+    if (boundary && rest[0]?.text === 'on' && rest[1]?.type === 'word') {
+      host = rest[1].text;
+      rest = rest.slice(2);
+      if (label === undefined) takeLabel();
+    }
+    let nonInterrupting = false;
+    if (boundary && rest[0]?.text === 'non-interrupting') { nonInterrupting = true; rest.shift(); }
+    let markers = [];
+    if (ACTIVITIES.includes(keyword)) {
+      const end = rest.findIndex((item) => item.type !== 'word');
+      const run = rest.slice(0, end < 0 ? rest.length : end);
+      if (run.every((item) => MARKERS.includes(item.text))) {
+        markers = rest.splice(0, run.length).map((item) => item.text);
+        if (markers.length && label === undefined) takeLabel();
+      }
+    }
+    const brace = rest[0]?.type === '{';
+    if (brace) rest.shift();
+    const closed = brace && rest[0]?.type === '}';
+    if (closed) rest.shift();
+    if (rest.length) report('UNEXPECTED_TEXT', `Unexpected text after this statement: ${rest.map((item) => item.text).join(' ')}. Labels go in double quotes, and a trigger or task type follows a colon (start:message, task:user).`);
+    if (TRIGGERS[id] && label !== undefined && !subtype && EVENTS.includes(keyword)) {
+      warn('TRIGGER_READ_AS_ID', `"${id}" is read as this event's id. For a ${id} trigger write ${keyword}:${id} followed by an id.`);
+    }
+
+    if (BLOCKS.includes(keyword)) {
+      if (subtype) report('UNKNOWN_SUBTYPE', `A ${keyword} has no types.`);
+      const pool = inside('pool');
+      if (keyword === 'pool' && stack.length) report('NESTED_POOL', 'A pool cannot be inside another block.');
+      if (keyword === 'lane') {
+        if (inside('lane')) report('NESTED_LANE', 'Lanes are one level deep.');
+        else if (!pool) report(brace ? 'LANE_OUTSIDE_POOL' : 'OTHER_SPELLING', 'A lane must be inside a pool block: pool p1 "Name" { lane l1 "Role" { ... } }.');
+      }
+      const outer = keyword === 'group' && stack.findLast((block) => block.type === 'group' || block.type === 'subprocess');
+      const nested = outer && outer.type === 'group';
+      if (nested) {
+        report('NESTED_GROUP', 'A group cannot hold another group.');
+        groups.find((group) => group.id === outer.id).nested = true;
+      }
+      const name = id ?? generatedId(keyword);
+      if (id) claim(keyword === 'lane' ? `lane:${pool?.id}` : keyword === 'pool' ? 'pool' : 'node', id);
+      const entry = { id: name, label: label ?? id ?? '', line };
+      if (keyword === 'pool') pools.push(entry);
+      else if (keyword === 'lane') lanes.push({ ...entry, poolId: pool?.id });
+      else groups.push({ ...entry, parentId: inside('subprocess')?.id, nested: nested || undefined });
+      if (!brace) bare = { indent, keyword };
+      else if (!closed) open(keyword, name);
+      previous = brace ? null : { type: keyword, id: name };
+      return;
+    }
+
+    const name = id ?? generatedId(keyword);
+    if (id && !claim('node', id)) return;
+    const kind = EVENTS.includes(keyword) ? 'event' : GATEWAYS[keyword] ? 'gateway' : keyword;
+    const lane = inside('lane');
+    const node = {
+      id: name, kind, subtype: GATEWAYS[keyword], label: label ?? (kind === 'event' || kind === 'gateway' ? '' : id ?? ''),
+      laneId: lane?.id, poolId: inside('pool')?.id, parentId: inside('subprocess')?.id, groupId: inside('group')?.id, line, trace,
+    };
+    trace = null;
+    if (kind === 'event') {
+      node.position = keyword === 'throw' || boundary ? 'intermediate' : keyword;
+      if (keyword === 'throw') node.throwing = true;
+      if (subtype && subtype !== 'none') {
+        if (!TRIGGERS[subtype]) report('UNKNOWN_SUBTYPE', `There is no "${subtype}" event. Use one of: ${Object.keys(TRIGGERS).join(', ')}.`);
+        else if (!TRIGGERS[subtype].includes(keyword)) report('TRIGGER_NOT_ALLOWED', `BPMN does not draw ${withArticle(subtype)} trigger on ${withArticle(keyword)} event. It belongs on: ${TRIGGERS[subtype].join(', ')}.`);
+        else node.subtype = subtype;
+      }
+      if (boundary) {
+        node.boundary = true;
+        node.attachedTo = host;
+        if (nonInterrupting) node.nonInterrupting = true;
+        if (nonInterrupting && ALWAYS_SOLID.includes(node.subtype)) report('TRIGGER_NOT_ALLOWED', `BPMN has no non-interrupting ${node.subtype} event. Remove non-interrupting.`);
+      }
+    } else if (keyword === 'task' && subtype) {
+      const type = TASK_ALIASES[subtype.toLowerCase()] ?? subtype;
+      if (TASK_TYPES.includes(type)) node.subtype = type;
+      else report('UNKNOWN_SUBTYPE', `There is no "${subtype}" task. Use one of: ${TASK_TYPES.join(', ')}.`);
+    } else if (keyword === 'call' && subtype) {
+      const type = TASK_ALIASES[subtype.toLowerCase()] ?? subtype;
+      if (GLOBAL_TASK_TYPES.includes(type)) node.subtype = type;
+      else report('UNKNOWN_SUBTYPE', `A call runs a process, or one of these tasks: ${GLOBAL_TASK_TYPES.join(', ')}. BPMN has no global "${subtype}" task.`);
+    } else if (subtype) {
+      if (keyword === 'data' && DATA_ROLES.includes(subtype)) node.subtype = subtype;
+      else report('UNKNOWN_SUBTYPE', keyword === 'data' ? `There is no "${subtype}" data object. Use ${DATA_ROLES.join(', ')}.` : `"${keyword}" has no "${subtype}" type.`);
+    }
+    for (const marker of markers) {
+      if (marker === 'compensation') node.compensation = true;
+      else if (!node.repeat) node.repeat = marker;
+      else report('UNEXPECTED_TEXT', `An activity repeats in one way. Keep ${node.repeat} or ${marker}.`);
+    }
+    nodes.push(node);
+    previous = null;
+    if (keyword === 'subprocess' || (keyword === 'call' && !node.subtype)) {
+      if (brace) {
+        if (!closed) open('subprocess', name, keyword);
+      } else {
+        bare = { indent, keyword };
+        previous = { type: 'subprocess', id: name, word: keyword };
+      }
+    } else if (brace) {
+      report('UNEXPECTED_TEXT', keyword === 'call' ? `A task has no contents. Remove { after this call, or write call without :${node.subtype}.`
+        : `Only pool, lane, group, subprocess and call can open a block. Remove { after this ${keyword}.`);
+      if (!closed) open('group', name);
+    }
+  }
+
+  function flowStatement(items) {
+    const colon = items.findIndex((item) => item.type === ':');
+    const chain = colon < 0 ? items : items.slice(0, colon);
+    const suffix = colon < 0 ? undefined : items[colon + 1];
+    if (colon >= 0 && !suffix) report('INVALID_FLOW', 'Write the label after the colon, for example: g1 --> t1: "yes".');
+    const bad = chain.length < 3 || chain.length % 2 === 0
+      || chain.some((item, i) => item.type !== (i % 2 ? 'flow' : 'word'));
+    if (bad) return report('INVALID_FLOW', 'Declare elements on their own lines, then write flows as: source --> target: "label".');
+    if (suffix?.type === 'label') {
+      const extra = items.slice(colon + 2);
+      if (!suffix.closed) report('UNTERMINATED_LABEL', 'This label has no closing quote.');
+      else if ((suffix.bare && ARROW.test(suffix.text)) || extra.some((item) => item.type === 'flow')) {
+        report('INVALID_FLOW', 'A label ends its flow. Write the next flow on a new line.');
+      } else if (extra.length) report('UNEXPECTED_TEXT', `Unexpected text after this label: ${extra.map((item) => item.text).join(' ')}`);
+    }
+    for (let i = 1; i < chain.length; i += 2) {
+      const op = chain[i];
+      if (op.flow === 'other') { report('OTHER_SPELLING', `Write ${op.instead} instead of ${op.text}.`); continue; }
+      const last = i === chain.length - 2;
+      if (last && op.label && suffix?.type === 'label' && suffix.text) report('INVALID_FLOW', 'This flow has two labels. Keep one.');
+      const label = op.label || (last && suffix?.type === 'label' ? suffix.text : undefined);
+      const kind = op.flow === 'directed' ? 'association' : op.flow === 'sequence' && label ? 'conditional' : op.flow;
+      if (kind === 'message' && stack.length) return report('MESSAGE_FLOW_INSIDE_BLOCK', 'Message flows (~~>) go at the top level, outside every block.');
+      flows.push({ source: chain[i - 1].text, target: chain[i + 1].text, kind, label: label || undefined, directed: op.flow === 'directed' || undefined, line });
+    }
+  }
+
+  /** A second title or description replaces the first, which the author should know. */
+  const once = (name) => {
+    const first = declared.get(`line\0${name}`);
+    if (first !== undefined) warn('REPEATED_LINE', `This replaces the ${name} on line ${first}.`);
+    declared.set(`line\0${name}`, line);
+  };
+
+  const rows = String(source).split(/\r\n?|\n/);
+  for (const raw of rows) {
+    line++;
+    let text = raw;
+    /** Leaves out the start of the line, so what follows on it is still read. */
+    const skip = (to) => { text = ' '.repeat(to) + raw.slice(to); };
+    if (inFrontMatter) {
+      if (/^title:\s/.test(raw)) {
+        const value = raw.slice(6).trim();
+        const quoted = /^"([^"]*)"|^'([^']*)'/.exec(value);
+        frontTitle = quoted ? quoted[1] ?? quoted[2] : value.split(/\s#/, 1)[0].trimEnd();
+      }
+      if (raw.trim() === '---') inFrontMatter = false;
+      continue;
+    }
+    if (inDirective) {
+      const end = raw.indexOf('}%%');
+      if (end < 0) continue;
+      inDirective = false;
+      skip(end + 3);
+    }
+    if (description) {
+      const end = raw.indexOf('}');
+      if (end < 0) { description.push(raw.trim()); continue; }
+      description.push(raw.slice(0, end).trim());
+      meta.accDescr = decode(description.filter(Boolean).join('\n'));
+      description = null;
+      skip(end + 1);
+    }
+    // A directive is removed wherever it stands, and the rest of its line is read.
+    for (let found = /^\s*%%\{/.exec(text); found; found = /^\s*%%\{/.exec(text)) {
+      const end = raw.indexOf('}%%', found[0].length - 3);
+      if (end < 0) {
+        const later = rows.slice(line).join('\n');
+        const [close, next] = [later.indexOf('}%%'), later.indexOf('%%{')];
+        if (close >= 0 && (next < 0 || close < next)) inDirective = true;
+        else warn('UNCLOSED_DIRECTIVE', 'This %%{ is never closed with }%%. This line is skipped, and the lines after it are read as usual.');
+      }
+      skip(end < 0 ? raw.length : end + 3);
+    }
+    const body = text.trim();
+    const indent = text.length - text.trimStart().length;
+    if (!body) continue;
+    if (!headerSeen && body === '---') { inFrontMatter = true; continue; }
+    if (body.startsWith('%%')) {
+      trace = /^%%\s*pns:(\S+)$/.exec(body)?.[1] ?? trace;
+      continue;
+    }
+    if (!headerSeen) {
+      headerSeen = true;
+      const header = /^bpmn-beta(?:\s+(LR|RL|TB|TD|BT))?\s*(?:%%.*)?$/.exec(body);
+      if (header) {
+        if (header[1] && header[1] !== 'LR') warn('DIRECTION_IGNORED', `Only left to right is drawn. ${header[1]} is ignored.`);
+        continue;
+      }
+      report('MISSING_HEADER', 'The first line must be bpmn-beta.');
+      if (/^bpmn\b/i.test(body)) continue;
+    } else if (body === 'bpmn-beta') { warn('REPEATED_LINE', 'The diagram has already started, so this line is ignored. Put a second diagram in a file of its own.'); continue; }
+
+    const hashTrace = /^#\s*pns:(\S+)$/.exec(body);
+    if (hashTrace) {
+      trace = hashTrace[1];
+      report('OTHER_SPELLING', `"#" does not start a comment. Write: %% pns:${trace}`);
+      continue;
+    }
+    const directive = /^(accTitle|accDescr)\s*:\s*(.*)$/.exec(body);
+    if (directive) { once(directive[1]); meta[directive[1]] = decode(directive[2]); continue; }
+    const block = /^accDescr\s*\{\s*(.*)$/.exec(body);
+    if (block) {
+      once('accDescr');
+      const end = block[1].indexOf('}');
+      if (end < 0) { description = [block[1]]; continue; }
+      meta.accDescr = decode(block[1].slice(0, end).trim());
+      const rest = block[1].slice(end + 1).trim();
+      if (rest && !rest.startsWith('%%')) report('UNEXPECTED_TEXT', `Unexpected text after this statement: ${rest}`);
+      continue;
+    }
+    const title = /^title(?:\s*:\s*|\s+|$)/.exec(body);
+    if (title && !OPERATORS.some(([pattern]) => match(pattern, body, title[0].length)) && !match(LABELED_FLOW, body, title[0].length)) {
+      once('title');
+      meta.title = decode(unquote(body.slice(title[0].length).replace(/(^|\s)%%.*$/, '').trim()));
+      continue;
+    }
+
+    const items = lex(text);
+    if (!items.length) continue;
+    const first = items[0];
+    if (bare && indent <= bare.indent) bare = null;
+
+    if (first.type === '{' && items.length === 1) {
+      if (previous) {
+        open(previous.type, previous.id, previous.word);
+        previous = null;
+        bare = null;
+      } else report('UNEXPECTED_TEXT', 'This { does not follow a pool, lane, group, subprocess or call.');
+    } else if (first.type === '}') {
+      if (stack.length) stack.pop();
+      else report('UNEXPECTED_CLOSE_BRACE', 'Unexpected } because no block is open.');
+      if (items.length > 1) report('UNEXPECTED_TEXT', 'Put } on a line of its own.');
+      bare = null;
+      previous = null;
+    } else if (items.some((item) => item.type === 'flow')) {
+      if (first.type === 'word' && KEYWORDS.has(first.text) && items[1]?.type !== 'flow') {
+        report('INVALID_FLOW', 'Declare elements on their own lines, then connect their ids.');
+      } else flowStatement(items);
+    } else if (first.type === 'word' && KEYWORDS.has(first.text)) {
+      if (bare && indent > bare.indent && first.text !== 'boundary') {
+        report('OTHER_SPELLING', `This line is indented under a ${bare.keyword} that has no braces. Write the ${bare.keyword} as a block: { on its line and } after its contents.`);
+      }
+      declaration(items, indent);
+    } else {
+      report('UNKNOWN_STATEMENT', `This line is not a bpmn-beta statement and was not read: ${body}`);
+    }
+  }
+
+  line = 1;
+  for (const block of stack) report('UNCLOSED_BLOCK', `This ${block.word} is never closed. Add } on its own line.`, { line: block.line });
+  if (description) report('UNCLOSED_BLOCK', 'accDescr { is never closed.');
+  if (!headerSeen) report('MISSING_HEADER', 'The first line must be bpmn-beta.');
+  if (frontTitle) meta.title = frontTitle;
+
+  const byId = new Map(nodes.map((node) => [node.id, node]));
+  for (const node of nodes) {
+    if (!node.boundary) continue;
+    const host = byId.get(node.attachedTo);
+    if (host && ACTIVITIES.includes(host.kind)) {
+      // It stands where its host stands, also when it is written in the host's own block.
+      Object.assign(node, { laneId: host.laneId, poolId: host.poolId, parentId: host.parentId, groupId: host.groupId });
+    } else {
+      report('BOUNDARY_WITHOUT_HOST', `Boundary event "${node.id}" needs a task, subprocess or call to sit on: boundary:timer ${node.id} on t1.`, { line: node.line, element: node.id });
+      node.attachedTo = undefined;
+    }
+  }
+  for (const group of groups) {
+    if (!group.nested && !nodes.some((node) => node.groupId === group.id)) warn('EMPTY_GROUP', 'This group has no elements, so nothing is drawn for it.', { line: group.line });
+  }
+  // Expanded means that something is drawn inside, as the application has it.
+  for (const node of nodes) {
+    const parent = byId.get(node.parentId);
+    if (parent) parent.expanded = true;
+  }
+  checkConnections();
+  issues.sort((a, b) => a.line - b.line);
+  return { valid: !issues.some((i) => i.severity === 'error'), issues, nodes, flows, pools, lanes, groups, ...meta };
+
+  /** The rules the application warns about, under the same codes. */
+  function checkConnections() {
+    const poolIds = new Set(pools.map((pool) => pool.id));
+    const name = (id) => byId.get(id)?.label || id;
+    const sequence = flows.filter((f) => SEQUENCE.includes(f.kind));
+    for (const flow of flows) {
+      const at = { line: flow.line };
+      for (const id of [flow.source, flow.target]) {
+        if (!byId.has(id) && !(flow.kind === 'message' && poolIds.has(id))) {
+          report('UNDEFINED_NODE_REF', `Flow uses "${id}", which nothing declares.`, { ...at, element: id });
+        }
+      }
+      const src = byId.get(flow.source);
+      const tgt = byId.get(flow.target);
+      const artifact = [src, tgt].find((n) => n && ARTIFACTS.includes(n.kind));
+      if (artifact && flow.kind !== 'association') {
+        warn('FLOW_ON_ARTIFACT', artifact.kind === 'note'
+          ? `Note "${name(artifact.id)}" is not a step of the process. Connect it with ---.`
+          : `Data "${name(artifact.id)}" is not a step of the process. Connect it with ..> in the direction it moves.`, at);
+        continue;
+      }
+      if (flow.kind === 'message') {
+        const from = src ? src.poolId : flow.source;
+        // Elements outside every pool belong to one process, whose pool is not drawn.
+        if (from === (tgt ? tgt.poolId : flow.target)) warn('MESSAGE_FLOW_SAME_POOL', `The message from "${name(flow.source)}" to "${name(flow.target)}" stays inside one ${from === undefined ? 'process' : 'pool'}. Use -->.`, at);
+        const gateway = [src, tgt].find((n) => n?.kind === 'gateway');
+        if (gateway) warn('MESSAGE_FLOW_ON_GATEWAY', `A message flow cannot connect to gateway "${name(gateway.id)}". Use a task or an event.`, at);
+        if (src?.kind === 'event' && !carriesMessage(src, 'out')) warn('MESSAGE_FLOW_ON_EVENT', `Event "${name(src.id)}" cannot send a message. Only throw:message and end:message can.`, at);
+        if (tgt?.kind === 'event' && !carriesMessage(tgt, 'in')) warn('MESSAGE_FLOW_ON_EVENT', `Event "${name(tgt.id)}" cannot receive a message. Only start:message, intermediate:message and boundary:message can.`, at);
+        continue;
+      }
+      if (!SEQUENCE.includes(flow.kind) || !src || !tgt) continue;
+      if (src.poolId !== tgt.poolId) warn('CROSS_POOL_SEQUENCE_FLOW', `The sequence flow from "${name(src.id)}" to "${name(tgt.id)}" crosses pools. Use ~~>.`, at);
+      if (src.parentId !== tgt.parentId) {
+        const border = byId.get(src.parentId ?? tgt.parentId)?.kind === 'call' ? 'call' : 'sub-process';
+        warn('FLOW_CROSSES_SUBPROCESS', `The flow from "${name(src.id)}" to "${name(tgt.id)}" crosses a ${border} border. Connect the ${border} itself.`, at);
+      }
+      const handler = [src, tgt].find((n) => n.compensation);
+      if (handler) warn('COMPENSATION_IN_FLOW', `"${name(handler.id)}" undoes another activity, so it stands outside the flow. Lead to it from a boundary:compensation event with ..>.`, at);
+      if (tgt.kind === 'event' && (tgt.position === 'start' || tgt.attachedTo !== undefined)) warn('START_EVENT_INFLOW', `Nothing can flow into the ${tgt.position === 'start' ? 'start' : 'boundary'} event "${name(tgt.id)}".`, at);
+      if (src.kind === 'event' && src.position === 'end') warn('END_EVENT_OUTFLOW', `End event "${name(src.id)}" has an outgoing sequence flow.`, at);
+    }
+
+    for (const flow of sequence.filter((f) => f.kind === 'default')) {
+      const source = byId.get(flow.source);
+      if (!source) continue;
+      if (source.kind === 'event' || (source.kind === 'gateway' && ['and', 'event'].includes(source.subtype))) {
+        warn('DEFAULT_FLOW_NOT_ALLOWED', `"${name(source.id)}" cannot have a default flow (==>), because it does not choose a path by condition. Use -->.`, { line: flow.line });
+      } else if (!sequence.some((other) => other !== flow && other.source === flow.source)) {
+        warn('DEFAULT_FLOW_ALONE', `The default flow (==>) is the only way out of "${name(source.id)}", so there is nothing to choose. Use --> or add the other paths.`, { line: flow.line });
+      }
+    }
+
+    const connected = new Set(flows.flatMap((f) => [f.source, f.target]));
+    for (const node of nodes) {
+      const at = { line: node.line, element: node.id };
+      const out = flows.filter((f) => f.source === node.id && f.kind !== 'message');
+      if (node.kind !== 'note' && node.attachedTo === undefined && !connected.has(node.id)) {
+        warn('ORPHAN_NODE', `"${node.label || node.id}" (${node.kind}) is not connected to anything.`, at);
+      }
+      if (node.attachedTo !== undefined) {
+        const wrong = !node.subtype ? 'has no trigger, so nothing sets it off. Write boundary:timer or another trigger.'
+          : node.subtype === 'cancel' && byId.get(node.attachedTo)?.kind !== 'subprocess' ? 'can only sit on a sub-process.'
+            : node.subtype === 'compensation' && out.some((f) => SEQUENCE.includes(f.kind)) ? 'leads to its handler with ---, not with a sequence flow.' : null;
+        if (wrong) {
+          warn('BOUNDARY_EVENT_MISUSED', `Boundary event "${node.label || node.id}" ${wrong}`, at);
+          continue;
+        }
+      }
+      // Compensation leads to its handler by an association, or stands alone.
+      if (node.attachedTo !== undefined && node.subtype !== 'compensation' && !out.length) {
+        warn('BOUNDARY_EVENT_NO_OUTFLOW', `Nothing follows boundary event "${node.label || node.id}". Add the flow for what happens then.`, at);
+      }
+      if (node.kind !== 'gateway') continue;
+      if (sequence.filter((f) => f.target === node.id).length > 1 && sequence.filter((f) => f.source === node.id).length > 1) {
+        warn('UNBALANCED_GATEWAY', `Gateway "${node.label || node.id}" joins and splits at once. Use one gateway to join and another to split.`, at);
+      }
+      if (node.subtype !== 'event') continue;
+      for (const flow of out.filter((f) => SEQUENCE.includes(f.kind))) {
+        const target = byId.get(flow.target);
+        if (!target || (target.kind === 'event' && target.position === 'intermediate' && !target.throwing) || (target.kind === 'task' && target.subtype === 'receive')) continue;
+        warn('EVENT_GATEWAY_TARGET', `Event-based gateway "${node.label || node.id}" waits for an event, and "${target.label || target.id}" is not one. Put an intermediate event or a task:receive between them.`, { line: flow.line });
+      }
+    }
+  }
+}

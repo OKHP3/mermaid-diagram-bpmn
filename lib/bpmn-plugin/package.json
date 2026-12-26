@@ -1,11 +1,13 @@
 {
   "name": "@okhp3/mermaid-diagram-bpmn",
   "version": "0.2.0",
-  "description": "bpmn-beta diagram type plugin for Mermaid — readable, text-first BPMN process notation",
+  "description": "BPMN process diagrams for Mermaid: events, tasks, gateways, pools, lanes and messages from plain text",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
+  "unpkg": "./dist/browser.js",
+  "jsdelivr": "./dist/browser.js",
   "exports": {
     ".": {
       "import": {
@@ -16,31 +18,65 @@
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
       }
-    }
+    },
+    "./lazy": {
+      "types": "./dist/lazy.d.ts",
+      "default": "./dist/lazy.mjs"
+    },
+    "./detector": {
+      "types": "./dist/detector.d.ts",
+      "default": "./dist/detector.mjs"
+    },
+    "./language": {
+      "types": "./dist/language.d.ts",
+      "default": "./dist/language.mjs"
+    },
+    "./browser": "./dist/browser.js",
+    "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "README.md"
   ],
+  "mermaid": {
+    "plugin": "diagram",
+    "id": "BPMNDiagram",
+    "types": [
+      "bpmn-beta"
+    ],
+    "entry": "./dist/index.mjs",
+    "export": "bpmnPlugin",
+    "detector": "./dist/detector.mjs",
+    "language": "./dist/language.mjs",
+    "formats": [
+      "svg",
+      "ascii"
+    ]
+  },
   "peerDependencies": {
-    "mermaid": "13.0.0"
+    "mermaid": "^13.0.0"
   },
   "keywords": [
     "mermaid",
+    "mermaid-plugin",
     "bpmn",
+    "bpmn2",
     "diagram",
     "plugin",
     "bpmn-beta",
-    "process-modeling"
+    "process-modeling",
+    "workflow",
+    "swimlane"
   ],
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/okhp3/mermaid-diagram-bpmn.git"
+    "url": "git+https://github.com/OKHP3/mermaid-diagram-bpmn.git",
+    "directory": "lib/bpmn-plugin"
   },
   "homepage": "https://okhp3.github.io/mermaid-diagram-bpmn/",
   "scripts": {
-    "build": "vite build --config vite.config.ts && node ../../scripts/copy-plugin-types.mjs",
+    "build": "node build.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "pack:dry-run": "pnpm pack --dry-run"
   },
@@ -48,7 +84,9 @@
     "@types/node": "catalog:",
     "vite": "catalog:"
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/browser.js"
+  ],
   "publishConfig": {
     "registry": "https://registry.npmjs.org",
     "access": "public"

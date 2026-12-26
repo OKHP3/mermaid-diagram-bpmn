@@ -2,144 +2,235 @@
 
 [![npm version](https://img.shields.io/npm/v/@okhp3/mermaid-diagram-bpmn.svg)](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn)
 [![npm downloads](https://img.shields.io/npm/dm/@okhp3/mermaid-diagram-bpmn.svg)](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn)
-[![license](https://img.shields.io/npm/l/@okhp3/mermaid-diagram-bpmn.svg)](./README.md#licence)
+[![license](https://img.shields.io/npm/l/@okhp3/mermaid-diagram-bpmn.svg)](./README.md#license)
 
-**bpmn-beta** — a text-first BPMN diagram type for [Mermaid](https://mermaid.js.org/).
+Business process diagrams for [Mermaid](https://mermaid.js.org/), from plain text. Events, tasks,
+gateways, sub-processes, pools, lanes and messages in a documented BPMN 2.0 descriptive subset. No XML
+and no BPMN runtime.
 
-Write readable process models as a Markdown code fence. No XML. No bpmn-js runtime.
+```
+bpmn-beta
+title Purchase approval
 
----
+start s1 "Request received"
+task:user t1 "Review request"
+boundary:timer b1 "2 days" on t1
+xor g1 "Approved?"
+task:send t2 "Remind manager"
+end e1 "Approved"
+end e2 "Rejected"
 
-## Install the source build
+s1 --> t1 --> g1
+b1 --> t2 --> t1
+g1 --> e1: "yes"
+g1 ==> e2: "no"
+```
 
-This guide covers the 0.2.0 candidate for Mermaid 13. The npm release 0.1.1 uses the older API. For that release, keep Mermaid at 12.4.1.
+[Try it in the playground](https://okhp3.github.io/mermaid-diagram-bpmn/playground)
 
-From a checkout of BPMN for Mermaid, run
+## Versions
+
+| This package | Mermaid |
+|---|---|
+| 0.2.x | 13 |
+| 0.1.1 | 12.4.1 or earlier. It does **not** work with Mermaid 13, although npm allows that install. |
+
+## Use it
 
 ```sh
+npm install mermaid@13 @okhp3/mermaid-diagram-bpmn@0.2
+```
+
+Installing the package does not switch it on. Register it once, before you render:
+
+```js
+import mermaid from 'mermaid';
+import { bpmnPlugin } from '@okhp3/mermaid-diagram-bpmn';
+
+await mermaid.registerPlugins([bpmnPlugin]);
+const { svg } = await mermaid.render('my-process', source);
+```
+
+It needs no browser. The same code runs in Node, in a worker and in a page.
+
+### In a page that rarely shows a process
+
+The lazy entry is about half a kilobyte. Your bundler puts the rest in a file of its own, which loads with
+the first `bpmn-beta` diagram.
+
+```js
+import { bpmnLazy } from '@okhp3/mermaid-diagram-bpmn/lazy';
+
+await mermaid.registerPlugins([bpmnLazy]);
+```
+
+### With script tags
+
+Add the plugin before or after Mermaid's own script. There is nothing to register.
+
+```html
+<script src="https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@okhp3/mermaid-diagram-bpmn@0.2.0"></script>
+<pre class="mermaid">
+bpmn-beta
+start s1 "Begin"
+end e1 "Done"
+s1 --> e1
+</pre>
+```
+
+As a module, `dist/index.mjs` is one file without imports. You can serve a copy of it yourself:
+
+```html
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.esm.min.mjs';
+  import { bpmnPlugin } from './bpmn-plugin.mjs';
+
+  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
+  await mermaid.registerPlugins([bpmnPlugin]);
+  await mermaid.run();
+</script>
+```
+
+### On the command line, and in CI
+
+Mermaid's own command line loads the package by name:
+
+```sh
+npx mermaid render process.mmd --format svg --plugin @okhp3/mermaid-diagram-bpmn > process.svg
+npx mermaid render process.mmd --format ascii --plugin @okhp3/mermaid-diagram-bpmn
+```
+
+The second command draws the process in characters, for a terminal, a code comment or a pull request. This is
+the example from the top of this page:
+
+```text
+                        Purchase approval
+                 ╭─ user ───────────╮    Approved?
+      ( )───────►│  Review request  ├──────►<X>─ yes ─────►(●)
+Request received ╰─────────((timer))╯        /           Approved
+                         ▲     │     2 days  └─ no ─────┐
+                         └─────┼─────────────┐          │
+                               │             │          │
+                               │     ╭─ send ┴────────╮ │
+                               └────►│ Remind manager │ └─►(●)
+                                     ╰────────────────╯  Rejected
+```
+
+Add `--charset ascii` for plain `+--+` boxes. With `--width 80`, a drawing that is wider than that becomes a
+list, one line for each element and flow. `--width 1` always gives the list, which is easy to compare in a diff.
+
+A file with a mistake ends with exit code 1 and says where the mistake is:
+
+```text
+process.mmd: Error at line 2, column 1: "taks" is not a bpmn-beta keyword. Did you mean task?
+2 | taks t1 "Check"
+  | ^^^^
+```
+
+Add `--warnings` to see where a diagram bends the rules of BPMN, such as a sequence flow between two pools.
+
+`@mermaid-js/plugin-autoload` finds the package too, through the `mermaid` key in its `package.json`.
+
+### In your editor
+
+Any editor that speaks the Language Server Protocol can show mistakes while you type, complete keywords and
+ids, rename an element everywhere, and jump to where it is declared. Install Mermaid's language server next
+to this package:
+
+```sh
+npm install --save-dev @mermaid-js/language-server @okhp3/mermaid-diagram-bpmn
+```
+
+Start it with `mermaid-language-server --stdio` and allow plugins, which are off by default:
+
+```json
+{ "initializationOptions": { "mermaid": { "plugins": true } } }
+```
+
+Add `"markdown": true` next to `plugins` to check the Mermaid fences inside Markdown files too.
+[Mermaid's instructions](https://github.com/mermaid-js/mermaid/tree/develop/packages/language-server) have
+the settings for Neovim, Helix and VS Code.
+
+For CodeMirror or Monaco in a page of your own, install `@mermaid-js/language-service` and pass the facet in yourself:
+
+```js
+import { createLanguageService } from '@mermaid-js/language-service';
+import { detector } from '@okhp3/mermaid-diagram-bpmn/detector';
+import { language } from '@okhp3/mermaid-diagram-bpmn/language';
+
+const service = createLanguageService({
+  facets: [{ type: language.id, id: language.id, detector, facet: language }],
+});
+```
+
+## Options
+
+```js
+mermaid.initialize({ bpmn: { rankSpacing: 60 } });
+```
+
+| Option | Default | Effect |
+|---|---|---|
+| `fontSize` | From the theme | Size of element labels in pixels. Shapes scale with it. |
+| `rankSpacing` | `36` | Least space between columns |
+| `nodeSpacing` | `22` | Least space between rows |
+| `useMaxWidth` | `true` | Scale down to the width of the page |
+
+Colors come from the Mermaid theme, from the same variables as flowcharts. Every built-in theme works,
+`theme: 'auto'` and the hand-drawn look included.
+
+## The language
+
+| Element | Write |
+|---|---|
+| Events | `start`, `intermediate`, `throw`, `end`, with a trigger such as `start:timer` or `end:message` |
+| Events on a task | `boundary:timer b1 "2 days" on t1`, with `non-interrupting` at the end if the task goes on |
+| Tasks | `task`, `task:user`, `task:service`, `task:script`, `task:send`, `task:receive`, `task:manual`, `task:rule` |
+| Other activities | `subprocess`, `subprocess sp1 "Name" { ... }`, `call`, `call:user` |
+| Repeated work and undoing | A word after the label: `task:user t1 "Check Each Line" parallel`, or `sequential`, `loop`, `compensation` |
+| Gateways | `xor`, `and`, `or`, `event-gateway`, `complex` |
+| Data and notes | `data`, `store`, `note`, `group g1 "Name" { ... }` |
+| Participants | `pool p1 "Name" { lane l1 "Name" { ... } }`, or `pool p1 "Name"` for one whose process is not shown |
+| Flows | `-->` sequence, `==>` default, `~~>` message, `---` association, `..>` data. All take `: "label"`. |
+
+The [DSL specification](https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/app/docs/dsl-spec.md) has
+every keyword, option, error and warning.
+
+Every line is either understood or reported. Nothing in the text is skipped in silence, so a diagram never
+loses a step without telling you.
+
+## Good to know
+
+- This is an independent project. It is not part of Mermaid and not affiliated with OMG.
+- It draws BPMN notation. It does not read or write BPMN XML, and it does not run processes.
+- The keyword is `bpmn-beta` because the syntax can still change before 1.0.
+- Mermaid may get a BPMN diagram of its own with the same keyword
+  ([proposal](https://github.com/mermaid-js/mermaid/issues/9252)). Files in that spelling already work here.
+  Before it ships, this package will move to a keyword and id of its own, and the change log will say how.
+
+## Build from source
+
+```sh
+git clone https://github.com/OKHP3/mermaid-diagram-bpmn.git && cd mermaid-diagram-bpmn
 pnpm install --frozen-lockfile
 pnpm run plugin:build
 pnpm --dir lib/bpmn-plugin pack
 ```
 
-In your consuming project, replace the path below with the actual tarball path.
+Then, in your project, with the path of that tarball:
 
 ```sh
-npm install --save-exact mermaid@13.0.0 /path/to/lib/bpmn-plugin/okhp3-mermaid-diagram-bpmn-0.2.0.tgz
+npm install --save-exact mermaid@13.0.0 /path/to/okhp3-mermaid-diagram-bpmn-0.2.0.tgz
 ```
 
-## Usage
+`MERMAID_VERSION_TARGET` is the Mermaid version that a build was tested with:
 
-```typescript
-import mermaid from 'mermaid';
-import { bpmnPlugin } from '@okhp3/mermaid-diagram-bpmn';
-
-mermaid.initialize({ startOnLoad: false });
-await mermaid.registerPlugins([bpmnPlugin]);
-await mermaid.run();
-```
-
-Or render explicitly:
-
-```typescript
-const source = `
-bpmn-beta
-accTitle: Purchase Approval
-accDescr: A simple purchase approval flow.
-
-start  s1  "Request Received"
-task:user  t1  "Review Request"
-xor    g1  "Approved?"
-end    e1  "Approved"
-end    e2  "Rejected"
-
-s1 --> t1
-t1 --> g1
-g1 --> e1: "yes"
-g1 --> e2: "no"
-`;
-const { svg } = await mermaid.render('my-diagram', source);
-const { text } = await mermaid.render('process-review', source, { format: 'ascii' });
-console.log(text);
-```
-
-### Browser CDN (native ESM)
-
-Place the built `dist/index.mjs` beside the HTML file as `bpmn-plugin.mjs`. Serve both files over HTTP. The application build supplies this module beside `browser-cdn-example.html`.
-
-```html
-<script type="module">
-  const [{ default: mermaid }, { bpmnPlugin }] = await Promise.all([
-    import('https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.esm.min.mjs'),
-    import('./bpmn-plugin.mjs'),
-  ]);
-  mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
-  await mermaid.registerPlugins([bpmnPlugin]);
-  const { svg } = await mermaid.render('my-diagram', 'bpmn-beta\nstart s1 "Begin"\nend e1 "Done"\ns1 --> e1');
-  document.getElementById('output').innerHTML = svg;
-</script>
-```
-
-The example uses `mermaid@13.0.0` and the local plugin module under strict security. The browser tests cover CDN failure, rendering and the same-origin plugin response. Node callers can render SVG and text directly without a document or DOM shim. Choose `mermaid/slim` for a host that only needs explicitly registered diagrams.
-
----
-
-## bpmn-beta syntax quick reference
-
-| Element | Syntax | Example |
-|---|---|---|
-| Start event | `start <id> "<label>"` | `start s1 "Begin"` |
-| End event | `end <id> "<label>"` | `end e1 "Done"` |
-| Task (plain) | `task <id> "<label>"` | `task t1 "Approve"` |
-| Task (typed) | `task:<type> <id> "<label>"` | `task:user t1 "Review"` |
-| XOR gateway | `xor <id> "<label>"` | `xor g1 "Decision?"` |
-| AND gateway | `and <id> "<label>"` | `and g2 "Split"` |
-| OR gateway | `or <id> "<label>"` | `or g3 "Branch"` |
-| Sequence flow | `<from> --> <to>` | `s1 --> t1` |
-| Labeled flow | `<from> --> <to>: "<label>"` | `g1 --> e1: "yes"` |
-| Pool | `pool <id> "<label>" { ... }` | see below |
-| Lane | `lane <id> "<label>" { ... }` | inside a pool |
-
-**Task types:** `user`, `service`, `script`, `receive`, `send`
-
-**Pool/lane example:**
-
-```
-bpmn-beta
-pool order "Order Process" {
-  lane customer "Customer" {
-    start s1 "Order Placed"
-    task:user t1 "Review Cart"
-  }
-  lane warehouse "Warehouse" {
-    task:service t2 "Pick Items"
-    end e1 "Shipped"
-  }
-  s1 --> t1
-  t1 --> t2
-  t2 --> e1
-}
-```
-
----
-
-## Mermaid version compatibility
-
-| Plugin version | Mermaid target |
-|---|---|
-| 0.2.0 source candidate | `mermaid@13.0.0` |
-
-The current repository build exports `MERMAID_VERSION_TARGET` for version-pin
-assertions. The previously published 0.1.1 package retains its original build
-target and requires the legacy host API.
-
-```typescript
+```js
 import { MERMAID_VERSION_TARGET } from '@okhp3/mermaid-diagram-bpmn';
 console.log(MERMAID_VERSION_TARGET); // '13.0.0'
 ```
 
----
-
-## Licence
+## License
 
 MIT © OverKill Hill P³

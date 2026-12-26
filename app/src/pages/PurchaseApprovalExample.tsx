@@ -42,9 +42,9 @@ end e2 "Rejected"
 s1 --> t1
 t1 --> g1
 g1 --> t2: "yes"
-g1 --> t3: "no"
+g1 ==> t3: "no"
 t2 --> e1
-t3 ==> e2`;
+t3 --> e2`;
 
 export default function PurchaseApprovalExample() {
   useEffect(() => {
@@ -81,18 +81,18 @@ export default function PurchaseApprovalExample() {
 
         {/* Scenario strip */}
         <div className="rounded-xl border border-border bg-card px-5 py-4 max-w-3xl">
-          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground/60 mb-3">Scenario</p>
+          <p className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mb-3">Scenario</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
             <div>
-              <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/50 mb-1">Process</p>
+              <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground mb-1">Process</p>
               <p className="font-semibold text-foreground">Purchase Request Approval</p>
             </div>
             <div>
-              <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/50 mb-1">Scope</p>
+              <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground mb-1">Scope</p>
               <p className="text-muted-foreground">Spend requests over £200, manager decides within 48 h</p>
             </div>
             <div>
-              <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground/50 mb-1">Process ID</p>
+              <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground mb-1">Process ID</p>
               <p className="font-mono text-xs text-foreground/80">PROC-2024-042</p>
             </div>
           </div>

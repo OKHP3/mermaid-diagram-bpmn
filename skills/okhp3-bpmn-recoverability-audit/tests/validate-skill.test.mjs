@@ -3,9 +3,12 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { parseYaml } from '../scripts/parse-yaml-minimal.mjs';
 
 const __dir = dirname(fileURLToPath(import.meta.url));
 const SKILL_ROOT = join(__dir, '..');
@@ -68,7 +71,7 @@ const FILES = [
   'scripts/audit-diagram-fidelity.mjs',
   'assets/fixtures/fidelity-report-example.yaml',
 ];
-for (const f of FILES) test(`exists: ${f}`, () => assert.ok(exists(f)));
+for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
 
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
@@ -226,4 +229,46 @@ test('fixture fidelity-report-example.yaml declares diagram-derived provenance',
 test('fixture fidelity-report-example.yaml carries the validation boundary notice', () => {
   const content = read('assets/fixtures/fidelity-report-example.yaml');
   assert.ok(content.includes("not a substitute for okhp3-process-validation-scoring"));
+});
+
+// ─── Command line ────────────────────────────────────────────────────────────
+
+const cli = (...args) => spawnSync(process.execPath, [join(SKILL_ROOT, 'scripts/audit-diagram-fidelity.mjs'), ...args], { encoding: 'utf8' });
+
+test('CLI audits the files it is given', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'audit-'));
+  const file = (name, text) => { writeFileSync(join(dir, name), text); return join(dir, name); };
+  const pns = file('pns.yaml', 'process_id: proc-cli\nnarrative_provenance: diagram-derived\nactivity_sequence:\n  activities: [{id: a, description: One}, {id: b, description: Two}]\n');
+  const alone = cli('--pns', pns);
+  assert.equal(alone.status, 0, alone.stderr);
+  assert.equal(parseYaml(alone.stdout).source_pns.process_id, 'proc-cli');
+  assert.equal(parseYaml(alone.stdout).completeness_verdict, 'partial-diagram-derived');
+  const pir = file('pir.yaml', 'validation:\n  completeness_score: 90\n  ready_for_narrative: true\n');
+  assert.equal(parseYaml(cli('--pns', pns, '--pir', pir).stdout).completeness_verdict, 'full');
+});
+
+test('CLI exits 2 with a clear message for bad arguments and unreadable files', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'audit-'));
+  writeFileSync(join(dir, 'bad.yaml'), 'a: 1\nnot yaml\n');
+  for (const [args, message] of [
+    [[], /--pns is required/],
+    [['--pns'], /--pns needs a file path/],
+    [['pns.yaml'], /Unknown argument/],
+    [['--pns', join(dir, 'none.yaml')], /Cannot read the --pns file .*ENOENT/],
+    [['--pns', join(dir, 'bad.yaml')], /YAML line 2/],
+  ]) {
+    const run = cli(...args);
+    assert.equal(run.status, 2, args.join(' '));
+    assert.match(run.stderr, message);
+  }
+});
+
+test('an intake of another process does not count', async () => {
+  const { auditDiagramFidelity } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/audit-diagram-fidelity.mjs')).href);
+  const pir = (process_id) => ({ process_id, validation: { completeness_score: 100, ready_for_narrative: true } });
+  const other = auditDiagramFidelity({ pns: { process_id: 'proc-a' }, pir: pir('proc-b') });
+  assert.equal(other.report?.completeness_verdict ?? other.completeness_verdict, 'insufficient');
+  assert.ok(other.warnings.some((w) => w.includes('proc-b')));
+  const same = auditDiagramFidelity({ pns: { process_id: 'proc-a' }, pir: pir('proc-a') });
+  assert.equal(same.report?.completeness_verdict ?? same.completeness_verdict, 'full');
 });

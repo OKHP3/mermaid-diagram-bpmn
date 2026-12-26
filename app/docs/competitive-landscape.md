@@ -5,6 +5,19 @@
 > and DEC-025. The dated research and proposals below retain their historical
 > context; their Langium assumptions do not schedule a parser migration.
 
+## Update, 2026-12-23
+
+The rest of this page is the research of mid 2026. These points replace what it says about the same things.
+
+- **There is now a second BPMN plugin for Mermaid.** [`mermaid-bpmn`](https://github.com/derari/mermaid-bpmn) by Arian Treffer (first commit 2026-07-26, version 1.2.0) runs on Mermaid 11, draws a wide BPMN vocabulary, and reads and writes BPMN XML. The sentence below that no released tool does this is out of date.
+- **Mermaid may ship its own.** [#9252](https://github.com/mermaid-js/mermaid/issues/9252) specifies a first-party package with the keyword `bpmn-beta`. It is open, with no decision.
+- **Mermaid has a diagram for agent workflows.** `agentflow` has five shapes: flow, task, decision, input and connector. It has no people, roles, messages, approvals or waiting.
+- **Dates.** BPMN was requested in Mermaid in 2018 (#660) and 2022 (#2623). An early wrapper, `benjamen/mermaid-bpmn-plugin`, is from October 2025. This project's first BPMN code is from 2026-05-05, before `mermaid-bpmn` (2026-07-26) and before the pull requests for Mermaid itself (#8160, 2026-08-29). Do not call it the first attempt.
+- **Coverage is measured now,** on the 22 reference models of the BPMN Model Interchange Working Group. See [conformance.md](./conformance.md).
+- **Where this project stands apart** is in [the strategy](../../docs/strategy.md#where-mermaid-bpmn-and-agent-skills-meet-2026-12-23): the skills that find out what a process is, before anyone draws it.
+
+---
+
 ## TL;DR
 
 - **No released tool today lets you author BPMN-semantic diagrams in a readable, Mermaid-native text DSL without either BPMN XML or a heavyweight bpmn-js/modeler runtime.** That is the genuine, defensible whitespace bpmn-beta occupies — but the competing DFKI proposal (Mermaid issue #7699, filed 2026-05-02 by Andreas Emrich) targets the same gap with an evolving tiered syntax, so positioning must be sharp on working evidence and clarity, not just on "BPMN in Mermaid."
@@ -122,6 +135,28 @@ fingerprints are unchanged. The separate [tracker](https://github.com/mermaid-js
 closed on December 12. Its [diagram](https://github.com/mermaid-js/mermaid/pull/8166)
 and [documentation](https://github.com/mermaid-js/mermaid/pull/8167) pull requests
 remain open. No upstream decision adopting this project's grammar was found.
+
+**Source review, 2026-12-24 UTC.** The [ninth comment on #7699](https://github.com/mermaid-js/mermaid/issues/7699#issuecomment-8022143885)
+links to a [vendor onboarding example on the v13 proposal](https://github.com/mermaid-js/mermaid/issues/9252#issuecomment-8022082241).
+The example tests whether an overview preserves the requirement for a signed
+agreement before a purchase order can be issued. The external plugin rendered
+both views after translating the four branch labels. The proposed first-party
+parser remains untested here. The issue state, labels and both of Andreas
+Emrich's example fingerprints are unchanged. The additional comment contains
+no publication link for the DFKI paper.
+
+**The proposed syntax against the reference models, 2026-12-24.** The 22 models
+of the BPMN Model Interchange Working Group draw 1,159 elements. The syntax
+proposed in [#9252](https://github.com/mermaid-js/mermaid/issues/9252) writes
+1,106 of them (95.4%) and 7 models without a loss. What is lost is on its own
+list of things left out, apart from the inside of an expanded sub-process. The
+default flow alone would bring the whole models to 10. Two of its checks refuse
+an official model: A.4.0 draws two lanes without a pool beside a pool, which
+clause 9.3 allows once in a diagram, and C.6.0 joins a compensation event to
+its handler with an association, as clause 10.7.1 asks.
+`scripts/score-proposed-syntax.mjs` repeats the count from commit `4d7d9ff` of
+the [test suite](https://github.com/bpmn-miwg/bpmn-miwg-test-suite). It compares
+the models with the documented syntax and runs no parser.
 
 ### 1.4 Implications for bpmn-beta
 
@@ -290,7 +325,7 @@ The defensible strategic move is to ship the external plugin, document the synta
 | "First text-first BPMN DSL that renders BPMN-native shapes in browser without bpmn-js" | **Not defensible as a broad first claim.** The existing landscape includes parallel proposals and prototypes; position bpmn-beta on its actual implementation and scope instead. | #7699 is conceptually in the same lane and its author describes local prototype work; a separate community prototype is also public. |
 | "Mermaid-idiomatic syntax — concise, defaults-first" | **Only if demonstrated.** #7699's later simple layer aims for the same goal, while its original detailed form is verbose. Side-by-side, source-linked comparisons are the strongest evidence. | Treat this as a comparison of implemented behavior and documented rules, not a claim about intent. |
 | "LLM-friendly text format for BPMN" | **Yes, with the right citation.** Anchor in arXiv 2507.11356 (Brissard, Cuppens, Zouaq, Polytechnique Montréal — Mermaid wins 6/6 PMo criteria across the 9-PMR PMo Dataset) and MermaidSeqBench (Shbita et al., IBM Research, arXiv 2511.14967) as evidence that Mermaid-shaped DSLs are the empirically best LLM target for structured diagram generation. | Do NOT claim "best for LLM BPMN generation" until a BPMN-specific benchmark exists. |
-| "Targets Descriptive Conformance subset, not full BPMN execution" | **Honest and correct.** OMG's Descriptive Conformance Sub-Class is the lightweight set: events, tasks, gateways, sequence/message flows, pools/lanes, annotations — exactly the documentation-grade subset, not the executable subset. This is also what 80%+ of real-world BPMN diagrams use. | This framing makes the project's scope defensible against "but you don't do BPMN execution" critiques. |
+| "Targets Descriptive Conformance subset, not full BPMN execution" | **Retired 2026-12-24.** The OMG allows a conformance claim only for every element and attribute of a class. | Say "based on BPMN 2.0.2, a readable subset" and link to [`conformance.md`](./conformance.md). |
 | "Ecosystem fit: ships natively where Mermaid renders" | **Yes.** GitHub native rendering (since Feb 2022), GitLab, Notion, Obsidian, VS Code, Mintlify, ReadMe all render Mermaid. An external Mermaid plugin inherits much of this surface; an upstream-merged diagram type inherits all of it. | Single biggest distribution lever. |
 | "Reputation/credibility wedge for OverKill Hill P³" | **Yes, contingent.** Shipping a well-designed BPMN diagram type into Mermaid would be a meaningful open-source contribution credit for the author and brand. | This is a reputation play, not a revenue play, at this stage. |
 
@@ -310,7 +345,7 @@ The defensible strategic move is to ship the external plugin, document the synta
 These should appear in public documentation rather than be hidden:
 
 - **Early-stage prototype with no adoption metrics.** No npm downloads, no production references, no public benchmark scores yet.
-- **Descriptive Conformance subset only.** Does not aim for full BPMN 2.0 execution semantics (no expressions, no service task implementations, no error event payloads, no boundary-event compensation semantics in execution form).
+- **A readable subset only.** [`conformance.md`](./conformance.md) lists it. Does not aim for full BPMN 2.0 execution semantics (no expressions, no service task implementations, no error event payloads, no boundary-event compensation semantics in execution form).
 - **Not authoritative BPMN.** For governance, audit, or hand-off to BPM execution engines, the BPMN 2.0 XML round-trip (via bpmn-js, Signavio, Camunda) remains the canonical artifact.
 - **No bpmn-js round-trip.** A BPMN XML import/export is not (yet) part of the project; this is a meaningful gap for users who need interchange.
 - **A parallel proposal (DFKI #7699) exists.** It has academic backing (a paper in preparation). The eventual upstream decision is the Mermaid maintainers' to make, and the outcome is not under bpmn-beta's control.
@@ -449,6 +484,8 @@ Formal 30-day re-check ran 16 days early. GitHub API queried for new comments on
 
 ---
 
+**Updated 2026-12-23:** both drafts below had stale version, size and test figures. Recheck every status claim, including the other proposals (#9252 is newer than these drafts), before posting.
+
 **LinkedIn post draft (build-in-public, ready to publish) — refreshed 2026-09-20:**
 
 Refresh notes: the 2026-08-07 draft had a DSL syntax bug (`gateway` is not a valid keyword; corrected to `xor` per `app/docs/dsl-spec.md`), stale stats (717 tests / 5.68 kB), and named only the DFKI #7699 parallel proposal. This version fixes the syntax, updates stats to the 2026-08-23 capability-ledger baseline (846 tests — the most recent sourced figure available; confirm against a live run before posting if one exists), and extends the competitive acknowledgment to cover Filipsajdak's #8160 PR series (opened 2026-09-10). Em dashes removed throughout per brand voice rules; the closing "happy to answer questions" line is kept deliberately as a soft CTA appropriate to a post (the hard-ending rule applies to articles, not posts).
@@ -471,8 +508,8 @@ Post this as body text; add the link (https://okhp3.github.io/mermaid-diagram-bp
 >     end e2 "Request Rejected"
 >   }
 >   s1 --> t1 --> g1
->   g1 --> e1
->   g1 --> e2
+>   g1 --> e1: "yes"
+>   g1 ==> e2: "no"
 > }
 > ```
 >
@@ -480,7 +517,7 @@ Post this as body text; add the link (https://okhp3.github.io/mermaid-diagram-bp
 >
 > Alongside the diagram plugin, I've been building a 15-skill agent suite (BP-SKILL), SKILL.md-format workflows for the full process documentation lifecycle from elicitation through publication. Researchers at Polytechnique Montréal found that Mermaid achieves the highest overall score across six criteria when evaluating nine process model representations for LLM-based process modeling (arXiv 2507.11356). The thesis: a Mermaid-flavoured BPMN DSL sits at the intersection of the two representations that perform best.
 >
-> Currently at v0.1.1, 846 tests, 5.7 kB gzip. Demo, npm, and GitHub in the comments. Happy to answer questions about the parser or renderer architecture.
+> Status, plainly: version 0.2.0 is on npm and needs Mermaid 13. It covers a documented BPMN 2.0 descriptive subset. The syntax may change before 1.0. Demo and GitHub in the comments. Happy to answer questions about the parser or layout.
 >
 > #BPMN #Mermaid #ProcessModeling #DiagramsAsCode #OpenSource #BuildInPublic
 
@@ -499,11 +536,11 @@ Post this as body text; add the link (https://okhp3.github.io/mermaid-diagram-bp
 
 > BPMN (Business Process Model and Notation) is the standard for process diagrams, but every authoring tool requires either XML or a graphical modeler. I wanted process diagrams that live in a git repo alongside code, the way Mermaid works for sequence and flowchart diagrams.
 >
-> `bpmn-beta` is a Mermaid external diagram type plugin. You write pools, lanes, tasks (user/service/script), gateways (exclusive, parallel, inclusive), and cross-pool message flows in a concise text DSL; it renders to BPMN-shaped SVG in the browser with no bpmn-js dependency.
+> `bpmn-beta` is a Mermaid external diagram type plugin. You write pools, lanes, tasks, events, gateways, sub-processes, data and message flows in a text DSL; it draws BPMN-style shapes in the browser with no bpmn-js dependency.
 >
 > There's a parallel BPMN proposal for Mermaid core (issue #7699, by DFKI researchers). Its author has proposed both a simple default layer and a detailed BPMN-aware layer; the design is still evolving. The proposal targets full BPMN 2.0, while mine targets the Descriptive Conformance subset used in documentation-grade diagrams. A source-linked side-by-side syntax comparison is on the demo site at /comparison.
 >
-> Technical details: the parser is regex-based (TypeScript), no Langium grammar yet; the layout is custom (no dagre); the renderer emits plain SVG with CSS custom properties for theming. 717 tests. Bundle: 5.68 kB gzip (ESM). Mermaid peer dependency: >=10.0.0.
+> Technical details: a hand-written TypeScript parser that reports every line it cannot read, its own layout with routed connectors, and SVG output that takes its colors from the Mermaid theme. Version 0.2.0 is on npm and needs Mermaid 13.
 >
 > The repo also includes a 15-skill agent suite (BP-SKILL) — SKILL.md-format workflows for business process documentation from elicitation through publication.
 >

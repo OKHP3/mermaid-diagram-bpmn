@@ -2,7 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent } from '@testing-library/react';
 import { BpmnRenderer } from '../bpmn-renderer';
-import { LIGHT_THEME, MERMAID_FALLBACK_THEME, buildMermaidTheme, getStyles } from '../bpmn-styles';
+import { LIGHT_THEME, getStyles } from '../bpmn-styles';
 
 const mockNavigate = vi.hoisted(() => vi.fn());
 
@@ -56,12 +56,12 @@ task review "Review"
 end done "Done"
 review --> review: "Retry"
 review --> done`} />);
-  const loop = container.querySelector('polyline.bpmn-flow-conditional');
-  expect(loop?.getAttribute('points')?.split(' ')).toHaveLength(4);
-  expect(loop?.getAttribute('marker-end')).toBe('url(#arrowhead)');
-  expect(loop?.getAttribute('fill')).toBe('none');
-  expect(getByText('Retry').parentElement).toBe(loop?.parentElement);
-  expect(container.querySelectorAll('line.bpmn-flow-sequence')).toHaveLength(1);
+  const loop = container.querySelector('path.bpmn-flow-conditional');
+  // Out of the right side, over the top, and back in: three rounded corners or more.
+  expect(loop?.getAttribute('d')?.match(/Q/g)?.length).toBeGreaterThanOrEqual(3);
+  expect(loop?.parentElement?.querySelector('polygon.bpmn-arrow')).not.toBeNull();
+  expect(getByText('Retry').previousElementSibling?.getAttribute('class')).toBe('bpmn-chip');
+  expect(container.querySelectorAll('path.bpmn-flow-sequence')).toHaveLength(1);
 });
 
 describe('BpmnRenderer — interactive behaviour', () => {
@@ -142,11 +142,10 @@ describe('BpmnRenderer — interactive behaviour', () => {
     expect(queryByText(/when the task is ready to start/)).toBeNull();
   });
 
-  it('renders parsed notes as visible folded-corner annotations', () => {
+  it('renders parsed notes as an open bracket with their text', () => {
     const { container, getByText } = render(<BpmnRenderer source={ASSOCIATION_SOURCE} />);
 
     expect(container.querySelector('.bpmn-annotation')).not.toBeNull();
-    expect(container.querySelector('.bpmn-annotation-fold')).not.toBeNull();
     expect(getByText('See SLA policy')).toBeTruthy();
     expect(container.querySelector('[aria-label="Annotation: See SLA policy"]')).not.toBeNull();
   });
@@ -199,17 +198,29 @@ describe('BpmnRenderer — interactive behaviour', () => {
     expect(mockNavigate).toHaveBeenCalledWith('/skills/my-task');
   });
 
-  it('renders an error message for invalid source', () => {
+  it('says what is wrong when the source does not parse', () => {
     const { getByText } = render(<BpmnRenderer source="not-valid-bpmn" />);
+    expect(getByText(/Line 1: The first line must be bpmn-beta/)).toBeTruthy();
+  });
+
+  it('says so when there is nothing to draw', () => {
+    const { getByText } = render(<BpmnRenderer source="bpmn-beta" />);
     expect(getByText(/No nodes parsed/)).toBeTruthy();
   });
 
-  it('renders association flows as dashed, marker-free connectors', () => {
+  it('renders association flows as dotted connectors without an arrowhead', () => {
     const { container } = render(<BpmnRenderer source={ASSOCIATION_SOURCE} />);
-    const association = container.querySelector('.bpmn-flow--association');
+    const association = container.querySelector('path.bpmn-flow-association');
     expect(association).not.toBeNull();
-    expect(association?.getAttribute('stroke-dasharray')).toBe('2 3');
-    expect(association?.getAttribute('marker-end')).toBeNull();
+    expect(association?.parentElement?.querySelector('[class^="bpmn-arrow"]')).toBeNull();
+    expect(container.querySelector('svg style')?.textContent).toMatch(/\.bpmn-flow-association \{[^}]*stroke-dasharray: 1 4/);
+  });
+
+  it('sizes the background of a flow label for the font it is drawn in', () => {
+    const { container } = render(<BpmnRenderer source={'bpmn-beta\nxor g "Ok?"\ntask t "Do it"\ng --> t: "millimeters"'} />);
+    const chip = container.querySelector('rect.bpmn-chip')!;
+    // 11 characters at 0.6 em of 11.96 px.
+    expect(Number(chip.getAttribute('width'))).toBeGreaterThan(11 * 0.6 * 11.9);
   });
 });
 
@@ -398,9 +409,8 @@ describe('BpmnRenderer — DM Sans font in SVG style block', () => {
 });
 
 // ── LIGHT_THEME color values in style block ───────────────────────────────────
-// The renderer calls getStyles(LIGHT_THEME) — so the <style> block must contain
-// LIGHT_THEME's CSS custom-property values, not MERMAID_FALLBACK_THEME's hex
-// literals.  A future swap of themes would change these values and fail here.
+// The renderer calls getStyles(LIGHT_THEME), so the <style> block must contain
+// LIGHT_THEME's CSS custom-property values.
 
 describe('BpmnRenderer — LIGHT_THEME color values in SVG style block', () => {
   it('<style> block contains LIGHT_THEME.mainBkg (hsl(var(--card)))', () => {
@@ -409,7 +419,7 @@ describe('BpmnRenderer — LIGHT_THEME color values in SVG style block', () => {
     expect(style.textContent).toContain(LIGHT_THEME.mainBkg);
   });
 
-  it('<style> block contains LIGHT_THEME.nodeBorder (hsl(var(--border)))', () => {
+  it('<style> block contains LIGHT_THEME.nodeBorder (hsl(var(--foreground)))', () => {
     const { container } = render(<BpmnRenderer source={MINIMAL_SOURCE} />);
     const style = container.querySelector('svg style')!;
     expect(style.textContent).toContain(LIGHT_THEME.nodeBorder);
@@ -425,58 +435,6 @@ describe('BpmnRenderer — LIGHT_THEME color values in SVG style block', () => {
     const { container } = render(<BpmnRenderer source={MINIMAL_SOURCE} />);
     const style = container.querySelector('svg style')!;
     expect(style.textContent).toContain(LIGHT_THEME.textColor);
-  });
-
-  it('<style> block does NOT contain MERMAID_FALLBACK_THEME hex values', () => {
-    // If the renderer were accidentally switched to MERMAID_FALLBACK_THEME,
-    // these concrete hex values would appear.  Their absence confirms LIGHT_THEME is used.
-    const { container } = render(<BpmnRenderer source={MINIMAL_SOURCE} />);
-    const style = container.querySelector('svg style')!;
-    expect(style.textContent).not.toContain('#111827'); // fallback primaryColor / mainBkg
-    expect(style.textContent).not.toContain('#c46a2c'); // fallback lineColor / nodeBorder
-  });
-});
-// ---------------------------------------------------------------------------
-// getStyles / buildMermaidTheme — Mermaid export path stays on resolved values
-// ---------------------------------------------------------------------------
-
-describe('getStyles — Mermaid export path uses resolved hex values', () => {
-
-  it('getStyles(buildMermaidTheme()) with representative themeVariables contains no hsl(var(...)) patterns', () => {
-    // Mermaid passes resolved themeVariables (concrete hex values, not CSS custom properties).
-    // The Mermaid export path must produce concrete colours so that exported SVGs do not
-    // contain unresolved var() tokens.
-    const representativeVars: Record<string, string> = {
-      primaryColor:  '#1f2937',
-      lineColor:     '#6b7280',
-      mainBkg:       '#1f2937',
-      nodeBorder:    '#6b7280',
-      clusterBkg:    '#111827',
-      textColor:     '#f9fafb',
-    };
-    const styles = getStyles(buildMermaidTheme(representativeVars));
-    expect(styles).not.toMatch(/hsl\(var\(/);
-  });
-
-  it('getStyles(buildMermaidTheme()) with representative themeVariables contains at least one hex value', () => {
-    const representativeVars: Record<string, string> = {
-      primaryColor:  '#1f2937',
-      lineColor:     '#6b7280',
-      mainBkg:       '#1f2937',
-      nodeBorder:    '#6b7280',
-      clusterBkg:    '#111827',
-      textColor:     '#f9fafb',
-    };
-    const styles = getStyles(buildMermaidTheme(representativeVars));
-    expect(styles).toMatch(/#[0-9a-fA-F]{3,6}/);
-  });
-
-  it('getStyles(buildMermaidTheme()) with no args falls back to MERMAID_FALLBACK_THEME hex values', () => {
-    // Called with no themeVariables — every slot falls back to MERMAID_FALLBACK_THEME.
-    const styles = getStyles(buildMermaidTheme());
-    expect(styles).toContain(MERMAID_FALLBACK_THEME.lineColor);   // '#c46a2c'
-    expect(styles).toContain(MERMAID_FALLBACK_THEME.textColor);   // '#e5e7eb'
-    expect(styles).not.toMatch(/hsl\(var\(/);
   });
 
   it('getStyles(LIGHT_THEME) contains hsl(var(...)) patterns — confirms LIGHT_THEME is CSS-variable-based', () => {

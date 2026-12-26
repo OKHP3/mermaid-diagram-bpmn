@@ -9,6 +9,114 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
+### Added
+
+- `scripts/score-proposed-syntax.mjs` holds the BPMN syntax proposed for Mermaid itself against the 22
+  official reference models. It counts what is lost and finds the models that a proposed check would refuse.
+
+### Fixed
+
+- The skill that turns a diagram into a narrative keeps parallel and joining gateways with their type, under
+  `activity_sequence.structural_gateways`. Before, an `and` join and an `xor` join gave the same narrative.
+- The decision model check treats `US` and `us` as different values and accepts `output: "FAIL"`.
+- The recoverability audit no longer counts the intake file of another process.
+- `pnpm run process:init <process-id>` starts a process folder with the current `pns.yaml` template. The
+  script wrote an old `PNS.md` before, and the project's own validator could not read that file.
+- No page says that the project targets or covers a BPMN conformance class. The compliance notice in the
+  specification lets software that matches a part say that it is based on the specification, and nothing more.
+
+---
+
+## [0.2.0] - not yet published
+
+Needs Mermaid 13. The syntax of valid files has not changed. Files with lines that the old parser skipped
+in silence now fail with a message, which is the reason for the new minor version (DEC-028).
+
+### Added
+- **Mermaid 13.** The plugin implements the `DiagramPlugin` contract and runs without a browser.
+- **The rest of the descriptive element set** (DEC-026): triggers on events, throwing and boundary events,
+  manual and rule tasks, call activities, expanded sub-processes, event-based and complex gateways, data
+  objects, data stores, groups, directed associations, and messages to or from a whole pool.
+- **Markers on activities** (DEC-030): `loop`, `parallel`, `sequential` and `compensation` after the label. A call
+  can have contents, and `call:user` and its like run a single task that is defined elsewhere.
+- Chained flows, labels on every kind of flow, a drawn `title`, and ids and labels in any script.
+- **Both spellings of `bpmn-beta`** are read: this project's, and the one proposed for Mermaid itself (DEC-027).
+- **Ways to load it:** a lazy entry of half a kilobyte, a script-tag build, and a manifest, so that
+  `mermaid render --plugin` and `@mermaid-js/plugin-autoload` find the package.
+- **Editor support:** mistakes while you type, completion, hover, rename and an outline, in any editor that
+  runs Mermaid's language server with plugins allowed, for `.mmd` files and for diagrams inside Markdown.
+- **Names for screen readers** on every element and connector, such as "Sequence flow from Review request to Approved?".
+- Options under `bpmn`: `fontSize`, `rankSpacing`, `nodeSpacing` and `useMaxWidth`.
+- **The drawing as text.** `mermaid render --format ascii` draws the process in characters, for terminals, code
+  comments and pull requests. Where that is wider than asked for, it prints a list of the same facts instead.
+  The playground copies it with one button. (DEC-029)
+- Warnings for diagrams that draw but break a rule of BPMN: messages to a gateway or to an event that cannot
+  receive one, flows into data objects, boundary events that lead nowhere, default flows with no alternative.
+- The playground lists every error, takes you to each one, and keeps the last correct drawing while you type.
+- **A map for agent skills.** `okhp3-visual-process-modeling` 0.4.0 can draw a skill's workflow in its `SKILL.md`, and
+  `check-skill-map.mjs` fails when the drawing and the skill's step files no longer agree.
+- Four canonical examples: an insurance claim, a payment with a retry, an event-based gateway, and a refund
+  that a person and an AI agent handle together.
+- A user guide in `docs/guide/`: quick start, the syntax with a drawing for each construct, embedding, process
+  capture, troubleshooting, and one page for agents. A test parses every complete example in it.
+- `llms.txt` at the site root, an index of the guide for AI agents.
+- `docs/skill-ownership.md` and `pnpm run check:skill-mirror`, which compares the process skills with their copies
+  in `OKHP3/skillz`. Text files are stored with LF line endings on every platform.
+- The 22 reference models of the BPMN Model Interchange Working Group, written in `bpmn-beta`, as tests. The
+  [coverage page](app/docs/conformance.md) says what each one needs that this language cannot write (DEC-031).
+
+### Changed
+- **Messages and associations reach the element inside an expanded sub-process.** They used to stop at its
+  border, and a message from inside it to a whole pool was not drawn at all.
+- Notes and data written outside the lanes stand with the element they are connected to, not in a lane without a name.
+- A call activity shows the plus of a collapsed activity, and boundary events no longer cover such markers.
+- Long words break after a hyphen or a slash first.
+- **Every line is either understood or reported.** Errors carry a line, a column and, where one is likely, the
+  correction. One pass finds them all.
+- **New layout.** Time reads left to right across all lanes and pools. Connectors are orthogonal and go around
+  shapes instead of through them. Labels wrap and are never cut off. Where branches leave a gateway as one line,
+  each name stands on the part that belongs to its own branch. Two messages between the same shapes, such as a
+  question and its answer, run next to each other. Pools share one width, and their names read from bottom to top
+  in a narrow header.
+- **Corrected notation:** one ring for start events, one thick ring for end events, a filled envelope for send
+  tasks, a plain circle for inclusive gateways, an open bracket for notes, a circle at the start of a message.
+- The playground and the plugin draw from the same scene, so they always show the same diagram.
+- Colors come from the same theme variables as Mermaid's flowcharts. Every built-in theme works, `auto` included.
+- The peer range is `^13.0.0`. It used to be one exact version.
+
+### Fixed
+- Messages to a boundary event that ended at the task it stands on.
+- Steps, flows and labels that disappeared without a message: misspelled keywords, single-dash arrows, labels
+  written as `-->|yes|`, elements outside lanes, and messages to a pool.
+- Advice in the playground that called join gateways and pools without lanes mistakes.
+- Outlines, small text and buttons on the site that were too faint, and pages that scrolled sideways on a phone.
+
+### Process skills
+- The skills teach the current language, and their checks agree with the plugin's for this project's spelling of it.
+- The validation suite runs the PIR and PNS validators and reads the diagram itself. It compares activity names with
+  the diagram's tasks. The decision-model check is separate.
+- The publication script asks for the suite's report and refuses a PIR, PNS or diagram that changed after it. No score
+  says ready for a file its validator rejects.
+- What one step writes, the next one reads. Decisions, exceptions and open questions arrive in the SOP, and the SOP
+  states a condition on a step only where the PNS does. A decision outcome can end the process with `end`.
+- Gap analysis, future state, question plan and decision model scripts read the whole file. They used to keep only
+  the process ID and report on an empty process.
+- The publication script writes `MANIFEST.yaml` and `APPROVALS.yaml`. It used to print a count.
+- A YAML file that cannot be read stops with the line number. All skills read one PNS shape, and older spellings still work.
+- Every script starts on Windows, in folders with a space in the name, and through links.
+- Four canonical examples that showed incorrect BPMN: default flows leaving a task with only one way out, a
+  message leaving a gateway, and service tasks that send messages.
+
+---
+
+## [0.1.1] - 2026-08-06
+
+### Changed
+- The npm package declares `sideEffects: false`.
+
+This version uses the older plugin API. It needs Mermaid 12.4.1 or earlier. Its peer range (`>=10.0.0`) also
+admits Mermaid 13, where it fails with `plugin.parse is not a function`.
+
 ---
 
 ## [0.1.0] — 2026-08-04

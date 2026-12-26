@@ -11,7 +11,8 @@ Statuses: **Accepted** · **Proposed** · **Pending** · **Resolved** · **Super
 
 ## DEC-001: Layout engine = coordinate-hint hybrid
 
-**Status:** Proposed (pending PoC validation)
+**Status:** Superseded by DEC-028 (2026-12-23). Placement is fully automatic. The `@[row,col]`
+hints below were never implemented.
 
 Default to row-major auto-placement within lanes; allow optional `@[row,col]` annotation per node to override placement.
 
@@ -148,7 +149,7 @@ version scheme in roadmap, changelog, or UI copy.
 
 ## DEC-020: `experimental` flag on BpmnExample entries
 
-**Status:** Accepted
+**Status:** Superseded by DEC-028 (2026-12-23). The layout limitations it warned about are gone, and so are the flag, the badge and the callout.
 
 The `BpmnExample` interface carries an optional `experimental?: boolean` field. Examples marked experimental display a flask badge in the Playground tab selector and a warning callout explaining known layout limitations. This lets pool/lane examples live in the live selector without misleading users about rendering quality.
 
@@ -211,3 +212,193 @@ and [upstream tracker #8160](https://github.com/mermaid-js/mermaid/issues/8160).
 The current runtime target remains Mermaid 11.17.2; Mermaid 12 guidance does
 not establish runtime compatibility. Theme cache isolation and the remaining
 core checklist must be reviewed if core work is separately approved.
+
+---
+
+## DEC-026: Complete the descriptive element set
+
+**Status:** Accepted (2026-12-23)
+
+The parser and the renderer cover the elements of the BPMN 2.0.2 Descriptive Conformance Sub-Class
+(table 2.1), plus the events and gateways that people expect beside them:
+
+- Triggers on start, intermediate and end events, throwing intermediate events, and boundary events,
+  both interrupting and non-interrupting.
+- Manual and business rule tasks, call activities, and expanded sub-processes.
+- Event-based and complex gateways.
+- Data objects, data inputs and outputs, collections, data stores, and groups.
+- Directed associations, and message flows to or from a whole pool.
+
+**Rationale:** PRD goal 1 is the Descriptive sub-class, but the PRD also listed data objects, stores and
+groups as v1 non-goals, and message and timer events were missing. Both cannot hold. Several of these
+elements were worse than missing: `task:manual` and `note` lines parsed and then drew without their
+notation. Boundary events are not in the Descriptive sub-class. They are here because a timeout or an
+error on a task is among the first things a real process needs.
+
+**Still out of scope:** event sub-processes, transactions, loop and multi-instance markers, nested
+lanes, BPMN XML and execution semantics.
+
+**Consequence:** The public claim does not change. It is "a documented BPMN 2.0 descriptive subset".
+This is not a conformance claim: BPMN conformance also covers attributes and interchange that a drawing
+does not have.
+
+---
+
+## DEC-027: Read both spellings of `bpmn-beta`
+
+**Status:** Accepted (2026-12-23)
+
+Mermaid issue #9252 (opened 2026-11-12, open as of 2026-12-23) proposes a first-party
+`@mermaid-js/diagram-bpmn` with the same `bpmn-beta` keyword and another spelling: `start message s1`,
+`user task t1`, indentation instead of braces, `-.->` for messages. No maintainer decision was visible.
+
+This parser reads both. Both give the same model, and a test holds them to that. This project's files,
+documentation and skills keep the spelling in sections 3 to 5 of the [DSL specification](./dsl-spec.md).
+
+**Rationale:** Two readers of one keyword that reject each other's files would harm every author. Reading
+both costs little, and a file written for the other one keeps working here whatever Mermaid decides.
+
+**Consequence if Mermaid ships its own:** A first-party diagram takes precedence over an external one with
+the same type. Jamie Hill has therefore [told the authors of the proposal](https://github.com/mermaid-js/mermaid/issues/9252#issuecomment-8021898901)
+(2026-12-24) that this plugin moves to another keyword and id before theirs ships, and that the change will be
+documented for anyone who has both. Until then the keyword stays `bpmn-beta`. Which name follows is a decision
+of its own.
+
+**Not decided here:** Whether to offer this implementation upstream. That is a conversation to have on the
+existing issues, not a claim to make in this repository.
+
+---
+
+## DEC-028: Report, never drop. One scene, two outputs
+
+**Status:** Accepted (2026-12-23)
+
+1. **The parser reports every line it does not understand.** Before this, unknown lines were skipped. A
+   misspelled `taks` or a single-dash arrow removed a step or a flow from the drawing with no message, and a
+   test fixture in this repository had such a line without anyone noticing. A diagram that quietly loses a
+   step is worse than one that does not draw.
+2. **Mistakes in BPMN are warnings, mistakes in the text are errors.** A sequence flow between two pools is
+   drawn and reported. A flow to an id that does not exist cannot be drawn, so it stops the drawing.
+3. **One scene.** `bpmn-scene.ts` decides what each element looks like. The Mermaid adapter and the workbench
+   both draw that scene, so they cannot disagree. They used to have separate drawing code, and they had
+   drifted apart.
+4. **One layout.** All pools and lanes share one column grid, so time reads left to right across the whole
+   diagram. Connectors are orthogonal and are routed around shapes. Labels wrap and make room for
+   themselves. The layout is a pure function: the same source always gives the same drawing. The search for
+   connector paths stops at the host's work limit (`limits.maxLayoutWork`). Connectors that are left take a
+   plain path through the channels between shapes, so a very large diagram gets less tidy, never stuck.
+5. **Advice has to be right.** Errors and warnings come from one function that the plugin, the editor facet
+   and the workbench share. Only the workbench adds advice on style, and the canonical examples get none.
+   It used to call a join gateway and a pool without lanes mistakes, on four of the ten examples there were.
+   Both are ordinary BPMN. A rule that fires on a correct diagram teaches authors to ignore the others.
+
+**Rationale for writing the layout here:** Mermaid's `swimlane` layout is not a public contract for external
+plugins yet, and a dependency such as ELK would add far more code than this file. `AGENTS.md` also rules out
+new dependencies without a request.
+
+**Consequence:** Sources that used to render with silent losses now fail with a message. That is a breaking
+change for files that relied on it, and the reason for the next minor version.
+
+---
+
+## DEC-029: Text output is the drawing, with a list as the fallback
+
+**Status:** Accepted (2026-12-23)
+
+`mermaid render --format ascii` draws the process in character cells. Where the drawing is wider than the
+reader asked for (`--width`), or too large to read, it prints the list that this format gave before: one line
+for each element and one for each flow.
+
+- The drawing starts from the finished pixel layout. Every "this is left of that" becomes a rule, and the
+  smallest whole numbers that satisfy all rules are the cells. The two drawings therefore have the same
+  arrangement, and text needs no layout of its own.
+- The type of a task stands on its border (`╭─ user ─╮`), events and gateways are signs such as `(timer)` and
+  `<X>`, and `--charset ascii` replaces the line characters with `+-|`.
+- Names are printed whole. Tests hold this for every element of 600 random diagrams.
+- The first line is the `title`. Without one it is the `accTitle`, which a reader of plain text could not get
+  any other way.
+
+**Rationale:** Mermaid's own diagrams draw in this format, so a list was a surprise. A picture that survives in
+a commit message, a code comment or a chat is also the shortest way to show what the text describes. The idea
+of drawing BPMN in this format came with pull request #126. The list stays because it is better for a diff and
+for a screen reader, and `--width 1` always gives it.
+
+**Not a compatibility promise:** The characters and distances can change in any version. Compare the source,
+or the list, not the drawing.
+
+---
+
+## DEC-030: Markers on activities, and calls that say what they run
+
+**Status:** Accepted (2026-12-23)
+
+A word after the label of a task, sub-process or call adds a marker: `loop`, `parallel`, `sequential` or
+`compensation`. A call can have contents, and `call:task`, `call:user`, `call:manual`, `call:script` and
+`call:rule` run a single task that is defined elsewhere. A plain `call` now shows the plus that BPMN asks for.
+
+1. **Why now.** Loops and repeated work were on the list of things left out. They are not extras: the Analytic
+   sub-class requires both (BPMN 2.0.2, table 2.2). "Do this for each item" is also the most common sentence
+   in a written procedure that the language could not say.
+2. **Words after the label,** as `non-interrupting` already is on a boundary event. A second type such as
+   `task:user:loop` would mix what a task is with how often it runs.
+3. **`parallel` and `sequential`, not `multi-instance`.** The words say what happens. One of them, or `loop`, is
+   allowed at a time, as in the standard.
+4. **A compensation activity stands outside the flow** (10.7.1). A sequence flow to or from it is a warning, and
+   the drawing puts it where the next step after its boundary event would be.
+5. **No condition, count or collection.** A drawing has no place for them. Put them in the label or in a note.
+
+**Consequence:** `call` looks different from before, and `loop`, `parallel`, `sequential` and `compensation` after a
+label used to be an error. No valid file changes its meaning. The proposal for Mermaid itself
+([#9252](https://github.com/mermaid-js/mermaid/issues/9252)) has no syntax for these markers yet.
+
+---
+
+## DEC-031: Measured on models that others wrote
+
+**Status:** Accepted (2026-12-23)
+
+The 22 reference models of the BPMN Model Interchange Working Group are test fixtures. Each is written in
+`bpmn-beta` and compared with a separate count of the shapes and connectors in its published XML
+([coverage page](./conformance.md)).
+
+**Rationale:** The examples in this repository show what the language can say, because whoever wrote them knew
+its limits. Models from outside show what it cannot. On the first run they found five defects that 1,556 tests
+and 54,000 random diagrams had not: a message from inside a sub-process to a whole pool was not drawn at all, a
+call had no plus, the plus of a sub-process could disappear behind a boundary event, data outside the lanes got
+a nameless lane of its own, and a long word broke in the middle instead of at its hyphen. They also showed that
+loops and repeated work were missing, which led to DEC-030.
+
+**What this is not:** a conformance claim, or a result in the working group's own tests. Those compare BPMN XML,
+which this project neither reads nor writes. Three models need event sub-processes, and one needs vertical
+pools. The fixtures say so, and those gaps stay open.
+
+---
+
+## DEC-032: Four repositories, one owner for everything in them
+
+**Status:** Accepted (2026-12-23)
+
+`mermaid-diagram-bpmn`, `mermaid-theme-builder`, `skillz` and `first-diagram-is-a-liar` stay separate. What
+changes is that nothing is maintained in two of them.
+
+1. **A skill is edited in the repository that can prove it wrong.** The process skills need the `bpmn-beta`
+   parser, so they belong here. The styling skills need the theme code, so they belong in Theme Builder. The
+   `origin` field of each skill names that repository, and `docs/skill-ownership.md` has the list.
+2. **Everywhere else it is an exact copy.** What a catalog needs, such as `origin` or `in_scope`, is written at
+   the source. A copy that differs is then a mistake, and a script can find it: `check-skill-mirror.mjs` here,
+   and the ledger proposed in OKHP3/skillz#352 for all four repositories.
+3. **Code crosses a repository only as a published package.** Theme Builder draws `bpmn-beta` with the npm
+   package of this plugin, not with a copy of its source.
+4. **First Diagram is a finished publication.** It keeps its address and its license.
+
+**Why not one repository.** The two apps share almost no code: 2 identical source files. One repository would
+break 299 links on the website to the four repositories and 245 to their pages, because GitHub redirects
+neither after a merge, and npm's trusted publishing is bound to this repository. A failing check in one
+project would hold up the others.
+
+**Why not leave it as it was.** 27 skill folders in Skillz had a twin in the repository of the app they belong
+to. Without counting line endings, every pair differed, and 19 of the pairs carried the same version number.
+Someone who installed a skill could not know which one they had.
+
+**What would change this:** Mermaid ships its own BPMN diagram, or the two apps start to share real code. In
+either case the playground can move into Theme Builder.

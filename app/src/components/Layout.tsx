@@ -9,7 +9,7 @@ import { loadMermaidHostDemo } from "@/lib/route-loaders";
 // Logo → Home (always)
 // Flat: Playground · Agent Skills
 // Plugin ▾: Plugin Setup · Host Demo · Release Manifest · Syntax Comparison
-// Learn  ▾: Walkthrough · DSL Reference · Architecture · Roadmap · About
+// Guides dropdown shared by desktop and mobile
 
 const PRODUCT_NAV = [
   { href: "/intake", label: "Guided intake", testId: "nav-intake" },
@@ -25,6 +25,7 @@ const PLUGIN_LINKS = [
 ] as const;
 
 const LEARN_LINKS = [
+  { href: "/guide",        label: "User guide"    },
   { href: "/walkthrough",  label: "Walkthrough"   },
   { href: "/dsl",          label: "DSL Reference" },
   { href: "/architecture", label: "Architecture"  },
@@ -445,10 +446,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
             >
               Replit
             </a>
-            <span className="text-muted-foreground/30" aria-hidden="true">·</span>
+            <span aria-hidden="true">·</span>
             <Link
               href="/privacy"
-              className="text-muted-foreground/60 hover:text-foreground transition-colors"
+              className="forge-footer-slug underline underline-offset-2"
               data-testid="link-privacy-notice"
             >
               Privacy

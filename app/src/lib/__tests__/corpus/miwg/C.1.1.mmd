@@ -1,0 +1,28 @@
+%% BPMN MIWG reference model C.1.1, CC BY 3.0, rewritten as text. See README.md.
+bpmn-beta
+task:user t1 "Approve Invoice"
+xor g2 "Invoice\napproved?"
+task:user t3 "Assign\nApprover"
+task:user t4 "Rechnung klären"
+xor g5 "Review\nsuccessful?"
+end e6 "Invoice not\nprocessed"
+start s7 "Invoice\nreceived"
+task:user t8 "Prepare\nBank\nTransfer"
+end e9 "Invoice\nprocessed"
+task:service t10 "Archive\nInvoice"
+data d11 "approver"
+data d12 "approved"
+data d13 "clarified"
+g2 --> t8: "yes"
+g2 --> t4: "no"
+g5 --> t1: "yes"
+g5 --> e6: "no"
+t1 --> g2
+t4 --> g5
+t3 --> t1
+t8 --> t10
+t10 --> e9
+s7 --> t3
+t1 ..> d12
+t3 ..> d11
+t4 ..> d13

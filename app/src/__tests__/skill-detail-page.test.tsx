@@ -344,7 +344,7 @@ describe('PnsLifecycleTracker — mobile scroll on mount', () => {
     );
 
     const stageButtons = getAllByRole('button', {
-      name: 'Jump to Process Intake & Scope in the table',
+      name: 'draft-intake: jump to Process Intake & Scope in the table',
     });
     const desktopButton = stageButtons.find((button) =>
       button.querySelector('div[aria-current="step"]'),
@@ -488,7 +488,7 @@ describe('PnsLifecycleTracker — linked button click scrolls to matching skill 
     // Both desktop and mobile render a linked button when withAnchors=true.
     // Click the first one returned by the query.
     const [firstButton] = getAllByRole('button', {
-      name: `Jump to ${linkedSkill.displayName} in the table`,
+      name: `${linkedStage.status}: jump to ${linkedSkill.displayName} in the table`,
     });
     fireEvent.click(firstButton);
 
@@ -514,7 +514,7 @@ describe('PnsLifecycleTracker — linked button click scrolls to matching skill 
     scrollIntoViewMock.mockClear();
 
     const [firstButton] = getAllByRole('button', {
-      name: `Jump to ${linkedSkill.displayName} in the table`,
+      name: `${linkedStage.status}: jump to ${linkedSkill.displayName} in the table`,
     });
     fireEvent.click(firstButton);
 
@@ -531,7 +531,7 @@ describe('PnsLifecycleTracker — linked button click scrolls to matching skill 
     scrollIntoViewMock.mockClear();
 
     const [firstButton] = getAllByRole('button', {
-      name: `Jump to ${linkedSkill.displayName} in the table`,
+      name: `${linkedStage.status}: jump to ${linkedSkill.displayName} in the table`,
     });
     fireEvent.click(firstButton);
 
@@ -548,7 +548,7 @@ describe('PnsLifecycleTracker — linked button click scrolls to matching skill 
     scrollIntoViewMock.mockClear(); // clear mount scroll
 
     const [firstButton] = getAllByRole('button', {
-      name: `Jump to ${linkedSkill.displayName} in the table`,
+      name: `${linkedStage.status}: jump to ${linkedSkill.displayName} in the table`,
     });
     fireEvent.click(firstButton);
 

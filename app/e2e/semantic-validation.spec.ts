@@ -1,11 +1,10 @@
 /**
  * Playground semantic validation — real-browser coverage.
  *
- * Confirms that each of the four validation error codes (ORPHAN_NODE,
- * CROSS_POOL_SEQUENCE_FLOW, UNBALANCED_GATEWAY, UNDEFINED_NODE_REF) surfaced
- * by bpmn-validate.ts appear correctly in the Playground warning panel when a
- * user types a diagram that triggers them, and that a structurally valid
- * diagram produces no warning panel at all.
+ * Confirms that ORPHAN_NODE, CROSS_POOL_SEQUENCE_FLOW and UNBALANCED_GATEWAY
+ * appear in the Playground warning panel when a user types a diagram that
+ * triggers them, that UNDEFINED_NODE_REF is an error, as in the plugin, and that
+ * a valid diagram produces no panel at all.
  *
  * These tests catch wiring regressions between the validation module and the
  * Playground UI — something the existing unit tests cannot reach because they
@@ -52,8 +51,7 @@ const SOURCE_NOTE_ASSOCIATION = [
 
 /**
  * Triggers CROSS_POOL_SEQUENCE_FLOW: t1 → e1 is a sequence flow crossing pool
- * boundaries. Pools without lanes also trigger POOL_NO_LANES advisory warnings;
- * the test checks for the validation message text rather than a warning count.
+ * boundaries.
  */
 const SOURCE_CROSS_POOL = [
   'bpmn-beta',
@@ -134,11 +132,11 @@ const SOURCE_UNDEFINED_NODE_REF_WITH_DISTANT_LINE = [
   's1 --> t1',
   't1 --> ghost',
 ].join('\n');
-const UNDEFINED_NODE_REF_WARNING_LINE = 46;
+const UNDEFINED_NODE_REF_LINE = 46;
 
 /**
  * Triggers two positional warnings at once: the orphan declaration is on line
- * 44 and the flow to the undeclared node is on line 48. Keeping both warnings
+ * 44 and the flow out of the end event is on line 48. Keeping both warnings
  * in one fixture verifies that selecting a later item replaces the earlier
  * editor highlight rather than leaving stale navigation state behind.
  */
@@ -151,11 +149,11 @@ const SOURCE_MULTIPLE_WARNINGS = [
   'end e1 "End"',
   's1 --> t1',
   't1 --> e1',
-  't1 --> ghost',
+  'e1 --> t1',
 ].join('\n');
 const MULTIPLE_WARNINGS = {
-  orphan: { code: 'ORPHAN_NODE', line: 44, nodeId: 't2' },
-  undefinedRef: { code: 'UNDEFINED_NODE_REF', line: 48, nodeId: 'ghost' },
+  orphan: { code: 'ORPHAN_NODE', line: 44 },
+  endOutflow: { code: 'END_EVENT_OUTFLOW', line: 48 },
 };
 
 const SOURCE_MULTIPLE_WARNINGS_WITH_SHIFTED_LINES = [
@@ -167,7 +165,7 @@ const SOURCE_MULTIPLE_WARNINGS_WITH_SHIFTED_LINES = [
   'end e1 "End"',
   's1 --> t1',
   't1 --> e1',
-  't1 --> ghost',
+  'e1 --> t1',
 ].join('\n');
 
 /** A fully valid minimal diagram — no warnings expected. */
@@ -257,10 +255,8 @@ test('association — an attached note is not flagged as an orphan', async ({ pa
   await expect(page.locator('[data-testid="div-lint-warnings"]')).toHaveCount(0);
   const diagram = page.locator('[data-testid="div-diagram-preview"] svg');
   await expect(diagram).toBeVisible();
-  const association = diagram.locator('.bpmn-flow--association');
-  await expect(association).toHaveCount(1);
-  await expect(association).toHaveAttribute('stroke-dasharray', '2 3');
-  await expect(association).not.toHaveAttribute('marker-end', /.+/);
+  await expect(diagram.locator('.bpmn-flow-association')).toHaveCount(1);
+  await expect(diagram.locator('.bpmn-arrow-line')).toHaveCount(0);
   await expect(page.locator('[data-testid="text-parse-error"]')).toHaveCount(0);
 });
 
@@ -310,24 +306,26 @@ test('UNBALANCED_GATEWAY — Line button highlights the gateway declaration row'
   );
 });
 
-test('UNDEFINED_NODE_REF — warning panel names the missing node ID', async ({ page }) => {
-  await openPlaygroundWith(page, SOURCE_UNDEFINED_NODE_REF);
+test('UNDEFINED_NODE_REF is an error that names the missing node, and the last good drawing stays', async ({ page }) => {
+  await openPlaygroundWith(page, SOURCE_VALID);
+  await expect(page.locator('[data-testid="div-diagram-preview"] svg')).toContainText('Do the work');
+  await page.locator('[data-testid="textarea-bpmn-source"]').fill(SOURCE_UNDEFINED_NODE_REF);
 
-  const panel = page.locator('[data-testid="div-lint-warnings"]');
-  await expect(panel).toBeVisible();
-  // The message names the undefined node id and tells the author to declare it
-  await expect(panel).toContainText('"ghost"');
-  await expect(panel).toContainText('undefined');
-  await expect(page.locator('[data-testid="text-parse-error"]')).toHaveCount(0);
+  await expect(page.getByTestId('text-parse-error')).toHaveText('1 error');
+  await expect(page.getByTestId('text-parse-error-detail')).toContainText('"ghost"');
+  await expect(page.getByTestId('div-lint-warnings')).toHaveCount(0);
+  await expect(page.getByTestId('badge-last-valid')).toBeVisible();
+  await expect(page.locator('[data-testid="div-diagram-preview"] svg')).toContainText('Do the work');
 });
 
-test('UNDEFINED_NODE_REF — Line button highlights the offending flow row', async ({ page }) => {
-  await assertLintWarningLineNavigation(
-    page,
-    SOURCE_UNDEFINED_NODE_REF_WITH_DISTANT_LINE,
-    'UNDEFINED_NODE_REF',
-    UNDEFINED_NODE_REF_WARNING_LINE,
-  );
+test('UNDEFINED_NODE_REF — Line button selects the id that does not exist', async ({ page }) => {
+  await openPlaygroundWith(page, SOURCE_UNDEFINED_NODE_REF_WITH_DISTANT_LINE);
+
+  const textarea = page.locator<HTMLTextAreaElement>('[data-testid="textarea-bpmn-source"]');
+  await page.getByRole('button', { name: `Go to line ${UNDEFINED_NODE_REF_LINE} for UNDEFINED_NODE_REF` }).click();
+  await expect(textarea).toBeFocused();
+  expect(await textarea.evaluate(editor => editor.value.slice(editor.selectionStart, editor.selectionEnd))).toBe('ghost');
+  await expect.poll(() => textarea.evaluate((editor) => editor.scrollTop)).toBeGreaterThan(0);
 });
 
 test('multiple warnings — each Line button selects its own source row and keeps focus', async ({ page }) => {
@@ -342,12 +340,12 @@ test('multiple warnings — each Line button selects its own source row and keep
   const orphanLineButton = page.getByRole('button', {
     name: `Go to line ${MULTIPLE_WARNINGS.orphan.line} for ${MULTIPLE_WARNINGS.orphan.code}`,
   });
-  const undefinedRefLineButton = page.getByRole('button', {
-    name: `Go to line ${MULTIPLE_WARNINGS.undefinedRef.line} for ${MULTIPLE_WARNINGS.undefinedRef.code}`,
+  const endOutflowLineButton = page.getByRole('button', {
+    name: `Go to line ${MULTIPLE_WARNINGS.endOutflow.line} for ${MULTIPLE_WARNINGS.endOutflow.code}`,
   });
 
   await expect(orphanLineButton).toHaveText(`Line ${MULTIPLE_WARNINGS.orphan.line}`);
-  await expect(undefinedRefLineButton).toHaveText(`Line ${MULTIPLE_WARNINGS.undefinedRef.line}`);
+  await expect(endOutflowLineButton).toHaveText(`Line ${MULTIPLE_WARNINGS.endOutflow.line}`);
 
   await textarea.evaluate((editor) => {
     editor.scrollTop = 0;
@@ -365,10 +363,10 @@ test('multiple warnings — each Line button selects its own source row and keep
     editor.scrollTop = 0;
     editor.dispatchEvent(new Event('scroll', { bubbles: true }));
   });
-  await undefinedRefLineButton.click();
+  await endOutflowLineButton.click();
   await expect(highlight).toHaveAttribute(
     'data-lint-warning-line',
-    String(MULTIPLE_WARNINGS.undefinedRef.line),
+    String(MULTIPLE_WARNINGS.endOutflow.line),
   );
   await expect(textarea).toBeFocused();
   await expect.poll(() => textarea.evaluate((editor) => editor.scrollTop)).toBeGreaterThan(0);

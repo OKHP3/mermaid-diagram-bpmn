@@ -1,0 +1,16 @@
+bpmn-beta
+accTitle: Card payment
+accDescr: A card is charged. After 30 seconds the customer sees a notice while the charge goes on. A declined card leads to another payment method.
+
+start s1 "Checkout started"
+task:service t1 "Charge card"
+boundary:timer b1 "30 seconds" on t1 non-interrupting
+boundary:error b2 "Card declined" on t1
+task:send t2 "Show notice"
+task:user t3 "Choose another method"
+end e1 "Paid"
+end e2 "Customer informed"
+
+s1 --> t1 --> e1
+b1 --> t2 --> e2
+b2 --> t3 --> t1

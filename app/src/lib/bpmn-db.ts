@@ -1,13 +1,61 @@
+/** What makes an event start, continue or stop. Drawn as the marker inside the ring. */
+export type EventTrigger =
+  | 'message' | 'timer' | 'error' | 'escalation' | 'cancel' | 'compensation'
+  | 'conditional' | 'link' | 'signal' | 'terminate' | 'multiple' | 'parallel-multiple';
+
 export interface BpmnNode {
   id: string;
-  kind: 'event' | 'task' | 'gateway' | 'subprocess' | 'call' | 'note';
+  kind: 'event' | 'task' | 'gateway' | 'subprocess' | 'call' | 'note' | 'data' | 'store';
+  /** Task type, gateway type, event trigger or data role, or the global task that a call runs. */
   subtype?: string;
   position?: 'start' | 'end' | 'intermediate';
   label?: string;
   laneId?: string;
   poolId?: string;
+  /** The expanded sub-process that contains this node. */
+  parentId?: string;
+  /** The group drawn around this node. */
+  groupId?: string;
+  /** Boundary event: the activity it is attached to. */
+  attachedTo?: string;
+  /** Intermediate event that throws its trigger; the marker is filled. */
+  throwing?: boolean;
+  /** Boundary event that lets its activity continue; the rings are dashed. */
+  nonInterrupting?: boolean;
+  /** Sub-process or call written with a block; its contents are drawn inside it. */
+  expanded?: boolean;
+  /** The activity runs until it is done, or once for each item: all at once, or one after the other. */
+  repeat?: 'loop' | 'parallel' | 'sequential';
+  /** The activity undoes another one. It stands outside the flow, on an association. */
+  compensation?: boolean;
   /** 1-based physical source line where the node was declared, when parsed from DSL. */
   sourceLine?: number;
+}
+
+/** A task, a sub-process or a call: what repeats, and what a boundary event sits on. */
+export const isActivity = ({ kind }: Pick<BpmnNode, 'kind'>): boolean => kind === 'task' || kind === 'subprocess' || kind === 'call';
+
+/** The marker in the corner of an activity: its task type, or that of the global task it calls (10.3.6). */
+export const cornerMarker = ({ kind, subtype }: BpmnNode): string | undefined =>
+  (kind === 'task' || (kind === 'call' && subtype !== 'task') ? subtype : undefined);
+
+/** The markers at the lower edge of an activity, from left to right (BPMN 2.0.2, figures 10.9, 10.28 and 10.40). */
+export type EdgeMarker = 'loop' | 'parallel' | 'sequential' | 'compensation' | 'collapsed';
+export function edgeMarkers(node: BpmnNode): EdgeMarker[] {
+  if (!isActivity(node)) return [];
+  const collapsed = !node.expanded && (node.kind === 'subprocess' || (node.kind === 'call' && !node.subtype));
+  return [...(node.repeat ? [node.repeat] : []), ...(node.compensation ? ['compensation' as const] : []), ...(collapsed ? ['collapsed' as const] : [])];
+}
+
+const REPEATS = { loop: 'loop', parallel: 'parallel multi-instance', sequential: 'sequential multi-instance' } as const;
+/** What an activity is, in the standard's words: "user task, loop". */
+export function activityName(node: BpmnNode): string {
+  const type = node.subtype === 'rule' ? 'business rule' : node.subtype;
+  const frame = node.expanded ? 'expanded ' : '';
+  const what = node.kind === 'task' ? `${type ? `${type} ` : ''}task`
+    : node.kind === 'subprocess' ? `${frame}sub-process`
+      : type ? `call activity for a global ${type === 'task' ? '' : `${type} `}task` : `${frame}call activity`;
+  return [what, node.repeat && REPEATS[node.repeat], node.compensation && 'compensation'].filter(Boolean).join(', ');
 }
 
 export interface BpmnFlow {
@@ -16,6 +64,8 @@ export interface BpmnFlow {
   target: string;
   kind: 'sequence' | 'conditional' | 'default' | 'message' | 'association';
   label?: string;
+  /** Association with a direction, drawn with an open arrowhead. */
+  directed?: boolean;
   /** 1-based physical source line where the flow was declared, when parsed from DSL. */
   sourceLine?: number;
 }
@@ -24,6 +74,8 @@ export interface BpmnPool {
   id: string;
   label: string;
   laneIds: string[];
+  /** Holds lanes written without a pool. Its border and name are not drawn. */
+  implicit?: boolean;
   /** 1-based physical source line where the pool was declared, when parsed from DSL. */
   sourceLine?: number;
 }
@@ -32,6 +84,14 @@ export interface BpmnLane {
   id: string;
   label: string;
   poolId: string;
+  sourceLine?: number;
+}
+
+/** A dash-dot box around related elements. It has no effect on the flow. */
+export interface BpmnGroup {
+  id: string;
+  label: string;
+  parentId?: string;
   sourceLine?: number;
 }
 
@@ -46,6 +106,7 @@ export class BpmnDb {
   private _flows: BpmnFlow[] = [];
   private _pools: BpmnPool[] = [];
   private _lanes: BpmnLane[] = [];
+  private _groups: BpmnGroup[] = [];
   private _accTitle?: string;
   private _accDescription?: string;
   private _diagramTitle?: string;
@@ -57,6 +118,7 @@ export class BpmnDb {
   addFlow(flow: BpmnFlow): void { this._flows.push(flow); }
   addPool(pool: BpmnPool): void { this._pools.push(pool); }
   addLane(lane: BpmnLane): void { this._lanes.push(lane); }
+  addGroup(group: BpmnGroup): void { this._groups.push(group); }
 
   // ---- BPMN-specific accessors -----------------------------------------------
 
@@ -64,6 +126,7 @@ export class BpmnDb {
   getFlows(): BpmnFlow[] { return this._flows; }
   getPools(): BpmnPool[] { return this._pools; }
   getLanes(): BpmnLane[] { return this._lanes; }
+  getGroups(): BpmnGroup[] { return this._groups; }
 
   // ---- Mermaid DiagramDB interface -------------------------------------------
   // These match the optional fields of DiagramDB in mermaid/src/diagram-api/types.ts.
@@ -102,6 +165,7 @@ export class BpmnDb {
     this._flows = [];
     this._pools = [];
     this._lanes = [];
+    this._groups = [];
     this._accTitle = undefined;
     this._accDescription = undefined;
     this._diagramTitle = undefined;

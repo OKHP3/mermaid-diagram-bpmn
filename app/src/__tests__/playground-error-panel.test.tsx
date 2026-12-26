@@ -9,7 +9,9 @@
  *   - The error detail bar has role="alert" and aria-live="polite" for accessibility
  *   - data-parse-error-line attribute is set when a line number is known
  *   - The error panel clears when valid source is entered
- *   - The parse-error badge ("Parse error") appears/disappears correctly
+ *   - The error badge appears/disappears correctly
+ *   - Every error is listed and leads to its place in the source
+ *   - The last drawing without errors stays while the author is typing
  *   - Empty source shows the renderer's fallback, not a blank canvas
  *
  * @vitest-environment happy-dom
@@ -33,7 +35,7 @@ vi.mock("@/lib/bpmn-renderer", () => ({
         </div>
       );
     }
-    return <svg data-testid="mock-renderer" />;
+    return <svg data-testid="mock-renderer" data-source={source} />;
   },
 }));
 
@@ -134,7 +136,7 @@ describe("Playground error panel — line number surfacing", () => {
     render(<Playground />);
     setSource(SOURCE_NO_NODES);
     const detail = screen.getByTestId("text-parse-error-detail");
-    // "No nodes found" is not a ParseError — no line attribute
+    // "No nodes found" is about the whole file, so it has no line.
     expect(detail.getAttribute("data-parse-error-line")).toBeNull();
   });
 
@@ -217,6 +219,86 @@ describe("Playground error panel — clears when source becomes valid", () => {
     expect(screen.getByTestId("text-parse-error-detail")).not.toBeNull();
     setSource(VALID_SOURCE);
     expect(screen.queryByTestId("text-parse-error-detail")).toBeNull();
+  });
+});
+
+// ── Every error, not only the first ───────────────────────────────────────────
+
+describe("Playground error panel: several errors", () => {
+  const TWO_ERRORS = `bpmn-beta
+start s1 "Begin"
+taks t1 "Do work"
+end e1 "Done"
+s1 -> e1`;
+
+  it("lists all errors and counts them", () => {
+    render(<Playground />);
+    setSource(TWO_ERRORS);
+    expect(screen.getByTestId("text-parse-error").textContent).toBe("2 errors");
+    expect(screen.getByTestId("text-parse-error-detail").textContent).toContain("Did you mean task?");
+    expect(screen.getByRole("list", { name: "More errors", hidden: true }).textContent).toContain('"->" is not a flow operator');
+    const lines = [...document.querySelectorAll("[data-error-line]")].map(el => el.getAttribute("data-error-line"));
+    expect(lines).toEqual(["3", "5"]);
+  });
+
+  it("selects the text that an error is about", () => {
+    render(<Playground />);
+    setSource(TWO_ERRORS);
+    fireEvent.click(screen.getByRole("button", { name: "Go to line 5 for INVALID_FLOW", hidden: true }));
+    const editor = screen.getByTestId<HTMLTextAreaElement>("textarea-bpmn-source");
+    expect(document.activeElement).toBe(editor);
+    expect(editor.value.slice(editor.selectionStart, editor.selectionEnd)).toBe("->");
+  });
+
+  it("treats a flow to an element that does not exist as an error, as the plugin does", () => {
+    render(<Playground />);
+    setSource(VALID_SOURCE.replace("t1 --> e1", "t1 --> e2"));
+    expect(screen.getByTestId("text-parse-error-detail").textContent).toContain('"e2"');
+    expect(screen.getByTestId("text-parse-error-detail").getAttribute("data-parse-error-line")).toBe("6");
+    expect(screen.queryByTestId("div-lint-warnings")).toBeNull();
+  });
+
+  it("does not move the editor while the author is typing in it", () => {
+    render(<Playground />);
+    const editor = screen.getByTestId<HTMLTextAreaElement>("textarea-bpmn-source");
+    const broken = `bpmn-beta\n${"%% note\n".repeat(80)}t1 --> t2`;
+    editor.focus();
+    setSource(broken);
+    expect(screen.getByTestId("text-parse-error-detail").getAttribute("data-parse-error-line")).toBe("82");
+    expect(editor.scrollTop).toBe(0);
+    editor.blur();
+    setSource(`${broken}\n`.replace("%% note\n", ""));
+    expect(editor.scrollTop).toBeGreaterThan(0);
+  });
+});
+
+// ── The last valid drawing ────────────────────────────────────────────────────
+
+describe("Playground: the last version without errors", () => {
+  it("stays on the canvas, with a label, until the source is valid again", () => {
+    render(<Playground />);
+    setSource(VALID_SOURCE);
+    setSource(SOURCE_WITH_NESTED_POOL);
+    expect(screen.getByTestId("mock-renderer").getAttribute("data-source")).toBe(VALID_SOURCE);
+    expect(screen.getByTestId("badge-last-valid")).not.toBeNull();
+    const next = VALID_SOURCE.replace("Do work", "Do more work");
+    setSource(next);
+    expect(screen.getByTestId("mock-renderer").getAttribute("data-source")).toBe(next);
+    expect(screen.queryByTestId("badge-last-valid")).toBeNull();
+  });
+
+  it("offers no SVG of a diagram with errors", () => {
+    render(<Playground />);
+    setSource(SOURCE_WITH_NESTED_POOL);
+    expect(screen.getByTestId<HTMLButtonElement>("button-export-svg").disabled).toBe(true);
+  });
+
+  it("does not show another diagram when one is opened with errors", () => {
+    const onChange = vi.fn();
+    render(<Playground processSession={{ source: SOURCE_WITH_NESTED_POOL, onChange }} />);
+    expect(screen.queryByTestId("mock-renderer")).toBeNull();
+    expect(screen.getByTestId("text-no-drawing")).not.toBeNull();
+    expect(screen.queryByTestId("badge-last-valid")).toBeNull();
   });
 });
 

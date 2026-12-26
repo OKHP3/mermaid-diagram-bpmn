@@ -1,0 +1,23 @@
+# Store text with LF in the repository on every platform.
+# Contributors work from Windows and macOS; without this, CRLF files reach the
+# index, hashes differ between machines, and mirrored skills look changed when
+# they are not.
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF in the working tree.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary assets.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.pdf binary
+*.zip binary
+*.tgz binary

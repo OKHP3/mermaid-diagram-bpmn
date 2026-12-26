@@ -33,7 +33,7 @@ export function VariableFileCard({ file }: VariableFileCardProps) {
 
       {/* Required fields */}
       <div>
-        <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground/60 mb-1.5">
+        <p className="text-[9px] font-mono uppercase tracking-widest text-muted-foreground mb-1.5">
           Required fields
         </p>
         <div className="flex flex-wrap gap-1">

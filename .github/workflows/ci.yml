@@ -95,6 +95,9 @@ jobs:
       - name: Skill tests
         run: pnpm run skill:test
 
+      - name: Test the process folder scaffold
+        run: pnpm run process:init:test
+
       - name: Check generated data files are up to date (fix locally with 'pnpm run regen:generated')
         run: pnpm run check:generated
 
@@ -153,6 +156,9 @@ jobs:
 
       - name: Test comparison evidence failure detection
         run: pnpm run check:comparison-evidence:test
+
+      - name: Test the score of the syntax proposed for Mermaid
+        run: pnpm run score:proposed-syntax:test
 
       - name: Test Roadmap response classification
         run: pnpm run check:roadmap-live-evidence:test

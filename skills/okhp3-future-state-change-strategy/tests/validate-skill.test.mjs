@@ -43,7 +43,7 @@ const FILES = [
   'scripts/generate-future-state.mjs',
   'assets/fixtures/future-state-example.yaml',
 ];
-for (const f of FILES) test(`exists: ${f}`, () => assert.ok(exists(f)));
+for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
 
 test('generateFutureState exports named function', async () => {
   const mod = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/generate-future-state.mjs')).href);

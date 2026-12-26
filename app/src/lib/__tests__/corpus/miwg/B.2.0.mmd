@@ -1,0 +1,197 @@
+%% BPMN MIWG reference model B.2.0, CC BY 3.0, rewritten as text. See README.md.
+bpmn-beta
+pool p1 "Participant" {
+  task:user t2 "User Task 8"
+  boundary:escalation b3 on t2 non-interrupting
+  task t4 "Task 5"
+  boundary:conditional b5 "Boundary Intermediate Event Non-Interrupting Conditional" on t4 non-interrupting
+  task t6 "Task 9"
+  start:timer s7 "Start Event 1 Timer"
+  end:signal e8 "End Event 3 Signal"
+  end:message e9 "End Event 1\nMessage"
+  task:user t10 "User Task 3"
+  task:service t11 "Service Task 4"
+  or g12 "Inclusive Gateway 1"
+  and g13 "Parallel Gateway 2"
+  intermediate:conditional t14 "Intermediate Event Conditional Catch"
+  task t15 "Task 10"
+  task:send t16 "Send Task 2"
+  subprocess sp17 "Collapsed Sub-Process 1 Multi-Instances" parallel
+  subprocess sp18 "Expanded Sub-Process 1" {
+    start s19 "Start Event 2"
+    task:user t20 "User Task 7 Standard Loop" loop
+    end e21 "End Event 2"
+    s19 --> t20
+    t20 --> e21
+  }
+  throw:signal t22 "Intermediate Event Signal Throw 1"
+  call:user t23 "Call Activity calling a Global User Task"
+  task t24 "Task 6"
+  task t25 "Abstract Task 1"
+  data d26 "Data Object"
+  note n27 "Annotation"
+  s7 --> t25
+  t25 --> t16
+  t16 --> t10
+  sp17 --> t4
+  t10 --> g12
+  g12 --> t11: "Conditional Sequence Flow"
+  g12 ==> t23: "Default Sequence Flow 1"
+  t11 --> t22
+  t23 --> sp18
+  t22 --> sp17
+  g13 --> e9
+  sp18 --> t2
+  b3 --> t6
+  t2 --> g13
+  b5 --> t24
+  t4 --> g13
+  t24 --> g13
+  t6 --> t14
+  t15 --> e8
+  t14 --> t15
+}
+pool p28 "Pool" {
+  lane l29 "Lane 1" {
+    group t30 "Group" {
+      intermediate:message t31 "Intermediate Event Message Catch"
+      event-gateway g32 "Event Base Gateway 3"
+      intermediate:message t33 "Intermediate Event Message Catch 2"
+      task t34 "Task 11"
+      intermediate:timer t35 "Intermediate Event Timer Catch"
+    }
+    subprocess sp36 "Expanded Sub-Process 2" {
+      start s37 "Start Event 5 None"
+      task:service t38 "Service Task 22" parallel
+      end e39 "End Event 8 None"
+      s37 --> t38
+      t38 --> e39
+    }
+    boundary:timer b40 "Boundary Intermediate Event Non-Interrupting Timer" on sp36 non-interrupting
+    boundary:error b41 "Boundary Intermediate Event Interrupting Error" on sp36
+    task:service t42 "Service Task 15"
+    boundary:conditional b43 "Boundary Intermediate Event Interrupting Conditional" on t42
+    call t44 "Collapsed Call Activity"
+    boundary:escalation b45 "Boundary Intermediate Event Non-Interrupting Escalation" on t44 non-interrupting
+    task t46 "Task 23"
+    boundary:signal b47 "Boundary Intermediate Event Non-Interrupting Signal" on t46 non-interrupting
+    task t48 "Task 21"
+    boundary:timer b49 "Boundary Intermediate Event Interrupting Timer" on t48
+    task t50 "Task 17"
+    boundary:message b51 "Boundary Intermediate Event Non-Interrupting Message" on t50 non-interrupting
+    task t52 "Task 18"
+    throw:escalation t53
+    call t54 "Expanded Call Activity" {
+      start s55 "Start Event 3"
+      start:conditional s56 "Start Event 4 Conditional"
+      task:user t57 "User Task 12 Muti-Inst. Seq." sequential
+      task:user t58 "User Task 13"
+      boundary:message b59 "Boundary Intermediate Event Interrupting Message" on t58
+      task:service t60 "Service Task 14"
+      end:terminate e61 "End Event 5 Terminate"
+      end e62 "End Event 4"
+      s55 --> t57
+      t57 --> t58
+      t60 --> e62
+      b59 --> e61
+      s56 --> t57
+      t58 --> t60
+    }
+    end e63 "End Event 7 None"
+    xor g64 "Exclusive Gateway 4"
+    start:message s65 "Start Event 2 Message"
+    end:message e66 "End Event 6\nMessage"
+    throw:link t67 "Intermediate Event Link"
+    subprocess sp68 "Collapsed Sub-Process 2"
+    throw:message t69 "Intermediate Event Message Throw"
+    task t70 "Task 19"
+    task:receive t71 "Receive Task 16"
+    task t72 "Task 24"
+    store d73 "Data Store Reference"
+  }
+  lane l74 "Lane 2" {
+    task t75 "Task 32"
+    boundary:signal b76 on t75
+    end e77 "End Event 14"
+    start:signal s78 "Start Event 6 Signal"
+    task t79 "Task 28"
+    task t80 "Task 33"
+    task t81 "Task 25"
+    task t82 "Task 30"
+    throw:signal t83 "Intermediate Event Signal Throw 2"
+    or g84 "Inclusive Gateway 6"
+    intermediate:link t85 "Intermediate Event Link"
+    task t86 "Task 26"
+    and g87 "Parallel Gateway 7"
+    subprocess sp88 "Expanded Sub-Process 3" {
+      start s89 "Start Event 7"
+      intermediate:signal t90 "Intermediate Event Signal Catch"
+      task t91 "Task 31"
+      xor g92 "Exclusive Gateway 7"
+      end:error e93 "End Event 13 Error"
+      end e94 "End Event 12"
+      s89 --> t90
+      t90 --> t91
+      t91 --> g92
+      g92 --> e94
+      g92 --> e93
+    }
+    end e95 "End Event 10"
+    and g96 "Parallel Gateway 5"
+    end:escalation e97 "End Event 11 Escalation"
+    task t98 "Task 29"
+    task t99 "Task 27"
+  }
+  s65 --> t34
+  g32 --> t33
+  g32 --> t35
+  t34 --> g32
+  g32 --> t31
+  t35 --> t54
+  t31 --> sp68
+  t33 --> t48
+  sp68 --> g64
+  g64 ==> t69: "Default Sequence Flow 2"
+  g64 --> t52
+  t69 --> t44
+  b49 --> t99
+  b45 --> t52
+  t54 --> t42
+  s78 --> t81
+  t81 --> g96
+  g96 --> t86
+  g96 --> sp88
+  t42 --> t71
+  b43 --> t67
+  t71 --> e66
+  t85 --> sp88
+  t86 --> t83
+  t48 --> sp36
+  t99 --> g84
+  t83 --> g84
+  t52 --> t53
+  t44 --> t50
+  t50 --> e63
+  sp36 --> t46
+  t70 --> e63
+  b51 --> t70
+  b41 --> t98
+  t98 --> e95
+  b40 --> t82
+  t53 --> t46
+  t46 --> e63
+  b47 --> t72
+  t72 --> e97
+  sp88 --> t75
+  t82 --> e97
+  g84 --> t79
+  t79 --> g87
+  g87 --> e97
+  b76 --> t80
+  t80 --> e77
+  t75 --> g87
+}
+sp18 --- n27
+d26 ..> t10
+e66 ~~> t15: "Message Flow 2"
+t16 ~~> s65: "Message Flow 1"

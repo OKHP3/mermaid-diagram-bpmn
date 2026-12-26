@@ -2,16 +2,16 @@
 
 **Project:** BPMN for Mermaid (`mermaid-diagram-bpmn`)
 **Owner:** Jamie Hill / OverKill Hill P³
-**Status:** Contributor prototype — pre-v0.1.0
-**Last updated:** 2026-05-21
+**Status:** Contributor prototype. Version 0.2.0 is on npm, for Mermaid 13
+**Last updated:** 2026-12-23
 
 ---
 
 ## What it is
 
-BPMN for Mermaid is a Mermaid-native diagram type for business process modeling. It implements a documented BPMN 2.0 descriptive subset as a text-first DSL that renders where Mermaid renders: GitHub, Notion, docs portals, and AI outputs.
+BPMN for Mermaid is an external Mermaid diagram type for business process modeling. It reads a documented BPMN 2.0 descriptive subset written as text. It draws in Mermaid hosts that load the plugin. Stock GitHub and Notion are not assumed to load it.
 
-The path is `registerExternalDiagrams()` first, upstream Mermaid core inclusion second — after syntax and tests stabilize.
+The source targets `mermaid@13.0.0` and registers with `mermaid.registerPlugins([bpmnPlugin])`. The path is an external plugin first. Whether any of it goes upstream is not decided.
 
 ---
 
@@ -27,11 +27,11 @@ start s1 "Order Received"
 task:user t1 "Review Order"
 xor g1 "Valid?"
 task t2 "Fulfil Order"
-end e1 "Order Complete"
-s1 --> t1
-t1 --> g1
-g1 -->|yes| t2
-g1 ==> e1
+end e1 "Order Fulfilled"
+end e2 "Order Rejected"
+s1 --> t1 --> g1
+g1 --> t2: "yes"
+g1 ==> e2: "no"
 t2 --> e1
 ```
 
@@ -40,15 +40,15 @@ t2 --> e1
 ## Core workflow
 
 ```
-bpmn-beta text → detect → parse → layout → render → SVG in Markdown
+bpmn-beta text → detect → parse → layout → scene → SVG or text
 ```
 
-1. **Write** — DSL in any text file, Markdown, or Mermaid-compatible tool
-2. **Detect** — `bpmn-beta` header routes to the plugin
-3. **Parse** — stack-based parser populates `BpmnDb`
-4. **Layout** — heuristic topological positioning
-5. **Render** — hand-written SVG with correct BPMN notation
-6. **Preview** — interactive playground with pan/zoom
+1. **Write** the text in any file or Markdown block
+2. **Detect** the `bpmn-beta` header
+3. **Parse** every line or report it with line and column
+4. **Layout** on one column grid with routed connectors
+5. **Draw** one scene, used by the plugin and the playground
+6. **Preview** in the playground with pan and zoom
 
 ---
 
@@ -75,30 +75,26 @@ bpmn-beta text → detect → parse → layout → render → SVG in Markdown
 
 ## What has been built
 
-- Working DSL parser handling 17 implemented element types
-- Typed diagram database (`BpmnDb`) matching Mermaid's DiagramDB contract
-- Heuristic layout engine with flat + pool/lane modes
-- Hand-written SVG renderer with correct BPMN notation
-- `ExternalDiagramDefinition` plugin entry point (`bpmn-plugin.ts`)
-- 6-page documentation and playground site
-- 5 canonical `.mmd` example files
-- 58/58 passing tests
-- GitHub Pages public deployment
+- A parser for the language in the [DSL specification](./dsl-spec.md)
+- Layout, routing and BPMN shapes for the documented subset ([coverage table](./conformance.md))
+- A Mermaid 13 `DiagramPlugin`, tested with a real host in the app test suite
+- A playground and documentation site on GitHub Pages
+- Canonical examples in `app/examples/`
+- Version 0.2.0 on npm, for Mermaid 13. Version 0.1.1 uses the earlier Mermaid API and does not work there
 
 ## What is still missing
 
-- End-to-end verification against `mermaid.render()`
-- npm package publication
-- Error display in playground
-- Test pre-gate in CI/CD
-- Shape library extraction
-- Renderer snapshot tests
+- A stable DSL (it may change before 1.0)
+- Event sub-processes, transactions, nested lanes
+- Review of the notation by BPMN practitioners
+
+Run `cd app && pnpm test` for the current test results.
 
 ---
 
 ## Competitive context
 
-[Mermaid issue #7699](https://github.com/mermaid-js/mermaid/issues/7699) (filed 2026-05-02 by Andreas Emrich, DFKI) proposes a competing BPMN implementation with academic backing. The engagement strategy is documented in `docs/decisions.md` (DEC-012).
+[Mermaid issue #7699](https://github.com/mermaid-js/mermaid/issues/7699) (filed 2026-05-02 by Andreas Emrich, DFKI) proposes a BPMN implementation with academic backing. [#9252](https://github.com/mermaid-js/mermaid/issues/9252) proposes a first-party `@mermaid-js/diagram-bpmn` with the same `bpmn-beta` keyword. It is open and undecided as of 2026-12-23. See [DEC-027](./decisions.md) and [the strategy note](../../docs/strategy.md).
 
 ---
 
