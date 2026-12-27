@@ -91,6 +91,10 @@ This document is a reverse-engineered PRD derived from the current implementatio
 
 ## Integration Requirements
 
+> **2026-12-27.** The publication gap in INT-003 is closed. The plugin shipped under the scoped name
+> [`@okhp3/mermaid-diagram-bpmn`](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn).
+> [Version 0.2.0](https://github.com/OKHP3/mermaid-diagram-bpmn/releases/tag/v0.2.0) requires Mermaid 13.
+
 | Req ID | Requirement | Type | Source / Evidence | Current Status | Confidence |
 |---|---|---|---|---|---|
 | INT-001 | The plugin shall register via `mermaid.registerExternalDiagrams()` with all 4 modules | Integration | Roadmap, Architecture page | **GAP** | High |

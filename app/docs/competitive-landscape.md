@@ -471,6 +471,10 @@ Formal 30-day re-check ran 16 days early. GitHub API queried for new comments on
 
 **Phase E — Wider distribution push — sequenced 2026-08-07:**
 
+> **Publication check, 2026-12-27.** npm lists [`@okhp3/mermaid-diagram-bpmn@0.2.0`](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn/v/0.2.0)
+> as `latest`. A clean install of the published package with Mermaid 13.0.0 passed all 29
+> [smoke test assertions](../../fixtures/plugin-smoke/smoke.mjs). The check below records the August release.
+
 **Prerequisite check:** npm publication confirmed live: `@okhp3/mermaid-diagram-bpmn@0.1.1` published 2026-08-06, `npm view @okhp3/mermaid-diagram-bpmn` returns `0.1.1`. Install path (`npm install @okhp3/mermaid-diagram-bpmn`) and smoke test (12/12) CI-gated in `publish-npm.yml`. Prerequisite is met.
 
 **Channel selection:** LinkedIn first (lower risk; professional network; controlled feedback loop), then HN Show HN 24–48 hours after LinkedIn engagement is assessed. HN is selected over r/programming, r/devtools, and Product Hunt because the primary target segment — developers writing technical documentation — is HN's core audience, and HN culture rewards working prototypes with honest technical detail and open acknowledgement of competing approaches.
