@@ -27,7 +27,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ---
 
-## [0.2.0] - not yet published
+## [0.2.0] - 2026-12-27
 
 Needs Mermaid 13. The syntax of valid files has not changed. Files with lines that the old parser skipped
 in silence now fail with a message, which is the reason for the new minor version (DEC-028).
