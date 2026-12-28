@@ -6,15 +6,26 @@ Part of the **BP-SKILL v0.2 Business Process Agent Skill Suite** — skill 03 in
 
 ## What this skill does
 
-Plans targeted elicitation question plans from PIR gaps using BABOK v3 interview and workshop techniques. Produces:
+Use an existing Process Intake Record (PIR) to plan a workshop or interview.
+The generator writes questions, follow-up probes and expected evidence to
+standard output. The facilitator records the answers separately.
 
-- **Question plan** — YAML of gap-targeted, section-mapped questions with probes and expected outputs
-
-## Scripts
+## Try a role interview
 
 ```bash
-node scripts/generate-question-plan.mjs <pir.yaml>
+node scripts/generate-question-plan.mjs assets/fixtures/interview-pir.yaml --role role-lead
+node scripts/generate-question-plan.mjs assets/fixtures/interview-pir.yaml --owner
+node scripts/generate-question-plan.mjs assets/fixtures/interview-pir.yaml
 ```
+
+The first plan asks the booking lead about approval authority and the
+recorded decision step. The second asks about responsibility for the whole
+process. The last lists only the outstanding questions in this example.
+
+To use your own PIR, substitute its path and choose one exact
+`actors[].role_id` or the declared `process_owner`. For automated steps,
+interview a human operator. See [the interview guide](SKILL.md#interview-one-role)
+for the manual prompts and how to retain the evidence behind each question.
 
 ## Tests
 
