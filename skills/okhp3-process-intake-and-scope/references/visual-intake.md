@@ -2,12 +2,21 @@
 
 ## Read the evidence
 
-1. Ask for a cropped, redacted image or a transcription the user can share.
-   Give the source a short label such as `Sketch A`. Keep file paths, image
-   bytes, metadata and identifying details out of the record and handoff.
+1. Confirm the user may share the image in this setting. If permission is
+   uncertain, pause image review and do not request an upload. Offer the blank
+   text format below. Use a redacted description only if the user can share
+   that text. If neither is cleared, stop with the blank format. For an
+   authorized image, ask the user to crop or mask sensitive details first.
+   Keep names, faces, file paths, image bytes and metadata out of the handoff.
 2. State what you can inspect. If the image is missing or the host cannot
    read it, ask for the labels, lane headings and connections in text.
-   Suggest one line per connection, such as `Check stock -> Issue tool`.
+   Give the source and each region neutral IDs that stay the same across
+   revisions. Offer a blank line the user can repeat for each region.
+
+   `Sketch A / R2 | location: ___ | visible words: ___ | arrow from: ___ | to: ___`
+
+   Say “unknown” for anything unclear. Use words for directions so the
+   account can be read without seeing the drawing.
    Identify a transcription as the user's account of the image. The bundled
    scripts read text only. Do not send an image to another service.
 3. Read one region at a time. Record the source label, location, legible
@@ -25,6 +34,12 @@
 Use **Evidence and context** in `scope-statement.md` for the observations,
 the user's confirmations and any conflicting accounts. In a process bundle
 the same text belongs in `scope.evidence`. Refer to the relevant PIR IDs.
+
+When someone corrects a reading, append a note under the same source and
+region IDs. Include the original wording only if it is safe to retain, the
+correction, the confirming role and the affected step ID if known. Omit
+sensitive details even when documenting a correction. If participants
+disagree, preserve both safe accounts and leave the question open.
 
 Keep the PIR at version `0.1` and status `draft`. Use the existing fields for
 confirmed roles, steps, inputs and outputs. Preserve existing IDs. Keep
@@ -48,6 +63,10 @@ the middle box is cut off. The following text can go in the scope statement.
 > **Confirmed by the process owner.** The borrower presents a request slip
 > (`step-001`). The desk attendant checks availability (`step-002`) and
 > issues the requested tool when available (`step-003`).
+>
+> **Sketch A / R2, middle box, `step-002`.** The first transcription read
+> “Check tool.” The desk attendant (`role-attendant`) corrected the label to
+> “Check tool availability.” The cropped line below the box is still unresolved.
 >
 > **Open question.** Sketch A, below step-002. Where does the lower line lead?
 

@@ -68,7 +68,7 @@ function installCmd(id: string): string {
 
 // Each value matches metadata.version in that skill's SKILL.md (checked by a test).
 const SKILL_VERSIONS: Record<string, string> = {
-  "okhp3-process-intake-and-scope": "0.4.0",
+  "okhp3-process-intake-and-scope": "0.5.0",
   "okhp3-stakeholder-and-role-mapping": "0.3.0",
   "okhp3-elicitation-interviews": "0.4.0",
   "okhp3-as-is-process-capture": "0.3.0",

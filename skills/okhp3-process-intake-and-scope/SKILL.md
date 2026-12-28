@@ -6,7 +6,7 @@ compatibility: "An image-capable agent can inspect a photo or sketch. Other host
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.4.0"
+  version: "0.5.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "First-pass process intake, boundary definition, business-rule capture, and Process Intake Record creation."
@@ -61,10 +61,12 @@ The PIR is the foundational input consumed by every downstream skill in the BP-S
 ## Intake Workflow
 
 For a photo or sketch, first follow [the visual intake procedure](references/visual-intake.md).
-Ask for a redacted transcription if you cannot inspect the image. Record what
-the source shows separately from what a person confirms. Put unclear labels,
-arrows and responsibilities in `open_questions`. Carry confirmed facts into
-the stages below and ask only about gaps.
+If permission is uncertain, pause image review. Offer a blank text example
+with neutral source and region IDs such as `Sketch A / R2`. Ask only for a
+redacted account the user can share. Keep the safe original reading, any
+correction and the confirming role together in the scope evidence. Put unclear
+labels, arrows and responsibilities in `open_questions`. Carry confirmed facts
+into the stages below and ask only about gaps.
 
 Execute the following stages in order. Conduct a natural conversation: do not present these as a checklist. Load `references/pir-schema.md` for full field reference.
 
@@ -204,7 +206,9 @@ Load on demand:
 
 The root-level eval category `evals/discovery-quality/` (weight 20, V8 gate) exercises `validatePir()` against three fixtures (good-intake-purchase-approval.yaml: pass; poor-intake-missing-trigger.yaml: fail; poor-intake-missing-scope.yaml: fail) and passes through `node scripts/run-eval-suite.mjs`.
 
-The [visual intake cases](evals/evals.json) cover a transcription, an unavailable image and ambiguous evidence. Live agent quality and skill uplift remain untested.
+The [visual intake cases](evals/evals.json) cover a transcription, an unavailable image, ambiguous evidence, uncertain permission and a corrected reading. These are development exercises. Live agent quality and skill uplift remain untested.
+
+Version 0.5.0 adds instructions and exercises for safe text alternatives and tracing corrections in the existing evidence field.
 
 Version 0.4.0 adds optional photo and sketch intake using PIR 0.1 and the existing scope statement.
 
