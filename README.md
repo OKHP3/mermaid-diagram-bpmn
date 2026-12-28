@@ -287,6 +287,8 @@ See [docs/agent-skills-install.md](./docs/agent-skills-install.md) for platform-
 
 The repository also contains support/meta skills and two recommended, not-yet-core extensions for the reverse direction: `okhp3-bpmn-to-process-narrative` reconstructs a draft PNS from bpmn-beta text, and `okhp3-bpmn-recoverability-audit` reports which narrative fields the diagram can and cannot support. They remain outside the 15-skill public application catalog until independent holdout evidence and a catalog decision are complete.
 
+To compare how sites, teams, or revisions handle one process, use the standalone [process version comparison skill](skills/okhp3-process-version-comparison/README.md). It puts two or more process records side by side and traces shared steps, differences, and open questions to the source records.
+
 ---
 
 ## What bpmn-beta is, and is not

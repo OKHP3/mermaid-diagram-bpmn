@@ -12,7 +12,7 @@ Agent Skills are the AI analogue of standard operating procedures. They are SKIL
 
 ## What BP-SKILL does
 
-BP-SKILL packages the full business process documentation lifecycle as 15 core SKILL.md files. The repository also carries support/meta skills and two recommended reverse-direction extensions that are not yet in the public application catalog. The architecture has three layers:
+BP-SKILL packages the full business process documentation lifecycle as 15 core SKILL.md files. The repository also carries support skills, two reverse-direction extensions and a process comparison extension outside the public application catalog. The architecture has three layers.
 
 **Skills** — 15 executable instruction sets, one per stage of the process documentation lifecycle. Each skill declares what it consumes, what it produces, and which BABOK, BPM CBOK, and APQC references inform its workflow. Hosts vary in script execution, permissions, and validation support.
 
@@ -83,6 +83,10 @@ Practitioners who encounter this repository through the [live playground](https:
 These extensions complete the text-to-diagram-to-text interchange concept without claiming that a diagram contains elicitation-only facts. They remain outside the 15-skill public application catalog until independent holdout evidence and a catalog decision are complete.
 
 ---
+
+## Compare versions of one process
+
+The standalone [process version comparison skill](../skills/okhp3-process-version-comparison/README.md) compares two or more labeled `pns.yaml` records across sites, teams, or revisions. It produces a Markdown table and matching YAML for steps, roles, decisions, exceptions, controls, and timing. Each finding cites its source. The analyst decides how to respond.
 
 ## PNS handoff and validation
 
