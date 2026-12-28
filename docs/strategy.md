@@ -59,15 +59,7 @@ BPMN has a sign for the seam between the first two: the plus on an activity mean
 
 ## OKHP³ Visual Language Stack
 
-BPMN for Mermaid is one component of the OKHP³ Visual Language Stack — a set of complementary tools that together take a raw process idea all the way to a styled, documented, published artifact.
-
-```text
-ReFolDec                   — recursive fold/unfold transformation theory
-  └─ BPMN for Mermaid      — process-structure and notation layer  ◄ this project
-       └─ Mermaid Theme Builder  — visual governance, renderer profiles, palette contracts
-skillz / BP-SKILL          — executable agent workflows for the full process lifecycle
-OverKill Hill              — public narrative and routing surface
-```
+BPMN for Mermaid is one component of the OKHP³ Visual Language Stack. The [family map](https://github.com/OKHP3/refoldec/blob/main/ECOSYSTEM.md#the-family-map) in the ReFolDec repository shows every project and what it owns. This section covers only where this project's job stops and the next one's starts.
 
 ### Role of BPMN for Mermaid in the stack
 

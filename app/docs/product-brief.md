@@ -100,7 +100,7 @@ Run `cd app && pnpm test` for the current test results.
 
 ## Stack context
 
-BPMN for Mermaid is the process-structure and notation layer of the OKHP³ Visual Language Stack. It sits between the agent workflow layer (skillz / BP-SKILL, which elicits and narrativizes process intent) and the visual governance layer (Mermaid Theme Builder, which applies renderer profiles and palette contracts to diagram output). The recursive transformation theory that frames this layered fold/unfold approach is ReFolDec. For the full stack positioning and scope separations, see [docs/strategy.md](../../docs/strategy.md).
+BPMN for Mermaid is the process-structure and notation layer of the OKHP³ Visual Language Stack. It sits between the agent workflow layer (skillz / BP-SKILL, which elicits and narrativizes process intent) and the visual governance layer (Mermaid Theme Builder, which applies renderer profiles and palette contracts to diagram output). The recursive transformation theory that frames this layered fold/unfold approach is ReFolDec. For every related project, see the [family map](https://github.com/OKHP3/refoldec/blob/main/ECOSYSTEM.md#the-family-map). For scope separations, see [docs/strategy.md](../../docs/strategy.md).
 
 ---
 
