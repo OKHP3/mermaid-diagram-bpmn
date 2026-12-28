@@ -4,6 +4,8 @@ Each skill package has one repository where it is edited. Every other copy is
 a mirror. This page records which is which for the skills that appear in this
 repository, and how to check that a mirror still matches.
 
+The [ReFolDec family map](https://github.com/OKHP3/refoldec/blob/main/ECOSYSTEM.md#the-family-map) shows how the writing and diagramming projects fit together.
+
 ## Who owns what
 
 | Skills | Edited in | Mirrored to | Notes |
