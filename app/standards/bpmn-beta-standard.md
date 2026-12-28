@@ -186,7 +186,8 @@ customer ~~> s1: "order"
 | Gateways | `xor`, `and`, `or`, `event-gateway`, `complex` |
 | Data and artifacts | `data`, `data:input`, `data:output`, `data:collection`, `store`, `note`, `group <id> "<label>" { }` |
 | Flows | `-->` sequence, `--> ...: "label"` conditional, `==>` default, `~~>` message, `---` association, `..>` directed association |
-| Pools and lanes | `pool <id> "<label>" { lane <id> "<label>" { } }`, one level of lanes. A pool may have no block |
+| Pools and lanes | `pool <id> "<label>" { lane <id> "<label>" { } }`, one level of lanes, also in a `subprocess` or `call` block. A pool may have no block |
+| Folding | `<id>@{ view: collapsed }` or `<id>@{ view: expanded }`, for a `subprocess` or `call` with a block (DEC-033) |
 | Message flows | Between pools only, outside every block, never on a gateway |
 | Directives | `title`, `accTitle:`, `accDescr:` or `accDescr { }` |
 

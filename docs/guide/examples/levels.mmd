@@ -1,0 +1,27 @@
+bpmn-beta
+accTitle: Order to cash
+accDescr: The order goes through a credit check, which is open and shows a clerk and a manager, and then through shipping, which is folded.
+
+start s1 "Order received"
+subprocess credit "Check credit" {
+  lane clerk "Credit clerk" {
+    start c1
+    task:user c2 "Review the account"
+  }
+  lane boss "Credit manager" {
+    task:user c3 "Decide on the order"
+    end c4 "Decided"
+  }
+  c1 --> c2 --> c3 --> c4
+}
+subprocess ship "Ship the order" {
+  start p1
+  task:manual p2 "Pick and pack"
+  task:user p3 "Book the carrier"
+  end p4
+  p1 --> p2 --> p3 --> p4
+}
+end e1 "Order shipped"
+
+s1 --> credit --> ship --> e1
+ship@{ view: collapsed }

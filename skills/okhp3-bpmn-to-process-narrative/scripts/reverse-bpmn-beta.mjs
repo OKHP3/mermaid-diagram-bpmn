@@ -120,7 +120,7 @@ export function reverseBpmnBeta(source, opts = {}) {
   if (activityNodes.length === 0) warnings.push('No task nodes found in source: activity_sequence is empty.');
 
   // ── roles_and_raci (lane-derivable ownership only) ──────────────────────
-  const roleName = (el) => lanes.find((l) => l.id === el.laneId && l.poolId === el.poolId)?.label
+  const roleName = (el) => lanes.find((l) => l.id === el.laneId && l.poolId === el.poolId && l.parentId === el.laneParentId)?.label
     || poolName(el.poolId);
   const roleForElement = (el) => (roleName(el) ? `role-${slugify(roleName(el))}` : 'role-unassigned-lane');
 

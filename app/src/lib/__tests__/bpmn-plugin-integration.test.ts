@@ -19,6 +19,7 @@ import { createMermaid } from 'mermaid';
 import type { MermaidError } from 'mermaid';
 import { bpmnPlugin, MERMAID_VERSION_TARGET } from '../bpmn-plugin';
 import { DETECTOR_KEY } from '../bpmn-detector';
+import { fold } from '../bpmn-fold';
 import { parse } from '../bpmn-parser';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -77,7 +78,7 @@ describe('MERMAID_VERSION_TARGET', () => {
 describe('Mermaid external host corpus', () => {
   it.each(corpusFiles)('renders the BPMN model for %s', async (file) => {
     const source = readFileSync(resolve(EXAMPLES_DIR, file), 'utf-8');
-    const model = parse(source);
+    const model = fold(parse(source));
     const nodes = model.getNodes();
     const pools = model.getPools();
     const lanes = model.getLanes();
@@ -119,6 +120,7 @@ describe('Mermaid external host corpus', () => {
     // Every label is in the drawing, whole and in the order of its words.
     const labels = Array.from(root.querySelectorAll('g > text'), element => element.textContent).sort();
     const expected = [...nodes, ...pools, ...lanes, ...flows].flatMap(({ label }) => (label ? [label] : []));
+    if (model.getDiagramTitle()) expected.push(model.getDiagramTitle());
     expect(labels).toEqual(expected.sort());
 
     const prepared = await mermaid.prepare(source);
@@ -382,6 +384,69 @@ describe('Mermaid 13 contract', () => {
     expect(Number(root.getAttribute('width'))).toBeGreaterThan(plain.width + 200);
     expect(root.querySelector('.bpmn-text')?.getAttribute('font-size')).toBe('20');
     expect(parsed(plain.svg).getAttribute('width')).toBe('100%');
+  });
+
+  describe('levels of detail', () => {
+    const LEVELS = `bpmn-beta
+title Order to cash
+start s "Order"
+subprocess credit "Check credit" {
+  lane clerk "Credit clerk" {
+    task:user a "Review the account"
+  }
+  lane boss "Credit manager" {
+    subprocess b "Decide" {
+      task:user c "Set the limit"
+    }
+  }
+  a --> b
+}
+end e "Cash"
+s --> credit --> e`;
+    const front = (...options: string[]) => `---\nconfig:\n  bpmn:\n${options.map(option => `    ${option}\n`).join('')}---\n${LEVELS}`;
+    const shown = (svg: string) => [...parsed(svg).querySelectorAll('g > text')].map(element => element.textContent);
+
+    it('draws lanes in a sub-process where it stands', async () => {
+      const { svg, warnings } = await mermaid.render('levels-open', LEVELS);
+      expect(warnings).toEqual([]);
+      expect(shown(svg)).toEqual(expect.arrayContaining(['Check credit', 'Credit clerk', 'Credit manager', 'Set the limit']));
+      expect(parsed(svg).querySelectorAll('rect.bpmn-lane')).toHaveLength(2);
+      expect(parsed(svg).querySelector('rect.bpmn-pool')).toBeNull();
+    });
+
+    it('folds with a depth, or with the statement that flowcharts use', async () => {
+      const stages = ['Order to cash', 'Order', 'Check credit', 'Cash'];
+      for (const source of [front('depth: 0'), `${LEVELS}\ncredit@{ view: collapsed }`]) {
+        const { svg } = await mermaid.render('levels-folded', source);
+        expect(shown(svg).sort()).toEqual([...stages].sort());
+        expect(parsed(svg).querySelector('desc')?.textContent).toBe('3 process elements and 2 connections.');
+      }
+      expect(shown((await mermaid.render('levels-one', front('depth: 1'))).svg)).not.toContain('Set the limit');
+    });
+
+    it('draws one sub-process as a page', async () => {
+      const { svg } = await mermaid.render('levels-page', front('depth: 0', 'focus: credit'));
+      const root = parsed(svg);
+      expect(root.querySelector('title')?.textContent).toBe('Check credit');
+      expect(root.querySelectorAll('rect.bpmn-pool')).toHaveLength(1);
+      expect(shown(svg)).toEqual(expect.arrayContaining(['Credit clerk', 'Review the account', 'Decide']));
+      expect(shown(svg)).not.toContain('Order');
+      const { text } = await mermaid.render('levels-page', front('depth: 0', 'focus: credit'), { format: 'ascii' });
+      expect(text).toContain('├─ Credit clerk ─');
+      const list = (await mermaid.render('levels-list', front('focus: credit'), { format: 'ascii', ascii: { maxWidth: 20 } })).text;
+      expect(list.split('\n')).toContain('[a] Check credit / Credit clerk | user | Review the account');
+    });
+
+    it('says when the page it is asked for is not there, but not about a setting of the site', async () => {
+      const { warnings, svg } = await mermaid.render('levels-none', front('focus: nowhere'));
+      expect(warnings.map(warning => warning.code)).toEqual(['FOCUS_NOT_FOUND']);
+      expect(shown(svg)).toContain('Set the limit');
+      expect((await mermaid.render('levels-site', LEVELS, { config: { bpmn: { focus: 'nowhere' } } } as never)).warnings).toEqual([]);
+    });
+
+    it('checks what it does not draw', async () => {
+      await expect(mermaid.parse(front('depth: 0').replace('a --> b', 'a --> x'))).rejects.toThrow(/"x"/);
+    });
   });
 
   it('carries both palettes for theme auto, scoped to the diagram', async () => {

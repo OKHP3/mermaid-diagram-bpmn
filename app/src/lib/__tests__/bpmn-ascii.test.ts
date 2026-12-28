@@ -10,6 +10,7 @@ import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { cellWidth, drawInCells, printable } from '../bpmn-ascii';
 import type { TextDrawingOptions } from '../bpmn-ascii';
+import { fold } from '../bpmn-fold';
 import { layoutGraph } from '../bpmn-layout';
 import { parseSource } from '../bpmn-parser';
 import { randomConversation, randomDiagram } from './support/random-diagram';
@@ -18,8 +19,9 @@ const EXAMPLES = resolve(dirname(fileURLToPath(import.meta.url)), '../../../exam
 const examples = readdirSync(EXAMPLES).filter(file => file.endsWith('.mmd')).sort();
 
 function draw(source: string, options?: TextDrawingOptions) {
-  const { db, issues } = parseSource(source);
+  const { db: whole, issues } = parseSource(source);
   expect(issues.filter(issue => issue.severity === 'error')).toEqual([]);
+  const db = fold(whole);
   const layout = layoutGraph(db);
   return { db, layout, text: drawInCells(db, layout, options) };
 }

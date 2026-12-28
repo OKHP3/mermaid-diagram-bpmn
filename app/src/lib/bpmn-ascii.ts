@@ -234,7 +234,7 @@ class Plan {
   private addPools(db: BpmnDb, layout: BpmnLayout) {
     const pools = new Map(db.getPools().map(pool => [pool.id, pool]));
     for (const box of layout.pools) {
-      const lanes = layout.lanes.filter(lane => lane.poolId === box.id);
+      const lanes = layout.lanes.filter(lane => lane.parentId === undefined && lane.poolId === box.id);
       const named = !pools.get(box.id)?.implicit;
       // The name of the pool gets a line of its own above the first lane.
       const title = named ? box.label : lanes[0]?.label ?? '';
@@ -256,6 +256,23 @@ class Plan {
     }
   }
 
+  /** The lanes of a sub-process, as lines across its frame. Its name stays on the border above them. */
+  private divide(frame: Span, box: BpmnLayout['nodes'][number], layout: BpmnLayout, nodes: ReadonlyMap<string, BpmnNode>) {
+    const lanes = layout.lanes.filter(lane => lane.parentId === box.id);
+    if (!lanes.length) return;
+    const across = (at: number, label: string) => {
+      const title = printable(label).trim();
+      const y = this.y.at(at);
+      this.rules.push({ left: frame.left, right: frame.right, y, title });
+      this.border(box.x - box.width / 2, at, box.x + box.width / 2, at, { ...frame, top: y, bottom: y }, box.id);
+      this.x.after(frame.left, frame.right, cellWidth(title) + 5);
+    };
+    for (const lane of lanes) across(lane.y, lane.label);
+    // What stands in no lane comes after the last one.
+    const end = Math.max(...lanes.map(lane => lane.y + lane.height));
+    if (layout.nodes.some(node => node.y > end && node.y < box.y + box.height / 2 && nodes.get(node.id)?.parentId === box.id)) across(end, '');
+  }
+
   private addGroups(layout: BpmnLayout) {
     for (const group of layout.groups) this.addFrame(group.x, group.y, group.width, group.height, `group ${group.id}`, printable(group.label).trim(), { dotted: true });
   }
@@ -271,10 +288,11 @@ class Plan {
       const [x1, y1, x2, y2] = [box.x - box.width / 2, box.y - box.height / 2, box.x + box.width / 2, box.y + box.height / 2];
       const base = { node, lines, symbol: '', cy: box.y, middle: this.x.at(box.x) };
       let shape: Shape;
-      if (node.expanded && layout.nodes.some(other => other.depth > box.depth && nodes.get(other.id)?.parentId === box.id)) {
+      if (node.expanded && (layout.lanes.some(lane => lane.parentId === box.id) || layout.nodes.some(other => other.depth > box.depth && nodes.get(other.id)?.parentId === box.id))) {
         const title = [node.kind === 'call' && 'call:', ...lines, footOf(node)].filter(Boolean).join(' ');
         shape = { ...base, form: 'frame', ...this.addFrame(x1, y1, box.width, box.height, box.id, title, { round: true }) };
         this.shapes.set(box.id, shape);
+        this.divide(shape, box, layout, nodes);
         continue;
       }
       const host = node.attachedTo === undefined ? undefined : this.shapes.get(node.attachedTo);

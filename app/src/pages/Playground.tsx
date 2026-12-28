@@ -23,6 +23,7 @@ import {
 } from "@/lib/url-share";
 import { diagnose } from "@/lib/bpmn-diagnose";
 import type { Problem } from "@/lib/bpmn-diagnose";
+import { fold } from "@/lib/bpmn-fold";
 import { diagramBaseName } from "@/lib/download-name";
 import { drawInCells } from "@/lib/bpmn-ascii";
 import { layoutGraph } from "@/lib/bpmn-layout";
@@ -102,11 +103,19 @@ export default function Playground({ processSession }: { processSession?: { sour
   const sourceEditorRef = useRef<HTMLTextAreaElement>(null);
   const [activeLintWarningLine, setActiveLintWarningLine] = useState<number | null>(null);
 
-  const { errors, warnings, labels } = useMemo(() => diagnose(source), [source]);
+  const { errors, warnings, labels, pages, levels } = useMemo(() => diagnose(source), [source]);
   const hasErrors = errors.length > 0;
   // The last source without errors stays on the canvas while the author is typing.
   const [drawn, setDrawn] = useState<string | null>(null);
   if (!hasErrors && drawn !== source) setDrawn(source);
+
+  // What to look at: the whole process or one sub-process, and how many levels of it. The source keeps all of them.
+  const [pageId, setPageId] = useState("");
+  const [depth, setDepth] = useState<number | null>(null);
+  const page = pages.find(({ id }) => id === pageId);
+  const deepest = page ? page.levels : levels;
+  const focus = page?.id;
+  const shownDepth = depth === null || !deepest ? undefined : Math.min(depth, deepest);
 
   // copy state: 'idle' | 'copied' | 'error'
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
@@ -146,7 +155,7 @@ export default function Playground({ processSession }: { processSession?: { sour
         svg.setAttribute("viewBox", `${bounds.x - padding} ${bounds.y - padding} ${bounds.width + padding * 2} ${bounds.height + padding * 2}`);
       }
     } catch { /* Hidden SVGs can lack geometry; retain the renderer viewport. */ }
-  }, [drawn, workspaceView]);
+  }, [drawn, workspaceView, focus, shownDepth]);
 
   const activeExampleDef = BPMN_EXAMPLES.find(e => e.id === activeExample);
 
@@ -425,6 +434,12 @@ export default function Playground({ processSession }: { processSession?: { sour
     setViewState({ scale: 1, tx: 0, ty: 0 });
   }
 
+  function showPage(id: string) {
+    setPageId(id);
+    setDepth(null);
+    resetView();
+  }
+
   // ── Example / source handlers ───────────────────────────────────────────────
   function cancelPendingSourceUrlSync() {
     sourceUrlSyncVersionRef.current += 1;
@@ -473,7 +488,7 @@ export default function Playground({ processSession }: { processSession?: { sour
       setSource(ex.source);
       setActiveExample(ex.id);
       setActiveLintWarningLine(null);
-      resetView();
+      showPage("");
       if (processSession) return;
       // Keep the address bar shareable: canonical examples use the lightweight
       // ?example=<id> form so the URL remains human-readable.
@@ -576,7 +591,7 @@ export default function Playground({ processSession }: { processSession?: { sour
   /** The drawing in character cells, for places that show plain text only. */
   async function handleCopyDrawing() {
     if (textTimeoutRef.current) clearTimeout(textTimeoutRef.current);
-    const { db } = parseSource(source);
+    const db = fold(parseSource(source).db, { focus, depth: shownDepth, views: shownDepth === undefined });
     const drawing = drawInCells(db, layoutGraph(db));
     let copied = false;
     try {
@@ -1012,7 +1027,7 @@ export default function Playground({ processSession }: { processSession?: { sour
         <div className="workbench-preview" hidden={workspaceView === "source"}>
 
           {/* Preview toolbar */}
-          <div className="flex items-center gap-2 px-3 py-1.5 border-b border-border bg-muted/30 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 px-3 py-1.5 border-b border-border bg-muted/30 shrink-0">
             <span className="forge-eyebrow">Diagram preview</span>
             {hasErrors && drawn !== null && (
               <span
@@ -1021,6 +1036,31 @@ export default function Playground({ processSession }: { processSession?: { sour
               >
                 Last version without errors
               </span>
+            )}
+
+            {/* Levels of detail, for a process with sub-processes that have contents */}
+            {pages.length > 0 && (
+              <div className="workbench-levels" role="group" aria-label="Level of detail">
+                <label>Show
+                  <select data-testid="select-page" value={focus ?? ""} onChange={event => showPage(event.target.value)}>
+                    <option value="">Whole process</option>
+                    {pages.map(({ id, label, level }) => <option key={id} value={id}>{"\u2003".repeat(level - 1)}{label}</option>)}
+                  </select>
+                </label>
+                {deepest > 0 && (
+                  <label>Open
+                    <select
+                      data-testid="select-depth" value={shownDepth ?? ""}
+                      onChange={event => { setDepth(event.target.value === "" ? null : Number(event.target.value)); resetView(); }}
+                    >
+                      <option value="">As written</option>
+                      {Array.from({ length: deepest + 1 }, (_, level) => (
+                        <option key={level} value={level}>{level === 0 ? "Nothing" : level === deepest ? "Everything" : level === 1 ? "1 level" : `${level} levels`}</option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+              </div>
             )}
 
             {/* Zoom controls */}
@@ -1082,7 +1122,7 @@ export default function Playground({ processSession }: { processSession?: { sour
               }}
             >
               <div ref={svgContainerRef} className="workbench-renderer" style={{ width: "100%", height: "100%", opacity: hasErrors ? 0.5 : undefined }}>
-                {drawn !== null && <BpmnRenderer source={drawn} />}
+                {drawn !== null && <BpmnRenderer source={drawn} depth={shownDepth} focus={focus} />}
               </div>
             </div>
 

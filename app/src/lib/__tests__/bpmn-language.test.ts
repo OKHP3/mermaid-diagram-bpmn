@@ -78,6 +78,22 @@ describe('completion', () => {
     ]) expect(complete(source), source).toEqual([]);
   });
 
+  it('offers to fold what has contents', () => {
+    const source = `${HEAD}subprocess credit "Check credit" {\n  task a\n}\n`;
+    for (const start of ['credit@^', 'credit@{^', 'credit@{ ^', 'credit@{ vi^', 'credit@{ ^ }']) {
+      expect(complete(source + start), start).toEqual(['view: collapsed', 'view: expanded']);
+    }
+    expect(complete(`${source}credit@{ view: ^`)).toEqual(['collapsed', 'expanded']);
+    expect(complete(`${source}credit@{ view: c^`)).toEqual(['collapsed']);
+    expect(complete(`${source}t1@{ ^`)).toEqual([]);
+    const insert = (start: string) => {
+      const { offset, text } = at(source + start);
+      const result = parse(text, offset);
+      return language.completions(result.probe!, { text, result })[0].insertText;
+    };
+    expect(['credit@^', 'credit@{ ^', 'credit@{ ^ }', 'credit@{ view: ^'].map(insert)).toEqual(['{ view: collapsed }', 'view: collapsed }', 'view: collapsed', 'collapsed }']);
+  });
+
   it('offers only the header before there is one', () => {
     for (const source of ['^', 'bpm^', '---\ntitle: x\n---\n^', '%% note\n^']) {
       expect(complete(source), source).toEqual(['bpmn-beta']);
@@ -102,6 +118,17 @@ describe('symbols', () => {
     const kinds = parse(text).symbols.map(symbol => `${symbol.kind} ${symbol.name}`);
     expect(kinds).toEqual(['pool a', 'lane:a ops', 'node t', 'pool b', 'lane:b ops', 'group g', 'node u']);
     expect(language.namespaces[0]).toEqual(['node', 'group']);
+  });
+
+  it('keeps the lanes of a sub-process apart from those around it, and finds an id where it is folded', () => {
+    const text = 'bpmn-beta\npool a "A" {\n  lane ops "Outer" {\n    subprocess a "S" {\n      lane ops "Inner" {\n        task t\n      }\n    }\n  }\n}\na@{ view: collapsed }\n';
+    const result = parse(text);
+    expect(result.symbols.map(symbol => `${symbol.role} ${symbol.kind} ${symbol.name}`))
+      .toEqual(['def pool a', 'def lane:a ops', 'def node a', 'def lane:inside a ops', 'def node t', 'ref node a']);
+    expect(hover(text.replace('lane ops "Inner"', 'lane o^ps "Inner"'))).toContain('Inner');
+    expect(hover(text.replace('lane ops "Outer"', 'lane o^ps "Outer"'))).toContain('Outer');
+    expect(hover(text.replace('a@{ view', '^a@{ view'))).toContain('**Expanded sub-process**: S');
+    expect(hover(text.replace('a@{ view', 'a@{ vi^ew'))).toContain('folded');
   });
 
   it('accepts what the parser reads as an id', () => {

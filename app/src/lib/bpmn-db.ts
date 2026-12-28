@@ -10,7 +10,10 @@ export interface BpmnNode {
   subtype?: string;
   position?: 'start' | 'end' | 'intermediate';
   label?: string;
+  /** The innermost lane around this node. */
   laneId?: string;
+  /** The sub-process or call that `laneId` stands in, when it is not a lane of a pool. */
+  laneParentId?: string;
   poolId?: string;
   /** The expanded sub-process that contains this node. */
   parentId?: string;
@@ -83,7 +86,10 @@ export interface BpmnPool {
 export interface BpmnLane {
   id: string;
   label: string;
+  /** The pool around it. Empty for a lane in a sub-process that stands in no pool. */
   poolId: string;
+  /** The sub-process or call that the lane divides, when it is not a lane of the pool itself. */
+  parentId?: string;
   sourceLine?: number;
 }
 
@@ -94,6 +100,9 @@ export interface BpmnGroup {
   parentId?: string;
   sourceLine?: number;
 }
+
+/** How a sub-process or call with contents is drawn: `id@{ view: collapsed }`. */
+export type BpmnView = 'collapsed' | 'expanded';
 
 /**
  * Typed diagram store for bpmn-beta diagrams.
@@ -107,6 +116,7 @@ export class BpmnDb {
   private _pools: BpmnPool[] = [];
   private _lanes: BpmnLane[] = [];
   private _groups: BpmnGroup[] = [];
+  private _views = new Map<string, BpmnView>();
   private _accTitle?: string;
   private _accDescription?: string;
   private _diagramTitle?: string;
@@ -119,6 +129,8 @@ export class BpmnDb {
   addPool(pool: BpmnPool): void { this._pools.push(pool); }
   addLane(lane: BpmnLane): void { this._lanes.push(lane); }
   addGroup(group: BpmnGroup): void { this._groups.push(group); }
+  /** The last word on an id counts, as in Mermaid's flowcharts. */
+  setView(id: string, view: BpmnView): void { this._views.set(id, view); }
 
   // ---- BPMN-specific accessors -----------------------------------------------
 
@@ -127,6 +139,7 @@ export class BpmnDb {
   getPools(): BpmnPool[] { return this._pools; }
   getLanes(): BpmnLane[] { return this._lanes; }
   getGroups(): BpmnGroup[] { return this._groups; }
+  getViews(): ReadonlyMap<string, BpmnView> { return this._views; }
 
   // ---- Mermaid DiagramDB interface -------------------------------------------
   // These match the optional fields of DiagramDB in mermaid/src/diagram-api/types.ts.
@@ -166,6 +179,7 @@ export class BpmnDb {
     this._pools = [];
     this._lanes = [];
     this._groups = [];
+    this._views = new Map();
     this._accTitle = undefined;
     this._accDescription = undefined;
     this._diagramTitle = undefined;

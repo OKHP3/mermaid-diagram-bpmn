@@ -28,11 +28,13 @@ export type ParseErrorCode =
   | 'MIXED_INDENT'              // tabs and spaces that leave the nesting open
   | 'UNEXPECTED_CLOSE_BRACE'    // } without a matching open block
   | 'NESTED_POOL'               // pool declared inside another block
-  | 'LANE_OUTSIDE_POOL'         // lane block declared outside a pool block
+  | 'LANE_OUTSIDE_POOL'         // lane block declared outside a pool or sub-process block
   | 'NESTED_LANE'               // lane declared inside another lane
   | 'NESTED_GROUP'              // group declared directly inside another group
   | 'NESTED_TOO_DEEP'           // more levels of blocks than a drawing can show
   | 'MESSAGE_FLOW_INSIDE_BLOCK' // ~~> flow inside a pool or lane block
+  | 'INVALID_VIEW'              // `id@{ ... }` that is malformed or names nothing that was declared
+  | 'NOTHING_TO_FOLD'           // warning: a view for an element without contents
   | 'DIRECTION_IGNORED'         // warning: only left-to-right is drawn
   | 'UNCLOSED_DIRECTIVE'        // warning: `%%{` with no `}%%`, read as a comment
   | 'REPEATED_LINE'             // warning: a second header, title or description

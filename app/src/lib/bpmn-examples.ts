@@ -12,6 +12,7 @@ import example11 from '../../examples/11-insurance-claim.mmd?raw';
 import example12 from '../../examples/12-payment-retry.mmd?raw';
 import example13 from '../../examples/13-event-based-gateway.mmd?raw';
 import example14 from '../../examples/14-refund-agent.mmd?raw';
+import example15 from '../../examples/15-order-to-cash.mmd?raw';
 
 export interface BpmnExample {
   id: string;
@@ -104,6 +105,12 @@ export const BPMN_EXAMPLES: BpmnExample[] = [
     name: 'Refund with an AI agent',
     description: 'An AI agent and a team lead in one process: skills as calls, a repeated check, a loop and an undo step.',
     source: example14,
+  },
+  {
+    id: '15-order-to-cash',
+    name: 'Order to cash, level by level',
+    description: 'Five stages that open into workflows with lanes, and one task that opens down to the system calls. Pick a page under Show.',
+    source: example15,
   },
 ];
 

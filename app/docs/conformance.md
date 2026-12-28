@@ -14,7 +14,7 @@ shape in a diagram can be written and is drawn, and so can the two reference mod
 Model Interchange Working Group made to hold every element of each table.
 
 The syntax is defined in the [DSL specification](./dsl-spec.md). The decisions are
-[DEC-026, DEC-030 and DEC-031](./decisions.md). In the syntax columns, `a` and `b` are any two
+[DEC-026, DEC-030, DEC-031 and DEC-033](./decisions.md). In the syntax columns, `a` and `b` are any two
 elements and `t` is the activity an event sits on.
 
 ## Table 2.1 of BPMN 2.0.2: Descriptive
@@ -22,7 +22,7 @@ elements and `t` is the activity an event sits on.
 | Element in Table 2.1 | Drawn | Syntax | Limits |
 |---|---|---|---|
 | participant (pool) | Yes | `pool id "Name" { }` or `pool id "Name"` | No process reference |
-| laneSet | Yes | `lane id "Name"`, inside a pool with a block | One level. No child lane sets |
+| laneSet | Yes | `lane id "Name"`, inside a pool or a sub-process with a block | One level in each. No child lane sets |
 | sequenceFlow (unconditional) | Yes | `a --> b` | |
 | messageFlow | Yes | `a ~~> b` | |
 | exclusiveGateway | Yes | `xor id` | |
@@ -31,7 +31,7 @@ elements and `t` is the activity an event sits on.
 | userTask | Yes | `task:user id "Name"` | |
 | serviceTask | Yes | `task:service id "Name"` | |
 | subProcess (expanded) | Yes | `subprocess id "Name" { }` | |
-| subProcess (collapsed) | Yes | `subprocess id "Name"` | |
+| subProcess (collapsed) | Yes | `subprocess id "Name"` | Also one with contents that is folded (DEC-033) |
 | CallActivity | Yes | `call id "Name"`, `call:user id "Name"` | A process, with or without its contents, or a task of a type. No reference to what is called |
 | DataObject | Yes | `data id "Name"` | |
 | TextAnnotation | Yes | `note id "Text"` | |
@@ -145,7 +145,7 @@ script tasks, compensation activities, complex gateways, and data inputs, output
 
 ## Not drawn
 
-Event sub-processes, transactions, ad-hoc sub-processes, nested lanes, choreography and conversation
+Event sub-processes, transactions, ad-hoc sub-processes, lanes in lanes, choreography and conversation
 diagrams, BPMN XML and execution semantics. Pools are always horizontal.
 
 ## Evidence

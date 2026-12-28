@@ -12,7 +12,8 @@ import type { DiagramPlugin } from 'mermaid';
 import { DETECTOR_KEY, detect } from './bpmn-detector.js';
 import { analyze } from './bpmn-analyze.js';
 import { BpmnDb } from './bpmn-parser.js';
-import type { BpmnFlow, BpmnGroup, BpmnLane, BpmnNode, BpmnPool } from './bpmn-db.js';
+import type { BpmnFlow, BpmnGroup, BpmnLane, BpmnNode, BpmnPool, BpmnView } from './bpmn-db.js';
+import { canFold, fold } from './bpmn-fold.js';
 import { layoutGraph } from './bpmn-layout.js';
 import type { BpmnLayout } from './bpmn-layout.js';
 import { drawInCells, printable } from './bpmn-ascii.js';
@@ -28,6 +29,8 @@ export interface BpmnModel {
   pools: BpmnPool[];
   lanes: BpmnLane[];
   groups: BpmnGroup[];
+  /** What `id@{ view: ... }` says about each sub-process or call, when it says anything. */
+  views?: Record<string, BpmnView>;
   title: string;
   accTitle: string;
   accDescr: string;
@@ -43,6 +46,10 @@ export interface BpmnConfig {
   rankSpacing?: number;
   /** Scale down to the container's width. */
   useMaxWidth?: boolean;
+  /** How many levels of sub-process to draw open. 0 folds them all. A `view` in the text comes first. */
+  depth?: number;
+  /** The id of a sub-process or call to draw as a page of its own. */
+  focus?: string;
 }
 
 type Plugin = DiagramPlugin<BpmnModel, BpmnLayout>;
@@ -57,11 +64,8 @@ type Parsed = Exclude<ReturnType<Plugin['parse']>, { lean: true }>;
 const parseDiagram: Plugin['parse'] = (source, { preprocessed, limits }) => {
   const { db, diagnostics, symbols, ast, children, whole } = analyze(source, preprocessed.bodyStart);
 
-  const model: BpmnModel = {
-    nodes: db.getNodes(), flows: db.getFlows(), pools: db.getPools(), lanes: db.getLanes(), groups: db.getGroups(),
-    title: String(preprocessed.frontMatter?.title ?? '') || db.getDiagramTitle(),
-    accTitle: db.getAccTitle() ?? '', accDescr: db.getAccDescription() ?? '',
-  };
+  db.setDiagramTitle(String(preprocessed.frontMatter?.title ?? '') || db.getDiagramTitle());
+  const model = modelOf(db);
   const size = model.nodes.length + model.pools.length + model.lanes.length;
   if (limits && size > limits.maxNodes) {
     diagnostics.push({ severity: 'error', code: 'NODE_LIMIT', message: `BPMN exceeds the host limit of ${limits.maxNodes} nodes.`, range: whole });
@@ -70,11 +74,24 @@ const parseDiagram: Plugin['parse'] = (source, { preprocessed, limits }) => {
     diagnostics.push({ severity: 'error', code: 'EDGE_LIMIT', message: `BPMN exceeds the host limit of ${limits.maxEdges} flows.`, range: whole });
   }
 
+  // A page that is asked for in the text itself has to be there. A site's own setting can be about another diagram.
+  const focus = (preprocessed.frontMatter?.config as { bpmn?: BpmnConfig } | undefined)?.bpmn?.focus;
+  if (focus !== undefined && !canFold(db, String(focus))) {
+    diagnostics.push({ severity: 'warning', code: 'FOCUS_NOT_FOUND', message: `There is no subprocess or call with contents named "${focus}", so the whole diagram is drawn.`, range: whole });
+  }
+
   return {
     model, diagnostics, edgeCount: model.flows.length, symbols, ast,
     statements: children.map(child => ({ kind: child.type, range: child.range })),
   };
 };
+
+/** The store as plain data. */
+const modelOf = (db: BpmnDb): BpmnModel => ({
+  nodes: db.getNodes(), flows: db.getFlows(), pools: db.getPools(), lanes: db.getLanes(), groups: db.getGroups(),
+  ...(db.getViews().size ? { views: Object.fromEntries(db.getViews()) } : {}),
+  title: db.getDiagramTitle(), accTitle: db.getAccTitle() ?? '', accDescr: db.getAccDescription() ?? '',
+});
 
 /** Rebuilds the store from the model, which may have crossed a worker boundary. */
 function storeOf(model: BpmnModel): BpmnDb {
@@ -86,7 +103,15 @@ function storeOf(model: BpmnModel): BpmnDb {
   model.groups.forEach(group => db.addGroup(group));
   db.setDiagramTitle(model.title);
   db.setAccTitle(model.accTitle);
+  db.setAccDescription(model.accDescr);
+  for (const [id, view] of Object.entries(model.views ?? {})) db.setView(id, view);
   return db;
+}
+
+/** What the reader asked to see of it: all levels, some of them folded, or one sub-process on a page of its own. */
+function shownOf(model: BpmnModel, ctx: Context): BpmnDb {
+  const { depth, focus } = configOf(ctx);
+  return fold(storeOf(model), { depth, focus });
 }
 
 // ── Layout ────────────────────────────────────────────────────────────────────
@@ -103,10 +128,10 @@ function fontSizeOf(ctx: Context): number {
 
 const layoutModel: NonNullable<Plugin['layout']> = (model, ctx) => {
   // The text drawing starts from the same arrangement in pixels and finds its own distances.
-  if (ctx.units.id === 'cell') return layoutGraph(storeOf(model), { maxWork: ctx.limits.maxLayoutWork });
+  if (ctx.units.id === 'cell') return layoutGraph(shownOf(model, ctx), { maxWork: ctx.limits.maxLayoutWork });
   const config = configOf(ctx);
   const family = ctx.theme.value('fontFamily');
-  return layoutGraph(storeOf(model), {
+  return layoutGraph(shownOf(model, ctx), {
     measure: (text, size, bold) => ctx.measurer.width(text, { family, size, weight: bold ? 700 : 400 }, 0),
     fontSize: fontSizeOf(ctx),
     nodeSpacing: positive(config.nodeSpacing),
@@ -196,12 +221,14 @@ function autoSheet(scope: string, auto: NonNullable<ReturnType<Theme['autoDeclar
   return `${block(auto.light)}@media (prefers-color-scheme:dark){${block(auto.dark)}}` as Parameters<Writer['styleSheet']>[0];
 }
 
-const render: Plugin['render'] = (model, layout, ctx, w) => {
+const render: Plugin['render'] = (full, layout, ctx, w) => {
+  const db = shownOf(full, ctx);
+  const model = modelOf(db);
   // The root declares the theme variables read before it opens.
   const inks = inksOf(ctx.theme);
   const font = ctx.theme.font();
   const fontSize = fontSizeOf(ctx);
-  const scene = buildScene(storeOf(model), layout, fontSize);
+  const scene = buildScene(db, layout, fontSize);
   const width = Math.ceil(scene.width);
   const height = Math.ceil(scene.height);
   const fluid = configOf(ctx).useMaxWidth !== false;
@@ -244,7 +271,8 @@ const ARROWS: Readonly<Record<BpmnFlow['kind'], string>> = {
 /** Everything in the diagram as a list, one line for each element and flow. */
 export function textList(model: BpmnModel): string {
   const pools = new Map(model.pools.filter(pool => !pool.implicit).map(pool => [pool.id, pool.label]));
-  const lanes = new Map(model.lanes.map(lane => [`${lane.poolId}:${lane.id}`, lane.label]));
+  // Lane ids are unique inside their pool or sub-process.
+  const lanes = new Map(model.lanes.map(lane => [`${lane.parentId ? `in ${lane.parentId}` : lane.poolId}:${lane.id}`, lane.label]));
   const lines = [printable(model.accTitle || model.title || 'BPMN diagram')];
   if (model.accDescr) lines.push(printable(model.accDescr));
   const flat = (text: string) => printable(text.replace(/\\n|<br\s*\/?>|\s+/gi, ' ')).trim();
@@ -252,7 +280,7 @@ export function textList(model: BpmnModel): string {
     if (!pool.implicit && !model.nodes.some(node => node.poolId === pool.id)) lines.push(`[${pool.id}] pool | ${flat(pool.label)}`);
   }
   for (const node of model.nodes) {
-    const role = [node.poolId && pools.get(node.poolId), node.laneId && lanes.get(`${node.poolId}:${node.laneId}`)].filter(Boolean).join(' / ');
+    const role = [node.poolId && pools.get(node.poolId), node.laneId && lanes.get(`${node.laneParentId ? `in ${node.laneParentId}` : node.poolId}:${node.laneId}`)].filter(Boolean).join(' / ');
     const event = node.attachedTo ? 'boundary' : node.throwing ? 'throw' : node.position;
     const kind = node.kind === 'event' ? [event, node.subtype].filter(Boolean).join(':')
       : node.kind === 'data' && node.subtype ? `data:${node.subtype}` : node.subtype ?? node.kind;
@@ -269,7 +297,8 @@ export function textList(model: BpmnModel): string {
 /** The diagram in character cells. Where that is wider than the reader asked for, the list says the same. */
 const drawText: NonNullable<Plugin['ascii']> = (model, layout, ctx) => {
   const { charset, maxWidth } = (ctx.config as { ascii?: { charset?: unknown; maxWidth?: unknown } }).ascii ?? {};
-  return drawInCells(storeOf(model), layout, { ascii: charset === 'ascii', maxWidth: positive(maxWidth) }) ?? textList(model);
+  const db = shownOf(model, ctx);
+  return drawInCells(db, layout, { ascii: charset === 'ascii', maxWidth: positive(maxWidth) }) ?? textList(modelOf(db));
 };
 
 // ── Plugin ────────────────────────────────────────────────────────────────────

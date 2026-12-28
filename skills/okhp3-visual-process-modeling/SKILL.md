@@ -166,7 +166,8 @@ Rules:
 - A flow label ends its line; an arrow inside a label needs double quotes
 - A boundary event needs a trigger; `error`, `cancel` and `compensation` have no `non-interrupting` form
 - Each element is declared once as `keyword[:type] id "label"`; flows connect ids
-- `pool id "Label" { }` holds lanes; `lane id "Label" { }` stands inside a pool
+- `pool id "Label" { }` holds lanes; `lane id "Label" { }` stands inside a pool or a sub-process
+- `id@{ view: collapsed }` folds a sub-process that has contents, for readers who need only the stages (plugin versions after 0.2.0)
 - A pool without braces is a participant whose process is not shown
 - `~~>` goes between pools, outside every block, and never touches a gateway
 - `==>` belongs on an `xor`, `or` or `complex` gateway, or on an activity, that has other outgoing flows

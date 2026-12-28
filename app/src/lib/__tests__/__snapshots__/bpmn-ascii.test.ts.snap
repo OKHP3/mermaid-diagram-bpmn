@@ -337,3 +337,15 @@ exports[`drawing in character cells > 14-refund-agent.mmd 1`] = `
 └───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
 "
 `;
+
+exports[`drawing in character cells > 15-order-to-cash.mmd 1`] = `
+"
+                                                                   Order to cash
+              ╭────────────────╮    ╭──────────────╮ Credit approved? ╭────────────────╮    ╭──────────────────╮    ╭─────────────╮
+     ( )─────►│ Take the order ├───►│ Check credit ├──────►<X>─ yes ─►│ Ship the order ├───►│ Send the invoice ├───►│ Collect the ├──────►(●)
+Order arrives ╰──────[+]───────╯    ╰─────[+]──────╯        /         ╰──────[+]───────╯    ╰───────[+]────────╯    │   payment   │ Cash in the bank
+                                                            │                                                       ╰─────[+]─────╯
+                                                            └─── no ────────►(●)
+                                                                        Order declined
+"
+`;

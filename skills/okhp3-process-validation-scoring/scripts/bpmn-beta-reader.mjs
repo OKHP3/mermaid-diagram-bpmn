@@ -44,6 +44,8 @@ const ARTIFACTS = ['data', 'store', 'note'];
 /** A word: letters of any script with their combining marks and joiners, digits, `_` and inner hyphens. */
 const PART = '[\\p{L}\\p{N}_][\\p{L}\\p{M}\\p{N}_\\u200c\\u200d]*';
 const WORD = new RegExp(`${PART}(?:-${PART})*`, 'uy');
+/** `id@{ view: collapsed }` draws a sub-process folded. An id, its `@{ }`, and the rest of the line. */
+const VIEW = new RegExp(`^(${PART}(?:-${PART})*)(@\\{[^}]*\\}?)(.*)$`, 'su');
 /** An arrow in a label that has no quotes is the next flow, not text. */
 const ARROW = /--+>|==+>|~~+>|\.\.+>|-\.+->|---/;
 /** Boundary events that BPMN has no non-interrupting form of. */
@@ -147,7 +149,7 @@ function lex(text) {
  *
  * @param {string} source
  * @returns {{ valid: boolean, issues: Array<{severity: 'error'|'warning', code: string, message: string, line: number, element?: string}>,
- *   nodes: object[], flows: object[], pools: object[], lanes: object[], groups: object[],
+ *   nodes: object[], flows: object[], pools: object[], lanes: object[], groups: object[], views: Array<{id: string, view: 'collapsed'|'expanded', line: number}>,
  *   title: string|null, accTitle: string|null, accDescr: string|null }}
  */
 export function readBpmnBeta(source) {
@@ -157,6 +159,7 @@ export function readBpmnBeta(source) {
   const pools = [];
   const lanes = [];
   const groups = [];
+  const views = [];
   const meta = { title: null, accTitle: null, accDescr: null };
   const declared = new Map();
   const counters = {};
@@ -177,6 +180,11 @@ export function readBpmnBeta(source) {
   // The space keeps a made-up id apart from anything an author can write.
   const generatedId = (keyword) => `${keyword} ${(counters[keyword] = (counters[keyword] ?? 0) + 1)}`;
   const inside = (type) => stack.findLast((block) => block.type === type);
+  /** The sub-process that a lane at this place divides, when it is not a lane of the pool itself. */
+  const divided = (blocks) => {
+    const holder = blocks.findLast((block) => block.type !== 'group');
+    return holder?.type === 'subprocess' ? holder.id : undefined;
+  };
   const claim = (space, id) => {
     const key = `${space}\0${id}`;
     const first = declared.get(key);
@@ -241,10 +249,11 @@ export function readBpmnBeta(source) {
     if (BLOCKS.includes(keyword)) {
       if (subtype) report('UNKNOWN_SUBTYPE', `A ${keyword} has no types.`);
       const pool = inside('pool');
+      const parentId = keyword === 'lane' ? divided(stack) : undefined;
       if (keyword === 'pool' && stack.length) report('NESTED_POOL', 'A pool cannot be inside another block.');
-      if (keyword === 'lane') {
+      if (keyword === 'lane' && parentId === undefined) {
         if (inside('lane')) report('NESTED_LANE', 'Lanes are one level deep.');
-        else if (!pool) report(brace ? 'LANE_OUTSIDE_POOL' : 'OTHER_SPELLING', 'A lane must be inside a pool block: pool p1 "Name" { lane l1 "Role" { ... } }.');
+        else if (!pool) report(brace ? 'LANE_OUTSIDE_POOL' : 'OTHER_SPELLING', 'A lane must be inside a pool block or a sub-process: pool p1 "Name" { lane l1 "Role" { ... } }.');
       }
       const outer = keyword === 'group' && stack.findLast((block) => block.type === 'group' || block.type === 'subprocess');
       const nested = outer && outer.type === 'group';
@@ -253,10 +262,10 @@ export function readBpmnBeta(source) {
         groups.find((group) => group.id === outer.id).nested = true;
       }
       const name = id ?? generatedId(keyword);
-      if (id) claim(keyword === 'lane' ? `lane:${pool?.id}` : keyword === 'pool' ? 'pool' : 'node', id);
+      if (id) claim(keyword === 'lane' ? `lane:${parentId === undefined ? pool?.id : `inside ${parentId}`}` : keyword === 'pool' ? 'pool' : 'node', id);
       const entry = { id: name, label: label ?? id ?? '', line };
       if (keyword === 'pool') pools.push(entry);
-      else if (keyword === 'lane') lanes.push({ ...entry, poolId: pool?.id });
+      else if (keyword === 'lane') lanes.push({ ...entry, poolId: pool?.id, parentId });
       else groups.push({ ...entry, parentId: inside('subprocess')?.id, nested: nested || undefined });
       if (!brace) bare = { indent, keyword };
       else if (!closed) open(keyword, name);
@@ -270,7 +279,7 @@ export function readBpmnBeta(source) {
     const lane = inside('lane');
     const node = {
       id: name, kind, subtype: GATEWAYS[keyword], label: label ?? (kind === 'event' || kind === 'gateway' ? '' : id ?? ''),
-      laneId: lane?.id, poolId: inside('pool')?.id, parentId: inside('subprocess')?.id, groupId: inside('group')?.id, line, trace,
+      laneId: lane?.id, laneParentId: lane && divided(stack.slice(0, stack.indexOf(lane))), poolId: inside('pool')?.id, parentId: inside('subprocess')?.id, groupId: inside('group')?.id, line, trace,
     };
     trace = null;
     if (kind === 'event') {
@@ -438,6 +447,15 @@ export function readBpmnBeta(source) {
       continue;
     }
 
+    const folding = VIEW.exec(body);
+    if (folding) {
+      const [, id, data, rest] = folding;
+      const view = /^@\{\s*(["']?)view\1\s*:\s*(["']?)(collapsed|expanded)\2\s*\}$/.exec(data)?.[3];
+      if (!view || !/^\s*(%%.*)?$/.test(rest)) report('INVALID_VIEW', `Write one of these on a line of its own: ${id}@{ view: collapsed } or ${id}@{ view: expanded }.`);
+      else views.push({ id, view, line });
+      continue;
+    }
+
     const items = lex(text);
     if (!items.length) continue;
     const first = items[0];
@@ -481,7 +499,7 @@ export function readBpmnBeta(source) {
     const host = byId.get(node.attachedTo);
     if (host && ACTIVITIES.includes(host.kind)) {
       // It stands where its host stands, also when it is written in the host's own block.
-      Object.assign(node, { laneId: host.laneId, poolId: host.poolId, parentId: host.parentId, groupId: host.groupId });
+      Object.assign(node, { laneId: host.laneId, laneParentId: host.laneParentId, poolId: host.poolId, parentId: host.parentId, groupId: host.groupId });
     } else {
       report('BOUNDARY_WITHOUT_HOST', `Boundary event "${node.id}" needs a task, subprocess or call to sit on: boundary:timer ${node.id} on t1.`, { line: node.line, element: node.id });
       node.attachedTo = undefined;
@@ -491,13 +509,19 @@ export function readBpmnBeta(source) {
     if (!group.nested && !nodes.some((node) => node.groupId === group.id)) warn('EMPTY_GROUP', 'This group has no elements, so nothing is drawn for it.', { line: group.line });
   }
   // Expanded means that something is drawn inside, as the application has it.
-  for (const node of nodes) {
-    const parent = byId.get(node.parentId);
+  for (const { parentId } of [...nodes, ...lanes]) {
+    const parent = byId.get(parentId);
     if (parent) parent.expanded = true;
+  }
+  for (const { id, view, line: on } of views) {
+    const node = byId.get(id);
+    if (node?.expanded) continue;
+    if (node && ACTIVITIES.includes(node.kind)) warn('NOTHING_TO_FOLD', `"${id}" has no contents, so there is nothing to ${view === 'collapsed' ? 'fold' : 'open'}. Only a subprocess or call with a { } block has.`, { line: on, element: id });
+    else report('INVALID_VIEW', `"${id}" is not the id of a subprocess or call.`, { line: on, element: id });
   }
   checkConnections();
   issues.sort((a, b) => a.line - b.line);
-  return { valid: !issues.some((i) => i.severity === 'error'), issues, nodes, flows, pools, lanes, groups, ...meta };
+  return { valid: !issues.some((i) => i.severity === 'error'), issues, nodes, flows, pools, lanes, groups, views, ...meta };
 
   /** The rules the application warns about, under the same codes. */
   function checkConnections() {

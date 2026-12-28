@@ -108,6 +108,8 @@ const OPTIONS: Row[] = [
   { syntax: "rankSpacing", description: "Least space between columns. Default: 36." },
   { syntax: "nodeSpacing", description: "Least space between rows. Default: 22." },
   { syntax: "useMaxWidth", description: "Scale down to the width of the page. Default: true." },
+  { syntax: "depth", description: "How many levels of sub-process to draw open. 0 folds them all. Default: all." },
+  { syntax: "focus", description: "Id of a sub-process or call to draw as a page of its own." },
 ];
 
 const ERRORS: Row[] = [

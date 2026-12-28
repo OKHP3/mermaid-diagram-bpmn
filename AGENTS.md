@@ -148,6 +148,7 @@ Preserve this application pipeline:
 bpmn-beta text
   -> bpmn-detector.ts
   -> bpmn-parser.ts        (BpmnDb, issues; bpmn-validate.ts warns)
+  -> bpmn-fold.ts          (what a reader sees of it; the text is checked whole)
   -> bpmn-layout.ts        (bpmn-router.ts, bpmn-text.ts)
   -> bpmn-scene.ts         (what every element looks like)
   -> bpmn-plugin.ts (Mermaid SVG) or bpmn-renderer.tsx (playground SVG)
@@ -169,7 +170,9 @@ The authorities for syntax are:
 - `app/standards/bpmn-beta-standard.md` and `app/standards/parser-safety-checklist.md` for engineering rules
 
 Use syntax such as `task:user t1 "Review Request"`, `start s1`, and `t1 --> g1`.
-Do not introduce flowchart metadata syntax as bpmn-beta syntax. Samples in the
+Do not introduce flowchart metadata syntax as bpmn-beta syntax. The one exception
+is `id@{ view: collapsed }` and `id@{ view: expanded }`, which fold a sub-process or
+call (DEC-033). Names, types and shapes never go in `@{ }`. Samples in the
 docs and site pages are checked by `app/src/__tests__/documented-samples.test.ts`.
 
 ## Technology and runtime

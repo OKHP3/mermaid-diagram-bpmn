@@ -1,0 +1,116 @@
+bpmn-beta
+title Order to cash
+accTitle: Order to cash
+accDescr: A made-up coffee roaster turns an order into money in the bank. Each stage opens into its workflow, and one task opens down to the system calls.
+
+%% Level 2: the stages. Everything else is inside one of them.
+start o1 "Order arrives"
+subprocess take "Take the order" {
+  lane desk "Order desk" {
+    start k1
+    task:user k2 "Enter the order"
+    xor k3 "Everything in stock?"
+    task:user k4 "Agree a new date"
+    end k5 "Order ready"
+  }
+  k1 --> k2 --> k3
+  k3 --> k5: "yes"
+  k3 ==> k4: "no"
+  k4 --> k5
+}
+subprocess credit "Check credit" {
+  %% Level 3: the workflow, with a lane for each role
+  lane system "Order system" {
+    start c1
+    task:rule c2 "Compare with the credit limit"
+    xor c3 "Within the limit?"
+  }
+  lane clerk "Credit clerk" {
+    subprocess review "Review the account" {
+      %% Level 4: the steps of one task
+      start r1
+      task:user r2 "Open the customer's account"
+      subprocess overdue "Add up what's overdue" {
+        %% Level 5: the actions in one step
+        start a1
+        task:user a2 "Filter invoices past their due date"
+        task:user a3 "Leave out disputed invoices"
+        subprocess total "Get the total" {
+          %% Level 6: what the system does
+          start x1
+          task:service x2 "Request open invoices from the ledger"
+          task:script x3 "Sum the amounts still owed"
+          end x4
+          x1 --> x2 --> x3 --> x4
+        }
+        end a4
+        a1 --> a2 --> a3 --> total --> a4
+      }
+      task:user r3 "Write a recommendation"
+      end r4
+      r1 --> r2 --> overdue --> r3 --> r4
+    }
+  }
+  lane manager "Credit manager" {
+    task:user c4 "Decide on the order"
+    xor c5 "Extend credit?"
+    end c6 "Credit approved"
+    end c7 "Credit refused"
+  }
+  c1 --> c2 --> c3
+  c3 --> c6: "yes"
+  c3 ==> review: "no"
+  review --> c4 --> c5
+  c5 --> c6: "yes"
+  c5 ==> c7: "no"
+}
+xor o2 "Credit approved?"
+subprocess ship "Ship the order" {
+  lane store "Warehouse" {
+    start s1
+    task:manual s2 "Pick and pack"
+  }
+  lane dispatch "Dispatch" {
+    task:user s3 "Book the carrier"
+    end s4 "Order shipped"
+  }
+  s1 --> s2 --> s3 --> s4
+}
+subprocess bill "Send the invoice" {
+  start b1
+  task:service b2 "Create the invoice"
+  task:send b3 "Email it to the customer"
+  end b4
+  b1 --> b2 --> b3 --> b4
+}
+subprocess collect "Collect the payment" {
+  lane ledger "Accounts receivable" {
+    start p1
+    xor p0
+    event-gateway p2
+    intermediate:message p3 "Payment arrives"
+    intermediate:timer p4 "30 days pass"
+    task:send p5 "Send a reminder"
+    task:user p6 "Match payment to invoice"
+    end p7 "Invoice paid"
+  }
+  p1 --> p0 --> p2
+  p2 --> p3 --> p6 --> p7
+  p2 --> p4 --> p5 --> p0
+}
+end o3 "Cash in the bank"
+end o4 "Order declined"
+o1 --> take --> credit --> o2
+o2 --> ship: "yes"
+o2 ==> o4: "no"
+ship --> bill --> collect --> o3
+
+%% What is folded until a reader asks for more. The text keeps every level.
+take@{ view: collapsed }
+credit@{ view: collapsed }
+review@{ view: collapsed }
+overdue@{ view: collapsed }
+total@{ view: collapsed }
+ship@{ view: collapsed }
+bill@{ view: collapsed }
+collect@{ view: collapsed }
