@@ -36,17 +36,26 @@ function prepare({ label, pns }) {
       if (!Array.isArray(entries) || entries.some((item) => !item || typeof item !== 'object')) {
         throw new Error(`Expected a list of records in ${key}.`);
       }
+      const ids = new Set();
+      for (const item of entries) {
+        const id = text(item.id);
+        if (!id) continue;
+        if (ids.has(id)) throw new Error(`Duplicate ID "${id}" in ${key}.`);
+        ids.add(id);
+      }
     }
     const flow = pnsFlow(record);
     const box = record.process_box;
     const scope = {
       process_id: text(record.process_id),
+      process_name: text(record.process_name),
       trigger: text(box?.trigger?.description ?? box?.trigger),
+      inputs: names(box?.inputs),
       outputs: names(box?.outputs),
       criteria: text(box?.criteria),
     };
     const source = {
-      label, revision: text(record.version), process: text(record.process_name),
+      label, revision: text(record.version), process: scope.process_name,
       date: text(record.last_modified_date ?? record.created_date), status: text(record.status),
       provenance: text(record.narrative_provenance), scope, warnings,
     };
@@ -102,7 +111,13 @@ function uncertainSteps(peers) {
   return issues;
 }
 
-function observations({ record, flow, aliases }, uncertain) {
+function observations({ record, flow, aliases }, issues, reviewedNames, ownerTopic) {
+  // A match between two peers does not confirm the same label in a third.
+  const uncertain = new Set(issues);
+  for (const activity of flow.activities) {
+    const name = text(activity.description);
+    if (!aliases.has(activity.id) && reviewedNames.has(name)) uncertain.add(name);
+  }
   const facts = [];
   function add(dimension, topic, value, evidence, state = 'documented') {
     if (!text(value)) state = 'undocumented';
@@ -122,14 +137,22 @@ function observations({ record, flow, aliases }, uncertain) {
   const raci = new Map(record.roles_and_raci.raci_matrix.map((r) => [r.activity_id, r]));
   const decisionSteps = new Set(record.decision_points.map((d) => d.activity_id));
 
+  const owner = record.process_owner;
+  const ownerIsRole = roleNames.has(owner);
+  add('Roles', ownerTopic, ownerIsRole ? roles(owner) : text(owner),
+    ownerIsRole ? 'process_owner, roles_and_raci.roles' : 'process_owner',
+    ownerIsRole && unclearRole(owner) ? 'unresolved' : 'documented');
+
   for (const [i, a] of flow.activities.entries()) {
     const topic = task(a.id);
     const following = task(a.next_activity || flow.activities[i + 1]?.id || END);
     const route = decisionSteps.has(a.id) ? 'See decisions' : `Next: ${following}`;
     const value = join([
       i === 0 && 'Start', text(a.description),
+      text(a.preconditions) && `Preconditions: ${text(a.preconditions)}`,
       names(a.inputs) && `Inputs: ${names(a.inputs)}`,
       names(a.outputs) && `Outputs: ${names(a.outputs)}`,
+      text(a.postconditions) && `Postconditions: ${text(a.postconditions)}`,
       flow.stated ? route : 'Check source routing',
     ]);
     const evidence = `${sections.Steps} [${a.id}]`;
@@ -142,7 +165,7 @@ function observations({ record, flow, aliases }, uncertain) {
     const unclear = unresolved || unclearRole(a.actor_role_id) || fields.some((k) => list(r[k]).some(unclearRole));
     add('Roles', topic, join([`Actor: ${roles(a.actor_role_id)}`, ...assignments]),
       `${sections.Roles} [${a.id}], roles_and_raci.roles, ${evidence}`, unclear ? 'unresolved' : 'documented');
-    for (const field of ['duration', 'deadline', 'sla', 'timeout']) {
+    for (const field of ['duration', 'cycle_time', 'deadline', 'sla', 'timeout']) {
       if (text(a[field])) add('Timing', `${topic} / ${field}`, text(a[field]), `${evidence}.${field}`,
         unresolved ? 'unresolved' : 'documented');
     }
@@ -184,12 +207,19 @@ function observations({ record, flow, aliases }, uncertain) {
   for (const [index, kpi] of record.kpis.entries()) {
     const title = text(kpi.name);
     // Reporting frequency alone says nothing about how long the work takes.
-    if (!/\b(?:time|timing|duration|elapsed|latency|turnaround|delay|sla|seconds?|minutes?|hours?|days?|weeks?|months?|hrs?|mins?)\b/i
-      .test(join([title, kpi.formula, kpi.target, kpi.unit, kpi.observed, kpi.actual]))) continue;
+    const amounts = join([kpi.target, kpi.observed, kpi.actual]);
+    const measure = join([title, kpi.formula, kpi.unit, amounts]);
+    const timeTerm = /\b(?:time|timing|duration|elapsed|latency|turnaround|delay|sla|seconds|minutes?|hours?|days?|weeks?|months?|hrs?|mins?)\b/i;
+    // Check compact units in amounts, where "5S audit" cannot be a KPI title.
+    // "Second review" alone identifies a stage, while "one second" is a duration.
+    const duration = /(?:\b(?:one|a) second|\d\s*(?:ms|s|secs?|seconds?|mins?|minutes?|h|hrs?|hours?|d|days?))\b/i;
+    const unit = /^(?:ms|s|secs?|second|h|d)$/i;
+    if (!timeTerm.test(measure) && !duration.test(amounts) && !unit.test(text(kpi.unit))) continue;
     const fields = ['target', 'observed', 'actual'].filter((k) => text(kpi[k]));
     for (const field of fields.length ? fields : ['target']) {
       const kind = field === 'target' ? 'target' : 'observed';
-      const value = join([text(kpi[field]), kpi.unit, kpi.formula]);
+      const value = join([text(kpi[field]), kpi.unit, kpi.formula,
+        text(kpi.data_source) && `Data source: ${text(kpi.data_source)}`]);
       add('Timing', `${title || 'Unnamed measure'} / ${kind}`, text(kpi[field]) ? value : '',
         `kpis [${kpi.id || index}].${field}`, text(kpi[field]) ? 'documented' : 'undocumented');
     }
@@ -218,10 +248,15 @@ function applyAbsences(peers, absences) {
 function rowFor(dimension, topic, peers, questions) {
   const cells = peers.map(({ source, facts }) => {
     const entries = facts.filter((item) => item.dimension === dimension && item.topic === topic);
+    // Compare all cited rules for the same activities, keeping each citation
+    // with its text. A reviewed absence or unclear rule still requires review.
+    const ruleGroup = dimension === 'Decisions' && topic.startsWith('Rule / ')
+      && entries.every((e) => e.state === 'documented' && e.evidence.startsWith('business_rules ['));
+    if (ruleGroup) entries.sort((a, b) => order(a.value, b.value));
     const evidence = entries.map((entry) => entry.evidence);
     const values = entries.map((entry) => entry.value);
     let state = entries[0]?.state ?? 'undocumented';
-    if (entries.length > 1) {
+    if (entries.length > 1 && !ruleGroup) {
       state = (dimension === 'Controls' || entries.some((e) => e.state === 'confirmed absent'))
         && new Set(entries.map((e) => e.state)).size > 1
         ? 'conflicting' : 'unresolved';
@@ -264,9 +299,15 @@ export function compareVersions(inputs, { scope = '', matches = [], absences = [
   }
   applyMatches(peers, matches);
   const uncertain = uncertainSteps(peers);
-  for (const peer of peers) peer.facts = observations(peer, uncertain);
+  const reviewedNames = new Set(matches.map((match) => match.name));
+  const stepNames = new Set(peers.flatMap(({ flow, aliases }) =>
+    flow.activities.map((a) => aliases.get(a.id) ?? text(a.description))));
+  let ownerTopic = 'Process owner';
+  while (stepNames.has(ownerTopic)) ownerTopic += ' (process_owner)';
+  for (const peer of peers) peer.facts = observations(peer, uncertain, reviewedNames, ownerTopic);
   applyAbsences(peers, absences);
-  const questions = [];
+  const questions = peers.flatMap(({ source, record }) => list(record.open_questions)
+    .map((item, index) => `${source.label}: open_questions [${item?.id ?? index}] · ${text(item?.question ?? item)}`));
   const rows = [];
   for (const dimension of Object.keys(sections)) {
     const topics = new Set(peers.flatMap((peer) => peer.facts.filter((item) => item.dimension === dimension).map((item) => item.topic)));
@@ -293,7 +334,7 @@ export function toMarkdown(report) {
   if (report.scope_checks.length) lines.push(`Scope fields reviewed: ${escape(report.scope_checks.join(', '))}`, '');
   for (const source of report.sources) {
     lines.push(`- **${escape(source.label)}** · ${escape(join([source.process, source.scope.process_id, source.revision, source.date, source.status, source.provenance]))}`);
-    lines.push(`  - Trigger: ${escape(source.scope.trigger)}. Outputs: ${escape(source.scope.outputs)}. Completion: ${escape(source.scope.criteria)}.`);
+    lines.push(`  - Trigger: ${escape(source.scope.trigger)}. Inputs: ${escape(source.scope.inputs)}. Outputs: ${escape(source.scope.outputs)}. Completion: ${escape(source.scope.criteria)}.`);
     for (const warning of source.warnings) lines.push(`  - ${escape(warning)}`);
   }
   const columns = report.sources.map((s) => `${escape(s.label)} v${escape(s.revision)}`);

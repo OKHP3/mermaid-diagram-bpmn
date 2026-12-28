@@ -41,7 +41,8 @@ in the record alone. Leave any adoption decision to the analyst.
    Run the bundled `scripts/validate-pns.mjs` on each, or let the comparison
    command run it. Identify errors by source and stop for corrections.
    Keep warnings visible. Never modify inputs or their readiness flags.
-3. Confirm the same process, trigger and end conditions. If they differ,
+3. Confirm the process ID, name, trigger, inputs, outputs and completion
+   criteria. If they differ or a boundary is missing,
    ask which portion is comparable. Stop on unrelated processes. Never
    assume the first record defines the correct process.
 

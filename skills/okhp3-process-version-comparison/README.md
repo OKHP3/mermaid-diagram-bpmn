@@ -10,8 +10,11 @@ same findings as YAML.
 ```sh
 node scripts/compare-process-versions.mjs North=assets/fixtures/north.yaml South=assets/fixtures/south.yaml West=assets/fixtures/west.yaml
 node scripts/compare-process-versions.mjs --format yaml North=assets/fixtures/north.yaml South=assets/fixtures/south.yaml West=assets/fixtures/west.yaml
-node --test tests/compare-process-versions.test.mjs
 ```
+
+In a source checkout, run `node --test tests/*.test.mjs` from this folder
+to check the comparison and its evidence rules. The portable ZIP includes
+the sample records and omits the test files.
 
 The three sites share the approval and return routes. North records a second
 sign-off with no waiver. West records a waiver. South leaves the control
