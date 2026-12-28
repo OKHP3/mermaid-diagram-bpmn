@@ -15,10 +15,10 @@ export const PURCHASE_APPROVAL_STEPS: ExampleStep[] = [
     skillId: "okhp3-process-intake-and-scope",
     pnsConsumed: null,
     pnsSet: "draft-intake",
-    triggerUsed: "Map this process — purchase request approval. Requesters submit for any spend over £200, a manager reviews and decides within 48 hours.",
+    triggerUsed: "Map purchase request approval. Requesters submit purchases of £200 or more. A manager reviews and decides within 48 hours.",
     inputLabel: "Brief from process owner",
     inputSnippet:
-`We approve purchases over £200. Requester fills a form, manager reviews,
+`We approve purchases of £200 or more. Requester fills a form, manager reviews,
 finance signs off on anything above £5k. Sometimes the manager is on leave
 and things just sit there. We want this documented properly.`,
     outputLabel: "pir.yaml (excerpt)",
