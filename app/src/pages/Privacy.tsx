@@ -35,6 +35,7 @@ export default function Privacy() {
       {/* What we measure */}
       <section className="mb-10">
         <h2 className="text-base font-semibold mb-4">Guided process intake and agent handoff</h2>
+        <p className="text-sm text-muted-foreground leading-relaxed mb-3">A photo or sketch stays in tab memory. Removing the preview, opening another brief or leaving intake releases it. The app excludes the image and its file name from saved briefs and downloads. Choosing Add notes to brief saves the label, transcription and questions you entered. Omit personal or sensitive details.</p>
         <p className="text-sm text-muted-foreground leading-relaxed mb-3">Guided intake stores process briefs, imported source, evidence notes and review records in this browser's local storage. Use Saved briefs to remove a recovery copy, or clear this site's browser data. Download a process bundle for a durable backup. Other people using the same browser profile can access these records.</p>
         <p className="text-sm text-muted-foreground leading-relaxed">The brief is not encoded in the address bar. The embedded workbench's Share control creates a link containing diagram source only. Handoff packages are created on your device; the app does not send them to an agent. Review their contents before sharing them in your chosen agent environment, where that provider's policies apply.</p>
       </section>

@@ -11,6 +11,7 @@ import {
   MessageSquareText,
 } from "lucide-react";
 import { StatusRibbon } from "@/components/StatusRibbon";
+import { PhotoIntake } from "@/components/PhotoIntake";
 import { useWorkbenchDrafts } from "@/hooks/useWorkbenchDrafts";
 import {
   blankBundle,
@@ -93,6 +94,7 @@ export default function ProcessIntake() {
   const [reviewer, setReviewer] = useState("");
   const [reviewNotes, setReviewNotes] = useState("");
   const [diagramView, setDiagramView] = useState(false);
+  const [briefKey, setBriefKey] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const importHeading = useRef<HTMLHeadingElement>(null);
   const importInput = useRef<HTMLInputElement>(null);
@@ -171,6 +173,7 @@ export default function ProcessIntake() {
     )
       return false;
     drafts.start();
+    setBriefKey(key => key + 1);
     update(next, false);
     setCandidate(null);
     setDiagramView(false);
@@ -569,6 +572,21 @@ export default function ProcessIntake() {
               </details>
             </>
           )}
+          <PhotoIntake
+            key={briefKey}
+            hidden={stage !== 0}
+            onAdd={(notes, questions) => update({
+              ...bundle,
+              scope: {
+                ...bundle.scope,
+                evidence: [bundle.scope.evidence, notes].filter(Boolean).join("\n\n"),
+              },
+              pir: {
+                ...bundle.pir,
+                open_questions: [...bundle.pir.open_questions, ...questions],
+              },
+            })}
+          />
           {stage === 1 && (
             <>
               <p className="intake-lead">

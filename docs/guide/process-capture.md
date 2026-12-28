@@ -177,6 +177,14 @@ To see a full run with inputs and outputs at each step, open a walkthrough:
 - [Vendor onboarding](https://okhp3.github.io/mermaid-diagram-bpmn/walkthrough/vendor-onboarding)
 
 Or use the guided form on the [intake page](https://okhp3.github.io/mermaid-diagram-bpmn/intake).
+If you have a photo or sketch, enter labeled notes there or give a redacted
+copy to an image-capable agent using the [visual intake procedure](../../skills/okhp3-process-intake-and-scope/references/visual-intake.md).
+Keep unclear arrows as open questions.
+
+With an existing PIR, [plan an interview](../../skills/okhp3-elicitation-interviews/README.md#try-a-role-interview)
+for one recorded actor with `--role` and their ID, or the process owner
+with `--owner`. The plan includes the record's unanswered questions. Ask a
+human operator about any automated step.
 
 ## What the skills do not do
 

@@ -1,0 +1,67 @@
+pir_version: "0.1"
+process_id: proc-room-request
+process_name: Room request
+process_owner: Booking lead
+department: Facilities
+elicitation_method: interview
+elicitation_date: "2026-12-28"
+elicited_by: Analyst
+status: review
+trigger:
+  description: An organizer requests a room for a meeting.
+  event_type: message
+actors:
+  - role_id: role-organizer
+    role_name: Organizer
+    type: initiator
+  - role_id: role-scheduler
+    role_name: Scheduler
+    type: performer
+  - role_id: role-safety
+    role_name: Capacity reviewer
+    type: reviewer
+  - role_id: role-lead
+    role_name: Booking lead
+    type: approver
+  - role_id: role-host
+    role_name: Host
+    type: notified
+  - role_id: role-calendar
+    role_name: Room calendar
+    type: system
+inputs:
+  - id: in-1
+    name: Meeting request
+    source: Organizer
+outputs:
+  - id: out-1
+    name: Booking decision
+    consumer: Host
+steps:
+  - id: step-request
+    description: Submit a room request
+    actor_role_id: role-organizer
+  - id: step-match
+    description: Find an available room
+    actor_role_id: role-scheduler
+  - id: step-check
+    description: Check expected attendance against room capacity
+    actor_role_id: role-safety
+  - id: step-decide
+    description: Accept or return the proposed booking
+    actor_role_id: role-lead
+  - id: step-notify
+    description: Send the decision to the host
+    actor_role_id: role-calendar
+business_rules:
+  - id: rule-capacity
+    description: A room must accommodate all attendees.
+    source: policy
+exceptions:
+  - id: exc-capacity
+    description: The room is too small.
+    handling: Ask the scheduler to find another room.
+open_questions:
+  - "What happens when the host changes the date?"
+  - id: oq-coverage
+    question: "Who handles a decision when the booking lead is away?"

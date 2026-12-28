@@ -11,6 +11,25 @@ Phase 2 adds `/intake` for process owners and analysts. It is a static, browser-
 
 Syntax diagnostics, open questions and a reported stakeholder review are separate. Source or brief changes reset the review record and computed PIR validation. A recorded review requires a reviewer, notes and parseable source. It is not independent approval verification, and unresolved questions may remain.
 
+## Photos and sketches
+
+In **Process brief**, open **Use a photo or sketch**. You can preview a JPEG,
+PNG or WebP file up to 12 MB, or enter a transcription without selecting a
+file. Give the source a short label, such as “Sketch A, top row.” Copy only
+legible steps and connections. Put each uncertainty on its own line under
+**Questions to resolve**. The browser does no automatic image recognition.
+
+**Add notes to brief** appends the labeled text to `scope.evidence` and the
+questions to `pir.open_questions`. The same bundle limits and review reset
+apply as for other edits. Existing steps, assignments and evidence stay intact.
+An oversized edit leaves your entries available for correction.
+
+The image stays in memory for the current brief. Removing the preview,
+opening a different brief or leaving the intake page releases it. Neither
+the file nor its name is added to the draft, JSON or ZIP. Review your text
+before sharing. A separate image-capable agent can read a redacted image
+you choose to provide using the [visual intake procedure](../skills/okhp3-process-intake-and-scope/references/visual-intake.md).
+
 ## Transport contract
 
 `app/src/lib/process-bundle.ts` defines the `bpmn-process-bundle`, version `1` envelope. Its `pir` member follows the existing PIR `0.1` fields in `skills/okhp3-process-intake-and-scope/references/pir-schema.md`. This is an editable discovery draft: empty values are permitted and remain unresolved. The envelope adds `scope` (purpose, exclusions, evidence), `diagram` (source, provenance), and `review` (reported status, reviewer, notes). These support the existing scope-statement and diagram deliverables; they do not replace PIR or PNS.

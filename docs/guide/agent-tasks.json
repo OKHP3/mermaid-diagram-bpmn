@@ -37,7 +37,7 @@
       "id": "intake",
       "label": "Continue a guided intake",
       "input": "The extracted Guided intake handoff folder, including HANDOFF.md and process-bundle.json.",
-      "request": "Follow HANDOFF.md for this brief. Return process-bundle.json and diagram.mmd when ready.",
+      "request": "Follow HANDOFF.md for this brief. Preserve source labels on sketch notes. Ask the relevant role about unclear steps. Return process-bundle.json and diagram.mmd when ready.",
       "result": "Updated process-bundle.json and matching diagram.mmd when ready. Otherwise identify the next question. A person reviews the import in Guided intake."
     },
     {

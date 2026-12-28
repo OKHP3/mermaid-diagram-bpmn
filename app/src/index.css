@@ -798,6 +798,11 @@
 .intake-file span { flex: 1; min-width: 180px; }
 .intake-file small { display: block; font-size: 12px; color: hsl(var(--muted-foreground)); margin-top: 8px; line-height: 1.7; }
 .intake-file input { width: 100%; font-size: 13px; }
+.intake-photo .intake-file input { min-width: 0; }
+.intake-photo figure { margin-top: 16px; }
+.intake-photo img { display: block; width: 100%; max-height: 60vh; object-fit: contain; background: hsl(var(--muted)); border-radius: 8px; }
+.intake-photo figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
+.intake-photo .intake-file span { min-width: 0; }
 .intake-file input::file-selector-button { padding: 10px 14px; border: 1px solid hsl(var(--border)); border-radius: 5px; margin-right: 12px; cursor: pointer; }
 .intake-import-preview { padding: 24px; background: hsl(var(--muted)); border: 1px solid hsl(var(--border)); margin-top: 24px; border-radius: 8px; overflow-wrap: anywhere; }
 .intake-import-preview h3 { font-weight: 650; font-size: 18px; }
