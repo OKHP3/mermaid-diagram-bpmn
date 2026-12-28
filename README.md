@@ -182,14 +182,9 @@ Paste this into the [live playground](https://okhp3.github.io/mermaid-diagram-bp
 
 ## OKHP³ Visual Language Stack
 
-BPMN for Mermaid is the **process-structure and notation layer** of the OKHP³ Visual Language Stack. Related components:
+BPMN for Mermaid owns capturing a process and drawing it. It's part of a family of projects built on [ReFolDec](https://github.com/OKHP3/refoldec), the theory of folding an idea up into finished work and unfolding it back into parts. The [family map](https://github.com/OKHP3/refoldec/blob/main/ECOSYSTEM.md#the-family-map) shows every project and what it owns.
 
-- **ReFolDec**: recursive fold/unfold transformation theory; `bpmn-beta` is a concrete instance
-- **Mermaid Theme Builder**: visual governance, renderer profiles, and palette contracts for diagram output
-- **skillz / BP-SKILL**: executable agent workflows covering the full process lifecycle (this repo)
-- **OverKill Hill**: public narrative and routing surface for the stack
-
-See [docs/strategy.md](./docs/strategy.md#okhp³-visual-language-stack) for the full stack positioning, process lifecycle, and scope separations.
+See [docs/strategy.md](./docs/strategy.md#okhp³-visual-language-stack) for where this project's job stops and the next one's starts.
 
 ---
 

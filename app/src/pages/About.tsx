@@ -132,13 +132,18 @@ export default function About() {
             the OKHP³ Visual Language Stack — a set of complementary tools that take a raw process idea all
             the way to a styled, documented, published artifact.
           </p>
-          <div className="font-mono text-xs leading-relaxed text-muted-foreground bg-muted/40 rounded px-4 py-3 border border-border">
-            <div>ReFolDec <span className="text-muted-foreground">— recursive fold/unfold transformation theory</span></div>
-            <div className="pl-4">└─ <span className="text-primary font-semibold">BPMN for Mermaid</span> <span className="text-muted-foreground">— process-structure and notation layer</span></div>
-            <div className="pl-10">└─ Mermaid Theme Builder <span className="text-muted-foreground">— visual governance and renderer profiles</span></div>
-            <div className="mt-1">skillz / BP-SKILL <span className="text-muted-foreground">— executable agent workflows for the process lifecycle</span></div>
-            <div>OverKill Hill <span className="text-muted-foreground">— public narrative and routing surface</span></div>
-          </div>
+          <p className="text-xs text-muted-foreground leading-relaxed">
+            It belongs to a family of projects built on ReFolDec, the theory of folding an idea up into finished work
+            and unfolding it back into parts. The{" "}
+            <ExternalLinkAnchor
+              href="https://github.com/OKHP3/refoldec/blob/main/ECOSYSTEM.md#the-family-map"
+              className="text-primary underline underline-offset-2"
+              data-testid="link-family-map"
+            >
+              family map
+            </ExternalLinkAnchor>{" "}
+            shows every project and what it owns.
+          </p>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
           <div className="p-4 rounded-lg border border-border bg-card">
