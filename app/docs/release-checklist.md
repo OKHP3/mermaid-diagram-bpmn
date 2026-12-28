@@ -114,7 +114,7 @@ Run `pnpm run check:roadmap-evidence` to confirm that
    release starts the same workflow, and it publishes the package.
 6. Run `npm view @okhp3/mermaid-diagram-bpmn version`, then install the package in an empty folder and draw an example.
 7. Tell people on an older version what to do:
-   `npm deprecate "@okhp3/mermaid-diagram-bpmn@<0.2.0" "Does not work with Mermaid 13. Use 0.2.0 or later."`
+   `npm deprecate "@okhp3/mermaid-diagram-bpmn@<0.2.0" "For Mermaid 12.4.1 and earlier only. With Mermaid 13, use 0.2.0 or later."`
 8. Correct the pages that name the version on npm: search the repository for "on npm".
 
 ### Once: let this workflow publish
