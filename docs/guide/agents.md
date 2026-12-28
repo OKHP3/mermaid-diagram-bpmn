@@ -195,7 +195,7 @@ not machine-checked.
 - Say "a documented subset of BPMN 2.0". Do not say that it conforms to BPMN 2.0, and do not say that the BPMN Model Interchange Working Group tested it. The [coverage page](../../app/docs/conformance.md) says what is covered and how that was measured.
 - The diagram does not render on GitHub, GitLab, Notion or Obsidian unless that host loads the plugin. Offer the [playground](https://okhp3.github.io/mermaid-diagram-bpmn/playground) for viewing, or commit the SVG or the text drawing beside the source.
 - There is no BPMN XML export. The text is the source.
-- The npm release 0.1.1 targets Mermaid 12.4.1. The Mermaid 13 version, which this page describes, is built from this repository.
+- For Mermaid 13, install `@okhp3/mermaid-diagram-bpmn@0.2.0` from npm. Use 0.1.1 only with Mermaid 12.4.1 or earlier.
 - A diagram states an order and roles. It does not enforce them.
 
 ## Skills, when the job is bigger than a diagram

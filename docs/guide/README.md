@@ -110,7 +110,8 @@ Claim submitted ╰──────────────╯     │        
 
 ## What is in scope today
 
-This is the 0.2.0 source in this repository. The npm release, 0.1.1, is older and draws less.
+This guide covers [plugin 0.2.0 on npm](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn/v/0.2.0)
+for Mermaid 13. For Mermaid 12.4.1 or earlier, use [plugin 0.1.1](embedding.md#which-version-to-use).
 
 | Works | Not here |
 |---|---|

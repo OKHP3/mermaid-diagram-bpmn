@@ -25,6 +25,11 @@ await mermaid.registerExternalDiagrams([bpmnPlugin]);
 
 ## Browser CDN contract
 
+> **2026-12-27.** For Mermaid 13, use the [0.2.0 ES module](https://cdn.jsdelivr.net/npm/@okhp3/mermaid-diagram-bpmn@0.2.0/dist/index.mjs)
+> with `await mermaid.registerPlugins([bpmnPlugin])`. The [current browser example](../public/browser-cdn-example.html)
+> loads Mermaid 13.0.0 from jsDelivr and the locally built plugin from `./bpmn-plugin.mjs`.
+> The August test used the two URLs below and the older registration API.
+
 The no-bundler adoption path is supported only for the exact native-ESM pair
 below:
 
@@ -274,6 +279,9 @@ The test:
 ---
 
 ## What Is Not Yet Wired
+
+> **2026-12-27.** [Plugin 0.2.0 is on npm](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn/v/0.2.0)
+> for Mermaid 13. The 0.1.1 result below records the August verification.
 
 | Item | Status | Notes |
 |---|---|---|

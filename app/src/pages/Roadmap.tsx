@@ -239,7 +239,7 @@ const CONTRIBUTION_STEPS: { n: string; title: string; body: React.ReactNode; sta
     status: "done",
     body: (
       <>
-        The source plugin uses the Mermaid 13 API. The published package uses the earlier API.{" "}
+        Plugin 0.2.0 is on npm for Mermaid 13. Use 0.1.1 only with Mermaid 12.4.1 or earlier.{" "}
         <span className="text-muted-foreground">
           Evidence:{" "}
           <Link href="/mermaid-host-demo" className="text-primary hover:underline underline-offset-2">
