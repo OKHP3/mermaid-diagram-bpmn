@@ -4,18 +4,19 @@
  * Generates a structured elicitation question plan from a PIR.
  * Targets known gaps and open_questions with typed, section-mapped questions.
  *
- * Usage: node generate-question-plan.mjs <pir.yaml>
- * Named exports: generateQuestionPlan(pir) → { valid, errors, warnings, plan }
+ * Usage: node generate-question-plan.mjs <pir.yaml> [--role <role_id> | --owner]
  */
 
+import { interviewTarget } from './interview-roles.mjs';
 import { loadDocument } from './parse-yaml-minimal.mjs';
 import { toYaml } from './write-yaml-minimal.mjs';
 
 /**
  * @param {object} pir - Parsed PIR object (from pir.yaml)
+ * @param {{roleId?: string, owner?: boolean}} [options] - Optional interview focus.
  * @returns {{ valid: boolean, errors: string[], warnings: string[], plan: object }}
  */
-export function generateQuestionPlan(pir) {
+export function generateQuestionPlan(pir, options = {}) {
   const errors = [];
   const warnings = [];
 
@@ -24,13 +25,16 @@ export function generateQuestionPlan(pir) {
     return { valid: false, errors, warnings, plan: null };
   }
 
+  const target = interviewTarget(pir, options);
+  if (target?.error) return { valid: false, errors: [target.error], warnings, plan: null };
+
   const processId = pir.process_id || '';
   if (!processId) warnings.push('pir.process_id is empty');
 
   const questions = [];
   let qIndex = 1;
 
-  function addQ(section, type, question, probe, expectedOutput) {
+  function addQ(section, type, question, probe, expectedOutput, source) {
     questions.push({
       id: `q-${String(qIndex++).padStart(3, '0')}`,
       section,
@@ -38,10 +42,31 @@ export function generateQuestionPlan(pir) {
       question,
       probe,
       expected_output: expectedOutput,
+      ...source,
     });
   }
 
-  // Always add trigger question
+  const steps = Array.isArray(pir.steps) ? pir.steps : [];
+  if (target) {
+    const { section, question, probe, evidence, step: stepProbe } = target.prompts;
+    addQ(section, 'role', question, probe, evidence, { source_field: target.source });
+
+    // An owner may also appear in actors. Only an explicit actor ID can link a step.
+    if (stepProbe) {
+      steps.forEach((item, index) => {
+        if (item?.actor_role_id !== target.fields.target_role_id) return;
+        const source = { source_field: `steps[${index}]` };
+        if (typeof item.id === 'string' && item.id.trim()) source.step_id = item.id;
+        if (typeof item.description === 'string' && item.description.trim()) source.step_description = item.description;
+        const prompt = target.fields.target_type === 'system'
+          ? 'What does the system actually do at this step?'
+          : 'What part, if any, do you play in this step?';
+        addQ('steps', 'sequence', prompt, stepProbe, evidence, source);
+      });
+    }
+  }
+
+  // Keep the ordinary gap checks and outstanding questions in every plan.
   if (!pir.trigger?.description) {
     addQ(
       'trigger',
@@ -54,8 +79,8 @@ export function generateQuestionPlan(pir) {
 
   // Actors
   const actors = Array.isArray(pir.actors) ? pir.actors : [];
-  const hasInitiator = actors.some(a => a.type === 'initiator');
-  const hasPerformerOrApprover = actors.some(a => a.type === 'performer' || a.type === 'approver');
+  const hasInitiator = actors.some(a => a?.type === 'initiator');
+  const hasPerformerOrApprover = actors.some(a => a?.type === 'performer' || a?.type === 'approver');
 
   if (!hasInitiator || !hasPerformerOrApprover) {
     addQ(
@@ -80,7 +105,6 @@ export function generateQuestionPlan(pir) {
   }
 
   // Steps
-  const steps = Array.isArray(pir.steps) ? pir.steps : [];
   if (steps.length < 3) {
     addQ(
       'steps',
@@ -117,10 +141,16 @@ export function generateQuestionPlan(pir) {
 
   // Open questions from PIR
   const openQs = Array.isArray(pir.open_questions) ? pir.open_questions : [];
-  for (const oq of openQs) {
+  for (const [index, oq] of openQs.entries()) {
     // The web intake writes plain strings; a PIR may also write { id, question }.
     const question = typeof oq === 'string' ? oq : oq?.question;
-    if (question) addQ('open_question', 'follow-up', question, '', `resolution of ${oq.id || 'open question'}`);
+    if (typeof question !== 'string' || !question.trim()) {
+      warnings.push(`open_questions[${index}] has no question text.`);
+      continue;
+    }
+    const source = target ? { source_field: `open_questions[${index}]` } : undefined;
+    if (source && oq.id) source.open_question_id = oq.id;
+    addQ('open_question', 'follow-up', question, '', `resolution of ${oq.id || 'open question'}`, source);
   }
 
   if (questions.length === 0) {
@@ -131,6 +161,7 @@ export function generateQuestionPlan(pir) {
     question_plan_version: '0.1',
     process_id: processId,
     generated_from: 'pir.yaml',
+    ...target?.fields,
     question_count: questions.length,
     questions,
   };
@@ -145,13 +176,16 @@ export function generateQuestionPlan(pir) {
 
 // ─── CLI entrypoint ──────────────────────────────────────────────────────────
 if (process.argv[1]?.endsWith('generate-question-plan.mjs')) {
-  const filePath = process.argv[2];
-  if (!filePath) {
-    console.error('Usage: node generate-question-plan.mjs <pir.yaml>');
+  const [filePath, ...args] = process.argv.slice(2);
+  const owner = args.length === 1 && args[0] === '--owner';
+  const role = args.length === 2 && args[0] === '--role' && !args[1].startsWith('--');
+  if (!filePath || filePath.startsWith('--') || (args.length && !owner && !role)) {
+    console.error('Usage: node generate-question-plan.mjs <pir.yaml> [--role <role_id> | --owner]');
     process.exit(1);
   }
   try {
-    const result = generateQuestionPlan(await loadDocument(filePath, ['pir_version', 'process_id', 'process_name', 'trigger', 'actors', 'steps']));
+    const pir = await loadDocument(filePath, ['pir_version', 'process_id', 'process_name', 'trigger', 'actors', 'steps']);
+    const result = generateQuestionPlan(pir, { owner, roleId: args[1] });
     if (!result.valid) throw new Error(result.errors.join('; '));
     for (const w of result.warnings) console.warn('WARN:', w);
     process.stdout.write(toYaml(result.plan));

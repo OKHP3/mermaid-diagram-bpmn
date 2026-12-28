@@ -74,6 +74,8 @@ The browser packages work for your agent. Review the files before giving the ext
 
 ### A brief with open questions
 
+For a whiteboard photo or sketch, open **Use a photo or sketch** in **Process brief**. Give the source a label and copy the legible connections. Put each unclear branch in **Questions to resolve**. Select **Add notes to brief** to keep the text. The image stays in the tab and is excluded from downloads.
+
 1. In **Guided intake**, try **Use purchase starter** with fictional data. For your own brief, describe the trigger, owner, scope, end conditions and evidence. Put missing thresholds in open questions.
 2. In **People & steps**, assign owners and check the order of work. Keep exceptions separate from routine steps.
 3. In **Agent handoff**, choose **Your agent environment** and **Download agent handoff**. Extract the ZIP, including any hidden skill folders. Open the extracted folder in your agent workspace. **Copy instructions** is available if the agent needs them pasted.

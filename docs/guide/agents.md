@@ -33,6 +33,10 @@ install software or claim human approval as part of these tasks.
   in `pir.open_questions`. Keep the diagram file and `diagram.source`
   identical. Reset changed work to `review.status = "not-reviewed"`.
   Run `node validate-intake.mjs` in the extracted folder when available.
+  Preserve source labels on visual notes. The bundle contains a user's
+  transcription, so ask about unclear connections. Only describe an image as
+  seen if you can inspect it. For a role interview, use the recorded actor ID
+  or the named process owner. Ask a human about automated steps.
   Keep extra files outside the envelope. See the [intake contract](../guided-process-intake.md).
 - **Session.** Use the provided `session-source.json`, result template and
   `FACT-PATHS.md`. Preserve `sessionId`, `activationId`, `baseHash` and
