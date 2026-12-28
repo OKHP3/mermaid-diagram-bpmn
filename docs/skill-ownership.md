@@ -11,6 +11,7 @@ repository, and how to check that a mirror still matches.
 | The 15 core BP-SKILL packages | This repository, `skills/` | `OKHP3/skillz`, `process-capture/` | The tests, validators and evaluation suites for these packages live here. |
 | `okhp3-recurring-task-capture` | `OKHP3/skillz` per registry | This repository, `skills/` | Reconcile the extra files here before replacing either copy. |
 | `okhp3-bpmn-recoverability-audit`, `okhp3-bpmn-to-process-narrative` | This repository, `skills/` | `OKHP3/skillz`, `process-capture/`, from the first copy after 2026-12-23 | Recommended reverse-direction extensions. |
+| `okhp3-process-version-comparison` | This repository, `skills/` | No mirror is required for the initial review. | The comparison extension uses the shared PNS reader and validator. |
 | `okhp3-skill-promotion` | `OKHP3/skillz`, `universal/` | This repository, `skills/` | A supplemental package. Change it in `skillz`. |
 | The Mermaid family (`okhp3-mermaid-*`), except governance | `OKHP3/mermaid-theme-builder`, `skills/` | `OKHP3/skillz`, `mermaid/` | Not part of this repository. Listed because the BPMN skill in that family draws a flowchart for hosts without this plugin. On 2026-12-23 the origin held version 0.3.0 and the mirror 0.2.0. |
 | `okhp3-mermaid-governance` | `OKHP3/skillz`, `mermaid/` | `OKHP3/mermaid-theme-builder`, `skills/` | Same version in both on 2026-12-23. |
