@@ -130,7 +130,7 @@ function bind(host: Element, svg: SVGSVGElement, mount: Mount) {
     add(control, 'rect', { ...at.box, rx: 3 * k, fill: surface, stroke: item.querySelector('[stroke]')?.getAttribute('stroke') ?? ink, 'stroke-width': 1.3 * k });
     add(control, 'path', { d: at.minus, fill: 'none', stroke: ink, 'stroke-width': 1.6 * k, 'stroke-linecap': 'round' });
     button(control, name, id, open, add(control, 'rect', { ...ring, ...at.target, rx: 5 * k }), act);
-    // After the frame and before its contents, so the Tab key meets them in reading order.
+    // After the frame, so the Tab key meets a sub-process before what is inside it.
     item.after(control);
   }
 }

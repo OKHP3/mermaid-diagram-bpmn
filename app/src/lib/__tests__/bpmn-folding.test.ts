@@ -32,7 +32,8 @@ const host = async () => {
   return mermaid;
 };
 const controls = (element: Element) => [...element.querySelectorAll<SVGElement>('[aria-expanded]')];
-const states = (element: Element) => controls(element).map(control => `${control.getAttribute('data-id')} ${control.getAttribute('aria-expanded')}`);
+/** By name, because a drawing has its outer levels first and then what is inside them. */
+const states = (element: Element) => controls(element).map(control => `${control.getAttribute('data-id')} ${control.getAttribute('aria-expanded')}`).sort();
 const control = (element: Element, id: string) => controls(element).find(item => item.getAttribute('data-id') === id)!;
 const click = (element: Element, id: string) => control(element, id).dispatchEvent(new MouseEvent('click', { bubbles: true }));
 const press = (element: Element, id: string, key: string) => {
@@ -140,7 +141,7 @@ describe('opening and closing in the page', () => {
     await mounted(LEVELS.replace('credit@{ view: collapsed }', ''));
     expect(element.querySelector('svg')!.getAttribute('role')).toBe('group');
     expect(controls(element).map(item => `${item.getAttribute('role')}, ${item.getAttribute('tabindex')}, ${item.getAttribute('aria-label')}`))
-      .toEqual(['button, 0, Sub-process: Check credit', 'button, 0, Sub-process: Review', 'button, 0, Call activity: Ship']);
+      .toEqual(['button, 0, Sub-process: Check credit', 'button, 0, Call activity: Ship', 'button, 0, Sub-process: Review']);
   });
 
   it('can be switched off, and leaves other drawings alone', async () => {
