@@ -183,7 +183,7 @@ R4   | low              | any              | revoke end of last working day
 TABLE 2: equipment-escalation.dmn
 rule | days_since_last_day | asset_value | outcome
 R1   | <= 3                | any         | reminder email only
-R2   | 4–7                 | >= £500     | HR escalates; IT prepares wipe request
+R2   | 4–7                 | >= $500     | HR escalates; IT prepares wipe request
 R3   | > 7                 | any         | Legal authorises remote wipe`,
   },
   {

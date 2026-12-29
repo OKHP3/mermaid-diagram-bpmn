@@ -15,19 +15,19 @@ export const PURCHASE_APPROVAL_STEPS: ExampleStep[] = [
     skillId: "okhp3-process-intake-and-scope",
     pnsConsumed: null,
     pnsSet: "draft-intake",
-    triggerUsed: "Map approvals for purchase requests of £200 or more. Show which requests qualify for automatic approval, which need manager review and which go to Finance. The target for manager review is 48 hours.",
+    triggerUsed: "Map approvals for purchase requests of $200 or more. Use USD for all amounts. Show which requests qualify for automatic approval, which need manager review and which go to Finance. The target for manager review is 48 hours.",
     inputLabel: "Brief from process owner",
     inputSnippet:
-`We submit requests for purchases of £200 or more. From £200 through £5,000,
+`We submit requests for purchases of $200 or more. From $200 through $5,000,
 budget holders get automatic approval. Other requests in that range go to a
 manager. We aim to finish manager reviews within 48 hours, but requests can
-stall when the manager is away. Finance signs off on amounts above £5,000.`,
+stall when the manager is away. Finance signs off on amounts above $5,000.`,
     outputLabel: "pir.yaml (excerpt)",
     outputSnippet:
 `process_id: PROC-2024-042
 title: Purchase Request Approval
 owner: Procurement Manager
-trigger: "Purchase request submitted, value >= £200"
+trigger: "Purchase request submitted, value >= $200"
 termination: "PO issued OR request formally rejected"
 classification: internal
 status: draft-intake`,
@@ -47,7 +47,7 @@ Systems mentioned: PO portal (system name TBC)`,
 `role_id | name                  | raci  | notes
 req     | Requester             | R     | Any employee with budget need
 mgr     | Dept. Manager         | A     | Single accountable approver
-fin     | Finance Controller    | C     | Consulted on amounts > £5,000
+fin     | Finance Controller    | C     | Consulted on amounts > $5,000
 it      | IT / PO System        | I     | Processes PO issuance`,
   },
   {
@@ -64,7 +64,7 @@ Facilitator note: cover exception paths and SLA enforcement`,
     outputSnippet:
 `- No formal delegation rule when manager is on leave (ad-hoc email used)
 - 48-hour SLA is policy only; no system timer or escalation trigger exists
-- Amounts under £500 sometimes approved verbally — no audit trail
+- Amounts under $500 sometimes approved verbally — no audit trail
 - Contradiction: policy says "no verbal approvals" (Finance handbook §4.2)
 Open question: Who is the backup approver when the manager is absent?`,
   },
@@ -77,14 +77,14 @@ Open question: Who is the backup approver when the manager is absent?`,
     inputSnippet:
 `Elicitation confirmed 7 main activities.
 Decision point at act-004 (approve/reject).
-Exception path: finance escalation for amounts > £5k.`,
+Exception path: finance escalation for amounts > $5,000.`,
     outputLabel: "§5 As-Is Activity Sequence (excerpt)",
     outputSnippet:
-`act-001 | Requester        | Submit purchase request form (amount >= £200)
+`act-001 | Requester        | Submit purchase request form (amount >= $200)
 act-002 | PO System        | Route request to Dept. Manager inbox
 act-003 | Dept. Manager    | Review request details (SLA: 48 h)
 act-004 | Dept. Manager    | Approve (-> act-005) OR Reject (-> act-007)
-act-005 | Finance (>£5k?)  | Countersign if amount exceeds £5,000 threshold
+act-005 | Finance >$5,000  | Countersign if the amount exceeds $5,000
 act-006 | PO System        | Issue Purchase Order, notify Requester
 act-007 | PO System        | Send formal rejection notice to Requester`,
   },
@@ -139,7 +139,7 @@ SLA commitment in policy (48 h) has no system enforcement.`,
   Workaround: ad-hoc email approval bypasses PO system; no audit trail created.
 GAP-02 [MEDIUM] 48-hour SLA has no system enforcement
   Overruns are invisible until Finance queries the outstanding PO queue.
-GAP-03 [MEDIUM] Verbal approvals accepted for urgent requests under £500
+GAP-03 [MEDIUM] Verbal approvals accepted for urgent requests under $500
   Direct contradiction with Finance handbook §4.2 (no verbal approvals).`,
   },
   {
@@ -165,16 +165,16 @@ Delta: 2 new act-NNN entries; gateway g1 gains a third branch "escalate-to-backu
     triggerUsed: "Build the DMN decision table for the approval gateway in purchase-approval.",
     inputLabel: "PNS.md [modeled] + business-glossary (rule-001)",
     inputSnippet:
-`rule-001: Approval authority threshold = £200 standard, £5,000 Finance countersign.
+`rule-001: Approval authority threshold = $200 standard, $5,000 Finance countersign.
 Gateway act-004 has 2 branches (approve, reject); future-state adds escalate-to-backup.
 Decision logic owner: Finance Controller.`,
     outputLabel: "DMN decision table (approval-gateway.dmn excerpt)",
     outputSnippet:
 `rule | amount         | requester_auth  | result
-R1   | < £200         | any             | auto-approve (petty cash)
-R2   | £200 - £5,000  | standard        | manager-review
-R3   | £200 - £5,000  | budget-holder   | auto-approve
-R4   | > £5,000       | any             | finance-escalate
+R1   | < $200         | any             | auto-approve (petty cash)
+R2   | $200 - $5,000  | standard        | manager-review
+R3   | $200 - $5,000  | budget-holder   | auto-approve
+R4   | > $5,000       | any             | finance-escalate
 R5   | any            | manager-absent  | delegate-to-backup`,
   },
   {
@@ -212,7 +212,7 @@ Finance audit obligation: PO records retained 7 years.`,
 `KPI-01  Approval cycle time     target <= 48 h      measured per request
 KPI-02  Rejection rate           target < 15%        measured monthly
 KPI-03  SLA breach rate          target 0%           measured monthly
-CTL-01  Finance countersign >£5k mandatory gate      blocks PO issuance
+CTL-01  Finance countersign      required > $5,000   blocks PO issuance
 CTL-02  PO system audit log      evidence retained   7 years (ISO 9001 §7.5.3)`,
   },
   {
@@ -229,9 +229,9 @@ Scope: standard approval path; delegation path covered in a separate SOP addendu
     outputSnippet:
 `SOP-PROC-042  Purchase Request Approval  |  v1.0-draft  |  Owner: Procurement Manager
 
-Step 1  [Requester]  Submit a purchase request via the PO portal for any spend >= £200.
+Step 1  [Requester]  Submit a purchase request via the PO portal for any spend >= $200.
   Required fields: supplier name, amount, cost centre, business justification.
-  If amount < £200 use petty-cash process (SOP-PROC-015) — this SOP does not apply.
+  If amount < $200 use petty-cash process (SOP-PROC-015) — this SOP does not apply.
 
 Step 2  [PO System]  Route the submitted request to the Dept. Manager inbox automatically.
   The 48-hour target for manager review starts when the requester submits the form.`,
@@ -249,10 +249,12 @@ Step 2  [PO System]  Route the submitted request to the Dept. Manager inbox auto
     outputSnippet:
 `Activity                 | Requester | Manager | Finance | IT System
 Submit request           |     R     |    I    |    —    |    I
-Review & decide          |     I     |   A/R   |  C>5k   |    —
+Review & decide          |     I     |   A/R   |    C*   |    —
 Finance countersign      |     I     |    A    |    R    |    —
 Issue Purchase Order     |     I     |    A    |    —    |    R
-Send rejection notice    |     I     |    A    |    —    |    R`,
+Send rejection notice    |     I     |    A    |    —    |    R
+
+* Consult Finance for purchases over $5,000.`,
   },
   {
     skillId: "okhp3-sipoc-generation",
