@@ -32,17 +32,16 @@ g1 ==> e2: "no"
 
 | This package | Mermaid |
 |---|---|
-| 0.2.x (published on npm) | 13 |
+| 0.3.x and 0.2.x | 13 |
 | 0.1.1 | 12.4.1 or earlier. It does **not** work with Mermaid 13, although npm allows that install. |
 
-The 0.3.0 source build adds folding and lanes inside sub-processes and calls.
-These features are not in the published package. Diagrams that do not use them draw as in
+Version 0.3.0 adds folding and lanes inside sub-processes and calls. Diagrams that do not use them draw as in
 0.2.0. The [change log](https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/CHANGELOG.md) has the details.
 
 ## Use it
 
 ```sh
-npm install mermaid@13 @okhp3/mermaid-diagram-bpmn@0.2.0
+npm install mermaid@13 @okhp3/mermaid-diagram-bpmn
 ```
 
 Installing the package does not switch it on. Register it once, before you render:
@@ -74,7 +73,7 @@ Add the plugin before or after Mermaid's own script. There is nothing to registe
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@okhp3/mermaid-diagram-bpmn@0.2.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/@okhp3/mermaid-diagram-bpmn@0.3.0"></script>
 <pre class="mermaid">
 bpmn-beta
 start s1 "Begin"
@@ -180,8 +179,8 @@ mermaid.initialize({ bpmn: { rankSpacing: 60 } });
 | `rankSpacing` | `36` | Least space between columns |
 | `nodeSpacing` | `22` | Least space between rows |
 | `useMaxWidth` | `true` | Scale down to the width of the page |
-| `depth` | All levels | **0.3.0 source build only.** How many levels of sub-process to draw open. `0` folds them all |
-| `focus` | None | **0.3.0 source build only.** ID of a sub-process or call to draw as a page of its own |
+| `depth` | All levels | Since 0.3.0. How many levels of sub-process to draw open. `0` folds them all |
+| `focus` | None | Since 0.3.0. ID of a sub-process or call to draw as a page of its own |
 
 Colors come from the Mermaid theme, from the same variables as flowcharts. Every built-in theme works,
 `theme: 'auto'` and the hand-drawn look included.
@@ -194,8 +193,8 @@ Colors come from the Mermaid theme, from the same variables as flowcharts. Every
 | Events on a task | `boundary:timer b1 "2 days" on t1`, with `non-interrupting` at the end if the task goes on |
 | Tasks | `task`, `task:user`, `task:service`, `task:script`, `task:send`, `task:receive`, `task:manual`, `task:rule` |
 | Other activities | `subprocess`, `subprocess sp1 "Name" { ... }`, `call`, `call:user` |
-| Lanes inside sub-processes and calls | **0.3.0 source build only.** Use `lane` blocks inside the activity for the roles within it |
-| Levels of detail | **0.3.0 source build only.** `sp1@{ view: collapsed }` draws a sub-process folded. Its contents stay in the text and are still checked |
+| Lanes inside sub-processes and calls | Since 0.3.0. Use `lane` blocks inside the activity for the roles within it |
+| Levels of detail | Since 0.3.0. `sp1@{ view: collapsed }` draws a sub-process folded. Its contents stay in the text and are still checked |
 | Repeated work and undoing | A word after the label: `task:user t1 "Check Each Line" parallel`, or `sequential`, `loop`, `compensation` |
 | Gateways | `xor`, `and`, `or`, `event-gateway`, `complex` |
 | Data and notes | `data`, `store`, `note`, `group g1 "Name" { ... }` |
