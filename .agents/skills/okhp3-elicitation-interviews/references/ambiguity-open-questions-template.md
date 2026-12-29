@@ -72,7 +72,15 @@ A missed date triggers follow-up. It never establishes an answer.
 
 ## Fictional example · Return R17, revision 1, Q1
 
-**Question for the intake record**
+**Guided intake.** In **Open questions**, paste this line into **Question ID and question**.
+
+```text
+Q1 Who monitored the damaged drill ticket between 14:05 and 14:17?
+```
+
+Select **Disputed** in **Question status**. Keep the ID and question wording unchanged when updating the status.
+
+**Stand-alone interview record only.** When there is no status selector, include the status in the record.
 
 > Q1 (disputed) | Who monitored the damaged drill ticket between 14:05 and 14:17?
 
