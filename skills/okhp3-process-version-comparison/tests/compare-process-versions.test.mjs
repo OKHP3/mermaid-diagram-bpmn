@@ -16,6 +16,36 @@ const row = (report, dimension, item = '') => report.rows.find((r) => r.dimensio
 const command = (...args) => spawnSync(process.execPath, ['scripts/compare-process-versions.mjs', ...args], { cwd: root, encoding: 'utf8' });
 const cli = sites.map((label) => `${label}=${filename(label)}`);
 
+test('evidence citations reject duplicate explicit IDs and collisions with fallback indexes', () => {
+  for (const section of ['decision_points', 'business_rules', 'exception_paths', 'controls_and_compliance', 'kpis']) {
+    for (const ids of [[undefined, '0'], ['1', undefined], ['duplicate', 'duplicate']]) {
+      const records = peers();
+      const record = records[0].pns;
+      const example = record[section][0] ?? { description: 'Verify the request', source: 'Policy', applies_to: ['all'] };
+      record[section] = ids.map(id => ({ ...example, id }));
+      assert.throws(() => compareVersions(records),
+        new RegExp(`North: Duplicate ID ".*" in ${section}`), `${section}: ${ids}`);
+    }
+  }
+});
+
+test('exception citations retain numbered IDs, trimmed IDs and fallback indexes', () => {
+  const records = peers();
+  const record = records[0].pns;
+  const example = record.exception_paths[0];
+  record.exception_paths = [
+    { ...example, trigger: 'First trigger', id: ' first ' },
+    { ...example, trigger: 'Second trigger', id: 0 },
+    { ...example, trigger: 'Third trigger', id: ' ' },
+  ];
+  const report = compareVersions(records);
+  for (const [topic, citation] of [
+    ['First trigger', 'first'], ['Second trigger', '0'], ['Third trigger', '2'],
+  ]) {
+    assert.deepEqual(row(report, 'Exceptions', topic).cells[0].evidence, [`exception_paths [${citation}]`]);
+  }
+});
+
 test('six dimensions compare the same work despite different site IDs', () => {
   const report = compareVersions(peers());
   assert.deepEqual([...new Set(report.rows.map((r) => r.dimension))],
