@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Parse `consumes` and `produces` arrays from skills-registry.ts and emit a
- * typed `PNS_TRANSITIONS` constant.  Skills that carry `PNS.md [status]` in
+ * typed `PNS_TRANSITIONS` constant.  Skills that carry a PNS stage in
  * their consumes get a `before` value; skills that carry it in their produces
  * (or that are listed in PNS_LIFECYCLE) get an `after` value.
  *
@@ -115,13 +115,14 @@ function parseStringItems(arrayBody) {
 }
 
 /**
- * Search an array of string items for a `PNS.md [status]` entry.
+ * Read a `PNS stage [status]` annotation or an older `PNS.md [status]` entry.
+ * A skill can use a structured record before a narrative file exists.
  * Returns the first status token (handles "xxx or yyy" → "xxx").
- * Returns null if no bracketed PNS.md entry is found.
+ * Returns null if no bracketed stage is found.
  */
 function extractPnsStatus(items) {
   for (const item of items) {
-    const m = item.match(/PNS\.md\s*\[([^\]]+)\]/);
+    const m = item.match(/PNS(?:\.md| stage)\s*\[([^\]]+)\]/);
     if (m) {
       // "modeled or analyzed" → "modeled"
       const first = m[1].split(/\s+or\s+/)[0].trim();

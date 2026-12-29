@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
+import { PNS_TRANSITIONS } from "@/data/pns-transitions";
 import sheets from "@/data/process-worksheets.json";
 import { AGENT_TARGETS, type AgentTarget } from "@/lib/process-handoff";
 import { buildHandoffFiles } from "@/lib/process-handoff-download";
@@ -54,6 +55,8 @@ describe("process worksheets", () => {
   it.each(Object.keys(AGENT_TARGETS) as AgentTarget[])(
     "ships the exact four referenced worksheets for %s",
     (target) => {
+      expect(PNS_TRANSITIONS[sheets.interview.skill].before).toBe("scoped");
+      expect(PNS_TRANSITIONS[sheets.picker.skill].before).toBe("modeled");
       const files = buildHandoffFiles(purchaseBundle(), target);
       const dir = AGENT_TARGETS[target].directory;
       expect(new Set(Object.values(sheets).map((s) => s.file)).size).toBe(4);
