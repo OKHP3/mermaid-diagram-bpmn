@@ -2,11 +2,11 @@
 name: okhp3-process-version-comparison
 description: "Compare two or more process records side by side across sites, teams or revisions. Use for differences in steps, roles, decisions, exceptions, controls and timing. Report shared evidence and open questions without ranking versions or redesigning the process."
 license: MIT
-compatibility: "Any Agent Skills client can follow the review procedure. The optional CLI requires Node.js with ES modules. It uses only bundled scripts and built-in modules."
 metadata:
   author: "Jamie Hill (OverKill Hill P³)"
-  version: "0.1.0"
+  version: "0.1.1"
   bp_skill_version: "0.3.0"
+  compatibility: "Any Agent Skills client can follow the review procedure. The optional CLI requires Node.js with ES modules. It uses only bundled scripts and built-in modules."
   status: "recommended-extension"
   category: "process-analysis"
   origin: "OKHP3/mermaid-diagram-bpmn"
