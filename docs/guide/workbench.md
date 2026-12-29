@@ -9,7 +9,7 @@ Use [BPMN for Mermaid](https://okhp3.github.io/mermaid-diagram-bpmn/) to draw wh
 | Steps you can already explain | [Workbench in Split view](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=02-gateway&view=split) | Editable `.mmd` source and a picture for review |
 | A rough brief, roles or questions | [Guided intake](https://okhp3.github.io/mermaid-diagram-bpmn/intake) | A process bundle with the brief, source and review record |
 | Notes where the speaker or exact wording matters | [Transcript sessions](https://okhp3.github.io/mermaid-diagram-bpmn/sessions) | A saved session containing sources, proposed changes and review history |
-| A reviewed process narrative (`PNS.md`) | [Process skills](https://okhp3.github.io/mermaid-diagram-bpmn/skills/okhp3-visual-process-modeling) | Diagram, activity mapping and unresolved omissions |
+| A reviewed process narrative (`pns.yaml`) | [Process skills](https://okhp3.github.io/mermaid-diagram-bpmn/skills/okhp3-visual-process-modeling) | Diagram, activity mapping and unresolved omissions |
 | A website or tool that already uses Mermaid | [Embedding the plugin](embedding.md) | A compatible host, plugin and a checked diagram |
 
 For an interactive tour choose **Guides → User guide** in the app. Try each diagram, expand its source, then open the matching Workbench example. **Print guide** includes all three diagrams and the agent requests.
@@ -60,7 +60,7 @@ flowchart TD
   A -->|Source passages for each change| S[Transcript sessions]
   I --> H[Extract handoff and read HANDOFF.md]
   S --> T[Extract handoff and read SESSION-TASK.md]
-  H --> B[Agent returns process-bundle.json and diagram.mmd]
+  H --> B[Agent returns process-bundle.json]
   T --> R[Agent returns session-result.json]
   B --> P[Preview in Review result]
   R --> Q[Review each claim in the original session]
@@ -74,12 +74,21 @@ The browser packages work for your agent. Review the files before giving the ext
 
 ### A brief with open questions
 
+Choose **Worksheets** beside any step number. Try the interview prompt and
+open questions template, then use the readiness checklist and diagram type
+picker for one reader question. In the fictional R17 exercise the logs show
+when two messages crossed. They leave open who watched the ticket in between.
+
+Choose **Add to brief** for each note or question you want to keep. Unadded
+entries disappear when you change briefs, leave intake or reload. Download
+the [worksheets](../guided-process-intake.md#process-worksheets) for offline use.
+
 For a whiteboard photo or sketch, open **Use a photo or sketch** in **Process brief**. Give the source a label and copy the legible connections. Put each unclear branch in **Questions to resolve**. Select **Add notes to brief** to keep the text. The image stays in the tab and is excluded from downloads.
 
 1. In **Guided intake**, try **Use purchase starter** with fictional data. For your own brief, describe the trigger, owner, scope, end conditions and evidence. Put missing thresholds in open questions.
 2. In **People & steps**, assign owners and check the order of work. Keep exceptions separate from routine steps.
 3. In **Agent handoff**, choose **Your agent environment** and **Download agent handoff**. Extract the ZIP, including any hidden skill folders. Open the extracted folder in your agent workspace. **Copy instructions** is available if the agent needs them pasted.
-4. Ask the agent to **follow HANDOFF.md and return the review files**. Answer questions that affect the result. Leave guesses out of the process record.
+4. Ask the agent to **follow HANDOFF.md and return the review files**. If the view is on hold or another notation fits better, expect an updated bundle with the source unchanged and a question or recommendation. A supported BPMN view also includes a matching diagram.
 5. In **Review result** select the returned `process-bundle.json` for the complete brief or `diagram.mmd` to update only the drawing. Check the preview, including questions and provenance. Choose **Apply imported copy** when ready.
 6. Check the source diagnostics, outstanding questions and stakeholder review separately. Under **Record a stakeholder review**, enter who reviewed this version and what they actually confirmed. A changed brief or source needs a new review. Choose **Download this version**.
 

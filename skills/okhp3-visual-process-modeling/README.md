@@ -11,6 +11,15 @@ Converts a PNS into a `bpmn-beta` diagram with events, activities, gateways, dat
 - **`bpmn-beta.mmd`** — Mermaid-native BPMN diagram ready for the BPMN for Mermaid playground
 - **`process-model.svg`** — rendered SVG (optional)
 
+## Choose a view
+
+Check the evidence for one question with the
+[readiness checklist](references/diagram-readiness-checklist.md).
+Use the [diagram type picker](references/mermaid-diagram-type-picker-prompt.md)
+to select a view. The fictional example shows why a message timeline may be
+supported while responsibility is still disputed. Keep non-BPMN views outside
+Guided intake.
+
 ## Scripts
 
 ```bash

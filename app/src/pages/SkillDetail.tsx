@@ -14,6 +14,7 @@ import { SkillFrontmatterPreview } from "@/components/skills/SkillFrontmatterPre
 import { InstallTabs } from "@/components/skills/InstallTabs";
 import { DownloadButton } from "@/components/skills/DownloadButton";
 import { WORKED_EXAMPLES } from "@/data/worked-examples";
+import worksheets from "@/data/process-worksheets.json";
 
 export default function SkillDetail() {
   const params = useParams<{ skillId: string }>();
@@ -53,6 +54,7 @@ export default function SkillDetail() {
   const layer = PIPELINE_LAYERS.find((l) => l.id === skill.layer)!;
   const layerColor = layer.color;
   const isCore = skill.status === "core";
+  const references = Object.values(worksheets).filter(sheet => sheet.skill === skill.id);
 
   const prevSkill = SKILLS.find((s) => s.pipelineOrder === skill.pipelineOrder - 1);
   const nextSkill = SKILLS.find((s) => s.pipelineOrder === skill.pipelineOrder + 1);
@@ -306,6 +308,23 @@ export default function SkillDetail() {
             />
           </div>
           <SkillFrontmatterPreview content={skill.skillMdPreview} collapsedLines={20} />
+          {references.length > 0 && (
+            <section className="mt-6" aria-label="Process worksheets">
+              <h3 className="font-semibold">Process worksheets</h3>
+              <p className="my-2 text-sm text-muted-foreground">
+                Save these Markdown files in the skill’s <code>references/</code> folder.
+                You can also <Link href="/intake" className="underline">work through them in Guided intake</Link>.
+              </p>
+              <div className="flex flex-wrap gap-3">
+                {references.map(({ file, title }) => (
+                  <a key={file} className="forge-btn-outline" download={file}
+                    href={`${import.meta.env.BASE_URL}skills/${skill.id}/references/${file}`}>
+                    {title} (.md)
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
         </div>
       </div>
 

@@ -30,13 +30,19 @@ install software or claim human approval as part of these tasks.
 
 - **Intake.** Keep the supplied `bpmn-process-bundle` version 1 and PIR
   version `0.1`. Preserve IDs, metadata and evidence. Put unresolved items
-  in `pir.open_questions`. Keep the diagram file and `diagram.source`
-  identical. Reset changed work to `review.status = "not-reviewed"`.
+  in `pir.open_questions` and approved summaries in `scope.evidence`.
+  Reset changed work to `review.status = "not-reviewed"`.
   Run `node validate-intake.mjs` in the extracted folder when available.
   Preserve source labels on visual notes. The bundle contains a user's
   transcription, so ask about unclear connections. Only describe an image as
   seen if you can inspect it. For a role interview, use the recorded actor ID
   or the named process owner. Ask a human about automated steps.
+  Follow the interview prompt and open questions template in the handoff.
+  Keep fictional practice separate. Recheck readiness for the reader's
+  question and use the diagram type picker. On hold or when another notation
+  fits, return the updated bundle with source intact and explain the next
+  question or recommendation separately. Only for a supported BPMN view
+  return `diagram.mmd` identical to `diagram.source`.
   Keep extra files outside the envelope. See the [intake contract](../guided-process-intake.md).
 - **Session.** Use the provided `session-source.json`, result template and
   `FACT-PATHS.md`. Preserve `sessionId`, `activationId`, `baseHash` and

@@ -78,6 +78,16 @@ if (!existsSync(skillsDir)) {
   }
 }
 
+// Serve the same references as the portable packages. Missing worksheets
+// must fail the build instead of leaving dead download links.
+const worksheets = JSON.parse(readFileSync(join(artifactRoot, 'src/data/process-worksheets.json'), 'utf8'));
+for (const { skill, file } of Object.values(worksheets)) {
+  const folder = join(publicSkillsDir, skill, 'references');
+  mkdirSync(folder, { recursive: true });
+  copyFileSync(join(skillsDir, skill, 'references', file), join(folder, file));
+  copied++;
+}
+
 // ─── 2. Copy context/variable template files ────────────────────────────────
 
 if (!existsSync(contextDir)) {
@@ -118,7 +128,8 @@ Aligned to BABOK v3, BPM CBOK v4.0, APQC PCF v7.4, BPMN 2.0.2, DMN 1.4, and ISO 
 
 ## Installation
 
-Place each SKILL.md file in your agent platform's skills directory.
+Keep each skill folder intact, including its references/ worksheets.
+For the five intake packages with scripts, download the Guided intake handoff.
 See agentskills.io for platform-specific install paths.
 
 ## Contents

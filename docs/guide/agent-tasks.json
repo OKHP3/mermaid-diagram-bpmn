@@ -37,8 +37,8 @@
       "id": "intake",
       "label": "Continue a guided intake",
       "input": "The extracted Guided intake handoff folder, including HANDOFF.md and process-bundle.json.",
-      "request": "Follow HANDOFF.md for this brief. Preserve source labels on sketch notes. Ask the relevant role about unclear steps. Return process-bundle.json and diagram.mmd when ready.",
-      "result": "Updated process-bundle.json and matching diagram.mmd when ready. Otherwise identify the next question. A person reviews the import in Guided intake."
+      "request": "Follow HANDOFF.md and its worksheets. Keep sketch labels and ask the relevant role about gaps. Check readiness for my question and choose a view. Return process-bundle.json. Add diagram.mmd only for a supported BPMN view. Otherwise preserve the source and explain the next question or alternative.",
+      "result": "Review the updated bundle in Guided intake. If supplied, diagram.mmd must match the source in the bundle."
     },
     {
       "id": "session",
@@ -50,9 +50,9 @@
     {
       "id": "record",
       "label": "Draw a process record",
-      "input": "A reviewed PNS.md process record and the okhp3-visual-process-modeling skill folder.",
-      "request": "Use okhp3-visual-process-modeling to draw this record. Preserve activity IDs and list any missing links between the narrative and the diagram.",
-      "result": "Diagram source, activity mapping and unresolved omissions. Trace each branch back to its record."
+      "input": "A reviewed pns.yaml process record, the reader's question and the okhp3-visual-process-modeling skill folder.",
+      "request": "Use the readiness checklist and diagram type picker in okhp3-visual-process-modeling. Draw a supported BPMN view only after validation. Preserve activity IDs and list missing links.",
+      "result": "Expect a diagram with activity mappings, a question about missing evidence or a recommendation for a different view."
     }
   ]
 }

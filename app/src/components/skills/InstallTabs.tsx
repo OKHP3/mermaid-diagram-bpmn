@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Copy, Check } from "lucide-react";
+import worksheets from "@/data/process-worksheets.json";
 
 interface InstallTabsProps {
   skillId: string;
@@ -45,7 +46,13 @@ export function InstallTabs({ skillId }: InstallTabsProps) {
   const [copied, setCopied] = useState(false);
 
   const active = PLATFORMS.find((p) => p.id === activeTab) ?? PLATFORMS[0];
-  const code = active.code(skillId);
+  const folder = active.id === "copilot" ? ".github/copilot-instructions" : "skills";
+  const references = Object.values(worksheets).filter(sheet => sheet.skill === skillId);
+  const code = [active.code(skillId), ...references.map(({ file }) => {
+    if (active.id === "manual") return `# Save ${file} in skills/${skillId}/references/`;
+    const dir = `${folder}/${skillId}/references`;
+    return `mkdir -p ${dir} && curl -fsSL -o ${dir}/${file} ${GITHUB_RAW}/${skillId}/references/${file}`;
+  })].join("\n");
 
   async function handleCopy() {
     await navigator.clipboard.writeText(code);

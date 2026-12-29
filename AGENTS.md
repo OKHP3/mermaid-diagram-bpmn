@@ -45,6 +45,12 @@ Mermaid 13. Version 0.1.1 uses the earlier Mermaid API and fails on Mermaid 13.
   source and a reported review. Skills execute in the user's agent environment,
   not in the browser. See `docs/guided-process-intake.md` for import, recovery,
   handoff packaging and verification boundaries.
+- Guided intake worksheets use the four Markdown references listed in
+  `app/src/data/process-worksheets.json`. Edit the originals in the interview
+  and visual modeling skills. Keep their downloads, the blank fillable PDF,
+  the suite ZIP and all four agent handoffs aligned. Only explicit additions
+  enter `scope.evidence` or `pir.open_questions`. Worksheet decisions never
+  set computed scores or grant approval.
 - Transcript sessions at `/sessions` retain source revisions in tab memory,
   prepare external-agent handoffs, and require claim-level evidence review before
   applying candidate changes. See `docs/transcript-sessions.md`. Phase 4B supports

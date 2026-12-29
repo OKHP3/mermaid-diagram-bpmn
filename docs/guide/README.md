@@ -22,7 +22,7 @@ Three parts work together. You can use any one of them alone.
 ```mermaid
 flowchart LR
   subgraph capture["1. Capture (BP-SKILL agent skills)"]
-    brief["Brief and interviews"] --> pns["Process record<br/>PNS.md"]
+    brief["Brief and interviews"] --> pns["Process record<br/>pns.yaml"]
   end
   subgraph draw["2. Draw (bpmn-beta syntax)"]
     source["Diagram text<br/>.mmd"]

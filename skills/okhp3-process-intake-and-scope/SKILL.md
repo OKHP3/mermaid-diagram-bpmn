@@ -126,7 +126,12 @@ Ask: *"Which systems or tools are used?"* and *"Are there any checkpoints, appro
 
 ### Stage 9: Open Questions
 
-Record all unresolved gaps as `open_questions`: do not assume answers.
+Record each unresolved gap in `open_questions`. Keep existing IDs and mark
+uncertain claims as unknown. In Guided intake, use one plain text question
+per entry. With a PIR in hand, use the interview prompt and open questions
+template in `okhp3-elicitation-interviews` to check one case with each role.
+Keep the investigation notes separate. Carry only approved evidence into
+the scope statement and revisit unresolved questions at handoff.
 
 ---
 
