@@ -97,7 +97,7 @@ A step without a decision is followed by the next one listed. Where that is not 
 
 ### 10. open_questions
 
-`{ id, question, owner_role_id, target_resolution_date }`. Record gaps: do not invent content.
+`{ id, question, owner_role_id, target_resolution_date }`. Record gaps: do not invent content. Add `must_resolve_before_publish: true` when the process cannot be published without the answer, and `resolved: true` once a named source has answered it.
 
 ### 11. babok_core_concepts
 
@@ -123,7 +123,7 @@ One YAML document with every section as a top-level key, beside `pns_version`, `
 
 | Rule | Severity | Description |
 |---|---|---|
-| V1 | error | Required top-level fields including `department`, valid status, ≥4 babok_core_concepts, 13 sections, all seven `process_box` fields populated, at least 3 activities with unique IDs and at least one role with a unique ID |
+| V1 | error | Required top-level fields including `department`, valid status, ≥4 babok_core_concepts, 13 sections, all seven `process_box` fields populated, at least 3 activities with unique IDs and at least one role with a unique ID. An unresolved question marked `must_resolve_before_publish` is a warning here and blocks publication |
 | V2 | error | Every activity has non-empty description + actor_role_id; every business rule has non-empty source |
 | V3 | error | Every RACI entry has exactly one Accountable and at least one Responsible; every activity has one RACI entry; every activity and role that any section references exists |
 | V4 | warning | Activity descriptions containing semicolons, >200 chars, or starting with subordinate conjunctions |
@@ -170,7 +170,7 @@ Execute in order:
 7. Define KPIs: at least one KPI with formula and data_source per core process objective
 8. Add controls: map applicable compliance standards to activities
 9. Anchor CCM: populate all 6 babok_core_concepts fields
-10. Record open questions: do not invent content
+10. Record open questions: do not invent content. Mark the ones that must be answered before publication
 11. Validate: run `scripts/validate-pns.mjs`; fix all errors before continuing
 12. Score: run `scripts/score-pns-quality.mjs`; ensure score ≥75 before handoff
 
