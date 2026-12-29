@@ -192,6 +192,8 @@ Prepare for external contribution and Mermaid engagement.
 - [x] Package published to npm at `@okhp3/mermaid-diagram-bpmn`
   _Published 2026-08-06: `@okhp3/mermaid-diagram-bpmn@0.1.1` — exports map (ESM + CJS + types), `files` allowlist, `sideEffects: false`. Smoke test (12/12) CI-gated in `publish-npm.yml`. Confirmed live: `npm view @okhp3/mermaid-diagram-bpmn` returns `0.1.1`._
   _Warning (2026-12-23): the published `@okhp3/mermaid-diagram-bpmn@0.1.1` does not work on Mermaid 13 (`plugin.parse is not a function`), though npm installs it without a warning. Version 0.2.0 replaces it._
+  _Published 2026-12-27: [plugin 0.2.0 on npm](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn/v/0.2.0)
+  requires Mermaid 13. See the [GitHub release](https://github.com/OKHP3/mermaid-diagram-bpmn/releases/tag/v0.2.0)._
 - [x] Works when loaded from a browser CDN via native ESM against the tested Mermaid build
   _Current source pair `mermaid@13.0.0` + `@okhp3/mermaid-diagram-bpmn@0.2.0` uses the locally built module in `app/public/browser-cdn-example.html`. The npm 0.1.1 release requires a legacy host. See `docs/mermaid-compatibility.md` for evidence._
 - [x] At least 3 illustrative real-world process examples contributed (not purchase-approval)

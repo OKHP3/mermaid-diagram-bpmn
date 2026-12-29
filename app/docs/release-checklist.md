@@ -10,7 +10,7 @@ Use this checklist before tagging and deploying any release.
 - [ ] No full BPMN 2.0 compliance claimed anywhere in UI or docs
 - [ ] DSL keyword `bpmn-beta` used consistently — not `bpmn` (without beta)
 - [ ] Public title is "BPMN for Mermaid" — not "bpmn-beta tool" in any user-facing copy
-- [ ] Status ribbon present on Home page until npm package ships
+- [ ] The Home page status ribbon reflects the prototype status, and the plugin guidance matches the npm release and its Mermaid compatibility
 
 ---
 
