@@ -8,6 +8,8 @@
 - All required top-level fields present: `pns_version`, `process_id`, `process_name`, `process_owner`, `department`, `status`, `pir_ref`
 - `status` is one of the 9 valid lifecycle states
 - All 13 section keys present in the YAML body
+- `process_box` has nonblank text for `trigger`, `criteria`, `resources`, `responsibilities` and `risks`
+- `process_box.inputs` and `process_box.outputs` are nonempty lists. Each entry is a nonblank name or a record with a nonblank `name`.
 - `babok_core_concepts` has at least 4 fields populated with ≥20 characters each
 
 **Remediation:** Add missing fields or populate sparse `babok_core_concepts` entries.
