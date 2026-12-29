@@ -44,6 +44,14 @@ s --> credit --> ship --> e
 `;
 
 describe('folding', () => {
+  it('lets the reader decide over the text and the depth, one sub-process at a time', () => {
+    const db = parse(`${ORDER}credit@{ view: collapsed }`);
+    const drawn = (options: Parameters<typeof fold>[1]) => ids(fold(db, options)).join(' ');
+    expect(drawn({ reader: new Map([['credit', 'expanded'], ['ship', 'collapsed']]) })).toBe('s credit c1 review r1 r2 c2 ship e');
+    expect(drawn({ depth: 0, views: false, reader: new Map([['credit', 'expanded']]) })).toBe('s credit c1 review c2 ship e');
+    expect(ids(fold(parse(ORDER), { reader: new Map([['review', 'collapsed']]) }))).not.toContain('r2');
+  });
+
   it('leaves a diagram alone that has nothing to fold', () => {
     const db = parse(ORDER);
     expect(fold(db)).toBe(db);

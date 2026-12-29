@@ -96,6 +96,21 @@ As a module, `dist/index.mjs` is one file without imports. You can serve a copy 
 </script>
 ```
 
+### Let readers open and close sub-processes
+
+**Not published yet.** This comes in the version after 0.3.0.
+
+```js
+import { bpmnFolding } from '@okhp3/mermaid-diagram-bpmn/folding';
+
+await mermaid.registerPlugins([bpmnPlugin, bpmnFolding]);
+await mermaid.run();
+```
+
+A folded sub-process opens with a click, Enter or Space, one level at a time. The minus on its corner closes it.
+Your text does not change. It works with `mermaid.run()` and `mermaid.mount()`, and with the lazy entry too. The
+script tag above brings it along. Set `bpmn: { foldToggle: false }` to switch it off.
+
 ### On the command line, and in CI
 
 Mermaid's own command line loads the package by name:

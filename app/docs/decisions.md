@@ -435,9 +435,44 @@ the stages 1,208.
 5. **What a page leaves out.** Messages and associations from inside a sub-process to elements outside it are not
    on its page. They are on the page around it, at the border of the folded sub-process.
 
-**What this is not:** a click. The drawing carries what a click needs, but opening a sub-process in the page
-belongs to Mermaid's interactions plugin, which reads flowcharts only today.
+**What this is not:** a click. The drawing carries what a click needs. Opening a sub-process in the page came
+later, with DEC-034.
 
 **Consequence:** two things that were errors now draw, and no valid file changes. The proposal for Mermaid itself
 ([#9252](https://github.com/mermaid-js/mermaid/issues/9252)) lets only pools, lanes and groups hold elements, so
 these files do not draw there yet.
+
+---
+
+## DEC-034: A reader opens and closes a sub-process in the page
+
+**Status:** Accepted (2026-12-29)
+
+A folded sub-process or call opens with a click, Enter or Space, and a minus on the corner of an open one closes
+it. It is on wherever `bpmnFolding` is registered. `foldToggle: false` switches it off.
+
+**Rationale:** A folded box that does not open is a dead end. We ask Mermaid for the same behavior in flowcharts
+([#5508](https://github.com/mermaid-js/mermaid/issues/5508),
+[#9593](https://github.com/mermaid-js/mermaid/pull/9593)), so this project has to live with it first.
+
+1. **An extension of its own.** Mermaid's diagram plugins make a picture and never meet the page. An extension
+   does. It has its own entry of under 2 kB, `/folding`, so a page can use it with the lazy entry, and a command
+   line or a server does not carry it. The script tag registers both.
+2. **A click writes the author's statement.** It adds `id@{ view: expanded }` to the text that is drawn and asks
+   Mermaid to draw it again, as #9593 does for flowcharts. There is one meaning of folding, whoever asks for it.
+   The source in the page and in the editor stays as it was.
+3. **One level at a time.** Opening a sub-process leaves its neighbors alone, and what is folded inside it stays
+   folded. Closing and opening it again brings back what was open inside.
+4. **The whole folded box is the button, but only the minus of an open one.** A click among the steps of an open
+   sub-process should not close it. The minus stands on the corner, in the margin that names and contents keep free.
+5. **For everyone.** Each control is a button with a name and an expanded or collapsed state, the keyboard stays at
+   the control after the drawing changes, and a frame shows where it is.
+6. **Clicks during a drawing count.** They are kept and drawn next, so a fast reader loses none.
+7. **The marks are ours.** The plugin writes the classes `bpmn-folded` and `bpmn-unfolded` on what can open.
+   BPMN text has no classes of its own, so nothing an author writes can be mistaken for them.
+
+**What this is not:** a sub-process in a BPMN diagram that stands inside another Mermaid diagram does not open.
+Mermaid has no way to draw the inner one again. `mermaid.render()` returns a picture, which does not open either.
+Use `run()` or `mount()`.
+
+**Consequence:** if Mermaid's own interactions learn to fold other diagrams, this extension gives way to them.

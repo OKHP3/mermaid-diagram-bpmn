@@ -16,6 +16,7 @@
       }
       #output { margin-top: 1rem; overflow: auto; }
       #output svg { max-width: 100%; height: auto; }
+      #folding { margin-top: 1rem; overflow: auto; }
     </style>
   </head>
   <body>
@@ -24,6 +25,11 @@
     <p><a href="./bpmn-plugin.mjs" download>Download the BPMN plugin ES module</a></p>
     <div id="status" data-state="loading" role="status" aria-live="polite">Loading Mermaid and bpmn-beta…</div>
     <div id="output" aria-label="Rendered BPMN diagram"></div>
+    <h2>Levels of detail</h2>
+    <p>Open a box with a plus by a click, or with the Tab key and Enter. The minus closes it again.
+      The text of the process does not change.</p>
+    <p><a href="./bpmn-folding.mjs" download>Download the folding ES module</a></p>
+    <div id="folding" aria-label="BPMN diagram that opens and closes"></div>
     <script type="module">
       const MERMAID_URL = "https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.esm.min.mjs";
       const PLUGIN_URL = "./bpmn-plugin.mjs";
@@ -39,21 +45,45 @@ s1 --> t1
 t1 --> g1
 g1 --> e1: "yes"
 g1 --> e2: "no"`;
+      const FOLDING_URL = "./bpmn-folding.mjs";
+      const LEVELS = `bpmn-beta
+accTitle: Order with a credit check
+accDescr: An order arrives, its credit is checked, and it ships. The check opens into its steps.
+start s1 "Order arrives"
+subprocess credit "Check credit" {
+  start c1
+  task:rule c2 "Compare with the limit"
+  subprocess review "Review the account" {
+    task:user r1 "Read the history"
+    task:user r2 "Write a recommendation"
+    r1 --> r2
+  }
+  end c3
+  c1 --> c2 --> review --> c3
+}
+task:user t1 "Ship the order"
+end e1 "Shipped"
+s1 --> credit --> t1 --> e1
+credit@{ view: collapsed }
+review@{ view: collapsed }`;
 
       const status = document.querySelector("#status");
       const output = document.querySelector("#output");
       try {
-        const [{ default: mermaid }, { bpmnPlugin, MERMAID_VERSION_TARGET }] = await Promise.all([
+        const [{ default: mermaid }, { bpmnPlugin, MERMAID_VERSION_TARGET }, { bpmnFolding }] = await Promise.all([
           import(MERMAID_URL),
           import(PLUGIN_URL),
+          import(FOLDING_URL),
         ]);
         if (!MERMAID_URL.includes(`/mermaid@${MERMAID_VERSION_TARGET}/`)) {
           throw new Error(`The BPMN plugin targets Mermaid ${MERMAID_VERSION_TARGET}`);
         }
         mermaid.initialize({ startOnLoad: false, securityLevel: "strict" });
-        await mermaid.registerPlugins([bpmnPlugin]);
+        await mermaid.registerPlugins([bpmnPlugin, bpmnFolding]);
         const { svg } = await mermaid.render("browser-cdn-bpmn", SOURCE);
         output.innerHTML = svg;
+        // mount() can draw an element again, which a click needs. render() only returns a picture.
+        await mermaid.mount(document.querySelector("#folding"), LEVELS).ready;
         status.dataset.state = "ok";
         status.textContent = "Rendered with mermaid@13.0.0, the source-built BPMN plugin, and strict security.";
       } catch (error) {

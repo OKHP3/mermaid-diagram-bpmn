@@ -23,6 +23,7 @@ import {
 } from "@/lib/url-share";
 import { diagnose } from "@/lib/bpmn-diagnose";
 import type { Problem } from "@/lib/bpmn-diagnose";
+import type { BpmnView } from "@/lib/bpmn-db";
 import { fold } from "@/lib/bpmn-fold";
 import { diagramBaseName } from "@/lib/download-name";
 import { drawInCells } from "@/lib/bpmn-ascii";
@@ -112,6 +113,8 @@ export default function Playground({ processSession }: { processSession?: { sour
   // What to look at: the whole process or one sub-process, and how many levels of it. The source keeps all of them.
   const [pageId, setPageId] = useState("");
   const [depth, setDepth] = useState<number | null>(null);
+  // What the reader opened or closed in the drawing. The source does not change.
+  const [views, setViews] = useState<ReadonlyMap<string, BpmnView>>(() => new Map());
   const page = pages.find(({ id }) => id === pageId);
   const deepest = page ? page.levels : levels;
   const focus = page?.id;
@@ -155,7 +158,7 @@ export default function Playground({ processSession }: { processSession?: { sour
         svg.setAttribute("viewBox", `${bounds.x - padding} ${bounds.y - padding} ${bounds.width + padding * 2} ${bounds.height + padding * 2}`);
       }
     } catch { /* Hidden SVGs can lack geometry; retain the renderer viewport. */ }
-  }, [drawn, workspaceView, focus, shownDepth]);
+  }, [drawn, workspaceView, focus, shownDepth, views]);
 
   const activeExampleDef = BPMN_EXAMPLES.find(e => e.id === activeExample);
 
@@ -219,6 +222,7 @@ export default function Playground({ processSession }: { processSession?: { sour
   const [isDragging, setIsDragging] = useState(false);
   const canvasRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{ mx: number; my: number; tx: number; ty: number } | null>(null);
+  const draggedRef = useRef(false);
 
   // Ref kept in sync with viewState on every render — lets native event handlers
   // read current tx/ty without going stale inside a useEffect closure.
@@ -362,6 +366,7 @@ export default function Playground({ processSession }: { processSession?: { sour
     if (e.button !== 0) return;
     setIsDragging(true);
     dragRef.current = { mx: e.clientX, my: e.clientY, tx: viewState.tx, ty: viewState.ty };
+    draggedRef.current = false;
   }
 
   function handleMouseMove(e: React.MouseEvent) {
@@ -369,6 +374,7 @@ export default function Playground({ processSession }: { processSession?: { sour
     const { mx, my, tx: originTx, ty: originTy } = dragRef.current;
     const dx = e.clientX - mx;
     const dy = e.clientY - my;
+    if (Math.hypot(dx, dy) > 4) draggedRef.current = true;
     setViewState(vs => ({ ...vs, tx: originTx + dx, ty: originTy + dy }));
   }
 
@@ -436,7 +442,12 @@ export default function Playground({ processSession }: { processSession?: { sour
 
   function showPage(id: string) {
     setPageId(id);
-    setDepth(null);
+    showDepth(null);
+  }
+
+  function showDepth(levels: number | null) {
+    setDepth(levels);
+    setViews(new Map());
     resetView();
   }
 
@@ -560,7 +571,12 @@ export default function Playground({ processSession }: { processSession?: { sour
     // Vector editors do not resolve those variables, so replace all SVG styles
     // with a concrete light-palette theme before serializing.
     const exportSvg = svgEl.cloneNode(true) as SVGSVGElement;
-    exportSvg.querySelectorAll("style").forEach(style => style.remove());
+    exportSvg.querySelectorAll("style, .bpmn-fold-control, .bpmn-fold-ring").forEach(element => element.remove());
+    // Nothing opens in a file, so nothing in it is a button.
+    exportSvg.querySelectorAll("[aria-expanded]").forEach(element => {
+      ["aria-expanded", "tabindex", "style"].forEach(name => element.removeAttribute(name));
+      element.setAttribute("role", "group");
+    });
     const svgNamespace = "http://www.w3.org/2000/svg";
     const defs = exportSvg.querySelector("defs")
       ?? document.createElementNS(svgNamespace, "defs");
@@ -591,7 +607,7 @@ export default function Playground({ processSession }: { processSession?: { sour
   /** The drawing in character cells, for places that show plain text only. */
   async function handleCopyDrawing() {
     if (textTimeoutRef.current) clearTimeout(textTimeoutRef.current);
-    const db = fold(parseSource(source).db, { focus, depth: shownDepth, views: shownDepth === undefined });
+    const db = fold(parseSource(source).db, { focus, depth: shownDepth, views: shownDepth === undefined, reader: views });
     const drawing = drawInCells(db, layoutGraph(db));
     let copied = false;
     try {
@@ -1050,9 +1066,10 @@ export default function Playground({ processSession }: { processSession?: { sour
                 {deepest > 0 && (
                   <label>Open
                     <select
-                      data-testid="select-depth" value={shownDepth ?? ""}
-                      onChange={event => { setDepth(event.target.value === "" ? null : Number(event.target.value)); resetView(); }}
+                      data-testid="select-depth" value={views.size ? "own" : shownDepth ?? ""}
+                      onChange={event => showDepth(event.target.value === "" ? null : Number(event.target.value))}
                     >
+                      {views.size > 0 && <option value="own" disabled>Your choice</option>}
                       <option value="">As written</option>
                       {Array.from({ length: deepest + 1 }, (_, level) => (
                         <option key={level} value={level}>{level === 0 ? "Nothing" : level === deepest ? "Everything" : level === 1 ? "1 level" : `${level} levels`}</option>
@@ -1111,6 +1128,8 @@ export default function Playground({ processSession }: { processSession?: { sour
             onMouseMove={handleMouseMove}
             onMouseUp={handlePanEnd}
             onMouseLeave={handlePanEnd}
+            // A drag that ends on a sub-process moves the canvas. It does not open the sub-process.
+            onClickCapture={event => { if (draggedRef.current && event.detail > 0) event.stopPropagation(); }}
             data-testid="div-diagram-preview"
           >
             <div
@@ -1122,7 +1141,12 @@ export default function Playground({ processSession }: { processSession?: { sour
               }}
             >
               <div ref={svgContainerRef} className="workbench-renderer" style={{ width: "100%", height: "100%", opacity: hasErrors ? 0.5 : undefined }}>
-                {drawn !== null && <BpmnRenderer source={drawn} depth={shownDepth} focus={focus} />}
+                {drawn !== null && (
+                  <BpmnRenderer
+                    source={drawn} depth={shownDepth} focus={focus} views={views}
+                    onFold={(id, view) => setViews(new Map([...views, [id, view]]))}
+                  />
+                )}
               </div>
             </div>
 
@@ -1137,7 +1161,7 @@ export default function Playground({ processSession }: { processSession?: { sour
               className="absolute bottom-2 right-3 text-xs text-muted-foreground font-mono pointer-events-none select-none"
               data-testid="canvas-hint"
             >
-              scroll to zoom · drag or touch to pan · +/− keys
+              {pages.length > 0 && "+ and − boxes open and close · "}scroll to zoom · drag or touch to pan · +/− keys
             </div>
           </div>
         </div>

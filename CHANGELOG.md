@@ -9,6 +9,14 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
+### Added
+
+- **Open and close sub-processes in the page** (DEC-034), with a click, Enter or Space. Register `bpmnFolding` from
+  `@okhp3/mermaid-diagram-bpmn/folding` beside the plugin. The script tag brings it along. Screen readers hear a
+  button that is expanded or collapsed. The text of the diagram does not change, and `bpmn: { foldToggle: false }`
+  switches it off.
+- The same in the playground, where a click on a folded box opens it and the minus on its corner closes it.
+
 ---
 
 ## [0.3.0] - 2026-12-29

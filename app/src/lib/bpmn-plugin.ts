@@ -19,6 +19,7 @@ import type { BpmnLayout } from './bpmn-layout.js';
 import { drawInCells, printable } from './bpmn-ascii.js';
 import { PAINT, buildScene, nodeName } from './bpmn-scene.js';
 import type { Ink, Prim, SceneItem } from './bpmn-scene.js';
+import { FOLD_CLASS } from './bpmn-shapes.js';
 
 export const MERMAID_VERSION_TARGET = '13.0.0';
 
@@ -50,6 +51,8 @@ export interface BpmnConfig {
   depth?: number;
   /** The id of a sub-process or call to draw as a page of its own. */
   focus?: string;
+  /** Whether a reader can open and close sub-processes in the page, where `bpmnFolding` is registered. Default true. */
+  foldToggle?: boolean;
 }
 
 type Plugin = DiagramPlugin<BpmnModel, BpmnLayout>;
@@ -255,7 +258,7 @@ const render: Plugin['render'] = (full, layout, ctx, w) => {
   const kinds = new Map(model.flows.map(flow => [flow.id, flow.kind as string]));
   for (const item of scene.items) {
     const type = item.kind === 'node' ? types.get(item.id) : item.kind === 'flow' ? kinds.get(item.id) : item.kind;
-    w.open('g', { 'data-id': item.id, 'data-ast': item.kind === 'title' ? undefined : `${type}:${item.id}`, role: item.name ? 'img' : undefined, 'aria-label': item.name || undefined });
+    w.open('g', { class: item.view && FOLD_CLASS[item.view], 'data-id': item.id, 'data-ast': item.kind === 'title' ? undefined : `${type}:${item.id}`, role: item.name ? 'img' : undefined, 'aria-label': item.name || undefined });
     for (const prim of item.prims) draw(w, prim, inks, fontSize / 13, item.kind);
     w.close();
   }

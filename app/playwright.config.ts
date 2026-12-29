@@ -5,6 +5,7 @@
  *
  * Covers browser spec files:
  *   - e2e/host-demo.spec.ts               — mermaid.registerPlugins() integration
+ *   - e2e/folding.spec.ts               — opening and closing sub-processes by pointer and keyboard
  *   - e2e/playground-error-highlight.spec.ts — Playground source diagnostics and compressed URL fallback
  *   - e2e/url-sharing.spec.ts             — canonical and custom Playground shared URLs
  *   - e2e/lint-warnings.spec.ts           — Playground advisory-warning rendering

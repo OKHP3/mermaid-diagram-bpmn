@@ -6,14 +6,25 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 
-const browserPluginFile = "bpmn-plugin.mjs";
-
-async function buildBrowserPlugin(): Promise<string> {
-  const result = await build({
+/** The plugin and its folding extension, as files that a page can load without a bundler. */
+const browserModules: Record<string, () => ReturnType<typeof build>> = {
+  "bpmn-plugin.mjs": () => build({
     configFile: path.resolve(import.meta.dirname, "../lib/bpmn-plugin/vite.config.ts"),
     logLevel: "warn",
     build: { write: false },
-  });
+  }),
+  "bpmn-folding.mjs": () => build({
+    configFile: false,
+    logLevel: "warn",
+    build: {
+      write: false,
+      lib: { entry: path.resolve(import.meta.dirname, "../lib/bpmn-plugin/src/folding.ts"), formats: ["es"], fileName: () => "index.mjs" },
+    },
+  }),
+};
+
+async function buildBrowserModule(name: string): Promise<string> {
+  const result = await browserModules[name]();
   const bundle = (Array.isArray(result) ? result : [result]).find(
     (output) => "output" in output && output.output.some((file) => file.fileName === "index.mjs"),
   );
@@ -23,22 +34,23 @@ async function buildBrowserPlugin(): Promise<string> {
       return entry.code;
     }
   }
-  throw new Error("Expected one self-contained BPMN plugin ES module");
+  throw new Error(`Expected one self-contained ES module for ${name}`);
 }
 
 function browserPluginAsset(): Plugin {
   return {
     name: "bpmn-browser-plugin-asset",
     configureServer(server) {
-      const modulePath = `${server.config.base}${browserPluginFile}`;
       server.middlewares.use(async (request, response, next) => {
-        if (request.url?.split("?")[0] !== modulePath || !["GET", "HEAD"].includes(request.method ?? "")) {
+        const pathname = request.url?.split("?")[0];
+        const name = Object.keys(browserModules).find((file) => pathname === `${server.config.base}${file}`);
+        if (!name || !["GET", "HEAD"].includes(request.method ?? "")) {
           next();
           return;
         }
 
         try {
-          const source = await buildBrowserPlugin();
+          const source = await buildBrowserModule(name);
           response.setHeader("Content-Type", "application/javascript; charset=utf-8");
           response.setHeader("Cache-Control", "no-store");
           response.end(source);
@@ -48,7 +60,9 @@ function browserPluginAsset(): Plugin {
       });
     },
     async generateBundle() {
-      this.emitFile({ type: "asset", fileName: browserPluginFile, source: await buildBrowserPlugin() });
+      for (const fileName of Object.keys(browserModules)) {
+        this.emitFile({ type: "asset", fileName, source: await buildBrowserModule(fileName) });
+      }
     },
   };
 }
