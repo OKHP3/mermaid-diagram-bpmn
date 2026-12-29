@@ -16,6 +16,10 @@ test('coordinates future major pins and keeps historical evidence untouched', ()
   const plan = synchronizationPlan(candidateRead);
   assert.match(plan.get('app/src/lib/bpmn-plugin.ts'), /MERMAID_VERSION_TARGET = '14\.2\.0'/);
   assert.match(plan.get('app/public/browser-cdn-example.html'), /mermaid@14\.2\.0/);
+  const installation = plan.get('app/src/pages/PluginInstallation.tsx');
+  assert.match(installation, /const PUBLISHED_MERMAID_VERSION = "13\.0\.0"/);
+  assert.match(installation, /npm install --save-exact mermaid@14\.2\.0/);
+  assert.match(installation, /mermaid@14\.2\.0\/dist\/mermaid\.esm\.min\.mjs/);
   assert.equal(JSON.parse(plan.get('fixtures/plugin-smoke/package.json')).dependencies.mermaid, '14.2.0');
   assert.equal(JSON.parse(plan.get('lib/bpmn-plugin/package.json')).peerDependencies.mermaid, '^14.2.0');
   for (const file of ['docs/mermaid-compatibility.md', 'app/docs/competitive-landscape.md']) {

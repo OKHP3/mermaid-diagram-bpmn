@@ -5,6 +5,7 @@ import { trackEvent } from "@/lib/analytics";
 import releaseManifest from "../../public/release-manifest.json";
 
 // ── npm publication status ────────────────────────────────────────────────────
+const PUBLISHED_MERMAID_VERSION = "13.0.0";
 const PUBLISHED_NPM_VERSION = "0.2.0";
 const LEGACY_NPM_VERSION = "0.1.1";
 const LEGACY_MERMAID_VERSION = "12.4.1";
@@ -148,7 +149,7 @@ export default function PluginInstallation() {
       <Section title="Install" testId="section-install">
         <CodeBlock
           testId="code-install"
-          code={`npm install mermaid@13.0.0 @okhp3/mermaid-diagram-bpmn@${PUBLISHED_NPM_VERSION}`}
+          code={`npm install mermaid@${PUBLISHED_MERMAID_VERSION} @okhp3/mermaid-diagram-bpmn@${PUBLISHED_NPM_VERSION}`}
           onCopy={() => trackEvent("plugin-copy")}
         />
 
@@ -311,7 +312,7 @@ await mermaid.registerPlugins([bpmnLazy]);`}
         <CodeBlock
           language="html"
           testId="code-script-tag"
-          code={`<script src="https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.min.js"></script>
+          code={`<script src="https://cdn.jsdelivr.net/npm/mermaid@${PUBLISHED_MERMAID_VERSION}/dist/mermaid.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@okhp3/mermaid-diagram-bpmn@${PUBLISHED_NPM_VERSION}"></script>
 <pre class="mermaid">bpmn-beta
 start s1 "Begin"
@@ -386,7 +387,7 @@ console.log(MERMAID_VERSION_TARGET); // '${MERMAID_VERSION_TARGET}'`}
             <tbody>
               <tr className="border-t border-border">
                 <td className="px-4 py-2.5 text-foreground">{PUBLISHED_NPM_VERSION}</td>
-                <td className="px-4 py-2.5 text-foreground">mermaid@13.0.0</td>
+                <td className="px-4 py-2.5 text-foreground">mermaid@{PUBLISHED_MERMAID_VERSION}</td>
                 <td className="px-4 py-2.5 text-emerald-800 dark:text-emerald-400 text-xs">Published on npm</td>
               </tr>
               <tr className="border-t border-border">
