@@ -16,7 +16,7 @@ Provides the geographic and jurisdictional context that skills use to apply corr
 | Field | Type | Description |
 |---|---|---|
 | `primary_jurisdiction` | string | ISO 3166-1 alpha-2 country code (e.g. `US`, `DE`, `GB`, `CA`) |
-| `currency` | string | ISO 4217 currency code (e.g. `USD`, `EUR`, `GBP`) |
+| `currency` | string | ISO 4217 currency code. The examples use `USD` for US dollars. |
 | `date_format` | string | One of: `ISO8601` (YYYY-MM-DD), `US` (MM/DD/YYYY), `EU` (DD/MM/YYYY) |
 
 ### Optional Fields
@@ -36,7 +36,7 @@ Skills use this file to:
 - Include appropriate `controls_and_compliance` entries for data privacy (e.g. GDPR consent requirements)
 - Warn when a process step implies cross-border data transfer without a stated legal basis
 
-If absent, skills use ISO 8601 dates, generic currency references, and do not apply jurisdiction-specific compliance warnings.
+Without a regional context, use ISO 8601 dates and US dollars (`USD`) for example amounts such as $200 and $5,000. Preserve the currency of supplied records. Omit jurisdiction-specific compliance warnings when the jurisdiction is unknown.
 
 ### Validation Rules
 

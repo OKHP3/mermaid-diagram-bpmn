@@ -156,7 +156,7 @@ Complete the variable files in this order. Each file you complete unlocks more c
 |---|---|---|---|
 | `primary_jurisdiction` | string | ISO 3166-1 alpha-2 country code | `"AU"` |
 | `date_format` | string | Date format preference | `"DD/MM/YYYY"` |
-| `currency` | string | ISO 4217 currency code | `"AUD"` |
+| `currency` | string | ISO 4217 currency code | `"USD"` (US dollars) |
 
 **Optional fields:**
 
@@ -166,6 +166,8 @@ Complete the variable files in this order. Each file you complete unlocks more c
 | `language_variants` | object | Terminology differences by region | `{AU: {color: "colour"}, US: {color: "color"}}` |
 | `compliance_frameworks` | array | Jurisdiction-specific frameworks | `["Privacy Act 1988", "ASIC RG 271"]` |
 | `timezone` | string | IANA timezone | `"Australia/Sydney"` |
+
+The [regional context template](../context/regional-context.md) uses US dollars for examples, including cross-border scenarios. Write $200 and $5,000 in prose and use `USD` in the currency field. Preserve the original currency when documenting a supplied record.
 
 **Which skills read it:** Skills 11, 12, 15.
 

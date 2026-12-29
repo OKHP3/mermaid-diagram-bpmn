@@ -59,7 +59,7 @@ Focus: qualification criteria, compliance blockers, exception paths (failed vend
 `- No documented scoring rubric for RFI responses; Procurement Manager scores subjectively
 - Legal requires a GDPR data processing agreement (DPA) if vendor processes any personal data
   — not always triggered; currently identified case-by-case with no formal decision rule
-- Finance solvency check: Dun & Bradstreet report required for orders > £50k; currently ad-hoc
+- Finance solvency check: Dun & Bradstreet report required for orders > $50,000; currently ad-hoc
 - 2 past vendors onboarded without signed agreements (informal LOI used instead)
 Open question: Who has authority to approve a vendor with a borderline compliance score?`,
   },
@@ -138,7 +138,7 @@ GAP-02 [HIGH]   Supplier agreement bypassed in 2 historical cases
 GAP-03 [MEDIUM] GDPR DPA trigger rule is undefined
   If vendor processes personal data and no DPA is issued, the company breaches UK GDPR Art. 28.
 GAP-04 [MEDIUM] Solvency check threshold not documented
-  D&B report required "for orders > £50k" per Finance — but no policy document exists.
+  D&B report required "for orders > $50,000" per Finance — but no policy document exists.
 GAP-05 [LOW]    Vendor record creation in SAP is not linked to agreement signing
   ERP admin can activate a vendor before a signed agreement is received.`,
   },
@@ -160,7 +160,7 @@ FS-02: Agreement gate — SAP vendor master activation blocked by system until D
   agreement status = "fully executed"; removes the informal LOI exception path.
 FS-03: DPA decision rule — new decision table triggers DPA requirement if vendor handles
   any employee, customer, or operational personal data (formal Yes/No field added to RFI).
-FS-04: Solvency threshold formalised — D&B report mandatory for order value >= £50k;
+FS-04: Solvency threshold formalised — D&B report mandatory for order value >= $50,000;
   added as a step in the scoring phase, linked to Finance workflow in SAP.
 Delta: +1 decision gateway (scoring threshold); 1 system gate (DocuSign-SAP integration); 1 new step (DPA trigger check).`,
   },
@@ -231,7 +231,7 @@ KPI-03  Agreement-before-PO rate       target 100%                              
 KPI-04  DPA coverage rate              target 100% of in-scope vendors                       measured quarterly
 CTL-01  Scoring rubric gate            mandatory before Procurement Manager review            blocks act-006
 CTL-02  DocuSign agreement status      SAP activation blocked until "fully executed"          system gate
-CTL-03  D&B solvency report            mandatory for vendor orders >= £50k                   blocks PO issuance
+CTL-03  D&B solvency report            mandatory for vendor orders >= $50,000                blocks PO issuance
 CTL-04  DPA trigger check              mandatory field in RFI; Legal notified if triggered    blocks act-007`,
   },
   {
