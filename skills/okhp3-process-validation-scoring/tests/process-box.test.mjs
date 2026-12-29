@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { recordVerdict, runValidationSuite } from '../scripts/run-validation-suite.mjs';
+import { parseYaml } from '../scripts/parse-yaml-minimal.mjs';
+import { toYaml } from '../scripts/write-yaml-minimal.mjs';
+
+const actors = [
+  { role_id: 'member', role_name: 'Member', type: 'initiator' },
+  { role_id: 'clerk', role_name: 'Clerk', type: 'performer' },
+];
+const steps = ['Request a book', 'Check the account', 'Record the loan'].map((description, i) =>
+  ({ id: 'step-' + i, description, actor_role_id: i ? 'clerk' : 'member' }));
+const pir = {
+  pir_version: '0.1', process_id: 'loan', process_name: 'Book loan', process_owner: 'clerk',
+  department: 'Lending', elicitation_method: 'interview', status: 'complete', actors, steps,
+  trigger: { description: 'A member requests a book', event_type: 'message' },
+  inputs: [{ id: 'card', name: 'Card', source: 'Member' }],
+  outputs: [{ id: 'receipt', name: 'Loan receipt', consumer: 'Member' }],
+  exceptions: [{ id: 'scanner', description: 'The scanner fails', handling: 'Record the loan on paper' }],
+  business_rules: [{ id: 'rule', description: 'Require a card', source: 'policy' }],
+  systems: [{ name: 'Catalog' }],
+  controls: [{ id: 'check', description: 'Check the card', type: 'validation', activities_covered: steps.map(s => s.id) }],
+};
+const box = {
+  trigger: pir.trigger.description, inputs: pir.inputs, outputs: pir.outputs,
+  criteria: 'The member receives a receipt', resources: 'Catalog', responsibilities: 'The clerk records the loan',
+  risks: 'Lost books',
+};
+const pns = {
+  pns_version: '0.3.0', process_id: pir.process_id, process_name: pir.process_name, process_owner: pir.process_owner,
+  department: pir.department, status: 'validated', version: '1.0', apqc_pcf_mapping: '4.1.1',
+  activity_sequence: { activities: steps },
+  roles_and_raci: {
+    roles: actors,
+    raci_matrix: steps.map(s => ({ activity_id: s.id, responsible: [s.actor_role_id], accountable: 'clerk' })),
+  },
+  business_rules: pir.business_rules, exception_paths: pir.exceptions, controls_and_compliance: pir.controls,
+  decision_points: [], systems_and_integrations: [{ system_name: 'Catalog' }],
+  kpis: [{ id: 'loans', formula: 'Count receipts', data_source: 'Catalog' }],
+  babok_core_concepts: {
+    change: 'Record each loan in the catalog', need: 'Keep the catalog accurate',
+    solution: 'Link each loan to a member', stakeholders: 'Library members and clerks',
+    value: 'Reduce disputes over loans', context: 'A library with one lending desk',
+  },
+  open_questions: [], revision_history: [], validation: { ready_for_publication: true, ready_for_bpmn_modeling: true },
+};
+const bpmn = `bpmn-beta
+pool library "Library" {
+  start s
+  task a "Request a book"
+  task b "Check the account"
+  task c "Record the loan"
+  end e
+  s --> a
+  a --> b
+  b --> c
+  c --> e
+}`;
+
+test('a high score cannot override a V1 process box failure or retain a stale verdict', () => {
+  const run = process_box => runValidationSuite({ pir, pns: { ...pns, process_box }, bpmn });
+  const complete = run(box);
+  assert.deepEqual(complete.errors, []);
+  assert.equal(complete.report.ready_for_publication, true);
+  for (const process_box of [{}, { ...box, trigger: ' ' }, { ...box, resources: null }]) {
+    const { valid, report } = run(process_box);
+    assert.ok(report.composite_score >= 75);
+    assert.equal(valid, false);
+    assert.deepEqual(report.blocking_errors, ['V1']);
+    assert.equal(report.ready_for_publication, false);
+    assert.equal(report.artifact_scores.pns.ready_for_bpmn_modeling, false);
+    const saved = parseYaml(recordVerdict(toYaml({ ...pns, process_box }), report));
+    assert.equal(saved.status, 'modeled');
+    assert.equal(saved.validation.ready_for_publication, false);
+    assert.equal(saved.validation.ready_for_bpmn_modeling, false);
+  }
+});

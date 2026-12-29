@@ -123,7 +123,7 @@ One YAML document with every section as a top-level key, beside `pns_version`, `
 
 | Rule | Severity | Description |
 |---|---|---|
-| V1 | error | Required top-level fields present (including `department`); status valid; ≥4 babok_core_concepts; all 13 section keys present; at least 3 activities with unique IDs; at least one role, with unique IDs |
+| V1 | error | Required top-level fields including `department`, valid status, ≥4 babok_core_concepts, 13 sections, all seven `process_box` fields populated, at least 3 activities with unique IDs and at least one role with a unique ID |
 | V2 | error | Every activity has non-empty description + actor_role_id; every business rule has non-empty source |
 | V3 | error | Every RACI entry has exactly one Accountable and at least one Responsible; every activity has one RACI entry; every activity and role that any section references exists |
 | V4 | warning | Activity descriptions containing semicolons, >200 chars, or starting with subordinate conjunctions |
@@ -163,7 +163,7 @@ Run: `node scripts/score-pns-quality.mjs <pns.yaml>`
 Execute in order:
 1. Load PIR: read pir.yaml and stakeholder-register.yaml
 2. Map inputs: PIR actors → roles, steps → activities, rules → business_rules
-3. Draft process_box: trigger, inputs, outputs, criteria, responsibilities, risks
+3. Complete `process_box` with the trigger, inputs, outputs, criteria, resources, responsibilities and risks.
 4. Expand activities: enrich each step with preconditions, postconditions, system assignments
 5. Build RACI: assign R/A/C/I for each activity from PIR actor types
 6. Document rules and decisions: expand business_rules with source citations; derive decision points

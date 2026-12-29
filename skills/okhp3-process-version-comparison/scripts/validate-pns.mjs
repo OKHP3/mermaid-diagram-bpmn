@@ -51,11 +51,28 @@ export function validatePns(input) {
   // ─── V1: Schema Completeness ──────────────────────────────────────────────
   rules_fired.push('V1');
 
-  for (const field of REQUIRED_TOP_LEVEL) {
-    const val = pns[field];
-    if (val === undefined || val === null || val === '') {
-      errors.push(`[V1] Missing required field: ${field}`);
+  const missing = REQUIRED_TOP_LEVEL.filter((field) => pns[field] == null || pns[field] === '');
+  // Report all required values together. The section check below handles an absent box.
+  if (Object.hasOwn(pns, 'process_box')) {
+    const box = pns.process_box;
+    const hasText = (value) => typeof value === 'string' && value.trim().length > 0;
+    for (const field of ['trigger', 'criteria', 'resources', 'responsibilities', 'risks']) {
+      if (!hasText(box?.[field])) missing.push(`process_box.${field} (nonblank text)`);
     }
+    for (const field of ['inputs', 'outputs']) {
+      const entries = box?.[field];
+      if (!Array.isArray(entries) || !entries.length) {
+        missing.push(`process_box.${field} (nonempty list)`);
+        continue;
+      }
+      // Comparisons also accept a plain name in place of a named record.
+      for (const [index, entry] of entries.entries()) {
+        if (!hasText(entry?.name ?? entry)) missing.push(`process_box.${field}[${index}] (nonblank name)`);
+      }
+    }
+  }
+  if (missing.length) {
+    errors.push(`[V1] Missing required field${missing.length === 1 ? '' : 's'}: ${missing.join(', ')}`);
   }
 
   if (pns.status && !VALID_STATUSES.includes(String(pns.status))) {

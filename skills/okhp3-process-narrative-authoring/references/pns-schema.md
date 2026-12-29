@@ -56,6 +56,8 @@ apqc_pcf_mapping: ""       # APQC PCF category code (e.g. "4.1.1")
 | `revision_history` | ISO 9001 §7.5.3 | version, date, author_role, summary |
 | `validation` | BP-SKILL computed, `{}` until validated | pns_quality_score, ready_for_publication, ready_for_bpmn_modeling |
 
+V1 requires nonblank text for `trigger`, `criteria`, `resources`, `responsibilities` and `risks`. Both `inputs` and `outputs` must be nonempty lists. Give each input a `name` and `source` and each output a `name` and `consumer`. For compatibility, V1 also accepts a nonblank name alone, either as text or as a record with a `name` field. The quality score separately checks for sources and consumers.
+
 ## Order of Steps
 
 Each decision outcome has `label` and `next_activity`. `next_activity` is an activity id, or `end` when the outcome ends the process. `end` cannot be used as an activity id.

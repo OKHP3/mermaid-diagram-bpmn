@@ -11,6 +11,9 @@ process_box:
   inputs: [Purchase request]
   outputs: [Decision notice]
   criteria: The requester receives a decision
+  resources: Request log and vendor quote
+  responsibilities: The reviewer checks the budget and notifies the requester
+  risks: A missing quote delays the decision
 babok_core_concepts:
   change: Record purchase decisions consistently
   need: Requesters need a timely response
