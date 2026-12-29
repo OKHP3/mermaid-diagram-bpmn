@@ -52,7 +52,7 @@ BPMN has a sign for the seam between the first two: the plus on an activity mean
 
 - A Mermaid-native DSL (`bpmn-beta`) that is readable as plain text and renderable as SVG
 - A reference implementation (parser + renderer + layout) built as a Mermaid external diagram plugin
-- A 15-skill BP-SKILL agent suite (with four supplemental skills) that packages the full business process documentation lifecycle as portable SKILL.md files
+- A 15-skill BP-SKILL agent suite (with five supplemental skills) that packages the full business process documentation lifecycle as portable SKILL.md files
 - A contributor prototype designed to support a formal upstream Mermaid PR at V1.0
 
 ---

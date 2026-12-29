@@ -55,21 +55,21 @@ const EVIDENCE_TIERS = [
     id: 'playground-renders',
     claim: 'The playground draws every documented element',
     evidence:
-      '1,674 unit and integration tests in 70 files passed on Linux on December 24, 2026',
+      '1,747 unit and integration tests in 74 files passed on Linux on December 29, 2026',
     tier: 'confirmed',
   },
   {
     id: 'mermaid-integration',
-    claim: 'Mermaid 13 integration (version 0.2.0)',
+    claim: 'Mermaid 13 integration (version 0.3.0)',
     evidence:
-      'Tests against mermaid@13.0.0 passed on December 23, 2026, and so did 29 checks of the packed package in a clean install: browser, Node, script tag, command line and plugin discovery',
+      'Tests against mermaid@13.0.0 passed on December 29, 2026, and so did 29 checks of the packed package in a clean install: browser, Node, script tag, command line and plugin discovery',
     tier: 'supported',
   },
   {
     id: 'e2e-browser',
     claim: 'Mermaid 13 browser checks on Linux',
     evidence:
-      '150 Chromium, 122 Firefox and 122 WebKit cases passed on December 23, 2026. Windows and macOS browsers have not been tested',
+      '171 Chromium, 142 Firefox and 142 WebKit cases passed on December 29, 2026. Windows and macOS browsers have not been tested',
     tier: 'browser-verified',
   },
   {
@@ -95,9 +95,9 @@ const EVIDENCE_TIERS = [
   },
   {
     id: 'bundle-size',
-    claim: 'Plugin bundle size < 50 kB gzip',
+    claim: 'Script-tag and CommonJS builds < 50 kB gzip',
     evidence:
-      'index.mjs 46.7 kB, index.cjs 41.2 kB, script-tag file 41.1 kB, lazy entry 0.5 kB, all gzip; plugin build on December 23, 2026',
+      'Script-tag file 45.2 kB, index.cjs 45.3 kB, lazy entry 0.5 kB; plugin build on December 29, 2026. index.mjs is 51.9 kB, because it ships with its spaces and line breaks. All gzip',
     tier: 'supported',
   },
   {
@@ -116,9 +116,9 @@ const EVIDENCE_TIERS = [
   },
   {
     id: 'bp-skill-validator',
-    claim: 'BP-SKILL validator passes 15 core + 4 supplemental packages',
+    claim: 'BP-SKILL validator passes 15 core + 5 supplemental packages',
     evidence:
-      'pnpm run skill:test 273/273, skill:validate 267/267, eval:run 14/14 on December 23, 2026',
+      'pnpm run skill:test 351/351, skill:validate 281/281, eval:run 14/14 on December 29, 2026',
     tier: 'supported',
   },
 ];

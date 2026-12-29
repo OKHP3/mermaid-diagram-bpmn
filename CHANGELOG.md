@@ -9,6 +9,13 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
+---
+
+## [0.3.0] - 2026-12-29
+
+Needs Mermaid 13, like 0.2.0. Valid files read the same and draw the same. What is new in the package is folding,
+and lanes inside sub-processes and calls. The rest is in the playground, Guided intake and the process skills.
+
 ### Added
 
 - **One process, every level of detail** (DEC-033). `credit@{ view: collapsed }` draws a sub-process or call
@@ -19,9 +26,23 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   `NESTED_LANE` in a sub-process that stands in a lane.
 - The playground has a list of pages and levels for a process with sub-processes. Editors complete and explain
   the new statement.
+- **Four worksheets in Guided intake:** an interview prompt, a readiness checklist, an open questions template and
+  a diagram type picker. They are also in the skill downloads, and as a PDF to fill in without a connection.
+- **Photos and sketches in Guided intake.** The picture stays in the browser. A person writes down what it shows
+  and marks what is unclear. The picture and its file name are in no saved brief, download or handoff.
+- **Compare versions of one process.** The skill `okhp3-process-version-comparison` puts the records of two or more
+  sites, teams or revisions side by side. Every finding names its source, and no version is ranked above another.
 - Example `15-order-to-cash.mmd`: a process from its five stages down to the calls of a system, in one file.
 - `scripts/score-proposed-syntax.mjs` holds the BPMN syntax proposed for Mermaid itself against the 22
   official reference models. It counts what is lost and finds the models that a proposed check would refuse.
+
+### Changed
+
+- The interview skill can write its questions for one role in the process, or for the process owner, with one
+  optional question about evidence.
+- A process narrative needs all seven fields of its process box before publication: trigger, inputs, outputs,
+  criteria, resources, responsibilities and risks. Records with an empty one used to pass and now fail.
+- The walkthroughs use US dollars.
 
 ### Fixed
 

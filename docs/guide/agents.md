@@ -124,7 +124,7 @@ These are yours to keep. The parser cannot know what the process is.
 8. Show what happens when a step fails or takes too long with a `boundary:error` or a `boundary:timer`. If the request does not say, ask or leave it out and say so.
 9. Include `accTitle` and `accDescr`.
 10. Stay inside the grammar. Event sub-processes, transactions, lanes in lanes and vertical diagrams do not exist here. If the process needs one, say so in a `note` and tell the user.
-11. When readers need different levels of detail, write one diagram with sub-processes inside sub-processes, and fold them with `id@{ view: collapsed }`. Do not write one diagram for each audience. This needs a plugin version after 0.2.0.
+11. When readers need different levels of detail, write one diagram with sub-processes inside sub-processes, and fold them with `id@{ view: collapsed }`. Do not write one diagram for each audience. This needs plugin 0.3.0 or later.
 
 ### Check meaning before returning a diagram
 

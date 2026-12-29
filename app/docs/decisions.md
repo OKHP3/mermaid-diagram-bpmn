@@ -407,7 +407,7 @@ either case the playground can move into Theme Builder.
 
 ## DEC-033: One text, folded to the level a reader needs
 
-**Status:** Proposed (2026-12-28), accepted when its pull request is merged
+**Status:** Accepted (2026-12-28)
 
 A sub-process or call with contents can be drawn folded: `credit@{ view: collapsed }`. The option `depth` folds
 by level and `focus` draws one sub-process as a page. A sub-process can have lanes of its own.
