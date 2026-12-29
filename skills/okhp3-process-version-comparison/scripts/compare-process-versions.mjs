@@ -44,6 +44,13 @@ function prepare({ label, pns }) {
         ids.add(id);
       }
     }
+    const questionIds = new Set();
+    const questions = list(record.open_questions).map((item, index) => {
+      const id = text(item?.id) || String(index);
+      if (questionIds.has(id)) throw new Error(`Duplicate ID "${id}" in open_questions.`);
+      questionIds.add(id);
+      return `${label}: open_questions [${id}] · ${text(item?.question ?? item)}`;
+    });
     const flow = pnsFlow(record);
     const box = record.process_box;
     const scope = {
@@ -59,7 +66,7 @@ function prepare({ label, pns }) {
       date: text(record.last_modified_date ?? record.created_date), status: text(record.status),
       provenance: text(record.narrative_provenance), scope, warnings,
     };
-    return { record, source, flow, aliases: new Map() };
+    return { record, source, flow, questions, aliases: new Map() };
   } catch (error) {
     throw new Error(`${label}: ${error.message}`, { cause: error });
   }
@@ -306,8 +313,7 @@ export function compareVersions(inputs, { scope = '', matches = [], absences = [
   while (stepNames.has(ownerTopic)) ownerTopic += ' (process_owner)';
   for (const peer of peers) peer.facts = observations(peer, uncertain, reviewedNames, ownerTopic);
   applyAbsences(peers, absences);
-  const questions = peers.flatMap(({ source, record }) => list(record.open_questions)
-    .map((item, index) => `${source.label}: open_questions [${item?.id ?? index}] · ${text(item?.question ?? item)}`));
+  const questions = peers.flatMap((peer) => peer.questions);
   const rows = [];
   for (const dimension of Object.keys(sections)) {
     const topics = new Set(peers.flatMap((peer) => peer.facts.filter((item) => item.dimension === dimension).map((item) => item.topic)));

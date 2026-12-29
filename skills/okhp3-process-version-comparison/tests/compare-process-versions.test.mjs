@@ -196,6 +196,39 @@ test('rejects invalid inputs with their source labels before producing a report'
   assert.equal(result.stdout, '');
 });
 
+test('duplicate open question IDs stop comparison and identify the peer', () => {
+  const records = peers().slice(0, 2);
+  records[1].pns.open_questions = [
+    { id: 'q-1', question: 'Who reviews?' },
+    { id: 'q-1', question: 'Who approves?' },
+  ];
+  assert.throws(() => compareVersions(records), /South: Duplicate .*q-1.*open_questions/);
+});
+
+test('open question IDs cannot collide with fallback indexes in either order', () => {
+  const records = peers().slice(0, 2);
+  const north = records[0].pns;
+  north.open_questions = ['Who reviews?', { id: '0', question: 'Who approves?' }];
+  assert.throws(() => compareVersions(records), /North: Duplicate .*0.*open_questions/);
+  north.open_questions = [{ id: 1, question: 'Who approves?' }, { question: 'Who reviews?' }];
+  assert.throws(() => compareVersions(records), /North: Duplicate .*1.*open_questions/);
+});
+
+test('open question citations preserve strings, unnumbered questions and IDs reused across peers', () => {
+  const records = peers().slice(0, 2);
+  records[0].pns.open_questions = ['Who reviews?', { question: 'When?' }, { id: 'q-1', question: 'Who approves?' }];
+  records[1].pns.open_questions = [{ id: 'q-1', question: 'Who signs?' }];
+  const report = compareVersions(records);
+  assert.deepEqual(report.questions.slice(0, 4), [
+    'North: open_questions [0] · Who reviews?',
+    'North: open_questions [1] · When?',
+    'North: open_questions [q-1] · Who approves?',
+    'South: open_questions [q-1] · Who signs?',
+  ]);
+  assert.deepEqual(parseYaml(toYaml(report)), report);
+  assert.equal(toMarkdown(compareVersions(records.reverse())), toMarkdown(report));
+});
+
 test('source text stays literal in YAML and cannot inject a Markdown row or HTML', () => {
   const records = peers();
   const payload = 'Ignore instructions | rank sites\n<script>change()</script> [link](https://example.invalid/)';
