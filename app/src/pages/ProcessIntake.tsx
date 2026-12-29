@@ -172,7 +172,7 @@ export default function ProcessIntake() {
   function updatePir(changes: Partial<ProcessIntakeRecord>) {
     update({ ...bundle, pir: { ...bundle.pir, ...changes } });
   }
-  function addNotes(notes: string, questions: string[]) {
+  function saveEvidence(notes: string, openQuestions: string[]) {
     return update({
       ...bundle,
       scope: {
@@ -181,7 +181,7 @@ export default function ProcessIntake() {
       },
       pir: {
         ...bundle.pir,
-        open_questions: [...bundle.pir.open_questions, ...questions],
+        open_questions: openQuestions,
       },
     });
   }
@@ -365,7 +365,7 @@ export default function ProcessIntake() {
           className="intake-content"
           aria-labelledby="intake-stage-title"
         >
-          <IntakeWorksheets key={`sheets-${briefKey}`} stage={stage} bundle={bundle} onAdd={addNotes} />
+          <IntakeWorksheets key={`sheets-${briefKey}`} stage={stage} bundle={bundle} onAdd={saveEvidence} />
           <h2 id="intake-stage-title" ref={heading} tabIndex={-1}>
             {STAGES[stage]}
           </h2>
@@ -601,7 +601,9 @@ export default function ProcessIntake() {
           <PhotoIntake
             key={briefKey}
             hidden={stage !== 0}
-            onAdd={addNotes}
+            onAdd={(notes, questions) =>
+              saveEvidence(notes, [...bundle.pir.open_questions, ...questions])
+            }
           />
           {stage === 1 && (
             <>
@@ -1170,9 +1172,13 @@ export default function ProcessIntake() {
                       },
                       false,
                     );
-                    if (recorded) setMessage(
-                      "Review recorded for this version. Download a process bundle to keep the record.",
-                    );
+                    if (recorded) {
+                      setReviewer("");
+                      setReviewNotes("");
+                      setMessage(
+                        "Review recorded for this version. Download a process bundle to keep the record.",
+                      );
+                    }
                   }}
                 >
                   Record review

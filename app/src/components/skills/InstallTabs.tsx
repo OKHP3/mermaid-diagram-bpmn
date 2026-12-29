@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Copy, Check } from "lucide-react";
+import { AGENT_TARGETS } from "@/lib/process-handoff";
 import worksheets from "@/data/process-worksheets.json";
 
 interface InstallTabsProps {
@@ -9,36 +10,11 @@ interface InstallTabsProps {
 const GITHUB_RAW = "https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/skills";
 
 const PLATFORMS = [
-  {
-    id: "claude",
-    label: "Claude Code",
-    code: (id: string) =>
-      `# In your agent's skills/ directory:\nmkdir -p skills/${id} && \\\ncurl -fsSL -o skills/${id}/SKILL.md \\\n  ${GITHUB_RAW}/${id}/SKILL.md`,
-  },
-  {
-    id: "openai",
-    label: "OpenAI Codex",
-    code: (id: string) =>
-      `# Place SKILL.md in your codex skills directory:\nmkdir -p skills/${id}\ncurl -fsSL -o skills/${id}/SKILL.md \\\n  ${GITHUB_RAW}/${id}/SKILL.md`,
-  },
-  {
-    id: "copilot",
-    label: "GitHub Copilot",
-    code: (id: string) =>
-      `# Add to your .github/copilot-instructions/ folder:\nmkdir -p .github/copilot-instructions/${id}\ncurl -fsSL -o .github/copilot-instructions/${id}/SKILL.md \\\n  ${GITHUB_RAW}/${id}/SKILL.md`,
-  },
-  {
-    id: "gemini",
-    label: "Gemini CLI",
-    code: (id: string) =>
-      `# Add to your GEMINI.md or skills directory:\nmkdir -p skills/${id} && \\\ncurl -fsSL -o skills/${id}/SKILL.md \\\n  ${GITHUB_RAW}/${id}/SKILL.md`,
-  },
-  {
-    id: "manual",
-    label: "Manual",
-    code: (id: string) =>
-      `# 1. Download SKILL.md from the button above\n# 2. Place it in your agent's skills directory:\n#    skills/${id}/SKILL.md\n#\n# For Cursor, VS Code, or any SKILL.md-compatible platform,\n# consult agentskills.io for platform-specific paths.`,
-  },
+  { id: "claude", label: "Claude Code", folder: AGENT_TARGETS.claude.directory },
+  { id: "openai", label: "OpenAI Codex", folder: AGENT_TARGETS.codex.directory },
+  { id: "copilot", label: "GitHub Copilot", folder: AGENT_TARGETS.copilot.directory },
+  { id: "gemini", label: "Gemini CLI", folder: AGENT_TARGETS.portable.directory },
+  { id: "manual", label: "Manual", folder: AGENT_TARGETS.portable.directory },
 ];
 
 export function InstallTabs({ skillId }: InstallTabsProps) {
@@ -46,13 +22,23 @@ export function InstallTabs({ skillId }: InstallTabsProps) {
   const [copied, setCopied] = useState(false);
 
   const active = PLATFORMS.find((p) => p.id === activeTab) ?? PLATFORMS[0];
-  const folder = active.id === "copilot" ? ".github/copilot-instructions" : "skills";
+  const folder = `${active.folder}/${skillId}`;
   const references = Object.values(worksheets).filter(sheet => sheet.skill === skillId);
-  const code = [active.code(skillId), ...references.map(({ file }) => {
-    if (active.id === "manual") return `# Save ${file} in skills/${skillId}/references/`;
-    const dir = `${folder}/${skillId}/references`;
-    return `mkdir -p ${dir} && curl -fsSL -o ${dir}/${file} ${GITHUB_RAW}/${skillId}/references/${file}`;
-  })].join("\n");
+  const code = active.id === "manual"
+    ? [
+        `# Save SKILL.md in ${folder}/`,
+        ...references.map(({ file }) => `# Save ${file} in ${folder}/references/`),
+      ].join("\n")
+    : [
+        references.length
+          ? "# Run from your project root for the skill guide and worksheets. Use the Guided intake ZIP for scripts."
+          : "# Run from your project root for the skill guide.",
+        `mkdir -p ${folder}${references.length ? "/references" : ""}`,
+        `curl -fsSL -o ${folder}/SKILL.md ${GITHUB_RAW}/${skillId}/SKILL.md`,
+        ...references.map(({ file }) =>
+          `curl -fsSL -o ${folder}/references/${file} ${GITHUB_RAW}/${skillId}/references/${file}`
+        ),
+      ].join("\n");
 
   async function handleCopy() {
     await navigator.clipboard.writeText(code);

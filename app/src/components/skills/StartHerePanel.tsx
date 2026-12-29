@@ -160,12 +160,10 @@ export function StartHerePanel({ onBrowseAll }: StartHerePanelProps) {
     {
       path: `skills/${STARTER_SKILL_ID}/SKILL.md`,
       url: `${base}skills/${STARTER_SKILL_ID}/SKILL.md`,
-      required: true,
     },
     ...Object.values(worksheets).map(({ skill, file }) => ({
       path: `worksheets/${file}`,
       url: `${base}skills/${skill}/references/${file}`,
-      required: true,
     })),
     ...STARTER_CONTEXT_FILES.map((f) => ({
       path: `context/${f.filename}`,

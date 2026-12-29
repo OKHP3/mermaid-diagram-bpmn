@@ -35,7 +35,16 @@ reloading or opening another brief clears unadded entries. **Add to brief**
 appends a note to `scope.evidence`. **Open questions** also adds the question
 and its status to `pir.open_questions`. Only added entries follow the brief
 into recovery, exports and handoffs. The usual size limits apply. Adding a
-note resets the reported review and computed PIR validation.
+note resets the reported review and computed PIR validation. Recording a
+review clears the form so the same notes cannot carry over to a later revision.
+
+Start an open question with an ID such as `Q1` or `GAP-23`, followed by a
+space and the question. Use the same ID and wording to update its status.
+The evidence retains each entry. The active list contains one question.
+If that ID has different wording or multiple matches, review it in
+**People & steps** before adding the entry. Questions without IDs match
+only when their wording is identical.
+
 After changing a brief with an import preview open, select the file again
 to preview it with the latest notes.
 

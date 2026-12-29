@@ -1,10 +1,10 @@
+import { fetchSkillFile } from "@/lib/skill-download";
 import { useState } from "react";
 import { Archive, Loader2 } from "lucide-react";
 
 interface ZipEntry {
   path: string;
   url: string;
-  required?: boolean;
 }
 
 interface ZipDownloadButtonProps {
@@ -51,26 +51,7 @@ export function ZipDownloadButton({
 
       const results = await Promise.allSettled(
         entries.map(async (entry) => {
-          try {
-            const res = await fetch(entry.url);
-            if (entry.required && (!res.ok || res.headers?.get("content-type")?.includes("text/html"))) {
-              throw new Error(entry.path);
-            }
-            if (res.ok) {
-              const buf = await res.arrayBuffer();
-              if (entry.required && !buf.byteLength) throw new Error(entry.path);
-              files[entry.path] = new Uint8Array(buf);
-            } else {
-              files[entry.path] = new TextEncoder().encode(
-                `# ${entry.path}\n\n_File not yet available in this release._\n`
-              );
-            }
-          } catch {
-            if (entry.required) throw new Error(entry.path);
-            files[entry.path] = new TextEncoder().encode(
-              `# ${entry.path}\n\n_Could not fetch: ${entry.url}_\n`
-            );
-          }
+          files[entry.path] = new Uint8Array(await fetchSkillFile(entry.url));
           done++;
           setProgress(Math.round((done / total) * 100));
         })
@@ -96,6 +77,8 @@ export function ZipDownloadButton({
           resolve();
         });
       });
+    } catch {
+      setFailure("The pack could not be assembled. Please try again.");
     } finally {
       setLoading(false);
       setProgress(0);
