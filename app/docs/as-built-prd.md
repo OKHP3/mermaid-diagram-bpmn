@@ -99,7 +99,7 @@ This document is a reverse-engineered PRD derived from the current implementatio
 |---|---|---|---|---|---|
 | INT-001 | The plugin shall register via `mermaid.registerExternalDiagrams()` with all 4 modules | Integration | Roadmap, Architecture page | **GAP** | High |
 | INT-002 | The plugin shall respect Mermaid theme variables at render time | Integration | `bpmn-styles.ts` | **GAP** | High |
-| INT-003 | The plugin shall be publishable as `mermaid-diagram-bpmn` on npm | Integration | DEC-011, project slug | **GAP** | High |
+| INT-003 | The plugin shall be published to npm | Integration | [Scoped npm package, version 0.2.0](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn/v/0.2.0) | Complete (2026-12-27) | High |
 | INT-004 | The CI pipeline shall run all tests before deploying | Integration | `deploy.yml` | **GAP** | High |
 
 ---
