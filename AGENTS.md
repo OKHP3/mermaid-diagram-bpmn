@@ -160,6 +160,7 @@ bpmn-beta text
   -> bpmn-plugin.ts (Mermaid SVG) or bpmn-renderer.tsx (playground SVG)
 
 bpmn-layout.ts -> bpmn-ascii.ts (the same arrangement in character cells, for the plugin's text format and the playground)
+bpmn-fold.ts -> bpmn-steps.ts   (the same process as numbered steps, for `/steps` and the playground)
 
 bpmn-parser.ts -> bpmn-analyze.ts -> bpmn-plugin.ts and bpmn-language.ts (editors)
                                   -> bpmn-diagnose.ts (playground and intake, with bpmn-lint.ts advice)
@@ -167,6 +168,9 @@ bpmn-parser.ts -> bpmn-analyze.ts -> bpmn-plugin.ts and bpmn-language.ts (editor
 
 `bpmn-folding.ts` is the one file that meets the page: a Mermaid extension, shipped as
 `/folding`, that opens and closes sub-processes with a click or the keyboard (DEC-034).
+
+`bpmn-steps.ts` writes what the drawing shows as numbered steps (DEC-035). Its words come from fixed phrases
+and the author's labels, never from a model. Each new element or flow kind needs its phrase there too.
 
 `bpmn-plugin.ts` is a DOM-free Mermaid 13 `DiagramPlugin`, registered with
 `mermaid.registerPlugins([bpmnPlugin])`. It and the React renderer draw the same

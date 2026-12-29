@@ -27,6 +27,10 @@
       "types": "./dist/folding.d.ts",
       "default": "./dist/folding.mjs"
     },
+    "./steps": {
+      "types": "./dist/steps.d.ts",
+      "default": "./dist/steps.mjs"
+    },
     "./detector": {
       "types": "./dist/detector.d.ts",
       "default": "./dist/detector.mjs"

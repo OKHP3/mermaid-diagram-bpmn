@@ -6,6 +6,9 @@
  * layout is the same on every machine.
  */
 
+/** Without control and direction characters, which a terminal would obey. */
+export const printable = (text: string) => text.replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]+/g, ' ');
+
 /** Width of `text` in pixels at `size` pixels. */
 export type Measure = (text: string, size: number, bold?: boolean) => number;
 

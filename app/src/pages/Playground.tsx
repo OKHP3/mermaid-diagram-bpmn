@@ -25,6 +25,7 @@ import { diagnose } from "@/lib/bpmn-diagnose";
 import type { Problem } from "@/lib/bpmn-diagnose";
 import type { BpmnView } from "@/lib/bpmn-db";
 import { fold } from "@/lib/bpmn-fold";
+import { writeSteps } from "@/lib/bpmn-steps";
 import { diagramBaseName } from "@/lib/download-name";
 import { drawInCells } from "@/lib/bpmn-ascii";
 import { layoutGraph } from "@/lib/bpmn-layout";
@@ -33,6 +34,7 @@ import { trackEvent } from "@/lib/analytics";
 import { useWorkbenchDrafts, type WorkbenchDraft } from "@/hooks/useWorkbenchDrafts";
 import { WorkbenchDrafts } from "@/components/WorkbenchDrafts";
 import { StatusRibbon } from "@/components/StatusRibbon";
+import { ReadAsSteps } from "@/components/ReadAsSteps";
 
 const MIN_SCALE = 0.15;
 const MAX_SCALE = 8;
@@ -85,6 +87,7 @@ export default function Playground({ processSession }: { processSession?: { sour
     const view = new URLSearchParams(window.location.search).get("view");
     return view === "source" || view === "split" ? view : "diagram";
   });
+  const [stepsOpen, setStepsOpen] = useState(() => new URLSearchParams(window.location.search).get("steps") === "1");
   const drafts = useWorkbenchDrafts();
   const [previousWork, setPreviousWork] = useState<{ source: string; example: string | null } | null>(null);
   function changeView(view: WorkspaceView) {
@@ -92,6 +95,14 @@ export default function Playground({ processSession }: { processSession?: { sour
     if (processSession) return;
     const url = new URL(window.location.href);
     url.searchParams.set("view", view);
+    history.replaceState(null, "", url.toString());
+  }
+  function showSteps(open: boolean) {
+    setStepsOpen(open);
+    if (processSession) return;
+    const url = new URL(window.location.href);
+    if (open) url.searchParams.set("steps", "1");
+    else url.searchParams.delete("steps");
     history.replaceState(null, "", url.toString());
   }
   // Initialise from URL params (?src= or ?example=) on first render to avoid a
@@ -119,6 +130,9 @@ export default function Playground({ processSession }: { processSession?: { sour
   const deepest = page ? page.levels : levels;
   const focus = page?.id;
   const shownDepth = depth === null || !deepest ? undefined : Math.min(depth, deepest);
+  // The steps say what the canvas shows, so they are written from the same source with the same choices.
+  const written = useMemo(() => (!stepsOpen || drawn === null ? null
+    : writeSteps(parseSource(drawn).db, { focus, depth: shownDepth, views: shownDepth === undefined, reader: views })), [stepsOpen, drawn, focus, shownDepth, views]);
 
   // copy state: 'idle' | 'copied' | 'error'
   const [copyState, setCopyState] = useState<"idle" | "copied" | "error">("idle");
@@ -1040,7 +1054,7 @@ export default function Playground({ processSession }: { processSession?: { sour
         </div>
 
         {/* Preview panel */}
-        <div className="workbench-preview" hidden={workspaceView === "source"}>
+        <div className="workbench-preview" hidden={workspaceView === "source"} data-steps={stepsOpen || undefined}>
 
           {/* Preview toolbar */}
           <div className="flex flex-wrap items-center gap-2 px-3 py-1.5 border-b border-border bg-muted/30 shrink-0">
@@ -1080,6 +1094,13 @@ export default function Playground({ processSession }: { processSession?: { sour
               </div>
             )}
 
+            <button
+              type="button" className="workbench-steps-toggle" aria-expanded={stepsOpen} aria-controls={written ? "workbench-steps" : undefined}
+              onClick={() => showSteps(!stepsOpen)} data-testid="button-read-as-steps"
+            >
+              Read as steps
+            </button>
+
             {/* Zoom controls */}
             <div className="ml-auto flex items-center gap-0.5">
               <span
@@ -1115,6 +1136,7 @@ export default function Playground({ processSession }: { processSession?: { sour
             </div>
           </div>
 
+          <div className="workbench-canvas">
           {/* Pan / zoom canvas */}
           <div
             ref={canvasRef}
@@ -1163,6 +1185,8 @@ export default function Playground({ processSession }: { processSession?: { sour
             >
               {pages.length > 0 && "+ and − boxes open and close · "}scroll to zoom · drag or touch to pan · +/− keys
             </div>
+          </div>
+          {written && <ReadAsSteps written={written} />}
           </div>
         </div>
       </div>
