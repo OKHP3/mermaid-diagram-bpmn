@@ -9,20 +9,13 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
-### Added
-
-- **Open and close sub-processes in the page** (DEC-034), with a click, Enter or Space. Register `bpmnFolding` from
-  `@okhp3/mermaid-diagram-bpmn/folding` beside the plugin. The script tag brings it along. Screen readers hear a
-  button that is expanded or collapsed. The text of the diagram does not change, and `bpmn: { foldToggle: false }`
-  switches it off.
-- The same in the playground, where a click on a folded box opens it and the minus on its corner closes it.
-
 ---
 
 ## [0.3.0] - 2026-12-29
 
 Needs Mermaid 13, like 0.2.0. Valid files read the same and draw the same. What is new in the package is folding,
-and lanes inside sub-processes and calls. The rest is in the playground, Guided intake and the process skills.
+sub-processes that open in the page, and lanes inside sub-processes and calls. The rest is in the playground,
+Guided intake and the process skills.
 
 ### Added
 
@@ -30,6 +23,11 @@ and lanes inside sub-processes and calls. The rest is in the playground, Guided 
   folded, with the statement that Mermaid's flowcharts use. The options `depth` and `focus` open a number of
   levels, or draw one sub-process as a page of its own. The whole text is still read and checked. Diagrams
   without these draw exactly as before.
+- **Open and close sub-processes in the page** (DEC-034), with a click, Enter or Space. Register `bpmnFolding` from
+  `@okhp3/mermaid-diagram-bpmn/folding` beside the plugin. The script tag brings it along. Screen readers hear a
+  button that is expanded or collapsed. The text of the diagram does not change, and `bpmn: { foldToggle: false }`
+  switches it off.
+- The same in the playground, where a click on a folded box opens it and the minus on its corner closes it.
 - **Lanes in a sub-process or call**, for the roles inside it. They used to be the error `LANE_OUTSIDE_POOL`, or
   `NESTED_LANE` in a sub-process that stands in a lane.
 - The playground has a list of pages and levels for a process with sub-processes. Editors complete and explain

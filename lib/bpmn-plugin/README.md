@@ -35,8 +35,8 @@ g1 ==> e2: "no"
 | 0.3.x and 0.2.x | 13 |
 | 0.1.1 | 12.4.1 or earlier. It does **not** work with Mermaid 13, although npm allows that install. |
 
-Version 0.3.0 adds folding and lanes inside sub-processes and calls. Diagrams that do not use them draw as in
-0.2.0. The [change log](https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/CHANGELOG.md) has the details.
+Version 0.3.0 adds folding, sub-processes that open with a click, and lanes inside sub-processes and
+calls. Diagrams that do not use them draw as in 0.2.0. The [change log](https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/CHANGELOG.md) has the details.
 
 ## Use it
 
@@ -97,7 +97,7 @@ As a module, `dist/index.mjs` is one file without imports. You can serve a copy 
 
 ### Let readers open and close sub-processes
 
-**Not published yet.** This comes in the version after 0.3.0.
+Since 0.3.0.
 
 ```js
 import { bpmnFolding } from '@okhp3/mermaid-diagram-bpmn/folding';

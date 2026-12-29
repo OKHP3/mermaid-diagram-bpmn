@@ -80,8 +80,8 @@ document.querySelector('#target').innerHTML = svg;
 
 ## Let readers open and close
 
-In a page, a reader can open a folded sub-process where it stands. This needs the version after 0.3.0, which is
-not on npm yet. Register the extension beside the plugin, or beside the lazy entry:
+In a page, a reader can open a folded sub-process where it stands. This needs plugin 0.3.0
+or later. Register the extension beside the plugin, or beside the lazy entry:
 
 ```typescript
 import { bpmnPlugin } from '@okhp3/mermaid-diagram-bpmn';
