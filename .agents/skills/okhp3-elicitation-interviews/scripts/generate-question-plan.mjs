@@ -48,8 +48,10 @@ export function generateQuestionPlan(pir, options = {}) {
 
   const steps = Array.isArray(pir.steps) ? pir.steps : [];
   if (target) {
-    const { section, question, probe, evidence, step: stepProbe } = target.prompts;
-    addQ(section, 'role', question, probe, evidence, { source_field: target.source });
+    const { section, question, probe, followUp, evidence, step: stepProbe } = target.prompts;
+    // Keep the optional question in the role probe so existing question IDs stay stable.
+    const roleProbe = `${probe} Optional follow-up: ${followUp}`;
+    addQ(section, 'role', question, roleProbe, evidence, { source_field: target.source });
 
     // An owner may also appear in actors. Only an explicit actor ID can link a step.
     if (stepProbe) {
