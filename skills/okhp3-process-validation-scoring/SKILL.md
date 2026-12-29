@@ -54,7 +54,7 @@ Orchestrate the full validation suite across all BP-SKILL process artifacts and 
 
 | Rule | Severity | Artifact | Description |
 |---|---|---|---|
-| V1 | error | pns.yaml | Required top-level fields, valid status, ≥4 babok_core_concepts, 13 sections and all seven `process_box` fields populated |
+| V1 | error | pns.yaml | Required top-level fields, valid status, ≥4 babok_core_concepts, 13 sections, all seven `process_box` fields populated and no unresolved question marked `must_resolve_before_publish` |
 | V2 | error | pns.yaml | Every activity has non-empty description + actor_role_id; every business rule has non-empty source |
 | V3 | error | pns.yaml | Every RACI entry has exactly one Accountable and ≥1 Responsible; every activity has a RACI entry |
 | V4 | warning | pns.yaml | Activity descriptions containing semicolons, >200 chars, or starting with subordinate conjunctions |

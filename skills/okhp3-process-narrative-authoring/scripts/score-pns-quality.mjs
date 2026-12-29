@@ -10,7 +10,7 @@
 
 import { loadDocument } from './parse-yaml-minimal.mjs';
 import { normalizePns } from './pns-shape.mjs';
-import { validatePns } from './validate-pns.mjs';
+import { publicationBlockers, validatePns } from './validate-pns.mjs';
 
 const BABOK_FIELDS = ['change', 'need', 'solution', 'stakeholders', 'value', 'context'];
 const PUBLICATION_THRESHOLD = 75;
@@ -181,7 +181,11 @@ export function scorePnsQuality(input) {
 
   // A score never makes a document ready that the validator rejects.
   const problems = validatePns(pns).errors;
-  const ready_for_publication = total >= PUBLICATION_THRESHOLD && !problems.length;
+  const ready_for_bpmn_modeling = total >= PUBLICATION_THRESHOLD && !problems.length;
+  // An unanswered question can hold back publication. It does not stop the drawing.
+  const blockers = publicationBlockers(pns);
+  const ready_for_publication = ready_for_bpmn_modeling && !blockers.length;
+  warnings.push(...blockers);
   if (total < PUBLICATION_THRESHOLD) {
     warnings.push(`Score ${total} is below the publication threshold of ${PUBLICATION_THRESHOLD}`);
   }
@@ -192,7 +196,7 @@ export function scorePnsQuality(input) {
     warnings,
     score: total,
     ready_for_publication,
-    ready_for_bpmn_modeling: ready_for_publication,
+    ready_for_bpmn_modeling,
     breakdown,
   };
 }

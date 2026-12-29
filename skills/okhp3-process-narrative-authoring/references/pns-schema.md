@@ -51,12 +51,27 @@ apqc_pcf_mapping: ""       # APQC PCF category code (e.g. "4.1.1")
 | `kpis` | ISO 9001 §9.1 | id, name, formula (non-empty), data_source (non-empty), target, frequency |
 | `systems_and_integrations` | BPM CBOK §4 | system_name, role, integration_type, activities_supported[] |
 | `controls_and_compliance` | COSO | id, type, description, standard_ref, activities_covered[] |
-| `open_questions` | BABOK §4 | id, question, owner_role_id, target_resolution_date |
+| `open_questions` | BABOK §4 | id, question, owner_role_id, target_resolution_date; `must_resolve_before_publish` and `resolved` optional |
 | `babok_core_concepts` | BABOK v3 CCM | change, need, solution, stakeholders, value, context (≥4 populated, ≥20 chars each) |
 | `revision_history` | ISO 9001 §7.5.3 | version, date, author_role, summary |
 | `validation` | BP-SKILL computed, `{}` until validated | pns_quality_score, ready_for_publication, ready_for_bpmn_modeling |
 
 V1 requires nonblank text for `trigger`, `criteria`, `resources`, `responsibilities` and `risks`. Both `inputs` and `outputs` must be nonempty lists. Give each input a `name` and `source` and each output a `name` and `consumer`. For compatibility, V1 also accepts a nonblank name alone, either as text or as a record with a `name` field. The quality score separately checks for sources and consumers.
+
+## Questions That Block Publication
+
+Set `must_resolve_before_publish: true` on an open question that has to be answered before anyone relies on the process:
+
+```yaml
+open_questions:
+  - id: q-001
+    question: "Who approves a request when the manager is away?"
+    owner_role_id: role-process-owner
+    target_resolution_date: "2027-01-15"
+    must_resolve_before_publish: true
+```
+
+`ready_for_publication` stays `false` until the question has `resolved: true` or is removed. Write the answer into the section it changes before you mark it resolved. Until then `validate-pns.mjs` lists the question as a V1 warning, and the validation suite reports a V1 error. The record can still be drawn and compared with other versions. A question without the mark never blocks publication.
 
 ## Order of Steps
 
@@ -106,5 +121,5 @@ Every `business_rules[].applies_to` must be `"all"` or reference a valid `activi
 | apqc_pcf_mapping | 5 | field non-empty |
 | **Total** | **100** | |
 
-Publication threshold: **≥75** and no `validate-pns.mjs` error → `ready_for_publication: true`
-BPMN modeling threshold: the same → `ready_for_bpmn_modeling: true`
+Publication threshold: **≥75**, no `validate-pns.mjs` error and no unresolved question marked `must_resolve_before_publish` → `ready_for_publication: true`
+BPMN modeling threshold: **≥75** and no `validate-pns.mjs` error → `ready_for_bpmn_modeling: true`

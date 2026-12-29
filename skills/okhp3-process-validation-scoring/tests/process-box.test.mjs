@@ -75,3 +75,23 @@ test('a high score cannot override a V1 process box failure or retain a stale ve
     assert.equal(saved.validation.ready_for_bpmn_modeling, false);
   }
 });
+
+test('an unresolved blocking question fails the publication gate until it is resolved', () => {
+  const run = (extra) => {
+    const record = { ...pns, process_box: box, open_questions: [{ id: 'q-1', question: 'Who lends on Sundays?', ...extra }] };
+    return { record, ...runValidationSuite({ pir, pns: record, bpmn }) };
+  };
+  const open = run({ must_resolve_before_publish: true });
+  assert.equal(open.valid, false);
+  assert.deepEqual(open.errors, ['V1: Open question "q-1" must be resolved before publication: Who lends on Sundays?']);
+  assert.ok(!open.warnings.some((text) => text.includes('Open question')));
+  assert.ok(open.report.composite_score >= 75);
+  assert.deepEqual(open.report.blocking_errors, ['V1']);
+  assert.equal(open.report.ready_for_publication, false);
+  assert.equal(open.report.artifact_scores.pns.ready_for_bpmn_modeling, true);
+  const saved = parseYaml(recordVerdict(toYaml(open.record), open.report));
+  assert.equal(saved.status, 'modeled');
+  assert.equal(saved.validation.ready_for_publication, false);
+  assert.equal(run({}).report.ready_for_publication, true);
+  assert.equal(run({ must_resolve_before_publish: true, resolved: true }).report.ready_for_publication, true);
+});

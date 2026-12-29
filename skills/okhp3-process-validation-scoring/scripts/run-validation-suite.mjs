@@ -16,7 +16,7 @@ import { loadDocument } from './parse-yaml-minimal.mjs';
 import { normalizePns } from './pns-shape.mjs';
 import { validatePir } from './validate-pir.mjs';
 import { scoreIntakeCompleteness } from './score-intake-completeness.mjs';
-import { validatePns } from './validate-pns.mjs';
+import { publicationBlockers, validatePns } from './validate-pns.mjs';
 import { scorePnsQuality } from './score-pns-quality.mjs';
 import { toYaml } from './write-yaml-minimal.mjs';
 import { parseYaml } from './parse-yaml-minimal.mjs';
@@ -29,9 +29,16 @@ const rule = (id, errors, warnings, severity = 'error') => ({
   rule: id, severity, errors, warnings, status: errors.length ? 'fail' : warnings.length ? 'warn' : 'pass',
 });
 
-/** V1–V7 are what validate-pns finds, sorted by the rule each finding names. */
+/**
+ * V1–V7 are what validate-pns finds, sorted by the rule each finding names. A question
+ * that must be resolved first is a warning there. Here it is an error, as this is the
+ * publication gate.
+ */
 function checkPns(pns) {
   const found = validatePns(pns);
+  const blockers = publicationBlockers(pns);
+  found.errors.push(...blockers);
+  found.warnings = found.warnings.filter((text) => !blockers.includes(text));
   const of = (list, id) => list.filter((text) => text.startsWith(`[${id}]`)).map((text) => `${id}: ${text.slice(id.length + 3)}`);
   return ['V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7'].map((id) => rule(id, of(found.errors, id), of(found.warnings, id), PNS_WARNING_RULES.has(id) ? 'warning' : 'error'));
 }

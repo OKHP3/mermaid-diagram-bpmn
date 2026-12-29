@@ -5,6 +5,7 @@
  *
  * Usage: node scripts/validate-pns.mjs <pns.yaml>
  * Export: validatePns(pns: object) => { valid, errors[], warnings[], rules_fired[] }
+ * Export: publicationBlockers(pns: object) => string[]
  */
 
 import { loadDocument } from './parse-yaml-minimal.mjs';
@@ -31,6 +32,25 @@ const REQUIRED_SECTIONS = [
 ];
 const BABOK_FIELDS = ['change', 'need', 'solution', 'stakeholders', 'value', 'context'];
 const SUBORDINATE_CONJUNCTIONS = ['When ', 'If ', 'After ', 'Before ', 'Once ', 'While '];
+
+/**
+ * Open questions that must be answered before the process is published. A record that
+ * has one is still valid, so it can be drawn and compared while the answer is pending.
+ * @param {object} input
+ * @returns {string[]}
+ */
+export function publicationBlockers(input) {
+  const questions = normalizePns(input)?.open_questions;
+  if (!Array.isArray(questions)) return [];
+  const word = (value) => String(value ?? '').trim().toLowerCase();
+  return questions.flatMap((item, index) => {
+    // An unclear mark holds the record back. Only a plain yes releases it.
+    if (['', 'false', 'no'].includes(word(item?.must_resolve_before_publish))) return [];
+    if (['true', 'yes'].includes(word(item.resolved))) return [];
+    const text = word(item.question) ? `: ${String(item.question).trim()}` : '';
+    return [`[V1] Open question "${word(item.id) ? item.id : index}" must be resolved before publication${text}`];
+  });
+}
 
 /**
  * Validate a parsed PNS object against V1–V7 rules.
@@ -91,6 +111,8 @@ export function validatePns(input) {
       errors.push(`[V1] Missing required section: ${sectionKey}`);
     }
   }
+
+  warnings.push(...publicationBlockers(pns));
 
   // ─── V2: Traceability ─────────────────────────────────────────────────────
   rules_fired.push('V2');

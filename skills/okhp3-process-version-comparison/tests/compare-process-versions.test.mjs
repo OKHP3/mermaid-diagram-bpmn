@@ -235,6 +235,12 @@ test('duplicate open question IDs stop comparison and identify the peer', () => 
   assert.throws(() => compareVersions(records), /South: Duplicate .*q-1.*open_questions/);
 });
 
+test('a question that blocks publication does not stop a comparison', () => {
+  const records = peers().slice(0, 2);
+  records[1].pns.open_questions = [{ id: 'q-1', question: 'Who reviews?', must_resolve_before_publish: true }];
+  assert.ok(compareVersions(records).questions.includes('South: open_questions [q-1] · Who reviews?'));
+});
+
 test('open question IDs cannot collide with fallback indexes in either order', () => {
   const records = peers().slice(0, 2);
   const north = records[0].pns;
