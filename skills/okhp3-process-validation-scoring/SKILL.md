@@ -115,6 +115,13 @@ The suite compares PNS activity names with the task, sub-process and call labels
 
 With `--mark-validated`, a passing run sets the PNS `status: validated` and writes its `validation` block. A failing run sets a `validated` PNS back to `modeled`. Run it with this flag, then generate the SOP from the updated PNS.
 
+Review the diagram readiness checklist and type picker notes from
+`okhp3-visual-process-modeling` when supplied. Compare the revision, omitted
+claims and open question IDs with the actual diagram. A checklist decision
+cannot satisfy V9 or grant approval. Report a held view separately, even
+when the automated checks pass. Never substitute a sequence diagram or an
+evidence table for the BPMN input.
+
 The report holds `input_hashes` for the PIR, PNS and diagram. The publication bundle is refused if any of them changed afterward, so validate again after every edit.
 
 ---

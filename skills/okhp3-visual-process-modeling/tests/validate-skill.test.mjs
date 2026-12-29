@@ -50,6 +50,21 @@ const FILES = [
 ];
 for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
 
+test('the diagram picker keeps the disputed R17 assignment outside the BPMN model', async () => {
+  const { validateBpmnBeta } = await import('../scripts/validate-bpmn-beta.mjs');
+  const checklist = 'references/diagram-readiness-checklist.md';
+  const picker = 'references/mermaid-diagram-type-picker-prompt.md';
+  for (const path of [checklist, picker]) {
+    assert.ok(read('SKILL.md').includes(`](${path})`));
+  }
+  assert.match(read(checklist), /Which messages.*Draft for review.*Q1 is disputed/);
+  assert.match(read(checklist), /Who monitored.*Hold/);
+  const sequence = read(picker).match(/^```mermaid\n([\s\S]*?)^```/m)?.[1];
+  assert.match(sequence, /^sequenceDiagram/);
+  assert.match(sequence, /Desk->>Bench: .*E1[\s\S]+Q1 disputed[\s\S]+Bench-->>Desk: .*E2/);
+  assert.equal(validateBpmnBeta(sequence).valid, false);
+});
+
 test('SKILL.md documents DMN trigger rule (≥3 gateways)', () => {
   assert.ok(read('SKILL.md').includes('≥3') || read('SKILL.md').includes('>= 3') || read('SKILL.md').includes('three or more'));
 });

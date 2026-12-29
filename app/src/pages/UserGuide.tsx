@@ -172,6 +172,7 @@ export default function UserGuide() {
           <summary>I have a brief or a list of steps</summary>
           <ol>
             <li>Open <Link href="/intake">Guided intake</Link>. Try <strong>Use purchase starter</strong> or enter your own trigger, owner, scope and outcomes. Mark unknown rules as questions.</li>
+            <li>Open <strong>Worksheets</strong> to interview a role, track a disputed fact, check readiness or choose a diagram. Use <strong>Add to brief</strong> to keep a note.</li>
             <li>In <strong>People &amp; steps</strong>, check the order, owners and exceptions. In <strong>Agent handoff</strong>, choose your environment and <strong>Download agent handoff</strong>.</li>
             <li>Review and extract the ZIP. Give the folder to your agent and ask it to follow <code>HANDOFF.md</code>. It runs outside the browser.</li>
             <li>In <strong>Review result</strong>, import <code>process-bundle.json</code> for the whole brief or <code>diagram.mmd</code> for source only. Check the preview before <strong>Apply imported copy</strong>.</li>

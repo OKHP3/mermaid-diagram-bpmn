@@ -1,0 +1,22 @@
+{
+  "interview": {
+    "title": "Interview prompt",
+    "skill": "okhp3-elicitation-interviews",
+    "file": "process-capture-interview-prompt.md"
+  },
+  "readiness": {
+    "title": "Readiness checklist",
+    "skill": "okhp3-visual-process-modeling",
+    "file": "diagram-readiness-checklist.md"
+  },
+  "questions": {
+    "title": "Open questions",
+    "skill": "okhp3-elicitation-interviews",
+    "file": "ambiguity-open-questions-template.md"
+  },
+  "picker": {
+    "title": "Diagram type picker",
+    "skill": "okhp3-visual-process-modeling",
+    "file": "mermaid-diagram-type-picker-prompt.md"
+  }
+}

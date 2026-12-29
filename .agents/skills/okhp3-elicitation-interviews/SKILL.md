@@ -1,12 +1,12 @@
 ---
 name: okhp3-elicitation-interviews
-description: "Plan interviews and workshops from an existing Process Intake Record (PIR). Ask about missing details, prepare questions by role, or interview the process owner. For first-pass discovery without a PIR, use okhp3-process-intake-and-scope."
+description: "Use an existing Process Intake Record (PIR) to plan interviews and workshops. Check one case with each role or process owner using the interview prompt and open questions template. For first-pass discovery, use okhp3-process-intake-and-scope."
 license: "MIT"
 compatibility: "Facilitation and note-taking need no special runtime. scripts/generate-question-plan.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, build the question plan by hand from the PIR gaps using the technique tables in references/babok-elicitation-techniques.md and say so in your output rather than presenting the result as machine-generated."
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.4.0"
+  version: "0.5.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Interview and workshop plans for checking role responsibilities and filling gaps in an existing process intake."
@@ -19,7 +19,7 @@ metadata:
   consumes: pir.yaml, scope-statement.md
   depends_on: "okhp3-process-intake-and-scope"
   tags: "elicitation, interview-facilitation, question-plan, BABOK, workshop, subject-matter-expert, process-discovery"
-  triggers: "prepare interview questions by role; prepare interview questions; help me run the workshop; question plan; what should I ask; elicitation session; interview the process owner; SME interview; workshop facilitation"
+  triggers: "prepare interview questions by role; prepare interview questions; help me run the workshop; question plan; what should I ask; elicitation session; interview the process owner; SME interview; workshop facilitation; process capture interview prompt; open questions template"
   homepage: "https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/skills/okhp3-elicitation-interviews"
   repository: "https://github.com/OKHP3/mermaid-diagram-bpmn"
 ---
@@ -46,7 +46,7 @@ Generate a structured elicitation question plan and facilitate evidence-based pr
 ## When NOT to use this skill
 
 - If the PIR is complete and nobody has requested a role interview, proceed to `okhp3-process-narrative-authoring`.
-- User has no access to process owners: document the gap and proceed with assumptions flagged
+- If participants are unavailable, document the gap and keep it open. Practice only with explicitly fictional material.
 - Do not fabricate answers from the question plan: only record what participants confirm
 
 ---
@@ -122,12 +122,19 @@ keep the field reference and ask for the ID instead of assigning one.
 
 ---
 
+## Use the interview and open questions worksheets
+
+1. Open the [process capture interview prompt](references/process-capture-interview-prompt.md) alongside the role plan. Ask for permission to take notes, record and share separately. Use one role and one case per copy. Ask one question at a time, keeping the role and step IDs from the PIR.
+2. For each gap, copy the [open questions card](references/ambiguity-open-questions-template.md) into `elicitation-notes.md`. Keep source IDs and conflicting accounts visible. Record who will investigate, what evidence is needed and when to check back. Leave unconfirmed assignments unknown.
+3. Read back corrections. Keep full cards and sensitive notes separate. For Guided intake, return only permitted summaries in `scope.evidence` and pending questions as strings in `pir.open_questions`. Keep question IDs in the text and preserve existing entries. Never add card fields to the bundle.
+4. Close a question only after checking the evidence and verifying the correction or recording why no change is needed. Reopen it if evidence changes. Recheck affected views with the diagram readiness checklist in `okhp3-visual-process-modeling`.
+
 ## Facilitation Guidelines
 
 1. **Open with context**: read back the process name and one-sentence scope; confirm it is correct
 2. **Use the question plan in order**: complete highest-gap sections first
 3. **Probe with "tell me more"**: do not accept one-word answers for steps or rules
-4. **Record verbatim**: capture exact wording of rules and exceptions; paraphrase only for clarity
+4. **Record permitted evidence.** Distinguish direct observations, accounts, rules and proposed changes. Quote only with permission.
 5. **Flag uncertainty**: mark any answer prefaced with "I think" or "usually" as `confidence: low`
 6. **Close with open invitation**: *"Is there anything else you think I should know to document this correctly?"*
 7. **Write up within 24 hours**: update the PIR before memory fades
@@ -137,9 +144,9 @@ keep the field reference and ask for the ID instead of assigning one.
 ## Elicitation Notes Template
 
 No script writes elicitation-notes.md. Write it yourself during or after the session, with:
-- Session metadata (date, participants, facilitator, method)
+- Session metadata (date, participant roles, facilitator role, method and permissions)
 - Answers mapped to PIR sections
-- Verbatim quotes for business rules
+- Business rules with their sources and any permitted quotes
 - Confidence flags for uncertain answers
 - Outstanding items that need follow-up
 
@@ -180,7 +187,9 @@ Load on demand:
 
 ## Evaluation and release status
 
-The package tests cover the skill structure, role selection, step references, open questions, and command-line YAML output. The development scenarios in `evals/evals.json` cover the owner and approver, an automated notification, and an undeclared role. Interview quality and the effect on real sessions remain unmeasured.
+The package tests cover the skill structure, role selection, step references, open questions, and command-line YAML output. The development scenarios in `evals/evals.json` cover the owner and approver, an automated notification, an undeclared role, fictional practice and disputed evidence. Interview quality and the effect on real sessions remain unmeasured.
+
+Version 0.5.0 adds the interview prompt and open questions template. These guide the facilitator and leave the question plan format unchanged.
 
 Version 0.4.0 adds optional `--role` and `--owner` selections. Running the command without either option still produces the general gap plan.
 
