@@ -15,12 +15,13 @@ export const PURCHASE_APPROVAL_STEPS: ExampleStep[] = [
     skillId: "okhp3-process-intake-and-scope",
     pnsConsumed: null,
     pnsSet: "draft-intake",
-    triggerUsed: "Map this process — purchase request approval. Requesters submit for any spend over £200, a manager reviews and decides within 48 hours.",
+    triggerUsed: "Map approvals for purchase requests of £200 or more. Show which requests qualify for automatic approval, which need manager review and which go to Finance. The target for manager review is 48 hours.",
     inputLabel: "Brief from process owner",
     inputSnippet:
-`We approve purchases over £200. Requester fills a form, manager reviews,
-finance signs off on anything above £5k. Sometimes the manager is on leave
-and things just sit there. We want this documented properly.`,
+`We submit requests for purchases of £200 or more. From £200 through £5,000,
+budget holders get automatic approval. Other requests in that range go to a
+manager. We aim to finish manager reviews within 48 hours, but requests can
+stall when the manager is away. Finance signs off on amounts above £5,000.`,
     outputLabel: "pir.yaml (excerpt)",
     outputSnippet:
 `process_id: PROC-2024-042
@@ -233,7 +234,7 @@ Step 1  [Requester]  Submit a purchase request via the PO portal for any spend >
   If amount < £200 use petty-cash process (SOP-PROC-015) — this SOP does not apply.
 
 Step 2  [PO System]  Route the submitted request to the Dept. Manager inbox automatically.
-  SLA clock starts at submission timestamp. Manager has 48 hours to act.`,
+  The 48-hour target for manager review starts when the requester submits the form.`,
   },
   {
     skillId: "okhp3-raci-governance-matrix",

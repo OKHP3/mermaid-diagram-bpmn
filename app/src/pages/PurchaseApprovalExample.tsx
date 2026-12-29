@@ -89,7 +89,7 @@ export default function PurchaseApprovalExample() {
             </div>
             <div>
               <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground mb-1">Scope</p>
-              <p className="text-muted-foreground">Spend requests over £200, manager decides within 48 h</p>
+              <p className="text-muted-foreground">Purchase requests start at £200. The target for manager review is 48 hours.</p>
             </div>
             <div>
               <p className="text-[9px] font-mono uppercase tracking-wider text-muted-foreground mb-1">Process ID</p>
