@@ -42,6 +42,8 @@ and lanes inside sub-processes and calls. The rest is in the playground, Guided 
   optional question about evidence.
 - A process narrative needs all seven fields of its process box before publication: trigger, inputs, outputs,
   criteria, resources, responsibilities and risks. Records with an empty one used to pass and now fail.
+- An open question marked `must_resolve_before_publish: true` holds a process record back from publication until it is
+  answered.
 - The walkthroughs use US dollars.
 
 ### Fixed
