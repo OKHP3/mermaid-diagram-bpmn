@@ -135,6 +135,7 @@ test("a role interview from the downloaded ZIP keeps the sketch question and its
       `${skill}/scripts/generate-question-plan.mjs`, "pir.yaml", "--role", "role-manager",
     ], { cwd: testInfo.outputPath("role-plan"), encoding: "utf8" });
     expect(plan.status, plan.stderr).toBe(0);
+    expect(plan.stdout).toMatch(/Optional follow-up: .*authority at the time/);
     expect(plan.stdout).toContain("step-review");
     expect(plan.stdout).not.toContain("step-submit");
     expect(plan.stdout).toContain("[Board B] Who handles a return?");

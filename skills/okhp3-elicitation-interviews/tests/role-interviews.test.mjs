@@ -53,6 +53,36 @@ for (const [type, focus, probe] of [
   });
 }
 
+test('each target gets one optional evidence question without renumbering the plan', () => {
+  const focus = {
+    process_owner: /outcome.*reached/,
+    initiator: /trigger.*first action/,
+    performer: /started work/,
+    reviewer: /version.*checked/,
+    approver: /authority.*at the time/,
+    notified: /first saw.*update/,
+    system: /retry.*same case/,
+  };
+  const before = structuredClone(pir);
+  for (const [type, topic] of Object.entries(focus)) {
+    const actor = pir.actors.find(a => a.type === type);
+    const options = type === 'process_owner' ? { owner: true } : { roleId: actor.role_id };
+    const { plan } = generateQuestionPlan(pir, options);
+    const [role, ...rest] = plan.questions;
+    const [original, optional, ...extra] = role.probe.split(' Optional follow-up: ');
+    assert.match(original, /\?$/);
+    assert.match(optional, topic);
+    assert.match(optional, /^[^?]+\?$/);
+    assert.equal(extra.length, 0);
+    assert.ok(rest.every(q => !q.probe.includes('Optional follow-up:')));
+    const steps = actor ? pir.steps.filter(s => s.actor_role_id === actor.role_id) : [];
+    assert.equal(plan.question_count, 1 + steps.length + pir.open_questions.length);
+    assert.deepEqual(plan.questions.map(q => q.id),
+      Array.from({ length: plan.question_count }, (_, i) => `q-${String(i + 1).padStart(3, '0')}`));
+  }
+  assert.deepEqual(pir, before);
+});
+
 test('two approvers with the same title cannot inherit one another’s steps', () => {
   const second = { ...pir.actors.find(a => a.type === 'approver'), role_id: 'role-backup' };
   const copy = { ...pir, actors: [...pir.actors, second], exceptions: [] };

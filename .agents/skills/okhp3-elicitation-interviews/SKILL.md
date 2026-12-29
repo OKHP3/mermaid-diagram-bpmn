@@ -2,11 +2,11 @@
 name: okhp3-elicitation-interviews
 description: "Use an existing Process Intake Record (PIR) to plan interviews and workshops. Check one case with each role or process owner using the interview prompt and open questions template. For first-pass discovery, use okhp3-process-intake-and-scope."
 license: "MIT"
-compatibility: "Facilitation and note-taking need no special runtime. scripts/generate-question-plan.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, build the question plan by hand from the PIR gaps using the technique tables in references/babok-elicitation-techniques.md and say so in your output rather than presenting the result as machine-generated."
 metadata:
+  compatibility: "Facilitation and note-taking need no special runtime. scripts/generate-question-plan.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, build the question plan by hand from the PIR gaps using the technique tables in references/babok-elicitation-techniques.md and say so in your output rather than presenting the result as machine-generated."
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.5.0"
+  version: "0.6.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Interview and workshop plans for checking role responsibilities and filling gaps in an existing process intake."
@@ -85,6 +85,11 @@ the participant gives it.
 | Approver | What can you decide yourself, and what requires another decision? |
 | Person notified | What do you need from the update, and what happens if it is late? |
 | Human operator of a system | How can you tell that the operation finished, and who can investigate a failure? |
+
+Ask one question at a time. The first `probe` includes an **Optional follow-up**
+for the selected role or owner. Ask it separately if the answer leaves an
+evidence gap. For example, a sent timestamp alone cannot tell you when someone
+saw an update. If nobody can verify the answer, leave it open.
 
 The plan names its `target_role` and `target_type`. An actor plan keeps the
 `target_role_id` and includes a follow-up for each matching `actor_role_id`
@@ -191,6 +196,8 @@ Load on demand:
 ## Evaluation and release status
 
 The package tests cover the skill structure, role selection, step references, open questions, and command-line YAML output. The development scenarios in `evals/evals.json` cover the owner and approver, an automated notification, an undeclared role, fictional practice and disputed evidence. Interview quality and the effect on real sessions remain unmeasured.
+
+Version 0.6.0 adds one optional evidence question per role or owner. Question IDs, counts and the general gap plan stay unchanged.
 
 Version 0.5.0 adds the interview prompt and open questions template. These guide the facilitator and leave the question plan format unchanged.
 

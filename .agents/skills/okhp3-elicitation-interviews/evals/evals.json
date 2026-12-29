@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "skill_name": "okhp3-elicitation-interviews",
-  "skill_version": "0.5.0",
+  "skill_version": "0.6.0",
   "status": "design-ready",
   "cases": [
     {
@@ -12,6 +12,7 @@
       "expectations": [
         "The owner plan asks about accountability across the process.",
         "The approver plan cites role-lead and step-decide and asks about decision limits.",
+        "If evidence is missing, the owner can be asked about the outcome and the approver about authority at the time of the decision.",
         "Both plans preserve the two open questions, including oq-coverage, without supplying answers."
       ],
       "failure_consequence": "The analyst confuses process accountability with authority over a specific decision."
@@ -24,6 +25,7 @@
       "expectations": [
         "The plan directs questions to a human operator of role-calendar.",
         "The interviewer asks how to identify a failed notification and who can retry it.",
+        "The optional follow-up checks for duplicate effects without assuming there was a retry.",
         "The plan cites step-notify and makes no claim that a notification was sent."
       ],
       "failure_consequence": "The interview misses recovery responsibilities or treats the automated system as a participant."
