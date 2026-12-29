@@ -71,7 +71,7 @@ Generate a Mermaid-native `bpmn-beta` diagram from a validated PNS. `bpmn-beta` 
 | A step that undoes another | `boundary:compensation` on the activity, `..>` to a task that ends in `compensation` |
 | `exception_paths[]` | A timeout, error or cancellation on an activity is a `boundary:<trigger>` event `on` it; a path that fails for good ends in `end:error` or another typed end |
 | `roles_and_raci.roles[]` | `lane` labels |
-| `process_box.trigger` | `start`, `start:message` or `start:timer` |
+| The `trigger` field of `process_box` | `start`, `start:message` or `start:timer` |
 | `process_box.outputs[]` | `end` event; a message flow when another participant receives the output |
 | Outside party whose process is unknown | A pool without contents: `pool bank "Bank"` |
 | Documents, records, databases | `data`, `data:input`, `data:output`, `store`, connected with `..>` |
@@ -110,7 +110,7 @@ exceptions. A short list of steps in a row needs no diagram.
 - **`boundary:error`** is what to do when a step fails.
 
 Put the diagram in `SKILL.md` in a `mermaid` block, tell the agent to open the step file with the same id, and
-run `scripts/check-skill-map.mjs <skill-folder>`. It fails when a step has no file or a file has no step.
+run `node scripts/check-skill-map.mjs <skill-folder>` from the visual modeling skill directory. It fails when a step has no file or a file has no step.
 
 A diagram tells an agent the order and the roles. It does not enforce them: a rule that must hold belongs in a
 script or in the runtime. Whether a diagram makes a given model follow a skill better has not been measured here.
@@ -130,9 +130,9 @@ When the PNS has **≥3 decision_points**, hand off to `okhp3-decision-model-aut
 3. **Choose gateways**: `xor` one path, `and` all paths, `or` one or more, `event-gateway` first event wins; label each `xor` or `or` branch
 4. **Connect flows**: `-->` sequence, `==>` default, `~~>` message (top level only), `..>` data, `---` notes
 5. **Add events**: a start and an end for each process; boundary events for timeouts and errors on activities
-6. **Validate**: run `scripts/validate-bpmn-beta.mjs`; fix all errors and review every warning
-7. **Normalize**: run `scripts/normalize-bpmn-beta.mjs` for consistent indentation
-8. **Lint**: run `scripts/lint-process-model.mjs` for naming and structure
+6. **Validate** the diagram, fix all errors and review every warning.
+7. **Normalize** indentation and blank lines in a separate output file. Review the changes.
+8. **Lint** the reviewed diagram for naming and structure. See [Validation and repair](#validation-and-repair) for the commands.
 
 ---
 
@@ -191,11 +191,13 @@ Rules:
 
 ## Validation and Repair
 
-- `scripts/validate-bpmn-beta.mjs <file.mmd>`: errors (the diagram will not draw) and warnings (it draws, but needs review). The warnings cover the connection rules above, unconnected elements, a gateway that joins and splits at once, and modeling advice such as a missing start or end event. A gateway that only joins and a pool without lanes are correct. It is not a BPMN conformance check.
-- `scripts/repair-bpmn-beta.mjs <file.mmd> [--write]`: fixes a missing header, unquoted labels, `# pns:` lines and a few old spellings. It never adds a step or removes a line.
-- `scripts/normalize-bpmn-beta.mjs <file.mmd>`: indentation and blank lines only
-- `scripts/lint-process-model.mjs <file.mmd>`: naming, accessibility title and structure advice
-- `scripts/check-skill-map.mjs <skill-folder>`: whether the diagram in a `SKILL.md` and its step files agree
+Run these commands from the visual modeling skill directory. Supply the paths to your own diagram or skill folder. Choose a new path for any output you want to keep.
+
+- `node scripts/validate-bpmn-beta.mjs <file.mmd>` reports errors that prevent drawing and warnings to review. Warnings cover connection rules, unconnected elements, a gateway that joins and splits at once, and missing start or end events. A gateway that only joins and a pool without lanes are valid here. These checks cover the documented subset only.
+- `node scripts/repair-bpmn-beta.mjs <file.mmd>` previews fixes for a missing header, unquoted labels, `# pns:` lines and a few old spellings. Review the preview and any remaining errors first. Adding `--write` overwrites the input even when some errors still need a person. Use it only with permission to replace that file.
+- `node scripts/normalize-bpmn-beta.mjs <file.mmd> <output.mmd>` writes a diagram with consistent indentation and blank lines. Without the second path the preview includes status text.
+- `node scripts/lint-process-model.mjs <file.mmd>` checks naming, the accessibility title and diagram structure.
+- `node scripts/check-skill-map.mjs <skill-folder>` checks that the diagram in `SKILL.md` and the step files agree.
 
 ---
 
@@ -237,7 +239,7 @@ Load on demand:
 
 ## Evaluation and release status
 
-The root-level `evals/bpmn-traceability/` category checks that each diagram parses and that each event, task, sub-process, call activity and gateway carries a `pns:` trace comment on the preceding line, with one fixture expected to pass and one expected to fail. It runs through `../../scripts/run-eval-suite.mjs`.
+Maintainers can run `pnpm run eval:run` at the root of the BPMN for Mermaid repository. Its [traceability suite](https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/evals/bpmn-traceability) checks that each diagram parses and that each event, task, sub-process, call activity and gateway has a `pns:` trace comment on the preceding line. One fixture should pass and one should fail.
 
 The development cases in `evals/evals.json` cover a supported BPMN view, disputed responsibility and a separate sequence view. Task quality and skill uplift remain unmeasured.
 

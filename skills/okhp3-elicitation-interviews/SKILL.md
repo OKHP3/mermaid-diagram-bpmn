@@ -125,8 +125,11 @@ keep the field reference and ask for the ID instead of assigning one.
 ## Use the interview and open questions worksheets
 
 1. Open the [process capture interview prompt](references/process-capture-interview-prompt.md) alongside the role plan. Ask for permission to take notes, record and share separately. Use one role and one case per copy. Ask one question at a time, keeping the role and step IDs from the PIR.
-2. For each gap, copy the [open questions card](references/ambiguity-open-questions-template.md) into `elicitation-notes.md`. Keep source IDs and conflicting accounts visible. Record who will investigate, what evidence is needed and when to check back. Leave unconfirmed assignments unknown.
-3. Read back corrections. Keep full cards and sensitive notes separate. For Guided intake, return only permitted summaries in `scope.evidence` and pending questions as strings in `pir.open_questions`. Keep question IDs in the text and preserve existing entries. Never add card fields to the bundle.
+2. Create elicitation-notes.md in your project if you do not already have a notes file. For each gap, append a copy of the [open questions card](references/ambiguity-open-questions-template.md). Keep source IDs and conflicting accounts visible. Record who will investigate, what evidence is needed and when to check back. Leave unconfirmed assignments unknown.
+3. Read corrections back to the interviewee. Keep full cards and sensitive notes separate from the Guided intake bundle. In the `scope` object, add only permitted summaries to `evidence`. Keep each pending question as a string in the `open_questions` list inside `pir`. Never add card fields to the bundle.
+   - Add a new question once. Put its ID before the wording, as in `Q1 Who approves?`.
+   - To change its status, reuse the ID and exact wording. Without an ID, match the exact wording. Update the matching entry in place and keep unrelated entries intact.
+   - If the ID has different wording or there are multiple matches, ask someone to reconcile the entries in **People & steps** before continuing.
 4. Close a question only after checking the evidence and verifying the correction or recording why no change is needed. Reopen it if evidence changes. Recheck affected views with the diagram readiness checklist in `okhp3-visual-process-modeling`.
 
 ## Facilitation Guidelines
@@ -154,7 +157,7 @@ No script writes elicitation-notes.md. Write it yourself during or after the ses
 
 ## Handoff Instruction
 
-After elicitation, update pir.yaml and re-run `okhp3-process-intake-and-scope` scoring. When score ≥ 70, pass pir.yaml to `okhp3-stakeholder-and-role-mapping` and then `okhp3-process-narrative-authoring`.
+After elicitation, update pir.yaml and rerun `okhp3-process-intake-and-scope` scoring. When the PIR passes validation and scores at least 70, pass it to `okhp3-stakeholder-and-role-mapping` and then `okhp3-process-narrative-authoring`. Otherwise, review validation errors and gaps with the process owner.
 
 ---
 

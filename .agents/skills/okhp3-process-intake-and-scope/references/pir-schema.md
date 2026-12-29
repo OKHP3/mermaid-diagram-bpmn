@@ -112,6 +112,6 @@ validation:
 
 ## Handoff Readiness Threshold
 
-Score ≥ 70 → `ready_for_narrative: true` → proceed to `okhp3-stakeholder-and-role-mapping` and `okhp3-process-narrative-authoring`.
+The scorer sets `ready_for_narrative: true` when the PIR passes validation and scores at least 70. Pass the record to `okhp3-stakeholder-and-role-mapping` and then `okhp3-process-narrative-authoring`.
 
-Score < 70 → record which sections are missing and ask targeted follow-up questions.
+If validation fails or the score is below 70, address the errors, record missing information and ask targeted follow-up questions. Run the scorer again before handoff.

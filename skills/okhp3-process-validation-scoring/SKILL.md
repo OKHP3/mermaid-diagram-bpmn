@@ -70,18 +70,18 @@ Orchestrate the full validation suite across all BP-SKILL process artifacts and 
 
 | Band | Score range | Meaning |
 |---|---|---|
-| **A** | 90–100 | Publication ready: all errors resolved, warnings minimal |
-| **B** | 75–89 | Publication ready with minor warnings: may proceed |
-| **C** | 50–74 | Below threshold: resolve errors before publication |
-| **D** | 0–49 | Significant quality deficit: major rework required |
+| **A** | 90–100 | Meets the score threshold. Check for blocking errors. |
+| **B** | 75–89 | Meets the score threshold. Check for blocking errors. |
+| **C** | 50–74 | Below the publication threshold. Review the gaps. |
+| **D** | 0–49 | Below the publication threshold. Revisit the source records. |
 
-Publication gate: **Band A or B** (score ≥ 75) → `ready_for_publication: true`
+The suite sets `ready_for_publication: true` only when the score is at least 75 **and** V1, V2, V3, V5, V6, V8 and V9 have no errors. For example, a band B report with a failed V9 still blocks publication.
 
 ---
 
 ## Validation Report Schema
 
-`--out validation-report.yaml` writes the report. Without `--out` the command prints only the score, verdict and findings, and writes no file.
+`--out validation-report.yaml` writes the report. Omit both `--out` and `--mark-validated` to review the score, verdict and findings without changing files. With `--mark-validated`, the command can update the PNS in place even when you omit `--out`. Get permission before updating the source. Check findings for sensitive activity names before sharing them.
 
 validation-report.yaml contains:
 
@@ -100,7 +100,13 @@ validation-report.yaml contains:
 
 ## Orchestration Workflow
 
-`node scripts/run-validation-suite.mjs --pir pir.yaml --pns pns.yaml --bpmn bpmn-beta.mmd --out validation-report.yaml [--by <role>] [--mark-validated]` executes in order:
+Run the suite from the validation skill directory. Supply your project file paths and choose a new report path. This example assumes the inputs are in your working directory and leaves the PNS unchanged.
+
+```sh
+node scripts/run-validation-suite.mjs --pir pir.yaml --pns pns.yaml --bpmn bpmn-beta.mmd --out validation-report.yaml
+```
+
+Add `--by <role>` to record the reviewer role. The suite performs these checks.
 
 1. Validate PIR: run validate-pir.mjs; record V8 pass/fail
 2. Validate PNS: run validate-pns.mjs; record V1–V7 findings
@@ -113,7 +119,7 @@ validation-report.yaml contains:
 
 The suite compares PNS activity names with the task, sub-process and call labels in the diagram, setting aside case, punctuation and small words. It lists activities with no task of the same name as V9 warnings, and fails V9 when none has one. It does not compare the order of the flows. Check that by hand.
 
-With `--mark-validated`, a passing run sets the PNS `status: validated` and writes its `validation` block. A failing run sets a `validated` PNS back to `modeled`. Run it with this flag, then generate the SOP from the updated PNS.
+Use `--mark-validated` only when authorized to record the verdict in the PNS. This option updates the `validation` block. A passing run sets `status: validated` unless the PNS is already packaged, published or deprecated. A failing run returns a validated PNS to `modeled`. Review the saved result before generating the SOP.
 
 Review the diagram readiness checklist and type picker notes from
 `okhp3-visual-process-modeling` when supplied. Compare the revision, omitted
@@ -162,7 +168,7 @@ Load on demand:
 
 ## Evaluation and release status
 
-This skill orchestrates the validators (validate-pir.mjs, validate-pns.mjs) that four of the five root-level `evals/` categories exercise; all four pass. This skill's own orchestration logic (run-validation-suite.mjs) has no dedicated eval coverage beyond the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/validation-report-example.yaml` and, notably, nothing currently proves the *composite scoring and band classification* logic itself is correct, only that the fixture round-trips. Evidence status: `not-run` for task quality and skill uplift.
+The repository evaluation suites exercise the PIR and PNS validators. The bundled `tests/validate-skill.test.mjs` covers report structure, V4 and V9 findings, recalculated intake scores, publication blocking and command-line failures. These tests do not establish task quality or skill uplift. Those evaluations remain `not-run`.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the orchestrator fallback instruction, and a sharper discovery-time boundary against single-artifact validation. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 

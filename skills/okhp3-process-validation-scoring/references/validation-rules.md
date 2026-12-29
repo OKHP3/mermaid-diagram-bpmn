@@ -128,7 +128,9 @@ Composite = (PIR_score × 0.20) + (PNS_score × 0.60) + (BPMN_score × 0.20)
 
 | Band | Score | Publication gate |
 |---|---|---|
-| A | 90–100 | `ready_for_publication: true` |
-| B | 75–89 | `ready_for_publication: true` |
+| A | 90–100 | Eligible only when no blocking rule fails |
+| B | 75–89 | Eligible only when no blocking rule fails |
 | C | 50–74 | `ready_for_publication: false` |
 | D | 0–49 | `ready_for_publication: false` |
+
+Errors in V1, V2, V3, V5, V6, V8 or V9 block publication at every score. Review `blocking_errors` alongside the band. For example, a missing diagram fails V9 even when the PIR and PNS earn enough points for band B.
