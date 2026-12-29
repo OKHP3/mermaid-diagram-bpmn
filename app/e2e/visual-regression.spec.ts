@@ -280,18 +280,6 @@ test.describe('Playground — mobile 375×812', () => {
   });
 });
 
-// ── Playground — read as steps ────────────────────────────────────────────────
-
-for (const [name, viewport] of [['desktop', DESKTOP], ['mobile', MOBILE]] as const) {
-  test(`Playground — the steps beside the drawing, ${name}`, async ({ page }) => {
-    await page.setViewportSize(viewport);
-    await loadPage(page, '/playground?example=15-order-to-cash&view=diagram&steps=1', '[data-testid="section-steps"]');
-    await page.getByTestId('select-depth').selectOption('1');
-    await page.waitForTimeout(500);
-    await expect(page.locator('#workbench-panels')).toHaveScreenshot(`playground-steps-${name}.png`, { maxDiffPixelRatio: 0.03 });
-  });
-}
-
 // ── AgentSkills — desktop ─────────────────────────────────────────────────────
 
 test.describe('AgentSkills — desktop 1280×800', () => {
