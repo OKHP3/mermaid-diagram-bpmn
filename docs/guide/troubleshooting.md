@@ -55,9 +55,10 @@ flowchart TD
 | `TRIGGER_NOT_ALLOWED` | BPMN does not draw this trigger in this position | See the [trigger table](../../app/docs/dsl-spec.md#31-events) |
 | `BOUNDARY_WITHOUT_HOST` | A boundary event that sits on no activity | Add `on` and the id of the activity |
 | `UNTERMINATED_LABEL` | A label without its closing quote | Add it |
-| `LANE_OUTSIDE_POOL`, `NESTED_LANE`, `NESTED_POOL` | A block where it cannot be | Lanes stand directly in a pool, and pools at the top level |
+| `LANE_OUTSIDE_POOL`, `NESTED_LANE`, `NESTED_POOL` | A block where it cannot be | Lanes stand directly in a pool or a sub-process, and pools at the top level |
 | `UNCLOSED_BLOCK`, `UNEXPECTED_CLOSE_BRACE` | Braces that do not match | Add or remove one |
 | `MESSAGE_FLOW_INSIDE_BLOCK` | A `~~>` flow inside a pool or lane | Move it to the top level, after the pools |
+| `INVALID_VIEW` | `@{ }` with something other than a view, or after an id that is not a sub-process or call | Write `id@{ view: collapsed }` or `id@{ view: expanded }` |
 
 ## Warnings that come with a drawing
 
@@ -69,9 +70,11 @@ flowchart TD
 | `FLOW_CROSSES_SUBPROCESS` | A sequence flow into the middle of a sub-process | Connect the sub-process itself |
 | `BOUNDARY_EVENT_NO_OUTFLOW` | A boundary event that nothing follows | Connect it to the step that handles it |
 | `DEFAULT_FLOW_ALONE` | `==>` as the only way out | Use `-->` |
+| `NOTHING_TO_FOLD` | A `view` of an activity without contents | Give the sub-process a block, or remove the line |
+| `FOCUS_NOT_FOUND` | A `focus` that is not the id of a sub-process with contents | Correct the id in front matter |
 | `UNLABELED_BRANCH` | A path of a decision without its answer | Add `: "answer"`, or use `==>` for the default |
 
-The [specification](../../app/docs/dsl-spec.md#8-errors-and-warnings) has the full list.
+The [specification](../../app/docs/dsl-spec.md#9-errors-and-warnings) has the full list.
 
 ## Still stuck
 

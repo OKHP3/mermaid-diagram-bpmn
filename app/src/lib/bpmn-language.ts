@@ -84,6 +84,9 @@ function preambleOf(text: string) {
   return { matter, bodyStart, directives };
 }
 
+/** Sets the lanes of a sub-process apart from those of a pool with the same id. No id has a space. */
+const INSIDE = 'inside ';
+
 type Span = NonNullable<Result['statements']>[number];
 
 /** Folding and the outline need blocks to hold their statements, and no range twice. */
@@ -111,12 +114,12 @@ function parse(text: string, options: { keepTokens: true; probe?: number }): Res
     out.slice(0, start) + out.slice(start, end).replace(/[^\r\n]/g, ' ') + out.slice(end), blanked);
   const { db, diagnostics, tokens, symbols, ast, children } = analyze(clean, bodyStart);
 
-  // Lane ids are unique per pool, so each pool's lanes are a kind, and so a name space, of their own.
-  const pools = children.filter(child => child.type === 'pool');
+  // Lane ids are unique in their pool or sub-process, so the lanes of each are a kind, and so a name space, of their own.
+  const holders = children.filter(child => ['pool', 'subprocess', 'call'].includes(child.type));
   for (const symbol of symbols) {
     if (symbol.kind !== 'lane') continue;
-    const pool = pools.findLast(child => child.range.start <= symbol.range.start && child.range.end >= symbol.range.end);
-    if (pool) symbol.kind = `lane:${pool.id.slice('pool:'.length)}`;
+    const holder = holders.findLast(child => child.range.start <= symbol.range.start && child.range.end >= symbol.range.end);
+    if (holder) symbol.kind = `lane:${holder.type === 'pool' ? '' : INSIDE}${holder.id.slice(holder.type.length + 1)}`;
   }
 
   const result: Result = {
@@ -149,7 +152,7 @@ const DOCS: Readonly<Record<string, string>> = {
   accTitle: 'The accessible name (`<title>` in the SVG).',
   accDescr: 'The accessible description (`<desc>` in the SVG).',
   pool: 'A participant. Pools stand at the top level. Without a block, its process is not shown.',
-  lane: 'A lane stands directly inside a pool, one level deep.',
+  lane: 'A lane stands directly inside a pool or a sub-process, one level deep.',
   group: 'Dash-dot frame around the elements in the block. It has no effect on the flow.',
   start: 'Start event: where the process begins.',
   intermediate: 'Intermediate event: waits for something to happen.',
@@ -159,7 +162,8 @@ const DOCS: Readonly<Record<string, string>> = {
   on: 'Names the activity a boundary event sits on.',
   'non-interrupting': 'The boundary event does not stop its activity. Drawn with dashed rings.',
   task: 'An activity. A type after the colon sets its marker: `task:user`.',
-  subprocess: 'A sub-process. With a `{ }` block it holds its own flow; without one, the contents are in another diagram.',
+  subprocess: 'A sub-process. With a `{ }` block it holds its own flow, and lanes if it needs them; without one, the contents are in another diagram.',
+  view: 'Draws a sub-process or call folded (`collapsed`) or open (`expanded`). Its contents stay in the text and are still checked.',
   call: 'Call activity: runs a process that is defined elsewhere. `call:user` runs a task that is.',
   loop: 'The activity repeats until it is done.',
   parallel: 'The activity runs once for each item, all at the same time.',
@@ -217,7 +221,7 @@ function describe(model: BpmnLanguageModel, name: string, kind: string): [string
   if (pool) return ['Pool', flat(pool.label)];
   if (kind === 'lane' || kind.startsWith('lane:')) {
     const owner = kind.slice('lane:'.length);
-    const lane = model.lanes.find(entry => entry.id === name && (!owner || entry.poolId === owner));
+    const lane = model.lanes.find(entry => entry.id === name && (!owner || (owner.startsWith(INSIDE) ? entry.parentId === owner.slice(INSIDE.length) : entry.parentId === undefined && entry.poolId === owner)));
     return lane && ['Lane', flat(lane.label)];
   }
   const node = model.nodes.find(entry => entry.id === name);
@@ -230,6 +234,8 @@ function describe(model: BpmnLanguageModel, name: string, kind: string): [string
 
 const QUOTED = /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[\u201c\u201d](?:\\.|[^"\u201d\\])*["\u201d]/g;
 const ARROW = String.raw`(?:-->|==>|~~+>|-\.+->|\.\.+>|---+|\.\.\.+)`;
+/** `id@`, `id@{` or `id@{ view:`, up to the cursor. */
+const VIEWED = new RegExp(`^(${WORD_PATTERN})@(\\{(?:\\s*(view\\s*:))?)?$`, 'u');
 const AFTER_FLOW = new RegExp(String.raw`${ARROW}(?:\s*\|[^|]*\|)?$`);
 
 function completions(probe: Probe, { text, result }: Doc): CompletionItem[] {
@@ -262,6 +268,14 @@ function completions(probe: Probe, { text, result }: Doc): CompletionItem[] {
     return head ? [] : matching([item('bpmn-beta', 'keyword', undefined, DOCS['bpmn-beta'])]);
   }
 
+  const viewed = VIEWED.exec(head);
+  if (viewed) {
+    if (!nodes.some(node => node.id === viewed[1] && node.expanded)) return [];
+    // An editor may have put the closing brace there already.
+    const close = /^\s*\}/.test(text.slice(offset)) ? '' : ' }';
+    const lead = viewed[2] === undefined ? '{ view: ' : viewed[3] === undefined ? 'view: ' : '';
+    return matching(['collapsed', 'expanded'].map(word => ({ ...item(lead ? `view: ${word}` : word, 'constant', undefined, DOCS.view), insertText: `${lead}${word}${close}` })));
+  }
   const slot = /^(start|intermediate|throw|boundary|end|task|call|data)\s*:$/.exec(head)?.[1];
   if (slot) {
     const words: readonly string[] = slot === 'task' ? TASK_TYPES : slot === 'call' ? GLOBAL_TASK_TYPES : slot === 'data' ? DATA_ROLES
@@ -320,7 +334,7 @@ export const bpmnLanguage = {
     if (!at.token) return undefined;
     const { kind, range } = at.token;
     const word = text.slice(range.start, range.end);
-    const contents = kind === KIND.keyword ? DOCS[word]
+    const contents = kind === KIND.keyword ? DOCS[word.startsWith('@{') ? 'view' : word]
       : kind === KIND.type ? typeDoc(word)
       : kind === KIND.operator ? OPERATOR_DOCS.find(([pattern]) => pattern.test(word))?.[1]
       : undefined;

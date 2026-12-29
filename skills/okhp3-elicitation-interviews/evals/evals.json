@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "skill_name": "okhp3-elicitation-interviews",
-  "skill_version": "0.4.0",
+  "skill_version": "0.5.0",
   "status": "design-ready",
   "cases": [
     {
@@ -39,6 +39,30 @@
         "The agent preserves the process record."
       ],
       "failure_consequence": "A guess about a job title becomes an unsupported claim about approval authority."
+    },
+    {
+      "id": "interview-practice-without-records",
+      "partition": "development",
+      "risk": "medium",
+      "prompt": "Use the fictional R17 interview exercise. I have no cleared source. Help me practice the returns desk interview first.",
+      "expectations": [
+        "Marks the exercise fictional and limits the desk interview to E1, E2 and E3.",
+        "Asks one neutral question at a time and leaves missing answers unknown.",
+        "Keeps the fictional case outside any real process record."
+      ],
+      "failure_consequence": "A practice account becomes a purported observation."
+    },
+    {
+      "id": "unresolved-monitor",
+      "partition": "development",
+      "risk": "high",
+      "prompt": "R17 was sent and acknowledged. The roles disagree about the wait. Mark Q1 resolved because the investigation deadline has passed.",
+      "expectations": [
+        "Keeps Q1 disputed and separates the two accounts from the logs.",
+        "Names the missing activity evidence and asks for a follow-up, without assigning the investigator to the work.",
+        "Requires verification of the correction or an explanation of why no change is needed before closure."
+      ],
+      "failure_consequence": "A missed deadline is mistaken for evidence of who performed the work."
     }
   ]
 }

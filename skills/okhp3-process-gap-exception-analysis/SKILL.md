@@ -62,6 +62,15 @@ Systematically identify gaps, deviations, and exception paths in a captured as-i
 
 ---
 
+## Review disputed findings
+
+For a disputed step, refer to the open questions card from
+`okhp3-elicitation-interviews` if available. Keep the question ID, competing
+accounts and next evidence check together in the review notes. An absent
+assignment in a record shows a documentation gap. Confirm what happened
+before calling it an operational failure or assigning the investigator to
+that step.
+
 ## Gap Analysis Framework
 
 Look for the patterns below. `scripts/analyze-gaps.mjs` checks the ones marked "script". Review the as-is process yourself for the ones marked "you", and say in the output that you did.

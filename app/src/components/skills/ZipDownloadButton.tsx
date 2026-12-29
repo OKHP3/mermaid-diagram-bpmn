@@ -1,3 +1,4 @@
+import { fetchSkillFile } from "@/lib/skill-download";
 import { useState } from "react";
 import { Archive, Loader2 } from "lucide-react";
 
@@ -28,10 +29,12 @@ export function ZipDownloadButton({
 }: ZipDownloadButtonProps) {
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [failure, setFailure] = useState("");
 
   async function handleDownload() {
     if (loading) return;
     setLoading(true);
+    setFailure("");
     setProgress(0);
 
     try {
@@ -46,27 +49,17 @@ export function ZipDownloadButton({
       const total = entries.length;
       let done = 0;
 
-      await Promise.all(
+      const results = await Promise.allSettled(
         entries.map(async (entry) => {
-          try {
-            const res = await fetch(entry.url);
-            if (res.ok) {
-              const buf = await res.arrayBuffer();
-              files[entry.path] = new Uint8Array(buf);
-            } else {
-              files[entry.path] = new TextEncoder().encode(
-                `# ${entry.path}\n\n_File not yet available in this release._\n`
-              );
-            }
-          } catch {
-            files[entry.path] = new TextEncoder().encode(
-              `# ${entry.path}\n\n_Could not fetch: ${entry.url}_\n`
-            );
-          }
+          files[entry.path] = new Uint8Array(await fetchSkillFile(entry.url));
           done++;
           setProgress(Math.round((done / total) * 100));
         })
       );
+      if (results.some(result => result.status === "rejected")) {
+        setFailure("A required file could not be downloaded. Check your connection and try again.");
+        return;
+      }
 
       await new Promise<void>((resolve, reject) => {
         zip(files, { level: 6 }, (err, data) => {
@@ -84,6 +77,8 @@ export function ZipDownloadButton({
           resolve();
         });
       });
+    } catch {
+      setFailure("The pack could not be assembled. Please try again.");
     } finally {
       setLoading(false);
       setProgress(0);
@@ -94,6 +89,7 @@ export function ZipDownloadButton({
     variant === "primary" ? "forge-btn-primary" : "forge-btn-outline";
 
   return (
+    <>
     <button
       onClick={handleDownload}
       disabled={loading}
@@ -112,5 +108,7 @@ export function ZipDownloadButton({
         </>
       )}
     </button>
+    {failure && <span role="alert" className="text-sm">{failure}</span>}
+    </>
   );
 }

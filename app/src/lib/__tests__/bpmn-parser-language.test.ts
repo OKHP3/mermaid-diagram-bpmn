@@ -19,7 +19,7 @@ const examples = readdirSync(EXAMPLES).filter(file => file.endsWith('.mmd')).sor
 
 const doc = (...lines: string[]) => ['bpmn-beta', ...lines].join('\n');
 const node = (source: string) => parse(doc(source)).getNodes()[0];
-const model = (db: BpmnDb) => ({ nodes: db.getNodes(), flows: db.getFlows(), pools: db.getPools(), lanes: db.getLanes(), groups: db.getGroups() });
+const model = (db: BpmnDb) => ({ nodes: db.getNodes(), flows: db.getFlows(), pools: db.getPools(), lanes: db.getLanes(), groups: db.getGroups(), views: [...db.getViews()] });
 /** The model without line numbers, which differ between two spellings. */
 const meaning = (source: string) => JSON.parse(JSON.stringify(model(parse(source)), (key, value: unknown) => (key === 'sourceLine' ? undefined : value))) as unknown;
 
@@ -151,13 +151,14 @@ describe('a mistake is reported where it is, with a way to fix it', () => {
 describe('nothing is lost in silence', () => {
   /** Lines that put nothing in the model and were not reported either. */
   function ignored(source: string): string[] {
-    const { db, issues, tokens } = parseSource(source);
+    const { db, issues, tokens, spans } = parseSource(source);
     const lines = source.split(/\r\n?|\n/);
     const lineOf = (offset: number) => source.slice(0, offset).split(/\r\n?|\n/).length;
     const known = new Set([
       ...issues.map(issue => issue.line),
       ...Object.values(model(db)).flat().map(entry => entry.sourceLine),
       ...tokens.filter(token => ['comment', 'brace', 'text'].includes(token.kind)).map(token => lineOf(token.start)),
+      ...spans.filter(span => span.type === 'view').map(span => lineOf(span.start)),
     ]);
     return lines.filter((line, i) => line.trim() && !/^\s*(bpmn-beta|title|accTitle|accDescr)/.test(line) && !known.has(i + 1));
   }
@@ -370,10 +371,46 @@ describe('the spelling proposed for Mermaid core gives the same model', () => {
     expect(meaning(doc(...theirs))).toEqual(meaning(doc(...ours)));
   });
 
+  it('reads lanes in a sub-process, with braces or by indentation', () => {
+    const lanes = (...lines: string[]) => {
+      const db = parse(doc(...lines));
+      return [db.getPools().length, db.getLanes().map(({ id, poolId, parentId }) => [id, poolId, parentId]), db.getNodes().map(({ id, laneId, laneParentId, parentId }) => [id, laneId, laneParentId, parentId])];
+    };
+    const both = [0, [['a', '', 's'], ['b', '', 's']], [['s', undefined, undefined, undefined], ['t', 'a', 's', 's'], ['u', 'b', 's', 's']]];
+    expect(lanes('subprocess s "S" {', '  lane a "Clerk" {', '    task t', '  }', '  lane b "Manager" {', '    task u', '  }', '}')).toEqual(both);
+    expect(lanes('subprocess s "S"', '  lane a "Clerk"', '    task t', '  lane b "Manager"', '    task u')).toEqual(both);
+  });
+
   it('draws lanes without a pool, as that spelling allows', () => {
     const db = parse(doc('lane a "Sales"', '  task t "T"', 'lane b "Stock"', '  task u "U"'));
     expect(db.getPools()).toMatchObject([{ implicit: true, laneIds: ['a', 'b'] }]);
     expect(db.getNodes().map(({ laneId }) => laneId)).toEqual(['a', 'b']);
+  });
+});
+
+describe('folding statements', () => {
+  const views = (...lines: string[]) => {
+    const { db, issues } = parseSource(doc('subprocess credit "Check credit" {', 'task a', '}', 'subprocess ship', 'task t', 'start s', ...lines));
+    return { views: Object.fromEntries(db.getViews()), issues: issues.map(({ code, line }) => [code, line]) };
+  };
+
+  it('are read as flowcharts write them', () => {
+    for (const line of ['credit@{ view: collapsed }', 'credit@{view:collapsed}', 'credit@{ "view": "collapsed" }', "credit@{ view: 'collapsed' } %% stages only"]) {
+      expect(views(line), line).toEqual({ views: { credit: 'collapsed' }, issues: [] });
+    }
+    expect(views('credit@{ view: collapsed }', 'credit@{ view: expanded }').views).toEqual({ credit: 'expanded' });
+  });
+
+  it('are refused when they say something else, or are about something without an inside', () => {
+    for (const line of ['credit@{ shape: rect }', 'credit@{ view: closed }', 'credit@{ view: collapsed', 'credit@{}', 'credit@{ view: collapsed } s', 'credti@{ view: collapsed }', 's@{ view: collapsed }']) {
+      expect(views(line), line).toEqual({ views: {}, issues: [['INVALID_VIEW', 8]] });
+    }
+    expect(views('ship@{ view: collapsed }', 't@{ view: expanded }')).toEqual({ views: {}, issues: [['NOTHING_TO_FOLD', 8], ['NOTHING_TO_FOLD', 9]] });
+  });
+
+  it('come with help', () => {
+    const { issues } = parseSource(doc('subprocess credit {', 'task a', '}', 'credti@{ view: collapsed }'));
+    expect(issues[0].message).toContain('Did you mean credit?');
   });
 });
 

@@ -11,7 +11,7 @@
  * Wired into: pnpm build (runs first via "build" script in package.json)
  */
 
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, renameSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { resolve, join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { pnsTemplate } from './pns-template.mjs';
@@ -73,9 +73,27 @@ if (!existsSync(skillsDir)) {
 
     mkdirSync(destDir, { recursive: true });
     copyFileSync(srcFile, destFile);
+    // A case-insensitive volume can retain a previous "skill.md" spelling.
+    // Vite checks the actual spelling before serving /SKILL.md.
+    const names = readdirSync(destDir);
+    if (!names.includes('SKILL.md')) {
+      const previous = names.find((name) => name.toLowerCase() === 'skill.md');
+      if (!previous) throw new Error(`Missing generated SKILL.md for ${id}`);
+      renameSync(join(destDir, previous), destFile);
+    }
     copied++;
     console.log(`  [ok] skills/${id}/SKILL.md`);
   }
+}
+
+// Serve the same references as the portable packages. Missing worksheets
+// must fail the build instead of leaving dead download links.
+const worksheets = JSON.parse(readFileSync(join(artifactRoot, 'src/data/process-worksheets.json'), 'utf8'));
+for (const { skill, file } of Object.values(worksheets)) {
+  const folder = join(publicSkillsDir, skill, 'references');
+  mkdirSync(folder, { recursive: true });
+  copyFileSync(join(skillsDir, skill, 'references', file), join(folder, file));
+  copied++;
 }
 
 // ─── 2. Copy context/variable template files ────────────────────────────────
@@ -118,7 +136,8 @@ Aligned to BABOK v3, BPM CBOK v4.0, APQC PCF v7.4, BPMN 2.0.2, DMN 1.4, and ISO 
 
 ## Installation
 
-Place each SKILL.md file in your agent platform's skills directory.
+Keep each skill folder intact, including its references/ worksheets.
+For the five intake packages with scripts, download the Guided intake handoff.
 See agentskills.io for platform-specific install paths.
 
 ## Contents

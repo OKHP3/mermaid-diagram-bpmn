@@ -23,7 +23,9 @@ flowchart TD
   sessions --> bundle
   visual --> diagram["bpmn-beta diagram"]
   record --> diagram
-  bundle --> diagram
+  bundle -->|Supported BPMN view| diagram
+  bundle -->|Missing evidence| ask["Ask the next question"]
+  bundle -->|Another notation| recommend["Explain the alternative"]
 ```
 
 The browser tools prepare and review files. Guided intake does not run the
@@ -37,13 +39,27 @@ every request.
 For an unvalidated PNS, complete narrative authoring and validation before
 asking the visual modeling skill to draw it.
 
-Use [the workbench guide](workbench.md) for the screen controls and handoffs.
+## Use the worksheets
+
+In [Guided intake](https://okhp3.github.io/mermaid-diagram-bpmn/intake), open
+**Worksheets**. Use the interview prompt for a single case and record gaps
+in **Open questions**. The interview skill includes both templates. Give
+each question an ID and keep its history with the interview notes.
+
+The visual modeling skill pairs the readiness checklist with the diagram
+type picker. A message log may show when a ticket went out and when the
+recipient acknowledged it. Before assigning the wait to a lane, ask who
+monitored the ticket in between. A worksheet decision cannot stand in for
+process validation, review or permission to publish.
+
+See the [four worksheet downloads and storage rules](../guided-process-intake.md#process-worksheets)
+and the [workbench guide](workbench.md) for handoffs.
 
 ## The idea
 
 ```mermaid
 flowchart LR
-  people["People who do the work"] -->|"interviews, corrections"| record["Process record<br/>PNS.md"]
+  people["People who do the work"] -->|"interviews, corrections"| record["Process record<br/>pns.yaml"]
   record --> diagram["BPMN diagram"]
   record --> sop["SOPs and work instructions"]
   record --> raci["RACI and SIPOC"]
@@ -54,11 +70,11 @@ flowchart LR
 The process record is the source. The diagram is a view of it. When the process
 changes, you change the record and regenerate the views.
 
-## The record: PNS.md
+## The process record
 
-PNS stands for Process Narrative Specification. It is one Markdown file per
-process that holds the steps, roles, decisions, rules, exceptions and evidence.
-Each skill reads it, adds to it, and moves it to the next state.
+The [Process Narrative Specification](../pns-schema.md) records steps, roles,
+decisions, rules, exceptions and evidence in `pns.yaml`. A Markdown narrative
+can accompany it for human review. Keep both alongside the intake bundle.
 
 ```mermaid
 stateDiagram-v2
@@ -117,13 +133,13 @@ the usual order of work.
 
 | # | Skill folder | Reads | Produces |
 |---|---|---|---|
-| 1 | `okhp3-process-intake-and-scope` | A request brief | PNS at `draft-intake`, `pir.yaml` |
-| 2 | `okhp3-stakeholder-and-role-mapping` | PNS at `draft-intake` | Stakeholder register, PNS at `scoped` |
-| 3 | `okhp3-elicitation-interviews` | PNS at `scoped` | Attributed evidence, contradiction log, open questions |
-| 4 | `okhp3-as-is-process-capture` | PNS at `elicited` | Steps with ids, exception placeholders, system touchpoints |
-| 5 | `okhp3-process-narrative-authoring` | PNS at `documented-as-is` | The complete narrative, PNS at `modeled` |
-| 6 | `okhp3-visual-process-modeling` | PNS at `modeled` | The `bpmn-beta` diagram |
-| 7 | `okhp3-process-gap-exception-analysis` | PNS at `modeled` | Issue log, gap register, exception catalog |
+| 1 | `okhp3-process-intake-and-scope` | A request brief | Process Intake Record (`pir.yaml`) and `scope-statement.md` |
+| 2 | `okhp3-stakeholder-and-role-mapping` | `pir.yaml` | Stakeholder register |
+| 3 | `okhp3-elicitation-interviews` | `pir.yaml` and the scope statement | Question plan and interview notes with disputed facts and open questions |
+| 4 | `okhp3-as-is-process-capture` | `pir.yaml` | Current steps, exceptions and systems in `as-is-process.yaml` |
+| 5 | `okhp3-process-narrative-authoring` | `pir.yaml` and the stakeholder register | `pns.yaml` and a Markdown narrative |
+| 6 | `okhp3-visual-process-modeling` | Validated `pns.yaml` | The `bpmn-beta` diagram when evidence supports the view |
+| 7 | `okhp3-process-gap-exception-analysis` | `as-is-process.yaml` | Gap analysis and exception catalog |
 | 8 | `okhp3-future-state-change-strategy` | PNS at `analyzed` | Target state and change strategy |
 | 9 | `okhp3-decision-model-authoring` | PNS at `modeled` or later | Decision tables with stable ids |
 | 10 | `okhp3-process-validation-scoring` | PNS at `modeled` or later | Scorecard, defect list, PNS at `validated` |
@@ -133,21 +149,22 @@ the usual order of work.
 | 14 | `okhp3-sipoc-generation` | PNS at `modeled` | SIPOC summary |
 | 15 | `okhp3-publication-handoff-packaging` | PNS at `validated` and all outputs | The publication bundle |
 
-You do not have to run all fifteen. Skills 1 to 6 take you from a brief to a
-diagram. Skill 6 alone turns an existing record into a diagram.
+You do not have to run all fifteen. With a validated narrative, you can start
+at skill 6 to check whether a BPMN diagram answers your reader's question.
 
 ## Get the skills
 
 | Way | How |
 |---|---|
 | First use | Open the [skill browser](https://okhp3.github.io/mermaid-diagram-bpmn/skills). **Download Starter Pack** includes the intake instructions, organization profile, process taxonomy and setup notes. |
-| Browser | Choose **Download the Suite** for the listed skills, context templates and PNS template. Use **Download SKILL.md** on a skill card for one skill. |
+| Browser | Choose **Download the Suite** for the listed skill instructions, four Markdown worksheets, context templates and PNS template. **Download SKILL.md** saves only one skill's instructions. |
 | One skill | `curl -o skills/<name>/SKILL.md https://okhp3.github.io/mermaid-diagram-bpmn/skills/<name>/SKILL.md` |
 | Skills with their scripts | Clone this repository and copy the folders you need from `skills/` |
 
-The browser download includes the skill instructions and context templates.
-The full skill folders in the repository also include scripts and references
-where provided. Use the repository when those supporting files are needed.
+You can download individual worksheets from the interview and visual modeling
+skill pages. Save them in the corresponding skill's `references/` folder.
+For the full scripts and other references, use the repository or the five
+skills included in the Guided intake handoff.
 
 Put the folders where your agent looks for skills. Platform-specific steps are
 in [`docs/agent-skills-install.md`](../agent-skills-install.md).
@@ -168,8 +185,8 @@ it to use Process Intake and Scope.
 Map this process: <one paragraph on what happens, who asked for it, and why>.
 ```
 
-The intake skill asks for what it needs, writes `pir.yaml`, and creates the
-record at `draft-intake`. Each later skill names the next one in its handoff.
+The intake skill asks for what it needs and writes `pir.yaml` and
+`scope-statement.md`. Each later skill names the next one in its handoff.
 To see a full run with inputs and outputs at each step, open a walkthrough:
 
 - [Purchase approval](https://okhp3.github.io/mermaid-diagram-bpmn/walkthrough/purchase-approval)

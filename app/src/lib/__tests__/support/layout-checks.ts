@@ -179,6 +179,24 @@ export function inspect(db: BpmnDb, layout: BpmnLayout, fontSize = BASE_FONT_SIZ
     if (!near) flaws.push(`${name} stands away from its own line`);
   });
 
+  // ── Lanes ──
+  for (const lane of layout.lanes) {
+    const rect: Rect = { x1: lane.x, y1: lane.y, x2: lane.x + lane.width, y2: lane.y + lane.height };
+    if (outside(rect)) defects.push(`lane ${lane.id} leaves the canvas`);
+    const frame = lane.parentId === undefined ? undefined : boxes.get(lane.parentId);
+    if (frame && (rect.x1 < boxOf(frame).x1 || rect.x2 > boxOf(frame).x2 || rect.y1 < boxOf(frame).y1 || rect.y2 > boxOf(frame).y2)) defects.push(`lane ${lane.id} leaves ${lane.parentId}`);
+    for (const box of layout.nodes) {
+      const node = byId.get(box.id)!;
+      const own = node.laneId === lane.id && node.laneParentId === lane.parentId && (lane.parentId !== undefined || node.poolId === lane.poolId);
+      if (own && (box.x < rect.x1 || box.x > rect.x2 || box.y < rect.y1 || box.y > rect.y2)) defects.push(`${box.id} is outside its lane ${lane.id}`);
+    }
+  }
+  layout.lanes.forEach((a, i) => {
+    for (const b of layout.lanes.slice(i + 1)) {
+      if (a.depth === b.depth && a.x < b.x + b.width - 1 && b.x < a.x + a.width - 1 && a.y < b.y + b.height - 1 && b.y < a.y + a.height - 1) defects.push(`lanes ${a.id} and ${b.id} overlap`);
+    }
+  });
+
   // ── Groups ──
   for (const frame of layout.groups) {
     const rect: Rect = { x1: frame.x, y1: frame.y, x2: frame.x + frame.width, y2: frame.y + frame.height };

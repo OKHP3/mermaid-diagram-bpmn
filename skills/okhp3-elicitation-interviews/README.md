@@ -27,6 +27,13 @@ To use your own PIR, substitute its path and choose one exact
 interview a human operator. See [the interview guide](SKILL.md#interview-one-role)
 for the manual prompts and how to retain the evidence behind each question.
 
+## Follow one case
+
+Use the [interview prompt](references/process-capture-interview-prompt.md)
+to walk through a case with one role at a time. Keep disputed accounts on an
+[open questions card](references/ambiguity-open-questions-template.md).
+Practice with fictional return R17 if you lack a case cleared for sharing.
+
 ## Tests
 
 ```bash

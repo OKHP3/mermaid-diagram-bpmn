@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { dirname, join } from 'path';
+import { fold, foldLevels } from '../bpmn-fold';
 import { parse } from '../bpmn-parser';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -168,6 +169,24 @@ describe('corpus: 05-parallel-split.mmd', () => {
     const db = parse(loadExample('05-parallel-split.mmd'));
     expect(db.getPools()).toHaveLength(0);
     expect(db.getLanes()).toHaveLength(0);
+  });
+});
+
+describe('corpus: 15-order-to-cash.mmd', () => {
+  const db = parse(loadExample('15-order-to-cash.mmd'));
+  const page = (focus?: string) => fold(db, { focus }).getNodes().map(node => node.id);
+
+  it('folds every sub-process, so that a reader starts with the stages', () => {
+    expect([...db.getViews().keys()].sort()).toEqual(db.getNodes().filter(node => node.expanded).map(node => node.id).sort());
+    expect(page()).toEqual(['o1', 'take', 'credit', 'o2', 'ship', 'bill', 'collect', 'o3', 'o4']);
+  });
+
+  it('has four levels of sub-process, each on pages of its own', () => {
+    expect(foldLevels(db)).toBe(4);
+    expect(page('credit')).toContain('review');
+    expect(page('review')).toEqual(['r1', 'r2', 'overdue', 'r3', 'r4']);
+    expect(page('overdue')).toContain('total');
+    expect(page('total')).toEqual(['x1', 'x2', 'x3', 'x4']);
   });
 });
 

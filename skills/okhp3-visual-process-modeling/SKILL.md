@@ -1,15 +1,15 @@
 ---
 name: okhp3-visual-process-modeling
-description: "Generate, validate, normalise, and explain Mermaid-native bpmn-beta diagrams from a Process Narrative Specification. Use this skill when the user wants to convert a PNS or process notes into a visual diagram; when they ask for BPMN, a process flow, a swimlane diagram, or a workflow diagram; when they want to validate or repair existing bpmn-beta code; when they mention pools, lanes, gateways, tasks, events, or BPMN 2.0; when they want a Mermaid-native process model they can commit to a repo; when they want to draw the workflow of an agent skill and keep the drawing and its step files in agreement; when the PNS has three or more gateway decision points and a DMN decision table is warranted. Do not use it for a non-BPMN diagram type (flowchart, sequence, ER) ; use standard Mermaid syntax for those instead. Produces bpmn-beta.mmd and, optionally, a rendered process-model.svg."
+description: "Check readiness and choose a diagram type. Use a validated PNS to draw a BPMN process or skill workflow with pools, lanes and gateways. Validate, normalize, repair or explain bpmn-beta diagrams. Recommend another viewer for other notations."
 license: "MIT"
-compatibility: "Reading a PNS and drafting the diagram by hand needs no special runtime. scripts/validate-bpmn-beta.mjs, scripts/normalize-bpmn-beta.mjs, scripts/repair-bpmn-beta.mjs, scripts/lint-process-model.mjs, and scripts/check-skill-map.mjs need a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If they cannot run, check the diagram by hand against references/bpmn-beta-syntax.md and say so in your output rather than presenting an unrun validator's checks as passed."
+compatibility: "The worksheets and manual review need no special runtime. Run the bundled validation, normalization, repair, lint and skill map scripts with Node.js. If unavailable, check against references/bpmn-beta-syntax.md and report which checks you could not run."
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.4.0"
+  version: "0.5.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
-  in_scope: "Mermaid-native bpmn-beta process models derived from a Process Narrative Specification."
+  in_scope: "Diagram readiness, view selection and Mermaid-native bpmn-beta models derived from a Process Narrative Specification."
   out_of_scope: "Non-BPMN diagram authoring, unsupported renderer guarantees, production system changes, or unauthorized publication."
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
@@ -19,7 +19,7 @@ metadata:
   consumes: pns.yaml
   depends_on: "okhp3-process-narrative-authoring"
   tags: "bpmn, mermaid, bpmn-beta, visual-modeling, process-flow, swimlane, gateways, pools, lanes, workflow"
-  triggers: "create a BPMN diagram; draw a business process; draw an agent skill's workflow; convert process to mermaid; bpmn-beta; swimlane diagram; process flow with gateways; validate BPMN; pools and lanes; model this workflow"
+  triggers: "create a BPMN diagram; draw a business process; draw an agent skill's workflow; convert process to mermaid; bpmn-beta; swimlane diagram; process flow with gateways; validate BPMN; pools and lanes; model this workflow; check diagram readiness; choose a diagram type"
   homepage: "https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/skills/okhp3-visual-process-modeling"
   repository: "https://github.com/OKHP3/mermaid-diagram-bpmn"
 ---
@@ -38,18 +38,26 @@ Generate a Mermaid-native `bpmn-beta` diagram from a validated PNS. `bpmn-beta` 
 
 ## When to use this skill
 
-- PNS has `validation.ready_for_bpmn_modeling: true`
+- The user needs to check diagram readiness or choose a view for one question.
+- For new BPMN source, the PNS passed validation and its score reports `ready_for_bpmn_modeling: true`.
 - User wants a visual process diagram in Mermaid syntax
 - User wants to validate or normalise existing `bpmn-beta` code
 - PNS contains ≥3 decision_points → also trigger `okhp3-decision-model-authoring` for a DMN table
 
 ## When NOT to use this skill
 
-- PNS has not been validated (score < 75): complete `okhp3-process-narrative-authoring` first
+- If the PNS is missing, unvalidated or below 75, defer BPMN generation to the end of `okhp3-process-narrative-authoring`.
 - User wants a non-BPMN diagram (flowchart, sequence diagram): use standard Mermaid syntax
 - Do not claim full BPMN 2.0 XML conformance: this is a descriptive subset for human-readable process modeling
 
 ---
+
+## Check readiness and choose the view
+
+1. Use the [diagram readiness checklist](references/diagram-readiness-checklist.md) for one reader question and revision. Explain exclusions. Put the view on **Hold** if any required check fails or is unknown. Identify the missing evidence and refer unresolved questions to `okhp3-elicitation-interviews`. A narrower view needs its own decision.
+2. For **Draft for review**, use the [diagram type picker](references/mermaid-diagram-type-picker-prompt.md). Record the reason, an alternative, the viewer and any claims you left out. If another notation fits, recommend it separately. Keep the existing source intact. Only `bpmn-beta` diagrams can return to Guided intake.
+3. For BPMN, confirm the PNS passed validation and scored at least 75 before mapping. A worksheet decision cannot set computed readiness, stakeholder review or publication approval. Keep the check and choice in the working notes, outside the PIR and PNS.
+4. After drawing, check the target viewer, title, description and text walkthrough. Preserve evidence and question IDs in the notes. Report untested rendering explicitly and recheck affected claims after edits.
 
 ## PNS → bpmn-beta Mapping
 
@@ -166,7 +174,8 @@ Rules:
 - A flow label ends its line; an arrow inside a label needs double quotes
 - A boundary event needs a trigger; `error`, `cancel` and `compensation` have no `non-interrupting` form
 - Each element is declared once as `keyword[:type] id "label"`; flows connect ids
-- `pool id "Label" { }` holds lanes; `lane id "Label" { }` stands inside a pool
+- `pool id "Label" { }` holds lanes; `lane id "Label" { }` stands inside a pool or a sub-process
+- `id@{ view: collapsed }` folds a sub-process that has contents, for readers who need only the stages (plugin versions after 0.2.0)
 - A pool without braces is a participant whose process is not shown
 - `~~>` goes between pools, outside every block, and never touches a gateway
 - `==>` belongs on an `xor`, `or` or `complex` gateway, or on an activity, that has other outgoing flows
@@ -192,7 +201,7 @@ Rules:
 
 ## Handoff Instruction
 
-Pass bpmn-beta.mmd to `okhp3-publication-handoff-packaging` for bundle assembly. If ≥3 gateways, also pass pns.yaml to `okhp3-decision-model-authoring`.
+Pass only a supported BPMN model to `okhp3-process-validation-scoring` for the validation report required by `okhp3-publication-handoff-packaging`. If ≥3 gateways, also pass pns.yaml to `okhp3-decision-model-authoring`.
 
 ---
 
@@ -230,7 +239,9 @@ Load on demand:
 
 The root-level `evals/bpmn-traceability/` category checks that each diagram parses and that each event, task, sub-process, call activity and gateway carries a `pns:` trace comment on the preceding line, with one fixture expected to pass and one expected to fail. It runs through `../../scripts/run-eval-suite.mjs`.
 
-This package has no evaluation file of its own. Evidence status: `not-run` for task quality and skill uplift.
+The development cases in `evals/evals.json` cover a supported BPMN view, disputed responsibility and a separate sequence view. Task quality and skill uplift remain unmeasured.
+
+Version 0.5.0 adds the diagram readiness checklist and diagram type picker. The BPMN syntax and validation rules are unchanged.
 
 Version 0.4.0 adds the markers for repeated work and compensation, calls with contents, and the map of an agent skill with its check. Version 0.3.0 rewrote the syntax guidance and the scripts to match the current `bpmn-beta` language. Both are minor per the versioning table. Script behavior is covered by tests; task quality has not been re-benchmarked. Its reader follows the current app parser, and the normalize, lint and repair scripts refuse a diagram with no elements.
 

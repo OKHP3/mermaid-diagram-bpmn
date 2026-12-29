@@ -6,7 +6,7 @@
  * Gives a first-time BP-SKILL adopter the minimum viable setup in one place:
  *   1. Recommended first skill — Process Intake & Scope (pipeline step 1)
  *   2. Two minimum context template files to pre-fill
- *   3. Expected first artifact — PNS.md (the central handoff document)
+ *   3. First outputs and the later process narrative
  *   4. Downloadable starter pack ZIP
  *
  * Includes an honest, visible statement that skills run in a compatible agent
@@ -18,6 +18,7 @@ import { useEffect, useRef, useState } from "react";
 import { BookOpen, FileText, ArrowRight, Check, Copy } from "lucide-react";
 import { ZipDownloadButton } from "./ZipDownloadButton";
 import { trackEvent } from "@/lib/analytics";
+import worksheets from "@/data/process-worksheets.json";
 
 interface StartHerePanelProps {
   /** Called when the user clicks "Browse all 15 skills". */
@@ -58,6 +59,10 @@ Licensed MIT (code) / CC-BY-4.0 (documentation)
   context/process-taxonomy.md
     Define your process hierarchy so skills name processes consistently.
 
+  worksheets/
+    Interview prompt, readiness checklist, open questions and diagram type picker.
+    Use the fictional example separately from your real process.
+
 ## Quick start
 
 1. Copy SKILL.md to your agent platform's skills directory
@@ -72,8 +77,8 @@ Licensed MIT (code) / CC-BY-4.0 (documentation)
 
 ## Expected outcome
 
-These outputs feed into the central handoff artifact — PNS.md — which
-grows as you run more skills in the 15-step BP-SKILL pipeline.
+Use the worksheets to check the evidence before choosing a diagram.
+Narrative authoring later produces pns.yaml for the tools and pns.md for readers.
 
 ## Next steps
 
@@ -156,6 +161,10 @@ export function StartHerePanel({ onBrowseAll }: StartHerePanelProps) {
       path: `skills/${STARTER_SKILL_ID}/SKILL.md`,
       url: `${base}skills/${STARTER_SKILL_ID}/SKILL.md`,
     },
+    ...Object.values(worksheets).map(({ skill, file }) => ({
+      path: `worksheets/${file}`,
+      url: `${base}skills/${skill}/references/${file}`,
+    })),
     ...STARTER_CONTEXT_FILES.map((f) => ({
       path: `context/${f.filename}`,
       url: `${base}context/${f.filename}`,
@@ -266,7 +275,8 @@ export function StartHerePanel({ onBrowseAll }: StartHerePanelProps) {
             </p>
           </div>
           <p className="text-[10px] text-muted-foreground italic mt-auto pt-1">
-            Later skills can develop the shared Process Narrative Specification (PNS.md).
+            For the Process Narrative Specification, tools read pns.yaml.
+            The Markdown narrative (PNS.md) is for people.
           </p>
           <FirstAgentPrompt />
         </div>
@@ -288,7 +298,7 @@ export function StartHerePanel({ onBrowseAll }: StartHerePanelProps) {
               <code className="font-mono text-[10px] bg-muted px-1 rounded">organization-profile.md</code>{" "}
               +{" "}
               <code className="font-mono text-[10px] bg-muted px-1 rounded">process-taxonomy.md</code>{" "}
-              + setup README.
+              + four worksheets and a setup README.
             </p>
           </div>
           <div className="mt-auto pt-1" data-testid="start-here-download">

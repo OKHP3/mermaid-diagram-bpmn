@@ -459,13 +459,13 @@ export function buildScene(db: BpmnDb, layout: BpmnLayout, fontSize = BASE_FONT_
     if (pool.text) prims.push(textOf(pool.text, 'bpmn-text-label', true));
     items.push({ kind: 'pool', id: pool.id, name: `Pool: ${pool.label}`, prims });
   }
-  for (const lane of layout.lanes) {
-    const prims: Prim[] = [{ tag: 'rect', cls: 'bpmn-lane', x: lane.x, y: lane.y, width: lane.width, height: lane.height }];
-    if (lane.text) prims.push(textOf(lane.text, 'bpmn-text-label'));
-    items.push({ kind: 'lane', id: lane.id, name: `Lane: ${lane.label}`, prims });
-  }
   const depth = Math.max(0, ...layout.nodes.map(node => node.depth));
   for (let level = 0; level <= depth; level++) {
+    for (const lane of layout.lanes.filter(entry => entry.depth === level)) {
+      const prims: Prim[] = [{ tag: 'rect', cls: 'bpmn-lane', x: lane.x, y: lane.y, width: lane.width, height: lane.height }];
+      if (lane.text) prims.push(textOf(lane.text, 'bpmn-text-label'));
+      items.push({ kind: 'lane', id: lane.id, name: `Lane: ${lane.label}`, prims });
+    }
     for (const group of layout.groups.filter(entry => entry.depth === level)) {
       const prims: Prim[] = [{ tag: 'rect', cls: 'bpmn-group', x: group.x, y: group.y, width: group.width, height: group.height, rx: 10 * k }];
       if (group.text) prims.push(textOf(group.text, 'bpmn-text-label'));

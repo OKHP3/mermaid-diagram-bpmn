@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { StatusRibbon } from "@/components/StatusRibbon";
 import { PhotoIntake } from "@/components/PhotoIntake";
+import { IntakeWorksheets } from "@/components/IntakeWorksheets";
 import { useWorkbenchDrafts } from "@/hooks/useWorkbenchDrafts";
 import {
   blankBundle,
@@ -98,6 +99,7 @@ export default function ProcessIntake() {
   const heading = useRef<HTMLHeadingElement>(null);
   const importHeading = useRef<HTMLHeadingElement>(null);
   const importInput = useRef<HTMLInputElement>(null);
+  const importVersion = useRef(0);
   const focusStage = useRef(false);
   useEffect(() => {
     document.title = `${STAGES[stage]} | Guided intake | BPMN for Mermaid`;
@@ -155,6 +157,13 @@ export default function ProcessIntake() {
       return false;
     }
     setEditError("");
+    // An imported source preview captures the brief as it was at selection.
+    // Invalidate both pending reads and displayed previews after a successful edit.
+    importVersion.current++;
+    if (candidate) {
+      setCandidate(null);
+      setImportError("The brief changed. Select the file again to preview it with the new notes.");
+    }
     setBundle(changed);
     drafts.save(serialized);
     setMessage("");
@@ -162,6 +171,19 @@ export default function ProcessIntake() {
   }
   function updatePir(changes: Partial<ProcessIntakeRecord>) {
     update({ ...bundle, pir: { ...bundle.pir, ...changes } });
+  }
+  function saveEvidence(notes: string, openQuestions: string[]) {
+    return update({
+      ...bundle,
+      scope: {
+        ...bundle.scope,
+        evidence: [bundle.scope.evidence, notes].filter(Boolean).join("\n\n"),
+      },
+      pir: {
+        ...bundle.pir,
+        open_questions: openQuestions,
+      },
+    });
   }
   function replace(next: ProcessBundle) {
     // Retain the current record as a recovery input, even when it is incomplete.
@@ -175,7 +197,7 @@ export default function ProcessIntake() {
     drafts.start();
     setBriefKey(key => key + 1);
     update(next, false);
-    setCandidate(null);
+    setImportError("");
     setDiagramView(false);
     setReviewer("");
     setReviewNotes("");
@@ -190,6 +212,7 @@ export default function ProcessIntake() {
   }
   async function chooseFile(file: File | undefined) {
     if (!file) return;
+    const reading = ++importVersion.current;
     setCandidate(null);
     setImportError("");
     if (file.size > MAX_BUNDLE_BYTES) {
@@ -197,8 +220,11 @@ export default function ProcessIntake() {
       return;
     }
     try {
-      setCandidate(importProcessFile(file.name, await file.text(), bundle));
+      const text = await file.text();
+      if (reading !== importVersion.current) return;
+      setCandidate(importProcessFile(file.name, text, bundle));
     } catch (error) {
+      if (reading !== importVersion.current) return;
       setImportError((error as Error).message);
     }
   }
@@ -339,7 +365,7 @@ export default function ProcessIntake() {
           className="intake-content"
           aria-labelledby="intake-stage-title"
         >
-          <p className="workbench-eyebrow">Step {stage + 1} of 4</p>
+          <IntakeWorksheets key={`sheets-${briefKey}`} stage={stage} bundle={bundle} onAdd={saveEvidence} />
           <h2 id="intake-stage-title" ref={heading} tabIndex={-1}>
             {STAGES[stage]}
           </h2>
@@ -575,17 +601,9 @@ export default function ProcessIntake() {
           <PhotoIntake
             key={briefKey}
             hidden={stage !== 0}
-            onAdd={(notes, questions) => update({
-              ...bundle,
-              scope: {
-                ...bundle.scope,
-                evidence: [bundle.scope.evidence, notes].filter(Boolean).join("\n\n"),
-              },
-              pir: {
-                ...bundle.pir,
-                open_questions: [...bundle.pir.open_questions, ...questions],
-              },
-            })}
+            onAdd={(notes, questions) =>
+              saveEvidence(notes, [...bundle.pir.open_questions, ...questions])
+            }
           />
           {stage === 1 && (
             <>
@@ -890,7 +908,7 @@ export default function ProcessIntake() {
                   <strong>Download and unzip</strong>
                   <p>
                     The package includes your brief, editable process bundle,
-                    five focused skill packages, and the browser's diagram
+                    five skill packages with four worksheets, and the browser's diagram
                     syntax reference.
                   </p>
                 </li>
@@ -901,9 +919,9 @@ export default function ProcessIntake() {
                 <li>
                   <strong>Review the result here</strong>
                   <p>
-                    Ask for an updated process-bundle.json and diagram.mmd.
-                    Import either in Review result. Additional narratives and
-                    evidence remain separate files.
+                    Ask for an updated process-bundle.json. Request diagram.mmd
+                    only for a supported BPMN view. Import either in Review result.
+                    Keep other formats and supporting files separate.
                   </p>
                 </li>
               </ol>
@@ -1154,9 +1172,13 @@ export default function ProcessIntake() {
                       },
                       false,
                     );
-                    if (recorded) setMessage(
-                      "Review recorded for this version. Download a process bundle to keep the record.",
-                    );
+                    if (recorded) {
+                      setReviewer("");
+                      setReviewNotes("");
+                      setMessage(
+                        "Review recorded for this version. Download a process bundle to keep the record.",
+                      );
+                    }
                   }}
                 >
                   Record review

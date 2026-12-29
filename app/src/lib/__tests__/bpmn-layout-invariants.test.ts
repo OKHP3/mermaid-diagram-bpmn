@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync, readdirSync } from 'fs';
 import { resolve, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { fold } from '../bpmn-fold';
 import { layoutGraph } from '../bpmn-layout';
 import { parseSource } from '../bpmn-parser';
 import { buildScene } from '../bpmn-scene';
@@ -30,6 +31,17 @@ describe('layout invariants on the shipped examples', () => {
   it.each(examples)('%s has no defect and no flaw', (file) => {
     const { db, layout } = draw(readFileSync(resolve(EXAMPLES, file), 'utf-8'));
     expect(inspect(db, layout)).toEqual({ defects: [], flaws: [] });
+  });
+
+  it('holds for what a reader sees first, and for every sub-process on a page of its own', () => {
+    for (const file of examples) {
+      const { db } = parseSource(readFileSync(resolve(EXAMPLES, file), 'utf-8'));
+      const pages = db.getNodes().filter(node => node.expanded).map(node => node.id);
+      for (const focus of [undefined, ...pages]) {
+        const shown = fold(db, { focus });
+        expect(inspect(shown, layoutGraph(shown)), `${file} ${focus}`).toEqual({ defects: [], flaws: [] });
+      }
+    }
   });
 
   it.each([8, 20, 32])('holds at a font size of %i', (fontSize) => {

@@ -50,6 +50,29 @@ s1 --> t1
 t1 --> e1
 t1 --- n1`;
 
+it('draws a level or a page of the source, and otherwise what the source folds', () => {
+  const source = `bpmn-beta
+start s "Order"
+subprocess credit "Check credit" {
+  lane clerk "Clerk" {
+    task a "Review"
+  }
+}
+s --> credit
+credit@{ view: collapsed }`;
+  const texts = (props: { depth?: number; focus?: string }) => {
+    const { container, unmount } = render(<BpmnRenderer source={source} {...props} />);
+    const found = Array.from(container.querySelectorAll('svg text'), element => element.textContent);
+    unmount();
+    return found;
+  };
+  expect(texts({})).toEqual(expect.arrayContaining(['Order', 'Check credit']));
+  expect(texts({})).not.toContain('Review');
+  expect(texts({ depth: 1 })).toEqual(expect.arrayContaining(['Order', 'Clerk', 'Review']));
+  expect(texts({ focus: 'credit' })).toContain('Review');
+  expect(texts({ focus: 'credit' })).not.toContain('Order');
+});
+
 it('renders a labeled self loop with an arrow and a separate forward flow', () => {
   const { container, getByText } = render(<BpmnRenderer source={`bpmn-beta
 task review "Review"

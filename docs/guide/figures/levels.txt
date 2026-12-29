@@ -1,0 +1,14 @@
+                                        Order to cash
+               ╭─ Check credit ─────────────────────────╮
+               ├─ Credit clerk ─────────────────────────┤
+               │        ╭─ user ─────╮                  │    ╭────────────────╮
+     ( )──────►│ ( )───►│ Review the ├─┐                ├───►│ Ship the order ├─────►(●)
+               │        │  account   │ │                │    ╰──────[+]───────╯
+               │        ╰────────────╯ │                │
+               ├─ Credit manager ──────┼────────────────┤
+Order received │                       ▼                │                       Order shipped
+               │                 ╭─ user ────╮          │
+               │                 │ Decide on ├───►(●)   │
+               │                 │ the order │  Decided │
+               │                 ╰───────────╯          │
+               ╰────────────────────────────────────────╯

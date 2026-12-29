@@ -11,6 +11,15 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ### Added
 
+- **One process, every level of detail** (DEC-033). `credit@{ view: collapsed }` draws a sub-process or call
+  folded, with the statement that Mermaid's flowcharts use. The options `depth` and `focus` open a number of
+  levels, or draw one sub-process as a page of its own. The whole text is still read and checked. Diagrams
+  without these draw exactly as before.
+- **Lanes in a sub-process or call**, for the roles inside it. They used to be the error `LANE_OUTSIDE_POOL`, or
+  `NESTED_LANE` in a sub-process that stands in a lane.
+- The playground has a list of pages and levels for a process with sub-processes. Editors complete and explain
+  the new statement.
+- Example `15-order-to-cash.mmd`: a process from its five stages down to the calls of a system, in one file.
 - `scripts/score-proposed-syntax.mjs` holds the BPMN syntax proposed for Mermaid itself against the 22
   official reference models. It counts what is lost and finds the models that a proposed check would refuse.
 

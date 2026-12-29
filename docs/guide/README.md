@@ -22,7 +22,7 @@ Three parts work together. You can use any one of them alone.
 ```mermaid
 flowchart LR
   subgraph capture["1. Capture (BP-SKILL agent skills)"]
-    brief["Brief and interviews"] --> pns["Process record<br/>PNS.md"]
+    brief["Brief and interviews"] --> pns["Process record<br/>pns.yaml"]
   end
   subgraph draw["2. Draw (bpmn-beta syntax)"]
     source["Diagram text<br/>.mmd"]
@@ -117,10 +117,10 @@ for Mermaid 13. For Mermaid 12.4.1 or earlier, use [plugin 0.1.1](embedding.md#w
 |---|---|
 | Events with twelve triggers, and events on the border of an activity | Event sub-processes |
 | The plain task and seven typed ones, with markers for loops, repeated work and compensation | Transactions and ad-hoc sub-processes |
-| Sub-processes and calls, collapsed or with their contents | Choreography and conversation diagrams |
+| Sub-processes and calls, collapsed or with their contents. After 0.2.0: with lanes, and [folded by the reader's level of detail](writing-diagrams.md#levels-of-detail) | Choreography and conversation diagrams |
 | Exclusive, parallel, inclusive, event-based and complex gateways | Diagrams that run from top to bottom |
 | Sequence, conditional, default, message and data flows | BPMN 2.0 XML import or export |
-| Pools, one level of lanes, and participants whose process is not shown | Nested lanes |
+| Pools, one level of lanes, and participants whose process is not shown | Lanes in lanes |
 | Data, data stores, notes and groups | Running a process |
 | Picture and text output on Mermaid 13 | |
 

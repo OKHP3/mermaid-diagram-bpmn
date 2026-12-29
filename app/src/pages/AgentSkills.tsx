@@ -17,6 +17,7 @@ import { DownloadButton } from "@/components/skills/DownloadButton";
 import { ExternalLinkAnchor } from "@/components/ExternalLinkAnchor";
 import { StartHerePanel } from "@/components/skills/StartHerePanel";
 import { trackEvent } from "@/lib/analytics";
+import worksheets from "@/data/process-worksheets.json";
 
 // Derived once at module load — update automatically when SKILLS changes.
 const CORE_COUNT = SKILLS.filter((s) => s.status === "core").length;
@@ -31,7 +32,7 @@ const SECTION_TABS = [
   { id: "pns",       label: "PNS Schema" },
 ];
 
-const SUITE_README = `# BP-SKILL v0.3 — Business Process Agent Skill Suite\n\nAn open-standard domain extension to agentskills.io\nBuilt by OverKill Hill P³™ — overkillhill.com\nSource: github.com/OKHP3/mermaid-diagram-bpmn\nLicensed MIT (code) / CC-BY-4.0 (documentation)\n\n## What is BP-SKILL?\n\n15 portable SKILL.md agent skills covering the full business process documentation lifecycle.\nAligned to BABOK v3, BPM CBOK v4.0, APQC PCF v7.4, BPMN 2.0.2, DMN 1.4, and ISO 9001:2015.\n\n## Installation\n\nPlace each SKILL.md file in your agent platform's skills directory.\nSee agentskills.io for platform-specific paths.\n`;
+const SUITE_README = `# BP-SKILL v0.3 · Business Process Agent Skill Suite\n\nAn open-standard domain extension to agentskills.io\nBuilt by OverKill Hill P³™ · overkillhill.com\nSource: github.com/OKHP3/mermaid-diagram-bpmn\nLicensed MIT (code) / CC-BY-4.0 (documentation)\n\n## What is BP-SKILL?\n\n15 portable SKILL.md agent skills covering the full business process documentation lifecycle.\nAligned to BABOK v3, BPM CBOK v4.0, APQC PCF v7.4, BPMN 2.0.2, DMN 1.4, and ISO 9001:2015.\n\n## Installation\n\nKeep each skill folder intact, including its references/ worksheets. For the five intake packages with scripts, download the Guided intake handoff.\nSee agentskills.io for platform-specific paths.\n`;
 
 function buildSuiteEntries() {
   const base = import.meta.env.BASE_URL;
@@ -40,6 +41,10 @@ function buildSuiteEntries() {
       path: `skills/${s.id}/SKILL.md`,
       url: `${base}skills/${s.id}/SKILL.md`,
     })),
+    ...Object.values(worksheets).map(({ skill, file }) => {
+      const path = `skills/${skill}/references/${file}`;
+      return { path, url: base + path };
+    }),
     ...VARIABLE_FILES.map((f) => ({
       path: `context/${f.filename}`,
       url: `${base}context/${f.filename}`,

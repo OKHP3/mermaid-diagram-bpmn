@@ -45,6 +45,34 @@ const FILES = [
 ];
 for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
 
+test('the interview and open questions worksheets preserve a disputed question across roles', async () => {
+  const { generateQuestionPlan } = await import('../scripts/generate-question-plan.mjs');
+  const { parseYaml } = await import('../scripts/parse-yaml-minimal.mjs');
+  const { toYaml } = await import('../scripts/write-yaml-minimal.mjs');
+  const interview = 'references/process-capture-interview-prompt.md';
+  const questions = 'references/ambiguity-open-questions-template.md';
+  for (const path of [interview, questions]) {
+    assert.ok(read('SKILL.md').includes(`](${path})`));
+    assert.match(read(path), /Fictional example . Return R17/);
+  }
+  const question = read(questions).match(/^> (Q1 .*\?)$/m)?.[1];
+  assert.match(question, /disputed.*14:05.*14:17/);
+  const pir = {
+    process_id: 'proc-return',
+    actors: [
+      { role_id: 'role-desk', role_name: 'Returns desk', type: 'initiator' },
+      { role_id: 'role-bench', role_name: 'Inspection bench', type: 'performer' },
+    ],
+    open_questions: [question],
+  };
+  for (const { role_id: roleId } of pir.actors) {
+    const { plan } = generateQuestionPlan(parseYaml(toYaml(pir)), { roleId });
+    const followUp = plan.questions.filter(item => item.type === 'follow-up');
+    assert.deepEqual(followUp.map(item => item.question), [question]);
+    assert.equal(followUp[0].source_field, 'open_questions[0]');
+  }
+});
+
 test('generateQuestionPlan exports named function', async () => {
   const mod = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/generate-question-plan.mjs')).href);
   assert.equal(typeof mod.generateQuestionPlan, 'function');

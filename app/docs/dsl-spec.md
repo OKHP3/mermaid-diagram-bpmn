@@ -49,7 +49,7 @@ g1 ==> e2: "no"
 ### Ids and labels
 
 - **Ids** are letters, digits, `_`, and `-` between them, in any script: `t1`, `check-stock`, `prüfung`.
-  They must be unique among elements. Lane ids must be unique within their pool.
+  They must be unique among elements. Lane ids must be unique within their pool or sub-process.
 - **Labels** are in double quotes. Single and curly quotes also work.
 - Inside a label, `#quot;` or `\"` is a double quote, and `\n` or `<br/>` is a line break.
   `#amp;`, `#lt;`, `#gt;` and numeric codes such as `#35;` also work.
@@ -142,6 +142,21 @@ subprocess sp1 "Assess Damage" {
   a1 --> a2 --> a3
 }
 s1 --> sp1 --> e1
+```
+
+It can have lanes of its own, for the roles inside it. They stand in its frame, one level deep, also when
+the sub-process itself stands in a lane:
+
+```
+subprocess credit "Check Credit" {
+  lane clerk "Credit Clerk" {
+    task:user c1 "Review the Account"
+  }
+  lane boss "Credit Manager" {
+    task:user c2 "Decide on the Order"
+  }
+  c1 --> c2
+}
 ```
 
 **Markers** follow the label of any activity and stand at its lower edge:
@@ -237,7 +252,8 @@ pool courier "Courier"
 t2 ~~> courier: "pickup request"
 ```
 
-- Pools stand at the top level. Lanes stand directly inside a pool, one level deep.
+- Pools stand at the top level. Lanes stand directly inside a pool, or inside a sub-process or call with a
+  block ([3.2](#32-activities)), one level deep.
 - `pool courier "Courier"` without a block is a participant whose process is not shown.
 - Elements inside a pool but outside its lanes are drawn in a lane without a name. Notes and data have no
   lane of their own in BPMN, so they stand with the element they are connected to. So does a note outside
@@ -246,7 +262,44 @@ t2 ~~> courier: "pickup request"
 
 ---
 
-## 6. The other spelling
+## 6. Levels of detail
+
+One text can hold a process from its stages down to single actions, as sub-processes inside sub-processes.
+What a reader sees of it is a separate question. The whole text is read and checked every time, whatever is
+drawn.
+
+**Fold** a sub-process or call with the statement that Mermaid's flowcharts use for a subgraph:
+
+```
+credit@{ view: collapsed }
+```
+
+It is then drawn like one without a block, with the plus that says there is more. A connector that reached into
+it ends at its border, and several that say the same become one. `view: expanded` opens one that an option
+folds. The last statement about an id counts. It is the only thing that can stand in `@{ }`: names, types and
+shapes have their own syntax.
+
+**Fold by depth** with the option `depth`: `0` draws no sub-process open, `1` those of the process itself, `2`
+also those inside them. A `view` in the text comes before it.
+
+**Draw one sub-process as a page** with the option `focus` and its id. The page has its name as the title. Its
+lanes are drawn as the lanes of a pool with that name. Connectors that lead out of it are left out, and
+`depth` counts from there.
+
+```
+---
+config:
+  bpmn:
+    focus: credit
+    depth: 0
+---
+```
+
+With every sub-process folded, each element is on exactly one page: that of the sub-process it was written in.
+
+---
+
+## 7. The other spelling
 
 A second spelling of `bpmn-beta` has been proposed for Mermaid itself
 ([#8160](https://github.com/mermaid-js/mermaid/issues/8160),
@@ -269,7 +322,7 @@ indentation: a block that opens with `{` ends at its `}`, and any other ends whe
 
 ---
 
-## 7. Options
+## 8. Options
 
 Options go under `bpmn` in Mermaid's configuration or in front matter:
 
@@ -291,12 +344,14 @@ bpmn-beta
 | `rankSpacing` | `36` | Least space between columns |
 | `nodeSpacing` | `22` | Least space between rows |
 | `useMaxWidth` | `true` | Scale down to the width of the page |
+| `depth` | All levels | How many levels of sub-process to draw open ([section 6](#6-levels-of-detail)) |
+| `focus` | None | Id of a sub-process or call to draw as a page of its own |
 
 Colors come from the Mermaid theme, from the same variables as flowcharts.
 
 ---
 
-## 8. Errors and warnings
+## 9. Errors and warnings
 
 **Errors** stop the drawing. Each has a code, a position and a message.
 
@@ -316,6 +371,7 @@ Colors come from the Mermaid theme, from the same variables as flowcharts.
 | `MIXED_INDENT` | Tabs and spaces mixed, so it is not clear what a line belongs to |
 | `NESTED_POOL`, `NESTED_LANE`, `NESTED_GROUP`, `LANE_OUTSIDE_POOL`, `NESTED_TOO_DEEP` | A block where it cannot be |
 | `MESSAGE_FLOW_INSIDE_BLOCK` | `~~>` inside braces |
+| `INVALID_VIEW` | `@{ }` with anything but `view: collapsed` or `view: expanded`, or after an id that is not a sub-process or call |
 
 **Warnings** come with a drawing. The source is readable, but a BPMN reader or tool would object:
 
@@ -336,6 +392,8 @@ Colors come from the Mermaid theme, from the same variables as flowcharts.
 | `DIRECTION_IGNORED` | A direction other than left to right |
 | `UNCLOSED_DIRECTIVE` | `%%{` without `}%%`. The line is skipped, and the lines after it are read as usual. |
 | `EMPTY_GROUP` | A group without elements, for which nothing is drawn |
+| `NOTHING_TO_FOLD` | A `view` of an activity without contents |
+| `FOCUS_NOT_FOUND` | A `focus` in front matter that is not the id of a sub-process or call with contents. The whole diagram is drawn. |
 | `REPEATED_LINE` | A second `bpmn-beta`, which is ignored, or a second title or description, which replaces the first |
 | `TRIGGER_READ_AS_ID` | `start message "Order"` names the event "message" and gives it no trigger |
 
@@ -346,15 +404,15 @@ start or an end event (`NO_START_EVENT`, `NO_END_EVENT`), an element that nothin
 
 ---
 
-## 9. What is not here
+## 10. What is not here
 
 These need a decision-log entry before any work starts: event sub-processes, transactions, ad-hoc
-sub-processes, nested lanes, vertical layout, choreography and conversation diagrams, BPMN XML, and
+sub-processes, lanes in lanes, vertical layout, choreography and conversation diagrams, BPMN XML, and
 execution semantics.
 
 ---
 
-## 10. Examples
+## 11. Examples
 
 The files in [`app/examples/`](../examples) are the canonical examples. Every one of them is parsed,
 drawn and checked in the test suite.
@@ -375,3 +433,4 @@ drawn and checked in the test suite.
 | `12-payment-retry.mmd` | Interrupting and non-interrupting boundary events, and a loop |
 | `13-event-based-gateway.mmd` | Waiting for the first of three events |
 | `14-refund-agent.mmd` | A person and an AI agent in one process: each skill is a call, with a loop, a repeated check and an undo step |
+| `15-order-to-cash.mmd` | One process in five levels of detail, folded to its stages. Sub-processes with lanes. |

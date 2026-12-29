@@ -34,7 +34,7 @@ g1 ==> e2: "no"
 <id> <operator> <id>: "<label>"
 ```
 
-- Ids are letters, digits, `_`, and `-` between them. Element ids are unique. Lane ids are unique within their pool.
+- Ids are letters, digits, `_`, and `-` between them. Element ids are unique. Lane ids are unique within their pool or sub-process.
 - Labels are in double quotes. Inside a label, `#quot;` is a double quote and `<br/>` is a line break.
 - A flow label ends its line: write the next flow on a new line, give a flow one label only, and quote a label that holds an arrow.
 - A second `bpmn-beta`, title or description is reported: the first is ignored or replaced.
@@ -225,9 +225,36 @@ pool courier "Courier"
 t2 ~~> courier: "pickup request"
 ```
 
-- Pools stand at the top level. Lanes stand directly inside a pool, one level deep.
+- Pools stand at the top level. Lanes stand directly inside a pool, or inside a sub-process or call with a block, one level deep.
 - A pool written without braces is a participant whose process is not shown. Use it for an outside party whose steps you do not know.
 - `~~>` lines stand outside every block with braces. Either end can be a whole pool.
+
+## Levels of detail
+
+Write one process once, with sub-processes inside sub-processes, and fold what a reader does not need yet:
+
+```
+bpmn-beta
+start s1 "Order Received"
+subprocess credit "Check Credit" {
+  lane clerk "Credit Clerk" {
+    start c1
+    task:user c2 "Review the Account"
+  }
+  lane boss "Credit Manager" {
+    task:user c3 "Decide on the Order"
+    end c4 "Decided"
+  }
+  c1 --> c2 --> c3 --> c4
+}
+end e1 "Order Accepted"
+s1 --> credit --> e1
+credit@{ view: collapsed }
+```
+
+- `id@{ view: collapsed }` draws a sub-process or call as one box with a plus. `view: expanded` opens it. Nothing else can stand in `@{ }`.
+- The contents stay in the text, and every check still covers them.
+- It needs a version of the plugin after 0.2.0. Earlier ones report the line as an error.
 
 ## Common mistakes
 
@@ -254,6 +281,6 @@ t2 ~~> courier: "pickup request"
 
 ## Not supported
 
-Event sub-processes, transactions, ad-hoc sub-processes, nested lanes, vertical layout, choreography and conversation diagrams, BPMN XML and execution semantics. Say so when a process needs one of these; do not invent syntax for it.
+Event sub-processes, transactions, ad-hoc sub-processes, lanes in lanes, vertical layout, choreography and conversation diagrams, BPMN XML and execution semantics. Say so when a process needs one of these; do not invent syntax for it.
 
 A second spelling (indented blocks, `user task t1`, `-.->`) has been proposed for Mermaid. The application reads it, but the scripts in this skill report it. Write the spelling on this page.

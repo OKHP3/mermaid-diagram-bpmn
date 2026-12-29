@@ -29,7 +29,7 @@ export function lintProcessModel(bpmnBetaCode) {
   const elements = model.nodes.map((n) => ({
     ...n,
     keyword: n.kind === 'gateway' ? n.subtype : n.kind,
-    lane: n.laneId ? `${n.poolId}/${n.laneId}` : null,
+    lane: n.laneId ? `${n.laneParentId ?? n.poolId}/${n.laneId}` : null,
   }));
   const flows = model.flows;
   const accTitle = model.accTitle ?? '';

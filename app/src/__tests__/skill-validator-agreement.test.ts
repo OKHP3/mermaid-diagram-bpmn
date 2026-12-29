@@ -82,6 +82,13 @@ const broken: [string, string][] = [
   ['block on a call of a task', d('call:user a "A" {', '}')],
   ['call of a task that is never global', d('call:send a "A"')],
   ['call that never closes', d('call a "A" {', 'task b')],
+  ['view of a task type', d('task a', 'a@{ shape: rect }')],
+  ['view that never closes', d('subprocess a {', 'task b', '}', 'a@{ view: collapsed')],
+  ['text after a view', d('subprocess a {', 'task b', '}', 'a@{ view: collapsed } a')],
+  ['view of an event', d('start a', 'a@{ view: collapsed }')],
+  ['view of an id that nothing declares', d('task a', 'zzz@{ view: collapsed }')],
+  ['lane in a lane of a sub-process', d('subprocess s {', 'lane l {', 'lane m {', 'task a', '}', '}', '}')],
+  ['two lanes of a sub-process with one id', d('subprocess s {', 'lane l {', 'task a', '}', 'lane l {', 'task b', '}', '}')],
 ];
 
 /** Constructs that are valid but easy to get wrong in a second reader. */
@@ -125,6 +132,8 @@ const awkward: [string, string][] = [
   ['calls', d('call a "A"', 'call:user b "B"', 'call:business-rule c "C"', 'call e "E" {', 'start x', 'task y', 'x --> y', '}', 'a --> b --> c --> e')],
   ['flow across a call', d('task a', 'call s {', 'task b', '}', 'a --> b')],
   ['compensation in the flow', d('task a', 'boundary:compensation b on a', 'task u "Undo" compensation', 'task z', 'b ..> u', 'a --> z', 'u --> z')],
+  ['views', d('subprocess s "S" {', 'task a', '}', 'call c "C" {', 'task b', '}', 'subprocess e "E"', 'task t', 's@{ view: collapsed }', 'c@{view:"expanded"} %% open', 's@{ "view": expanded }', 'e@{ view: collapsed }', 't@{ view: collapsed }', 's --> c --> e --> t')],
+  ['lanes in a sub-process', d('pool p "P" {', 'lane l "L" {', 'subprocess s "S" {', 'lane l "Inner" {', 'task a', 'boundary:timer x on a "1 day"', '}', 'group g "G" {', 'lane m "M" {', 'task b', '}', '}', 'a --> b', 'x --> b', '}', '}', '}')],
   ['boundary on a sub-process that cancels', d('subprocess s "S"', 'end e', 'boundary:cancel b on s', 's --> e', 'b --> e')],
 ];
 
@@ -164,8 +173,8 @@ function portable(source: string) {
 }
 
 describe('portable skill reader agrees with the application parser', () => {
-  it('covers 14 examples, the skill samples and at least 25 broken sources', () => {
-    expect(examples.length).toBeGreaterThanOrEqual(14);
+  it('covers 15 examples, the skill samples and at least 25 broken sources', () => {
+    expect(examples.length).toBeGreaterThanOrEqual(15);
     expect(samples.length).toBeGreaterThanOrEqual(5);
     expect(broken.length).toBeGreaterThanOrEqual(25);
   });

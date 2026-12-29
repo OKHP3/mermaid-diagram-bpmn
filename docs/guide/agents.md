@@ -30,13 +30,19 @@ install software or claim human approval as part of these tasks.
 
 - **Intake.** Keep the supplied `bpmn-process-bundle` version 1 and PIR
   version `0.1`. Preserve IDs, metadata and evidence. Put unresolved items
-  in `pir.open_questions`. Keep the diagram file and `diagram.source`
-  identical. Reset changed work to `review.status = "not-reviewed"`.
+  in `pir.open_questions` and approved summaries in `scope.evidence`.
+  Reset changed work to `review.status = "not-reviewed"`.
   Run `node validate-intake.mjs` in the extracted folder when available.
   Preserve source labels on visual notes. The bundle contains a user's
   transcription, so ask about unclear connections. Only describe an image as
   seen if you can inspect it. For a role interview, use the recorded actor ID
   or the named process owner. Ask a human about automated steps.
+  Follow the interview prompt and open questions template in the handoff.
+  Keep fictional practice separate. Recheck readiness for the reader's
+  question and use the diagram type picker. On hold or when another notation
+  fits, return the updated bundle with source intact and explain the next
+  question or recommendation separately. Only for a supported BPMN view
+  return `diagram.mmd` identical to `diagram.source`.
   Keep extra files outside the envelope. See the [intake contract](../guided-process-intake.md).
 - **Session.** Use the provided `session-source.json`, result template and
   `FACT-PATHS.md`. Preserve `sessionId`, `activationId`, `baseHash` and
@@ -69,7 +75,7 @@ confirm the process it describes.
 
 ```text
 diagram   = "bpmn-beta" newline { line newline }
-line      = element | block | flow | "}" | text | comment | blank
+line      = element | block | flow | view | "}" | text | comment | blank
 text      = "title" words | "accTitle:" words | "accDescr:" words
 element   = ( event | activity | gateway | data ) id [ label ] [ tail ]
 event     = ( "start" | "intermediate" | "throw" | "boundary" | "end" ) [ ":" trigger ]
@@ -90,6 +96,7 @@ arrow     = "-->"   sequence
           | "---"   association, for notes and for compensation
           | "..>"   data in or out
 id        = letters, digits and "_", with "-" between them
+view      = id "@{ view: collapsed }" | id "@{ view: expanded }"         a sub-process or call with a block
 label     = '"' words '"'
 comment   = "%%" words
 ```
@@ -116,7 +123,8 @@ These are yours to keep. The parser cannot know what the process is.
 7. Put each element in the lane of whoever does the work.
 8. Show what happens when a step fails or takes too long with a `boundary:error` or a `boundary:timer`. If the request does not say, ask or leave it out and say so.
 9. Include `accTitle` and `accDescr`.
-10. Stay inside the grammar. Event sub-processes, transactions, nested lanes and vertical diagrams do not exist here. If the process needs one, say so in a `note` and tell the user.
+10. Stay inside the grammar. Event sub-processes, transactions, lanes in lanes and vertical diagrams do not exist here. If the process needs one, say so in a `note` and tell the user.
+11. When readers need different levels of detail, write one diagram with sub-processes inside sub-processes, and fold them with `id@{ view: collapsed }`. Do not write one diagram for each audience. This needs a plugin version after 0.2.0.
 
 ### Check meaning before returning a diagram
 

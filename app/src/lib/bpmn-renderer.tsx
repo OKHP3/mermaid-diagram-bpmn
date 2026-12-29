@@ -2,6 +2,7 @@ import { useId, useMemo, useRef, useState } from 'react';
 import type { KeyboardEvent, MouseEvent, ReactNode } from 'react';
 import { useLocation } from 'wouter';
 import { isActivity } from './bpmn-db';
+import { fold } from './bpmn-fold';
 import { layoutGraph } from './bpmn-layout';
 import type { BpmnLayoutNode } from './bpmn-layout';
 import { parse } from './bpmn-parser';
@@ -55,10 +56,14 @@ export interface BpmnRendererProps {
   interactivityHint?: string | false;
   /** Activities outlined in the accent color. A dashed outline would mean an event sub-process. */
   accentNodeIds?: string[];
+  /** How many levels of sub-process to draw open, whatever the source folds. Without it, the source decides. */
+  depth?: number;
+  /** A sub-process or call to draw on its own. */
+  focus?: string;
 }
 
-function drawingOf(source: string) {
-  const db = parse(source);
+function drawingOf(source: string, depth?: number, focus?: string) {
+  const db = fold(parse(source), { depth, focus, views: depth === undefined });
   // The stylesheet sets labels on connectors in the monospaced brand font.
   const layout = layoutGraph(db, { measureFlowLabel: monospaceWidth });
   return {
@@ -71,7 +76,7 @@ function drawingOf(source: string) {
   };
 }
 
-export function BpmnRenderer({ source, nodeLinks, nodeTooltips, interactivityHint, accentNodeIds }: BpmnRendererProps) {
+export function BpmnRenderer({ source, nodeLinks, nodeTooltips, interactivityHint, accentNodeIds, depth, focus }: BpmnRendererProps) {
   const [, navigate] = useLocation();
   const [hoveredNode, setHoveredNode] = useState<string | null>(null);
   const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -80,11 +85,11 @@ export function BpmnRenderer({ source, nodeLinks, nodeTooltips, interactivityHin
 
   const result = useMemo(() => {
     try {
-      return { drawing: drawingOf(source) };
+      return { drawing: drawingOf(source, depth, focus) };
     } catch (error) {
       return { message: (error as Error).message };
     }
-  }, [source]);
+  }, [source, depth, focus]);
 
   if (!result.drawing) {
     return (

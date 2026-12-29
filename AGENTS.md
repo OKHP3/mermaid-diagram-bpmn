@@ -45,6 +45,12 @@ Mermaid 13. Version 0.1.1 uses the earlier Mermaid API and fails on Mermaid 13.
   source and a reported review. Skills execute in the user's agent environment,
   not in the browser. See `docs/guided-process-intake.md` for import, recovery,
   handoff packaging and verification boundaries.
+- Guided intake worksheets use the four Markdown references listed in
+  `app/src/data/process-worksheets.json`. Edit the originals in the interview
+  and visual modeling skills. Keep their downloads, the blank fillable PDF,
+  the suite ZIP and all four agent handoffs aligned. Only explicit additions
+  enter `scope.evidence` or `pir.open_questions`. Worksheet decisions never
+  set computed scores or grant approval.
 - Transcript sessions at `/sessions` retain source revisions in tab memory,
   prepare external-agent handoffs, and require claim-level evidence review before
   applying candidate changes. See `docs/transcript-sessions.md`. Phase 4B supports
@@ -148,6 +154,7 @@ Preserve this application pipeline:
 bpmn-beta text
   -> bpmn-detector.ts
   -> bpmn-parser.ts        (BpmnDb, issues; bpmn-validate.ts warns)
+  -> bpmn-fold.ts          (what a reader sees of it; the text is checked whole)
   -> bpmn-layout.ts        (bpmn-router.ts, bpmn-text.ts)
   -> bpmn-scene.ts         (what every element looks like)
   -> bpmn-plugin.ts (Mermaid SVG) or bpmn-renderer.tsx (playground SVG)
@@ -169,7 +176,9 @@ The authorities for syntax are:
 - `app/standards/bpmn-beta-standard.md` and `app/standards/parser-safety-checklist.md` for engineering rules
 
 Use syntax such as `task:user t1 "Review Request"`, `start s1`, and `t1 --> g1`.
-Do not introduce flowchart metadata syntax as bpmn-beta syntax. Samples in the
+Do not introduce flowchart metadata syntax as bpmn-beta syntax. The one exception
+is `id@{ view: collapsed }` and `id@{ view: expanded }`, which fold a sub-process or
+call (DEC-033). Names, types and shapes never go in `@{ }`. Samples in the
 docs and site pages are checked by `app/src/__tests__/documented-samples.test.ts`.
 
 ## Technology and runtime
