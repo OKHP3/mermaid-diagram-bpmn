@@ -112,11 +112,23 @@ test('a missing activity keeps separate questions for the step, role and timing'
   const report = compareVersions(inputs);
   const questions = report.questions.filter(q => q.includes('Archive the decision'));
   assert.equal(questions.length, 3);
+  assert.ok(questions.some(q => q.includes('Is the step “Archive the decision” recorded elsewhere, absent, or described differently?')));
+  assert.ok(questions.some(q => q.includes('Which roles, if any, are assigned to “Archive the decision”?')));
+  assert.ok(questions.some(q => q.includes('What duration, if any, is recorded for “Archive the decision”?')));
   for (const dimension of ['Steps', 'Roles', 'Timing']) {
     assert.equal(questions.filter(q => q.startsWith('South') && q.includes(dimension)).length, 1, dimension);
     const row = report.rows.find(r => r.dimension === dimension && r.topic.includes('Archive the decision'));
     assert.equal(row.cells.find(c => c.source === 'South').state, 'undocumented');
   }
+});
+
+test('missing timing questions distinguish targets and observed times without assuming either exists', () => {
+  const inputs = peers('North', 'South');
+  inputs[0].pns.kpis[0].observed = '3 business days';
+  inputs[1].pns.kpis = [];
+  const { questions } = compareVersions(inputs);
+  assert.ok(questions.includes('South (Timing): What time target, if any, is recorded for “Review time”?'));
+  assert.ok(questions.includes('South (Timing): What observed time, if any, is recorded for “Review time”?'));
 });
 
 test('source questions keep their original wording and source label', () => {
