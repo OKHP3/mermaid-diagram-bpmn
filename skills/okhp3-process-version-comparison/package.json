@@ -1,6 +1,6 @@
 {
   "name": "@bp-skill/okhp3-process-version-comparison",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "scripts": {
