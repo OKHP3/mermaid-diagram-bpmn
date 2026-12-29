@@ -5,6 +5,8 @@ import { trackEvent } from "@/lib/analytics";
 import releaseManifest from "../../public/release-manifest.json";
 
 // ── npm publication status ────────────────────────────────────────────────────
+const PUBLISHED_MERMAID_VERSION = "13.0.0";
+const PUBLISHED_NPM_VERSION = "0.2.0";
 const LEGACY_NPM_VERSION = "0.1.1";
 const LEGACY_MERMAID_VERSION = "12.4.1";
 const LEGACY_PACKAGES = `@okhp3/mermaid-diagram-bpmn@${LEGACY_NPM_VERSION} mermaid@${LEGACY_MERMAID_VERSION}`;
@@ -147,13 +149,13 @@ export default function PluginInstallation() {
       <Section title="Install" testId="section-install">
         <CodeBlock
           testId="code-install"
-          code={`npm install mermaid@13.0.0 @okhp3/mermaid-diagram-bpmn@${SOURCE_VERSION}`}
+          code={`npm install mermaid@${PUBLISHED_MERMAID_VERSION} @okhp3/mermaid-diagram-bpmn@${PUBLISHED_NPM_VERSION}`}
           onCopy={() => trackEvent("plugin-copy")}
         />
 
         <h3 className="mt-6 mb-2 font-semibold text-foreground">Build from source</h3>
         <p className="mb-3 text-sm text-muted-foreground">
-          Build and pack the plugin from the root of your repository checkout.
+          For folding and lanes inside sub-processes and calls, build version {SOURCE_VERSION} from the root of your repository checkout.
         </p>
         <CodeBlock
           testId="code-build-source"
@@ -289,7 +291,7 @@ console.log(text);`}
       {/* ── Other ways to load ───────────────────────────────────────────────── */}
       <Section title="Other ways to load it" testId="section-ways">
         <p className="text-sm text-muted-foreground mb-4">
-          These come with version {SOURCE_VERSION}. Version {LEGACY_NPM_VERSION} does not have them.
+          These come with version {PUBLISHED_NPM_VERSION}. Version {LEGACY_NPM_VERSION} does not have them.
         </p>
         <h3 className="mb-2 font-semibold text-foreground">Lazy entry</h3>
         <p className="mb-3 text-sm text-muted-foreground">
@@ -310,8 +312,8 @@ await mermaid.registerPlugins([bpmnLazy]);`}
         <CodeBlock
           language="html"
           testId="code-script-tag"
-          code={`<script src="https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@okhp3/mermaid-diagram-bpmn@${SOURCE_VERSION}"></script>
+          code={`<script src="https://cdn.jsdelivr.net/npm/mermaid@${PUBLISHED_MERMAID_VERSION}/dist/mermaid.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@okhp3/mermaid-diagram-bpmn@${PUBLISHED_NPM_VERSION}"></script>
 <pre class="mermaid">bpmn-beta
 start s1 "Begin"
 end e1 "Done"
@@ -384,9 +386,14 @@ console.log(MERMAID_VERSION_TARGET); // '${MERMAID_VERSION_TARGET}'`}
             </thead>
             <tbody>
               <tr className="border-t border-border">
+                <td className="px-4 py-2.5 text-foreground">{PUBLISHED_NPM_VERSION}</td>
+                <td className="px-4 py-2.5 text-foreground">mermaid@{PUBLISHED_MERMAID_VERSION}</td>
+                <td className="px-4 py-2.5 text-emerald-800 dark:text-emerald-400 text-xs">Published on npm</td>
+              </tr>
+              <tr className="border-t border-border">
                 <td className="px-4 py-2.5 text-foreground">{SOURCE_VERSION}</td>
                 <td className="px-4 py-2.5 text-foreground">mermaid@{MERMAID_VERSION_TARGET}</td>
-                <td className="px-4 py-2.5 text-emerald-800 dark:text-emerald-400 text-xs">source-verified, on npm</td>
+                <td className="px-4 py-2.5 text-emerald-800 dark:text-emerald-400 text-xs">source-verified</td>
               </tr>
               <tr className="border-t border-border">
                 <td className="px-4 py-2.5 text-foreground">{LEGACY_NPM_VERSION}</td>

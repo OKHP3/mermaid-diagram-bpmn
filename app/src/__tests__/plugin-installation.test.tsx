@@ -19,6 +19,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import PluginInstallation from "@/pages/PluginInstallation";
+import releaseManifest from "../../public/release-manifest.json";
 import { MERMAID_VERSION_TARGET } from "@/lib/bpmn-plugin";
 
 // ── Module mocks ──────────────────────────────────────────────────────────────
@@ -122,8 +123,11 @@ describe("PluginInstallation installation paths", () => {
 
   it("installs the current release from npm, next to the Mermaid version it was tested with", () => {
     setup();
-    expect(screen.getByTestId("code-install").querySelector("code")?.textContent).toMatch(
-      new RegExp(`^npm install mermaid@${MERMAID_VERSION_TARGET} @okhp3/mermaid-diagram-bpmn@\\d+\\.\\d+\\.\\d+$`),
+    expect(screen.getByTestId("code-install").querySelector("code")?.textContent).toBe(
+      "npm install mermaid@13.0.0 @okhp3/mermaid-diagram-bpmn@0.2.0",
+    );
+    expect(screen.getByTestId("code-script-tag").querySelector("code")?.textContent).toContain(
+      'src="https://cdn.jsdelivr.net/npm/@okhp3/mermaid-diagram-bpmn@0.2.0"',
     );
   });
 
@@ -132,7 +136,7 @@ describe("PluginInstallation installation paths", () => {
     expect(screen.getByTestId("code-build-source").textContent).toContain("pnpm plugin:build");
     const command = screen.getByTestId("code-install-source").querySelector("code")?.textContent;
     expect(command).toContain(`npm install --save-exact mermaid@${MERMAID_VERSION_TARGET} `);
-    expect(command).toContain("/lib/bpmn-plugin/okhp3-mermaid-diagram-bpmn-");
+    expect(command).toContain(`/lib/bpmn-plugin/okhp3-mermaid-diagram-bpmn-${releaseManifest.pluginVersion}.tgz`);
     expect(command).toMatch(/\.tgz"$/);
   });
 
@@ -189,7 +193,11 @@ describe("PluginInstallation — version compatibility", () => {
   it("table row shows 'source-verified' status", () => {
     setup();
     const table = screen.getByTestId("compat-table");
-    expect(table.textContent).toContain("source-verified");
+    const rows = Array.from(table.querySelectorAll("tbody tr"), row =>
+      Array.from(row.querySelectorAll("td"), cell => cell.textContent),
+    );
+    expect(rows).toContainEqual(["0.2.0", "mermaid@13.0.0", "Published on npm"]);
+    expect(rows).toContainEqual([releaseManifest.pluginVersion, `mermaid@${MERMAID_VERSION_TARGET}`, "source-verified"]);
   });
 });
 
