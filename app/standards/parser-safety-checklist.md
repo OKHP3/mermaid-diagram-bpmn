@@ -48,7 +48,7 @@ Use this checklist when modifying `bpmn-parser.ts` or adding new DSL constructs.
 - [ ] The block uses `{` and `}` delimiters on their own lines (not inline)
 - [ ] The context stack correctly pushes on open `{` and pops on `}`
 - [ ] Mismatched braces produce a descriptive error (e.g., `Line N: unexpected '}' — no open block`)
-- [ ] Nested depth is validated — currently max 1 level (lane inside pool); deeper nesting throws an error
+- [ ] Nested depth is validated — currently max 1 level of lanes, inside a pool or a sub-process; deeper nesting throws an error
 - [ ] Nodes declared inside a block carry the correct `poolId` / `laneId` on the `BpmnNode`
 - [ ] Cross-block flows are valid only at the top level (message flows enforced; sequence flows allowed)
 - [ ] Context stack is empty at end of parse — if not, throw `Line N: unclosed block '...'`
@@ -64,7 +64,7 @@ Line <N>: <clear, actionable message>
 
 Good examples:
 - `Line 7: message flows (~~>) must be declared at the top level, not inside a pool or lane block`
-- `Line 12: lane must be inside a pool block`
+- `Line 12: A lane must be inside a pool block or a sub-process`
 - `Line 15: nested lanes are not supported`
 - `Line 20: unknown node type 'subprocess' — supported types: start, end, task, xor, and, or`
 

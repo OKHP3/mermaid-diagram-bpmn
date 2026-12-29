@@ -118,6 +118,72 @@ export function randomDiagram(seed: number): string {
   return lines.join('\n');
 }
 
+/**
+ * A process in several levels: sub-processes in sub-processes, many of them with lanes
+ * of their own, and some folded by the text. Flows stay inside their level, and messages and
+ * associations reach into it.
+ */
+export function randomLevels(seed: number): string {
+  const random = seeded(seed + 2e6);
+  const int = (n: number) => Math.floor(random() * n);
+  const pick = <T,>(items: readonly T[]): T => items[int(items.length)];
+  const label = () => Array.from({ length: 1 + int(5) }, () => pick(WORDS)).join(' ');
+  const lines = ['bpmn-beta', 'title Levels', 'accDescr: All of it'];
+  const all: string[] = [];
+  const blocks: string[] = [];
+  let count = 0;
+
+  const scope = (level: number, indent: string) => {
+    const own: string[] = [];
+    const element = (pad: string) => {
+      const id = `n${count++}`;
+      own.push(id);
+      if (level < 4 && random() < (level ? 0.3 : 0.6)) {
+        blocks.push(id);
+        lines.push(`${pad}${pick(['subprocess', 'subprocess', 'call'])} ${id} "${label()}"${random() < 0.15 ? ' loop' : ''} {`);
+        scope(level + 1, `${pad}  `);
+        lines.push(`${pad}}`);
+      } else lines.push(`${pad}${pick(['task', 'task:user', 'task:service', 'xor', 'end', 'intermediate:timer', 'subprocess'])} ${id} "${label()}"`);
+      all.push(id);
+      if (/^\s*(task|subprocess|call|\})/.test(lines[lines.length - 1]) && random() < 0.12) {
+        const rider = `n${count++}`;
+        lines.push(`${pad}boundary:timer ${rider} "${label()}" on ${id}`);
+        own.push(rider);
+      }
+      if (random() < 0.08) lines.push(`${pad}note r${count} "${label()}"`, `${pad}r${count++} --- ${id}`);
+    };
+    const lanes = random() < 0.5 ? 1 + int(3) : 0;
+    if (level && lanes) {
+      // Ids of lanes only have to differ inside one sub-process.
+      for (let l = 0; l < lanes; l++) {
+        lines.push(`${indent}lane l${l} "${label()}" {`);
+        for (let i = int(4); i >= 0; i--) if (i || random() < 0.8) element(`${indent}  `);
+        lines.push(`${indent}}`);
+      }
+      if (random() < 0.2) element(indent);
+    } else {
+      const group = random() < 0.15;
+      if (group) lines.push(`${indent}group g${count++} "${label()}" {`);
+      for (let i = 1 + int(4); i > 0; i--) element(group ? `${indent}  ` : indent);
+      if (group) lines.push(`${indent}}`);
+    }
+    for (let i = own.length * (0.6 + random()); i > 0 && own.length > 1; i--) {
+      const [a, b] = [int(own.length), int(own.length)];
+      lines.push(`${indent}${own[random() < 0.8 ? Math.min(a, b) : a]} --> ${own[random() < 0.8 ? Math.max(a, b) : b]}${random() < 0.2 ? `: "${pick(WORDS)}"` : ''}`);
+    }
+  };
+  const pool = random() < 0.4;
+  if (pool) lines.push('pool p "Company" {');
+  scope(0, pool ? '  ' : '');
+  if (pool) {
+    lines.push('}', 'pool q "Customer"');
+    for (const id of all) if (random() < 0.12) lines.push(random() < 0.5 ? `${id} ~~> q: "${pick(WORDS)}"` : `q ~~> ${id}`);
+  }
+  if (random() < 0.4) lines.push('note far "Applies here"', ...all.filter(() => random() < 0.1).map(id => `far --- ${id}`));
+  for (const id of blocks) if (random() < 0.3) lines.push(`${id}@{ view: ${pick(['collapsed', 'collapsed', 'expanded'])} }`);
+  return lines.join('\n');
+}
+
 const NOTES = ['order', 'invoice', 'payment advice', 'question', 'answer', 'delivery note and packing list', 'ok', 'availability?'];
 
 /** Two to four participants, some of them empty pools, that send each other named messages, mostly with a reply. */

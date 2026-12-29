@@ -7,6 +7,7 @@
  */
 
 import { analyze } from './bpmn-analyze';
+import { foldLevels } from './bpmn-fold';
 import { lint } from './bpmn-lint';
 import { STYLE_ADVICE, validate } from './bpmn-validate';
 
@@ -26,6 +27,19 @@ export interface Diagnosis {
   /** Empty while there are errors. */
   warnings: Problem[];
   labels: { id: string; label: string }[];
+  /** The sub-processes and calls with contents, which can be folded or drawn on their own. In source order. */
+  pages: Page[];
+  /** How many levels of them there are. */
+  levels: number;
+}
+
+export interface Page {
+  id: string;
+  label: string;
+  /** 1 for one that stands in the process itself, 2 for one inside that, and so on. */
+  level: number;
+  /** How many levels there are inside it. */
+  levels: number;
 }
 
 export function diagnose(source: string): Diagnosis {
@@ -38,7 +52,9 @@ export function diagnose(source: string): Diagnosis {
   if (!errors.length && !nodes.length && !db.getPools().length && source.trim().length > 10) {
     errors.push({ code: 'NO_NODES', message: 'No nodes found. Put each element on a line of its own, such as: task t1 "Check order"' });
   }
-  if (errors.length) return { errors, warnings: [], labels: [] };
+  if (errors.length) return { errors, warnings: [], labels: [], pages: [], levels: 0 };
+  const levelOf = new Map<string, number>();
+  for (const node of nodes) levelOf.set(node.id, (levelOf.get(node.parentId ?? '') ?? 0) + 1);
   return {
     errors,
     warnings: [
@@ -47,5 +63,7 @@ export function diagnose(source: string): Diagnosis {
       ...validate(db).filter(({ code }) => STYLE_ADVICE.has(code)),
     ],
     labels: nodes.map(node => ({ id: node.id, label: node.label || node.id })),
+    pages: nodes.filter(node => node.expanded).map(({ id, label }) => ({ id, label: (label || id).replace(/\s+/g, ' '), level: levelOf.get(id)!, levels: foldLevels(db, id) })),
+    levels: foldLevels(db),
   };
 }

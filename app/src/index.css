@@ -689,6 +689,9 @@
 .workbench[data-view="split"] .workbench-panels { grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); }
 .workbench[data-view="split"] .workbench-source { border-right: 1px solid hsl(var(--border)); }
 .workbench-preview > div:first-child button { min-width: 38px; min-height: 40px; }
+.workbench-levels { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: hsl(var(--muted-foreground)); }
+.workbench-levels label { display: inline-flex; align-items: center; gap: 6px; }
+.workbench-levels select { color: hsl(var(--foreground)); background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 7px; min-height: 40px; padding: 4px 8px; max-width: 220px; font-size: 13px; }
 .workbench-finish { padding: 20px 0 32px; color: hsl(var(--muted-foreground)); font-size: 13px; }
 .workbench-finish p { max-width: 78ch; margin-bottom: 8px; }
 .workbench-finish summary { cursor: pointer; padding: 12px 0; color: hsl(var(--foreground)); }

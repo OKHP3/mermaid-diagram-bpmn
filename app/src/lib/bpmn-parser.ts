@@ -15,13 +15,13 @@
  */
 
 import { BpmnDb, isActivity } from './bpmn-db';
-import type { BpmnFlow, BpmnNode, EventTrigger } from './bpmn-db';
+import type { BpmnFlow, BpmnNode, BpmnView, EventTrigger } from './bpmn-db';
 import { ParseError } from './bpmn-error';
 import type { ParseErrorCode } from './bpmn-error';
 export { BpmnDb } from './bpmn-db';
 export { ParseError } from './bpmn-error';
 export type { ParseErrorCode } from './bpmn-error';
-export type { BpmnNode, BpmnFlow, BpmnPool, BpmnLane, BpmnGroup, EventTrigger } from './bpmn-db';
+export type { BpmnNode, BpmnFlow, BpmnPool, BpmnLane, BpmnGroup, BpmnView, EventTrigger } from './bpmn-db';
 
 // ── Vocabulary ────────────────────────────────────────────────────────────────
 
@@ -136,6 +136,8 @@ const PART = '[\\p{L}\\p{N}_][\\p{L}\\p{M}\\p{N}_\\u200c\\u200d]*';
 /** Pattern of an id or keyword: such parts, with a hyphen only between them. */
 export const WORD_PATTERN = `${PART}(?:-${PART})*`;
 const WORD = new RegExp(WORD_PATTERN, 'uy');
+/** An id, its `@{ ... }`, and the rest of the line. */
+const VIEW = new RegExp(`^(${WORD_PATTERN})(@\\{[^}]*\\}?)(.*)$`, 'su');
 const OPERATORS: readonly (readonly [RegExp, FlowKind])[] = [
   [/-\.+->/y, 'message'],
   [/~~+>/y, 'message'],
@@ -332,6 +334,8 @@ export function parseSource(source: string): ParsedSource {
   const boundaries: { node: BpmnNode; host?: Lexeme; line: number; at: Piece }[] = [];
   /** Groups to look into at the end, when it is clear what they hold. */
   let groupLines: { id: string; at: Piece; line: number }[] = [];
+  /** `id@{ view: ... }` lines, to look into at the end, when it is clear what has contents. */
+  const viewLines: { id: string; view: BpmnView; at: Piece; line: number }[] = [];
   let flows = 0;
   let headerSeen = false;
   let headerMissing = false;
@@ -563,12 +567,17 @@ export function parseSource(source: string): ParsedSource {
   function container(type: 'pool' | 'lane' | 'group', id: Piece | undefined, label: Piece | undefined, indent: number, brace: Lexeme | undefined, closed: Lexeme | undefined, keyword: Piece, span: Piece) {
     let pool = inside('pool');
     let implicit = false;
-    if (type === 'pool' && stack.length) {
+    // A sub-process can be divided into lanes of its own, also when it stands in a lane.
+    const holder = type === 'lane' ? stack.findLast(context => context.type !== 'group') : undefined;
+    const parent = holder?.type === 'subprocess' ? holder : undefined;
+    if (parent) {
+      pool = undefined;
+    } else if (type === 'pool' && stack.length) {
       report('NESTED_POOL', 'A pool cannot be nested inside another block. Pools must be at the top level.', keyword);
     } else if (type === 'lane') {
       if (inside('lane')) report('NESTED_LANE', 'Nested lanes are not supported. Lanes are one level deep.', keyword);
       else if (!pool) {
-        if (brace) report('LANE_OUTSIDE_POOL', 'A lane must be inside a pool block: pool p1 "Name" { lane l1 "Role" { ... } }.', keyword);
+        if (brace) report('LANE_OUTSIDE_POOL', 'A lane must be inside a pool block or a sub-process: pool p1 "Name" { lane l1 "Role" { ... } }.', keyword);
         else implicit = true;
       }
     }
@@ -581,11 +590,12 @@ export function parseSource(source: string): ParsedSource {
         groupLines = groupLines.filter(group => group.id !== outer.id);
       } else groupLines.push({ id: name, at: keyword, line });
     }
-    if (id) claim(type === 'lane' ? `lane:${pool?.id ?? IMPLICIT_POOL}` : type === 'pool' ? 'pool' : 'node', id, type);
+    if (id) claim(type === 'lane' ? `lane:${parent ? `inside ${parent.id}` : pool?.id ?? IMPLICIT_POOL}` : type === 'pool' ? 'pool' : 'node', id, type);
     const block: SourceBlock = { id: name, type, start: span.start, end: closed?.end ?? span.end };
     spans.push(block);
     if (type === 'pool') db.addPool({ id: name, label: text, laneIds: [], sourceLine: line });
     else if (type === 'group') db.addGroup({ id: name, label: text, parentId: inside('subprocess')?.id, sourceLine: line });
+    else if (parent) db.addLane({ id: name, label: text, poolId: inside('pool')?.id ?? '', parentId: parent.id, sourceLine: line });
     else {
       if (implicit && !db.getPools().some(p => p.implicit)) {
         db.addPool({ id: IMPLICIT_POOL, label: '', laneIds: [], implicit: true, sourceLine: line });
@@ -603,12 +613,17 @@ export function parseSource(source: string): ParsedSource {
     if (!id) declared.set(`node\0${name}`, line);
     const pool = inside('pool');
     const lane = inside('lane');
+    const laneParent = lane && stack.slice(0, stack.indexOf(lane)).findLast(context => context.type !== 'group');
+    const laneParentId = laneParent?.type === 'subprocess' ? laneParent.id : undefined;
+    // The first lane around the outermost sub-process stands in a pool, written or not.
+    const poolLane = stack.slice(0, stack.findIndex(context => context.type === 'subprocess') >>> 0).some(context => context.type === 'lane');
     const node: BpmnNode = {
       id: name, kind: declares.kind, subtype: undefined, position: undefined,
       // An event or gateway needs no name, so its id is not shown in place of one.
       label: label?.text ?? (declares.kind === 'event' || declares.kind === 'gateway' ? '' : id?.text ?? ''),
-      laneId: lane?.id, poolId: pool?.id ?? (lane ? IMPLICIT_POOL : undefined), sourceLine: line,
+      laneId: lane?.id, poolId: pool?.id ?? (poolLane ? IMPLICIT_POOL : undefined), sourceLine: line,
     };
+    if (laneParentId !== undefined) node.laneParentId = laneParentId;
     const parent = inside('subprocess');
     const group = inside('group');
     if (parent) node.parentId = parent.id;
@@ -681,6 +696,29 @@ export function parseSource(source: string): ParsedSource {
       return undefined;
     }
     return word.text;
+  }
+
+  /** `id@{ view: collapsed }`, the statement that folds a subgraph in Mermaid's flowcharts. True when the line was one. */
+  function viewStatement(body: string, span: Piece): boolean {
+    const found = VIEW.exec(body);
+    if (!found) return false;
+    const [, id, data, rest] = found;
+    const at: Piece = { text: id, start: span.start, end: span.start + id.length };
+    const end = at.end + data.length;
+    const comment = /^\s*%%/.exec(rest);
+    if (comment) paint('comment', { start: end + comment[0].length - 2, end: span.end });
+    const view = /^@\{\s*(["']?)view\1\s*:\s*(["']?)(collapsed|expanded)\2\s*\}$/.exec(data)?.[3];
+    if (!view || (rest.trim() && !comment)) {
+      paint('invalid', span);
+      report('INVALID_VIEW', `Write one of these on a line of its own: ${id}@{ view: collapsed } or ${id}@{ view: expanded }.`, span);
+      return true;
+    }
+    paint('id', at);
+    paint('keyword', { start: at.end, end });
+    symbols.push({ name: id, kind: 'node', role: 'ref', start: at.start, end: at.end });
+    spans.push({ id: `${id}@${line}`, type: 'view', start: span.start, end });
+    viewLines.push({ id, view: view as BpmnView, at, line });
+    return true;
   }
 
   function unknown(items: Lexeme[], span: Piece) {
@@ -811,6 +849,8 @@ export function parseSource(source: string): ParsedSource {
       continue;
     }
 
+    if (viewStatement(body, span)) continue;
+
     const items = lexLine(text, base, tokens);
     if (!items.length) continue;
     const first = items[0];
@@ -870,6 +910,7 @@ export function parseSource(source: string): ParsedSource {
     if (target && isActivity(target)) {
       // It stands where its host stands, also when it is written in the host's own block.
       Object.assign(node, { laneId: target.laneId, poolId: target.poolId, parentId: target.parentId });
+      if (node.laneParentId !== target.laneParentId) node.laneParentId = target.laneParentId;
       if (node.groupId !== target.groupId) node.groupId = target.groupId;
       continue;
     }
@@ -881,9 +922,18 @@ export function parseSource(source: string): ParsedSource {
   for (const { id, at, line: on } of groupLines) {
     if (!db.getNodes().some(node => node.groupId === id)) report('EMPTY_GROUP', 'This group has no elements, so nothing is drawn for it.', at, 'warning', on);
   }
-  for (const { parentId } of db.getNodes()) {
+  for (const { parentId } of [...db.getNodes(), ...db.getLanes()]) {
     const parent = parentId === undefined ? undefined : activities.get(parentId);
     if (parent) parent.expanded = true;
+  }
+  for (const { id, view, at, line: on } of viewLines) {
+    const node = activities.get(id);
+    if (node?.expanded) db.setView(id, view);
+    else if (node && isActivity(node)) report('NOTHING_TO_FOLD', `"${id}" has no contents, so there is nothing to ${view === 'collapsed' ? 'fold' : 'open'}. Only a subprocess or call with a { } block has.`, at, 'warning', on);
+    else {
+      const guess = closest(id, db.getNodes().filter(entry => entry.expanded).map(entry => entry.id));
+      report('INVALID_VIEW', `"${id}" is not the id of a subprocess or call.${guess ? ` Did you mean ${guess}?` : ''}`, at, 'error', on);
+    }
   }
 
   issues.sort((a, b) => a.start - b.start);

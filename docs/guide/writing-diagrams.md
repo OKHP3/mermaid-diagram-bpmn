@@ -200,7 +200,7 @@ pool org "Acme Supplies" {
 |---|---|
 | Declare each element inside the lane that does the work | The element is drawn in a lane without a name |
 | Lanes go one level deep | Error `NESTED_LANE` |
-| A lane sits inside a pool | Error `LANE_OUTSIDE_POOL` |
+| A lane sits inside a pool, or inside a [sub-process with lanes](#levels-of-detail) | Error `LANE_OUTSIDE_POOL` |
 | Pools do not nest | Error `NESTED_POOL` |
 | A pool may have no lanes at all | Fine. The elements sit directly in the pool. |
 
@@ -245,6 +245,61 @@ raise the error `MESSAGE_FLOW_INSIDE_BLOCK`.
 
 `pool courier "Courier"` without braces is a participant whose process is not
 shown. A message can start or end at the whole pool: `t5 ~~> courier`.
+
+## Levels of detail
+
+An executive wants the stages of a process, a manager wants the workflow inside
+one of them, and the person doing the work wants the steps inside one task. Write
+all of it once, as sub-processes inside sub-processes, and fold what a reader does
+not need yet. This came after plugin 0.2.0. The playground already has it.
+
+```bpmn-beta
+bpmn-beta
+accTitle: Order to cash
+accDescr: The order goes through a credit check, which is open and shows a clerk and a manager, and then through shipping, which is folded.
+
+start s1 "Order received"
+subprocess credit "Check credit" {
+  lane clerk "Credit clerk" {
+    start c1
+    task:user c2 "Review the account"
+  }
+  lane boss "Credit manager" {
+    task:user c3 "Decide on the order"
+    end c4 "Decided"
+  }
+  c1 --> c2 --> c3 --> c4
+}
+subprocess ship "Ship the order" {
+  start p1
+  task:manual p2 "Pick and pack"
+  task:user p3 "Book the carrier"
+  end p4
+  p1 --> p2 --> p3 --> p4
+}
+end e1 "Order shipped"
+
+s1 --> credit --> ship --> e1
+ship@{ view: collapsed }
+```
+
+![A credit check open with a lane for each role, and shipping folded to one box with a plus](figures/levels.svg)
+
+| To | Write |
+|---|---|
+| Fold one sub-process or call | `ship@{ view: collapsed }`, on a line of its own anywhere in the diagram |
+| Open one that `depth` folds | `credit@{ view: expanded }` |
+| Open a number of levels | `config: bpmn: depth: 1` in front matter. `0` folds them all. |
+| Draw one sub-process on a page of its own | `config: bpmn: focus: credit` in front matter |
+| Show who does what inside a sub-process | Lanes in its block, as in a pool |
+
+Folding changes the picture, never the text. Every line is still checked, also in
+the levels that nobody is looking at. To try it, open
+[Order to cash, level by level](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=15-order-to-cash)
+and pick a page under **Show**.
+
+A reader cannot open a folded sub-process with a click yet. In a document, link
+each stage to the page that shows its inside.
 
 ## How the drawing is laid out
 

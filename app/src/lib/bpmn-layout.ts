@@ -80,7 +80,13 @@ export interface FrameLayout {
   text?: LabelBox;
 }
 export interface PoolLayout extends FrameLayout { headerWidth: number }
-export interface LaneLayout extends FrameLayout { poolId: string; headerWidth: number }
+export interface LaneLayout extends FrameLayout {
+  poolId: string;
+  /** The sub-process or call that the lane divides, when it is not a lane of the pool itself. */
+  parentId?: string;
+  headerWidth: number;
+  depth: number;
+}
 export interface GroupLayout extends FrameLayout { depth: number }
 
 export interface BpmnLayout {
@@ -276,6 +282,8 @@ function scopesOf(db: BpmnDb): Map<string | undefined, Scope> {
   const scopeId = (node: BpmnNode) => (node.parentId !== undefined && byId.has(node.parentId) ? node.parentId : undefined);
   scope(undefined);
   for (const node of db.getNodes()) scope(scopeId(node)).nodes.push(node);
+  // A lane is drawn also when nothing stands in it.
+  for (const { parentId } of db.getLanes()) if (parentId !== undefined && byId.has(parentId)) scope(parentId);
   const chain = (id: string) => {
     const nodes: BpmnNode[] = [];
     for (let node = byId.get(id); node; node = scopeId(node) === undefined ? undefined : byId.get(scopeId(node)!)) nodes.push(node);
@@ -835,8 +843,13 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
   const { k, size, small, measure } = style;
   const { nodes, flows, toPools, exits } = scopes.get(id)!;
   const pools = id === undefined ? db.getPools() : [];
+  // A sub-process can have lanes of its own. They fill its frame, as if it were a pool that is not drawn.
+  const ownLanes = id === undefined ? [] : db.getLanes().filter(lane => lane.parentId === id);
+  const parts: BpmnPool[] = ownLanes.length ? [{ id: id!, label: '', laneIds: ownLanes.map(lane => lane.id), implicit: true }] : pools;
+  const partOf = (node: BpmnNode) => (id === undefined ? node.poolId : ownLanes.length ? id : undefined);
+  const laneOf = (node: BpmnNode) => (node.laneParentId === id ? node.laneId : undefined);
   const result: Contents = { nodes: [], edges: [], pools: [], lanes: [], groups: [], width: 0, height: 0, hasPools: pools.length > 0, exits: new Map() };
-  if (!nodes.length && !pools.length) return result;
+  if (!nodes.length && !parts.length) return result;
 
   // Elements, with nested diagrams laid out first.
   const boxes = new Map<string, Box>();
@@ -856,26 +869,26 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
   const bands: Band[] = [];
   const band = (pool: BpmnPool | undefined, lane: BpmnLane | undefined, members: Box[]) =>
     bands.push({ pool, lane, members, first: 0, rows: 1 });
-  const known = new Set(pools.map(pool => pool.id));
+  const known = new Set(parts.map(pool => pool.id));
   // Notes and data have no lane of their own (10.8), and a note no pool either. One that is
   // written outside them, and in no group, stands with the element it is connected to.
   const homes = new Map<Box, BpmnNode>();
-  for (const { from, to } of pools.length ? flows : []) {
+  for (const { from, to } of parts.length ? flows : []) {
     const [source, target] = [boxes.get(from)!, boxes.get(to)!];
     for (const [box, { artifact, node }] of [[source, target], [target, source]] as const) {
-      if (!box.artifact || artifact || homes.has(box) || box.node.laneId !== undefined || box.node.groupId !== undefined) continue;
-      if (box.node.poolId === node.poolId || (box.node.kind === 'note' && box.node.poolId === undefined)) homes.set(box, node);
+      if (!box.artifact || artifact || homes.has(box) || laneOf(box.node) !== undefined || box.node.groupId !== undefined) continue;
+      if (partOf(box.node) === partOf(node) || (box.node.kind === 'note' && box.node.poolId === undefined)) homes.set(box, node);
     }
   }
   const home = (box: Box) => homes.get(box) ?? box.node;
-  for (const pool of pools) {
-    const members = cells.filter(box => home(box).poolId === pool.id);
-    const lanes = db.getLanes().filter(lane => lane.poolId === pool.id);
-    for (const lane of lanes) band(pool, lane, members.filter(box => home(box).laneId === lane.id));
-    const rest = members.filter(box => !lanes.some(lane => lane.id === home(box).laneId));
+  for (const pool of parts) {
+    const members = cells.filter(box => partOf(home(box)) === pool.id);
+    const lanes = id === undefined ? db.getLanes().filter(lane => lane.parentId === undefined && lane.poolId === pool.id) : ownLanes;
+    for (const lane of lanes) band(pool, lane, members.filter(box => laneOf(home(box)) === lane.id));
+    const rest = members.filter(box => !lanes.some(lane => lane.id === laneOf(home(box))));
     if (rest.length || !lanes.length) band(pool, undefined, rest);
   }
-  const outside = cells.filter(box => !known.has(home(box).poolId ?? ''));
+  const outside = cells.filter(box => !known.has(partOf(home(box)) ?? ''));
   if (outside.length || !bands.length) band(undefined, undefined, outside);
   bands.forEach((entry, index) => entry.members.forEach(box => { box.band = index; }));
 
@@ -1377,7 +1390,7 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
         // Tall enough that no word of a rotated name has to break, up to a limit.
         const { pool, lane } = bands[line.band];
         const name = Math.max(pool && !pool.implicit ? longestWord(pool.label, size, measure, true) : 0, lane ? longestWord(lane.label, small, measure) : 0);
-        const least = result.hasPools ? Math.max(76 * k, Math.min(220 * k, name + 14 * k)) : 0;
+        const least = parts.length ? Math.max(76 * k, Math.min(220 * k, name + 14 * k)) : 0;
         const short = least - (y - bandBox[line.band].y);
         if (short > 0) {
           // Center a thin band's content.
@@ -1400,7 +1413,7 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     const wrapped = wrapText(text, Math.max(40 * k, room - 12 * k), bold ? headerFont : small, measure, bold);
     return { ...wrapped, thickness: wrapped.lines.length * (bold ? headerFont : small) * LINE_HEIGHT };
   };
-  const poolRows = pools.map(pool => {
+  const poolRows = parts.map(pool => {
     const own = bands.flatMap((entry, b) => (entry.pool === pool ? [b] : []));
     const top = bandBox[own[0]].y;
     const bottom = bandBox[own[own.length - 1]];
@@ -1459,13 +1472,13 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     const text: LabelBox | undefined = !title.lines.length || pool.implicit ? undefined : empty
       ? { lines: [pool.label], x: width / 2, y: top + tall / 2, width: measure(pool.label, size, true), height: size * LINE_HEIGHT, size, anchor: 'middle' }
       : { lines: title.lines, x: poolHeader / 2, y: top + tall / 2, width: title.width, height: title.thickness, size: headerFont, anchor: 'middle', vertical: true };
-    result.pools.push({ id: pool.id, label: pool.label, x: 0, y: top, width, height: tall, headerWidth, text });
+    if (id === undefined) result.pools.push({ id: pool.id, label: pool.label, x: 0, y: top, width, height: tall, headerWidth, text });
     for (const b of own) {
       const lane = bands[b].lane;
       if (!lane) continue;
       const lines = laneTitles[b]!;
       result.lanes.push({
-        id: lane.id, label: lane.label, poolId: pool.id, x: headerWidth, y: bandBox[b].y, width: width - headerWidth, height: bandBox[b].height, headerWidth: laneHeader,
+        id: lane.id, label: lane.label, poolId: lane.poolId, parentId: lane.parentId, depth, x: headerWidth, y: bandBox[b].y, width: width - headerWidth, height: bandBox[b].height, headerWidth: laneHeader,
         text: lines.lines.length ? { lines: lines.lines, x: poolHeader + laneHeader / 2, y: bandBox[b].y + bandBox[b].height / 2, width: lines.width, height: lines.thickness, size: small, anchor: 'middle', vertical: true } : undefined,
       });
     }
@@ -1729,6 +1742,7 @@ function shiftLabel(label: LabelBox | undefined, dx: number, dy: number): LabelB
 function merge(into: BpmnLayout, inner: BpmnLayout, dx: number, dy: number) {
   for (const node of inner.nodes) into.nodes.push({ ...node, x: node.x + dx, y: node.y + dy, label: shiftLabel(node.label, dx, dy) });
   for (const edge of inner.edges) into.edges.push({ ...edge, points: edge.points.map(p => ({ x: p.x + dx, y: p.y + dy })), label: shiftLabel(edge.label, dx, dy) });
+  for (const lane of inner.lanes) into.lanes.push({ ...lane, x: lane.x + dx, y: lane.y + dy, text: shiftLabel(lane.text, dx, dy) });
   for (const group of inner.groups) into.groups.push({ ...group, x: group.x + dx, y: group.y + dy, text: shiftLabel(group.text, dx, dy) });
 }
 

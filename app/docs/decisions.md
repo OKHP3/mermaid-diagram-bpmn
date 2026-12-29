@@ -402,3 +402,42 @@ Someone who installed a skill could not know which one they had.
 
 **What would change this:** Mermaid ships its own BPMN diagram, or the two apps start to share real code. In
 either case the playground can move into Theme Builder.
+
+---
+
+## DEC-033: One text, folded to the level a reader needs
+
+**Status:** Proposed (2026-12-28), accepted when its pull request is merged
+
+A sub-process or call with contents can be drawn folded: `credit@{ view: collapsed }`. The option `depth` folds
+by level and `focus` draws one sub-process as a page. A sub-process can have lanes of its own.
+
+**Rationale:** Process documentation is written in levels, whatever a framework calls them. An executive reads
+the stages of order to cash, a manager reads the workflow of one stage, and a clerk reads the steps of one task.
+In separate files those levels drift apart. As sub-processes in one text they cannot, and folding decides only
+what is drawn. `15-order-to-cash.mmd` is the test case: all levels open in one picture are 5,300 pixels wide,
+the stages 1,208.
+
+1. **An exception to a rule of this repository.** Flowchart metadata was not to become `bpmn-beta` syntax,
+   because names, types and shapes have a spelling here and would get a second one. Folding had none. Mermaid 13
+   folds a flowchart subgraph with this statement, and a click that opens it is proposed on top of that
+   ([#9593](https://github.com/mermaid-js/mermaid/pull/9593)). A word of our own would cut this diagram off from
+   both. The parser accepts `view` and nothing else in `@{ }`, and reports the rest.
+2. **Folding is a step between the parser and the layout** (`bpmn-fold.ts`). It makes a smaller model. The parser,
+   the validator and the editor always see the whole text, so a mistake in a folded level is still reported.
+   A diagram that folds nothing goes through untouched and draws as before.
+3. **The text comes before the option.** `view` is about one sub-process and `depth` about all of them, so the
+   closer word wins. In the playground a reader who picks a level overrides both.
+4. **Lanes in a sub-process.** In BPMN's model any container of flow elements can have a lane set, and a
+   sub-process is one (10.8). Practitioners still disagree on whether to draw lanes there, because lanes are
+   usually seen in pools. Without them a stage could not say who does what. On a page of its own the sub-process
+   is drawn as a pool with its name, the familiar picture.
+5. **What a page leaves out.** Messages and associations from inside a sub-process to elements outside it are not
+   on its page. They are on the page around it, at the border of the folded sub-process.
+
+**What this is not:** a click. The drawing carries what a click needs, but opening a sub-process in the page
+belongs to Mermaid's interactions plugin, which reads flowcharts only today.
+
+**Consequence:** two things that were errors now draw, and no valid file changes. The proposal for Mermaid itself
+([#9252](https://github.com/mermaid-js/mermaid/issues/9252)) lets only pools, lanes and groups hold elements, so
+these files do not draw there yet.
