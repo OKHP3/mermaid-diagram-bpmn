@@ -386,7 +386,7 @@ export default function Roadmap() {
         </h1>
         <p className="mt-2 text-sm text-muted-foreground max-w-2xl leading-relaxed">
           The language covers a documented BPMN 2.0 descriptive subset. Deferred features are named
-          so contributors and users know what to expect. This is version 0.2.0. Version 0.1.1 covers less.
+          so contributors and users know what to expect. This is version 0.3.0. Version 0.1.1 covers less.
         </p>
       </div>
 

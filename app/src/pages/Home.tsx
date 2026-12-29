@@ -317,7 +317,7 @@ export default function Home() {
             Current support
           </h2>
           <p className="mt-1.5 text-sm text-muted-foreground max-w-2xl">
-            What version 0.2.0 draws, what may still change, what is deferred, and what is out of scope.
+            What version 0.3.0 draws, what may still change, what is deferred, and what is out of scope.
           </p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">

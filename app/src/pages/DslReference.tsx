@@ -15,7 +15,7 @@ const ALIASES = new Set(["data-input", "data-output", "data-collection", "data-s
 
 const KEYWORD_NOTES: Record<string, { description: string; example: string }> = {
   pool: { description: "A participant. Stands at the top level. Without a block, its process is not shown.", example: 'pool courier "Courier"' },
-  lane: { description: "A role inside a pool. One level deep.", example: 'lane sales "Sales" {' },
+  lane: { description: "A role inside a pool, sub-process or call. One level deep.", example: 'lane sales "Sales" {' },
   group: { description: "Dash-dot frame around the elements in its block. No effect on the flow.", example: 'group g1 "Billing" {' },
   start: { description: "Start event: one thin ring.", example: 'start s1 "Order Placed"' },
   end: { description: "End event: one thick ring.", example: 'end e1 "Order Complete"' },
@@ -334,7 +334,7 @@ export default function DslReference() {
       <section className="mb-10">
         <h2 className="text-base font-semibold text-foreground mb-3" data-testid="heading-pools">Pools and lanes</h2>
         <p className={`${NOTE} mb-3`}>
-          Pools stand at the top level. Lanes stand directly inside a pool. Elements in a pool but outside its lanes
+          Pools stand at the top level. Lanes stand directly inside a pool, or in the block of a sub-process or call. Elements in a pool but outside its lanes
           go in a lane without a name. Sequence flows stay inside one pool. Message flows join participants and stand
           outside every block with braces.
         </p>

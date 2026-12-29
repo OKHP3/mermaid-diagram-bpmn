@@ -11,8 +11,8 @@ adds the diagram.
 | Mermaid 13.0.0 | `@okhp3/mermaid-diagram-bpmn@0.2.0` from npm | Published. The examples on this page use this version. |
 | Mermaid 12.4.1 | `@okhp3/mermaid-diagram-bpmn@0.1.1` from npm | Published. Older API and older layout. |
 
-The [levels of detail example](writing-diagrams.md#levels-of-detail) needs the
-playground or a current source build. Plugin 0.2.0 supports expanded sub-processes
+The [levels of detail example](writing-diagrams.md#levels-of-detail) needs plugin
+0.3.0 or later, or the playground. Plugin 0.2.0 supports expanded sub-processes
 and calls but cannot fold them, set `depth` or `focus`, or draw lanes inside them.
 
 A host that bundles its own Mermaid, such as GitHub, GitLab, Notion or

@@ -251,7 +251,7 @@ shown. A message can start or end at the whole pool: `t5 ~~> courier`.
 An executive wants the stages of a process, a manager wants the workflow inside
 one of them, and the person doing the work wants the steps inside one task. Write
 all of it once, as sub-processes inside sub-processes, and fold what a reader does
-not need yet. This came after plugin 0.2.0. The playground already has it.
+not need yet. This needs plugin 0.3.0 or later. The playground has it.
 
 ```bpmn-beta
 bpmn-beta

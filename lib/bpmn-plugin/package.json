@@ -1,6 +1,6 @@
 {
   "name": "@okhp3/mermaid-diagram-bpmn",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "BPMN process diagrams for Mermaid: events, tasks, gateways, pools, lanes and messages from plain text",
   "type": "module",
   "main": "./dist/index.cjs",

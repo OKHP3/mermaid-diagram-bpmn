@@ -15,7 +15,7 @@ This repository contains three related assets:
 
 2. **A playground app**: a live workbench, the DSL reference, worked examples, and the Agent Skills browser. Deployed at [okhp3.github.io/mermaid-diagram-bpmn](https://okhp3.github.io/mermaid-diagram-bpmn/).
 
-3. **BP-SKILL v0.3**: a 15-skill Business Process Agent Skill Suite packaged in the Agent Skills open standard. The repository also carries four supplemental packages outside the 15-skill pipeline. `bpmn-beta` is the visual output layer of a broader business process documentation methodology.
+3. **BP-SKILL v0.3**: a 15-skill Business Process Agent Skill Suite packaged in the Agent Skills open standard. The repository also carries five supplemental packages outside the 15-skill pipeline. `bpmn-beta` is the visual output layer of a broader business process documentation methodology.
 
 ---
 
@@ -41,7 +41,7 @@ the input it needs and the result to check. Both are indexed in
 | Language | A documented BPMN 2.0 descriptive subset. Unstable before 1.0 |
 | Errors | Every line is read or reported, with line and column |
 | Layout | One column grid across pools and lanes, routed connectors, wrapped labels |
-| Mermaid plugin | 0.2.0 (`DiagramPlugin`), browser-tested against `mermaid@13.0.0` |
+| Mermaid plugin | 0.3.0 (`DiagramPlugin`), browser-tested against `mermaid@13.0.0` |
 | Output | SVG in the host theme, and the same process drawn in text characters |
 | Loading | `registerPlugins`, lazy entry, script tag, `mermaid render --plugin` |
 | Editors | Errors, hover, rename, completion and outline through Mermaid's language server, with plugins allowed |
@@ -61,8 +61,8 @@ It is not a BPMN engine and does not read or write BPMN XML. The [maturity basel
 | Gateways | Exclusive, parallel, inclusive, event-based, complex |
 | Flows | Sequence, conditional, default, message, association |
 | Data and artifacts | Data objects, inputs, outputs, collections, data stores, notes, groups |
-| Participants | Pools, including pools without contents, and lanes (one level). Lanes inside sub-processes and calls were added after 0.2.0. |
-| Levels of detail | One text from stages to single actions. Fold sub-processes, or draw one as a page (after 0.2.0) |
+| Participants | Pools, including pools without contents, and lanes (one level). Since 0.3.0 also inside sub-processes and calls. |
+| Levels of detail | One text from stages to single actions. Fold sub-processes, or draw one as a page (since 0.3.0) |
 
 **Not drawn:** event sub-processes, transactions, lanes in lanes, vertical layout, choreography and conversation diagrams. The [coverage table](app/docs/conformance.md) compares this with BPMN 2.0.2 Table 2.1. The [DSL specification](app/docs/dsl-spec.md) has the syntax.
 
