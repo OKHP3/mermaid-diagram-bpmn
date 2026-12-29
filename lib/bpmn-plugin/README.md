@@ -35,6 +35,10 @@ g1 ==> e2: "no"
 | 0.2.x | 13 |
 | 0.1.1 | 12.4.1 or earlier. It does **not** work with Mermaid 13, although npm allows that install. |
 
+The features marked **Unreleased** below are available in source builds. See the
+[unreleased changes](https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/CHANGELOG.md#unreleased)
+for details.
+
 ## Use it
 
 ```sh
@@ -176,8 +180,8 @@ mermaid.initialize({ bpmn: { rankSpacing: 60 } });
 | `rankSpacing` | `36` | Least space between columns |
 | `nodeSpacing` | `22` | Least space between rows |
 | `useMaxWidth` | `true` | Scale down to the width of the page |
-| `depth` | All levels | How many levels of sub-process to draw open. `0` folds them all |
-| `focus` | None | Id of a sub-process or call to draw as a page of its own |
+| `depth` | All levels | **Unreleased.** How many levels of sub-process to draw open. `0` folds them all |
+| `focus` | None | **Unreleased.** ID of a sub-process or call to draw as a page of its own |
 
 Colors come from the Mermaid theme, from the same variables as flowcharts. Every built-in theme works,
 `theme: 'auto'` and the hand-drawn look included.
@@ -189,8 +193,9 @@ Colors come from the Mermaid theme, from the same variables as flowcharts. Every
 | Events | `start`, `intermediate`, `throw`, `end`, with a trigger such as `start:timer` or `end:message` |
 | Events on a task | `boundary:timer b1 "2 days" on t1`, with `non-interrupting` at the end if the task goes on |
 | Tasks | `task`, `task:user`, `task:service`, `task:script`, `task:send`, `task:receive`, `task:manual`, `task:rule` |
-| Other activities | `subprocess`, `subprocess sp1 "Name" { ... }`, with lanes if it needs them, `call`, `call:user` |
-| Levels of detail | `sp1@{ view: collapsed }` draws a sub-process folded. Its contents stay in the text and are still checked |
+| Other activities | `subprocess`, `subprocess sp1 "Name" { ... }`, `call`, `call:user` |
+| Lanes inside sub-processes and calls | **Unreleased.** Use `lane` blocks inside the activity for the roles within it |
+| Levels of detail | **Unreleased.** `sp1@{ view: collapsed }` draws a sub-process folded. Its contents stay in the text and are still checked |
 | Repeated work and undoing | A word after the label: `task:user t1 "Check Each Line" parallel`, or `sequential`, `loop`, `compensation` |
 | Gateways | `xor`, `and`, `or`, `event-gateway`, `complex` |
 | Data and notes | `data`, `store`, `note`, `group g1 "Name" { ... }` |

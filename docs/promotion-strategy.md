@@ -4,6 +4,12 @@ Status snapshot and decision memo. Written 2026-08-06. Supersede this file's "cu
 
 ---
 
+## npm release: 2026-12-27
+
+[Plugin 0.2.0 shipped on npm](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn/v/0.2.0).
+For current install commands, use the [embedding guide](guide/embedding.md#which-version-to-use).
+It pairs 0.2.0 with Mermaid 13 and 0.1.1 with Mermaid 12.4.1.
+
 ## Update: 2026-12-23
 
 Read this before using anything below. The rest of this memo is the 2026-08-06 record.
