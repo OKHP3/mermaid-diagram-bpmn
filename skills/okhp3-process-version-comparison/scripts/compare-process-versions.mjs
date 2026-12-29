@@ -26,6 +26,10 @@ const names = (values) => sorted(list(values).map((v) => text(v?.name ?? v))).jo
 const order = (a, b) => a < b ? -1 : a > b ? 1 : 0;
 const join = (values) => values.filter((v) => v !== false).map(text).filter(Boolean).join(' · ');
 
+function citationId(item, index) {
+  return text(item.id) || String(index);
+}
+
 function prepare({ label, pns }) {
   try {
     const record = normalizePns(pns);
@@ -37,9 +41,8 @@ function prepare({ label, pns }) {
         throw new Error(`Expected a list of records in ${key}.`);
       }
       const ids = new Set();
-      for (const item of entries) {
-        const id = text(item.id);
-        if (!id) continue;
+      for (const [index, item] of entries.entries()) {
+        const id = citationId(item, index);
         if (ids.has(id)) throw new Error(`Duplicate ID "${id}" in ${key}.`);
         ids.add(id);
       }
@@ -184,18 +187,18 @@ function observations({ record, flow, aliases }, issues, reviewedNames, ownerTop
     const unclear = !text(d.criteria) || !tasks.has(d.activity_id) || uncertain.has(task(d.activity_id))
       || d.outcomes.some((o) => !text(o.label) || !task(o.next_activity) || uncertain.has(task(o.next_activity)));
     add('Decisions', topic, join([text(d.criteria) || 'Criteria undocumented', ...sorted(outcomes)]),
-      `decision_points [${d.id || index}]`, unclear ? 'unresolved' : 'documented');
+      `decision_points [${citationId(d, index)}]`, unclear ? 'unresolved' : 'documented');
   }
   for (const [index, rule] of record.business_rules.entries()) {
     const unclear = !text(rule.description) || !list(rule.applies_to).length
       || list(rule.applies_to).some((id) => uncertain.has(task(id)));
     add('Decisions', `Rule / ${destinations(rule.applies_to) || 'Scope unspecified'}`,
-      join([rule.description, rule.source]), `business_rules [${rule.id || index}]`, unclear ? 'unresolved' : 'documented');
+      join([rule.description, rule.source]), `business_rules [${citationId(rule, index)}]`, unclear ? 'unresolved' : 'documented');
   }
   for (const [index, ex] of record.exception_paths.entries()) {
     add('Exceptions', text(ex.trigger || ex.description) || 'Unnamed exception',
       join([ex.description, ex.handling, roles(ex.owner_role_id), ex.escalation_path]),
-      `exception_paths [${ex.id || index}]`,
+      `exception_paths [${citationId(ex, index)}]`,
       !text(ex.trigger) || unclearRole(ex.owner_role_id) ? 'unresolved' : 'documented');
   }
   for (const [index, control] of record.controls_and_compliance.entries()) {
@@ -207,7 +210,7 @@ function observations({ record, flow, aliases }, issues, reviewedNames, ownerTop
     const value = join([control.type, control.description, coverage && `Covers: ${coverage}`,
       control.standard_ref, waiver && `Waiver: ${waiver}`]);
     add('Controls', text(control.description) || 'Unnamed control', value,
-      `controls_and_compliance [${control.id || index}]`,
+      `controls_and_compliance [${citationId(control, index)}]`,
       !text(control.description) || (!noWaiver && !waived) || list(control.activities_covered).some((id) => uncertain.has(task(id)))
         ? 'unresolved' : waived ? 'waiver recorded' : 'documented');
   }
@@ -228,7 +231,7 @@ function observations({ record, flow, aliases }, issues, reviewedNames, ownerTop
       const value = join([text(kpi[field]), kpi.unit, kpi.formula,
         text(kpi.data_source) && `Data source: ${text(kpi.data_source)}`]);
       add('Timing', `${title || 'Unnamed measure'} / ${kind}`, text(kpi[field]) ? value : '',
-        `kpis [${kpi.id || index}].${field}`, text(kpi[field]) ? 'documented' : 'undocumented');
+        `kpis [${citationId(kpi, index)}].${field}`, text(kpi[field]) ? 'documented' : 'undocumented');
     }
   }
   return facts;
@@ -240,14 +243,14 @@ function applyAbsences(peers, absences) {
   if (!Array.isArray(absences)) throw new Error('Expected a list of reviewed absences.');
   for (const { source, dimension, topic, rule } of absences) {
     const peer = peers.find((p) => p.source.label === source);
-    const rules = peer?.record.business_rules.filter((r) => r.id === rule);
+    const rules = peer?.record.business_rules.filter((r) => text(r.id) === text(rule));
     const exists = peers.some((p) => p.facts.some((f) => f.dimension === dimension && f.topic === topic));
     if (!exists || !text(rule) || rules?.length !== 1 || !text(rules[0].description) || !text(rules[0].source)) {
       throw new Error(`Check the comparison item and cited rule for ${source} / ${topic} / ${rule}.`);
     }
     peer.facts.push({
       dimension, topic, state: 'confirmed absent',
-      value: join([rules[0].description, rules[0].source]), evidence: `business_rules [${rule}]`,
+      value: join([rules[0].description, rules[0].source]), evidence: `business_rules [${text(rule)}]`,
     });
   }
 }
