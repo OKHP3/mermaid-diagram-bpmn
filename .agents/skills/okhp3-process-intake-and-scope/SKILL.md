@@ -104,7 +104,7 @@ Capture `name`, `source`/`consumer`, and `format` for each.
 
 Ask: *"What is explicitly outside the scope of this process? Where does it hand off?"*
 
-Record out-of-scope items in `scope_statement.exclusions`.
+Write out-of-scope items and handoff boundaries in your project's scope-statement.md. In a Guided intake bundle, record exclusions as text in the `exclusions` field of `scope`. Keep this field outside the PIR.
 
 ### Stage 5: Steps (Happy Path)
 
@@ -156,7 +156,7 @@ the scope statement and revisit unresolved questions at handoff.
 | `controls` (≥1 valid entry) | 5 |
 | **Total** | **100** |
 
-**Handoff threshold:** score ≥ 70 → `ready_for_narrative: true`
+**Handoff threshold.** The scorer sets `ready_for_narrative: true` only when the PIR passes validation and scores at least 70. Resolve validation errors even if the score is high.
 
 ---
 
@@ -209,7 +209,7 @@ Load on demand:
 
 ## Evaluation and release status
 
-The root-level eval category `evals/discovery-quality/` (weight 20, V8 gate) exercises `validatePir()` against three fixtures (good-intake-purchase-approval.yaml: pass; poor-intake-missing-trigger.yaml: fail; poor-intake-missing-scope.yaml: fail) and passes through `node scripts/run-eval-suite.mjs`.
+Maintainers can run `pnpm run eval:run` from the BPMN for Mermaid repository root. The [discovery quality suite](https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/evals/discovery-quality) exercises `validatePir()` with one valid purchase request and two incomplete records. One lacks a trigger and the other lacks scope. The fixtures and runner belong to the repository. The portable skill includes its own PIR validator.
 
 The [visual intake cases](evals/evals.json) cover a transcription, an unavailable image, ambiguous evidence, uncertain permission and a corrected reading. These are development exercises. Live agent quality and skill uplift remain untested.
 

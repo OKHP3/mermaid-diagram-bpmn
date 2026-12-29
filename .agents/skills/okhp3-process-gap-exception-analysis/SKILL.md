@@ -163,7 +163,7 @@ Load on demand:
 
 ## Scripts
 
-- `scripts/analyze-gaps.mjs`: reads as-is-process.yaml and prints the gaps, the exception catalog and the summary as JSON
+- From the skill directory, run `node scripts/analyze-gaps.mjs <as-is-process.yaml>`. It prints a YAML report with gaps, an exception catalog, open questions and a summary. To save the catalog separately, add `--exception-catalog <output.yaml>` with a new output path. The full report still goes to standard output.
 
 ## Assets
 

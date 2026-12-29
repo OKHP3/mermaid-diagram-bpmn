@@ -56,7 +56,7 @@ A `bpmn-beta` diagram encodes real structure — tasks, gateways, lanes, flows �
 
 | bpmn-beta element | PNS field | Recoverable? |
 |---|---|---|
-| First top-level `start` | `process_box.trigger` | Yes |
+| First top-level `start` | The `trigger` field of `process_box` | Yes |
 | Top-level `end` (not error, escalation or cancel) | `process_box.outputs[]` | Partial: `consumer` only when a message flow leaves the end event |
 | `task`, `subprocess`, `call` | `activity_sequence.activities[]` | Partial: `id`, `description`, `actor_role_id`, `activity_type`, `part_of`; pre and postconditions no |
 | Every event that is not on a boundary | `activity_sequence.events[]` | Yes: what it starts, waits for, emits or ends |
@@ -107,11 +107,11 @@ If `scripts/reverse-bpmn-beta.mjs` cannot run, walk the diagram by hand against 
 
 ## Known limitations (expected, not bugs)
 
-- **The V8 gate in `okhp3-process-validation-scoring` will fail for a diagram-derived PNS, by design.** That gate is `error` severity and requires a pir.yaml with `completeness_score >= 70` and `ready_for_narrative: true` (see okhp3-process-validation-scoring/SKILL.md). A diagram-derived PNS has no upstream pir.yaml — there was no intake stage — so V8 fails by construction, not because the reconstruction is defective. **Do not route a diagram-derived PNS through the standard `okhp3-process-validation-scoring` gate.** Instead hand it to the sibling `okhp3-bpmn-recoverability-audit` skill for a completeness assessment appropriate to a diagram-sourced artifact.
+- **A diagram alone cannot establish intake readiness.** The `okhp3-process-validation-scoring` skill needs a real intake record in pir.yaml. For V8 it validates the PIR, recomputes its completeness score against the 70-point minimum and checks that the PIR and PNS identify the same process. A stored score or readiness flag cannot satisfy V8 on its own. If the diagram is your only source, use `okhp3-bpmn-recoverability-audit` to assess the reconstruction. Leave missing intake evidence open for elicitation.
 - The normal narrative-authoring V1 and V3 checks will also fail against a fresh diagram-derived output when they require elicitation-backed concepts or confirmed accountability. This is disclosed here rather than worked around by inventing plausible-sounding narrative content.
 - A line the reader cannot read is listed in `source_diagram.parse_errors` and `open_questions`; the draft is then incomplete. Run the validator and fix the diagram first.
 - A diagram with no pool/lane structure (a flat process) yields a single placeholder role (`role-unassigned-lane`) for every activity — this is reported as a warning, not silently absorbed.
-- Multiple start events in one diagram are only partially handled: the first is used as `process_box.trigger`; the rest are recorded as an `open_questions` entry for a human to resolve.
+- When the diagram has several top-level starts, the first supplies the `trigger` field of `process_box`. Review the entry in `open_questions` with the process owner to determine whether the other starts are alternate triggers.
 
 ---
 
@@ -133,7 +133,7 @@ Load on demand:
 
 ## Assets
 
-- `assets/fixtures/reversed-pns-example.yaml`: a real worked example — the actual output of reversing app/examples/08-purchase-order-approval.mmd in this repository, not a hand-constructed approximation
+- [Worked PNS example](assets/fixtures/reversed-pns-example.yaml) contains the output from reversing the [purchase order diagram in the BPMN for Mermaid repository](https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/app/examples/08-purchase-order-approval.mmd). You can read the example offline.
 
 ## Evaluation and release status
 
