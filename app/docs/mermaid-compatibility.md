@@ -31,7 +31,7 @@ await mermaid.registerExternalDiagrams([bpmnPlugin]);
 > For Mermaid 12.4.1 or earlier, use plugin 0.1.1 with the legacy registration API.
 > Mermaid 12.4.1 is the verified legacy host.
 
-### Historical CDN verification (2026-08-22)
+### Historical CDN verification (2026-08-24)
 
 The August browser proof tested this exact native-ESM pair:
 
