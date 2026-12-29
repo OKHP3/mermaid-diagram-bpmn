@@ -179,8 +179,9 @@ pnpm --dir lib/bpmn-plugin pack`}
             className="text-primary hover:underline"
           >
             plugin {LEGACY_NPM_VERSION} on npm
-          </a>. It does not work on Mermaid {MERMAID_VERSION_TARGET}: npm installs it without a warning,
-          and it then fails with <code className="font-mono text-xs">plugin.parse is not a function</code>.
+          </a> only with Mermaid {LEGACY_MERMAID_VERSION} or earlier. Its peer dependency allows
+          Mermaid 13, but rendering fails with <code className="font-mono text-xs">plugin.parse is not a function</code>.
+          On Mermaid 13, install plugin 0.2.0 or later.
         </p>
         <CodeBlock
           testId="code-install-legacy"
