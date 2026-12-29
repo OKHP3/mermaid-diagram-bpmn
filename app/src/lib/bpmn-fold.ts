@@ -17,6 +17,8 @@ export interface FoldOptions {
   depth?: number;
   /** `false` leaves out what the text says about single sub-processes, for a reader who asks for a level. */
   views?: boolean;
+  /** What the reader opened or closed by hand. It counts more than the text and the depth. */
+  reader?: ReadonlyMap<string, BpmnView>;
   /** Draw only the contents of this sub-process or call, as a page of its own. */
   focus?: string;
 }
@@ -39,8 +41,8 @@ export function foldLevels(db: BpmnDb, focus?: string): number {
   return most;
 }
 
-export function fold(db: BpmnDb, { depth, focus, views: heeded = true }: FoldOptions = {}): BpmnDb {
-  const views: ReadonlyMap<string, BpmnView> = heeded ? db.getViews() : new Map();
+export function fold(db: BpmnDb, { depth, focus, views: heeded = true, reader }: FoldOptions = {}): BpmnDb {
+  const views: ReadonlyMap<string, BpmnView> = new Map([...(heeded ? db.getViews() : []), ...(reader ?? [])]);
   const levels = Number.isInteger(depth) && depth! >= 0 ? depth! : Infinity;
   const root = focus !== undefined && canFold(db, focus) ? focus : undefined;
   // Most diagrams have nothing to fold, and are drawn from the store they were read into.

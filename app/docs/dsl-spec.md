@@ -295,6 +295,9 @@ config:
 ---
 ```
 
+**Open one in the page** with a click, Enter or Space, where the page offers it. That draws the text with one more
+`view` statement at its end. The text itself does not change.
+
 With every sub-process folded, each element is on exactly one page: that of the sub-process it was written in.
 
 ---
@@ -346,6 +349,7 @@ bpmn-beta
 | `useMaxWidth` | `true` | Scale down to the width of the page |
 | `depth` | All levels | How many levels of sub-process to draw open ([section 6](#6-levels-of-detail)) |
 | `focus` | None | Id of a sub-process or call to draw as a page of its own |
+| `foldToggle` | `true` | Whether a reader can open and close sub-processes in the page, where `bpmnFolding` is registered (DEC-034) |
 
 Colors come from the Mermaid theme, from the same variables as flowcharts.
 

@@ -46,6 +46,15 @@ ${rules.join('\n')}
   `;
 }
 
+/** For a drawing in which sub-processes open and close. */
+export const getFoldStyles = (options: BpmnThemeOptions) => `
+    .bpmn-fold-target { fill: transparent; }
+    .bpmn-fold-box { fill: ${options.mainBkg}; stroke: ${options.nodeBorder}; stroke-width: 1.3; }
+    .bpmn-fold-ring { fill: none; stroke: ${options.primaryColor}; stroke-width: 2.4; pointer-events: none; display: none; }
+    .bpmn-folded:focus, .bpmn-fold-control:focus { outline: none; }
+    .bpmn-folded:focus-visible .bpmn-fold-ring, .bpmn-fold-control:focus-visible .bpmn-fold-ring { display: inline; }
+  `;
+
 // The outlines carry the meaning of a BPMN diagram, so they need the contrast of text
 // (WCAG 2.2, 1.4.11 asks for 3:1). The site's own border color has 1.4:1.
 // Used by the playground (CSS custom properties are resolved by Tailwind in the browser DOM).

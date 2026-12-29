@@ -17,6 +17,12 @@ export interface BpmnConfig {
   rankSpacing?: number;
   /** Scale down to the width of the page. Default true. */
   useMaxWidth?: boolean;
+  /** How many levels of sub-process to draw open. 0 folds them all. A `view` in the text comes first. */
+  depth?: number;
+  /** The id of a sub-process or call to draw as a page of its own. */
+  focus?: string;
+  /** Whether a reader can open and close sub-processes in the page, where `bpmnFolding` is registered. Default true. */
+  foldToggle?: boolean;
 }
 
 declare module 'mermaid' {

@@ -23,6 +23,10 @@
       "types": "./dist/lazy.d.ts",
       "default": "./dist/lazy.mjs"
     },
+    "./folding": {
+      "types": "./dist/folding.d.ts",
+      "default": "./dist/folding.mjs"
+    },
     "./detector": {
       "types": "./dist/detector.d.ts",
       "default": "./dist/detector.mjs"

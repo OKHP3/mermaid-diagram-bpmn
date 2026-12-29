@@ -13,7 +13,7 @@
  */
 
 import { activityName, cornerMarker, edgeMarkers, isActivity } from './bpmn-db';
-import type { BpmnDb, BpmnFlow, BpmnNode, EdgeMarker } from './bpmn-db';
+import type { BpmnDb, BpmnFlow, BpmnNode, BpmnView, EdgeMarker } from './bpmn-db';
 import { conditionsOf } from './bpmn-layout';
 import type { BpmnLayout, BpmnLayoutEdge, BpmnLayoutNode, LabelBox, Point } from './bpmn-layout';
 import { BASE_FONT_SIZE, EDGE_MARKER, EDGE_MARKER_GAP, EVENT_INNER_RADIUS, LINE_HEIGHT, TASK_MARKER_OFFSET, TASK_RX } from './bpmn-shapes';
@@ -101,6 +101,8 @@ export interface SceneItem {
   id: string;
   /** What a screen reader says for this item. */
   name: string;
+  /** How a sub-process or call with contents is drawn. Without contents there is nothing to open. */
+  view?: BpmnView;
   prims: Prim[];
 }
 
@@ -134,6 +136,8 @@ export function nodeName(node: BpmnNode): string {
   if (node.kind === 'store') return `Data store: ${label}`;
   return `Data ${node.subtype ?? 'object'}: ${label}`;
 }
+
+const viewOf = ({ expanded }: BpmnNode): BpmnView | undefined => (expanded === undefined ? undefined : expanded ? 'expanded' : 'collapsed');
 
 const FLOWS: Readonly<Record<BpmnFlow['kind'], string>> = {
   sequence: 'Sequence flow', conditional: 'Sequence flow', default: 'Default flow', message: 'Message flow', association: 'Association',
@@ -481,7 +485,7 @@ export function buildScene(db: BpmnDb, layout: BpmnLayout, fontSize = BASE_FONT_
     for (const riding of [false, true]) {
       for (const box of boxes) {
         const node = nodes.get(box.id)!;
-        if ((node.attachedTo !== undefined) === riding) items.push({ kind: 'node', id: node.id, name: nodeName(node), prims: drawNode(node, box, k) });
+        if ((node.attachedTo !== undefined) === riding) items.push({ kind: 'node', id: node.id, name: nodeName(node), view: viewOf(node), prims: drawNode(node, box, k) });
       }
     }
     // Flow labels last, so no line runs over them.

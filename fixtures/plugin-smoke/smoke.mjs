@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path';
 import vm from 'node:vm';
 import mermaid, { createMermaid } from 'mermaid';
 import { bpmnPlugin, MERMAID_VERSION_TARGET } from '@okhp3/mermaid-diagram-bpmn';
+import { bpmnFolding } from '@okhp3/mermaid-diagram-bpmn/folding';
 import { bpmnLazy } from '@okhp3/mermaid-diagram-bpmn/lazy';
 
 const require = createRequire(import.meta.url);
@@ -126,13 +127,14 @@ console.log('\n── Lazy entry, manifest, script tag and command line ──')
 const packageFile = require.resolve('@okhp3/mermaid-diagram-bpmn/package.json');
 const inPackage = (path) => join(dirname(packageFile), path);
 const { mermaid: manifest, exports, jsdelivr } = require(packageFile);
-const renderWith = async (plugin) => {
+const renderWith = async (...plugins) => {
   const host = createMermaid();
-  await host.registerPlugins([plugin]);
+  await host.registerPlugins(plugins);
   return (await host.render('smoke-purchase-order', PURCHASE_ORDER)).svg;
 };
 const reference = await renderWith(bpmnPlugin);
 assert('lazy entry draws the same', await renderWith(bpmnLazy), reference);
+assert('folding draws the same, and needs no browser', await renderWith(bpmnLazy, bpmnFolding), reference);
 
 // What Mermaid's autoload and command line do with the manifest.
 const files = [manifest.entry, manifest.detector, manifest.language, jsdelivr, ...Object.values(exports).flatMap(function paths(value) {
@@ -149,7 +151,7 @@ assert('editor support reports the same mistake', found.map(({ code, range }) =>
 
 const page = {};
 vm.runInNewContext(readFileSync(inPackage(jsdelivr), 'utf8'), page);
-assert('script tag queues the plugin for the CDN build', page.mermaidPlugins?.map(({ id, package: name }) => `${name} ${id}`).join(), '@okhp3/mermaid-diagram-bpmn BPMNDiagram');
+assert('script tag queues the plugin and folding for the CDN build', page.mermaidPlugins?.map(({ id, package: name }) => `${name} ${id}`).join(), '@okhp3/mermaid-diagram-bpmn BPMNDiagram,@okhp3/mermaid-diagram-bpmn okhp3-bpmn-folding');
 
 const cli = (source, format, ...options) => {
   writeFileSync('smoke.mmd', source);

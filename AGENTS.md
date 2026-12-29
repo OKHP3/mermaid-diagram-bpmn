@@ -165,6 +165,9 @@ bpmn-parser.ts -> bpmn-analyze.ts -> bpmn-plugin.ts and bpmn-language.ts (editor
                                   -> bpmn-diagnose.ts (playground and intake, with bpmn-lint.ts advice)
 ```
 
+`bpmn-folding.ts` is the one file that meets the page: a Mermaid extension, shipped as
+`/folding`, that opens and closes sub-processes with a click or the keyboard (DEC-034).
+
 `bpmn-plugin.ts` is a DOM-free Mermaid 13 `DiagramPlugin`, registered with
 `mermaid.registerPlugins([bpmnPlugin])`. It and the React renderer draw the same
 scene, so a shape is changed in one place.

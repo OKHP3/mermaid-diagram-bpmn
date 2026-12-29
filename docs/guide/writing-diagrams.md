@@ -298,8 +298,10 @@ the levels that nobody is looking at. To try it, open
 [Order to cash, level by level](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=15-order-to-cash)
 and pick a page under **Show**.
 
-A reader cannot open a folded sub-process with a click yet. In a document, link
-each stage to the page that shows its inside.
+In the playground, click a folded box to open it. The minus on its corner closes it again. The Tab key,
+Enter and Space do the same. A page of your own can offer that too:
+see [Let readers open and close](embedding.md#let-readers-open-and-close). A picture in a document does not
+open, so there link each stage to the page that shows its inside.
 
 ## How the drawing is laid out
 

@@ -78,6 +78,25 @@ const { svg } = await mermaid.render('expense-claim', source);
 document.querySelector('#target').innerHTML = svg;
 ```
 
+## Let readers open and close
+
+In a page, a reader can open a folded sub-process where it stands. This needs the version after 0.3.0, which is
+not on npm yet. Register the extension beside the plugin, or beside the lazy entry:
+
+```typescript
+import { bpmnPlugin } from '@okhp3/mermaid-diagram-bpmn';
+import { bpmnFolding } from '@okhp3/mermaid-diagram-bpmn/folding';
+
+await mermaid.registerPlugins([bpmnPlugin, bpmnFolding]);
+await mermaid.run();
+```
+
+A click, Enter or Space opens one level, and the minus on the corner closes it. Your source stays as it is. It
+works with `mermaid.run()` and `mermaid.mount()`. The picture from `mermaid.render()` does not open, and neither
+does a BPMN diagram inside another diagram. `bpmn: { foldToggle: false }` switches it off for a site or, in front
+matter, for one diagram. Try it in the
+[browser example](https://okhp3.github.io/mermaid-diagram-bpmn/browser-cdn-example.html).
+
 ## Get a text drawing
 
 The same source and the same layout, drawn in character cells for a terminal,

@@ -73,6 +73,30 @@ credit@{ view: collapsed }`;
   expect(texts({ focus: 'credit' })).not.toContain('Order');
 });
 
+it('opens and closes sub-processes where the page asks for it', () => {
+  const source = `bpmn-beta
+subprocess a "Pack" {
+  task b "Wrap"
+}
+subprocess c "Ship"`;
+  const onFold = vi.fn();
+  const { container, rerender } = render(<BpmnRenderer source={source} onFold={onFold} />);
+  const control = () => container.querySelector<SVGElement>('[aria-expanded]')!;
+  expect(container.querySelectorAll('[aria-expanded]')).toHaveLength(1);
+  expect([control().getAttribute('aria-expanded'), control().getAttribute('aria-label')]).toEqual(['true', 'Sub-process: Pack']);
+  fireEvent.click(control());
+  expect(onFold).toHaveBeenLastCalledWith('a', 'collapsed');
+
+  rerender(<BpmnRenderer source={source} onFold={onFold} views={new Map([['a', 'collapsed']])} />);
+  expect(control().getAttribute('aria-expanded')).toBe('false');
+  expect(document.activeElement).toBe(control());
+  fireEvent.keyDown(control(), { key: 'Enter' });
+  expect(onFold).toHaveBeenLastCalledWith('a', 'expanded');
+
+  rerender(<BpmnRenderer source={source} />);
+  expect(control()).toBeNull();
+});
+
 it('renders a labeled self loop with an arrow and a separate forward flow', () => {
   const { container, getByText } = render(<BpmnRenderer source={`bpmn-beta
 task review "Review"
