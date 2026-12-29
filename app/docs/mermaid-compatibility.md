@@ -28,21 +28,22 @@ await mermaid.registerExternalDiagrams([bpmnPlugin]);
 > **2026-12-27.** For Mermaid 13, use the [0.2.0 ES module](https://cdn.jsdelivr.net/npm/@okhp3/mermaid-diagram-bpmn@0.2.0/dist/index.mjs)
 > with `await mermaid.registerPlugins([bpmnPlugin])`. The [current browser example](../public/browser-cdn-example.html)
 > loads Mermaid 13.0.0 from jsDelivr and the locally built plugin from `./bpmn-plugin.mjs`.
-> For Mermaid 12.4.1 or earlier, use plugin 0.1.1 with the legacy registration API.
-> Mermaid 12.4.1 is the verified legacy host.
+> The August test used the two URLs below and the older registration API.
+> Use plugin 0.1.1 only with Mermaid 12.4.1 or earlier. The verified legacy host is Mermaid 12.4.1.
 
 ### Historical CDN verification (2026-08-24)
 
-The August browser proof tested this exact native-ESM pair:
+The no-bundler adoption path is supported only for the exact native-ESM pair
+below:
 
 - Mermaid: `https://cdn.jsdelivr.net/npm/mermaid@11.4.1/+esm`
 - Plugin: `https://cdn.jsdelivr.net/npm/@okhp3/mermaid-diagram-bpmn@0.1.1/dist/index.mjs`
 
-The August version of the standalone proof at
-`app/public/browser-cdn-example.html` imported both assets, initialized Mermaid
-with `securityLevel: "strict"`, registered `bpmnPlugin`, rendered a representative
-diagram, and exposed import/render failures in a visible status element. The
-August pair was checked by `pnpm run check:browser-cdn` and the Chromium E2E
+The standalone proof at
+`app/public/browser-cdn-example.html` imports both assets, initializes Mermaid
+with `securityLevel: "strict"`, registers `bpmnPlugin`, renders a representative
+diagram, and exposes import/render failures in a visible status element. The
+same URLs are checked by `pnpm run check:browser-cdn` and the Chromium E2E
 browser check.
 
 This is not a claim for arbitrary Mermaid versions, legacy browsers, CommonJS
@@ -52,7 +53,7 @@ the plugin are imported first, Mermaid is initialized, then the external
 diagram is registered before `mermaid.render()`.
 
 The exact Mermaid target is also part of the safety boundary. The release-gate
-audit at the time reported advisories against `mermaid@11.4.1`; this project does
+audit currently reports advisories against `mermaid@11.4.1`; this project does
 not claim that dependency is vulnerability-free. Upgrading Mermaid requires
 rerunning the real integration, browser, and CDN checks together because the
 plugin contract and CDN pair are version-pinned.
@@ -283,11 +284,13 @@ The test:
 ## What Is Not Yet Wired
 
 > **2026-12-27.** [Plugin 0.2.0 is on npm](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn/v/0.2.0)
-> for Mermaid 13. The remaining rows retain the August status.
+> for Mermaid 13. The 0.1.1 result below records the August verification.
+
+**August 2026 status table**
 
 | Item | Status | Notes |
 |---|---|---|
-| `bpmn-plugin.ts` published to npm | **Done (0.2.0)** | Published 2026-12-27 for Mermaid 13. The 0.1.1 registry and packed-install smoke check was verified 2026-08-22. |
+| `bpmn-plugin.ts` published to npm | **Done — 0.1.1** | Registry and packed-install smoke verified 2026-08-22 |
 | Integration test against `mermaid.render()` | **Done** — `app/src/lib/__tests__/bpmn-plugin-integration.test.ts` |
 | Langium grammar | Not done | Required for upstream Mermaid core PR |
 | `%%{init}%%` directive support | Not done | Allows per-diagram theme override |
