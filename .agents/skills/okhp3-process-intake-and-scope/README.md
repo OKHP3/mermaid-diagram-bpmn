@@ -18,6 +18,13 @@ Guides an agent through structured process intake using BABOK v3 elicitation tec
 - **Process Intake Record (PIR)** — structured YAML capturing trigger, actors, inputs, outputs, steps, exceptions, business rules, systems, and controls
 - **PIR validation report** — completeness score with `ready_for_narrative` gate
 
+## Start from a photo or sketch
+
+Use the [visual intake procedure](references/visual-intake.md) with an
+image-capable agent or a human transcription. The [sample draft](assets/fixtures/intake-tool-sketch.yaml)
+shows how to keep an uncertain branch open. The scripts below work on the
+text record. They perform no image recognition.
+
 ## Scripts
 
 ```bash
