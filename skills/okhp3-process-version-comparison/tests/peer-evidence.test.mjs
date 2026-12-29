@@ -99,6 +99,26 @@ test('unit detection keeps one second and excludes currency and audit labels', (
   assert.deepEqual(timing.map(row => row.topic), ['Review interval / target']);
 });
 
+test('a missing activity keeps separate questions for the step, role and timing', () => {
+  const inputs = peers('North', 'South');
+  const north = inputs[0].pns;
+  north.activity_sequence.activities.push({
+    id: 'act-012', description: 'Archive the decision', actor_role_id: 'reviewer', duration: '5 minutes',
+  });
+  north.roles_and_raci.raci_matrix.push({
+    activity_id: 'act-012', responsible: ['reviewer'], accountable: 'reviewer',
+  });
+
+  const report = compareVersions(inputs);
+  const questions = report.questions.filter(q => q.includes('Archive the decision'));
+  assert.equal(questions.length, 3);
+  for (const dimension of ['Steps', 'Roles', 'Timing']) {
+    assert.equal(questions.filter(q => q.startsWith('South') && q.includes(dimension)).length, 1, dimension);
+    const row = report.rows.find(r => r.dimension === dimension && r.topic.includes('Archive the decision'));
+    assert.equal(row.cells.find(c => c.source === 'South').state, 'undocumented');
+  }
+});
+
 test('source questions keep their original wording and source label', () => {
   const inputs = peers('North', 'South');
   const question = 'Who reviews a request from another site?';

@@ -266,7 +266,7 @@ function rowFor(dimension, topic, peers, questions) {
       if (dimension === 'Timing') evidence.push(sections.Steps);
     }
     if (state === 'undocumented') {
-      questions.push(`${source.label}: Is “${topic}” recorded elsewhere, absent, or described differently?`);
+      questions.push(`${source.label} (${dimension}): Is “${topic}” recorded elsewhere, absent, or described differently?`);
     } else if (state === 'unresolved' && dimension === 'Steps') {
       questions.push(`${source.label}: Was “${topic}” renamed, split, combined, or routed differently?`);
     } else if (state === 'unresolved' || state === 'conflicting') {
