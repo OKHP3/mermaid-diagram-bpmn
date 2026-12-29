@@ -107,10 +107,14 @@ describe("PluginInstallation — copy buttons", () => {
 // ── npm publication status badge ──────────────────────────────────────────────
 
 describe("PluginInstallation installation paths", () => {
-  it("identifies the published npm release as the legacy plugin", () => {
+  it("pairs the legacy plugin with Mermaid 12 and explains how to fix a Mermaid 13 mismatch", () => {
     setup();
     const legacy = screen.getByRole("link", { name: "plugin 0.1.1 on npm" });
     expect(legacy.getAttribute("href")).toContain("/v/0.1.1");
+    const guidance = screen.getByTestId("npm-status-badge").textContent;
+    expect(guidance).toContain("only with Mermaid 12.4.1 or earlier");
+    expect(guidance).toContain("plugin.parse is not a function");
+    expect(guidance).toContain("On Mermaid 13, install plugin 0.2.0 or later");
     expect(screen.getByTestId("code-install-legacy").querySelector("code")?.textContent).toBe(
       "npm install --save-exact @okhp3/mermaid-diagram-bpmn@0.1.1 mermaid@12.4.1",
     );

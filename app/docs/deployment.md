@@ -88,8 +88,9 @@ The package source is `lib/bpmn-plugin/`, published as `@okhp3/mermaid-diagram-b
 
 - Version 0.2.0 is for Mermaid 13. It has lazy, script-tag and editor entries; see the
   [package guide](../../lib/bpmn-plugin/README.md).
-- Version 0.1.1 uses the earlier Mermaid API. It installs next to Mermaid 13 without a warning and then
-  fails with `plugin.parse is not a function`.
+- Use version 0.1.1 only with Mermaid 12.4.1 or earlier. Its declared peer range (`>=10.0.0`)
+  allows Mermaid 13, but the plugin uses the earlier API. If rendering fails with
+  `plugin.parse is not a function` on Mermaid 13, install plugin 0.2.0 or later.
 
 The 0.2.0 plugin is registered like this:
 

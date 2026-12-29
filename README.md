@@ -34,7 +34,7 @@ the input it needs and the result to check. Both are indexed in
 
 ## Current status
 
-**Version 0.2.0 is on npm. It needs Mermaid 13.** The older 0.1.1 does not work there: npm installs it without a warning, and it then fails with `plugin.parse is not a function`. Use 0.1.1 only with Mermaid 12.4.1 or earlier.
+**Version 0.2.0 is on npm. It needs Mermaid 13.** Use 0.1.1 only with Mermaid 12.4.1 or earlier. The peer dependency declared by 0.1.1 allows Mermaid 13, but rendering fails with `plugin.parse is not a function`. If you see that error on Mermaid 13, upgrade the plugin to 0.2.0 or later.
 
 | Area | Status |
 |---|---|
