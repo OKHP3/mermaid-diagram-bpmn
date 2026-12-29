@@ -6,6 +6,7 @@ import {
   canExclude,
   checks,
   supportedView,
+  updateWorksheetQuestion,
   views,
   type View,
 } from "@/lib/worksheet-review";
@@ -53,12 +54,19 @@ export function IntakeWorksheets({ stage, bundle, onAdd }: Props) {
 
   function add() {
     let evidence: string;
-    const questions: string[] = [];
+    let questions = bundle.pir.open_questions;
     if (sheet === "interview") {
       evidence = `Interview · ${role.trim()}\n${account.trim()}`;
     } else if (sheet === "questions") {
       const item = `[${status}] ${gap.trim()}`;
-      questions.push(item);
+      const updated = updateWorksheetQuestion(questions, item);
+      if (!updated) {
+        setMessage(
+          "Check the existing question in People & steps. Use its original wording to change status, or give a different question a new ID.",
+        );
+        return;
+      }
+      questions = updated;
       evidence = [item, followUp.trim()].filter(Boolean).join("\n");
     } else {
       evidence = [
@@ -94,7 +102,7 @@ export function IntakeWorksheets({ stage, bundle, onAdd }: Props) {
       setIntent("");
     }
     setMessage(
-      questions.length
+      sheet === "questions"
         ? "Added to evidence and Questions to ask your team."
         : "Added to the evidence in Process brief.",
     );
@@ -181,6 +189,10 @@ export function IntakeWorksheets({ stage, bundle, onAdd }: Props) {
             </p>
             <label className="intake-field">
               <span>Question ID and question</span>
+              <small>
+                Start with an ID such as Q1. Reuse the wording to update its status.
+                Earlier notes stay in the evidence.
+              </small>
               <input
                 value={gap}
                 onChange={(e) => setGap(e.target.value)}

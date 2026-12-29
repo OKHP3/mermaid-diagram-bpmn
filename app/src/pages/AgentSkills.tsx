@@ -40,11 +40,10 @@ function buildSuiteEntries() {
     ...SKILLS.map((s) => ({
       path: `skills/${s.id}/SKILL.md`,
       url: `${base}skills/${s.id}/SKILL.md`,
-      required: true,
     })),
     ...Object.values(worksheets).map(({ skill, file }) => {
       const path = `skills/${skill}/references/${file}`;
-      return { path, url: base + path, required: true };
+      return { path, url: base + path };
     }),
     ...VARIABLE_FILES.map((f) => ({
       path: `context/${f.filename}`,

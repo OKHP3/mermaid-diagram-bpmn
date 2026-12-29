@@ -246,3 +246,96 @@ test("a pending source preview cannot replace later worksheet notes", async ({ p
   expect(updated.diagram.source).toBe(source.buffer.toString());
   expect(updated.scope.evidence).toContain("E3 Added after preview");
 });
+
+test("a status update keeps the original evidence and blocks a conflicting ID", async ({page}) => {
+  await page.goto("intake");
+  const panel = await openSheets(page);
+  await panel.getByRole("button", { name: "Open questions" }).click();
+  const field = panel.getByLabel("Question ID and question");
+  const add = panel.getByRole("button", { name: "Add to brief" });
+  const question = "Q7 Who monitors the ticket?";
+  for (const status of ["Open", "Disputed", "Disputed"]) {
+    await field.fill(question);
+    await panel.getByLabel("Question status").selectOption(status);
+    await panel.getByLabel("Evidence, impact and next check").fill("Evidence for " + status);
+    await add.click();
+    await expect(field).toHaveValue("");
+  }
+  const saved = await bundle(page);
+  expect(saved.pir.open_questions).toEqual(["[Disputed] " + question]);
+  expect(saved.scope.evidence).toContain("Evidence for Open");
+  expect(saved.scope.evidence).toContain("Evidence for Disputed");
+  await field.fill("Q7 Who closes it?");
+  await add.click();
+  await expect(panel.getByRole("status")).toContainText("Check the existing question");
+  await expect(field).toHaveValue("Q7 Who closes it?");
+  expect(await bundle(page)).toEqual(saved);
+});
+
+test("a reviewer must enter a new review after worksheet evidence changes", async ({page}) => {
+  await page.goto("intake");
+  await page.getByRole("button", { name: "Use purchase starter" }).click();
+  await page.getByRole("button", { name: "04 Review result" }).click();
+  await page.getByLabel("Import process result").setInputFiles({
+    name: "diagram.mmd",
+    mimeType: "text/plain",
+    buffer: Buffer.from('bpmn-beta\nstart s "Received"\ntask:user t "Review"\nend e "Done"\ns --> t --> e'),
+  });
+  await page.getByRole("button", { name: "Apply imported copy" }).click();
+  await page.getByText("Record a stakeholder review", { exact: true }).click();
+  const reviewer = page.getByLabel("Reviewer (role or name)");
+  const notes = page.getByLabel("Review notes and evidence");
+  const record = page.getByRole("button", { name: "Record review", exact: true });
+  await reviewer.fill("Intake lead");
+  await notes.fill("Reviewed E1.");
+  await record.click();
+  expect((await bundle(page)).review.notes).toBe("Reviewed E1.");
+  const panel = await openSheets(page);
+  await panel.getByLabel("Case alias and interviewee role").fill("A / Desk");
+  await panel.getByLabel("Events and evidence IDs").fill("E2 shows a second handoff.");
+  await panel.getByRole("button", { name: "Add to brief" }).click();
+  const changed = await bundle(page);
+  expect(changed.scope.evidence).toContain("E2 shows a second handoff.");
+  expect(changed.review.status).toBe("not-reviewed");
+  await expect(reviewer).toHaveValue("");
+  await expect(notes).toHaveValue("");
+  await expect(record).toBeDisabled();
+});
+
+test("the starter pack and individual skill refuse app HTML and can retry", async ({ page }) => {
+  const downloads: string[] = [];
+  page.on("download", (file) => downloads.push(file.suggestedFilename()));
+  for (const [path, label, broken, filename] of [
+    ["skills", "Download Starter Pack", "**/context/organization-profile.md", "bp-skill-starter-pack.zip"],
+    ["skills/okhp3-elicitation-interviews", "Download SKILL.md", "**/okhp3-elicitation-interviews/SKILL.md", "SKILL.md"],
+  ]) {
+    await page.goto(path);
+    const button = page.getByRole("button", { name: label, exact: true });
+    await page.route(broken, route => route.fulfill({status: 200, contentType: "text/html", body: "<html>App shell</html>"}));
+    const count = downloads.length;
+    await button.click();
+    await expect(page.getByRole("alert")).toContainText("could not be downloaded");
+    expect(downloads).toHaveLength(count);
+    await page.unroute(broken);
+    const file = await download(button, filename);
+    const content = filename === "SKILL.md" ? file : unzipSync(file)["skills/okhp3-process-intake-and-scope/SKILL.md"];
+    expect(strFromU8(content)).toContain("name: okhp3-");
+    await expect(page.getByRole("alert")).toHaveCount(0);
+  }
+});
+
+test("individual worksheets match their sources and use the handoff installation paths", async ({page}) => {
+  for (const [title, skill, file] of sheets) {
+    const id = "okhp3-" + skill;
+    await page.goto("skills/" + id);
+    const link = page.getByRole("region", { name: "Process worksheets" }).getByRole("link", {name:title+" (.md)"});
+    const source = readFileSync(new URL(`../../skills/${id}/references/${file}`, import.meta.url));
+    expect(source.equals(await download(link, file))).toBe(true);
+    for (const [label, dir] of [["OpenAI Codex",".agents/skills"],["Claude Code",".claude/skills"],["GitHub Copilot",".github/skills"]]) {
+      await page.getByRole("button", { name: label, exact: true }).click();
+      const code = page.locator("pre").filter({hasText:"curl -fsSL"});
+      await expect(code).toContainText(dir + "/" + id + "/SKILL.md");
+      await expect(code).toContainText(dir + "/" + id + "/references/" + file);
+    }
+  }
+});

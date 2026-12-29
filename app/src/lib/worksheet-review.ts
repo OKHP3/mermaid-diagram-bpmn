@@ -90,3 +90,26 @@ export const views = {
 } as const;
 
 export type View = keyof typeof views;
+
+// Keep free-text questions from older records. Only treat a leading identifier
+// with a digit as an ID, so two questions starting with "Who" stay distinct.
+function questionParts(entry: string) {
+  const text = entry.trim().replace(/^\[(Open|Disputed|Reopened)\]\s+/i, "");
+  const match = /^([a-z][\w.-]*)(?::\s*|\s+)(.+)$/i.exec(text);
+  if (match && /\d/.test(match[1])) return { id: match[1].toUpperCase(), wording: match[2] };
+  return { id: undefined, wording: text };
+}
+
+/** Return a proposed active list, or null if a person must reconcile an ID. */
+export function updateWorksheetQuestion(active: string[], entry: string) {
+  const next = questionParts(entry);
+  let found = -1;
+  for (const [index, item] of active.entries()) {
+    const current = questionParts(item);
+    if (current.id !== next.id || (!next.id && current.wording !== next.wording)) continue;
+    if (found !== -1 || current.wording !== next.wording) return null;
+    found = index;
+  }
+  if (found === -1) return [...active, entry];
+  return active.map((item, index) => index === found ? entry : item);
+}
