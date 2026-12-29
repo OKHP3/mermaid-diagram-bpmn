@@ -245,6 +245,25 @@ function applyAbsences(peers, absences) {
   }
 }
 
+function missingQuestion(dimension, topic, evidence) {
+  if (dimension === 'Steps') return `Is the step “${topic}” recorded elsewhere, absent, or described differently?`;
+  if (dimension === 'Roles') {
+    if (evidence.includes('process_owner')) return 'Who, if anyone, owns this process?';
+    return `Which roles, if any, are assigned to “${topic}”?`;
+  }
+  if (dimension === 'Timing') {
+    // The activity or measure name can itself contain a slash.
+    const split = topic.lastIndexOf(' / ');
+    if (split < 0) return 'Are any time estimates, targets or measurements recorded?';
+    const field = topic.slice(split + 3);
+    const measure = {
+      cycle_time: 'cycle time', sla: 'service level agreement', target: 'time target', observed: 'observed time',
+    }[field] ?? field;
+    return `What ${measure}, if any, is recorded for “${topic.slice(0, split)}”?`;
+  }
+  return `Is “${topic}” recorded elsewhere, absent, or described differently?`;
+}
+
 function rowFor(dimension, topic, peers, questions) {
   const cells = peers.map(({ source, facts }) => {
     const entries = facts.filter((item) => item.dimension === dimension && item.topic === topic);
@@ -266,7 +285,7 @@ function rowFor(dimension, topic, peers, questions) {
       if (dimension === 'Timing') evidence.push(sections.Steps);
     }
     if (state === 'undocumented') {
-      questions.push(`${source.label}: Is “${topic}” recorded elsewhere, absent, or described differently?`);
+      questions.push(`${source.label} (${dimension}): ${missingQuestion(dimension, topic, evidence)}`);
     } else if (state === 'unresolved' && dimension === 'Steps') {
       questions.push(`${source.label}: Was “${topic}” renamed, split, combined, or routed differently?`);
     } else if (state === 'unresolved' || state === 'conflicting') {
