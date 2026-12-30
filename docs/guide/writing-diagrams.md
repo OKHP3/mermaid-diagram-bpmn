@@ -340,8 +340,8 @@ sub-process is one step, and an open one has its steps inside. Each "go to step 
 ```
 
 The steps are in English, whatever language your labels are in. They leave out groups and the type of a task,
-such as user or service. In a page or a script of your own, the plugin writes the same text. This is not
-published yet:
+such as user or service. In a page or a script of your own, the plugin writes the same text. This needs
+plugin 0.3.0 or later:
 
 ```js
 import { bpmnSteps, stepsText } from '@okhp3/mermaid-diagram-bpmn/steps';

@@ -23,6 +23,7 @@ The adapter implements the [diagram plugin interface](https://mermaid.ai/open-so
 | Main entry | `registerPlugins([bpmnPlugin])` | `bpmn-plugin-integration.test.ts`, packed consumer |
 | Lazy entry | `registerPlugins([bpmnLazy])` from `/lazy` | Packed consumer |
 | Folding in the page (since 0.3.0) | `registerPlugins([bpmnPlugin, bpmnFolding])` from `/folding` | `bpmn-folding.test.ts`, `folding.spec.ts` in three browsers, packed consumer |
+| Numbered steps (since 0.3.0) | `bpmnSteps(source)` from `/steps`. Needs no registration | `bpmn-steps.test.ts`, `read-as-steps.spec.ts` in three browsers, packed consumer |
 | Script tag | `dist/browser.js` queues itself on `globalThis.mermaidPlugins` | Packed consumer |
 | Command line | `mermaid render --plugin @okhp3/mermaid-diagram-bpmn` | Packed consumer |
 | Discovery | The `mermaid` key in `package.json`, read by `@mermaid-js/plugin-autoload` | Packed consumer reads the manifest the same way. The real `autoload` 13.0.0 was run by hand on 2026-12-23. |

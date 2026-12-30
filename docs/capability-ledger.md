@@ -56,7 +56,7 @@ This entry describes the source. It is not a new maturity review, and the table 
 | Language | The documented descriptive subset, events with triggers, data and artifacts. Every line is read or reported | `bpmn-parser-language.test.ts`, [DSL spec](../app/docs/dsl-spec.md) |
 | Layout | One column grid across pools and lanes, routed connectors, wrapped labels, a limit on the search | `bpmn-layout-invariants.test.ts` |
 | Text output | The same arrangement in character cells, or a list where it is too wide | `bpmn-ascii.test.ts`, packed consumer |
-| Written steps | The shown level of detail as numbered steps in English, in the playground and from the `/steps` entry. Not published yet | `bpmn-steps.test.ts`, `playground-steps.test.tsx`, `read-as-steps.spec.ts`, packed consumer |
+| Written steps | The shown level of detail as numbered steps in English, in the playground and from the `/steps` entry. Since 0.3.0 | `bpmn-steps.test.ts`, `playground-steps.test.tsx`, `read-as-steps.spec.ts`, packed consumer |
 | Mermaid host | `mermaid@13.0.0` through `registerPlugins()` | `bpmn-plugin-integration.test.ts` |
 | Other ways in | Lazy entry, script-tag build, command line, plugin discovery | Packed consumer |
 | Editors | Errors, hover, definition, rename, completion, outline, highlighting through Mermaid's language server | `bpmn-language.test.ts`; [compatibility record](mermaid-compatibility.md) |
