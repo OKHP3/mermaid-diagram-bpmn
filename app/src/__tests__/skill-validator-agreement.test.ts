@@ -120,6 +120,7 @@ const awkward: [string, string][] = [
   ['choice closed by a parallel join', d('start s', 'xor g', 'task a', 'boundary:timer x on a', 'task b', 'and j', 's --> g', 'g --> a: "yes"', 'g --> b: "no"', 'x --> j', 'b --> j')],
   ['choice inside one path of a parallel split', d('start s', 'and p', 'xor g', 'task a', 'task b', 'xor m', 'and j', 's --> p', 'p --> g', 'p --> j', 'g --> a: "yes"', 'g --> b: "no"', 'a --> m', 'b --> m', 'm --> j')],
   ['parallel work that comes to a choice twice', d('start s', 'task a', 'boundary:timer x on a non-interrupting', 'xor g', 'task b', 'task c', 'and j', 's --> a', 'a --> g', 'x --> g', 'g --> b: "yes"', 'g --> c: "no"', 'b --> j', 'c --> j')],
+  ['a loop that nothing starts beside a choice', d('start s', 'xor g', 'task a', 'task b', 'and j', 'task p', 'task q', 's --> g', 'g --> a: "yes"', 'g --> b: "no"', 'a --> j', 'b --> j', 'p --> q', 'q --> p', 'p --> g', 'q --> g')],
   ['message on events', d('pool p {', 'start s', 'start:message m', 'throw:message t', 'intermediate:message r', 'end:multiple x', 'intermediate:timer w', '}', 'pool q {', 'task a', '}', 'a ~~> s', 'a ~~> m', 'a ~~> t', 't ~~> a', 'r ~~> a', 'a ~~> r', 'x ~~> a', 'a ~~> w', 'w ~~> s')],
   ['flow on artifacts', d('task a', 'data x', 'store y', 'note n "N"', 'a --> x', 'y ~~> a', 'n ==> a', 'a ..> x', 'a --- n')],
   ['boundary with nothing after it', d('task a', 'boundary:timer b on a', 'boundary:compensation c on a', 'boundary:error e on a', 'task f', 'e ~~> f')],
