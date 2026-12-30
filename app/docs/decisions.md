@@ -476,3 +476,33 @@ Mermaid has no way to draw the inner one again. `mermaid.render()` returns a pic
 Use `run()` or `mount()`.
 
 **Consequence:** if Mermaid's own interactions learn to fold other diagrams, this extension gives way to them.
+
+---
+
+## DEC-035: The same text also reads as numbered steps
+
+**Status:** Proposed (2026-12-29)
+
+A process can be read as numbered steps as well as a drawing: in the playground with **Read as steps**, and from
+the package with `bpmnSteps()` in the new entry `/steps`.
+
+**Rationale:** A diagram is for people who can see it and know its shapes. A clerk who has to do the work, and a
+reader with a screen reader, get little from the picture. A second document for them drifts away from the drawing.
+Written from the same text, it cannot.
+
+1. **Fixed phrases and the author's labels, nothing else.** No model writes a word of it. The same text gives the
+   same steps, and a wrong step can only come from a wrong diagram or a wrong phrase in `bpmn-steps.ts`.
+2. **The level of detail of the drawing.** The steps are written from the store that `fold` makes for the layout.
+   A folded sub-process is one step that says how many are inside. An open one has its steps inside, as 3.1, 3.2.
+3. **Every element and path, and only what the path does not say itself.** A step that leads to the next line says
+   nothing. Any other way is named: "Go back to step 2". Unnamed elements that only pass the work on have no line.
+   Tests check this on every example and on random diagrams, at several levels.
+4. **Joins come after what they wait for.** The order follows the paths, not the source and not the picture.
+5. **A mention of a step is a link in the page**, and the numbers are text, so what is said aloud, copied or
+   printed names the same step.
+6. **An entry of its own.** A page that only draws does not carry it, and it carries no layout code.
+
+**Left out:** groups, and the type of a task. Languages other than English. The picture's own description stays the
+author's `accDescr`, because a whole process is too long for it.
+
+**Consequence:** a new kind of element or flow is not done until it has its phrase.

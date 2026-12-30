@@ -331,6 +331,24 @@ Both are written into the picture where screen readers find them. Every element
 and every connector also has a name of its own, such as "Sequence flow from
 Review request to Decision".
 
+A reader who can't see the drawing, or doesn't read BPMN, can take the process as numbered steps. In the
+playground, choose **Read as steps**. The steps show the level of detail that the drawing shows: a folded
+sub-process is one step, and an open one has its steps inside. Each "go to step 4" is a link.
+
+```text
+3. Decide: Approved? Yes: go to step 4. Otherwise (no): go to step 6.
+```
+
+The steps are in English, whatever language your labels are in. They leave out groups and the type of a task,
+such as user or service. In a page or a script of your own, the plugin writes the same text. This is not
+published yet:
+
+```js
+import { bpmnSteps, stepsText } from '@okhp3/mermaid-diagram-bpmn/steps';
+
+console.log(stepsText(bpmnSteps(source, { depth: 1 })));
+```
+
 ## Checklist before you share a diagram
 
 - [ ] Every exclusive gateway has at least two paths, each labeled or marked as the default

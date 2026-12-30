@@ -115,6 +115,7 @@ The session remains in tab memory. Before closing or reloading, save the complet
 | **.mmd** | An editable text file. Paste its contents into **Source** to resume |
 | **SVG** | A scalable picture for a document or a host without the plugin |
 | **Text** | A text drawing for chat, a terminal or a code comment |
+| **Read as steps** | The process as a numbered list, for a reader who doesn't read diagrams or can't see one. **Copy steps** takes it along as text |
 | **Share** | A link that can contain the diagram source. It omits the intake brief and review evidence |
 
 Standalone Workbench edits can put source into the address bar and browser history. Encoded text is readable by anyone who has the URL. For long source or sensitive work, keep a local file and use an appropriate private sharing method. See [Privacy](https://okhp3.github.io/mermaid-diagram-bpmn/privacy).

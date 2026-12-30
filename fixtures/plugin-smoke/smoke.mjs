@@ -9,6 +9,7 @@ import mermaid, { createMermaid } from 'mermaid';
 import { bpmnPlugin, MERMAID_VERSION_TARGET } from '@okhp3/mermaid-diagram-bpmn';
 import { bpmnFolding } from '@okhp3/mermaid-diagram-bpmn/folding';
 import { bpmnLazy } from '@okhp3/mermaid-diagram-bpmn/lazy';
+import { bpmnSteps, stepsText } from '@okhp3/mermaid-diagram-bpmn/steps';
 
 const require = createRequire(import.meta.url);
 mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
@@ -121,6 +122,8 @@ assertContains('text output draws the lanes', text, '├─ Manager ─');
 assertContains('text output draws the decision branch', text, '<X>─ no ─►│');
 const { text: list } = await mermaid.render('smoke-list', PURCHASE_ORDER, { format: 'ascii', ascii: { maxWidth: 40 } });
 assertContains('a narrow screen gets a list instead', list, 'Manager | user | Review PO Request');
+
+assertContains('the same text reads as steps', stepsText(bpmnSteps(PURCHASE_ORDER)), '. Decide: ');
 
 // Other ways in. Each has to give the same drawing.
 console.log('\n── Lazy entry, manifest, script tag and command line ──');

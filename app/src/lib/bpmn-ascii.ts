@@ -15,7 +15,7 @@ import { edgeMarkers } from './bpmn-db';
 import type { BpmnDb, BpmnFlow, BpmnNode } from './bpmn-db';
 import { conditionsOf, labelRect } from './bpmn-layout';
 import type { BpmnLayout, LabelBox, Point } from './bpmn-layout';
-import { wrapText } from './bpmn-text';
+import { printable, wrapText } from './bpmn-text';
 
 export interface TextDrawingOptions {
   /** Draw with 7-bit characters. Labels keep theirs. */
@@ -29,9 +29,8 @@ const MOST_ITEMS = 3000;
 
 // ── Text ──────────────────────────────────────────────────────────────────────
 
+export { printable };
 const segmenter = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter() : undefined;
-/** Without control and direction characters, which a terminal would obey. */
-export const printable = (text: string) => text.replace(/[\u0000-\u001f\u007f-\u009f\u061c\u200e\u200f\u2028-\u202e\u2066-\u2069]+/g, ' ');
 const glyphs = (text: string): string[] => (segmenter ? [...segmenter.segment(text)].map(part => part.segment) : [...text]);
 
 /** Cells one glyph takes: 2 for East Asian wide characters and emoji, 0 for a lone mark. */
