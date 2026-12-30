@@ -38,7 +38,11 @@ export type LintWarningCode =
   /** The process has tasks or gateways but no start event. */
   | 'NO_START_EVENT'
   /** The process has tasks or gateways but no end event. */
-  | 'NO_END_EVENT';
+  | 'NO_END_EVENT'
+  /** A sub-process ends in different ways, and the process around it goes on as if there were one. */
+  | 'OUTCOME_NOT_USED'
+  /** A question follows a sub-process, and only some of the ends inside that answer it have a name. */
+  | 'OUTCOME_NOT_NAMED';
 
 // ── Warning type ──────────────────────────────────────────────────────────────
 
@@ -146,6 +150,77 @@ const ruleNoEndEvent: LintRule = (db) => {
   }];
 };
 
+/** Ends that do not hand over to the next step: something else catches them, or everything stops. */
+const LEAVES_THE_PATH = new Set(['error', 'escalation', 'cancel', 'terminate']);
+
+/**
+ * OUTCOME_NOT_USED and OUTCOME_NOT_NAMED
+ *
+ * A reader who opens a sub-process and one who sees only its box have to read the
+ * same story. When the inside ends as "Credit approved" or "Credit refused", the
+ * process around it has to ask which one it was, and the ends need names, or
+ * nobody can tell which end leads to which answer. Bruce Silver's Method and Style
+ * asks for the same match.
+ *
+ * Only ends that exclude each other count. Two ends of parallel paths are both
+ * reached, and a sub-process with one end, or with one name for all of them, has
+ * one outcome. A question about something else, such as an amount, needs no ends
+ * of its own, so a decision after a sub-process with one outcome is not reported.
+ */
+const ruleOutcomes: LintRule = (db) => {
+  const nodes = new Map(db.getNodes().map((n) => [n.id, n]));
+  const leaving = new Map<string, string[]>();
+  const conditional = new Set<string>();
+  for (const { kind, source, target } of db.getFlows()) {
+    if (kind === 'message' || kind === 'association') continue;
+    leaving.set(source, [...(leaving.get(source) ?? []), target]);
+    if (kind === 'conditional') conditional.add(source);
+  }
+  const next = (id: string) => leaving.get(id) ?? [];
+  const decides = (id: string) => next(id).length > 1
+    && (nodes.get(id)?.kind === 'gateway' ? nodes.get(id)?.subtype !== 'and' : conditional.has(id));
+  const reach = (from: string): Set<string> => {
+    const seen = new Set([from]);
+    for (const id of seen) next(id).forEach((target) => seen.add(target));
+    return seen;
+  };
+
+  return [...nodes.values()].filter((n) => n.expanded).flatMap((activity): LintWarning[] => {
+    const inside = [...nodes.values()].filter((n) => n.parentId === activity.id);
+    const ends = inside.filter((n) => n.kind === 'event' && n.position === 'end' && !LEAVES_THE_PATH.has(n.subtype ?? ''));
+    if (ends.length < 2 || next(activity.id).length !== 1) return [];
+
+    // An end that one way out of a decision reaches and another does not is an outcome of its own.
+    const branches = inside.filter((n) => decides(n.id)).map((n) => next(n.id).map(reach));
+    const outcomes = ends.filter((end) => branches.some((ways) => ways.some((way) => way.has(end.id)) && !ways.every((way) => way.has(end.id))));
+    const names = new Set(outcomes.map((end) => end.label ?? ''));
+    if (outcomes.length < 2) return [];
+
+    // The next place where the path parts. Steps on the way there, such as a note in a log, change nothing.
+    const passed = new Set<string>();
+    let at = next(activity.id)[0];
+    while (next(at).length === 1 && !passed.has(at)) { passed.add(at); at = next(at)[0]; }
+    const name = `"${activity.label || activity.id}"`;
+    const about = { nodeId: activity.id, sourceLine: activity.sourceLine };
+    if (decides(at)) {
+      // Ends that all go without a name are one outcome to their author.
+      if (names.size < 2 || !names.has('')) return [];
+      return [{
+        code: 'OUTCOME_NOT_NAMED',
+        message: `${name} can end in ${outcomes.length} ways, and not every end inside it has a name. Name them all, so that a reader can tell which one leads to which answer of "${nodes.get(at)?.label || at}".`,
+        ...about,
+      }];
+    }
+    names.delete('');
+    if (names.size < 2) return [];
+    return [{
+      code: 'OUTCOME_NOT_USED',
+      message: `${name} can end as ${[...names].map((end) => `"${end}"`).join(' or ')}, but what follows is the same for each. Add a decision after it, or give the ends one name.`,
+      ...about,
+    }];
+  });
+};
+
 // ── Rule registry ─────────────────────────────────────────────────────────────
 
 /**
@@ -158,6 +233,7 @@ const RULES: LintRule[] = [
   ruleNoStartEvent,
   ruleNoEndEvent,
   ruleGatewaySingleOutflow,
+  ruleOutcomes,
 ];
 
 // ── Public API ────────────────────────────────────────────────────────────────

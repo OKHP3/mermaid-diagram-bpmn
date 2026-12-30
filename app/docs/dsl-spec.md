@@ -431,8 +431,10 @@ Colors come from the Mermaid theme, from the same variables as flowcharts.
 
 The workbench adds advice on style. The diagram is correct without following it: a process without a
 start or an end event (`NO_START_EVENT`, `NO_END_EVENT`), an element that nothing connects to
-(`ORPHAN_NODE`), a gateway that neither splits nor joins (`GATEWAY_SINGLE_OUTFLOW`), and one that does both
-(`UNBALANCED_GATEWAY`).
+(`ORPHAN_NODE`), a gateway that neither splits nor joins (`GATEWAY_SINGLE_OUTFLOW`), one that does both
+(`UNBALANCED_GATEWAY`), a sub-process that ends in different ways with no decision after it
+(`OUTCOME_NOT_USED`), and one followed by a decision where only some of those ends have a name
+(`OUTCOME_NOT_NAMED`).
 
 ---
 

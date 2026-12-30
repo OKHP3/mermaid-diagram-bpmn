@@ -7,6 +7,12 @@
  *   ?example=<id>          — canonical example by BPMN_EXAMPLES ID
  *   ?src=<base64url>       — versioned, compressed arbitrary source
  *
+ * What to look at, beside either of them, so that each reader gets the same process at their own level:
+ *   &page=<id>             — one sub-process, on a page of its own
+ *   &levels=<n>            — how many levels to open; 0 folds them all
+ *   &open=<id>+<id>        — sub-processes that the reader opened
+ *   &closed=<id>+<id>      — and those that the reader closed
+ *
  * Encoding
  * ─────────
  * Source text → UTF-8 bytes → DEFLATE-raw → version byte → base64url
@@ -27,6 +33,8 @@
  * Sources larger than SHARE_SOURCE_LIMIT are not encoded; callers are expected to
  * display a visible notice and suggest downloading the .mmd file instead.
  */
+
+import type { BpmnView } from './bpmn-db';
 
 /** Maximum UTF-8 byte length accepted for a compressed URL payload. */
 export const SHARE_SOURCE_LIMIT = 18_000;
@@ -182,6 +190,43 @@ export async function decodeSource(encoded: string): Promise<string | null> {
     return new TextDecoder().decode(bytes);
   } catch {
     return null;
+  }
+}
+
+/** The page and the level of detail that a reader looks at. */
+export interface ReaderLevel {
+  /** The sub-process on a page of its own, or '' for the whole process. */
+  page: string;
+  /** How many levels are open, or null for what the text says. */
+  depth: number | null;
+  /** What the reader opened or closed by hand. */
+  views: ReadonlyMap<string, BpmnView>;
+}
+
+const LEVEL_PARAMS = ['page', 'levels', 'open', 'closed'] as const;
+
+/** Read the level from an address. Ids that the diagram does not have do no harm: nothing in it answers to them. */
+export function readLevel(search: string): ReaderLevel {
+  const params = new URLSearchParams(search);
+  const ids = (name: string) => (params.get(name) ?? '').split(' ').filter(Boolean);
+  const levels = params.get('levels') ?? '';
+  return {
+    page: params.get('page') ?? '',
+    depth: /^\d{1,3}$/.test(levels) ? Number(levels) : null,
+    views: new Map([
+      ...ids('open').map((id): [string, BpmnView] => [id, 'expanded']),
+      ...ids('closed').map((id): [string, BpmnView] => [id, 'collapsed']),
+    ]),
+  };
+}
+
+/** Put the level into an address. What is not set leaves no trace, so a plain link stays short. */
+export function writeLevel(params: URLSearchParams, { page, depth, views }: ReaderLevel): void {
+  const ids = (wanted: BpmnView) => [...views].filter(([, view]) => view === wanted).map(([id]) => id).join(' ');
+  const values = { page, levels: depth === null ? '' : String(depth), open: ids('expanded'), closed: ids('collapsed') };
+  for (const name of LEVEL_PARAMS) {
+    if (values[name]) params.set(name, values[name]);
+    else params.delete(name);
   }
 }
 

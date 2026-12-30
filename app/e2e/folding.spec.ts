@@ -28,6 +28,18 @@ test('the Playground opens one sub-process at a time', async ({ page }) => {
   await expect(review).toHaveCount(0);
 });
 
+test('a Playground link opens at the level it was shared at', async ({ page }) => {
+  await page.goto('playground?example=15-order-to-cash&view=diagram&page=credit&levels=0');
+  const canvas = page.getByTestId('div-diagram-preview');
+  await expect(page.getByTestId('select-page')).toHaveValue('credit');
+  const review = control(canvas, 'Sub-process: Review the account');
+  await expect(review).toHaveAttribute('aria-expanded', 'false');
+  await review.click();
+  await expect(page).toHaveURL(/[?&]open=review(&|$)/);
+  await page.reload();
+  await expect(review).toHaveAttribute('aria-expanded', 'true');
+});
+
 test('the packaged extension opens sub-processes in a page of its own', async ({ page }) => {
   await page.goto('browser-cdn-example.html');
   await expect(page.locator('#status')).toHaveAttribute('data-state', 'ok', { timeout: 30_000 });
