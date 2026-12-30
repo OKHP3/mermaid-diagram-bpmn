@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: 173fdeb37f026fd2cc5a11d10c3e4330bba4319bbeb66662f9fa3d98119dee45
- * code:    9d19508cb4298f8d0164a08f15d6ed80fcfacfb00dea9246fb09cf9abc61cca5
+ * sources: 23f5ba264951d3e24f6b88a0f5e154d3d432e418fb706ef3e1545e0841e82f9c
+ * code:    b3a6d4d9b4865562c987eef17b430c98e24e0a3dab5a583ad4f84341c44aa1d7
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -4826,6 +4826,7 @@ function parseXml(source) {
 			attrs,
 			children: [],
 			text: "",
+			offset: outer?.element.text.length ?? 0,
 			line: advance(start)
 		};
 		if (outer) outer.element.children.push(element);
@@ -4838,6 +4839,23 @@ function parseXml(source) {
 	}
 	if (stack.length) fail(`<${stack[stack.length - 1].tag}> is never closed.`, text.length);
 	return root ?? fail("This file is empty.");
+}
+/** Elements of formatted text that start on a line of their own. */
+var BLOCK = /^(p|div|br|hr|li|ul|ol|dl|dt|dd|tr|table|h[1-6]|pre|blockquote)$/i;
+/** All words inside an element in reading order, for text that carries markup such as HTML. */
+function allText(element) {
+	if (!element.children.length) return element.text.trim();
+	const read = (el) => {
+		let out = "";
+		let from = 0;
+		for (const child of el.children) {
+			const inner = /^(style|script)$/i.test(child.name) ? "" : read(child);
+			out += el.text.slice(from, child.offset) + (BLOCK.test(child.name) ? `\n${inner}\n` : inner);
+			from = child.offset;
+		}
+		return out + el.text.slice(from);
+	};
+	return read(element).split("\n").map((line) => line.replace(/[ \t]+/g, " ").trim()).filter(Boolean).join("\n");
 }
 /** Text for an attribute or an element. Characters that XML has no place for are left out. */
 function escapeXml(text) {
@@ -5609,6 +5627,7 @@ var DEFAULTS = {
 	method: ["##Compensate"],
 	ordering: ["Parallel"]
 };
+var hasPicture = (el) => el.children.some((child) => /^(img|svg|object)$/i.test(child.name) || hasPicture(child));
 /** Read as part of something else, or saying what other parts already say. */
 var QUIET = /* @__PURE__ */ new Set([
 	"id",
@@ -6079,7 +6098,8 @@ function importBpmn(source, options = {}) {
 			if (!MODEL.test(item.ns)) continue;
 			if (item.name === "textAnnotation") {
 				use(item);
-				const text = use(kid(item, "text"))?.text ?? item.attrs.get("text") ?? "";
+				const written = use(kid(item, "text"));
+				const text = written ? allText(written) : item.attrs.get("text") ?? "";
 				if (drawing && !shapeOf(item)) {
 					lose("note-not-drawn", "left-out", "notes that the original does not draw", item, text.trim());
 					continue;
@@ -6570,16 +6590,16 @@ function importBpmn(source, options = {}) {
 				continue;
 			}
 			const holder = child.attrs.has("id") && child.name !== "documentation" ? child : el;
-			if (child.name === "documentation") {
-				if (!child.text.trim()) continue;
-				documentation.push({
-					id: el.attrs.get("id"),
-					name: nameOf(el) || void 0,
-					text: child.text.trim()
-				});
-			} else if (!child.children.length && !child.attrs.size && !child.text.trim()) continue;
-			const what = Object.hasOwn(LEFT_OUT, child.name) ? LEFT_OUT[child.name] : `"${child.name}" elements`;
-			lose(`left-out-${what}`, "left-out", what, holder, child.children.length ? void 0 : child.text.trim().slice(0, 200) || nameOf(child) || void 0);
+			const description = child.name === "documentation" ? allText(child) : void 0;
+			if (description === "" && !hasPicture(child)) continue;
+			if (description) documentation.push({
+				id: el.attrs.get("id"),
+				name: nameOf(el) || void 0,
+				text: description
+			});
+			else if (!child.children.length && !child.attrs.size && !child.text.trim()) continue;
+			const what = description === "" ? "pictures in descriptions" : Object.hasOwn(LEFT_OUT, child.name) ? LEFT_OUT[child.name] : `"${child.name}" elements`;
+			lose(`left-out-${what}`, "left-out", what, holder, description?.slice(0, 200) || (child.children.length ? void 0 : child.text.trim().slice(0, 200) || nameOf(child) || void 0));
 		}
 		if (!MODEL.test(el.ns)) return;
 		for (const [key, value] of el.attrs) {

@@ -95,6 +95,14 @@ describe('a file that a BPMN tool wrote', () => {
     expect(report.losses.map(({ code }) => code)).toContain('lanes-without-pool');
   });
 
+  it('keeps the words of a description or a note that is written with formatting', () => {
+    const html = 'xmlns:x="http://www.w3.org/1999/xhtml"';
+    const { text, report } = importBpmn(wrap(`<process id="P"><task id="t" name="Approve"><documentation textFormat="text/html"><x:style ${html}>p { color: red }</x:style><x:p ${html}>Two people <x:b>must</x:b> approve.</x:p><x:p ${html}>No exceptions.</x:p></documentation></task><task id="u" name="File"><documentation><x:img ${html} src="a.png"/></documentation></task><textAnnotation id="n"><text>Ask <x:i ${html}>first</x:i>, then sign</text></textAnnotation></process>`));
+    expect(report.documentation).toEqual([{ id: 't', name: 'Approve', text: 'Two people must approve.\nNo exceptions.' }]);
+    expect(text).toContain('"Ask first, then sign"');
+    expect(report.losses.map(({ message }) => message).join('\n')).toMatch(/pictures in descriptions/);
+  });
+
   it('says what it leaves out, also what it has never heard of', () => {
     const { report } = importBpmn(wrap('<process id="P"><task id="t" name="T"><documentation>Why</documentation><rendering id="r"/></task><laneSetX id="z"/></process>'));
     expect(report.documentation).toEqual([{ id: 't', name: 'T', text: 'Why' }]);
