@@ -198,7 +198,7 @@ const SYNTAXES = [
       "Native Mermaid — renders everywhere Mermaid renders (GitHub, Notion, Obsidian, …)",
       "Familiar syntax for anyone already using Mermaid",
       "No setup — just write a fenced code block",
-      "Excellent LLM generation support (arXiv 2507.11356 — Mermaid wins 6/6 PMo criteria)",
+      "Well suited to LLM-based modeling: highest average across six criteria, 4.00 of 5 (arXiv 2507.11356). Third of nine formats on generation accuracy",
     ],
     tradeoffs: [
       "Not semantically BPMN — no event subtypes, gateway markers, message flows, or pools/lanes",
