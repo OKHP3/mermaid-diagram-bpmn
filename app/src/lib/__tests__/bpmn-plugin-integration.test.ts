@@ -403,7 +403,7 @@ subprocess credit "Check credit" {
 }
 end e "Cash"
 s --> credit --> e`;
-    const front = (...options: string[]) => `---\nconfig:\n  bpmn:\n${options.map(option => `    ${option}\n`).join('')}---\n${LEVELS}`;
+    const front = (...options: string[]) => `---\nconfig:\n  process-map:\n${options.map(option => `    ${option}\n`).join('')}---\n${LEVELS}`;
     const shown = (svg: string) => [...parsed(svg).querySelectorAll('g > text')].map(element => element.textContent);
 
     it('draws lanes in a sub-process where it stands', async () => {
@@ -441,7 +441,7 @@ s --> credit --> e`;
       const { warnings, svg } = await mermaid.render('levels-none', front('focus: nowhere'));
       expect(warnings.map(warning => warning.code)).toEqual(['FOCUS_NOT_FOUND']);
       expect(shown(svg)).toContain('Set the limit');
-      expect((await mermaid.render('levels-site', LEVELS, { config: { bpmn: { focus: 'nowhere' } } } as never)).warnings).toEqual([]);
+      expect((await mermaid.render('levels-site', LEVELS, { config: { 'process-map': { focus: 'nowhere' } } } as never)).warnings).toEqual([]);
     });
 
     it('checks what it does not draw', async () => {

@@ -119,7 +119,7 @@ console.log('Repair: the typo was located and the corrected diagram matches a fr
 // A later build may gain cold ASCII support. Any other failure is unexpected.
 const lazy = await register(bpmnLazy);
 const kind = lazy.detectType(north);
-assert.equal(kind, 'BPMNDiagram');
+assert.equal(kind, 'process-map');
 const advertised = lazy.supportsFormat(kind, 'ascii');
 try {
   assert.equal((await lazy.render('north-list', north, ascii)).text, text);

@@ -39,7 +39,7 @@ export function normalizeBpmnBeta(bpmnBetaCode) {
     if (!headerSeen && line === '---') verbatimUntil = /^---$/;
     else if (line.startsWith('%%{') && !line.includes('}%%')) verbatimUntil = /\}%%/;
     else if (/^accDescr\s*\{[^}]*$/.test(line)) verbatimUntil = /\}/;
-    if (line.startsWith('bpmn-beta')) headerSeen = true;
+    if (/^(?:process-map|bpmn-beta)(?![\w-])/.test(line)) headerSeen = true;
     const code = line.replace(/(["'\u201c]).*?["'\u201d]/g, '""').replace(/\s*%%.*$/, '');
     if (code === '}') depth = Math.max(0, depth - 1);
     out.push('  '.repeat(depth) + line);

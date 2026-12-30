@@ -8,7 +8,7 @@
 
 import type { DiagramPlugin } from 'mermaid';
 import { analyze } from './bpmn-analyze.js';
-import { DETECTOR_KEY } from './bpmn-detector.js';
+import { DETECTOR_KEY, HEADER_LINE } from './bpmn-detector.js';
 import { LINK_TARGETS } from './bpmn-links.js';
 import { activityName, isActivity, isStep } from './bpmn-db.js';
 import { ACTIVITY_MARKERS, DATA_ROLES, EVENT_TRIGGERS, GLOBAL_TASK_TYPES, KEYWORDS, TASK_TYPES, WORD_PATTERN } from './bpmn-parser.js';
@@ -148,7 +148,8 @@ function parse(text: string, options: { keepTokens: true; probe?: number }): Res
 // The wording is the DSL specification's (app/docs/dsl-spec.md).
 
 const DOCS: Readonly<Record<string, string>> = {
-  'bpmn-beta': 'A documented BPMN 2.0 descriptive subset, one statement per line. Always drawn left to right.',
+  'process-map': 'A documented BPMN 2.0 descriptive subset, one statement per line. Always drawn left to right.',
+  'bpmn-beta': 'The first word until 0.3.0. `process-map` means the same, and Mermaid\'s own BPMN diagram will not take it.',
   title: 'Drawn above the diagram. A `title` in front matter wins.',
   accTitle: 'The accessible name (`<title>` in the SVG).',
   accDescr: 'The accessible description (`<desc>` in the SVG).',
@@ -267,9 +268,9 @@ function completions(probe: Probe, { text, result }: Doc): CompletionItem[] {
   // Nothing but the header can come first.
   const { bodyStart } = preambleOf(text);
   const first = /\S/.exec(text.slice(bodyStart));
-  const header = /^[ \t]*bpmn-beta\b/m.test(text.slice(0, offset - before.length));
+  const header = HEADER_LINE.test(text.slice(0, offset - before.length));
   if (!header && (!first || first.index + bodyStart >= offset - before.trimStart().length)) {
-    return head ? [] : matching([item('bpmn-beta', 'keyword', undefined, DOCS['bpmn-beta'])]);
+    return head ? [] : matching([item(DETECTOR_KEY, 'keyword', undefined, DOCS[DETECTOR_KEY])]);
   }
 
   const viewed = VIEWED.exec(head);
@@ -325,7 +326,7 @@ export const bpmnLanguage = {
     // The parser's WORD. Keywords read as ids wherever an id stands; the one exception,
     // `on` before a host, changes the symbols, which the service's read-back refuses.
     ID.test(name) ? undefined
-      : `'${name}' is not a bpmn-beta id: use letters, digits and _, with - between them.`,
+      : `'${name}' is not an id here: use letters, digits and _, with - between them.`,
   completions,
   hover(at: { offset: number; token?: { kind: number; range: Range }; symbol?: Result['symbols'][number] }, { text, result }: Doc) {
     if (at.symbol) {

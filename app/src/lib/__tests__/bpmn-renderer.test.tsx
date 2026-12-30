@@ -271,7 +271,7 @@ describe('BpmnRenderer — interactive behaviour', () => {
 
   it('says what is wrong when the source does not parse', () => {
     const { getByText } = render(<BpmnRenderer source="not-valid-bpmn" />);
-    expect(getByText(/Line 1: The first line must be bpmn-beta/)).toBeTruthy();
+    expect(getByText(/Line 1: The first line must be process-map or bpmn-beta/)).toBeTruthy();
   });
 
   it('says so when there is nothing to draw', () => {

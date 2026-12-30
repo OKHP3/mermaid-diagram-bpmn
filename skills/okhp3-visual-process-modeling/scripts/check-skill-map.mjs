@@ -21,7 +21,7 @@ const STEP = /^step-(.+)\.md$/;
 /** The first bpmn-beta diagram in a Markdown text, or undefined. */
 export function findMap(markdown) {
   const blocks = String(markdown).replace(/\r\n?/g, '\n').matchAll(/^(`{3,}|~{3,})[ \t]*mermaid[^\n]*\n([\s\S]*?)^\1[ \t]*$/gm);
-  for (const [, , code] of blocks) if (/^\s*bpmn-beta\b/m.test(code)) return code;
+  for (const [, , code] of blocks) if (/^\s*(?:process-map|bpmn-beta)(?![\w-])/m.test(code)) return code;
   return undefined;
 }
 

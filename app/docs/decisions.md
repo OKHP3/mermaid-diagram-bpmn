@@ -598,3 +598,27 @@ same line.
 
 **Left out:** writing the lines from a process record. The drawing in character cells. Links of a whole sub-process on
 the page that `focus` makes of it. Versions before 0.3.0 report the line as an error.
+
+---
+
+## DEC-039: The first word is `process-map`
+
+**Status:** Accepted (2026-12-30), ships with 0.4.0
+
+A diagram starts with `process-map`. `bpmn-beta`, the word until 0.3.0, is still read and gives the same diagram.
+
+**Rationale:** DEC-027 promised a move before Mermaid's own BPMN diagram ships. An implementation of that proposal reads
+`bpmn` and `bpmn-beta`, and Mermaid asks its own diagrams before any plugin, so this plugin would no longer see a text
+that starts with either. `process-map` was free in Mermaid 13.0.0, in that implementation and in the other public
+diagram plugins found on 2026-12-30. It says what the drawing is to somebody who does not know BPMN, and leaves the name
+of the standard to Mermaid.
+
+1. **No `beta` in the word.** The syntax can still change before 1.0, but the word should not have to change again.
+2. **One change for an author.** The diagram type, the manifest and the options' section move in the same release.
+3. **The old word and the old section stay** for as long as they reach this plugin. The new section comes first.
+4. **`bpmn-check --new-keyword` does the move**, one word per diagram.
+5. **`bpmn` alone is not read.** That is Mermaid's.
+
+**Left out for now:** a warning for the old word, and the new word in this project's own diagrams, guides and skills.
+Both come right before 0.4.0. Until it is on npm, a reader who copies `process-map` from here into 0.3.0 would get an
+unknown diagram.
