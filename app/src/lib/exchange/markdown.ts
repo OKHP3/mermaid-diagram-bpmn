@@ -1,4 +1,6 @@
-/** The bpmn-beta diagrams in a Markdown text: fenced with ``` or ~~~, or Azure DevOps' `::: mermaid`. */
+import { HEADER_LINE } from '../bpmn-detector.js';
+
+/** The process diagrams in a Markdown text: fenced with ``` or ~~~, or Azure DevOps' `::: mermaid`. */
 export function findDiagrams(markdown: string): { code: string; line: number }[] {
   const lines = markdown.replace(/^\ufeff/, '').split(/\r\n?|\n/);
   const found: { code: string; line: number }[] = [];
@@ -16,7 +18,7 @@ export function findDiagrams(markdown: string): { code: string; line: number }[]
       .slice(start, end)
       .map(line => line.replace(strip, ''))
       .join('\n');
-    if (/^(mermaid|bpmn|bpmn-beta|mmd)$/i.test(language) && /^[ \t]*bpmn-beta\b/m.test(code))
+    if (/^(mermaid|bpmn|bpmn-beta|process-map|mmd)$/i.test(language) && HEADER_LINE.test(code))
       found.push({ code: `${code}\n`, line: start + 1 });
     i = end;
   }

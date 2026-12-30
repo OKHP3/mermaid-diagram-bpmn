@@ -11,7 +11,13 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ### Added
 
-- **A command that checks a folder of diagrams.** `npx @okhp3/mermaid-diagram-bpmn docs` reads every `bpmn-beta` diagram
+- **A new first word, `process-map`.** Mermaid's own BPMN diagram is proposed with `bpmn-beta`
+  ([#9252](https://github.com/mermaid-js/mermaid/issues/9252)), and Mermaid asks its own diagrams before any plugin. On
+  a Mermaid that has it, a text that starts with `bpmn-beta` will not reach this plugin. Both words are read and draw
+  the same. Not in 0.3.0.
+- **`npx @okhp3/mermaid-diagram-bpmn docs --new-keyword`** changes the first word in `.mmd`,
+  `.mermaid` and Markdown files, and nothing else in them.
+- **A command that checks a folder of diagrams.** `npx @okhp3/mermaid-diagram-bpmn docs` reads every process diagram
   in Markdown and Mermaid files, and reports errors, warnings and levels that disagree with the file and the line. It
   exits with 1 when there is something to fix, so a pull request can wait for it.
 - **Example `16-chocolate-chip-cookies.mmd`**: buy, bake, share and eat, as four phases that each open three more times.
@@ -28,6 +34,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ### Changed
 
+- **The diagram type is `process-map`.** `mermaid.detectType()`, the package's manifest and `aria-roledescription` said
+  `BPMNDiagram`.
+- **Options stand under `process-map`** in front matter and in `mermaid.initialize()`. The old section, `bpmn`, still
+  counts. Mermaid says `CONFIG_UNKNOWN_KEY` for it.
 - **The process record and four skills know levels of detail.** A step in a process record can say which larger step it
   is `part_of`, and `validate-pns.mjs` checks it. The SIPOC then lists the stages and leaves out the steps inside them.
   The skills for a SIPOC, a RACI, an SOP and a diagram each say which level they describe, and the one for diagrams

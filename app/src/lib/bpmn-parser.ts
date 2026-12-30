@@ -16,6 +16,7 @@
 
 import { BpmnDb, isActivity, isStep } from './bpmn-db';
 import type { BpmnFlow, BpmnNode, BpmnView, EventTrigger } from './bpmn-db';
+import { DETECTOR_KEY, HEADER, OLD_KEYWORD } from './bpmn-detector';
 import { ParseError } from './bpmn-error';
 import type { ParseErrorCode } from './bpmn-error';
 import { LINK_TARGETS, safeHref } from './bpmn-links';
@@ -852,18 +853,18 @@ export function parseSource(source: string): ParsedSource {
 
     if (!headerSeen) {
       headerSeen = true;
-      const header = /^bpmn-beta(?:\s+(LR|RL|TB|TD|BT))?\s*(?:%%.*)?$/s.exec(body);
+      const header = HEADER.exec(body);
       if (header) {
-        paint('keyword', { start: span.start, end: span.start + 9 });
-        if (header[1] && header[1] !== 'LR') {
-          report('DIRECTION_IGNORED', `Only left to right is drawn. ${header[1]} is ignored.`, span, 'warning');
+        paint('keyword', { start: span.start, end: span.start + header[1].length });
+        if (header[2] && header[2] !== 'LR') {
+          report('DIRECTION_IGNORED', `Only left to right is drawn. ${header[2]} is ignored.`, span, 'warning');
         }
         continue;
       }
       headerMissing = true;
-      report('MISSING_HEADER', 'The first line must be bpmn-beta.', span);
+      report('MISSING_HEADER', 'The first line must be process-map or bpmn-beta.', span);
       if (/^bpmn\b/i.test(body)) continue;
-    } else if (body === 'bpmn-beta') { report('REPEATED_LINE', 'The diagram has already started, so this line is ignored. Put a second diagram in a file of its own.', span, 'warning'); continue; }
+    } else if (body === DETECTOR_KEY || body === OLD_KEYWORD) { report('REPEATED_LINE', 'The diagram has already started, so this line is ignored. Put a second diagram in a file of its own.', span, 'warning'); continue; }
 
     const directive = /^(accTitle|accDescr)\s*:\s*(.*)$/s.exec(body);
     if (directive) {
@@ -953,7 +954,7 @@ export function parseSource(source: string): ParsedSource {
     }
   }
   if (description) report('UNCLOSED_BLOCK', 'accDescr { is never closed. Add } after the description.', { start: description.start, end: description.start + 8 }, 'error', description.line);
-  if (!headerSeen && source.trim()) report('MISSING_HEADER', 'The first line must be bpmn-beta.', { start: 0, end: 0 }, 'error', 1);
+  if (!headerSeen && source.trim()) report('MISSING_HEADER', 'The first line must be process-map or bpmn-beta.', { start: 0, end: 0 }, 'error', 1);
 
   const activities = new Map(db.getNodes().map(node => [node.id, node]));
   for (const { node, host, line: on, at: where } of boundaries) {

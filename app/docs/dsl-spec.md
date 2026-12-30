@@ -40,7 +40,8 @@ g1 --> e1: "yes"
 g1 ==> e2: "no"
 ```
 
-- **First line:** `bpmn-beta`. Front matter, `%%{init: ...}%%` directives and comments may come before it.
+- **First line:** `bpmn-beta`, or `process-map` from version 0.4.0 on (DEC-039). Front matter,
+  `%%{init: ...}%%` directives and comments may come before it.
 - **Statements:** one per line.
 - **Comments:** `%%` to the end of the line, on a line of its own or after a statement.
 - **Direction:** the diagram is always drawn left to right. `bpmn-beta LR` is accepted. Any other
@@ -387,7 +388,7 @@ Colors come from the Mermaid theme, from the same variables as flowcharts.
 
 | Code | Meaning |
 |---|---|
-| `MISSING_HEADER` | The first statement is not `bpmn-beta` |
+| `MISSING_HEADER` | The first statement is not `process-map` or `bpmn-beta` |
 | `UNKNOWN_STATEMENT` | Not an element and not a flow |
 | `UNEXPECTED_TEXT` | Something after a complete statement |
 | `UNKNOWN_SUBTYPE` | No such task type, trigger or data role |

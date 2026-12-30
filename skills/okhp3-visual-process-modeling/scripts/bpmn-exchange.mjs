@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: 264c277279b97b2babdd4f5344068d2ab8999417fa95330e0dca45a19d9ffb75
- * code:    3466243427979ec1e884355dfd3f1c35c64726b0d3b7092cb1211a20e09b4fa9
+ * sources: 173fdeb37f026fd2cc5a11d10c3e4330bba4319bbeb66662f9fa3d98119dee45
+ * code:    9d19508cb4298f8d0164a08f15d6ed80fcfacfb00dea9246fb09cf9abc61cca5
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -2970,6 +2970,10 @@ function placeFlowLabels(layout, depth, labels, links, style) {
 		});
 	}
 }
+/** The header statement: either word, a direction, a comment. Group 1 is the word, group 2 the direction. */
+var HEADER = /^(process-map|bpmn-beta)(?:\s+(LR|RL|TB|TD|BT))?\s*(?:%%.*)?$/s;
+/** A line that starts with either word, anywhere in a text. */
+var HEADER_LINE = /^[ \t]*(?:process-map|bpmn-beta)(?![\w-])/m;
 // app/src/lib/bpmn-links.ts
 var LINK_TARGETS = [
 	"_self",
@@ -4176,19 +4180,19 @@ function parseSource(source) {
 		}
 		if (!headerSeen) {
 			headerSeen = true;
-			const header = /^bpmn-beta(?:\s+(LR|RL|TB|TD|BT))?\s*(?:%%.*)?$/s.exec(body);
+			const header = HEADER.exec(body);
 			if (header) {
 				paint("keyword", {
 					start: span.start,
-					end: span.start + 9
+					end: span.start + header[1].length
 				});
-				if (header[1] && header[1] !== "LR") report("DIRECTION_IGNORED", `Only left to right is drawn. ${header[1]} is ignored.`, span, "warning");
+				if (header[2] && header[2] !== "LR") report("DIRECTION_IGNORED", `Only left to right is drawn. ${header[2]} is ignored.`, span, "warning");
 				continue;
 			}
 			headerMissing = true;
-			report("MISSING_HEADER", "The first line must be bpmn-beta.", span);
+			report("MISSING_HEADER", "The first line must be process-map or bpmn-beta.", span);
 			if (/^bpmn\b/i.test(body)) continue;
-		} else if (body === "bpmn-beta") {
+		} else if (body === "process-map" || body === "bpmn-beta") {
 			report("REPEATED_LINE", "The diagram has already started, so this line is ignored. Put a second diagram in a file of its own.", span, "warning");
 			continue;
 		}
@@ -4307,7 +4311,7 @@ function parseSource(source) {
 		start: description.start,
 		end: description.start + 8
 	}, "error", description.line);
-	if (!headerSeen && source.trim()) report("MISSING_HEADER", "The first line must be bpmn-beta.", {
+	if (!headerSeen && source.trim()) report("MISSING_HEADER", "The first line must be process-map or bpmn-beta.", {
 		start: 0,
 		end: 0
 	}, "error", 1);
@@ -6616,7 +6620,7 @@ function importBpmn(source, options = {}) {
 	};
 }
 // app/src/lib/exchange/markdown.ts
-/** The bpmn-beta diagrams in a Markdown text: fenced with ``` or ~~~, or Azure DevOps' `::: mermaid`. */
+/** The process diagrams in a Markdown text: fenced with ``` or ~~~, or Azure DevOps' `::: mermaid`. */
 function findDiagrams(markdown) {
 	const lines = markdown.replace(/^\ufeff/, "").split(/\r\n?|\n/);
 	const found = [];
@@ -6630,7 +6634,7 @@ function findDiagrams(markdown) {
 		while (end < lines.length && !close.test(lines[end])) end++;
 		const strip = lead.includes(">") ? /^[ \t]*(?:>[ \t]?)+/ : new RegExp(`^[ \\t]{0,${lead.length}}`);
 		const code = lines.slice(start, end).map((line) => line.replace(strip, "")).join("\n");
-		if (/^(mermaid|bpmn|bpmn-beta|mmd)$/i.test(language) && /^[ \t]*bpmn-beta\b/m.test(code)) found.push({
+		if (/^(mermaid|bpmn|bpmn-beta|process-map|mmd)$/i.test(language) && HEADER_LINE.test(code)) found.push({
 			code: `${code}\n`,
 			line: start + 1
 		});

@@ -51,8 +51,9 @@
   ],
   "mermaid": {
     "plugin": "diagram",
-    "id": "BPMNDiagram",
+    "id": "process-map",
     "types": [
+      "process-map",
       "bpmn-beta"
     ],
     "entry": "./dist/index.mjs",
