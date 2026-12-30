@@ -23,7 +23,7 @@ artifact_type: thread-context-extract
 
 A prompt kit kept AI-drawn Mermaid diagrams in one house style with three layers: fixed configuration, a fixed list of node roles, and fixed styles for groups. A June review of that kit concluded that the list of roles was its best idea, because color rules say how a diagram looks and roles say what its parts mean. This extract keeps the method, tests its rendering rules on Mermaid 13, and shows how the ten process roles are written in `bpmn-beta`, where none of them needs a style line.
 
-It also reports what happened next. The registry that the review asked for exists in ReFolDec. No other project uses it yet.
+It also reports what happened next. The registry that the review asked for exists in ReFolDec. No other project uses it yet. On December 30, 2026, after the review was compared with today's repositories, the project owner decided that ReFolDec's role names win over Theme Builder's.
 
 ## Extraction profile
 
@@ -205,6 +205,7 @@ Three details need a decision before anyone copies the registry:
 |---|---|---|
 | Roles are defined apart from colors | A role keeps its meaning when the palette changes | stated |
 | ReFolDec owns the roles, Theme Builder owns the colors | One definition, with the color added at the last step | proposal, since built that way in ReFolDec |
+| ReFolDec's role names win over Theme Builder's | They are defined apart from color. Theme Builder's list mixes in style names such as `deepBlue` and `redDash` | stated, December 30 |
 | Shared definitions come before the projects that use them | Separate agents would each invent their own version | stated |
 | ReFolDec stays a set of documents for now | An engine would take the effort the working parts need | stated |
 | The public site is updated last | It should describe settled work | stated |
@@ -215,14 +216,15 @@ The owner's order was ReFolDec, Theme Builder, BPMN for Mermaid, Skillz, then th
 ## Actionable handoff
 
 - **Current state:** method and tests recorded. No code or skill was changed
-- **Resume point:** decide whether Theme Builder adopts the registry's names or the registry adopts Theme Builder's
+- **Resume point:** map Theme Builder's 16 classes to the registry's names, and decide how diagrams that use the old names keep working
 - **Required context:** this document and the registry
 
 | Action | Owner | Status | Dependencies | Evidence or acceptance condition |
 |---|---|---|---|---|
-| Choose one list of role names | project owner | open | none | The registry, Theme Builder and the governance template agree |
+| Choose one list of role names | project owner | done, December 30 | none | ReFolDec's names were chosen |
+| Move Theme Builder and the governance template to those names | unknown | open | a name mapping the owner has seen | The registry, Theme Builder and the governance template agree, and diagrams with the old names still draw |
 | Correct the fallback claim and the `bpmn-beta` statement in ReFolDec | unknown | proposed | none | Both match the tests above |
-| Give `question` its own token | unknown | proposed | the choice of names | `alert` is the only role with the alert token |
+| Give `question` its own token | unknown | proposed | none | `alert` is the only role with the alert token |
 | Add the repeated id to the Mermaid repair skill, and drop its advice to remove semicolons | unknown | proposed | none | The skill names the lost label. It already covers undefined classes |
 | Put the ancestry on the site's BPMN page | unknown | proposed | none | The page names PathScrib-R and Flowpilot Scribbler |
 
