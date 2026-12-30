@@ -112,6 +112,19 @@ Box-drawing characters are the default. For plain 7-bit output, pass
 a drawing that is wider than 80 characters becomes a list, one line for each
 element and flow.
 
+## Make a PNG without a browser
+
+Mermaid 13 writes its colors as CSS variables, and many converters cannot read those. Ask Mermaid for
+plain colors before you render:
+
+```typescript
+mermaid.initialize({ startOnLoad: false, output: { cssVariables: false } });
+```
+
+The SVG then works in librsvg, which `sharp` uses, and in resvg. Both were checked on 2026-12-30 with plugin 0.2.0 and
+Mermaid 13.0.0. The setting has to go in `initialize`. As a render option, or outside `output`, it does nothing. Leave it out
+for a page, where the variables let the drawing follow the page's theme.
+
 ## What you can rely on
 
 | Property | Detail |
@@ -126,7 +139,7 @@ element and flow.
 
 - The keyword is `bpmn-beta`. A BPMN diagram of Mermaid's own has been proposed under the same keyword ([#9252](https://github.com/mermaid-js/mermaid/issues/9252), open on 2026-12-24). This plugin reads both spellings. Before Mermaid ships its own, this plugin will move to a keyword and id of its own.
 - The syntax can still change before a stable release.
-- Tools that do not support CSS variables, such as some SVG-to-PNG converters, may draw the picture without its colors. Render through a browser when you need a bitmap.
+- Tools that do not support CSS variables, such as some SVG-to-PNG converters, may draw solid black shapes and no connectors. [Write plain colors](#make-a-png-without-a-browser) for them.
 
 More detail: [`lib/bpmn-plugin/README.md`](../../lib/bpmn-plugin/README.md) and
 the [plugin page](https://okhp3.github.io/mermaid-diagram-bpmn/plugin).
