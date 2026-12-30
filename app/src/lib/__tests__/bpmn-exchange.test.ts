@@ -101,6 +101,17 @@ describe('a file that a BPMN tool wrote', () => {
     expect(report.documentation).toEqual([{ id: 't', name: 'Approve', text: 'Two people must approve.\nNo exceptions.' }]);
     expect(text).toContain('"Ask first, then sign"');
     expect(report.losses.map(({ message }) => message).join('\n')).toMatch(/pictures in descriptions/);
+
+    const table = `<x:table ${html}>
+      <x:tr><x:th>Task</x:th><x:th>Due</x:th></x:tr>
+      <x:tr><x:td>Ap<x:b>prove</x:b></x:td><x:td>today</x:td></x:tr>
+    </x:table>`;
+    const imported = importBpmn(wrap(`<process id="P">
+      <task id="t"><documentation>${table}</documentation></task>
+      <textAnnotation id="n"><text>${table}</text></textAnnotation>
+    </process>`));
+    expect(imported.report.documentation[0].text).toBe('Task Due\nApprove today');
+    expect(imported.text).toContain('"Task Due\\nApprove today"');
   });
 
   it('says what it leaves out, also what it has never heard of', () => {
