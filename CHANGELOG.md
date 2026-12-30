@@ -19,7 +19,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   Signavio, Advaiya, Creately and APQC number them.
 - **A check that the levels agree.** The playground warns when a sub-process can end in different ways and the process
   around it goes on as if there were one (`OUTCOME_NOT_USED`), or when only some of those ends have a name
-  (`OUTCOME_NOT_NAMED`). The npm package has no such advice, as before.
+  (`OUTCOME_NOT_NAMED`). A host page shows no such advice, as before.
+- **A command that checks a folder of diagrams.** `npx @okhp3/mermaid-diagram-bpmn docs` reads every `bpmn-beta` diagram
+  in Markdown and Mermaid files, and reports errors, warnings and levels that disagree with the file and the line. It
+  exits with 1 when there is something to fix, so a pull request can wait for it.
 
 ### Fixed
 

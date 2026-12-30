@@ -129,7 +129,7 @@ assertContains('the same text reads as steps', stepsText(bpmnSteps(PURCHASE_ORDE
 console.log('\n── Lazy entry, manifest, script tag and command line ──');
 const packageFile = require.resolve('@okhp3/mermaid-diagram-bpmn/package.json');
 const inPackage = (path) => join(dirname(packageFile), path);
-const { mermaid: manifest, exports, jsdelivr } = require(packageFile);
+const { mermaid: manifest, exports, jsdelivr, bin } = require(packageFile);
 const renderWith = async (...plugins) => {
   const host = createMermaid();
   await host.registerPlugins(plugins);
@@ -169,6 +169,37 @@ assertContains('mermaid render --format ascii --width 40', cli(PURCHASE_ORDER, '
 const broken = cli('bpmn-beta\ntaks t1 "Check"\n', 'svg');
 assert('a broken file fails the command', broken.status, 1);
 assertContains('and says where and why', broken.stderr, 'line 2, column 1: "taks" is not a bpmn-beta keyword. Did you mean task?');
+
+const checkCommand = (source, ...options) => {
+  writeFileSync('smoke.md', `# Order to cash\n\n\`\`\`mermaid\n${source}\`\`\`\n`);
+  const result = spawnSync(process.execPath, [inPackage(bin['bpmn-check']), 'smoke.md', ...options], { encoding: 'utf8' });
+  rmSync('smoke.md');
+  return result;
+};
+const LEVELS_AGREE = `bpmn-beta
+start o1
+subprocess credit "Check credit" {
+  start c1
+  xor c2 "Extend credit?"
+  end c3 "Credit approved"
+  end c4 "Credit refused"
+  c1 --> c2
+  c2 --> c3: "yes"
+  c2 ==> c4: "no"
+}
+xor o2 "Credit approved?"
+end o3 "Shipped"
+end o4 "Declined"
+o1 --> credit --> o2
+o2 --> o3: "yes"
+o2 ==> o4: "no"
+`;
+const LEVELS_DRIFTED = LEVELS_AGREE.replace(/xor o2[^]*$/, 'end o3 "Shipped"\no1 --> credit --> o3\n');
+assert('bpmn-check passes a process whose levels agree', checkCommand(LEVELS_AGREE).status, 0);
+const drifted = checkCommand(LEVELS_DRIFTED);
+assert('bpmn-check fails when they do not', drifted.status, 1);
+assertContains('and names the line in the file', drifted.stdout, 'smoke.md:6: warning OUTCOME_NOT_USED: "Check credit" can end as "Credit approved" or "Credit refused"');
+assert('--errors-only lets a warning pass', checkCommand(LEVELS_DRIFTED, '--errors-only').status, 0);
 
 // ── Summary ──────────────────────────────────────────────────────────────────
 

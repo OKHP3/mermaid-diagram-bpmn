@@ -72,8 +72,8 @@ flowchart TD
 | `FLOW_CROSSES_SUBPROCESS` | A sequence flow into the middle of a sub-process | Connect the sub-process itself |
 | `BOUNDARY_EVENT_NO_OUTFLOW` | A boundary event that nothing follows | Connect it to the step that handles it |
 | `DEFAULT_FLOW_ALONE` | `==>` as the only way out | Use `-->` |
-| `OUTCOME_NOT_USED` | A sub-process ends in ways with different names, and nothing after it asks which one it was. Shown in the workbench only | Add a decision after the sub-process, or give the ends one name |
-| `OUTCOME_NOT_NAMED` | A decision follows a sub-process that ends in several ways, and only some of those ends have a name. Shown in the workbench only | Name each end after the answer it gives |
+| `OUTCOME_NOT_USED` | A sub-process ends in ways with different names, and nothing after it asks which one it was. Shown in the workbench, and by the command `bpmn-check` | Add a decision after the sub-process, or give the ends one name |
+| `OUTCOME_NOT_NAMED` | A decision follows a sub-process that ends in several ways, and only some of those ends have a name. Shown in the workbench, and by the command `bpmn-check` | Name each end after the answer it gives |
 | `NOTHING_TO_FOLD` | A `view` of an activity without contents | Give the sub-process a block, or remove the line |
 | `FOCUS_NOT_FOUND` | A `focus` that is not the id of a sub-process with contents | Correct the id in front matter |
 | `UNLABELED_BRANCH` | A path of a decision without its answer | Add `: "answer"`, or use `==>` for the default |

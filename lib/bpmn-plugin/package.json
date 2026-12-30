@@ -42,6 +42,9 @@
     "./browser": "./dist/browser.js",
     "./package.json": "./package.json"
   },
+  "bin": {
+    "bpmn-check": "dist/check.mjs"
+  },
   "files": [
     "dist",
     "README.md"

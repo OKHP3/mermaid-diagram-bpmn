@@ -196,6 +196,22 @@ const service = createLanguageService({
 });
 ```
 
+### Check a folder of diagrams
+
+After 0.3.0. The package brings a command of its own that reads diagrams without drawing them:
+
+```sh
+npx @okhp3/mermaid-diagram-bpmn docs README.md
+```
+
+It finds every `bpmn-beta` diagram in `.mmd`, `.mermaid` and Markdown files, and prints one line for each problem, with
+the file and the line. Besides mistakes in the text, it says when two levels of a process disagree: a sub-process that
+can end as "Credit approved" or "Credit refused", in a process that goes on as if there were one answer.
+
+It exits with 1 when there is something to fix, so a pull request can wait for it. Advice on style never fails it, and
+with `--errors-only` a warning doesn't either. It can't tell that a yes and a no were swapped. Only somebody who knows
+the process can.
+
 ## Options
 
 ```js
