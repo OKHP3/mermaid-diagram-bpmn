@@ -25,8 +25,9 @@
  *   changes are made. Add --force-rebuild only when you have confirmed
  *   the page contains only simple, flat blocks.
  *
- * Required env var: NOTION_TOKEN
- * Target page:      36c812e0-ced4-81ef-816d-e1cd471fd1cd
+ * Required env vars:
+ *   NOTION_TOKEN    integration token
+ *   NOTION_PAGE_ID  id of the page to push to (not needed for --dry-run)
  *
  * Usage:
  *   node scripts/push-notion-diagram.mjs [--dry-run] [--force-rebuild]
@@ -36,7 +37,6 @@ import { readFileSync } from "fs";
 import { fileURLToPath } from "url";
 import { dirname, join } from "path";
 
-const PAGE_ID = "36c812e0-ced4-81ef-816d-e1cd471fd1cd";
 const NOTION_VERSION = "2022-06-28";
 
 /**
@@ -75,6 +75,17 @@ if (!NOTION_TOKEN) {
   console.error(
     "ERROR: NOTION_TOKEN environment variable is not set.\n" +
       "Set it in the Replit Secrets panel and re-run."
+  );
+  process.exit(1);
+}
+
+// ── Target page ───────────────────────────────────────────────────────────
+
+const PAGE_ID = process.env.NOTION_PAGE_ID;
+if (!PAGE_ID && !DRY_RUN) {
+  console.error(
+    "ERROR: NOTION_PAGE_ID environment variable is not set.\n" +
+      "Set it to the id of the Notion page to push to and re-run."
   );
   process.exit(1);
 }
@@ -216,7 +227,7 @@ if (DRY_RUN) {
 
 // ── Fetch current page blocks ─────────────────────────────────────────────
 
-console.log(`Fetching blocks from Notion page ${PAGE_ID} …`);
+console.log("Fetching blocks from the Notion page …");
 const currentBlocks = await listPageBlocks(PAGE_ID);
 console.log(`Found ${currentBlocks.length} existing block(s).`);
 
@@ -276,7 +287,7 @@ if (FORCE_REBUILD) {
 
   console.log(
     `\nDone (${existingDiagram ? "updated" : "created"} — placed at top). ` +
-      `Open https://www.notion.so/${PAGE_ID.replace(/-/g, "")} to verify.`
+      "Open the page in Notion to verify."
   );
   process.exit(0);
 }
@@ -295,7 +306,7 @@ await appendBlocks(PAGE_ID, [buildDiagramBlockPayload(mermaidCode)]);
 
 console.log(
   `\nDone (${existingDiagram ? "updated" : "created"}). ` +
-    `Open https://www.notion.so/${PAGE_ID.replace(/-/g, "")} to verify.\n` +
+    "Open the page in Notion to verify.\n" +
     `Note: diagram is placed at the bottom (Notion API limitation).\n` +
     `To place it at the top, run with --force-rebuild after confirming the page\n` +
     `contains only simple flat blocks (no toggles, tables, columns, etc.).`

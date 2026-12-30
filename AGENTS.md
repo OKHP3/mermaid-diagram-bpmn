@@ -382,8 +382,9 @@ validation and skill test commands and report any pre-existing failures.
 ## Security and operations
 
 - Never invent or commit credentials, tokens, or private configuration.
-- `scripts/push-notion-diagram.mjs` requires a `NOTION_TOKEN` secret and is a
-  development-only integration. Stop and ask before using a missing secret.
+- `scripts/push-notion-diagram.mjs` requires a `NOTION_TOKEN` secret and a
+  `NOTION_PAGE_ID` setting, and is a development-only integration. Stop and ask
+  before using a missing secret. Never commit the page id or a Notion link.
 - Keep `app/.replit-artifact/artifact.toml` because Replit requires it.
 - Keep build output, dependency directories, test reports, and paste-buffer
   artifacts out of version control.
