@@ -394,7 +394,7 @@ const ruleJoinAfterChoice: ValidationRule = (db) => {
     return seen;
   };
   const splits = nodes
-    .filter(n => !choices.some(({ node }) => node === n))
+    .filter(n => all.has(n.id) && !choices.some(({ node }) => node === n))
     .map(({ id }) => ({ id, ways: next.get(id)!.filter(({ flow, to }) => flow || nodes.some(n => n.id === to && n.nonInterrupting)) }))
     .filter(({ ways }) => ways.length > 1);
   const repeats = (choice: string): boolean => splits.some(({ id, ways }) => {

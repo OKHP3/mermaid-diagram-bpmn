@@ -732,7 +732,7 @@ export function readBpmnBeta(source) {
       return seen;
     };
     const splits = nodes
-      .filter((n) => n.kind !== 'gateway' || !['xor', 'event'].includes(n.subtype))
+      .filter((n) => all.has(n.id) && (n.kind !== 'gateway' || !['xor', 'event'].includes(n.subtype)))
       .map(({ id }) => ({ id, ways: [...sequence.filter((f) => f.source === id).map((f) => f.target), ...nodes.filter((n) => n.attachedTo === id && n.nonInterrupting).map((n) => n.id)] }))
       .filter(({ ways }) => ways.length > 1);
     /** Parallel work can come to this choice more than once, and take each of its paths. */

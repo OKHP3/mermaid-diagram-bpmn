@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: c7c55ac4dea96f03e26b906bef92f8f818ba2e86f8c0b14e41f7ec32acc1a89d
- * code:    c0639ae6179c2f6c0e08b2e6e0406e02598b1fd6bf8a7f4df01bad10f1765f80
+ * sources: dd2f625b770954f30f7c00342ba21668294ef125ac5ea84c1e4d37f692cfbabc
+ * code:    6eaac075a264cf3a2a6871c53af64fdd4257a278cd958f67cfd161499c135bf4
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -4653,11 +4653,11 @@ var ruleJoinAfterChoice = (db) => {
 	}));
 	/** Every element the work can come to from one element, before a join brings parallel work together. */
 	const onward = (id) => {
-		const seen = new Set([id]);
+		const seen = /* @__PURE__ */ new Set([id]);
 		for (const at of seen) if (!joins.some((j) => j.id === at)) for (const { to } of next.get(at) ?? []) seen.add(to);
 		return seen;
 	};
-	const splits = nodes.filter((n) => !choices.some(({ node }) => node === n)).map(({ id }) => ({
+	const splits = nodes.filter((n) => all.has(n.id) && !choices.some(({ node }) => node === n)).map(({ id }) => ({
 		id,
 		ways: next.get(id).filter(({ flow, to }) => flow || nodes.some((n) => n.id === to && n.nonInterrupting))
 	})).filter(({ ways }) => ways.length > 1);

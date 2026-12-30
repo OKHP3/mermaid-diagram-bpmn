@@ -315,6 +315,10 @@ describe('validation rules: two defaults, and a join after a choice', () => {
     expect(join('s --> g', 'g --> p: "yes"', 'g --> b: "no"', 'p --> a', 'p --> g', 'a --> j', 'b --> j'), 'one part goes back while the other waits').toEqual([]);
   });
 
+  it('still warns when only work that nothing starts comes to the choice twice', () => {
+    expect(join('s --> g', 'g --> a: "yes"', 'g --> b: "no"', 'a --> j', 'b --> j', 'p --> c', 'c --> p', 'p --> g', 'c --> g')).toHaveLength(1);
+  });
+
   it('still warns when parallel work is joined before the choice', () => {
     const source = lines('start s', 'and p', 'task a', 'task b', 'and k', 'xor g', 'task c', 'task d', 'and j', 's --> p', 'p --> a', 'p --> b', 'a --> k', 'b --> k', 'k --> g', 'g --> c: "yes"', 'g --> d: "no"', 'c --> j', 'd --> j');
     expect(errorCodes(source)).toEqual(['JOIN_NEVER_COMPLETES']);
