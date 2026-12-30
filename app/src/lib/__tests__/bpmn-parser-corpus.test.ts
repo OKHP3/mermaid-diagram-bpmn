@@ -202,6 +202,21 @@ describe('corpus: 16-chocolate-chip-cookies.mmd', () => {
     expect(foldLevels(db)).toBe(3);
     expect(foldLevels(db, phase)).toBe(2);
   });
+
+  it('keeps the chosen fat clear from shopping through mixing', () => {
+    const label = (id: string) => db.getNodes().find(node => node.id === id)?.label;
+    const next = (source: string, choice: string) =>
+      db.getFlows().find(flow => flow.source === source && flow.label === choice)?.target;
+
+    expect(next('b6', 'margarine')).toBe('b4');
+    expect(label('b4')).toContain('butter or margarine');
+    expect(label('wet')).toBe('Mix the wet ingredients');
+    expect(label('w10')).toBe('Butter, margarine or oil?');
+    expect(next('w10', 'butter or margarine')).toBe('w2');
+    expect(label('w2')).toContain('1 cup of softened butter or margarine');
+    expect(next('w10', 'oil')).toBe('w11');
+    expect(label('w11')).toContain('3/4 to 7/8 cup of oil');
+  });
 });
 
 describe('corpus: non-purchase real-world examples', () => {

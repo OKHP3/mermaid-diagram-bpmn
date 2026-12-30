@@ -21,8 +21,8 @@ four phases on the level 1 picture are its L2 boxes.
 
 A process needs an answer for the bad day too. In
 [Procure](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=16-chocolate-chip-cookies&page=buy&levels=0),
-a `boundary:error` on "Set the butter out to soften" leads to a box with three questions, each asked only when the one
-before it got a no.
+a `boundary:error` on "Set the butter or margarine out to soften" leads to a box with three questions, each asked only
+when the one before it got a no.
 
 | Try | If yes | Back in at |
 |---|---|---|
@@ -40,7 +40,8 @@ turn out different.
 
 ## What comes from the recipe
 
-Only the baking does. In the drawing, each of those steps links to this page. A task or event with a link has an
+The recipe uses butter. Margarine and oil are alternatives added for this example.
+In the drawing, each recipe step links to this page. A task or event with a link has an
 underlined name. A box that opens has a small arrow in its corner. Steps without a link are made up for this example:
 buying, sharing and eating, and small additions to the baking such as measuring first and leaving space on the sheet.
 
