@@ -142,7 +142,9 @@ export const bpmnFolding: ExtensionPlugin = {
   kind: 'extension',
   id: 'okhp3-bpmn-folding',
   postRender(_tree, ctx) {
-    const { foldToggle } = (ctx.config as { bpmn?: { foldToggle?: unknown } }).bpmn ?? {};
+    type Options = { foldToggle?: unknown };
+    const { bpmn, [DETECTOR_KEY]: options } = ctx.config as { bpmn?: Options; [DETECTOR_KEY]?: Options };
+    const { foldToggle } = { ...bpmn, ...options };
     ctx.state.on = ctx.diagram === DETECTOR_KEY && foldToggle !== false;
   },
   afterMount(host, _result, state, mount) {

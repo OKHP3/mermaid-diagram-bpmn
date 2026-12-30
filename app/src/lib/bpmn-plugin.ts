@@ -1,7 +1,7 @@
 /**
  * bpmn-plugin.ts
  *
- * The bpmn-beta diagram type for Mermaid 13.
+ * The process-map diagram type for Mermaid 13. It also reads the first word it had until 0.3.0, bpmn-beta.
  *
  * Every stage is pure and needs no DOM: it runs in a page, a worker, Node and
  * the `mermaid` command line. The model is plain data that can cross a worker
@@ -37,9 +37,11 @@ export interface BpmnModel {
   title: string;
   accTitle: string;
   accDescr: string;
+  /** What front matter says in the options' old section, `bpmn`, which the host no longer passes on. */
+  oldOptions?: BpmnConfig;
 }
 
-/** Options under `config: bpmn:` in front matter or `initialize({ bpmn })`. */
+/** Options under `config: process-map:` in front matter or `initialize({ 'process-map': ... })`. The section was `bpmn` until 0.3.0. */
 export interface BpmnConfig {
   /** Font size of element labels in pixels. Defaults to the theme's. */
   fontSize?: number;
@@ -71,6 +73,8 @@ const parseDiagram: Plugin['parse'] = (source, { preprocessed, limits }) => {
 
   db.setDiagramTitle(String(preprocessed.frontMatter?.title ?? '') || db.getDiagramTitle());
   const model = modelOf(db);
+  const old = (preprocessed.frontMatter?.config as Sections | undefined)?.bpmn;
+  if (old && typeof old === 'object') model.oldOptions = { ...old };
   const size = model.nodes.length + model.pools.length + model.lanes.length;
   if (limits && size > limits.maxNodes) {
     diagnostics.push({ severity: 'error', code: 'NODE_LIMIT', message: `BPMN exceeds the host limit of ${limits.maxNodes} nodes.`, range: whole });
@@ -80,7 +84,8 @@ const parseDiagram: Plugin['parse'] = (source, { preprocessed, limits }) => {
   }
 
   // A page that is asked for in the text itself has to be there. A site's own setting can be about another diagram.
-  const focus = (preprocessed.frontMatter?.config as { bpmn?: BpmnConfig } | undefined)?.bpmn?.focus;
+  const written = preprocessed.frontMatter?.config as Sections | undefined;
+  const focus = written?.[DETECTOR_KEY]?.focus ?? written?.bpmn?.focus;
   if (focus !== undefined && !canFold(db, String(focus))) {
     diagnostics.push({ severity: 'warning', code: 'FOCUS_NOT_FOUND', message: `There is no subprocess or call with contents named "${focus}", so the whole diagram is drawn.`, range: whole });
   }
@@ -115,7 +120,7 @@ function storeOf(model: BpmnModel): BpmnDb {
 
 /** What the reader asked to see of it: all levels, some of them folded, or one sub-process on a page of its own. */
 function shownOf(model: BpmnModel, ctx: Context): BpmnDb {
-  const { depth, focus } = configOf(ctx);
+  const { depth, focus } = configOf(ctx, model);
   return fold(storeOf(model), { depth, focus });
 }
 
@@ -123,22 +128,27 @@ function shownOf(model: BpmnModel, ctx: Context): BpmnDb {
 
 const positive = (value: unknown): number | undefined =>
   (typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined);
-const configOf = (ctx: Context): BpmnConfig => (ctx.config as { bpmn?: BpmnConfig }).bpmn ?? {};
+/** The options of a site or a diagram, by section. The new one comes before the old one. */
+type Sections = { bpmn?: BpmnConfig } & { [DETECTOR_KEY]?: BpmnConfig };
+const configOf = (ctx: Context, { oldOptions }: BpmnModel): BpmnConfig => {
+  const { bpmn, [DETECTOR_KEY]: options } = ctx.config as Sections;
+  return { ...bpmn, ...oldOptions, ...options };
+};
 
 /** Element labels are a little smaller than the theme's body text, as in other BPMN tools. */
-function fontSizeOf(ctx: Context): number {
-  const size = positive(configOf(ctx).fontSize) ?? parseFloat(String(ctx.theme.value('fontSize'))) * (13 / 14);
+function fontSizeOf(ctx: Context, model: BpmnModel): number {
+  const size = positive(configOf(ctx, model).fontSize) ?? parseFloat(String(ctx.theme.value('fontSize'))) * (13 / 14);
   return Math.min(40, Math.max(6, size || 13));
 }
 
 const layoutModel: NonNullable<Plugin['layout']> = (model, ctx) => {
   // The text drawing starts from the same arrangement in pixels and finds its own distances.
   if (ctx.units.id === 'cell') return layoutGraph(shownOf(model, ctx), { maxWork: ctx.limits.maxLayoutWork });
-  const config = configOf(ctx);
+  const config = configOf(ctx, model);
   const family = ctx.theme.value('fontFamily');
   return layoutGraph(shownOf(model, ctx), {
     measure: (text, size, bold) => ctx.measurer.width(text, { family, size, weight: bold ? 700 : 400 }, 0),
-    fontSize: fontSizeOf(ctx),
+    fontSize: fontSizeOf(ctx, model),
     nodeSpacing: positive(config.nodeSpacing),
     rankSpacing: positive(config.rankSpacing),
     maxWork: ctx.limits.maxLayoutWork,
@@ -234,10 +244,11 @@ const hrefOf = (link: BpmnLink, ctx: Context) =>
 const render: Plugin['render'] = (full, layout, ctx, w) => {
   const db = shownOf(full, ctx);
   const model = modelOf(db);
+  const options = configOf(ctx, full);
   // The root declares the theme variables read before it opens.
   const inks = inksOf(ctx.theme);
   const font = ctx.theme.font();
-  const fontSize = fontSizeOf(ctx);
+  const fontSize = fontSizeOf(ctx, full);
   const scene = buildScene(db, layout, fontSize);
   const hrefs = new Map(scene.items.flatMap(item => {
     const href = item.link && hrefOf(item.link, ctx);
@@ -245,7 +256,7 @@ const render: Plugin['render'] = (full, layout, ctx, w) => {
   }));
   const width = Math.ceil(scene.width);
   const height = Math.ceil(scene.height);
-  const fluid = configOf(ctx).useMaxWidth !== false;
+  const fluid = options.useMaxWidth !== false;
   const titleId = `${ctx.idPrefix}-title`;
   const descId = `${ctx.idPrefix}-desc`;
   const theme = ctx.theme.rootStyleText();
@@ -273,7 +284,7 @@ const render: Plugin['render'] = (full, layout, ctx, w) => {
     if (item.kind === 'link' && !href) continue;
     const type = item.kind === 'node' || item.kind === 'link' ? types.get(item.id) : item.kind === 'flow' ? kinds.get(item.id) : item.kind;
     const name = item.name || undefined;
-    w.open('g', { class: item.view && FOLD_CLASS[item.view], 'data-id': item.id, 'data-ast': item.kind === 'title' ? undefined : `${type}:${item.id}`, role: name && !href ? 'img' : undefined, 'aria-label': href ? undefined : name });
+    w.open('g', { class: item.view && options.foldToggle !== false ? FOLD_CLASS[item.view] : undefined, 'data-id': item.id, 'data-ast': item.kind === 'title' ? undefined : `${type}:${item.id}`, role: name && !href ? 'img' : undefined, 'aria-label': href ? undefined : name });
     if (href) {
       w.open('a', { href, target: item.link!.target, 'aria-label': name });
       w.open('title');
@@ -332,8 +343,8 @@ const drawText: NonNullable<Plugin['ascii']> = (model, layout, ctx) => {
 export const bpmnPlugin: Plugin = {
   kind: 'diagram',
   id: DETECTOR_KEY,
-  configSection: 'bpmn',
-  configDefaults: { useMaxWidth: true },
+  // The host only passes a section on that has defaults. A real default here would hide the old section's value.
+  configDefaults: {},
   detector: detect,
   layoutKind: 'custom',
   formats: ['svg', 'ascii'],

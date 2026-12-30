@@ -154,7 +154,7 @@ assert('editor support reports the same mistake', found.map(({ code, range }) =>
 
 const page = {};
 vm.runInNewContext(readFileSync(inPackage(jsdelivr), 'utf8'), page);
-assert('script tag queues the plugin and folding for the CDN build', page.mermaidPlugins?.map(({ id, package: name }) => `${name} ${id}`).join(), '@okhp3/mermaid-diagram-bpmn BPMNDiagram,@okhp3/mermaid-diagram-bpmn okhp3-bpmn-folding');
+assert('script tag queues the plugin and folding for the CDN build', page.mermaidPlugins?.map(({ id, package: name }) => `${name} ${id}`).join(), '@okhp3/mermaid-diagram-bpmn process-map,@okhp3/mermaid-diagram-bpmn okhp3-bpmn-folding');
 
 const cli = (source, format, ...options) => {
   writeFileSync('smoke.mmd', source);
@@ -199,6 +199,13 @@ assert('bpmn-check passes a process whose levels agree', checkCommand(LEVELS_AGR
 const drifted = checkCommand(LEVELS_DRIFTED);
 assert('bpmn-check fails when they do not', drifted.status, 1);
 assertContains('and names the line in the file', drifted.stdout, 'smoke.md:6: warning OUTCOME_NOT_USED: "Check credit" can end as "Credit approved" or "Credit refused"');
+const renameIn = 'Not here: bpmn-beta\r\n\r\n> ```mermaid\r\n> %% bpmn-beta\r\n> bpmn-beta LR\r\n> start s "bpmn-beta"\r\n> ```\r\n';
+writeFileSync('rename.md', renameIn);
+const renaming = spawnSync(process.execPath, [inPackage(bin['bpmn-check']), 'rename.md', '--new-keyword'], { encoding: 'utf8' });
+assert('--new-keyword works', renaming.status, 0);
+assert('and changes one word of the file', readFileSync('rename.md', 'utf8'), renameIn.replace('bpmn-beta LR', 'process-map LR'));
+rmSync('rename.md');
+assertContains('mermaid render reads process-map', cli(PURCHASE_ORDER.replace('bpmn-beta', 'process-map'), 'svg').stdout, 'aria-roledescription="process-map"');
 assert('--errors-only lets a warning pass', checkCommand(LEVELS_DRIFTED, '--errors-only').status, 0);
 
 // ── Summary ──────────────────────────────────────────────────────────────────

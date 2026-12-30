@@ -107,8 +107,8 @@ describe('completion', () => {
   });
 
   it('offers only the header before there is one', () => {
-    for (const source of ['^', 'bpm^', '---\ntitle: x\n---\n^', '%% note\n^']) {
-      expect(complete(source), source).toEqual(['bpmn-beta']);
+    for (const source of ['^', 'proc^', '---\ntitle: x\n---\n^', '%% note\n^']) {
+      expect(complete(source), source).toEqual(['process-map']);
     }
   });
 });
