@@ -6,140 +6,75 @@ Platform-specific installation instructions for the BP-SKILL v0.3 Business Proce
 
 ## What the Agent Skills standard is
 
-The [Agent Skills open standard](https://agentskills.io) defines a portable format for AI agent instruction sets. A skill is a `SKILL.md` file that declares its name, version, trigger conditions, input/output contract, and step-by-step instructions. Agent runtimes read these files at session start and activate the relevant skill when the conversation matches the declared triggers.
+The [Agent Skills open standard](https://agentskills.io) defines a portable format for agent instructions. A skill is a folder. It holds a `SKILL.md` file and, when it needs them, `references/`, `scripts/`, `assets/` and other files. The agent reads each skill's name and description first, loads `SKILL.md` when the request fits, and opens the other files as the instructions call for them.
 
-Skills live in a `skills/` directory within your project or in a global skills directory recognised by your agent runtime. The standard is platform-agnostic: the same SKILL.md file works in Claude Code, OpenAI Codex CLI, GitHub Copilot, Gemini CLI, Cursor, and VS Code extensions that implement the Agent Skills protocol.
+The [specification](https://github.com/agentskills/agentskills/blob/main/docs/specification.mdx) requires two frontmatter fields, `name` and `description`. `license`, `compatibility`, `metadata` and `allowed-tools` are optional. The BP-SKILL fields, such as `version`, `triggers`, `consumes` and `produces`, are this project's own and sit under `metadata`. An agent decides from the `description`, not from `triggers`.
 
-BP-SKILL is a domain extension of the Agent Skills standard. The 15 skills conform to the base SKILL.md schema and add BP-SKILL-specific frontmatter fields (`bp_skill_version`, `standards_refs`, `metadata.consumes`, `metadata.produces`, `metadata.depends_on`).
-
----
-
-## Installing the full suite
-
-### Option A: Download from the browser (recommended for evaluation)
-
-Visit [okhp3.github.io/mermaid-diagram-bpmn/skills](https://okhp3.github.io/mermaid-diagram-bpmn/skills) and use the "Download All Skills" button. This downloads a ZIP containing all 15 `SKILL.md` files and all 9 variable layer templates. Extract into your project's `skills/` and `context/` directories.
-
-### Option B: Install individual skills via curl
-
-```bash
-# Create the target directory and download a single skill
-mkdir -p skills/okhp3-process-narrative-authoring
-curl -o skills/okhp3-process-narrative-authoring/SKILL.md \
-  https://okhp3.github.io/mermaid-diagram-bpmn/skills/okhp3-process-narrative-authoring/SKILL.md
-```
-
-Replace `okhp3-process-narrative-authoring` with any of the 15 skill IDs listed on the [skills browser](https://okhp3.github.io/mermaid-diagram-bpmn/skills).
+The format is shared. The folder each agent reads is not, so copy the skill to the folder your agent uses.
 
 ---
 
-## Platform-specific installation
+## Install a skill
 
-### Claude Code
-
-Claude Code reads skills from the `skills/` directory of your current project, or from `~/.claude/skills/` for global installation.
-
-**Project-level install:**
+Copy the whole folder, not only `SKILL.md`. Every BP-SKILL package has supporting files that its instructions point to, and several run scripts from their own folder. The scripts need Node.js.
 
 ```bash
 # From the root of your project
-mkdir -p skills/okhp3-process-narrative-authoring
-curl -o skills/okhp3-process-narrative-authoring/SKILL.md \
-  https://okhp3.github.io/mermaid-diagram-bpmn/skills/okhp3-process-narrative-authoring/SKILL.md
+git clone --depth 1 https://github.com/OKHP3/mermaid-diagram-bpmn.git /tmp/bpmn-for-mermaid
+mkdir -p .claude/skills
+cp -R /tmp/bpmn-for-mermaid/skills/okhp3-visual-process-modeling .claude/skills/
 ```
 
-**Global install (all 15 skills):**
+Change `.claude/skills` to your agent's folder from the table below, and the skill name to any folder in [`skills/`](../skills).
 
-Download the ZIP from the [skills browser](https://okhp3.github.io/mermaid-diagram-bpmn/skills), then:
+### Where each agent looks
+
+These folders come from each vendor's documentation, read on December 30, 2026.
+
+| Agent | In a project | For every project | Source |
+|---|---|---|---|
+| Claude Code | `.claude/skills/` | `~/.claude/skills/` | [Claude Code docs](https://code.claude.com/docs/en/skills) |
+| OpenAI Codex | `.agents/skills/` | `~/.agents/skills/` | [OpenAI docs](https://learn.chatgpt.com/docs/build-skills) |
+| GitHub Copilot in VS Code | `.github/skills/` | `~/.copilot/skills/` | [VS Code docs](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference) |
+| Gemini CLI | `.gemini/skills/` or `.agents/skills/` | `~/.gemini/skills/` or `~/.agents/skills/` | [Gemini CLI docs](https://geminicli.com/docs/cli/skills/) |
+| Cursor | `.cursor/skills/` or `.agents/skills/` | `~/.cursor/skills/` or `~/.agents/skills/` | [Cursor docs](https://cursor.com/docs/skills) |
+
+A plain `skills/` folder at the project root is where this repository keeps its sources. None of the agents above lists it as a place it looks.
+
+### Check the install
+
+For `okhp3-visual-process-modeling`, run its validator on one of the repository's examples:
 
 ```bash
-unzip bp-skill-suite-v0.3.zip -d ~/.claude/skills/
+node .claude/skills/okhp3-visual-process-modeling/scripts/validate-bpmn-beta.mjs \
+  /tmp/bpmn-for-mermaid/app/examples/08-purchase-order-approval.mmd
 ```
 
-**Verify:** Start a Claude Code session and type "I need to document a business process". Claude should respond by activating `okhp3-process-intake-and-scope` and beginning the PIR intake form.
+It should print `bpmn-beta check: PASS`. Then start a new agent session and name the skill in your request.
 
 ---
 
-### OpenAI Codex CLI
+## Download from the browser
 
-Codex CLI reads skills from the `skills/` directory of your current project or from `~/.codex/skills/` globally.
+The [skills browser](https://okhp3.github.io/mermaid-diagram-bpmn/skills) offers lighter downloads. They are useful for reading and for skills you will use without their scripts.
 
-**Project-level install:**
-
-```bash
-mkdir -p skills/okhp3-process-narrative-authoring
-curl -o skills/okhp3-process-narrative-authoring/SKILL.md \
-  https://okhp3.github.io/mermaid-diagram-bpmn/skills/okhp3-process-narrative-authoring/SKILL.md
-```
-
-**Global install:**
-
-```bash
-mkdir -p ~/.codex/skills
-# Download each skill or extract the ZIP into ~/.codex/skills/
-```
-
-**Verify:** Run `codex` in your project directory and ask it to "capture the as-is process for purchase order approval". It should activate `okhp3-as-is-process-capture` and ask structured elicitation questions.
+- **Download the Suite** gives a ZIP with the 15 `SKILL.md` files, four worksheets, the context templates and the PNS template. It leaves out the scripts and most references. The ZIP already has a `skills/` folder inside, so extract it somewhere else and copy the folders inside `skills/` to your agent's folder. Extracting it straight into `~/.claude/skills/` would put the skills one level too deep.
+- **Guided intake** at [`/intake`](https://okhp3.github.io/mermaid-diagram-bpmn/intake) packages the five intake skills with their scripts, in the right folder for Claude Code, Codex or Copilot.
+- **Download SKILL.md** saves one skill's instructions and nothing else.
 
 ---
 
-### GitHub Copilot (VS Code)
+## Agents without a skills folder
 
-Copilot reads skills from `.github/skills/` in your repository or from the VS Code settings directory.
+Give the agent [`docs/guide/agents.md`](guide/agents.md) as an attachment or pasted text. It is a single page that teaches an agent to write and repair `bpmn-beta`. It doesn't carry the skills' scripts, so check the result in the [playground](https://okhp3.github.io/mermaid-diagram-bpmn/playground).
 
-**Repository install:**
-
-```bash
-mkdir -p .github/skills/okhp3-process-narrative-authoring
-curl -o .github/skills/okhp3-process-narrative-authoring/SKILL.md \
-  https://okhp3.github.io/mermaid-diagram-bpmn/skills/okhp3-process-narrative-authoring/SKILL.md
-```
-
-**Verify:** Open Copilot Chat and type "Help me document this process". Copilot should reference the skill name in its response and follow the structured intake procedure.
-
----
-
-### Gemini CLI
-
-Gemini CLI reads skills from the `skills/` directory of the current project.
-
-```bash
-mkdir -p skills/okhp3-visual-process-modeling
-curl -o skills/okhp3-visual-process-modeling/SKILL.md \
-  https://okhp3.github.io/mermaid-diagram-bpmn/skills/okhp3-visual-process-modeling/SKILL.md
-```
-
-**Verify:** Run `gemini` in your project and ask it to "generate a bpmn-beta diagram from this process narrative". It should activate `okhp3-visual-process-modeling` and follow the visual modeling procedure.
-
----
-
-### Cursor
-
-Cursor reads skills from `.cursorrules` or from a `skills/` directory depending on the Cursor version and Agent Skills extension installed. Check your Cursor Agent Skills extension documentation for the correct path.
-
-```bash
-# Most common path
-mkdir -p skills/okhp3-stakeholder-and-role-mapping
-curl -o skills/okhp3-stakeholder-and-role-mapping/SKILL.md \
-  https://okhp3.github.io/mermaid-diagram-bpmn/skills/okhp3-stakeholder-and-role-mapping/SKILL.md
-```
-
----
-
-### Manual installation (any platform)
-
-For any platform not listed above, or for testing:
-
-1. Download a SKILL.md file from the [skills browser](https://okhp3.github.io/mermaid-diagram-bpmn/skills) or via curl.
-2. Place it in whichever directory your agent runtime reads skills from.
-3. Restart the agent session.
-4. Verify by triggering a phrase that matches the skill's declared trigger conditions (listed on each skill's detail page).
+Some hosted agents take a skill as an upload. Perplexity, for example, [accepts a `.zip` with `SKILL.md` at its root](https://www.perplexity.ai/help-center/en/articles/13914413-how-to-use-computer-skills), up to 10 MB. Upload rules change, so check your host's own page. These uploads haven't been tested with this suite.
 
 ---
 
 ## Verifying a skill installed correctly
 
-A correctly installed skill activates automatically when the conversation matches its trigger conditions. You do not need to name the skill explicitly.
+An installed skill can activate on its own when your request fits its description. That is the agent's choice, so name the skill when you want to be sure.
 
 Signs a skill has activated:
 - The agent's response references the skill name or the output artifact (e.g. "I'll start with the Process Intake Record")
@@ -185,15 +120,15 @@ Download all 9 templates from the [skills browser](https://okhp3.github.io/merma
 
 **Skill not triggering**
 
-The trigger conditions are semantic, not keyword-matching. If the conversation does not match the trigger conditions declared in the SKILL.md `triggers` field, the skill will not activate. Try rephrasing your request to match the trigger descriptions listed on the [skill detail page](https://okhp3.github.io/mermaid-diagram-bpmn/skills). Alternatively, name the skill explicitly: "Use the okhp3-process-narrative-authoring skill to...".
+The agent compares your request with the skill's `description`. First check that the folder is one your agent reads. Then rephrase the request to match the description, or name the skill explicitly: "Use the okhp3-process-narrative-authoring skill to...".
 
 **SKILL.md parse error**
 
 If your agent runtime reports a parse error on a SKILL.md file, check that:
 - The YAML frontmatter delimiters (`---`) are present and correctly formatted
 - No tabs are used in the YAML block (spaces only)
-- The `version` field is a string (`"0.3.0"`) not a bare number (`0.3`)
-- All required frontmatter fields are present: `name`, `version`, `description`, `triggers`, `metadata`
+- `name` and `description` are present, and `name` matches the folder name
+- Values under `metadata` are strings, such as `"0.3.0"` and not `0.3`
 
 **Missing variable file reference**
 
