@@ -45,7 +45,7 @@ It is a companion to [The claim that outlived its correction](project-decisions-
 | Source group | Items | Read | Disposition |
 |---|---:|---|---|
 | Conversation messages | 10 | whole, except the first, which was returned cut short | retain decisions, compress the rest |
-| Planning documents written by three AI assistants | 3 | in part: the opening and the sections on syntax, validation and structure | test samples, compress |
+| Planning documents written by three AI assistants | 3 | whole, except one plan's list of color values | test samples, compress |
 | Reusable capture prompts | 2 | whole | catalog only |
 | Final build prompts | 2 | not available | unknown |
 
@@ -70,7 +70,7 @@ Turns are grouped, since the original isn't public.
 |---|---|---|---|---|---|---|---|
 | E001 | T001 | text | mixed | text-extracted | [Agent page](guide/agents.md), [ownership](skill-ownership.md) | Decisions and rationale | retain |
 | E002 | T002 | text | assistant | text-extracted | Commits `4986dac`, `a75d3f1`, `f9796be` | Finding 1 | retain |
-| E003 | T002 | code | assistant | text-extracted | [Validator](../skills/okhp3-visual-process-modeling/scripts/validate-bpmn-beta.mjs) | Findings 2 and 3 | retain |
+| E003 | T002 | code | assistant | text-extracted | [Validator](../skills/okhp3-visual-process-modeling/scripts/validate-bpmn-beta.mjs) | Findings 2, 3 and 5 | retain |
 | E004 | T002 | text | assistant | text-extracted | [Install guide](agent-skills-install.md) | Finding 4 | retain |
 | E005 | T003, T004 | text | mixed | text-extracted | Not needed | Superseded items | compress |
 
@@ -85,9 +85,10 @@ Turns are grouped, since the original isn't public.
 | Finding | Extracted value | Claim class | Source support |
 |---|---|---|---|
 | 1 | The planned skill lived five days; its job moved to `okhp3-visual-process-modeling` | stated | Commit history, E002 |
-| 2 | Two of three plans contained syntax the parser rejects | stated | Samples run December 30, E003 |
+| 2 | All three plans contained syntax the parser rejects | stated | Samples run December 30, E003 |
 | 3 | Six of twelve planned rules are now warnings and one isn't checked | stated | Cases run December 30, E003 |
 | 4 | The install guide named folders most agents don't read | stated | Vendor documentation read December 30, E004 |
+| 5 | Most of the May list of deferred features is now drawn or exchanged | stated | [Conformance](../app/docs/conformance.md) and test cases, E003 |
 
 ### Finding 1: the plan lasted five days, its reasoning didn't
 
@@ -109,8 +110,9 @@ The commit that deleted it is titled "Remove old API and mockup server artifacts
 | `gateway("...")@{ type: "exclusive" }` | Stops: not a statement | `xor id "Question?"` |
 | `message a --> b: "label"` | Stops: invalid flow | `a ~~> b: "label"` |
 | `event:message id "Label"` | Stops: not a statement | `intermediate:message id "Label"` |
+| `annotation id "Text"` | Stops: not a statement | `note id "Text"` |
 
-The first two came from a plan that described them as shipped in Mermaid 11.15. They weren't. `bpmn-beta` is this project's own plugin, and it targets Mermaid 13.
+The first two came from a plan that described them as shipped in Mermaid 11.15. They weren't. The third came from a second plan. The third plan listed 13 supported names, and 4 of them stop the parser: `annotation` and three `event:` forms, which the second plan also used. `bpmn-beta` is this project's own plugin, and it targets Mermaid 13.
 
 ### Finding 3: most planned errors became warnings
 
@@ -138,6 +140,24 @@ This is deliberate. [DEC-028](../app/docs/decisions.md) says mistakes in BPMN ar
 The guide told Claude Code, Codex, Gemini CLI and Cursor users to put skills in `skills/`. Their documentation names `.claude/skills/`, `.agents/skills/`, `.gemini/skills/` and `.cursor/skills/`. Only the Copilot folder was right. The app's own intake handoff already used the correct folders for Claude Code, Codex and Copilot, so the guide contradicted the product.
 
 The guide also installed `SKILL.md` alone. Every package in the suite has supporting files that its instructions point to, so a copy without them has instructions that lead nowhere. Copying the whole `okhp3-visual-process-modeling` folder to `.claude/skills/` and running its validator on the purchase order example passed.
+
+### Finding 5: most of the deferred list has been built
+
+One plan listed ten features to leave out. Six have arrived since. Data objects and data stores were two of the ten, and share a row here.
+
+| Deferred in May | Now |
+|---|---|
+| BPMN XML import and export | A skill opens and saves it. The site and the plugin don't (DEC-037) |
+| Boundary events | Drawn, `boundary:timer id "Name" on task` |
+| Multi-instance markers | Drawn, `parallel` or `sequential` on an activity |
+| Compensation | Drawn |
+| Data objects and data stores | Drawn, `data` and `store` |
+| Event sub-processes | Not supported; needs a decision first |
+| Transactions | Not supported; needs a decision first |
+| Lanes inside lanes | Not supported; stops with `NESTED_LANE` |
+| Executable semantics | Out of scope |
+
+[Conformance](../app/docs/conformance.md) is the current list.
 
 ## Decisions and rationale
 
@@ -188,7 +208,7 @@ The opening question now has a short answer. Mermaid doesn't pass instructions t
 ## Open questions and limits
 
 - The two final build prompts weren't available, so this extract relies on what they produced.
-- The planning documents were read in part. Other wrong samples may remain in the unread parts.
+- Only the plans' BPMN names and the samples above were run. Their theme samples were not.
 - The live site couldn't be opened from the review environment. Statements about downloads rest on the source that builds them.
 - The folders for Codex, Copilot, Gemini CLI and Cursor come from their documentation. None of those agents was run.
 
