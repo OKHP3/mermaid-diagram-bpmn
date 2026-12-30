@@ -324,6 +324,14 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
         'BPMN allows a default path only out of a choice or an activity. These are written as ordinary paths.',
         start.id,
       );
+    if (start && chooses)
+      for (const flow of sequence)
+        if (flow !== start && flow.source === node.id && flow.kind === 'default')
+          note(
+            'second-default',
+            'BPMN allows one default path out of a step. The first one is kept, and these are written as ordinary paths.',
+            flow.id,
+          );
     const attrs: Record<string, Value> = { id, name, default: start && chooses ? flowIds.get(start.id) : undefined };
 
     if (node.kind === 'gateway') {

@@ -103,14 +103,28 @@ describe('a file that a BPMN tool wrote', () => {
     expect(messages).toMatch(/laneSetX/);
   });
 
-  it('says when processes without a pool become one, and which names go', () => {
-    const { text, report } = importBpmn(wrap('<process id="P" name="Sales"><task id="a" name="Sell"/></process><process id="Q" name="Support"><task id="b" name="Help"/></process>'));
-    expect(text).toContain('task b "Help"');
-    const found = (code: string) => report.losses.find(loss => loss.code === code)?.items.map(({ name }) => name);
-    expect(found('processes-together')).toEqual(['Sales', 'Support']);
-    expect(found('process-name')).toEqual(['Sales', 'Support']);
+  it('keeps processes without a pool apart, with their names, there and back', () => {
+    const file = wrap('<process id="P" name="Sales"><task id="a" name="Sell"/></process><process id="Q" name="Support"><task id="b" name="Help"/></process>');
+    const { text, report } = importBpmn(file);
+    expect(text).toContain('pool p1 "Sales" {\n  task a "Sell"\n}\n\npool p2 "Support" {\n  task b "Help"\n}');
+    expect(validateBpmnBeta(text).errors).toEqual([]);
+    expect(report.losses.map(({ code, items }) => [code, items.map(({ name }) => name)])).toEqual([['pool-added', ['Sales', 'Support']]]);
+    const back = everyTag(parseXml(exportBpmn(text, { ids: report.ids }).xml)).filter(({ name }) => name === 'process');
+    expect(back.map(({ attrs, children }) => [attrs.get('name'), children.map(child => child.attrs.get('id'))])).toEqual([['Sales', ['a']], ['Support', ['b']]]);
+  });
+
+  it('names a process that the text has no place for, also when a step has the same name', () => {
+    const names = (body: string) => importBpmn(wrap(body)).report.losses.filter(({ code }) => code === 'process-name').flatMap(({ items }) => items.map(({ name }) => name));
+    expect(names('<collaboration id="C"><participant id="S" name="Company" processRef="P"/></collaboration><process id="P" name="Sales"><task id="a" name="Sales"/></process>')).toEqual(['Sales']);
     // The name of a process on its own is the title, so nothing is lost.
     expect(importBpmn(wrap('<process id="P" name="Sales"><task id="a" name="Sell"/></process>')).report.losses).toEqual([]);
+  });
+
+  it('writes no keyword as an id', () => {
+    const { text, report } = importBpmn(wrap('<process id="P"><startEvent id="start"/><task id="task" name="T"/><sequenceFlow id="f" sourceRef="start" targetRef="task"/></process>'));
+    expect(report.diagnostics.map(({ code }) => code)).not.toContain('KEYWORD_AS_ID');
+    expect(text).toContain('s1 --> t1');
+    expect(report.ids).toMatchObject({ s1: 'start', t1: 'task' });
   });
 
   it('ends when two processes call each other', () => {
@@ -174,6 +188,12 @@ describe('a file for another BPMN tool', () => {
     const { xml, report } = exportBpmn('bpmn-beta\ntask a "A"\ntask b "B"\na --> b\nclick a href "story.md#a" "Why"\n');
     expect(report.notes).toContainEqual(expect.objectContaining({ code: 'links', ids: ['a'] }));
     expect(xml).not.toContain('story.md');
+  });
+
+  it('says that a second default path is written as an ordinary one', () => {
+    const { xml, report } = exportBpmn('bpmn-beta\nxor g "Which?"\ntask a "A"\ntask b "B"\ng ==> a\ng ==> b\n');
+    expect(report.notes.find(({ code }) => code === 'second-default')?.ids).toHaveLength(1);
+    expect(everyTag(parseXml(xml)).filter(({ attrs }) => attrs.has('default'))).toHaveLength(1);
   });
 
   it('writes nothing for a text with an error', () => {

@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: f8e9697a09ef9bbdd3530687581be2f0ecc0dfbf6fc0807bf34858345102b112
- * code:    62f7d583bc4de62760875824bffb5cc4150c1acbedf2e2234ae9747e34c9b7a0
+ * sources: 264c277279b97b2babdd4f5344068d2ab8999417fa95330e0dca45a19d9ffb75
+ * code:    3466243427979ec1e884355dfd3f1c35c64726b0d3b7092cb1211a20e09b4fa9
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -5083,6 +5083,9 @@ function exportBpmn(source, options = {}) {
 			"complex"
 		].includes(node.subtype ?? "");
 		if (start && !chooses) note("default-not-allowed", "BPMN allows a default path only out of a choice or an activity. These are written as ordinary paths.", start.id);
+		if (start && chooses) {
+			for (const flow of sequence) if (flow !== start && flow.source === node.id && flow.kind === "default") note("second-default", "BPMN allows one default path out of a step. The first one is kept, and these are written as ordinary paths.", flow.id);
+		}
 		const attrs = {
 			id,
 			name,
@@ -5716,7 +5719,9 @@ var RESERVED = /* @__PURE__ */ new Set([
 	"accDescr",
 	"none",
 	"non-interrupting",
-	...Object.keys(EVENT_TRIGGERS)
+	"click",
+	...Object.keys(EVENT_TRIGGERS),
+	...Object.keys(KEYWORDS)
 ]);
 function importBpmn(source, options = {}) {
 	const root = parseXml(source);
@@ -6148,10 +6153,27 @@ function importBpmn(source, options = {}) {
 			node.lane = found.find((lane) => lane.refs.has(id)) ?? found.find((lane) => lane.shape && node.shape && lane.shape.plane === node.shape.plane && holds(lane.shape.bounds, node.shape.bounds));
 		}
 	}
+	/** The box around what a process draws, for a process that has no pool to say where it stands. */
+	const around = (members) => {
+		const drawn = members.flatMap(({ shape }) => shape ?? []);
+		if (!drawn.length) return void 0;
+		const { plane } = drawn[0];
+		const boxes = drawn.filter((shape) => shape.plane === plane).map(({ bounds }) => bounds);
+		const x = Math.min(...boxes.map((box) => box.x));
+		const y = Math.min(...boxes.map((box) => box.y));
+		return {
+			plane,
+			bounds: {
+				x,
+				y,
+				width: Math.max(...boxes.map((box) => box.x + box.width)) - x,
+				height: Math.max(...boxes.map((box) => box.y + box.height)) - y
+			}
+		};
+	};
 	/** Some tools hang the shape of a pool on its process. */
 	const poolShape = (participant, mine) => shapeOf(participant) ?? (mine && shapeOf(mine));
-	const top = newBlock();
-	/** Processes with contents that stand in no pool. The text has one place for all of them. */
+	/** Processes that stand in no pool. A participant says that the original has the pool and does not draw it. */
 	const loose = [];
 	const pools = [];
 	const poolOf = /* @__PURE__ */ new Map();
@@ -6168,9 +6190,13 @@ function importBpmn(source, options = {}) {
 			written.add(mine);
 		}
 		if (drawing && !poolShape(participant, mine) && mine && hasShapes(mine)) {
-			if (nameOf(participant)) lose("pool-not-drawn", "left-out", "pools that the original does not draw. What they hold stands outside every pool", participant);
-			readInto(top, mine, void 0, /* @__PURE__ */ new Set([mine]));
-			loose.push(mine);
+			const block = newBlock();
+			readInto(block, mine, void 0, /* @__PURE__ */ new Set([mine]));
+			loose.push({
+				el: mine,
+				block,
+				participant
+			});
 			continue;
 		}
 		if (drawing && !poolShape(participant, mine) && !(mine && mine.children.some((child) => MODEL.test(child.ns) && child.name !== "laneSet"))) {
@@ -6194,13 +6220,15 @@ function importBpmn(source, options = {}) {
 		pools.push(pool);
 		poolOf.set(participant.attrs.get("id") ?? "", pool);
 	}
-	pools.sort((a, b) => (a.shape?.plane ?? 0) - (b.shape?.plane ?? 0) || (a.shape?.bounds.y ?? 0) - (b.shape?.bounds.y ?? 0) || a.order - b.order);
 	const readTop = (el) => {
 		written.add(el);
 		use(el);
-		const before = top.nodes.length + top.lanes.length;
-		readInto(top, el, void 0, /* @__PURE__ */ new Set([el]));
-		if (top.nodes.length + top.lanes.length > before) loose.push(el);
+		const block = newBlock();
+		readInto(block, el, void 0, /* @__PURE__ */ new Set([el]));
+		loose.push({
+			el,
+			block
+		});
 		if (drawing && !hasShapes(el) && el.children.some((child) => Object.hasOwn(TASKS, child.name) || Object.hasOwn(EVENTS, child.name))) lose("hidden-process", "changed", "processes are in the file and not in its drawing. The text shows them", el);
 	};
 	processes.filter((el) => !written.has(el) && callers.get(el) !== 1).forEach((el) => {
@@ -6209,6 +6237,31 @@ function importBpmn(source, options = {}) {
 	processes.forEach((el) => {
 		if (!written.has(el)) readTop(el);
 	});
+	const full = loose.filter(({ block }) => block.nodes.length || block.lanes.length);
+	const top = full.length === 1 ? full[0].block : newBlock();
+	for (const { el, block, participant } of loose) {
+		if (full.length > 1 && (block.nodes.length || block.lanes.length)) {
+			const label = participant && nameOf(participant) || nameOf(el) || "Process";
+			const pool = {
+				el: participant ?? {
+					...el,
+					attrs: /* @__PURE__ */ new Map()
+				},
+				id: "",
+				label,
+				shape: around(block.nodes),
+				block,
+				order: orderOf.get(el)
+			};
+			pools.push(pool);
+			if (participant) poolOf.set(participant.attrs.get("id") ?? "", pool);
+			lose("pool-added", "changed", "processes stand in no pool. The text puts a pool around each", el, label);
+			continue;
+		}
+		if (participant && nameOf(participant)) lose("pool-not-drawn", "left-out", "pools that the original does not draw. What they hold stands outside every pool", participant);
+		if (block !== top) top.flows.push(...block.flows);
+	}
+	pools.sort((a, b) => (a.shape?.plane ?? 0) - (b.shape?.plane ?? 0) || (a.shape?.bounds.y ?? 0) - (b.shape?.bounds.y ?? 0) || a.order - b.order);
 	for (const entry of collaborations) readArtifacts(top, entry);
 	for (const node of [...top.nodes]) {
 		if (parentOf.get(node.el)?.name !== "collaboration" || !node.shape) continue;
@@ -6536,12 +6589,11 @@ function importBpmn(source, options = {}) {
 		}
 	};
 	sweep(root);
-	if (loose.length > 1) for (const el of loose) lose("processes-together", "changed", "processes stand in no pool. The text holds their steps as one process", el);
+	const calls = allNodes.filter(({ word }) => /^call(:|$)/.test(word));
 	const said = /* @__PURE__ */ new Set([
 		title,
 		frameLabel,
-		...pools.map(({ label }) => label),
-		...allNodes.map(({ label }) => label)
+		...[...pools, ...calls].map(({ label }) => label)
 	]);
 	for (const el of processes) if (nameOf(el) && !said.has(nameOf(el))) lose("process-name", "left-out", "names of processes that no pool, call or title has", el);
 	if (planes > 1) lose("several-diagrams", "changed", `the file has ${planes} drawings. The text holds everything in one`, root);

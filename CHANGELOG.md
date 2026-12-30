@@ -21,6 +21,15 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   around it goes on as if there were one (`OUTCOME_NOT_USED`), or when only some of those ends have a name
   (`OUTCOME_NOT_NAMED`). The npm package has no such advice, as before.
 
+### Fixed
+
+- **Opening and saving BPMN 2.0 files** with `bpmn-exchange.mjs`, in `okhp3-visual-process-modeling`. The npm package
+  is not affected.
+  - Several processes that stand in no pool each get a pool with their name. They became one process without a name.
+  - The report names a process whose name is found only on a step.
+  - A second default path out of one step is named in the report. It became an ordinary path in silence.
+  - An id in the file that is a keyword of the language, such as `start`, is written as a new one.
+
 ---
 
 ## [0.3.0] - 2026-12-29

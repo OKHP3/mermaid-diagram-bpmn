@@ -7,7 +7,7 @@
  * either carried into the text or counted in the report, also those this code has never heard of.
  */
 
-import { EVENT_TRIGGERS, WORD_PATTERN } from '../bpmn-parser';
+import { EVENT_TRIGGERS, KEYWORDS, WORD_PATTERN } from '../bpmn-parser';
 import type { EventTrigger } from '../bpmn-db';
 import { analyze } from '../bpmn-analyze';
 import type { XmlElement } from './xml';
@@ -327,7 +327,9 @@ const RESERVED = new Set([
   'accDescr',
   'none',
   'non-interrupting',
+  'click',
   ...Object.keys(EVENT_TRIGGERS),
+  ...Object.keys(KEYWORDS),
 ]);
 
 // ── Import ────────────────────────────────────────────────────────────────────
@@ -854,12 +856,24 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
 
   // ── Pools and processes ─────────────────────────────────────────────────────
 
+  /** The box around what a process draws, for a process that has no pool to say where it stands. */
+  const around = (members: Node[]): Shape | undefined => {
+    const drawn = members.flatMap(({ shape }) => shape ?? []);
+    if (!drawn.length) return undefined;
+    const { plane } = drawn[0];
+    const boxes = drawn.filter(shape => shape.plane === plane).map(({ bounds }) => bounds);
+    const x = Math.min(...boxes.map(box => box.x));
+    const y = Math.min(...boxes.map(box => box.y));
+    const width = Math.max(...boxes.map(box => box.x + box.width)) - x;
+    const height = Math.max(...boxes.map(box => box.y + box.height)) - y;
+    return { plane, bounds: { x, y, width, height } };
+  };
+
   /** Some tools hang the shape of a pool on its process. */
   const poolShape = (participant: XmlElement, mine?: XmlElement) => shapeOf(participant) ?? (mine && shapeOf(mine));
 
-  const top = newBlock();
-  /** Processes with contents that stand in no pool. The text has one place for all of them. */
-  const loose: XmlElement[] = [];
+  /** Processes that stand in no pool. A participant says that the original has the pool and does not draw it. */
+  const loose: { el: XmlElement; block: Block; participant?: XmlElement }[] = [];
   const pools: Pool[] = [];
   const poolOf = new Map<string, Pool>();
   const hasShapes = (el: XmlElement): boolean =>
@@ -885,15 +899,9 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
       written.add(mine);
     }
     if (drawing && !poolShape(participant, mine) && mine && hasShapes(mine)) {
-      if (nameOf(participant))
-        lose(
-          'pool-not-drawn',
-          'left-out',
-          'pools that the original does not draw. What they hold stands outside every pool',
-          participant,
-        );
-      readInto(top, mine, undefined, new Set([mine]));
-      loose.push(mine);
+      const block = newBlock();
+      readInto(block, mine, undefined, new Set([mine]));
+      loose.push({ el: mine, block, participant });
       continue;
     }
     if (
@@ -933,19 +941,12 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     pools.push(pool);
     poolOf.set(participant.attrs.get('id') ?? '', pool);
   }
-  pools.sort(
-    (a, b) =>
-      (a.shape?.plane ?? 0) - (b.shape?.plane ?? 0) ||
-      (a.shape?.bounds.y ?? 0) - (b.shape?.bounds.y ?? 0) ||
-      a.order - b.order,
-  );
-
   const readTop = (el: XmlElement) => {
     written.add(el);
     use(el);
-    const before = top.nodes.length + top.lanes.length;
-    readInto(top, el, undefined, new Set([el]));
-    if (top.nodes.length + top.lanes.length > before) loose.push(el);
+    const block = newBlock();
+    readInto(block, el, undefined, new Set([el]));
+    loose.push({ el, block });
     if (
       drawing &&
       !hasShapes(el) &&
@@ -963,6 +964,41 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
   processes.forEach(el => {
     if (!written.has(el)) readTop(el);
   });
+  // One process can stand outside every pool. Several would become one, so each gets a pool with its name.
+  const full = loose.filter(({ block }) => block.nodes.length || block.lanes.length);
+  const top = full.length === 1 ? full[0].block : newBlock();
+  for (const { el, block, participant } of loose) {
+    if (full.length > 1 && (block.nodes.length || block.lanes.length)) {
+      const label = (participant && nameOf(participant)) || nameOf(el) || 'Process';
+      const pool: Pool = {
+        // Without the id of the process, which is not the id of a pool.
+        el: participant ?? { ...el, attrs: new Map() },
+        id: '',
+        label,
+        shape: around(block.nodes),
+        block,
+        order: orderOf.get(el)!,
+      };
+      pools.push(pool);
+      if (participant) poolOf.set(participant.attrs.get('id') ?? '', pool);
+      lose('pool-added', 'changed', 'processes stand in no pool. The text puts a pool around each', el, label);
+      continue;
+    }
+    if (participant && nameOf(participant))
+      lose(
+        'pool-not-drawn',
+        'left-out',
+        'pools that the original does not draw. What they hold stands outside every pool',
+        participant,
+      );
+    if (block !== top) top.flows.push(...block.flows);
+  }
+  pools.sort(
+    (a, b) =>
+      (a.shape?.plane ?? 0) - (b.shape?.plane ?? 0) ||
+      (a.shape?.bounds.y ?? 0) - (b.shape?.bounds.y ?? 0) ||
+      a.order - b.order,
+  );
   for (const entry of collaborations) {
     readArtifacts(top, entry);
   }
@@ -1401,15 +1437,8 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     }
   };
   sweep(root);
-  if (loose.length > 1)
-    for (const el of loose)
-      lose(
-        'processes-together',
-        'changed',
-        'processes stand in no pool. The text holds their steps as one process',
-        el,
-      );
-  const said = new Set([title, frameLabel, ...pools.map(({ label }) => label), ...allNodes.map(({ label }) => label)]);
+  const calls = allNodes.filter(({ word }) => /^call(:|$)/.test(word));
+  const said = new Set([title, frameLabel, ...[...pools, ...calls].map(({ label }) => label)]);
   for (const el of processes)
     if (nameOf(el) && !said.has(nameOf(el)))
       lose('process-name', 'left-out', 'names of processes that no pool, call or title has', el);
