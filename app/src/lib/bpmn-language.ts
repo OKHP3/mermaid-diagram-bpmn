@@ -9,7 +9,8 @@
 import type { DiagramPlugin } from 'mermaid';
 import { analyze } from './bpmn-analyze.js';
 import { DETECTOR_KEY } from './bpmn-detector.js';
-import { activityName, isActivity } from './bpmn-db.js';
+import { LINK_TARGETS } from './bpmn-links.js';
+import { activityName, isActivity, isStep } from './bpmn-db.js';
 import { ACTIVITY_MARKERS, DATA_ROLES, EVENT_TRIGGERS, GLOBAL_TASK_TYPES, KEYWORDS, TASK_TYPES, WORD_PATTERN } from './bpmn-parser.js';
 import type { BpmnGroup, BpmnLane, BpmnNode, BpmnPool, EventTrigger, TokenKind } from './bpmn-parser.js';
 
@@ -164,6 +165,9 @@ const DOCS: Readonly<Record<string, string>> = {
   task: 'An activity. A type after the colon sets its marker: `task:user`.',
   subprocess: 'A sub-process. With a `{ }` block it holds its own flow, and lanes if it needs them; without one, the contents are in another diagram.',
   view: 'Draws a sub-process or call folded (`collapsed`) or open (`expanded`). Its contents stay in the text and are still checked.',
+  click: 'Links an event, an activity or a gateway to a page: `click t1 href "stories.md#t1" "Why this step"`. The words at the end are a tooltip.',
+  href: 'The address: http, https, mailto or relative.',
+  _self: 'Opens in the same window.', _blank: 'Opens in a new tab.', _parent: 'Opens in the frame around this one.', _top: 'Opens in the whole window.',
   call: 'Call activity: runs a process that is defined elsewhere. `call:user` runs a task that is.',
   loop: 'The activity repeats until it is done.',
   parallel: 'The activity runs once for each item, all at the same time.',
@@ -283,9 +287,12 @@ function completions(probe: Probe, { text, result }: Doc): CompletionItem[] {
     return matching(words.map(word => item(word, 'constant', undefined, typeDoc(word))));
   }
   if (head === '') {
-    const words = [...Object.keys(KEYWORDS).filter(word => !word.startsWith('data-')), 'title', 'accTitle', 'accDescr'];
+    const words = [...Object.keys(KEYWORDS).filter(word => !word.startsWith('data-')), 'click', 'title', 'accTitle', 'accDescr'];
     return matching([...words.map(word => item(word, 'keyword', undefined, DOCS[word])), ...ids(), ...poolIds()]);
   }
+  if (head === 'click') return matching(ids(isStep));
+  if (/^click\s+\S+$/.test(head) && nodes.some(node => node.id === head.slice(5).trim() && isStep(node))) return matching([item('href', 'keyword', undefined, DOCS.href)]);
+  if (/^click\s+\S+\s+(href\s*)?""\s*""$/.test(head)) return matching(LINK_TARGETS.map(word => item(word, 'constant', undefined, DOCS[word])));
   const arrow = AFTER_FLOW.exec(head);
   if (arrow) return matching([...ids(), ...(/^(~~|-\.)/.test(arrow[0]) ? poolIds() : [])]);
   if (/^boundary\b/.test(head)) {

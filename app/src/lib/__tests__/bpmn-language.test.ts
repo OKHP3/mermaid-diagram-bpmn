@@ -94,6 +94,18 @@ describe('completion', () => {
     expect(['credit@^', 'credit@{ ^', 'credit@{ ^ }', 'credit@{ view: ^'].map(insert)).toEqual(['{ view: collapsed }', 'view: collapsed }', 'view: collapsed', 'collapsed }']);
   });
 
+  it('offers what fits in a link', () => {
+    const source = `${HEAD}data d1 "Form"\n`;
+    expect(complete(`${source}cl^`)).toEqual(['click']);
+    expect(complete(`${source}click ^`)).toEqual(['s1', 't1', 'e1']);
+    expect(complete(`${source}click t1 ^`)).toEqual(['href']);
+    expect(complete(`${source}click d1 ^`)).toEqual([]);
+    expect(complete(`${source}click t1 href "#t^`)).toEqual([]);
+    expect(complete(`${source}click t1 href "#t1" "Why" ^`)).toEqual(['_self', '_blank', '_parent', '_top']);
+    // `click` is an id where a flow starts.
+    expect(complete(`${source}task click "Click"\nclick --> ^`)).toContain('t1');
+  });
+
   it('offers only the header before there is one', () => {
     for (const source of ['^', 'bpm^', '---\ntitle: x\n---\n^', '%% note\n^']) {
       expect(complete(source), source).toEqual(['bpmn-beta']);
@@ -108,6 +120,10 @@ describe('hover', () => {
     expect(hover(`${HEAD}end:term^inate z`)).toBe('Terminate trigger. Allowed on: end.');
     expect(hover(`${HEAD}s1 =^=> t1`)).toContain('Default sequence flow');
     expect(hover(`${HEAD}s1 --> t^1`)).toBe('**User task**: Review\n\nDeclared on line 4 of the diagram.');
+    expect(hover(`${HEAD}cl^ick t1 href "#t1"`)).toContain('Links an event');
+    expect(hover(`${HEAD}click t1 hr^ef "#t1" _blank`)).toContain('The address');
+    expect(hover(`${HEAD}click t1 href "#t1" _bl^ank`)).toContain('new tab');
+    expect(hover(`${HEAD}click t^1 href "#t1"`)).toContain('**User task**: Review');
     expect(hover(`${HEAD}s1 --> no^pe`)).toBe('`nope` is not declared.');
   });
 });

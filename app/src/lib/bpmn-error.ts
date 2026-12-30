@@ -34,6 +34,8 @@ export type ParseErrorCode =
   | 'NESTED_TOO_DEEP'           // more levels of blocks than a drawing can show
   | 'MESSAGE_FLOW_INSIDE_BLOCK' // ~~> flow inside a pool or lane block
   | 'INVALID_VIEW'              // `id@{ ... }` that is malformed or names nothing that was declared
+  | 'INVALID_LINK'              // a `click` line that is malformed or names no step
+  | 'LINK_REFUSED'              // warning: an address that is not safe to follow, left out
   | 'NOTHING_TO_FOLD'           // warning: a view for an element without contents
   | 'DIRECTION_IGNORED'         // warning: only left-to-right is drawn
   | 'UNCLOSED_DIRECTIVE'        // warning: `%%{` with no `}%%`, read as a comment

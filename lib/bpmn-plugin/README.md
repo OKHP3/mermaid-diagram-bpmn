@@ -122,6 +122,7 @@ console.log(stepsText(bpmnSteps(source, { depth: 1 })));
 
 The steps use fixed English phrases and your own labels. A folded sub-process is one step, and an open one has its
 steps inside. `depth` and `focus` work as they do for the drawing. Groups and the type of a task are left out.
+A step with a link carries it as `step.link`, with an address that is safe to follow.
 
 ### On the command line, and in CI
 
@@ -223,6 +224,7 @@ Colors come from the Mermaid theme, from the same variables as flowcharts. Every
 | Other activities | `subprocess`, `subprocess sp1 "Name" { ... }`, `call`, `call:user` |
 | Lanes inside sub-processes and calls | Since 0.3.0. Use `lane` blocks inside the activity for the roles within it |
 | Levels of detail | Since 0.3.0. `sp1@{ view: collapsed }` draws a sub-process folded. Its contents stay in the text and are still checked |
+| Links | After 0.3.0. `click t1 href "stories.md#t1" "Why this step"` opens a page from an event, an activity or a gateway, and from its numbered step |
 | Repeated work and undoing | A word after the label: `task:user t1 "Check Each Line" parallel`, or `sequential`, `loop`, `compensation` |
 | Gateways | `xor`, `and`, `or`, `event-gateway`, `complex` |
 | Data and notes | `data`, `store`, `note`, `group g1 "Name" { ... }` |

@@ -14,9 +14,11 @@
 
 import { activityName, cornerMarker, edgeMarkers, isActivity } from './bpmn-db';
 import type { BpmnDb, BpmnFlow, BpmnNode, BpmnView, EdgeMarker } from './bpmn-db';
+import { linkText } from './bpmn-links';
+import type { BpmnLink } from './bpmn-links';
 import { conditionsOf } from './bpmn-layout';
 import type { BpmnLayout, BpmnLayoutEdge, BpmnLayoutNode, LabelBox, Point } from './bpmn-layout';
-import { BASE_FONT_SIZE, EDGE_MARKER, EDGE_MARKER_GAP, EVENT_INNER_RADIUS, LINE_HEIGHT, TASK_MARKER_OFFSET, TASK_RX } from './bpmn-shapes';
+import { BASE_FONT_SIZE, EDGE_MARKER, EDGE_MARKER_GAP, EVENT_INNER_RADIUS, LINE_HEIGHT, TASK_MARKER_OFFSET, TASK_RX, linkControl } from './bpmn-shapes';
 import { approximateWidth } from './bpmn-text';
 
 // ── Paint ─────────────────────────────────────────────────────────────────────
@@ -31,6 +33,8 @@ export interface Paint {
   dash?: string;
   round?: boolean;
   opacity?: number;
+  /** Not seen, but a pointer hits it. */
+  hit?: boolean;
 }
 
 const flow = (dash?: string): Paint => ({ fill: 'none', stroke: 'line', width: 1.6, dash, round: true });
@@ -57,6 +61,8 @@ export const PAINT: Readonly<Record<string, Paint>> = {
   'bpmn-marker-filled': { fill: 'ink', stroke: 'ink', width: 1.3, round: true },
   'bpmn-marker-cut': { fill: 'none', stroke: 'node', width: 1.3, round: true },
   'bpmn-subprocess-marker': { fill: 'none', stroke: 'ink', width: 1.4, round: true },
+  'bpmn-link-target': { fill: 'none', hit: true },
+  'bpmn-link-box': { fill: 'node', stroke: 'border', width: 1.3 },
   'bpmn-data': { fill: 'node', stroke: 'border', width: 1.6, round: true },
   'bpmn-annotation': { fill: 'none', stroke: 'line', width: 1.6 },
   'bpmn-flow-sequence': flow(),
@@ -97,12 +103,15 @@ export type Prim =
   | { tag: 'text'; cls: string; lines: TextLine[]; size: number; anchor: 'start' | 'middle' | 'end'; bold?: boolean; turn?: Point };
 
 export interface SceneItem {
-  kind: 'title' | 'pool' | 'lane' | 'group' | 'flow' | 'node';
+  /** A `link` is the mark on a sub-process with contents, where a click on the box opens the box. */
+  kind: 'title' | 'pool' | 'lane' | 'group' | 'flow' | 'node' | 'link';
   id: string;
   /** What a screen reader says for this item. */
   name: string;
   /** How a sub-process or call with contents is drawn. Without contents there is nothing to open. */
   view?: BpmnView;
+  /** The page that a click opens. The name of a shape that is a link is underlined, as links are in text. */
+  link?: BpmnLink;
   prims: Prim[];
 }
 
@@ -367,6 +376,16 @@ function drawNode(node: BpmnNode, box: BpmnLayoutNode, k: number): Prim[] {
   return out;
 }
 
+/** An arrow that leaves its box, for a link that cannot be the shape itself. */
+function drawLinkMark(box: BpmnLayoutNode, k: number): Prim[] {
+  const { target, box: frame, x, y, arrow } = linkControl(box.x - box.width / 2, box.y - box.height / 2, k);
+  return [
+    { tag: 'rect', cls: 'bpmn-link-target', ...target },
+    { tag: 'rect', cls: 'bpmn-link-box', ...frame, rx: 3 * k },
+    ...arrow.map(points => lineAt('bpmn-subprocess-marker', x, y, k, points)),
+  ];
+}
+
 // ── Connectors ────────────────────────────────────────────────────────────────
 
 const unit = (a: Point, b: Point): Point => {
@@ -485,7 +504,12 @@ export function buildScene(db: BpmnDb, layout: BpmnLayout, fontSize = BASE_FONT_
     for (const riding of [false, true]) {
       for (const box of boxes) {
         const node = nodes.get(box.id)!;
-        if ((node.attachedTo !== undefined) === riding) items.push({ kind: 'node', id: node.id, name: nodeName(node), view: viewOf(node), prims: drawNode(node, box, k) });
+        if ((node.attachedTo !== undefined) !== riding) continue;
+        const { id, link } = node;
+        const item: SceneItem = { kind: 'node', id, name: nodeName(node), view: viewOf(node), prims: drawNode(node, box, k) };
+        if (!link) items.push(item);
+        else if (item.view) items.push(item, { kind: 'link', id, name: `${linkText(link)}: ${labels.get(id)?.trim() || id}`, link, prims: drawLinkMark(box, k) });
+        else items.push({ ...item, link });
       }
     }
     // Flow labels last, so no line runs over them.

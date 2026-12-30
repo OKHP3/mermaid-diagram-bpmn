@@ -6,7 +6,7 @@ compatibility: "The worksheets and manual review need no special runtime. Run th
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.5.0"
+  version: "0.6.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Diagram readiness, view selection and Mermaid-native bpmn-beta models derived from a Process Narrative Specification."
@@ -176,6 +176,7 @@ Rules:
 - Each element is declared once as `keyword[:type] id "label"`; flows connect ids
 - `pool id "Label" { }` holds lanes; `lane id "Label" { }` stands inside a pool or a sub-process
 - `id@{ view: collapsed }` folds a sub-process that has contents, for readers who need only the stages (plugin versions after 0.2.0)
+- `click id href "address" "Why this step"` links an event, an activity or a gateway to a page that exists (plugin versions after 0.3.0)
 - A pool without braces is a participant whose process is not shown
 - `~~>` goes between pools, outside every block, and never touches a gateway
 - `==>` belongs on an `xor`, `or` or `complex` gateway, or on an activity, that has other outgoing flows
@@ -242,6 +243,8 @@ Load on demand:
 Maintainers can run `pnpm run eval:run` at the root of the BPMN for Mermaid repository. Its [traceability suite](https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/evals/bpmn-traceability) checks that each diagram parses and that each event, task, sub-process, call activity and gateway has a `pns:` trace comment on the preceding line. One fixture should pass and one should fail.
 
 The development cases in `evals/evals.json` cover a supported BPMN view, disputed responsibility and a separate sequence view. Task quality and skill uplift remain unmeasured.
+
+Version 0.6.0 adds links from an element to the page behind it, in the syntax reference and in the reader. Diagrams without links read the same. Classified minor per the versioning table.
 
 Version 0.5.0 adds the diagram readiness checklist and diagram type picker. The BPMN syntax and validation rules are unchanged.
 
