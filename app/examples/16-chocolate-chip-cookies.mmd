@@ -1,0 +1,355 @@
+bpmn-beta
+title Chocolate chip cookies
+accTitle: Chocolate chip cookies, from craving to crumbs
+accDescr: A household buys the ingredients, makes the cookies, shares them out and enjoys them. If the craving is still there, it starts again. Each phase opens three more times, down to single actions.
+
+%% The baking follows a published recipe, in our own words. Those steps link to the recipe in the guide.
+%% Every other step is made up for this example. See docs/guide/cookies.md.
+
+%% Level 1: the whole process, as four phases. Everything else is inside one of them.
+start o1 "Craving strikes"
+subprocess buy "Procure the ingredients" {
+  %% Level 2: inside a phase, with a lane for each role
+  lane planner "Baker" {
+    start b1
+    subprocess pantry "Check the pantry" {
+      %% Level 3: inside a step
+      start p1
+      task:manual p2 "Read the ingredient list"
+      subprocess count "Check each ingredient" sequential {
+        %% Level 4: single actions
+        start c1
+        task:manual c2 "Find it in the kitchen"
+        task:manual c3 "Check the best-by date"
+        xor c4 "Fresh, and enough of it?"
+        task:manual c5 "Write it on the shopping list"
+        end c6
+        c1 --> c2 --> c3 --> c4
+        c4 --> c6: "yes"
+        c4 ==> c5: "no"
+        c5 --> c6
+      }
+      task:manual p3 "Read the list back"
+      end p4
+      p1 --> p2 --> count --> p3 --> p4
+    }
+    xor b2 "Anything on the list?"
+    end b3 "Ingredients in the house"
+  }
+  lane shopper "Shopper" {
+    subprocess shop "Buy what's missing" {
+      start s1
+      task:manual s2 "Go to the store"
+      subprocess pick "Pick up each item" sequential {
+        start i1
+        task:manual i2 "Find the shelf"
+        xor i3 "In stock?"
+        task:manual i4 "Choose a substitute"
+        task:manual i5 "Check the size and the date"
+        task:manual i6 "Put it in the cart"
+        end i7
+        i1 --> i2 --> i3
+        i3 --> i5: "yes"
+        i3 ==> i4: "no"
+        i4 --> i5 --> i6 --> i7
+      }
+      task:user s3 "Pay at the checkout"
+      task:manual s4 "Carry it home"
+      end s5
+      s1 --> s2 --> pick --> s3 --> s4 --> s5
+    }
+  }
+  b1 --> pantry --> b2
+  b2 --> shop: "yes"
+  b2 ==> b3: "no"
+  shop --> b3
+}
+subprocess make "Make the cookies" {
+  lane baker "Baker" {
+    start m1
+    task:manual m2 "Set the oven to 375°F"
+    and m3
+    subprocess dough "Make the dough" {
+      start d1
+      task:manual d2 "Measure the ingredients"
+      subprocess dry "Combine the dry ingredients" {
+        start f1
+        task:manual f2 "Put 2 1/4 cups of flour in a small bowl"
+        xor f3 "Using nuts?"
+        task:manual f4 "Add 1 to 2 more tablespoons of flour"
+        task:manual f5 "Add 1 teaspoon each of baking soda and salt"
+        task:manual f6 "Stir until combined"
+        end f7
+        f1 --> f2 --> f3
+        f3 --> f5: "yes"
+        f3 ==> f4: "no"
+        f4 --> f5 --> f6 --> f7
+      }
+      subprocess wet "Beat the butter, sugars and eggs" {
+        start w1
+        task:manual w2 "Put 1 cup of soft butter in a large bowl"
+        task:manual w3 "Add 3/4 cup of each sugar and 1 teaspoon of vanilla"
+        task:manual w4 "Beat until creamy"
+        xor w5
+        task:manual w6 "Add one egg"
+        task:manual w7 "Beat well"
+        xor w8 "Both eggs in?"
+        end w9
+        w1 --> w2 --> w3 --> w4 --> w5 --> w6 --> w7 --> w8
+        w8 --> w9: "yes"
+        w8 ==> w5: "no"
+      }
+      task:manual d3 "Beat in the flour mixture a little at a time"
+      task:manual d4 "Stir in 2 cups of chocolate morsels, and any nuts"
+      end d5
+      d1 --> d2 --> dry --> wet --> d3 --> d4 --> d5
+    }
+    and m4
+    subprocess trays "Bake it, sheet by sheet" {
+      start t1
+      xor t2
+      subprocess scoop "Fill a baking sheet" {
+        start g1
+        task:manual g2 "Take a sheet, and don't grease it"
+        xor g3
+        task:manual g4 "Scoop a rounded tablespoon of dough"
+        task:manual g5 "Drop it with space around it"
+        xor g6 "Sheet full, or dough gone?"
+        end g7
+        g1 --> g2 --> g3 --> g4 --> g5 --> g6
+        g6 --> g7: "yes"
+        g6 ==> g3: "no"
+      }
+      subprocess golden "Bake until golden brown" {
+        start h1
+        task:manual h2 "Put the sheet in the oven"
+        intermediate:timer h3 "9 minutes pass"
+        xor h4
+        task:manual h5 "Look at the color"
+        xor h6 "Golden brown, or 11 minutes up?"
+        intermediate:timer h7 "1 minute passes"
+        task:manual h8 "Take the sheet out"
+        end h9
+        h1 --> h2 --> h3 --> h4 --> h5 --> h6
+        h6 --> h8: "yes"
+        h6 ==> h7: "no"
+        h7 --> h4
+        h8 --> h9
+      }
+      intermediate:timer t3 "2 minutes pass"
+      task:manual t4 "Move the cookies to a wire rack"
+      xor t5 "Dough left?"
+      intermediate:conditional t6 "Cookies are completely cool"
+      end t7
+      t1 --> t2 --> scoop --> golden --> t3 --> t4 --> t5
+      t5 --> t2: "yes"
+      t5 ==> t6: "no"
+      t6 --> t7
+    }
+    end m5 "Cookies ready"
+  }
+  lane oven "Oven" {
+    task:service m6 "Heat up to 375°F"
+  }
+  m1 --> m2 --> m3
+  m3 --> dough --> m4
+  m3 --> m6 --> m4
+  m4 --> trays --> m5
+}
+subprocess share "Distribute the cookies" {
+  lane packer "Baker" {
+    start a1
+    subprocess divide "Divide the cookies" {
+      start v1
+      task:manual v2 "Count the cookies"
+      task:manual v3 "List the friends who get some"
+      subprocess portions "Work out the shares" {
+        start x1
+        task:manual x2 "Set the house share aside"
+        xor x3
+        task:manual x4 "Divide the rest by the number of friends"
+        xor x5 "At least 3 each?"
+        task:manual x6 "Take a name off the list"
+        end x7
+        x1 --> x2 --> x3 --> x4 --> x5
+        x5 --> x7: "yes"
+        x5 ==> x6: "no"
+        x6 --> x3
+      }
+      end v4
+      v1 --> v2 --> v3 --> portions --> v4
+    }
+    and a2
+    task:manual a3 "Fill the cookie jar"
+    subprocess pack "Pack a box for each friend" sequential {
+      start k1
+      task:manual k2 "Line the box with paper"
+      task:manual k3 "Stack the cookies in layers"
+      subprocess tag "Label the box" {
+        start l1
+        task:manual l2 "Write the friend's name"
+        task:manual l3 "List the wheat, milk, egg and any nuts"
+        task:manual l4 "Copy the allergens from the morsel bag"
+        task:manual l5 "Add the baking date"
+        end l6
+        l1 --> l2 --> l3 --> l4 --> l5 --> l6
+      }
+      end k4
+      k1 --> k2 --> k3 --> tag --> k4
+    }
+    and a4
+    end a5 "Everyone has cookies"
+  }
+  lane runner "Delivery driver" {
+    subprocess deliver "Deliver the boxes" {
+      start r1
+      task:manual r2 "Plan the route"
+      subprocess drop "Hand over each box" sequential {
+        start n1
+        task:manual n2 "Ring the doorbell"
+        event-gateway n3
+        intermediate:message n4 "Friend answers"
+        intermediate:timer n5 "2 minutes pass"
+        task:manual n6 "Hand over the box"
+        task:manual n7 "Leave the box with a note"
+        end n8
+        n1 --> n2 --> n3
+        n3 --> n4 --> n6 --> n8
+        n3 --> n5 --> n7 --> n8
+      }
+      task:manual r3 "Drive home"
+      end r4
+      r1 --> r2 --> drop --> r3 --> r4
+    }
+  }
+  a1 --> divide --> a2
+  a2 --> a3 --> a4
+  a2 --> pack --> deliver --> a4
+  a4 --> a5
+}
+subprocess enjoy "Enjoy the cookies" {
+  lane host "Host" {
+    start e1
+    subprocess serve "Serve the cookies" {
+      start q1
+      task:manual q2 "Put cookies on a plate"
+      subprocess drinks "Pour each drink" sequential {
+        start j1
+        task:manual j2 "Ask what they'd like"
+        xor j3 "Milk?"
+        task:manual j4 "Pour cold milk"
+        task:manual j5 "Pour a coffee"
+        end j6
+        j1 --> j2 --> j3
+        j3 --> j4: "yes"
+        j3 ==> j5: "no"
+        j4 --> j6
+        j5 --> j6
+      }
+      task:manual q3 "Call everyone to the table"
+      end q4
+      q1 --> q2 --> drinks --> q3 --> q4
+    }
+    subprocess tidy "Put the rest away" {
+      start y1
+      xor y2 "Any cookies left?"
+      subprocess keep "Store the leftovers" {
+        start z1
+        task:manual z2 "Put them in an airtight container"
+        task:manual z3 "Write the date on the lid"
+        task:manual z4 "Hide it on the top shelf"
+        end z5
+        z1 --> z2 --> z3 --> z4 --> z5
+      }
+      task:manual y3 "Wash the plates"
+      end y4
+      y1 --> y2
+      y2 --> keep: "yes"
+      y2 ==> y3: "no"
+      keep --> y3 --> y4
+    }
+    end e2 "Kitchen is clean"
+  }
+  lane eater "Cookie fan" {
+    subprocess savor "Eat a cookie" loop {
+      start u1
+      task:manual u2 "Pick the biggest one"
+      subprocess dunk "Dunk it" {
+        start dd1
+        task:manual dd2 "Dip half of it"
+        intermediate:timer dd3 "3 seconds pass"
+        task:manual dd4 "Lift it out"
+        xor dd5 "Still in one piece?"
+        task:manual dd6 "Rescue it with a spoon"
+        end dd7
+        dd1 --> dd2 --> dd3 --> dd4 --> dd5
+        dd5 --> dd7: "yes"
+        dd5 ==> dd6: "no"
+        dd6 --> dd7
+      }
+      task:manual u3 "Eat it"
+      end u4
+      u1 --> u2 --> dunk --> u3 --> u4
+    }
+  }
+  e1 --> serve --> savor --> tidy --> e2
+}
+xor o2 "Craving gone?"
+end o3 "Only crumbs left"
+o1 --> buy --> make --> share --> enjoy --> o2
+o2 --> o3: "yes"
+o2 ==> buy: "no"
+
+%% Steps from the recipe. The number is the row in the guide.
+click m2 href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/cookies.md#the-recipe" "Recipe step 1"
+click m6 href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/cookies.md#the-recipe" "Recipe step 1"
+click dry href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/cookies.md#the-recipe" "Recipe step 2"
+click f2 href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/cookies.md#the-recipe" "Recipe step 2"
+click f4 href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/cookies.md#the-recipe" "Recipe step 2"
+click f5 href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/cookies.md#the-recipe" "Recipe step 2"
+click f6 href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/cookies.md#the-recipe" "Recipe step 2"
+click w2 href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/cookies.md#the-recipe" "Recipe step 3"
+click w3 href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/cookies.md#the-recipe" "Recipe step 3"
+click w4 href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/cookies.md#the-recipe" "Recipe step 3"
+click wet href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/cookies.md#the-recipe" "Recipe steps 3 and 4"
+click w6 href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/cookies.md#the-recipe" "Recipe step 4"
+click w7 href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/cookies.md#the-recipe" "Recipe step 4"
+click d3 href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/cookies.md#the-recipe" "Recipe step 5"
+click d4 href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/cookies.md#the-recipe" "Recipe step 6"
+click scoop href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/cookies.md#the-recipe" "Recipe step 7"
+click g2 href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/cookies.md#the-recipe" "Recipe step 7"
+click g4 href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/cookies.md#the-recipe" "Recipe step 7"
+click golden href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/cookies.md#the-recipe" "Recipe step 8"
+click h3 href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/cookies.md#the-recipe" "Recipe step 8"
+click h5 href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/cookies.md#the-recipe" "Recipe step 8"
+click t3 href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/cookies.md#the-recipe" "Recipe step 9"
+click t4 href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/cookies.md#the-recipe" "Recipe step 9"
+click t6 href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/cookies.md#the-recipe" "Recipe step 9"
+
+%% What is folded until a reader asks for more. The text keeps every level.
+buy@{ view: collapsed }
+pantry@{ view: collapsed }
+count@{ view: collapsed }
+shop@{ view: collapsed }
+pick@{ view: collapsed }
+make@{ view: collapsed }
+dough@{ view: collapsed }
+dry@{ view: collapsed }
+wet@{ view: collapsed }
+trays@{ view: collapsed }
+scoop@{ view: collapsed }
+golden@{ view: collapsed }
+share@{ view: collapsed }
+divide@{ view: collapsed }
+portions@{ view: collapsed }
+pack@{ view: collapsed }
+tag@{ view: collapsed }
+deliver@{ view: collapsed }
+drop@{ view: collapsed }
+enjoy@{ view: collapsed }
+serve@{ view: collapsed }
+drinks@{ view: collapsed }
+tidy@{ view: collapsed }
+keep@{ view: collapsed }
+savor@{ view: collapsed }
+dunk@{ view: collapsed }

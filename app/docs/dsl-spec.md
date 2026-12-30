@@ -472,3 +472,4 @@ drawn and checked in the test suite.
 | `13-event-based-gateway.mmd` | Waiting for the first of three events |
 | `14-refund-agent.mmd` | A person and an AI agent in one process: each skill is a call, with a loop, a repeated check and an undo step |
 | `15-order-to-cash.mmd` | One process in five levels of detail, folded to its stages. Sub-processes with lanes. |
+| `16-chocolate-chip-cookies.mmd` | Four phases that each open three more times. Links tell the steps of a published recipe from the made-up ones. |
