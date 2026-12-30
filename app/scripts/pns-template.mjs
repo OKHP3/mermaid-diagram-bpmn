@@ -157,6 +157,13 @@ future_state:
   notes: ""
   change_strategy: ""
   transition_assumptions: []
+step_stories: []                  # why a step is the way it is, as told by the people who do it
+# - id: story-001
+#   activity_id: act-001
+#   story: ""
+#   told_by_role_id: ""           # a role, never a name
+#   told_on: ""                   # YYYY-MM-DD
+#   permission: summary           # quote | summary, as the teller agreed
 approval_log: []                  # - {role_id: "", approved: false, timestamp: "", notes: ""}
 next_review_due: ""
 retention_policy: ""

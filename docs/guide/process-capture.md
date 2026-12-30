@@ -144,7 +144,7 @@ the usual order of work.
 | 9 | `okhp3-decision-model-authoring` | PNS at `modeled` or later | Decision tables with stable ids |
 | 10 | `okhp3-process-validation-scoring` | PNS at `modeled` or later | Scorecard, defect list, PNS at `validated` |
 | 11 | `okhp3-process-measures-controls` | PNS at `validated` | Metrics and controls |
-| 12 | `okhp3-sop-work-instructions` | PNS at `validated` | SOPs and role-level work instructions |
+| 12 | `okhp3-sop-work-instructions` | PNS at `validated` | SOPs, role-level work instructions, and a page with the story behind each step |
 | 13 | `okhp3-raci-governance-matrix` | PNS at `modeled` | RACI matrix |
 | 14 | `okhp3-sipoc-generation` | PNS at `modeled` | SIPOC summary |
 | 15 | `okhp3-publication-handoff-packaging` | PNS at `validated` and all outputs | The publication bundle |

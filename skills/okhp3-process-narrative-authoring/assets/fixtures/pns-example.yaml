@@ -182,6 +182,7 @@ exception_paths:
     description: Vendor quote is missing or expired
     trigger: Purchase request submitted without a current vendor quote
     handling: Return request to requester with instruction to obtain a vendor quote dated within 30 days
+    activity_id: act-002
     owner_role_id: role-finance-manager
     escalation_path: None; requester must resubmit
 
@@ -189,6 +190,7 @@ exception_paths:
     description: Purchase exceeds Finance Manager approval limit
     trigger: Purchase amount exceeds $10,000
     handling: Escalate request to Director queue in ERP Portal; Director approves or rejects within 2 business days
+    activity_id: act-003
     owner_role_id: role-director
     escalation_path: Board approval for purchases over $100,000
 
@@ -241,6 +243,26 @@ controls_and_compliance:
       - act-002
       - act-003
     waiver: none
+
+# Invented, like the rest of this example.
+step_stories:
+  - id: story-001
+    activity_id: act-003
+    story: >-
+      Two orders over the limit went out on a verbal yes, and later nobody could say who had agreed.
+      Since then the Director approves them in the portal, where we can look it up.
+    told_by_role_id: role-finance-manager
+    told_on: "2026-05-08"
+    permission: quote
+
+  - id: story-002
+    activity_id: act-002
+    story: >-
+      Quotes used to be checked after the approval, so orders went back when a price had changed.
+      The check moved ahead of the approval to stop that.
+    told_by_role_id: role-procurement
+    told_on: "2026-05-08"
+    permission: summary
 
 open_questions: []
 

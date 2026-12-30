@@ -52,6 +52,35 @@ export function publicationBlockers(input) {
   });
 }
 
+/** How the teller of a step's story agreed to have it passed on. */
+const STORY_PERMISSIONS = ['quote', 'summary'];
+
+/**
+ * What is wrong with the stories people told about the steps. The section is optional,
+ * but a story in the record has to say which step, which role, when, and how it may be shared.
+ */
+function storyProblems(pns, activityIds, roleIds) {
+  const stories = pns.step_stories;
+  if (stories === undefined || stories === null || stories === '') return [];
+  if (!Array.isArray(stories)) return ['[V2] step_stories must be a list'];
+  const text = (value) => String(value ?? '').trim();
+  const ids = stories.map((item) => text(item?.id));
+  return stories.flatMap((item, index) => {
+    const name = `Story "${ids[index] || index}"`;
+    const problems = [];
+    if (!ids[index]) problems.push(`${name} has no id`);
+    else if (ids.indexOf(ids[index]) !== index) problems.push(`${name} uses an id that another story has`);
+    if (!text(item?.story)) problems.push(`${name} is empty`);
+    if (!activityIds.has(text(item?.activity_id))) problems.push(`${name} refers to unknown activity "${text(item?.activity_id)}"`);
+    if (!roleIds.has(text(item?.told_by_role_id))) problems.push(`${name} told_by_role_id "${text(item?.told_by_role_id)}" is not defined in roles_and_raci.roles`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(text(item?.told_on))) problems.push(`${name} needs told_on, the date it was told, as YYYY-MM-DD`);
+    if (!STORY_PERMISSIONS.includes(text(item?.permission))) {
+      problems.push(`${name} needs permission: ${STORY_PERMISSIONS.join(' or ')}. Without the teller's agreement, keep it out of this record`);
+    }
+    return problems.map((problem) => `[V2] ${problem}`);
+  });
+}
+
 /**
  * Validate a parsed PNS object against V1–V7 rules.
  * @param {object} pns
@@ -320,6 +349,8 @@ export function validatePns(input) {
   for (const control of listOf(sections.controls_and_compliance)) {
     listOf(control?.activities_covered).forEach((id) => unknownActivity(id, `Control "${control.id}"`));
   }
+  for (const ep of exceptionPaths) listOf(ep.activity_id).forEach((id) => unknownActivity(id, `Exception path "${ep.id}"`));
+  errors.push(...storyProblems(sections, activityIdSet, definedRoleIds));
   for (const ep of exceptionPaths) {
     if (ep.owner_role_id && !definedRoleIds.has(String(ep.owner_role_id).trim())) {
       errors.push(`[V6] Exception path "${ep.id}" owner_role_id "${ep.owner_role_id}" is not defined in roles_and_raci.roles`);
