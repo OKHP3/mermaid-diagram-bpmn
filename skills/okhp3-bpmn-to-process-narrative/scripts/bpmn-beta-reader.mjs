@@ -479,14 +479,14 @@ export function readBpmnBeta(source) {
     }
     if (!headerSeen) {
       headerSeen = true;
-      const header = /^bpmn-beta(?:\s+(LR|RL|TB|TD|BT))?\s*(?:%%.*)?$/.exec(body);
+      const header = /^(?:process-map|bpmn-beta)(?:\s+(LR|RL|TB|TD|BT))?\s*(?:%%.*)?$/.exec(body);
       if (header) {
         if (header[1] && header[1] !== 'LR') warn('DIRECTION_IGNORED', `Only left to right is drawn. ${header[1]} is ignored.`);
         continue;
       }
-      report('MISSING_HEADER', 'The first line must be bpmn-beta.');
+      report('MISSING_HEADER', 'The first line must be process-map or bpmn-beta.');
       if (/^bpmn\b/i.test(body)) continue;
-    } else if (body === 'bpmn-beta') { warn('REPEATED_LINE', 'The diagram has already started, so this line is ignored. Put a second diagram in a file of its own.'); continue; }
+    } else if (body === 'process-map' || body === 'bpmn-beta') { warn('REPEATED_LINE', 'The diagram has already started, so this line is ignored. Put a second diagram in a file of its own.'); continue; }
 
     const hashTrace = /^#\s*pns:(\S+)$/.exec(body);
     if (hashTrace) {
@@ -568,7 +568,7 @@ export function readBpmnBeta(source) {
   line = 1;
   for (const block of stack) report('UNCLOSED_BLOCK', `This ${block.word} is never closed. Add } on its own line.`, { line: block.line });
   if (description) report('UNCLOSED_BLOCK', 'accDescr { is never closed.');
-  if (!headerSeen) report('MISSING_HEADER', 'The first line must be bpmn-beta.');
+  if (!headerSeen) report('MISSING_HEADER', 'The first line must be process-map or bpmn-beta.');
   if (frontTitle) meta.title = frontTitle;
 
   const byId = new Map(nodes.map((node) => [node.id, node]));

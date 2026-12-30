@@ -15,7 +15,7 @@
 
 /** Structured codes for everything the bpmn-beta parser reports. */
 export type ParseErrorCode =
-  | 'MISSING_HEADER'            // the first statement is not bpmn-beta
+  | 'MISSING_HEADER'            // the first statement is not process-map or bpmn-beta
   | 'UNKNOWN_STATEMENT'         // a line that is neither an element nor a flow
   | 'UNEXPECTED_TEXT'           // extra text after a complete statement
   | 'UNKNOWN_SUBTYPE'           // a task type, data role or trigger that does not exist

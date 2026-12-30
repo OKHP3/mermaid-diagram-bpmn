@@ -14,7 +14,7 @@ const MODULES: Module[] = [
     file: "bpmn-detector.ts",
     responsibility: "Recognize the bpmn-beta header and route the diagram to this plugin.",
     status: "in-progress",
-    notes: "DETECTOR_KEY = 'BPMNDiagram'. Skips front matter, directives and comments."
+    notes: "DETECTOR_KEY = 'process-map'. Skips front matter, directives and comments."
   },
   {
     name: "Grammar / Parser",

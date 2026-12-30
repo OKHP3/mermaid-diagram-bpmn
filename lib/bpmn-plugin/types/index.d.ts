@@ -27,7 +27,9 @@ export interface BpmnConfig {
 
 declare module 'mermaid' {
   interface MermaidConfig {
-    /** Options for bpmn-beta diagrams. */
+    /** Options for process-map diagrams. */
+    'process-map'?: BpmnConfig;
+    /** The section of these options until 0.3.0. It is still read, and `process-map` comes first. */
     bpmn?: BpmnConfig;
   }
 }
