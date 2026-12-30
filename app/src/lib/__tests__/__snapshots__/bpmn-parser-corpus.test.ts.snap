@@ -5055,7 +5055,7 @@ exports[`snapshot: 16-chocolate-chip-cookies.mmd > parses to a stable DB state 1
     {
       "id": "b4",
       "kind": "task",
-      "label": "Set the butter out to soften",
+      "label": "Set the butter or margarine out to soften",
       "laneId": "planner",
       "laneParentId": "buy",
       "parentId": "buy",
@@ -5592,7 +5592,7 @@ exports[`snapshot: 16-chocolate-chip-cookies.mmd > parses to a stable DB state 1
       "expanded": true,
       "id": "wet",
       "kind": "subprocess",
-      "label": "Beat the butter, sugars and eggs",
+      "label": "Mix the wet ingredients",
       "laneId": "baker",
       "laneParentId": "make",
       "link": {
@@ -5618,7 +5618,7 @@ exports[`snapshot: 16-chocolate-chip-cookies.mmd > parses to a stable DB state 1
     {
       "id": "w10",
       "kind": "gateway",
-      "label": "Butter or oil?",
+      "label": "Butter, margarine or oil?",
       "laneId": "baker",
       "laneParentId": "make",
       "parentId": "wet",
@@ -5629,7 +5629,7 @@ exports[`snapshot: 16-chocolate-chip-cookies.mmd > parses to a stable DB state 1
     {
       "id": "w2",
       "kind": "task",
-      "label": "Put 1 cup of soft butter in a large bowl",
+      "label": "Put 1 cup of softened butter or margarine in a large bowl",
       "laneId": "baker",
       "laneParentId": "make",
       "link": {

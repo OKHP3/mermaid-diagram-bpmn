@@ -34,7 +34,7 @@ subprocess buy "Procure the ingredients" {
       p1 --> p2 --> count --> p3 --> p4
     }
     xor b2 "Anything on the list?"
-    task:manual b4 "Set the butter out to soften"
+    task:manual b4 "Set the butter or margarine out to soften"
     boundary:error b5 "Not enough butter" on b4
     subprocess standin "Find a stand-in for butter" {
       %% Level 3: each question is asked only when the one before it got a no
@@ -120,10 +120,10 @@ subprocess make "Make the cookies" {
         f3 ==> f4: "no"
         f4 --> f5 --> f6 --> f7
       }
-      subprocess wet "Beat the butter, sugars and eggs" {
+      subprocess wet "Mix the wet ingredients" {
         start w1
-        xor w10 "Butter or oil?"
-        task:manual w2 "Put 1 cup of soft butter in a large bowl"
+        xor w10 "Butter, margarine or oil?"
+        task:manual w2 "Put 1 cup of softened butter or margarine in a large bowl"
         task:manual w3 "Add 3/4 cup of each sugar and 1 teaspoon of vanilla"
         task:manual w4 "Beat until creamy"
         task:manual w11 "Put 3/4 to 7/8 cup of oil in a large bowl"
