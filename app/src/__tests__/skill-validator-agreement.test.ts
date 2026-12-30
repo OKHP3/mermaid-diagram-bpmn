@@ -108,6 +108,7 @@ const awkward: [string, string][] = [
   ['one-line blocks', d('pool p "P" { }', 'subprocess s { }', 'group g {', '}')],
   ['brace on its own line', d('pool p "P"', '{', 'task a', '}')],
   ['curly quotes', d('task a \u201cReview\u201d')],
+  ['keyword as an id', d('start start "S"', 'task a', 'pool call {', '}', 'start --> a')],
   ['warnings', d('pool p {', 'task a', 'start s', '}', 'pool q {', 'end e', 'xor g', '}', 'a --> s', 'e --> a', 'a ~~> g', 'a ~~> s', 'a --> g')],
   ['join and split', d('task a', 'task b', 'task c', 'task d', 'xor g', 'a --> g', 'b --> g', 'g --> c', 'g --> d')],
   ['flow across a sub-process', d('task a', 'subprocess s {', 'task b', '}', 'a --> b')],

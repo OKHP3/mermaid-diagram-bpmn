@@ -11,6 +11,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ### Added
 
+- **A warning when a keyword is used as an id.** `start start "S"` still draws, and now says so (`KEYWORD_AS_ID`). The
+  plugin, the playground, editors and the skill validators all report it. Pools, lanes and groups may keep such ids.
 - **One link for each reader.** The playground keeps the page and the level in its address, and **Share** copies them, so
   an executive, a supervisor and a clerk each open the same text where they need it. The guide has
   [a map that leads to each of them](docs/guide/levels.md), the levels from L0 to L6 with who reads each, and how

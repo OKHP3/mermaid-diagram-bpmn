@@ -146,6 +146,21 @@ describe('a mistake is reported where it is, with a way to fix it', () => {
     expect(parseSource('bpmn-beta TB\ntask a').issues).toMatchObject([{ severity: 'warning', code: 'DIRECTION_IGNORED' }]);
     expect(parseSource(doc('start message "Order"')).issues).toMatchObject([{ severity: 'warning', code: 'TRIGGER_READ_AS_ID' }]);
   });
+
+  it('warns when an element is named with a keyword, and still draws it', () => {
+    const { db, issues } = parseSource(doc('start start "S"', '  task data-input "T"', '  start --> data-input'));
+    expect(issues).toMatchObject([
+      { severity: 'warning', code: 'KEYWORD_AS_ID', line: 2 },
+      { severity: 'warning', code: 'KEYWORD_AS_ID', line: 3 },
+    ]);
+    expect(db.getNodes().map(node => node.id)).toEqual(['start', 'data-input']);
+    expect(db.getFlows()).toHaveLength(1);
+  });
+
+  it('does not warn about keywords that name a pool or a lane, or that are part of an id', () => {
+    const source = doc('pool call "Call center" {', '    lane store "Warehouse" {', '      start start1 "S"', '      task end_check', '      end', '    }', '  }');
+    expect(parseSource(source).issues).toEqual([]);
+  });
 });
 
 describe('nothing is lost in silence', () => {

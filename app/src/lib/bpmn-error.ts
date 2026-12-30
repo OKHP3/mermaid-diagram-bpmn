@@ -41,7 +41,8 @@ export type ParseErrorCode =
   | 'UNCLOSED_DIRECTIVE'        // warning: `%%{` with no `}%%`, read as a comment
   | 'REPEATED_LINE'             // warning: a second header, title or description
   | 'EMPTY_GROUP'               // warning: a group with nothing to draw a frame around
-  | 'TRIGGER_READ_AS_ID';       // warning: `start message "..."` names the event "message"
+  | 'TRIGGER_READ_AS_ID'        // warning: `start message "..."` names the event "message"
+  | 'KEYWORD_AS_ID';            // warning: `start start "..."` names the event "start"
 
 // ---------------------------------------------------------------------------
 // ParseError class
