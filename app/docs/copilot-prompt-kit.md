@@ -191,7 +191,7 @@ The first statement must be: bpmn-beta
 ### Fix: element that does not exist
 ```
 bpmn-beta has no [element]. Use only the keywords in the rules. Event sub-processes, transactions,
-nested lanes, choreography and BPMN XML are not supported.
+nested lanes and choreography are not supported.
 ```
 
 ---

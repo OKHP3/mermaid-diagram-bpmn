@@ -107,9 +107,9 @@ as a plain object that can cross a worker boundary.
 
 The renderer is permanently hand-written SVG. Do not add `bpmn-js`, `bpmn-moddle`, or any bpmn-js ecosystem package as a runtime dependency.
 
-### 2.4 No BPMN XML in v1
+### 2.4 No BPMN XML in the plugin
 
-BPMN XML import and export are out of scope for v1. Do not add XML parsing, serialization, or schema validation without a decision-log entry that moves it into a future scope.
+The plugin, the npm package and the site hold no XML code. Only `app/src/lib/exchange/` parses and writes BPMN 2.0 XML, for the script that the visual modeling skill carries (DEC-037). Do not import that folder from anywhere else, and do not extend it to execution settings without a decision-log entry.
 
 ### 2.5 Client-side only
 

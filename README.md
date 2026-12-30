@@ -48,7 +48,7 @@ the input it needs and the result to check. Both are indexed in
 | npm | 0.2.0 for Mermaid 13. 0.1.1 for Mermaid 12.4.1 and earlier |
 | Upstream Mermaid | Not decided. See [#9252](https://github.com/mermaid-js/mermaid/issues/9252) |
 
-It is not a BPMN engine and does not read or write BPMN XML. The [maturity baseline of 2026-08-22](docs/maturity-evidence-baseline-2026-08-22.md) records an earlier version; it does not show external adoption.
+It is not a BPMN engine. The plugin does not read or write BPMN XML. The [visual modeling skill](skills/okhp3-visual-process-modeling/references/bpmn-file-exchange.md) converts between the text and `.bpmn` files of other tools. The [maturity baseline of 2026-08-22](docs/maturity-evidence-baseline-2026-08-22.md) records an earlier version; it does not show external adoption.
 
 ---
 
@@ -306,7 +306,7 @@ To compare how sites, teams, or revisions handle one process, use the standalone
 **It is not:**
 
 - Executable BPMN
-- BPMN XML import or export
+- A format that other BPMN tools open. A [script in the visual modeling skill](skills/okhp3-visual-process-modeling/references/bpmn-file-exchange.md) converts to and from BPMN 2.0 XML
 - Full BPMN 2.0 conformance
 - A process engine or token simulator
 - A stable 1.0 language yet

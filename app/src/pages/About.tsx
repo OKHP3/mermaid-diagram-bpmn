@@ -14,7 +14,7 @@ const RISKS: Risk[] = [
   { label: "Poor layout quality", severity: "High", mitigation: "Start with constrained left-to-right layout. Complexity grows with scope." },
   { label: "Incorrect BPMN notation", severity: "High", mitigation: "Validate shape library against BPMN reference examples. Get a BPMN practitioner to review." },
   { label: "Maintainer reluctance", severity: "Medium", mitigation: "Plugin-first path. Tests, examples, and docs reduce the review surface." },
-  { label: "User expectation of XML export", severity: "Medium", mitigation: "Mark XML interchange as a future milestone in every public communication." },
+  { label: "User expectation of XML export", severity: "Medium", mitigation: "Say that the plugin has no XML and that a skill converts files." },
   { label: "Mermaid theming conflicts", severity: "Medium", mitigation: "Use existing Mermaid theme variables. Do not introduce new theme properties in v1." },
   { label: "Overengineering the grammar", severity: "Medium", mitigation: "Retain the external parser. Agree on scope with the existing upstream BPMN effort before a core migration." },
 ];
@@ -240,7 +240,7 @@ export default function About() {
             { label: "Parser is hand-written", intentional: false, note: "The external plugin retains this parser. A core migration depends on maintainer direction; current guidance targets Chevrotain." },
             { label: "The language is not stable", intentional: false, note: "Syntax may change before 1.0. Changes are recorded in the decision log." },
             { label: "Some elements are missing", intentional: false, note: "No event sub-processes, transactions or nested lanes." },
-            { label: "No BPMN XML import/export", intentional: true, note: "Intentional for v1. User writes lightweight DSL, not BPMN XML. XML is deliberately decoupled from diagram authoring." },
+            { label: "No BPMN XML in the plugin", intentional: true, note: "Intentional. You write a readable text, not BPMN XML. The visual modeling skill has a script that opens and saves .bpmn files." },
             { label: "No execution semantics", intentional: true, note: "Intentional. The target is descriptive diagramming, not workflow execution. This is also not in scope for a Mermaid diagram type." },
             { label: "No formal conformance certification", intentional: true, note: "The project avoids claiming full BPMN 2.0 conformance. The claim is a documented BPMN 2.0 descriptive subset." },
             { label: "Layout is left to right only", intentional: false, note: "Placement is automatic on one column grid. There is no vertical layout and no manual positioning. Check large diagrams before relying on them." },

@@ -93,7 +93,8 @@ following without an explicit project decision:
 - backend routes, API services, databases, or server-side diagram processing
 - login, authentication, user accounts, payment processing, or cloud storage
 - AI API calls or LLM inference inside the application
-- BPMN XML import or export
+- BPMN XML in the plugin, the npm package or the site. Only `app/src/lib/exchange/`
+  reads and writes it, for the skills (DEC-037). Nothing else imports that folder
 - `bpmn-js`, `bpmn-moddle`, or another BPMN runtime dependency
 - unpinned production CDN dependencies
 - executable BPMN semantics or claims of full BPMN 2.0 conformance
@@ -175,6 +176,11 @@ and the author's labels, never from a model. Each new element or flow kind needs
 `bpmn-plugin.ts` is a DOM-free Mermaid 13 `DiagramPlugin`, registered with
 `mermaid.registerPlugins([bpmnPlugin])`. It and the React renderer draw the same
 scene, so a shape is changed in one place.
+
+`app/src/lib/exchange/` converts between BPMN 2.0 XML and bpmn-beta text (DEC-037). It uses the parser, the fold
+and the layout above. `app/scripts/build-bpmn-exchange.mjs` bundles it into the one-file script
+`skills/okhp3-visual-process-modeling/scripts/bpmn-exchange.mjs`. After a change to any of these sources, run
+`pnpm run regen:generated`. `check:generated` fails until then.
 
 The authorities for syntax are:
 
@@ -338,6 +344,7 @@ Generated or derived files that must not be hand-edited:
 - `app/public/context/`
 - `app/src/data/pns-transitions-auto.ts`
 - `app/src/data/skill-deps-auto.ts`
+- `skills/okhp3-visual-process-modeling/scripts/bpmn-exchange.mjs`
 - `app/public/pns-template.yaml`
 - `app/public/bp-skill-readme.md`
 - `app/public/skill-dependency-flow.md`

@@ -6,7 +6,7 @@ compatibility: "Reading a bpmn-beta.mmd file and reconstructing the PNS sections
 metadata:
   bp_skill_version: 0.3.0
   status: "recommended-extension"
-  version: "0.2.3"
+  version: "0.2.4"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Drafting a Process Narrative Specification from an existing bpmn-beta diagram, with every gap marked."
@@ -46,6 +46,7 @@ A `bpmn-beta` diagram encodes real structure — tasks, gateways, lanes, flows �
 ## When NOT to use this skill
 
 - **The input is a rendered image (PNG/SVG), a screenshot, or a hand-drawn diagram — not this skill.** This skill parses the project's own `bpmn-beta` DSL TEXT/grammar only (the `.mmd` source file: pools, lanes, tasks, gateways, events, sequence/message flows). It does not do vision, image, or OCR parsing of a rendered diagram from outside this project. That is out of scope here and would need a distinct, vision-capable host — a possible future skill, not this one.
+- The input is a BPMN 2.0 XML file (`.bpmn`) from another tool: open it as text first with `okhp3-visual-process-modeling`, section "Open and save BPMN 2.0 files". The report of that step also holds the descriptions in the file, which belong in the narrative.
 - A validated PNS already exists for this process: there is nothing to reconstruct — use the existing pns.yaml directly
 - The user wants a fresh diagram generated from a narrative (the forward direction): use `okhp3-visual-process-modeling` instead
 - The user wants full elicitation-quality governance content (real RACI, KPI targets, control rationale): a diagram cannot provide this — route to `okhp3-elicitation-interviews` after this skill's first-draft output, not instead of it
@@ -146,6 +147,8 @@ with-skill/without-skill uplift benchmark or protected release holdout.
 Version 0.2.0 reads the current `bpmn-beta` language and adds events, exception paths, data, annotations and flows to the draft. Classified minor per the versioning table.
 
 Version 0.2.1: the script writes nothing for a diagram with errors or without activities. Classified patch per the versioning table.
+
+Version 0.2.4 says where a BPMN 2.0 XML file goes first. Classified patch per the versioning table.
 
 Version 0.2.2: `standards_refs` no longer names a BPMN conformance class. Classified patch per the versioning table.
 

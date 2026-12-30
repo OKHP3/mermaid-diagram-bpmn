@@ -118,7 +118,7 @@ See `docs/version-checklist.md` V1.0 for the full criterion list.
 
 ## Permanently out of scope (v1)
 
-- BPMN XML import / export
+- BPMN XML in the plugin or the site (a skill converts files, DEC-037)
 - Full BPMN 2.0 execution semantics
 - Choreography diagrams
 - Conversation diagrams

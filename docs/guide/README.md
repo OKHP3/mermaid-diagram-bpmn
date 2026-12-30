@@ -13,7 +13,8 @@ one page and do the same work without a long prompt. Contributors who want to
 change the code should read [`AGENTS.md`](../../AGENTS.md) instead.
 
 BPMN for Mermaid is an experimental project. It draws a useful subset of BPMN
-2.0 and does not claim full conformance, XML interchange or process execution.
+2.0 and does not claim full conformance or process execution. An agent skill converts
+`.bpmn` files of other tools.
 
 ## What the platform is
 
@@ -119,7 +120,7 @@ for Mermaid 13. For Mermaid 12.4.1 or earlier, use [plugin 0.1.1](embedding.md#w
 | The plain task and seven typed ones, with markers for loops, repeated work and compensation | Transactions and ad-hoc sub-processes |
 | Sub-processes and calls, collapsed or with their contents. Since 0.3.0 also with lanes, and [folded by the reader's level of detail](writing-diagrams.md#levels-of-detail) | Choreography and conversation diagrams |
 | Exclusive, parallel, inclusive, event-based and complex gateways | Diagrams that run from top to bottom |
-| Sequence, conditional, default, message and data flows | BPMN 2.0 XML import or export |
+| Sequence, conditional, default, message and data flows | BPMN 2.0 XML in the plugin. [A skill converts files](agents.md#pick-the-task) |
 | Pools, one level of lanes, and participants whose process is not shown | Lanes in lanes |
 | Data, data stores, notes and groups | Running a process |
 | Picture and text output on Mermaid 13 | |

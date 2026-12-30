@@ -49,6 +49,10 @@ lanes inside sub-processes and calls. The rest is in the playground, Guided inta
   others are added or moved. [An example](skills/okhp3-sop-work-instructions/assets/fixtures/process-story-example.md).
 - The interview skill says how to ask for the story and for permission to share it.
 - An exception path can name the step where it comes up, with `activity_id`.
+- **Open and save BPMN 2.0 files** (DEC-037). `bpmn-exchange.mjs` in `okhp3-visual-process-modeling` turns a `.bpmn`
+  file of Camunda Modeler, Signavio, Bizagi and other tools into `bpmn-beta` text, and names everything it leaves out.
+  It also writes a file with its drawing from a `.mmd` file or a Markdown block. The plugin and the npm package have
+  no XML, as before.
 - **Four worksheets in Guided intake:** an interview prompt, a readiness checklist, an open questions template and
   a diagram type picker. They are also in the skill downloads, and as a PDF to fill in without a connection.
 - **Photos and sketches in Guided intake.** The picture stays in the browser. A person writes down what it shows
