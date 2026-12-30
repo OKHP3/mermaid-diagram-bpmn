@@ -1,0 +1,962 @@
+{
+  "schemaVersion": 1,
+  "baselineDirectory": "https://github.com/OKHP3/first-diagram-is-a-liar/tree/afe09162005531a88b85c901b26b3184ca15b9cf/docs/mermaid-repository-review",
+  "signalPatterns": {
+    "process": "bpmn-beta|process narrative specification|swimlane",
+    "format": "supportsFormat|format[s]?\\W{1,6}ascii|registerPlugins",
+    "style": "classDef|themeVariables|themeCSS",
+    "routing": "outcome|gateway|rework|decision.point|next_activity|return path",
+    "evidence": "provenance|claim.level|conformance|evidence",
+    "validation": "parseError|diagnostic|validation|assert\\("
+  },
+  "sources": [
+    {
+      "repository": "OKHP3/first-diagram-is-a-liar",
+      "branch": "main",
+      "commit": "1ebcc8f9d19edd43eff2715e995df942967cc5f4",
+      "tree": "4f26392f481cc630af533b3953f13b261db3d1ba",
+      "paths": 889,
+      "baseline": "b49656a9dd6f4183d590e9b3f14dfcd1789e5f7a",
+      "bytes": 130714136,
+      "text": 830,
+      "lines": 88575,
+      "unchanged": 876,
+      "binary": 59,
+      "media": {
+        "av": 1,
+        "raster": 45,
+        "pdf": 4,
+        "container": 6,
+        "gzip": 1,
+        "signature.md": 1,
+        "signature.txt": 1
+      },
+      "signals": {
+        "validation": 188,
+        "routing": 168,
+        "evidence": 371,
+        "process": 27,
+        "style": 32,
+        "format": 3
+      },
+      "rootCounts": {
+        ".agents": 553,
+        "(root)": 19,
+        ".github": 6,
+        "archive": 134,
+        "docs": 78,
+        "projects": 1,
+        "public": 23,
+        "screenshots": 1,
+        "scripts": 52,
+        "skills": 9,
+        "src": 13
+      },
+      "contentDigest": "11b2cc3736d402b62332bfd1646d627595fe8b7a85bdb5f39ca80c369d16dbb0",
+      "delta": [
+        {
+          "path": "README.md",
+          "status": "modified",
+          "mode": "100644",
+          "bytes": 14659,
+          "object": "62dd277bbf7f64ad51069248839bdeca3d67b9e4",
+          "sha256": "f9b022ebb7f9c002ce2b560dfc00adf247302bf11e3ceb3a830a21316608b7d7"
+        },
+        {
+          "path": "docs/mermaid-repository-review/coverage-ledgers.zip",
+          "status": "added",
+          "mode": "100644",
+          "bytes": 2230417,
+          "object": "c4c9f04fe8a9ecb30d48539b678d9eb120fbbc5f",
+          "sha256": "8ee4dbcd5e1117e8f47e8d36c0cee0627bdfb68f40c3a086b27dd4953271bbbc"
+        },
+        {
+          "path": "docs/mermaid-repository-review/coverage.json",
+          "status": "added",
+          "mode": "100644",
+          "bytes": 13580,
+          "object": "60459866d1057547420ea9ddcdd9c8d28fc3854a",
+          "sha256": "4fc2d6ab60e1c5d4e26d4ea45ca0ad63212ea6d8a7889f4bc05ee34ad902ce8d"
+        },
+        {
+          "path": "docs/mermaid-repository-review/diagram-results.tsv.gz",
+          "status": "added",
+          "mode": "100644",
+          "bytes": 319328,
+          "object": "ad625268a1e31537c18f349c21705fc38c0517dd",
+          "sha256": "3a38412d3b24360b315c59bf3e41715284360b19fe9df1a7a23465b7f6e20a78"
+        },
+        {
+          "path": "docs/mermaid-repository-review/first-diagram-and-skillz.md",
+          "status": "added",
+          "mode": "100644",
+          "bytes": 9325,
+          "object": "928735cd6024d52bf6f12481c25d8573be91afa5",
+          "sha256": "67a9a035bc50250500e11227534a47656af1d625a06a06ee8a06e4985ca647a9"
+        },
+        {
+          "path": "docs/mermaid-repository-review/mermaid-diagram-bpmn-review.md",
+          "status": "added",
+          "mode": "100644",
+          "bytes": 15647,
+          "object": "a22e3be21b8b971dcceac7516ed411162467745a",
+          "sha256": "db2b3e365caa979d18cd6401c698b22447d61760f5d4feb23b88c0b2335d975d"
+        },
+        {
+          "path": "docs/mermaid-repository-review/mermaid-ecosystem-source-review-across-eight-repositories.md",
+          "status": "added",
+          "mode": "100644",
+          "bytes": 16762,
+          "object": "023204e4c92a2eecda3278281fe32d4efa053c44",
+          "sha256": "f71dcce95a726b534d899a45f673f9a5ac6230815307aec509a4b3222debd75d"
+        },
+        {
+          "path": "docs/mermaid-repository-review/mermaid-live-editor-and-bot-review.md",
+          "status": "added",
+          "mode": "100644",
+          "bytes": 17404,
+          "object": "ea3759e38f9a09175f0e46811407ca788abc3244",
+          "sha256": "6e1fe7265bb040850b71cd1c06531ccfa9278b3c2a4293a5c2ff0ab277e5a1b5"
+        },
+        {
+          "path": "docs/mermaid-repository-review/mermaid-theme-builder-review.md",
+          "status": "added",
+          "mode": "100644",
+          "bytes": 15228,
+          "object": "53a8f3686a445a5fd7a5d606dcf4ef4c474b2ce0",
+          "sha256": "71bf3b71cf122e04a45aa8bad8a9666318b3e002abfeaa788ed53891f7f09442"
+        },
+        {
+          "path": "docs/mermaid-repository-review/recheck-diagrams.mjs",
+          "status": "added",
+          "mode": "100644",
+          "bytes": 5450,
+          "object": "c528c7dfd546f6c64fa17695f3456f16093e4aac",
+          "sha256": "a753d2f2a770e471a98f8fd4b6c4b0d9663d866fdbc36811901344ad7a23ce65"
+        },
+        {
+          "path": "docs/mermaid-repository-review/source-comparisons.json",
+          "status": "added",
+          "mode": "100644",
+          "bytes": 13287,
+          "object": "cf6a44c721a79c6b2dbbc37040fe9b8754ea918b",
+          "sha256": "3d448d33ffda90cb59a43ba02dc7b59bd4bc89057233354bdec7e59b4ac69f51"
+        },
+        {
+          "path": "docs/mermaid-repository-review/testing-mermaid-diagrams-against-claims-they-make.md",
+          "status": "added",
+          "mode": "100644",
+          "bytes": 16186,
+          "object": "a759b42c7aa271910c68aaa581c073d54f441a9e",
+          "sha256": "bc31829096a618c9c7be2961f6c71226bff73da61ba79a6ebd86d82aa83d5f51"
+        },
+        {
+          "path": "docs/mermaid-repository-review/upstream-engine-and-zenuml.md",
+          "status": "added",
+          "mode": "100644",
+          "bytes": 15831,
+          "object": "1eeaa93d88eea8af56db9ecf669b24a3a14ea751",
+          "sha256": "1d5841c01685f3eca7b06bdbf53243ce919fc32edec6306f6b06e13112d02d60"
+        }
+      ]
+    },
+    {
+      "repository": "OKHP3/skillz",
+      "branch": "main",
+      "commit": "11416c4355c2aaf77aa586fbbbdc8a5789c670ff",
+      "tree": "e123f5a30da24a42f391cc51e6839c2b612e6f25",
+      "paths": 4948,
+      "baseline": "11416c4355c2aaf77aa586fbbbdc8a5789c670ff",
+      "bytes": 45760392,
+      "text": 4916,
+      "lines": 543961,
+      "unchanged": 4948,
+      "binary": 31,
+      "symlinks": 1,
+      "media": {
+        "raster": 28,
+        "container": 3
+      },
+      "signals": {
+        "evidence": 2482,
+        "validation": 1198,
+        "routing": 1108,
+        "process": 77,
+        "style": 72,
+        "format": 1
+      },
+      "rootCounts": {
+        ".agents": 506,
+        "(root)": 18,
+        ".claude-plugin": 1,
+        ".github": 21,
+        "abrahamic": 116,
+        "agent-foundry": 23,
+        "artifacts": 650,
+        "askjamie": 38,
+        "brand-styles": 3,
+        "career-canon": 362,
+        "community": 548,
+        "context-extraction": 128,
+        "copilot": 140,
+        "dispatch-desk": 36,
+        "docs": 459,
+        "glee-fully": 40,
+        "knowledge-operations": 52,
+        "language-mediation": 80,
+        "lib": 20,
+        "lifetrkr": 45,
+        "mermaid": 91,
+        "murderbird": 11,
+        "notion": 51,
+        "openclaw": 13,
+        "outcome-modeling": 43,
+        "process-capture": 217,
+        "red-teaming": 49,
+        "refolddec": 2,
+        "replit": 63,
+        "scripts": 22,
+        "skills": 9,
+        "social-posting": 596,
+        "software-reclamation": 32,
+        "universal": 463
+      },
+      "contentDigest": "45e05784c07ef60617c16f7c1ec6c1a44872ad246a6809e5889a79204a8e6fcb",
+      "delta": []
+    },
+    {
+      "repository": "OKHP3/mermaid-diagram-bpmn",
+      "branch": "main",
+      "commit": "b840312f4aa3003703c1ddcff4eb4cd81114cce4",
+      "tree": "00e65150fe78306d3329f6133f1186e177cc305c",
+      "paths": 1267,
+      "baseline": "1bec81ca41e1f5cd213bff99ce553129242828a9",
+      "bytes": 18512796,
+      "text": 1240,
+      "lines": 185077,
+      "unchanged": 1253,
+      "binary": 27,
+      "media": {
+        "raster": 25,
+        "pdf": 2
+      },
+      "signals": {
+        "evidence": 395,
+        "validation": 323,
+        "routing": 378,
+        "process": 308,
+        "format": 40,
+        "style": 12
+      },
+      "rootCounts": {
+        ".agents": 449,
+        "(root)": 23,
+        ".github": 10,
+        "app": 329,
+        "artifacts": 6,
+        "brand-styles": 3,
+        "context": 9,
+        "docs": 80,
+        "evals": 24,
+        "fixtures": 3,
+        "lib": 17,
+        "scripts": 71,
+        "skills": 242,
+        "standards": 1
+      },
+      "contentDigest": "6ec95768c7771a5d6a15c7b4d4641af4d0e2e08becb1714f7f41c7aa6477f3cc",
+      "delta": [
+        {
+          "path": "CHANGELOG.md",
+          "status": "modified",
+          "mode": "100644",
+          "bytes": 19059,
+          "object": "9db48f26777e326152ce37fab71087515fd89d86",
+          "sha256": "34560da9f8c69992f5490bad0ad095d1e76521e63da8d3866af47df1548091dc"
+        },
+        {
+          "path": "app/docs/release-checklist.md",
+          "status": "modified",
+          "mode": "100644",
+          "bytes": 6469,
+          "object": "621f98995a59afd92bfd3de54835af3fe37da664",
+          "sha256": "020e788f8fd667ff34616cb0cfa6742b0ed4ebfdc5e4a803877a57a1e8d05e91"
+        },
+        {
+          "path": "app/public/release-manifest.json",
+          "status": "modified",
+          "mode": "100644",
+          "bytes": 3354,
+          "object": "32950d56a8333c8dbc561ef27d9e851276b5c1d3",
+          "sha256": "9c3d8c9375f29efe5cc6421338d7ce10c2079dadb2afdd877b69e7999bacf422"
+        },
+        {
+          "path": "app/src/lib/__tests__/bpmn-exchange.test.ts",
+          "status": "modified",
+          "mode": "100644",
+          "bytes": 13661,
+          "object": "c620c30a44a59759f5e819d860d219492d3dbcd4",
+          "sha256": "1670a6922d2ade04abb24c2b0794cbb0c4bfa2787377d6f77a74bfd4ce96f891"
+        },
+        {
+          "path": "app/src/lib/__tests__/guide-examples.test.ts",
+          "status": "modified",
+          "mode": "100644",
+          "bytes": 3963,
+          "object": "602befe92e5ac9af490522f28039538632a3a0a5",
+          "sha256": "9bb2963d689f1e7867d71070793f3bcdc6c7bea52564c8d2264aa9e267c80543"
+        },
+        {
+          "path": "app/src/lib/exchange/import.ts",
+          "status": "modified",
+          "mode": "100644",
+          "bytes": 55543,
+          "object": "b476fd37b02f81c1e6b534cee40703d47e2e6b75",
+          "sha256": "9505b9ce9c2b5ec5e2c696ab458e1dd8cbb54ca1fc830e079cd2bf3a9031cf7f"
+        },
+        {
+          "path": "app/src/pages/UserGuide.tsx",
+          "status": "modified",
+          "mode": "100644",
+          "bytes": 14475,
+          "object": "341cb6c402c5acee9395847480185a590df17c4e",
+          "sha256": "602aa219414417ca8054769bf3658777dc9afb0a37602ce868086b652d41ab99"
+        },
+        {
+          "path": "docs/guide/README.md",
+          "status": "modified",
+          "mode": "100644",
+          "bytes": 6952,
+          "object": "d8f6066bc53c249070826d57047799df1fc154f5",
+          "sha256": "32615a64955f3193b366e31e714076761c1276a4d4f9f95db63083b7a0b1f9d7"
+        },
+        {
+          "path": "docs/guide/levels.md",
+          "status": "added",
+          "mode": "100644",
+          "bytes": 5957,
+          "object": "e99af675515764dff32fd35be08a60027e2ee9fb",
+          "sha256": "d4d41545d587eee2909edf4823b4bd76b72fe1249217a4d4f7fcb75c582637ce"
+        },
+        {
+          "path": "docs/guide/workbench.md",
+          "status": "modified",
+          "mode": "100644",
+          "bytes": 14508,
+          "object": "bc2fc8e5379877d4ddf439969f4f851ddbe51d33",
+          "sha256": "0ad8c1eeef275d04f2849b2736e11e5d8ed9a72d78e02c8eee016ec5994de4eb"
+        },
+        {
+          "path": "docs/guide/writing-diagrams.md",
+          "status": "modified",
+          "mode": "100644",
+          "bytes": 14783,
+          "object": "96caa3e45687c966c31ea97bd08072d5179ea21e",
+          "sha256": "31f5d0adb5bc9899b36c67c01fa06c31e7515be5db633451fb9f26d9ff52aa0b"
+        },
+        {
+          "path": "scripts/content-canon.json",
+          "status": "modified",
+          "mode": "100644",
+          "bytes": 772,
+          "object": "39100902f5dc4c018690614b13f1bee922a06083",
+          "sha256": "f1fd5c8fa2ace24f92add526a96892aac45a60c5da795bd70f3a033d8f85a390"
+        },
+        {
+          "path": "scripts/generate-manifest.mjs",
+          "status": "modified",
+          "mode": "100644",
+          "bytes": 8862,
+          "object": "7900877a2c26adbaf035f7f41d904fdb963b401c",
+          "sha256": "184e67c36648001ad4b6002d5a37f595769caa64895a709ccb77abe0b1d10215"
+        },
+        {
+          "path": "skills/okhp3-visual-process-modeling/scripts/bpmn-exchange.mjs",
+          "status": "modified",
+          "mode": "100644",
+          "bytes": 253117,
+          "object": "94b9edcba7773eaf7b3ef3b923fa57a1f6163e4f",
+          "sha256": "853e6faf3f870f3f7d686c5b2a51fb36fe75e28070fc73703195b6d8c8127c75"
+        }
+      ]
+    },
+    {
+      "repository": "OKHP3/mermaid-theme-builder",
+      "branch": "main",
+      "commit": "5c262ebbaa9ee52aea6a97ddddd6be022ffe0d8a",
+      "tree": "7a426c4f38c151fedb0e41a0bcd9db507c133e06",
+      "paths": 1147,
+      "baseline": "5c262ebbaa9ee52aea6a97ddddd6be022ffe0d8a",
+      "bytes": 12639040,
+      "text": 1112,
+      "lines": 178699,
+      "unchanged": 1147,
+      "binary": 35,
+      "media": {
+        "raster": 34,
+        "av": 1
+      },
+      "signals": {
+        "style": 183,
+        "validation": 168,
+        "evidence": 239,
+        "routing": 143,
+        "process": 53,
+        "format": 24
+      },
+      "rootCounts": {
+        ".agents": 428,
+        ".canvas": 1,
+        "(root)": 30,
+        ".github": 13,
+        "artifacts": 76,
+        "brand-styles": 4,
+        "docs": 84,
+        "e2e": 49,
+        "examples": 76,
+        "public": 23,
+        "scripts": 32,
+        "skills": 90,
+        "src": 239,
+        "standards": 2
+      },
+      "contentDigest": "bf990e6473ef2fbfb56901186e8402d4d5a00f7ed138f61071d4c7cb15383932",
+      "delta": []
+    },
+    {
+      "repository": "mermaid-js/mermaid",
+      "branch": "develop",
+      "commit": "8816152368322bfe6c617ceeafe4269b9c83e7ee",
+      "tree": "c3efa6dfec9a7639401ee0da56f467441f07b21f",
+      "paths": 17427,
+      "baseline": "8816152368322bfe6c617ceeafe4269b9c83e7ee",
+      "bytes": 234225947,
+      "text": 17381,
+      "lines": 1825565,
+      "unchanged": 17427,
+      "binary": 46,
+      "media": {
+        "raster": 39,
+        "signature.otf": 1,
+        "signature.ttf": 4,
+        "signature.woff2": 2
+      },
+      "signals": {
+        "format": 519,
+        "evidence": 947,
+        "process": 619,
+        "validation": 1261,
+        "style": 1775,
+        "routing": 281
+      },
+      "rootCounts": {
+        ".agents": 8,
+        ".changeset": 13,
+        ".claude": 4,
+        ".cspell": 7,
+        "(root)": 32,
+        ".fallow-baseline": 3,
+        ".github": 42,
+        ".husky": 2,
+        ".vscode": 2,
+        "dev-diagrams": 344,
+        "docs": 3,
+        "e2e": 4242,
+        "img": 11,
+        "packages": 11296,
+        "patches": 1,
+        "scripts": 1,
+        "tools": 402,
+        "v13": 1014
+      },
+      "contentDigest": "7f8b12642912e49fe448b4ca23e93590e460345342b334127ee202699e15f429",
+      "delta": []
+    },
+    {
+      "repository": "mermaid-js/zenuml-core",
+      "branch": "main",
+      "commit": "14fce97e267a3e2e6b5c51949f0f85b35ed1bbe2",
+      "tree": "2b75fd19b4374a3340a462f5c7f56ed5428c52da",
+      "paths": 2185,
+      "baseline": "14fce97e267a3e2e6b5c51949f0f85b35ed1bbe2",
+      "bytes": 26351787,
+      "symlinks": 2,
+      "unchanged": 2185,
+      "text": 1817,
+      "lines": 238790,
+      "binary": 366,
+      "media": {
+        "av": 2,
+        "container": 1,
+        "raster": 360,
+        "signature.ttf": 1,
+        "pdf": 2
+      },
+      "signals": {
+        "routing": 59,
+        "validation": 66,
+        "evidence": 44
+      },
+      "rootCounts": {
+        ".agents": 1,
+        ".changeset": 2,
+        ".claude": 45,
+        ".codex": 1,
+        ".devcontainer": 1,
+        "(root)": 46,
+        ".github": 8,
+        ".kiro": 6,
+        ".specify": 10,
+        ".storybook": 2,
+        "Integration": 1,
+        "antlr": 1,
+        "api": 2,
+        "apps": 25,
+        "cli": 10,
+        "docs": 235,
+        "e2e": 30,
+        "experiments": 24,
+        "pages-redirect": 2,
+        "public": 11,
+        "scripts": 90,
+        "skills": 3,
+        "src": 912,
+        "test": 425,
+        "tests": 278,
+        "website": 14
+      },
+      "contentDigest": "cda8f09524b04e82682c82e6ee45300206839017ebc6f771910c312273151e7f",
+      "delta": []
+    },
+    {
+      "repository": "mermaid-js/mermaid-live-editor",
+      "branch": "develop",
+      "commit": "62b0086b2498c698fd4f88499d08df190e503222",
+      "tree": "870cd3597f16e80e39ad44a275e05512e0cce2d7",
+      "paths": 248,
+      "baseline": "62b0086b2498c698fd4f88499d08df190e503222",
+      "bytes": 1613277,
+      "text": 244,
+      "lines": 21204,
+      "unchanged": 248,
+      "binary": 4,
+      "media": {
+        "raster": 4
+      },
+      "signals": {
+        "evidence": 1,
+        "validation": 8,
+        "process": 6,
+        "style": 6,
+        "routing": 2
+      },
+      "rootCounts": {
+        "(root)": 28,
+        ".github": 14,
+        ".husky": 2,
+        ".vscode": 3,
+        "bin": 3,
+        "src": 162,
+        "static": 18,
+        "tests": 18
+      },
+      "contentDigest": "0524fa64b5d6c4ed56354faec2a07eef6e5e24b35d38001d9f7ffc69af8ff6dc",
+      "delta": []
+    },
+    {
+      "repository": "mermaid-js/mermaid-bot",
+      "branch": "main",
+      "commit": "1bd73755119d66fb5a3393aff949b796d6241038",
+      "tree": "21967928060ddd100efe44e17617a9425630fe77",
+      "paths": 20,
+      "baseline": "1bd73755119d66fb5a3393aff949b796d6241038",
+      "bytes": 546437,
+      "text": 20,
+      "lines": 14538,
+      "unchanged": 20,
+      "media": {},
+      "signals": {},
+      "rootCounts": {
+        "(root)": 14,
+        "src": 3,
+        "test": 3
+      },
+      "contentDigest": "429461a12ae13a5cd6cb52c71cca7124e3dd969669ba8746333a0d231984d2eb",
+      "delta": []
+    }
+  ],
+  "packages": [
+    {
+      "project": "mermaid-diagram-bpmn",
+      "package": "okhp3-as-is-process-capture",
+      "projectPaths": 10,
+      "skillzPaths": 10,
+      "differences": [],
+      "skillzFamily": "process-capture",
+      "owner": "mermaid-diagram-bpmn",
+      "status": "identical"
+    },
+    {
+      "project": "mermaid-diagram-bpmn",
+      "package": "okhp3-bpmn-recoverability-audit",
+      "projectPaths": 12,
+      "skillzPaths": 12,
+      "differences": [],
+      "skillzFamily": "process-capture",
+      "owner": "mermaid-diagram-bpmn",
+      "status": "identical"
+    },
+    {
+      "project": "mermaid-diagram-bpmn",
+      "package": "okhp3-bpmn-to-process-narrative",
+      "projectPaths": 10,
+      "skillzPaths": 10,
+      "differences": [
+        "SKILL.md",
+        "scripts/bpmn-beta-reader.mjs",
+        "scripts/reverse-bpmn-beta.mjs"
+      ],
+      "skillzFamily": "process-capture",
+      "owner": "mermaid-diagram-bpmn",
+      "status": "different"
+    },
+    {
+      "project": "mermaid-diagram-bpmn",
+      "package": "okhp3-decision-model-authoring",
+      "projectPaths": 10,
+      "skillzPaths": 10,
+      "differences": [],
+      "skillzFamily": "process-capture",
+      "owner": "mermaid-diagram-bpmn",
+      "status": "identical"
+    },
+    {
+      "project": "mermaid-diagram-bpmn",
+      "package": "okhp3-elicitation-interviews",
+      "projectPaths": 16,
+      "skillzPaths": 10,
+      "differences": [
+        "README.md",
+        "SKILL.md",
+        "assets/fixtures/interview-pir.yaml",
+        "evals/evals.json",
+        "references/ambiguity-open-questions-template.md",
+        "references/process-capture-interview-prompt.md",
+        "scripts/generate-question-plan.mjs",
+        "scripts/interview-roles.mjs",
+        "tests/role-interviews.test.mjs",
+        "tests/validate-skill.test.mjs"
+      ],
+      "skillzFamily": "process-capture",
+      "owner": "mermaid-diagram-bpmn",
+      "status": "different"
+    },
+    {
+      "project": "mermaid-diagram-bpmn",
+      "package": "okhp3-future-state-change-strategy",
+      "projectPaths": 10,
+      "skillzPaths": 10,
+      "differences": [],
+      "skillzFamily": "process-capture",
+      "owner": "mermaid-diagram-bpmn",
+      "status": "identical"
+    },
+    {
+      "project": "mermaid-diagram-bpmn",
+      "package": "okhp3-process-gap-exception-analysis",
+      "projectPaths": 10,
+      "skillzPaths": 10,
+      "differences": [
+        "SKILL.md"
+      ],
+      "skillzFamily": "process-capture",
+      "owner": "mermaid-diagram-bpmn",
+      "status": "different"
+    },
+    {
+      "project": "mermaid-diagram-bpmn",
+      "package": "okhp3-process-intake-and-scope",
+      "projectPaths": 16,
+      "skillzPaths": 12,
+      "differences": [
+        "README.md",
+        "SKILL.md",
+        "assets/fixtures/intake-tool-sketch.yaml",
+        "evals/evals.json",
+        "references/pir-schema.md",
+        "references/visual-intake.md",
+        "tests/visual-intake.test.mjs"
+      ],
+      "skillzFamily": "process-capture",
+      "owner": "mermaid-diagram-bpmn",
+      "status": "different"
+    },
+    {
+      "project": "mermaid-diagram-bpmn",
+      "package": "okhp3-process-measures-controls",
+      "projectPaths": 11,
+      "skillzPaths": 11,
+      "differences": [],
+      "skillzFamily": "process-capture",
+      "owner": "mermaid-diagram-bpmn",
+      "status": "identical"
+    },
+    {
+      "project": "mermaid-diagram-bpmn",
+      "package": "okhp3-process-narrative-authoring",
+      "projectPaths": 15,
+      "skillzPaths": 12,
+      "differences": [
+        "SKILL.md",
+        "assets/fixtures/pns-example.yaml",
+        "references/pns-schema.md",
+        "scripts/score-pns-quality.mjs",
+        "scripts/validate-pns.mjs",
+        "tests/process-box.test.mjs",
+        "tests/publication-questions.test.mjs",
+        "tests/step-stories.test.mjs"
+      ],
+      "skillzFamily": "process-capture",
+      "owner": "mermaid-diagram-bpmn",
+      "status": "different"
+    },
+    {
+      "project": "mermaid-diagram-bpmn",
+      "package": "okhp3-process-validation-scoring",
+      "projectPaths": 18,
+      "skillzPaths": 17,
+      "differences": [
+        "SKILL.md",
+        "references/validation-rules.md",
+        "scripts/bpmn-beta-reader.mjs",
+        "scripts/run-validation-suite.mjs",
+        "scripts/score-pns-quality.mjs",
+        "scripts/validate-pns.mjs",
+        "tests/process-box.test.mjs"
+      ],
+      "skillzFamily": "process-capture",
+      "owner": "mermaid-diagram-bpmn",
+      "status": "different"
+    },
+    {
+      "project": "mermaid-diagram-bpmn",
+      "package": "okhp3-process-version-comparison",
+      "projectPaths": 16,
+      "skillzPaths": 0,
+      "differences": [
+        "README.md",
+        "SKILL.md",
+        "assets/fixtures/north.yaml",
+        "assets/fixtures/south.yaml",
+        "assets/fixtures/west.yaml",
+        "evals/evals.json",
+        "license",
+        "package.json",
+        "references/comparison.md",
+        "scripts/compare-process-versions.mjs",
+        "scripts/parse-yaml-minimal.mjs",
+        "scripts/pns-shape.mjs",
+        "scripts/validate-pns.mjs",
+        "scripts/write-yaml-minimal.mjs",
+        "tests/compare-process-versions.test.mjs",
+        "tests/peer-evidence.test.mjs"
+      ],
+      "skillzFamily": "process-capture",
+      "owner": "mermaid-diagram-bpmn",
+      "status": "independent"
+    },
+    {
+      "project": "mermaid-diagram-bpmn",
+      "package": "okhp3-publication-handoff-packaging",
+      "projectPaths": 11,
+      "skillzPaths": 11,
+      "differences": [],
+      "skillzFamily": "process-capture",
+      "owner": "mermaid-diagram-bpmn",
+      "status": "identical"
+    },
+    {
+      "project": "mermaid-diagram-bpmn",
+      "package": "okhp3-raci-governance-matrix",
+      "projectPaths": 10,
+      "skillzPaths": 10,
+      "differences": [],
+      "skillzFamily": "process-capture",
+      "owner": "mermaid-diagram-bpmn",
+      "status": "identical"
+    },
+    {
+      "project": "mermaid-diagram-bpmn",
+      "package": "okhp3-recurring-task-capture",
+      "projectPaths": 7,
+      "skillzPaths": 7,
+      "differences": [],
+      "skillzFamily": "process-capture",
+      "owner": "skillz",
+      "status": "identical"
+    },
+    {
+      "project": "mermaid-diagram-bpmn",
+      "package": "okhp3-sipoc-generation",
+      "projectPaths": 10,
+      "skillzPaths": 10,
+      "differences": [],
+      "skillzFamily": "process-capture",
+      "owner": "mermaid-diagram-bpmn",
+      "status": "identical"
+    },
+    {
+      "project": "mermaid-diagram-bpmn",
+      "package": "okhp3-skill-promotion",
+      "projectPaths": 9,
+      "skillzPaths": 9,
+      "differences": [
+        "SKILL.md"
+      ],
+      "skillzFamily": "universal",
+      "owner": "skillz",
+      "status": "different"
+    },
+    {
+      "project": "mermaid-diagram-bpmn",
+      "package": "okhp3-sop-work-instructions",
+      "projectPaths": 13,
+      "skillzPaths": 10,
+      "differences": [
+        "README.md",
+        "SKILL.md",
+        "assets/fixtures/process-story-example.md",
+        "scripts/generate-sop.mjs",
+        "scripts/generate-story-page.mjs",
+        "tests/story-page.test.mjs"
+      ],
+      "skillzFamily": "process-capture",
+      "owner": "mermaid-diagram-bpmn",
+      "status": "different"
+    },
+    {
+      "project": "mermaid-diagram-bpmn",
+      "package": "okhp3-stakeholder-and-role-mapping",
+      "projectPaths": 10,
+      "skillzPaths": 10,
+      "differences": [],
+      "skillzFamily": "process-capture",
+      "owner": "mermaid-diagram-bpmn",
+      "status": "identical"
+    },
+    {
+      "project": "mermaid-diagram-bpmn",
+      "package": "okhp3-visual-process-modeling",
+      "projectPaths": 18,
+      "skillzPaths": 13,
+      "differences": [
+        "README.md",
+        "SKILL.md",
+        "evals/evals.json",
+        "references/bpmn-beta-syntax.md",
+        "references/bpmn-file-exchange.md",
+        "references/diagram-readiness-checklist.md",
+        "references/mermaid-diagram-type-picker-prompt.md",
+        "scripts/bpmn-beta-reader.mjs",
+        "scripts/bpmn-exchange.mjs",
+        "scripts/lint-process-model.mjs",
+        "tests/validate-skill.test.mjs"
+      ],
+      "skillzFamily": "process-capture",
+      "owner": "mermaid-diagram-bpmn",
+      "status": "different"
+    },
+    {
+      "project": "mermaid-theme-builder",
+      "package": "okhp3-mermaid-architecture",
+      "projectPaths": 5,
+      "skillzPaths": 5,
+      "differences": [],
+      "skillzFamily": "mermaid",
+      "owner": "mermaid-theme-builder",
+      "status": "identical"
+    },
+    {
+      "project": "mermaid-theme-builder",
+      "package": "okhp3-mermaid-bpmn",
+      "projectPaths": 10,
+      "skillzPaths": 10,
+      "differences": [],
+      "skillzFamily": "mermaid",
+      "owner": "mermaid-theme-builder",
+      "status": "identical"
+    },
+    {
+      "project": "mermaid-theme-builder",
+      "package": "okhp3-mermaid-core",
+      "projectPaths": 8,
+      "skillzPaths": 8,
+      "differences": [],
+      "skillzFamily": "mermaid",
+      "owner": "mermaid-theme-builder",
+      "status": "identical"
+    },
+    {
+      "project": "mermaid-theme-builder",
+      "package": "okhp3-mermaid-data",
+      "projectPaths": 4,
+      "skillzPaths": 4,
+      "differences": [],
+      "skillzFamily": "mermaid",
+      "owner": "mermaid-theme-builder",
+      "status": "identical"
+    },
+    {
+      "project": "mermaid-theme-builder",
+      "package": "okhp3-mermaid-governance",
+      "projectPaths": 3,
+      "skillzPaths": 3,
+      "differences": [
+        "SKILL.md"
+      ],
+      "skillzFamily": "mermaid",
+      "owner": "skillz",
+      "status": "different"
+    },
+    {
+      "project": "mermaid-theme-builder",
+      "package": "okhp3-mermaid-publish",
+      "projectPaths": 9,
+      "skillzPaths": 9,
+      "differences": [],
+      "skillzFamily": "mermaid",
+      "owner": "mermaid-theme-builder",
+      "status": "identical"
+    },
+    {
+      "project": "mermaid-theme-builder",
+      "package": "okhp3-mermaid-repair",
+      "projectPaths": 3,
+      "skillzPaths": 3,
+      "differences": [],
+      "skillzFamily": "mermaid",
+      "owner": "mermaid-theme-builder",
+      "status": "identical"
+    },
+    {
+      "project": "mermaid-theme-builder",
+      "package": "okhp3-mermaid-theme-builder",
+      "projectPaths": 33,
+      "skillzPaths": 33,
+      "differences": [],
+      "skillzFamily": "mermaid",
+      "owner": "mermaid-theme-builder",
+      "status": "identical"
+    },
+    {
+      "project": "mermaid-theme-builder",
+      "package": "okhp3-mermaid-update",
+      "projectPaths": 3,
+      "skillzPaths": 3,
+      "differences": [],
+      "skillzFamily": "mermaid",
+      "owner": "mermaid-theme-builder",
+      "status": "identical"
+    }
+  ]
+}

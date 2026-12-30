@@ -218,6 +218,7 @@ See [docs/strategy.md](./docs/strategy.md#okhp³-visual-language-stack) for wher
 | Specification PDF in this repo | [app/standards/omg-bpmn-2.0.2-formal-specification.pdf](./app/standards/omg-bpmn-2.0.2-formal-specification.pdf) |
 | BPMN compliance reference | [app/standards/bpmn-spec-reference.md](./app/standards/bpmn-spec-reference.md) |
 | Mermaid compatibility notes | [docs/mermaid-compatibility.md](./docs/mermaid-compatibility.md) |
+| Process review and source evidence | [Does a refused order reach shipping?](./docs/checking-bpmn-decision-paths-across-eight-mermaid-repositories.md) |
 | DSL specification | [app/docs/dsl-spec.md](./app/docs/dsl-spec.md) |
 
 ---
