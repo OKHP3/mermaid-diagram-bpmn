@@ -32,6 +32,7 @@ BPMN has a sign for the seam between the first two: the plus on an activity mean
 | [`bpmn-skill`](https://github.com/rwspatin/bpmn-skill) by rwspatin | A Mermaid-like language | Yes, with XML out | One skill, which reads processes out of code |
 | [`tok`](https://github.com/tok-lang-bpm/tok) by Marek Deja | No | Yes, in full, with XML and DMN | Two skills |
 | [Camunda skills](https://github.com/camunda/skills) | No | Yes, executable XML | Yes, for building on Camunda |
+| [Dataverse business skills](https://learn.microsoft.com/power-apps/maker/data-platform/data-platform-business-skill-overview) by Microsoft (read 2026-12-30) | No | No | Written process instructions that agents find and follow. No diagram |
 | This project | Yes | A documented descriptive subset | From the first interview to the published page |
 
 **What nobody else in this list does:** start with the people who do the work, and end with a diagram and a document that can be checked against each other.

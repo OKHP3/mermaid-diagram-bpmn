@@ -38,7 +38,7 @@ flowchart TD
 | `Line 3: "taks" is not a bpmn-beta keyword. Did you mean task?` | A line that the parser cannot read | Correct the line. One run reports every mistake in the file. |
 | The page shows the diagram text as code | The host draws Mermaid with its own copy and has not loaded this plugin | Expected on GitHub, GitLab, Notion and Obsidian. View it in the playground or on a page that registers the plugin, or commit the SVG or the text drawing beside the source. |
 | An element sits in a lane without a name | It was declared in the pool, outside its lanes | Move the declaration inside `lane ... { }` |
-| Shapes are solid black in a PNG | The converter does not support CSS variables | Convert through a browser, or take a screenshot |
+| Shapes are solid black in a PNG | The converter does not support CSS variables | Render with [`output: { cssVariables: false }`](embedding.md#make-a-png-without-a-browser), or convert through a browser |
 | `plugin.parse is not a function` | npm installed plugin 0.1.1 next to Mermaid 13 | Install plugin 0.2.0. See [Embedding the plugin](embedding.md#install). |
 | A list comes out instead of a text drawing | The drawing is wider than `maxWidth`, or than `--width` | Allow more width, shorten labels, or split the process |
 | Flows cross more than they should | The order of declarations decides the order of rows | Declare elements and lanes in the order of the main path |
