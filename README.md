@@ -219,6 +219,7 @@ See [docs/strategy.md](./docs/strategy.md#okhp³-visual-language-stack) for wher
 | BPMN compliance reference | [app/standards/bpmn-spec-reference.md](./app/standards/bpmn-spec-reference.md) |
 | Mermaid compatibility notes | [docs/mermaid-compatibility.md](./docs/mermaid-compatibility.md) |
 | Process review and source evidence | [Does a refused order reach shipping?](./docs/checking-bpmn-decision-paths-across-eight-mermaid-repositories.md) |
+| Engine and skill defects, with reading coverage | [Two defaults, one survivor](./docs/bpmn-engine-skill-defects-found-by-reading-eight-mermaid-repositories.md) |
 | DSL specification | [app/docs/dsl-spec.md](./app/docs/dsl-spec.md) |
 
 ---
