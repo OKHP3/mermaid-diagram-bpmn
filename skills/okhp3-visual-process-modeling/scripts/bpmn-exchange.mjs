@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: 07f458f84b139b1a414cfe02eda9e43815076918a72bc9edb59915b7568f6b9d
- * code:    41e71011bdf450bbca81ff6fbac5aacf31afd9fe8987a4641942e3549da0f00f
+ * sources: c7c55ac4dea96f03e26b906bef92f8f818ba2e86f8c0b14e41f7ec32acc1a89d
+ * code:    c0639ae6179c2f6c0e08b2e6e0406e02598b1fd6bf8a7f4df01bad10f1765f80
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -4622,7 +4622,7 @@ var ruleDefaultFlow = (db) => {
 *
 * A path into the join depends on a way out of the choice when it can't be reached without that way
 * out. Two paths that depend on two ways out of one choice never arrive together. Paths that can also
-* be reached another way are left alone.
+* be reached another way are left alone, and so is a choice that parallel work can come to more than once.
 */
 var ruleJoinAfterChoice = (db) => {
 	const nodes = db.getNodes();
@@ -4651,9 +4651,23 @@ var ruleJoinAfterChoice = (db) => {
 			left: reach(way)
 		}))
 	}));
+	/** Every element the work can come to from one element, before a join brings parallel work together. */
+	const onward = (id) => {
+		const seen = new Set([id]);
+		for (const at of seen) if (!joins.some((j) => j.id === at)) for (const { to } of next.get(at) ?? []) seen.add(to);
+		return seen;
+	};
+	const splits = nodes.filter((n) => !choices.some(({ node }) => node === n)).map(({ id }) => ({
+		id,
+		ways: next.get(id).filter(({ flow, to }) => flow || nodes.some((n) => n.id === to && n.nonInterrupting))
+	})).filter(({ ways }) => ways.length > 1);
+	const repeats = (choice) => splits.some(({ id, ways }) => {
+		const back = ways.filter(({ to }) => onward(to).has(choice)).length;
+		return back > 1 || back === 1 && onward(choice).has(id);
+	});
 	return joins.flatMap((join) => {
 		const paths = into(join.id).filter((f) => all.has(f.source));
-		const choice = choices.find(({ ways }) => ways.filter(({ way, left }) => paths.some((path) => path === way || !left.has(path.source))).length > 1);
+		const choice = choices.find(({ node, ways }) => ways.filter(({ way, left }) => paths.some((path) => path === way || !left.has(path.source))).length > 1 && !repeats(node.id));
 		if (!choice) return [];
 		return [{
 			code: "JOIN_NEVER_COMPLETES",

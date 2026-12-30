@@ -361,7 +361,7 @@ const ruleDefaultFlow: ValidationRule = (db) => {
  *
  * A path into the join depends on a way out of the choice when it can't be reached without that way
  * out. Two paths that depend on two ways out of one choice never arrive together. Paths that can also
- * be reached another way are left alone.
+ * be reached another way are left alone, and so is a choice that parallel work can come to more than once.
  */
 const ruleJoinAfterChoice: ValidationRule = (db) => {
   const nodes = db.getNodes();
@@ -387,10 +387,25 @@ const ruleJoinAfterChoice: ValidationRule = (db) => {
     .filter(n => n.kind === 'gateway' && (n.subtype === 'xor' || n.subtype === 'event'))
     .map(node => ({ node, ways: flows.filter(f => f.source === node.id).map(way => ({ way, left: reach(way) })) }));
 
+  /** Every element the work can come to from one element, before a join brings parallel work together. */
+  const onward = (id: string): Set<string> => {
+    const seen = new Set([id]);
+    for (const at of seen) if (!joins.some(j => j.id === at)) for (const { to } of next.get(at) ?? []) seen.add(to);
+    return seen;
+  };
+  const splits = nodes
+    .filter(n => !choices.some(({ node }) => node === n))
+    .map(({ id }) => ({ id, ways: next.get(id)!.filter(({ flow, to }) => flow || nodes.some(n => n.id === to && n.nonInterrupting)) }))
+    .filter(({ ways }) => ways.length > 1);
+  const repeats = (choice: string): boolean => splits.some(({ id, ways }) => {
+    const back = ways.filter(({ to }) => onward(to).has(choice)).length;
+    return back > 1 || (back === 1 && onward(choice).has(id));
+  });
+
   return joins.flatMap((join): ValidationError[] => {
     const paths = into(join.id).filter(f => all.has(f.source));
-    const choice = choices.find(({ ways }) =>
-      ways.filter(({ way, left }) => paths.some(path => path === way || !left.has(path.source))).length > 1);
+    const choice = choices.find(({ node, ways }) =>
+      ways.filter(({ way, left }) => paths.some(path => path === way || !left.has(path.source))).length > 1 && !repeats(node.id));
     if (!choice) return [];
     return [{
       code: 'JOIN_NEVER_COMPLETES',
