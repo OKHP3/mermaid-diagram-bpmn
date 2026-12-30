@@ -38,7 +38,7 @@ advice) and `bpmn-examples.ts`, which imports the files in `app/examples/`.
 
 The npm package source is in `lib/bpmn-plugin/`. It builds `app/src/lib/bpmn-plugin.ts`.
 The package also has `lazy`, `detector`, `language` and script-tag entries.
-Version 0.2.0 is on npm, for Mermaid 13. Version 0.1.1 uses the earlier Mermaid API.
+Version 0.3.0 is on npm, for Mermaid 13. Version 0.1.1 uses the earlier Mermaid API.
 
 ---
 

@@ -6,8 +6,8 @@
 **Environment:** Linux (Replit), pnpm 10.26.1, Node.js 24
 
 **Current source build** · `@okhp3/mermaid-diagram-bpmn@0.3.0` targets the Mermaid 13 plugin API.
-The [published 0.2.0 package](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn/v/0.2.0)
-shipped on 2026-12-27. The [compatibility record](mermaid-compatibility.md) documents the tested host
+The [published 0.3.0 package](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn/v/0.3.0)
+shipped on 2026-12-30. The [compatibility record](mermaid-compatibility.md) documents the tested host
 and distribution paths. See the [release checklist](../app/docs/release-checklist.md) for the current
 test count. Dated entries below keep their original package versions and results.
 
@@ -61,7 +61,7 @@ This entry describes the source. It is not a new maturity review, and the table 
 | Mermaid host | `mermaid@13.0.0` through `registerPlugins()` | `bpmn-plugin-integration.test.ts` |
 | Other ways in | Lazy entry, script-tag build, command line, plugin discovery | Packed consumer |
 | Editors | Errors, hover, definition, rename, completion, outline, highlighting through Mermaid's language server | `bpmn-language.test.ts`; [compatibility record](mermaid-compatibility.md) |
-| Published package | 0.2.0 for Mermaid 13. 0.1.1 fails there | npm; [compatibility record](mermaid-compatibility.md) |
+| Published package | 0.3.0 for Mermaid 13. 0.1.1 fails there | npm; [compatibility record](mermaid-compatibility.md) |
 | Coverage | See the [coverage table](../app/docs/conformance.md) | Not a conformance claim |
 
 ## Current maturity verdict — 2026-08-22
