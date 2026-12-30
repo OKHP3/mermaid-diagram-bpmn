@@ -13,7 +13,7 @@ const PLATFORMS = [
   { id: "claude", label: "Claude Code", folder: AGENT_TARGETS.claude.directory },
   { id: "openai", label: "OpenAI Codex", folder: AGENT_TARGETS.codex.directory },
   { id: "copilot", label: "GitHub Copilot", folder: AGENT_TARGETS.copilot.directory },
-  { id: "gemini", label: "Gemini CLI", folder: AGENT_TARGETS.portable.directory },
+  { id: "gemini", label: "Gemini CLI", folder: ".agents/skills" },
   { id: "manual", label: "Manual", folder: AGENT_TARGETS.portable.directory },
 ];
 

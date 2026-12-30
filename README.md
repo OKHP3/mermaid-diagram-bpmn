@@ -221,6 +221,7 @@ See [docs/strategy.md](./docs/strategy.md#okhp³-visual-language-stack) for wher
 | Process review and source evidence | [Does a refused order reach shipping?](./docs/checking-bpmn-decision-paths-across-eight-mermaid-repositories.md) |
 | Engine and skill defects, with reading coverage | [Two defaults, one survivor](./docs/bpmn-engine-skill-defects-found-by-reading-eight-mermaid-repositories.md) |
 | Decisions, corrections and closed items from project conversations | [The claim that outlived its correction](./docs/project-decisions-stale-claims-found-in-bpmn-mermaid-conversations.md) |
+| Who owns the skill format, and how the process skills began | [Whose format is it now?](./docs/agent-skills-standard-ownership-how-bp-skill-process-skills-began.md) |
 | DSL specification | [app/docs/dsl-spec.md](./app/docs/dsl-spec.md) |
 
 ---
