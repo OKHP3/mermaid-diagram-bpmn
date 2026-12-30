@@ -6,7 +6,7 @@ compatibility: "Reviewing and presenting the table needs no special runtime. scr
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.3.0"
+  version: "0.4.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "SIPOC process summaries derived from a validated process narrative."
@@ -51,6 +51,12 @@ Derive a SIPOC table from a validated PNS and render it as a Markdown document. 
 
 ---
 
+## Level of detail
+
+A SIPOC describes one whole process, L1, and its steps are the stages, L2. If the Process column lists single tasks, group them in the PNS with `part_of` instead of deleting rows here, and the script leaves the steps inside a stage out. Levels run from L0, the company's value chain, to L6, a system operation: see [One map, every reader](https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/levels.md).
+
+---
+
 ## SIPOC Derivation Rules
 
 `scripts/generate-sipoc.mjs` derives the SIPOC table from the PNS and prints it as Markdown; redirect it to the file with `node scripts/generate-sipoc.mjs pns.yaml > sipoc.md`. It refuses a PNS with no activities.
@@ -59,7 +65,7 @@ Derive a SIPOC table from a validated PNS and render it as a Markdown document. 
 |---|---|
 | **Suppliers** | Unique `source` values from `process_box.inputs[]` |
 | **Inputs** | `process_box.inputs[].name` (deduplicated) |
-| **Process** | `activity_sequence.activities[].description` (in sequence order) |
+| **Process** | `activity_sequence.activities[].description` (in sequence order), without the steps that have `part_of` |
 | **Outputs** | `process_box.outputs[].name` (deduplicated) |
 | **Customers** | Unique `consumer` values from `process_box.outputs[]` |
 
@@ -136,6 +142,8 @@ This package has no evaluation file yet, and none of the five root-level `evals/
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a discovery-time boundary against `okhp3-stakeholder-and-role-mapping` — both skills can answer "who's involved," but this one summarizes the process, not the engagement plan. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
 Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read); the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. The command line prints the Markdown table and refuses a PNS with no activities. Classified minor per the versioning table.
+
+Version 0.4.0 says which level a SIPOC describes, and leaves the steps that have `part_of` out of the Process column. The table of a PNS without `part_of` does not change. Classified minor per the versioning table.
 
 ---
 

@@ -6,7 +6,7 @@ compatibility: "Reviewing and presenting the matrix needs no special runtime. sc
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.3.0"
+  version: "0.3.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Standalone RACI and governance responsibility documents derived from a validated process narrative."
@@ -47,6 +47,12 @@ Generate a standalone RACI matrix and governance responsibility document from a 
 
 - PNS does not exist or `roles_and_raci` is empty: complete `okhp3-process-narrative-authoring` first
 - RACI is only needed embedded in the SOP: use `okhp3-sop-work-instructions` instead
+
+---
+
+## Level of detail
+
+A RACI answers who does each step of the workflow, L3, where the work passes from role to role. Rows for the clicks inside one person's task, L4 and below, repeat the same role and hide the handoffs. A row for a whole stage, L2, says who answers for the stage. Levels run from L0, the company's value chain, to L6, a system operation: see [One map, every reader](https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/levels.md).
 
 ---
 
@@ -138,6 +144,8 @@ Version 0.2.0 (this pass) added the `compatibility` declaration, the script fall
 Version 0.2.1 corrects the description of the root-level eval categories. Classified patch per the versioning table.
 
 Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read); the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. The command line prints the Markdown table, writes the governance matrix with `--governance`, and stops on a RACI that breaks the one-A rule. Classified minor per the versioning table.
+
+Version 0.3.1 says which level of detail a RACI describes. The script is unchanged. Classified patch per the versioning table.
 
 ---
 

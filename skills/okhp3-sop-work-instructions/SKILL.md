@@ -6,7 +6,7 @@ compatibility: "Drafting and reviewing the SOP needs no special runtime. scripts
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.4.0"
+  version: "0.4.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "SOPs and role-specific work instructions derived from a validated process narrative."
@@ -49,6 +49,12 @@ Generate a Standard Operating Procedure (SOP) and role-specific work instruction
 - PNS does not exist or is below quality threshold: complete `okhp3-process-narrative-authoring` first
 - User only wants the BPMN diagram: use `okhp3-visual-process-modeling` directly
 - Do not generate SOPs from incomplete or unvalidated process descriptions
+
+---
+
+## Level of detail
+
+An SOP follows the workflow, L3: who does which step, and what happens at each decision. Work instructions go inside one person's task, to its steps, L4, and single actions, L5. Write below L3 only where somebody will read it, because the deepest text goes stale first. Levels run from L0, the company's value chain, to L6, a system operation: see [One map, every reader](https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/levels.md).
 
 ---
 
@@ -190,6 +196,8 @@ Version 0.2.0 (this pass) added the `compatibility` declaration, the script fall
 Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read), and the command line now reads the whole file; the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. Decisions appear with their outcomes and where each leads, and `--work-instructions` writes the role-specific file. Definitions and Related Documents are written too. A step where branches meet again no longer carries a condition, outcomes can end the procedure, and open questions are listed. Classified minor per the versioning table.
 
 Version 0.4.0 adds the story page (`generate-story-page.mjs`). `tests/story-page.test.mjs` checks it. The SOP and work instructions of an existing record do not change. Classified minor per the versioning table.
+
+Version 0.4.1 says which level of detail an SOP and work instructions describe. The scripts are unchanged. Classified patch per the versioning table.
 
 ---
 

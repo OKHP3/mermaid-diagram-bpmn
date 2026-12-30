@@ -5,7 +5,8 @@
  *
  * Suppliers  = unique sources from process_box.inputs
  * Inputs     = process_box.inputs[].name
- * Process    = activity_sequence.activities[].description (ordered)
+ * Process    = activity_sequence.activities[].description (ordered), without the steps
+ *              that say they are part of a larger one
  * Outputs    = process_box.outputs[].name
  * Customers  = unique consumers from process_box.outputs
  *
@@ -46,7 +47,7 @@ export function generateSipoc(input) {
   const suppliers = dedup(rawInputs.map((i) => (i && i.source ? String(i.source) : '')));
   const inputs = dedup(rawInputs.map((i) => (i && i.name ? String(i.name) : '')));
   const process = acts
-    .filter((a) => a && a.description)
+    .filter((a) => a && a.description && !String(a.part_of ?? '').trim())
     .map((a, idx) => ({ step: idx + 1, id: a.id || `act-${String(idx + 1).padStart(2, '0')}`, description: String(a.description) }));
   const outputs = dedup(rawOutputs.map((o) => (o && o.name ? String(o.name) : '')));
   const customers = dedup(rawOutputs.map((o) => (o && o.consumer ? String(o.consumer) : '')));

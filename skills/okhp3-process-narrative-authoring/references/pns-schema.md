@@ -43,7 +43,7 @@ apqc_pcf_mapping: ""       # APQC PCF category code (e.g. "4.1.1")
 | Section key | ISO/BABOK reference | Required fields |
 |---|---|---|
 | `process_box` | ISO 9001 §4.4.1 | trigger, inputs[], outputs[], criteria, resources, responsibilities, risks |
-| `activity_sequence` | IEEE 29148 | activities[] (≥3, each with id, description, actor_role_id; `next_activity` optional) |
+| `activity_sequence` | IEEE 29148 | activities[] (≥3, each with id, description, actor_role_id; `next_activity` and `part_of` optional) |
 | `roles_and_raci` | PMI PMBOK | roles[], raci_matrix[] (each with accountable exactly once) |
 | `business_rules` | BABOK §10.11 | id, description, source, applies_to (each entry) |
 | `decision_points` | OMG DMN | id, description, activity_id, criteria, outcomes[] (≥2 per entry) |
@@ -57,6 +57,37 @@ apqc_pcf_mapping: ""       # APQC PCF category code (e.g. "4.1.1")
 | `validation` | BP-SKILL computed, `{}` until validated | pns_quality_score, ready_for_publication, ready_for_bpmn_modeling |
 
 V1 requires nonblank text for `trigger`, `criteria`, `resources`, `responsibilities` and `risks`. Both `inputs` and `outputs` must be nonempty lists. Give each input a `name` and `source` and each output a `name` and `consumer`. For compatibility, V1 also accepts a nonblank name alone, either as text or as a record with a `name` field. The quality score separately checks for sources and consumers.
+
+## Optional: Levels of Detail
+
+`part_of` names the larger step that a step belongs to, by its id. The larger step is an activity too, listed just before the steps inside it. One record then serves a reader who wants the stages and a reader who wants every step.
+
+```yaml
+activities:
+  - id: act-002
+    description: "Check the customer's credit"
+    actor_role_id: role-credit-manager
+  - id: act-003
+    description: "Compare the order with the credit limit"
+    actor_role_id: role-credit-clerk
+    part_of: act-002
+  - id: act-004
+    description: "Decide on the order"
+    actor_role_id: role-credit-manager
+    part_of: act-002
+  - id: act-005
+    description: "Ship the order"
+    actor_role_id: role-warehouse
+```
+
+`act-003` can have parts of its own, and so on down. Do not write a level number: the nesting already says the level, and a typed number goes stale. `validate-pns.mjs` reports a `part_of` that names an unknown step, or a step that ends up inside itself.
+
+| Reader | Level | What uses it |
+|---|---|---|
+| Executive, process owner | The steps without `part_of` | The SIPOC lists only these |
+| Supervisor, or the person who does the work | The steps inside one of them | The diagram draws them in a sub-process that can be folded |
+
+A larger step needs a RACI entry like any other. Its accountable role answers for the whole stage. A record without `part_of` means what it always did.
 
 ## Optional: The Story Behind a Step
 

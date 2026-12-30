@@ -23,6 +23,7 @@
 
 **Checks:**
 - Every `activity_sequence.activities[]` entry has a non-empty `description` and `actor_role_id`
+- Every `part_of` names another activity, and no step is part of itself
 - Every `business_rules[]` entry has a non-empty `source`
 
 **Remediation:** Fill in missing descriptions or source citations.
