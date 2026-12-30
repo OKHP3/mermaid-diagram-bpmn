@@ -10,6 +10,9 @@
 import { loadDocument } from './parse-yaml-minimal.mjs';
 import { toYaml } from './write-yaml-minimal.mjs';
 
+/** The register copies the PIR. What the PIR does not hold is said to be missing. */
+const NOT_RECORDED = 'not recorded';
+
 // ─── Engagement strategy derivation ──────────────────────────────────────────
 
 const ENGAGEMENT_STRATEGIES = {
@@ -70,8 +73,8 @@ export function generateStakeholderRegister(pir) {
       name: actor.role_name,
       department: actor.department || 'Unspecified',
       primary_role: actor.type || 'unspecified',
-      interest: actor.interest || 'outcome quality',
-      influence: actor.influence || 'medium',
+      interest: actor.interest || NOT_RECORDED,
+      influence: actor.influence || NOT_RECORDED,
       engagement_strategy: actor.type ? deriveEngagement(actor.type) : 'Not determined: set the actor type in the PIR',
       notes: '',
     });

@@ -6,7 +6,7 @@ compatibility: "Extracting decision points and drafting the table needs no speci
 metadata:
   bp_skill_version: 0.3.0
   status: "recommended-extension"
-  version: "0.3.0"
+  version: "0.3.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "DMN-aligned decision tables and explicit business rules for process decision points."
@@ -110,8 +110,8 @@ Hit policy: **U** (Unique)
 | Amount | Requester Level | → Outcome |
 |---|---|---|
 | ≤ 1000 | any | Auto-approve |
-| > 1000 | manager | Manual review |
-| > 1000 | staff | Escalate to Director |
+| > 1000 and ≤ 10000 | manager | Manual review |
+| > 1000 and ≤ 10000 | staff | Escalate to Director |
 | > 10000 | any | Board approval required |
 ```
 
@@ -157,6 +157,8 @@ This package has no evaluation file yet, and none of the five root-level `evals/
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a sharper discovery-time boundary against inlining decisions in the PNS. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
 Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read), and the command line reads the whole decision model. Before, it kept only the process ID and rejected every file. The script also rejects a wrong `process_id`, an output that is not a PNS outcome, and identical rules that disagree under hit policy U or A. Rules that overlap through an open condition are rejected too. Overlapping rules are reported; coverage of every input is not checked. Classified minor per the versioning table.
+
+Version 0.3.1 corrects the example table, in which an amount over 10,000 matched two rules under hit policy U. The script is unchanged. Classified patch per the versioning table.
 
 ---
 

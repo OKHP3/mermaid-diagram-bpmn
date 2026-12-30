@@ -35,15 +35,17 @@ Plot each stakeholder on the 2×2 grid to determine management approach:
 | Missing field | Default value |
 |---|---|
 | `department` | `"Unspecified"` |
-| `interest` | `"outcome quality"` |
-| `influence` | `"medium"` |
+| `interest` | `"not recorded"` |
+| `influence` | `"not recorded"` |
+
+`not recorded` is a gap to ask about, not a level. An entry without an influence gets no `grid_position`.
 
 ## Minimum Register Requirements
 
 - At least one entry with `engagement_strategy: Collaborate`
 - At least one entry with `engagement_strategy: Consult` or `grid_position: Manage Closely`
 - No entry with empty `stakeholder_id`
-- All `influence` values must be: `high`, `medium`, or `low`
+- All `influence` values must be: `high`, `medium`, `low` or `not recorded`
 
 ## Derivation Algorithm
 
@@ -53,8 +55,8 @@ for each actor in pir.actors:
   stakeholder.name = actor.role_name
   stakeholder.department = actor.department || "Unspecified"
   stakeholder.primary_role = actor.type
-  stakeholder.interest = actor.interest || "outcome quality"
-  stakeholder.influence = actor.influence || "medium"
+  stakeholder.interest = actor.interest || "not recorded"
+  stakeholder.influence = actor.influence || "not recorded"
   stakeholder.engagement_strategy = engagementMap[actor.type]
   stakeholder.grid_position = gridMap[actor.type][actor.influence]
 ```

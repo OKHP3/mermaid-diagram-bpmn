@@ -168,6 +168,15 @@ test('fixture reversed-pns-example.yaml carries all 13 canonical PNS section key
   }
 });
 
+test('labels that look like numbers, dates or lists stay text in the YAML', async () => {
+  const { reverseBpmnBeta, toYaml } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/reverse-bpmn-beta.mjs')).href);
+  const labels = ['001', '-', '--', '1e3', '0x1F', '.5', '.inf', '1.0', '2026-12-30', 'null', 'Review', 'a-1_b.c'];
+  const source = ['process-map', ...labels.map((label, i) => `task t${i} "${label}"`), ...labels.slice(1).map((_, i) => `t${i} --> t${i + 1}`)].join('\n');
+  const yaml = toYaml(reverseBpmnBeta(source, { date: '2026-01-01' }).pns);
+  const written = [...yaml.matchAll(/^\s+description: (.*)$/gm)].map(([, value]) => value).slice(0, labels.length);
+  assert.deepEqual(written, labels.map((label) => (['Review', 'a-1_b.c'].includes(label) ? label : JSON.stringify(label))));
+});
+
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
 });

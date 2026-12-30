@@ -132,6 +132,23 @@ test('validator warns about a branch without a name at an exclusive gateway', as
   assert.deepEqual([errors.length, warnings.map(warning => warning.ruleId)], [0, ['UNLABELED_BRANCH']]);
 });
 
+test('repair leaves the sentences of an accessible description alone', async () => {
+  const { repairBpmnBeta } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/repair-bpmn-beta.mjs')).href);
+  const description = 'accDescr {\nWait... the manager decides.\nevent:timer is a word\n# pns:act-001\na -.-> b\n}';
+  const source = `process-map\n${description}\naccDescr { one line }\nevent:timer i1 "T"\ntask t1 "A"\ni1 --> t1`;
+  const { repaired, repairs_applied } = repairBpmnBeta(source);
+  assert.equal(repaired, source.replace('event:timer i1', 'intermediate:timer i1'));
+  assert.equal(repairs_applied.length, 1);
+});
+
+test('validator warns about two default paths, and about a choice closed by a parallel join', async () => {
+  const { validateBpmnBeta } = await import('../scripts/validate-bpmn-beta.mjs');
+  const check = (split, ...flows) => validateBpmnBeta(['process-map', 'start s', `${split} g "Paid?"`, 'task a "A"', 'task b "B"', 'and j "Both"', 'end e "E"', 's --> g', ...flows, 'a --> j', 'b --> j', 'j --> e'].join('\n')).warnings.map((w) => w.ruleId);
+  assert.deepEqual(check('or', 'g ==> a', 'g ==> b'), ['DEFAULT_FLOW_TWICE']);
+  assert.deepEqual(check('xor', 'g --> a: "yes"', 'g --> b: "no"'), ['JOIN_NEVER_COMPLETES']);
+  assert.deepEqual(check('and', 'g --> a', 'g --> b'), []);
+});
+
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
 });

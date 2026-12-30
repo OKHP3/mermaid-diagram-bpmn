@@ -6,7 +6,7 @@ compatibility: "Reviewing and presenting the matrix needs no special runtime. sc
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.3.1"
+  version: "0.3.2"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Standalone RACI and governance responsibility documents derived from a validated process narrative."
@@ -77,10 +77,12 @@ node scripts/generate-raci.mjs pns.yaml --governance governance-matrix.md > raci
 
 | Activity | Requester | Finance Manager | Procurement | Director |
 | --- | --- | --- | --- | --- |
-| act-001: Submit PO Request | **R**/**A** | I | - | - |
-| act-002: Review PO | C | **R**/**A** | C | - |
-| act-003: Approve PO | I | - | - | **R**/**A** |
+| act-001: Submit PO Request | **R** | **A** | - | - |
+| act-002: Review PO | C | **R/A** | C | - |
+| act-003: Approve PO | I | **R/A** | - | C |
 ```
+
+Here the Finance Manager is the process owner, the one role that may hold both letters.
 
 ---
 
@@ -146,6 +148,8 @@ Version 0.2.1 corrects the description of the root-level eval categories. Classi
 Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read); the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. The command line prints the Markdown table, writes the governance matrix with `--governance`, and stops on a RACI that breaks the one-A rule. Classified minor per the versioning table.
 
 Version 0.3.1 says which level of detail a RACI describes. The script is unchanged. Classified patch per the versioning table.
+
+Version 0.3.2 corrects the example matrix and fixture, in which three roles were both Responsible and Accountable. The script is unchanged. Classified patch per the versioning table.
 
 ---
 

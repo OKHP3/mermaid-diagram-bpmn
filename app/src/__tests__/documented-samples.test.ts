@@ -116,10 +116,13 @@ function problemsIn(source: string): string[] {
 const SAMPLES = FILES.flatMap(samplesOf);
 
 /** Samples that are wrong on purpose, to show what a reader sees then. */
-const INTENDED_ERRORS = [{ file: 'app/src/pages/MermaidHostDemo.tsx', code: 'NESTED_POOL' }];
+const INTENDED_ERRORS = [
+  { file: 'app/src/pages/MermaidHostDemo.tsx', code: 'NESTED_POOL' },
+  { file: 'docs/bpmn-engine-skill-defects-found-by-reading-eight-mermaid-repositories.md', code: 'DEFAULT_FLOW_TWICE' },
+];
 
 const intendedError = (sample: Sample) => INTENDED_ERRORS.find(
-  ({ file, code }) => sample.where.startsWith(`${file}:`) && parseSource(sample.source).issues.some(i => i.code === code),
+  ({ file, code }) => sample.where.startsWith(`${file}:`) && problemsIn(sample.source).some(problem => problem.includes(code)),
 );
 
 describe('documented process-map samples', () => {

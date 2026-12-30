@@ -488,7 +488,8 @@ function yamlScalar(v) {
   if (v === null || v === undefined) return 'null';
   if (typeof v === 'boolean' || typeof v === 'number') return String(v);
   const s = String(v);
-  if (/^[\w.\-]+$/.test(s) && !/^(true|false|null|~|yes|no|on|off|y|n)$/i.test(s)) return s;
+  // Text that starts with a digit or a dash can read as a number, a date or a list, so it keeps its quotes.
+  if (/^[a-z_][\w.\-]*$/i.test(s) && !/^(true|false|null|~|yes|no|on|off|y|n)$/i.test(s)) return s;
   return JSON.stringify(s); // a JSON string is a valid YAML double-quoted scalar
 }
 

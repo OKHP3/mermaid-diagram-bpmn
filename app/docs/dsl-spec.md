@@ -422,6 +422,8 @@ Colors come from the Mermaid theme, from the same variables as flowcharts.
 | `COMPENSATION_IN_FLOW` | A sequence flow to or from a `compensation` activity, which only its boundary event leads to |
 | `EVENT_GATEWAY_TARGET` | An event-based gateway that leads to something other than a catching event or `task:receive` |
 | `DEFAULT_FLOW_ALONE`, `DEFAULT_FLOW_NOT_ALLOWED` | `==>` as the only way out, or out of an element that does not choose by condition |
+| `DEFAULT_FLOW_TWICE` | A second `==>` out of one element, which can have only one default. The steps and the export read it as `-->` |
+| `JOIN_NEVER_COMPLETES` | An `and` that waits for two paths of one `xor` or `event-gateway`, which takes only one of them |
 | `DIRECTION_IGNORED` | A direction other than left to right |
 | `OLD_KEYWORD` | The diagram starts with `bpmn-beta`. It draws the same. The word is proposed for Mermaid's own BPMN diagram. |
 | `UNCLOSED_DIRECTIVE` | `%%{` without `}%%`. The line is skipped, and the lines after it are read as usual. |

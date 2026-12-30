@@ -25,6 +25,8 @@ Two default arrows can leave one gateway, and every check in this repository say
 
 It adds to [Does a refused order reach shipping?](checking-bpmn-decision-paths-across-eight-mermaid-repositories.md), which hashed and parsed every file in the same eight repositories. That review counted files. This one counts reading.
 
+**Since this was written:** findings 1, 3, 5, 6 and 7 are fixed. The text below describes the commits that were read.
+
 ## Extraction profile
 
 - **Requested depth:** the entire contents of eight repositories
@@ -121,7 +123,7 @@ The turns here are source snapshots.
 
 A gateway has at most one default in BPMN. This source marks two.
 
-```bpmn-beta
+```text
 process-map
 accTitle: Two defaults
 start s

@@ -31,8 +31,8 @@ Each entry in `actors[]`:
 | `role_name` | string | yes | Human-readable role name |
 | `department` | string | no | Defaults to `"Unspecified"` |
 | `type` | enum | yes | `initiator \| performer \| approver \| reviewer \| notified \| system` |
-| `interest` | string | no | Defaults to `"outcome quality"` |
-| `influence` | enum | no | `high \| medium \| low` — defaults to `"medium"` |
+| `interest` | string | no | What the role wants from the process. Leave it out when nobody said; the register then says `not recorded` |
+| `influence` | enum | no | `high \| medium \| low`. Leave it out when nobody said; the register then says `not recorded` |
 
 **Minimum:** at least one `initiator` and one `performer` or `approver`.
 

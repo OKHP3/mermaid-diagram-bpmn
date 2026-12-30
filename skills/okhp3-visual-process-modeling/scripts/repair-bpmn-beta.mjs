@@ -34,7 +34,13 @@ export function repairBpmnBeta(source) {
     repairs.push(`${rule}: line ${i + 1}: ${what}`);
   };
 
+  let inDescription = false; // accDescr { } holds the author's own sentences
   lines.forEach((line, i) => {
+    const described = inDescription || /^\s*accDescr\s*\{/.test(line);
+    if (described) {
+      inDescription = !line.includes('}');
+      return;
+    }
     edit(i, line.replace(/^(\s*)#\s*(pns:\S+)\s*$/, '$1%% $2'), 'R3', 'wrote the trace line as a %% comment');
     edit(i, lines[i].replace(/^(\s*)event:(message|timer)\b/, '$1intermediate:$2'), 'R5', 'wrote event:... as intermediate:...');
     // Only between two ids at the start of a line, so label text is never touched.

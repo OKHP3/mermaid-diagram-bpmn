@@ -6,7 +6,7 @@ compatibility: "Interpreting and presenting the register needs no special runtim
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.3.0"
+  version: "0.4.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Stakeholder identification, role classification, influence and interest assessment, and engagement planning from a completed intake."
@@ -73,8 +73,8 @@ Each register entry contains:
 - `name`: from `actors[].role_name`
 - `department`: from `actors[].department` (defaults to `"Unspecified"`)
 - `primary_role`: from `actors[].type`
-- `interest`: from `actors[].interest` (defaults to `"outcome quality"`)
-- `influence`: from `actors[].influence` (defaults to `"medium"`)
+- `interest`: from `actors[].interest` (`not recorded` when the PIR has none)
+- `influence`: from `actors[].influence` (`not recorded` when the PIR has none)
 - `engagement_strategy`: derived per table above
 
 ---
@@ -88,7 +88,7 @@ After derivation, plot each stakeholder on the 2×2 grid:
 | **High Influence** | Keep Satisfied | Manage Closely |
 | **Low Influence** | Monitor | Keep Informed |
 
-The script does not place anyone on the grid. Add `grid_position` to each entry by hand.
+The script does not place anyone on the grid. Add `grid_position` to each entry by hand, once its interest and influence are recorded.
 
 ---
 
@@ -98,7 +98,7 @@ Every register must pass:
 - At least one `Collaborate` entry (initiator or performer present)
 - At least one `Consult` or `Manage Closely` entry
 - No stakeholder with empty `stakeholder_id`
-- `influence` values are one of: `high | medium | low`
+- `influence` values are one of: `high | medium | low`, or `not recorded`. Ask the user for a missing one; do not guess it
 
 ---
 
@@ -140,6 +140,8 @@ This package has no evaluation file yet, and none of the five root-level `evals/
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a discovery-time boundary against `okhp3-sipoc-generation` (reciprocal to that skill's own boundary against this one). Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
 Version 0.3.0: the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. The command line prints YAML, and an actor without a type is no longer given an engagement strategy. Classified minor per the versioning table.
+
+Version 0.4.0 writes an interest or influence that the PIR does not hold as `not recorded`. Before, the register said `outcome quality` and `medium`. Classified minor per the versioning table.
 
 ---
 
