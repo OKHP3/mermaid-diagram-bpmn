@@ -63,6 +63,7 @@ It is not a BPMN engine and does not read or write BPMN XML. The [maturity basel
 | Data and artifacts | Data objects, inputs, outputs, collections, data stores, notes, groups |
 | Participants | Pools, including pools without contents, and lanes (one level). Since 0.3.0 also inside sub-processes and calls. |
 | Levels of detail | One text from stages to single actions. Fold sub-processes, or draw one as a page (since 0.3.0) |
+| Links | An event, an activity or a gateway opens the page behind it (since 0.3.0) |
 
 **Not drawn:** event sub-processes, transactions, lanes in lanes, vertical layout, choreography and conversation diagrams. The [coverage table](app/docs/conformance.md) compares this with BPMN 2.0.2 Table 2.1. The [DSL specification](app/docs/dsl-spec.md) has the syntax.
 

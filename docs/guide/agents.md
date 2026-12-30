@@ -126,7 +126,7 @@ These are yours to keep. The parser cannot know what the process is.
 9. Include `accTitle` and `accDescr`.
 10. Stay inside the grammar. Event sub-processes, transactions, lanes in lanes and vertical diagrams do not exist here. If the process needs one, say so in a `note` and tell the user.
 11. When readers need different levels of detail, write one diagram with sub-processes inside sub-processes, and fold them with `id@{ view: collapsed }`. Do not write one diagram for each audience. This needs plugin 0.3.0 or later.
-12. Add `click id href "address" "Why this step"` only for a page that exists and that you were given. Never make up an address. This needs a plugin version after 0.3.0; earlier ones do not draw a diagram with such a line.
+12. Add `click id href "address" "Why this step"` only for a page that exists and that you were given. Never make up an address. This needs plugin 0.3.0 or later; earlier ones do not draw a diagram with such a line.
 
 ### Check meaning before returning a diagram
 

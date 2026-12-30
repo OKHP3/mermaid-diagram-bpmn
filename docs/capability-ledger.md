@@ -57,7 +57,7 @@ This entry describes the source. It is not a new maturity review, and the table 
 | Layout | One column grid across pools and lanes, routed connectors, wrapped labels, a limit on the search | `bpmn-layout-invariants.test.ts` |
 | Text output | The same arrangement in character cells, or a list where it is too wide | `bpmn-ascii.test.ts`, packed consumer |
 | Written steps | The shown level of detail as numbered steps in English, in the playground and from the `/steps` entry. Since 0.3.0 | `bpmn-steps.test.ts`, `playground-steps.test.tsx`, `read-as-steps.spec.ts`, packed consumer |
-| Links from a step to a page | From the shape, the corner of a box that opens, and the numbered step. Web, `mailto` and relative addresses. In source, after 0.3.0 | `bpmn-links.test.ts`, `story-links.spec.ts` |
+| Links from a step to a page | From the shape, the corner of a box that opens, and the numbered step. Web, `mailto` and relative addresses. Since 0.3.0 | `bpmn-links.test.ts`, `story-links.spec.ts` |
 | Mermaid host | `mermaid@13.0.0` through `registerPlugins()` | `bpmn-plugin-integration.test.ts` |
 | Other ways in | Lazy entry, script-tag build, command line, plugin discovery | Packed consumer |
 | Editors | Errors, hover, definition, rename, completion, outline, highlighting through Mermaid's language server | `bpmn-language.test.ts`; [compatibility record](mermaid-compatibility.md) |

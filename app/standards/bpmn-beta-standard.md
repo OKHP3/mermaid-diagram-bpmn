@@ -188,7 +188,7 @@ customer ~~> s1: "order"
 | Flows | `-->` sequence, `--> ...: "label"` conditional, `==>` default, `~~>` message, `---` association, `..>` directed association |
 | Pools and lanes | `pool <id> "<label>" { lane <id> "<label>" { } }`, one level of lanes, also in a `subprocess` or `call` block. A pool may have no block |
 | Folding | `<id>@{ view: collapsed }` or `<id>@{ view: expanded }`, for a `subprocess` or `call` with a block (DEC-033) |
-| Links | `click <id> href "<address>" "<what is there>"`, for an event, an activity or a gateway, after 0.3.0 (DEC-038) |
+| Links | `click <id> href "<address>" "<what is there>"`, for an event, an activity or a gateway, since 0.3.0 (DEC-038) |
 | Message flows | Between pools only, outside every block, never on a gateway |
 | Directives | `title`, `accTitle:`, `accDescr:` or `accDescr { }` |
 

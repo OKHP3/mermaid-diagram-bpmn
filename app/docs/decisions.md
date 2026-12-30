@@ -530,7 +530,7 @@ interview that person, but the record had no place for the answer: a rule's `rat
 6. **Text is shown as it was written.** Nothing in a record is read as Markdown or HTML on the page.
 
 **Left out:** links from the shapes of a diagram and from its numbered steps to this page. They need a new statement in
-the language, and come after 0.3.0 (DEC-038). The version comparison does not compare stories.
+the language (DEC-038). The version comparison does not compare stories.
 
 ---
 
@@ -560,4 +560,4 @@ same line.
    address such as `#act-001` is named.
 
 **Left out:** writing the lines from a process record. The drawing in character cells. Links of a whole sub-process on
-the page that `focus` makes of it. The line needs a version after 0.3.0, because earlier ones report it as an error.
+the page that `focus` makes of it. Versions before 0.3.0 report the line as an error.

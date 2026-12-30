@@ -35,8 +35,8 @@ g1 ==> e2: "no"
 | 0.3.x and 0.2.x | 13 |
 | 0.1.1 | 12.4.1 or earlier. It does **not** work with Mermaid 13, although npm allows that install. |
 
-Version 0.3.0 adds folding, sub-processes that open with a click, the process as numbered steps, and lanes
-inside sub-processes and calls. Diagrams that do not use them draw as in 0.2.0. The [change log](https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/CHANGELOG.md) has the details.
+Version 0.3.0 adds folding, sub-processes that open with a click, the process as numbered steps, links
+from a step to a page, and lanes inside sub-processes and calls. Diagrams that do not use them draw as in 0.2.0. The [change log](https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/CHANGELOG.md) has the details.
 
 ## Use it
 
@@ -224,7 +224,7 @@ Colors come from the Mermaid theme, from the same variables as flowcharts. Every
 | Other activities | `subprocess`, `subprocess sp1 "Name" { ... }`, `call`, `call:user` |
 | Lanes inside sub-processes and calls | Since 0.3.0. Use `lane` blocks inside the activity for the roles within it |
 | Levels of detail | Since 0.3.0. `sp1@{ view: collapsed }` draws a sub-process folded. Its contents stay in the text and are still checked |
-| Links | After 0.3.0. `click t1 href "stories.md#t1" "Why this step"` opens a page from an event, an activity or a gateway, and from its numbered step |
+| Links | Since 0.3.0. `click t1 href "stories.md#t1" "Why this step"` opens a page from an event, an activity or a gateway, and from its numbered step |
 | Repeated work and undoing | A word after the label: `task:user t1 "Check Each Line" parallel`, or `sequential`, `loop`, `compensation` |
 | Gateways | `xor`, `and`, `or`, `event-gateway`, `complex` |
 | Data and notes | `data`, `store`, `note`, `group g1 "Name" { ... }` |
