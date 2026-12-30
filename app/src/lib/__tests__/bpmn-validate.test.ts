@@ -311,6 +311,13 @@ describe('validation rules: two defaults, and a join after a choice', () => {
     expect(join('s --> g', 'g --> p: "yes"', 'g --> e: "no"', 'p --> a', 'p --> b', 'a --> j', 'b --> j'), 'both paths follow one answer').toEqual([]);
     expect(join('s --> p', 'p --> g', 'p --> c', 'g --> a: "yes"', 'g --> c: "no"', 'a --> j', 'c --> j'), 'one path can be reached another way').toEqual([]);
     expect(join('g --> a', 'g --> b', 'a --> j', 'b --> j', 'c --> g', 'b --> c'), 'nothing starts it').toEqual([]);
+    expect(join('s --> p', 'p --> m', 'p --> c', 'c --> m', 'm --> g', 'g --> a: "yes"', 'g --> b: "no"', 'a --> j', 'b --> j'), 'parallel work comes to the choice twice').toEqual([]);
+    expect(join('s --> g', 'g --> p: "yes"', 'g --> b: "no"', 'p --> a', 'p --> g', 'a --> j', 'b --> j'), 'one part goes back while the other waits').toEqual([]);
+  });
+
+  it('still warns when parallel work is joined before the choice', () => {
+    const source = lines('start s', 'and p', 'task a', 'task b', 'and k', 'xor g', 'task c', 'task d', 'and j', 's --> p', 'p --> a', 'p --> b', 'a --> k', 'b --> k', 'k --> g', 'g --> c: "yes"', 'g --> d: "no"', 'c --> j', 'd --> j');
+    expect(errorCodes(source)).toEqual(['JOIN_NEVER_COMPLETES']);
   });
 });
 

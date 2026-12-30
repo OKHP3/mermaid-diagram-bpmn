@@ -721,9 +721,28 @@ export function readBpmnBeta(source) {
       .filter((n) => n.kind === 'gateway' && ['xor', 'event'].includes(n.subtype))
       .map((node) => ({ node, ways: sequence.filter((f) => f.source === node.id).map((way) => ({ way, left: reach(way) })) }))
       .filter(({ ways }) => ways.length > 1);
+    /** Every element the work can come to from one element, before a join brings parallel work together. */
+    const onward = (from) => {
+      const seen = new Set([from]);
+      for (const id of seen) {
+        if (joins.some((j) => j.id === id)) continue;
+        for (const f of sequence) if (f.source === id) seen.add(f.target);
+        for (const n of nodes) if (n.attachedTo === id) seen.add(n.id);
+      }
+      return seen;
+    };
+    const splits = nodes
+      .filter((n) => n.kind !== 'gateway' || !['xor', 'event'].includes(n.subtype))
+      .map(({ id }) => ({ id, ways: [...sequence.filter((f) => f.source === id).map((f) => f.target), ...nodes.filter((n) => n.attachedTo === id && n.nonInterrupting).map((n) => n.id)] }))
+      .filter(({ ways }) => ways.length > 1);
+    /** Parallel work can come to this choice more than once, and take each of its paths. */
+    const repeats = (choice) => splits.some(({ id, ways }) => {
+      const back = ways.filter((way) => onward(way).has(choice)).length;
+      return back > 1 || (back === 1 && onward(choice).has(id));
+    });
     for (const join of joins) {
       const paths = into(join.id).filter((f) => all.has(f.source));
-      const choice = choices.find(({ ways }) => ways.filter(({ way, left }) => paths.some((path) => path === way || !left.has(path.source))).length > 1);
+      const choice = choices.find(({ node, ways }) => ways.filter(({ way, left }) => paths.some((path) => path === way || !left.has(path.source))).length > 1 && !repeats(node.id));
       if (choice) warn('JOIN_NEVER_COMPLETES', `Gateway "${name(join.id)}" waits for every path into it, but "${name(choice.node.id)}" takes only one of them, so it waits forever. Join the paths with xor.`, { line: join.line, element: join.id });
     }
   }
