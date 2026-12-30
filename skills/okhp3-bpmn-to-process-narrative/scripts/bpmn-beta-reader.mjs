@@ -340,6 +340,7 @@ export function readBpmnBeta(source) {
 
     const name = id ?? generatedId(keyword);
     if (id && !claim('node', id)) return;
+    if (id && KEYWORDS.has(id)) warn('KEYWORD_AS_ID', `"${id}" is a keyword, and here it is read as this element's id. Give the element an id of its own, for example ${id}1.`);
     const kind = EVENTS.includes(keyword) ? 'event' : GATEWAYS[keyword] ? 'gateway' : keyword;
     const lane = inside('lane');
     const node = {

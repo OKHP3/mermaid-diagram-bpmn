@@ -614,6 +614,7 @@ export function parseSource(source: string): ParsedSource {
   function element(declares: Extract<Declares, { kind: string }>, keyword: Piece, subtype: Lexeme | undefined, id: Piece | undefined, label: Piece | undefined, host: Lexeme | undefined, nonInterrupting: boolean, markers: Lexeme[], indent: number, brace: Lexeme | undefined, closed: Lexeme | undefined, span: Piece) {
     const name = id?.text ?? generatedId(keyword.text);
     if (id && !claim('node', id, 'node')) return;
+    if (id && lookup(id.text)) report('KEYWORD_AS_ID', `"${id.text}" is a keyword, and here it is read as this element's id. Give the element an id of its own, for example ${id.text}1.`, id, 'warning');
     if (!id) declared.set(`node\0${name}`, line);
     const pool = inside('pool');
     const lane = inside('lane');

@@ -34,7 +34,7 @@ g1 ==> e2: "no"
 <id> <operator> <id>: "<label>"
 ```
 
-- Ids are letters, digits, `_`, and `-` between them. Element ids are unique. Lane ids are unique within their pool or sub-process.
+- Ids are letters, digits, `_`, and `-` between them. Element ids are unique and are not keywords: `start s1`, not `start start`. Lane ids are unique within their pool or sub-process.
 - Labels are in double quotes. Inside a label, `#quot;` is a double quote and `<br/>` is a line break.
 - A flow label ends its line: write the next flow on a new line, give a flow one label only, and quote a label that holds an arrow.
 - A second `bpmn-beta`, title or description is reported: the first is ignored or replaced.

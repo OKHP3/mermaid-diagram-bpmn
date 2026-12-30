@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: 538b015474532b7778f63197a44dbf13d7129ff802befa50c9fc3b2f6b1a418f
- * code:    674b8e8ae1f1aa569d4b48208abb39359a994996bfbacad62d3174257c899a11
+ * sources: f8e9697a09ef9bbdd3530687581be2f0ecc0dfbf6fc0807bf34858345102b112
+ * code:    62f7d583bc4de62760875824bffb5cc4150c1acbedf2e2234ae9747e34c9b7a0
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -3846,6 +3846,7 @@ function parseSource(source) {
 	function element(declares, keyword, subtype, id, label, host, nonInterrupting, markers, indent, brace, closed, span) {
 		const name = id?.text ?? generatedId(keyword.text);
 		if (id && !claim("node", id, "node")) return;
+		if (id && lookup(id.text)) report("KEYWORD_AS_ID", `"${id.text}" is a keyword, and here it is read as this element's id. Give the element an id of its own, for example ${id.text}1.`, id, "warning");
 		if (!id) declared.set(`node\0${name}`, line);
 		const pool = inside("pool");
 		const lane = inside("lane");

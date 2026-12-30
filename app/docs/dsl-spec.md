@@ -428,6 +428,7 @@ Colors come from the Mermaid theme, from the same variables as flowcharts.
 | `FOCUS_NOT_FOUND` | A `focus` in front matter that is not the id of a sub-process or call with contents. The whole diagram is drawn. |
 | `REPEATED_LINE` | A second `bpmn-beta`, which is ignored, or a second title or description, which replaces the first |
 | `TRIGGER_READ_AS_ID` | `start message "Order"` names the event "message" and gives it no trigger |
+| `KEYWORD_AS_ID` | `start start "Order"` names the event "start". An element should have an id that is not a keyword. Pools, lanes and groups may use one, such as `lane store "Warehouse"`. |
 
 The workbench adds advice on style. The diagram is correct without following it: a process without a
 start or an end event (`NO_START_EVENT`, `NO_END_EVENT`), an element that nothing connects to

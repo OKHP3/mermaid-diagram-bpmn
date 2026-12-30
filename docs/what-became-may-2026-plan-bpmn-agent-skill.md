@@ -86,7 +86,7 @@ Turns are grouped, since the original isn't public.
 |---|---|---|---|
 | 1 | The planned skill lived five days; its job moved to `okhp3-visual-process-modeling` | stated | Commit history, E002 |
 | 2 | All three plans contained syntax the parser rejects | stated | Samples run December 30, E003 |
-| 3 | Six of twelve planned rules are now warnings and one isn't checked | stated | Cases run December 30, E003 |
+| 3 | Seven of twelve planned rules are now warnings | stated | Cases run December 30, E003 |
 | 4 | The install guide named folders most agents don't read | stated | Vendor documentation read December 30, E004 |
 | 5 | Most of the May list of deferred features is now drawn or exchanged | stated | [Conformance](../app/docs/conformance.md) and test cases, E003 |
 
@@ -130,7 +130,7 @@ The plan had twelve rules, VR-001 to VR-012. Eleven were errors and VR-012 was a
 | VR-008 sequence flow across pools | error | warning |
 | VR-009 unclosed pool or lane | error | error |
 | VR-010 label without quotes | error | error |
-| VR-011 keyword used as an id | error | not checked; `start start "S"` draws |
+| VR-011 keyword used as an id | error | warning on an element, `KEYWORD_AS_ID`, added after this review; pools, lanes and groups may use one |
 | VR-012 parallel split without a join | warning | not in the validator; `lint-process-model.mjs` reports it |
 
 This is deliberate. [DEC-028](../app/docs/decisions.md) says mistakes in BPMN are warnings and mistakes in the text are errors: what can be drawn is drawn and reported. That is a better rule than the plan's. Two consequences matter. A script that checks only for errors accepts a process with no start, no end and an unconnected task. And an agent that runs only the validator never hears about VR-012.
@@ -189,13 +189,13 @@ The opening question now has a short answer. Mermaid doesn't pass instructions t
 
 - **Objective:** keep the useful parts of the plan and stop the rest from being reused
 - **Current state:** the install guide is corrected; no parser, skill or app behavior changed
-- **Next action:** decide whether a keyword used as an id should warn
+- **Next action:** none for the validator; the skill page item below remains
 
 | Action | Owner | Status | Dependencies | Evidence or acceptance condition |
 |---|---|---|---|---|
 | Correct the install guide | this pull request | done | none | Folders match vendor documentation; the copied skill passes its validator |
-| Decide whether a keyword as an id should warn | project owner | open | none | `start start "S"` warns, or the spec says it is allowed |
-| Point the Gemini CLI tab on the skill pages at `.agents/skills` | [PR 196](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/196) | in progress | none | `InstallTabs.tsx` no longer uses the portable `skills` folder for Gemini |
+| Warn when a keyword is used as an element's id | project owner | done, decided December 30 | none | `start start "S"` reports `KEYWORD_AS_ID` and still draws |
+| Point the Gemini CLI tab on the skill pages at `.agents/skills` | [PR 196](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/196) | done | none | `InstallTabs.tsx` no longer uses the portable `skills` folder for Gemini |
 | Say on every skill page that the command copies instructions only | unknown | proposed | none | The skills without worksheets carry the same warning as those with them |
 
 ## Reusable methods and assets
