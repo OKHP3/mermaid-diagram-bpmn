@@ -9,18 +9,6 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
-### Added
-
-- **A warning when a keyword is used as an id.** `start start "S"` still draws, and now says so (`KEYWORD_AS_ID`). The
-  plugin, the playground, editors and the skill validators all report it. Pools, lanes and groups may keep such ids.
-- **One link for each reader.** The playground keeps the page and the level in its address, and **Share** copies them, so
-  an executive, a supervisor and a clerk each open the same text where they need it. The guide has
-  [a map that leads to each of them](docs/guide/levels.md), the levels from L0 to L6 with who reads each, and how
-  Signavio, Advaiya, Creately and APQC number them.
-- **A check that the levels agree.** The playground warns when a sub-process can end in different ways and the process
-  around it goes on as if there were one (`OUTCOME_NOT_USED`), or when only some of those ends have a name
-  (`OUTCOME_NOT_NAMED`). The npm package has no such advice, as before.
-
 ### Fixed
 
 - **Opening and saving BPMN 2.0 files** with `bpmn-exchange.mjs`, in `okhp3-visual-process-modeling`. The npm package
@@ -32,7 +20,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ---
 
-## [0.3.0] - 2026-12-29
+## [0.3.0] - 2026-12-30
 
 Needs Mermaid 13, like 0.2.0. Valid files read the same and draw the same. What is new in the package is folding,
 sub-processes that open in the page, the process as numbered steps, links from a step to the page behind it, and
@@ -84,6 +72,15 @@ lanes inside sub-processes and calls. The rest is in the playground, Guided inta
 - Example `15-order-to-cash.mmd`: a process from its five stages down to the calls of a system, in one file.
 - `scripts/score-proposed-syntax.mjs` holds the BPMN syntax proposed for Mermaid itself against the 22
   official reference models. It counts what is lost and finds the models that a proposed check would refuse.
+- **A warning when a keyword is used as an id.** `start start "S"` still draws, and now says so (`KEYWORD_AS_ID`). The
+  plugin, the playground, editors and the skill validators all report it. Pools, lanes and groups may keep such ids.
+- **One link for each reader.** The playground keeps the page and the level in its address, and **Share** copies them, so
+  an executive, a supervisor and a clerk each open the same text where they need it. The guide has
+  [a map that leads to each of them](docs/guide/levels.md), the levels from L0 to L6 with who reads each, and how
+  Signavio, Advaiya, Creately and APQC number them.
+- **A check that the levels agree.** The playground warns when a sub-process can end in different ways and the process
+  around it goes on as if there were one (`OUTCOME_NOT_USED`), or when only some of those ends have a name
+  (`OUTCOME_NOT_NAMED`). The npm package has no such advice, as before.
 
 ### Changed
 

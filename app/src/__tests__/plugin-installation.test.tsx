@@ -124,10 +124,10 @@ describe("PluginInstallation installation paths", () => {
   it("installs the current release from npm, next to the Mermaid version it was tested with", () => {
     setup();
     expect(screen.getByTestId("code-install").querySelector("code")?.textContent).toBe(
-      "npm install mermaid@13.0.0 @okhp3/mermaid-diagram-bpmn@0.2.0",
+      "npm install mermaid@13.0.0 @okhp3/mermaid-diagram-bpmn@0.3.0",
     );
     expect(screen.getByTestId("code-script-tag").querySelector("code")?.textContent).toContain(
-      'src="https://cdn.jsdelivr.net/npm/@okhp3/mermaid-diagram-bpmn@0.2.0"',
+      'src="https://cdn.jsdelivr.net/npm/@okhp3/mermaid-diagram-bpmn@0.3.0"',
     );
   });
 
@@ -196,7 +196,7 @@ describe("PluginInstallation — version compatibility", () => {
     const rows = Array.from(table.querySelectorAll("tbody tr"), row =>
       Array.from(row.querySelectorAll("td"), cell => cell.textContent),
     );
-    expect(rows).toContainEqual(["0.2.0", "mermaid@13.0.0", "Published on npm"]);
+    expect(rows).toContainEqual(["0.3.0", "mermaid@13.0.0", "Published on npm"]);
     expect(rows).toContainEqual([releaseManifest.pluginVersion, `mermaid@${MERMAID_VERSION_TARGET}`, "source-verified"]);
   });
 });

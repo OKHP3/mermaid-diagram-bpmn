@@ -137,7 +137,7 @@ See `docs/version-checklist.md` V1.0 for the full criterion list.
 | `bpmn-layout.ts` | Active development | Coordinate first |
 | `bpmn-renderer.tsx` | Active development | Coordinate first |
 | `bpmn-scene.ts`, `bpmn-router.ts`, `bpmn-text.ts` | Active development | Coordinate first |
-| `bpmn-plugin.ts` | Source-verified for Mermaid 13 | `bpmn-plugin-integration.test.ts`. `@okhp3/mermaid-diagram-bpmn` 0.2.0 is on npm; 0.1.1 has the earlier API and fails on Mermaid 13 |
+| `bpmn-plugin.ts` | Source-verified for Mermaid 13 | `bpmn-plugin-integration.test.ts`. `@okhp3/mermaid-diagram-bpmn` 0.3.0 is on npm; 0.1.1 has the earlier API and fails on Mermaid 13 |
 | `bpmn-styles.ts` | Stable | Yes |
 | `bpmn-examples.ts` | Stable | Yes (add examples) |
 | Tests | Active | Yes — more is better |
