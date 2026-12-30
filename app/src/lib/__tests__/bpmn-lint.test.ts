@@ -257,6 +257,67 @@ s1 --> e1`;
   });
 });
 
+// ── OUTCOME_NOT_USED, OUTCOME_NOT_NAMED ───────────────────────────────────────
+
+describe('lint rules: the ends of a sub-process and the step after it', () => {
+  const process = (ends: [string, string], after: string, split = 'xor g1 "Within the limit?"') => `bpmn-beta
+start s1 "Order arrives"
+subprocess credit "Check credit" {
+  start c1
+  ${split}
+  end c2${ends[0]}
+  end c3${ends[1]}
+  c1 --> g1
+  g1 --> c2: "yes"
+  g1 --> c3: "no"
+}
+s1 --> credit
+${after}`;
+  const SAME = 'task t1 "Ship"\nend e1 "Shipped"\ncredit --> t1 --> e1';
+  const ASKED = 'xor g2 "Approved?"\nend e1 "Shipped"\nend e2 "Declined"\ncredit --> g2\ng2 --> e1: "yes"\ng2 --> e2: "no"';
+  const NAMED: [string, string] = [' "Approved"', ' "Refused"'];
+  const outcomes = (source: string) => lintSource(source).filter(({ code }) => code.startsWith('OUTCOME'));
+
+  it('reports two different ends that the next step does not tell apart', () => {
+    const [warning, ...others] = outcomes(process(NAMED, SAME));
+    expect(others).toEqual([]);
+    expect(warning).toMatchObject({ code: 'OUTCOME_NOT_USED', nodeId: 'credit', sourceLine: 3 });
+    expect(warning.message).toContain('"Approved" or "Refused"');
+  });
+
+  it('is content when a decision follows, at once or after a step', () => {
+    expect(outcomes(process(NAMED, ASKED))).toEqual([]);
+    expect(outcomes(process(NAMED, ASKED.replace('credit --> g2', 'task t1 "Write it down"\ncredit --> t1 --> g2')))).toEqual([]);
+  });
+
+  it('reports a decision after ends of which only some have a name', () => {
+    const [warning] = outcomes(process([' "Approved"', ''], ASKED));
+    expect(warning).toMatchObject({ code: 'OUTCOME_NOT_NAMED', nodeId: 'credit' });
+    expect(warning.message).toContain('"Approved?"');
+  });
+
+  it('takes ends with one name, or none, as one outcome', () => {
+    for (const after of [SAME, ASKED]) {
+      expect(outcomes(process([' "Done"', ' "Done"'], after))).toEqual([]);
+      expect(outcomes(process(['', ''], after))).toEqual([]);
+    }
+  });
+
+  it('knows that parallel paths reach both of their ends', () => {
+    expect(outcomes(process([' "Invoice sent"', ' "Parcel sent"'], SAME, 'and g1'))).toEqual([]);
+  });
+
+  it('leaves out an end that something else catches', () => {
+    const source = process(NAMED, `${SAME}\nboundary:error b1 "Refused" on credit\nend e2 "Declined"\nb1 --> e2`);
+    expect(outcomes(source.replace('end c3', 'end:error c3'))).toEqual([]);
+  });
+
+  it('survives a loop after the sub-process', () => {
+    const loop = 'xor j1\ntask t1 "Wait"\ncredit --> j1 --> t1 --> j1';
+    expect(outcomes(process(NAMED, loop)).map(({ code }) => code)).toEqual(['OUTCOME_NOT_USED']);
+  });
+});
+
 // ── Multiple warnings ─────────────────────────────────────────────────────────
 
 describe('lint — multiple simultaneous warnings', () => {

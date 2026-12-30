@@ -5,7 +5,9 @@ import {
   decodeSource,
   isOverLimit,
   parseShareParams,
+  readLevel,
   SHARE_SOURCE_LIMIT,
+  writeLevel,
 } from '../url-share';
 
 function encodeBase64Url(bytes: Uint8Array): string {
@@ -203,5 +205,30 @@ describe('parseShareParams', () => {
     const params = `?src=${await encodeSource(source)}`;
     const result = await parseShareParams(params);
     expect(result).toEqual({ kind: 'source', source });
+  });
+});
+
+// ── readLevel / writeLevel ────────────────────────────────────────────────────
+
+describe('the level of detail in an address', () => {
+  const rewrite = (from: string, into = '') => {
+    const params = new URLSearchParams(into);
+    writeLevel(params, readLevel(from));
+    return params.toString();
+  };
+
+  it('comes back as it was written', () => {
+    expect(rewrite('?page=credit&levels=2')).toBe('page=credit&levels=2');
+    expect(rewrite('?open=credit+review&closed=ship')).toBe('open=credit+review&closed=ship');
+    expect(readLevel('?levels=0&open=credit').views.get('credit')).toBe('expanded');
+    expect(readLevel('?levels=0').depth).toBe(0);
+  });
+
+  it('leaves the rest of the address alone and removes a level that is no longer chosen', () => {
+    expect(rewrite('', 'example=15-order-to-cash&page=credit&levels=1&open=a&closed=b&steps=1')).toBe('example=15-order-to-cash&steps=1');
+  });
+
+  it('ignores a number of levels that is none', () => {
+    for (const levels of ['', '-1', '1.5', 'all', '1e9', '99999']) expect(readLevel(`?levels=${levels}`).depth, levels).toBeNull();
   });
 });

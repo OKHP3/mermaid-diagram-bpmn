@@ -19,11 +19,12 @@ import {
   encodeSource,
   isOverLimit,
   parseShareParams,
+  readLevel,
   SHARE_SOURCE_LIMIT,
+  writeLevel,
 } from "@/lib/url-share";
 import { diagnose } from "@/lib/bpmn-diagnose";
 import type { Problem } from "@/lib/bpmn-diagnose";
-import type { BpmnView } from "@/lib/bpmn-db";
 import { fold } from "@/lib/bpmn-fold";
 import { writeSteps } from "@/lib/bpmn-steps";
 import { diagramBaseName } from "@/lib/download-name";
@@ -122,10 +123,12 @@ export default function Playground({ processSession }: { processSession?: { sour
   if (!hasErrors && drawn !== source) setDrawn(source);
 
   // What to look at: the whole process or one sub-process, and how many levels of it. The source keeps all of them.
-  const [pageId, setPageId] = useState("");
-  const [depth, setDepth] = useState<number | null>(null);
+  // A shared link opens at the level that its sender looked at.
+  const [linked] = useState(() => readLevel(processSession ? "" : window.location.search));
+  const [pageId, setPageId] = useState(linked.page);
+  const [depth, setDepth] = useState(linked.depth);
   // What the reader opened or closed in the drawing. The source does not change.
-  const [views, setViews] = useState<ReadonlyMap<string, BpmnView>>(() => new Map());
+  const [views, setViews] = useState(linked.views);
   // The address of a link that was clicked and has no page here.
   const [linkNote, setLinkNote] = useState<string | null>(null);
   const page = pages.find(({ id }) => id === pageId);
@@ -218,6 +221,15 @@ export default function Playground({ processSession }: { processSession?: { sour
       disposed = true;
     };
   }, []);
+
+  // Keep the level in the address bar. The choices are written as they were made, not as they apply: the source of a
+  // shared link arrives later, and until then its pages are unknown.
+  useEffect(() => {
+    if (processSession) return;
+    const url = new URL(window.location.href);
+    writeLevel(url.searchParams, { page: pageId, depth, views });
+    if (url.href !== window.location.href) history.replaceState(null, "", url.href);
+  }, [pageId, depth, views]);
 
   // A changed source invalidates any selected lint coordinate from the previous
   // diagram. Parser errors derive their own coordinate and need no local state.
@@ -682,6 +694,7 @@ export default function Playground({ processSession }: { processSession?: { sour
         return;
       }
     }
+    writeLevel(url.searchParams, { page: focus ?? "", depth: shownDepth ?? null, views });
 
     try {
       await navigator.clipboard.writeText(url.toString());

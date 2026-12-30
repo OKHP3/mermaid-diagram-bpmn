@@ -116,7 +116,22 @@ The session remains in tab memory. Before closing or reloading, save the complet
 | **SVG** | A scalable picture for a document or a host without the plugin |
 | **Text** | A text drawing for chat, a terminal or a code comment |
 | **Read as steps** | The process as a numbered list, for a reader who doesn't read diagrams or can't see one. **Copy steps** takes it along as text |
-| **Share** | A link that can contain the diagram source. It omits the intake brief and review evidence |
+| **Share** | A link that can contain the diagram source, and opens at the page and level you are looking at. It omits the intake brief and review evidence |
+
+### One link for each reader
+
+A process with sub-processes has a page and a level for each reader. Pick them under **Show** and **Open**, or open the
+boxes you want in the drawing, then choose **Share**. Every link shows the same text, so there is nothing to keep in step.
+Try it with [Order to cash](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=15-order-to-cash):
+
+| Reader | Sees | Link |
+|---|---|---|
+| Executive | The five stages, each one box | [`?example=15-order-to-cash&levels=0`](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=15-order-to-cash&levels=0) |
+| Credit supervisor | The credit check, with a lane for each role | [`?example=15-order-to-cash&page=credit`](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=15-order-to-cash&page=credit) |
+| Credit clerk | One task as numbered steps, open down to the actions | [`?example=15-order-to-cash&page=review&levels=1&steps=1`](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=15-order-to-cash&page=review&levels=1&steps=1) |
+
+`page` is the id of a sub-process, and `levels` says how many levels are open in it. A recipient can still open and close
+every box. If you rename the sub-process, the link shows the whole process.
 
 Standalone Workbench edits can put source into the address bar and browser history. Encoded text is readable by anyone who has the URL. For long source or sensitive work, keep a local file and use an appropriate private sharing method. See [Privacy](https://okhp3.github.io/mermaid-diagram-bpmn/privacy).
 
