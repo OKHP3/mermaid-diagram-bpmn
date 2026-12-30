@@ -9,33 +9,13 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
-### Added
-
-- **The story behind a step** (DEC-036). A process record can keep what people told you about why a step is the way it
-  is, under `step_stories`: the story, the step, the role that told it, the date, and whether it may be quoted or only
-  summarized. The validator refuses a story without that permission.
-- **A story page.** `generate-story-page.mjs` in `okhp3-sop-work-instructions` writes one Markdown page with the numbered
-  steps and, for each step, its rules, checks, exceptions and stories. Each step keeps its address on the page when
-  others are added or moved. [An example](skills/okhp3-sop-work-instructions/assets/fixtures/process-story-example.md).
-- **Links from a step to the page behind it** (DEC-038). `click t1 href "process-story.md#act-001" "Why this step"`, the
-  line that Mermaid's flowcharts use, makes an event, an activity or a gateway a link, in the drawing, in the numbered
-  steps and in the playground. Web, `mailto` and relative addresses only. Any other is left out with a warning. A
-  sub-process that opens and closes keeps its click and has the link on a small arrow. Version 0.3.0 and earlier
-  report the line as an error. Diagrams without links draw as before.
-- The interview skill says how to ask for the story and for permission to share it.
-- An exception path can name the step where it comes up, with `activity_id`.
-- **Open and save BPMN 2.0 files** (DEC-037). `bpmn-exchange.mjs` in `okhp3-visual-process-modeling` turns a `.bpmn`
-  file of Camunda Modeler, Signavio, Bizagi and other tools into `bpmn-beta` text, and names everything it leaves out.
-  It also writes a file with its drawing from a `.mmd` file or a Markdown block. The plugin and the npm package have
-  no XML, as before.
-
 ---
 
 ## [0.3.0] - 2026-12-29
 
 Needs Mermaid 13, like 0.2.0. Valid files read the same and draw the same. What is new in the package is folding,
-sub-processes that open in the page, the process as numbered steps, and lanes inside sub-processes and calls. The
-rest is in the playground, Guided intake and the process skills.
+sub-processes that open in the page, the process as numbered steps, links from a step to the page behind it, and
+lanes inside sub-processes and calls. The rest is in the playground, Guided intake and the process skills.
 
 ### Added
 
@@ -52,10 +32,27 @@ rest is in the playground, Guided intake and the process skills.
   `bpmnSteps` and `stepsText` from `@okhp3/mermaid-diagram-bpmn/steps` write them from the same text as the drawing,
   at the same level of detail, with fixed English phrases and your own labels. The playground has them under
   **Read as steps**.
+- **Links from a step to the page behind it** (DEC-038). `click t1 href "process-story.md#act-001" "Why this step"`, the
+  line that Mermaid's flowcharts use, makes an event, an activity or a gateway a link, in the drawing, in the numbered
+  steps and in the playground. Web, `mailto` and relative addresses only. Any other is left out with a warning. A
+  sub-process that opens and closes keeps its click and has the link on a small arrow. Version 0.2.0 and earlier
+  report the line as an error. Diagrams without links draw as before.
 - **Lanes in a sub-process or call**, for the roles inside it. They used to be the error `LANE_OUTSIDE_POOL`, or
   `NESTED_LANE` in a sub-process that stands in a lane.
 - The playground has a list of pages and levels for a process with sub-processes. Editors complete and explain
-  the new statement.
+  the new statements.
+- **The story behind a step** (DEC-036). A process record can keep what people told you about why a step is the way it
+  is, under `step_stories`: the story, the step, the role that told it, the date, and whether it may be quoted or only
+  summarized. The validator refuses a story without that permission.
+- **A story page.** `generate-story-page.mjs` in `okhp3-sop-work-instructions` writes one Markdown page with the numbered
+  steps and, for each step, its rules, checks, exceptions and stories. Each step keeps its address on the page when
+  others are added or moved. [An example](skills/okhp3-sop-work-instructions/assets/fixtures/process-story-example.md).
+- The interview skill says how to ask for the story and for permission to share it.
+- An exception path can name the step where it comes up, with `activity_id`.
+- **Open and save BPMN 2.0 files** (DEC-037). `bpmn-exchange.mjs` in `okhp3-visual-process-modeling` turns a `.bpmn`
+  file of Camunda Modeler, Signavio, Bizagi and other tools into `bpmn-beta` text, and names everything it leaves out.
+  It also writes a file with its drawing from a `.mmd` file or a Markdown block. The plugin and the npm package have
+  no XML, as before.
 - **Four worksheets in Guided intake:** an interview prompt, a readiness checklist, an open questions template and
   a diagram type picker. They are also in the skill downloads, and as a PDF to fill in without a connection.
 - **Photos and sketches in Guided intake.** The picture stays in the browser. A person writes down what it shows

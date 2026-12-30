@@ -308,7 +308,7 @@ With every sub-process folded, each element is on exactly one page: that of the 
 click t1 href "process-story.md#act-001" "Why this step"
 ```
 
-It needs a version of the plugin after 0.3.0. Earlier ones report the line as an error.
+It needs plugin 0.3.0 or later. Earlier ones report the line as an error.
 
 | Part | Rule |
 |---|---|

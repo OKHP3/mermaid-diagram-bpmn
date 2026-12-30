@@ -178,7 +178,7 @@ Rules:
 - Each element is declared once as `keyword[:type] id "label"`; flows connect ids
 - `pool id "Label" { }` holds lanes; `lane id "Label" { }` stands inside a pool or a sub-process
 - `id@{ view: collapsed }` folds a sub-process that has contents, for readers who need only the stages (plugin versions after 0.2.0)
-- `click id href "address" "Why this step"` links an event, an activity or a gateway to a page that exists (plugin versions after 0.3.0)
+- `click id href "address" "Why this step"` links an event, an activity or a gateway to a page that exists (plugin 0.3.0 or later)
 - A pool without braces is a participant whose process is not shown
 - `~~>` goes between pools, outside every block, and never touches a gateway
 - `==>` belongs on an `xor`, `or` or `complex` gateway, or on an activity, that has other outgoing flows

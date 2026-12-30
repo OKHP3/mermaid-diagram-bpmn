@@ -322,7 +322,7 @@ own site. The words at the end appear as a tooltip. Leave them out if the page s
   diagram, so the playground just names it.
 
 The process skills can write that page: see [the story page](../../skills/okhp3-sop-work-instructions/SKILL.md#the-story-page).
-Links need a version of the plugin after 0.3.0. Earlier versions report the line as an error and draw nothing.
+Links need plugin 0.3.0 or later. Earlier versions report the line as an error and draw nothing.
 
 ## How the drawing is laid out
 

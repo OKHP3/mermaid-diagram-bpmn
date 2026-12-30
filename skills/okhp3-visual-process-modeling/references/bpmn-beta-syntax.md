@@ -264,7 +264,7 @@ credit@{ view: collapsed }
 - The address is `https`, `http`, `mailto` or relative. Any other is left out with a warning.
 - Data, stores, notes, pools, lanes and groups have no links.
 - Link only to a page that exists. On the story page of `okhp3-sop-work-instructions`, the address of a step is its PNS id.
-- It needs a version of the plugin after 0.3.0. Earlier ones report the line as an error and draw nothing.
+- It needs plugin 0.3.0 or later. Earlier ones report the line as an error and draw nothing.
 
 ## Common mistakes
 
