@@ -85,8 +85,8 @@ if (process.argv.includes('--check')) {
 /**
  * bpmn-exchange.mjs
  *
- *   node bpmn-exchange.mjs <model.bpmn> [out.mmd|out.md]      BPMN 2.0 XML to bpmn-beta text
- *   node bpmn-exchange.mjs <diagram.mmd|notes.md> [out.bpmn]  bpmn-beta text to BPMN 2.0 XML
+ *   node bpmn-exchange.mjs <model.bpmn> [out.mmd|out.md]      BPMN 2.0 XML to process-map text
+ *   node bpmn-exchange.mjs <diagram.mmd|notes.md> [out.bpmn]  process-map text to BPMN 2.0 XML
  *
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *

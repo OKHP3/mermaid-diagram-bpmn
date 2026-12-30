@@ -55,14 +55,14 @@ const EVIDENCE_TIERS = [
     id: 'playground-renders',
     claim: 'The playground draws every documented element',
     evidence:
-      '2,008 unit and integration tests in 82 files passed on Linux on December 30, 2026',
+      '2,011 unit and integration tests in 82 files passed on Linux on December 30, 2026',
     tier: 'confirmed',
   },
   {
     id: 'mermaid-integration',
-    claim: 'Mermaid 13 integration (version 0.3.0)',
+    claim: 'Mermaid 13 integration (version 0.4.0)',
     evidence:
-      'Tests against mermaid@13.0.0 passed on December 29, 2026, and so did 31 checks of the packed package in a clean install: browser, Node, script tag, command line and plugin discovery',
+      'Tests against mermaid@13.0.0 passed on December 30, 2026, and so did 38 checks of the packed package in a clean install: browser, Node, script tag, command line and plugin discovery',
     tier: 'supported',
   },
   {
@@ -97,12 +97,12 @@ const EVIDENCE_TIERS = [
     id: 'bundle-size',
     claim: 'Script-tag and CommonJS builds < 50 kB gzip',
     evidence:
-      'Script-tag file 45.2 kB, index.cjs 45.3 kB, lazy entry 0.5 kB; plugin build on December 29, 2026. index.mjs is 51.9 kB, because it ships with its spaces and line breaks. All gzip',
+      'Script-tag file 47.7 kB, index.cjs 46.5 kB, lazy entry 0.6 kB; plugin build on December 30, 2026. index.mjs is 53.1 kB, because it ships with its spaces and line breaks. All gzip',
     tier: 'supported',
   },
   {
     id: 'npm-published',
-    claim: 'Version 0.3.0 is on npm, for Mermaid 13',
+    claim: 'Version 0.4.0 is on npm, for Mermaid 13',
     evidence:
       'publish-npm.yml installs the packed package in an empty project and draws with it before it publishes. The older 0.1.1 installs next to Mermaid 13 without a warning, and every diagram then fails with "plugin.parse is not a function" (reproduced on December 23, 2026)',
     tier: 'supported',

@@ -1,7 +1,7 @@
 /**
  * bpmn-error.ts
  *
- * Typed error class for the bpmn-beta parser.
+ * Typed error class for the process-map parser.
  *
  * ParseError extends the native Error class with structured fields so callers
  * can programmatically inspect parse failures rather than parsing the message
@@ -13,9 +13,9 @@
 // Error codes
 // ---------------------------------------------------------------------------
 
-/** Structured codes for everything the bpmn-beta parser reports. */
+/** Structured codes for everything the process-map parser reports. */
 export type ParseErrorCode =
-  | 'MISSING_HEADER'            // the first statement is not process-map or bpmn-beta
+  | 'MISSING_HEADER'            // the first statement is not process-map
   | 'UNKNOWN_STATEMENT'         // a line that is neither an element nor a flow
   | 'UNEXPECTED_TEXT'           // extra text after a complete statement
   | 'UNKNOWN_SUBTYPE'           // a task type, data role or trigger that does not exist
@@ -38,6 +38,7 @@ export type ParseErrorCode =
   | 'LINK_REFUSED'              // warning: an address that is not safe to follow, left out
   | 'NOTHING_TO_FOLD'           // warning: a view for an element without contents
   | 'DIRECTION_IGNORED'         // warning: only left-to-right is drawn
+  | 'OLD_KEYWORD'               // warning: bpmn-beta, the first word until 0.3.0
   | 'UNCLOSED_DIRECTIVE'        // warning: `%%{` with no `}%%`, read as a comment
   | 'REPEATED_LINE'             // warning: a second header, title or description
   | 'EMPTY_GROUP'               // warning: a group with nothing to draw a frame around
@@ -49,7 +50,7 @@ export type ParseErrorCode =
 // ---------------------------------------------------------------------------
 
 /**
- * A structured parse error emitted by the bpmn-beta parser.
+ * A structured parse error emitted by the process-map parser.
  *
  * Extends the native Error so it can be caught with a plain `catch` block
  * and used wherever an Error is expected, but also carries typed fields for

@@ -5,7 +5,7 @@ The BPMN specification reference files live inside the artifact directory:
 ```
 artifacts/mermaid-diagram-bpmn/standards/
 ├── bpmn-spec-reference.md                  ← element-by-element compliance map
-├── bpmn-beta-standard.md                   ← bpmn-beta DSL standard
+├── bpmn-beta-standard.md                   ← process-map DSL standard
 ├── parser-safety-checklist.md              ← parser safety rules
 └── omg-bpmn-2.0.2-formal-specification.pdf ← full OMG formal spec (local copy)
 ```

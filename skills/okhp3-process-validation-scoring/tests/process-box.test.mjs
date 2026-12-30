@@ -44,7 +44,7 @@ const pns = {
   },
   open_questions: [], revision_history: [], validation: { ready_for_publication: true, ready_for_bpmn_modeling: true },
 };
-const bpmn = `bpmn-beta
+const bpmn = `process-map
 pool library "Library" {
   start s
   task a "Request a book"

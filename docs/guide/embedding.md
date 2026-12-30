@@ -1,6 +1,6 @@
 # Embedding the plugin
 
-How to draw `bpmn-beta` diagrams in your own page, site generator or script.
+How to draw `process-map` diagrams in your own page, site generator or script.
 The diagram type is a Mermaid plugin. Mermaid does the hosting, this package
 adds the diagram.
 
@@ -8,7 +8,7 @@ adds the diagram.
 
 | You have | Use | Status |
 |---|---|---|
-| Mermaid 13.0.0 | `@okhp3/mermaid-diagram-bpmn@0.3.0` from npm | Published. The examples on this page use this version. |
+| Mermaid 13.0.0 | `@okhp3/mermaid-diagram-bpmn@0.4.0` from npm | Published. The examples on this page use this version. |
 | Mermaid 12.4.1 | `@okhp3/mermaid-diagram-bpmn@0.1.1` from npm | Published. Older API and older layout. |
 
 The [levels of detail example](writing-diagrams.md#levels-of-detail) needs plugin
@@ -16,7 +16,7 @@ The [levels of detail example](writing-diagrams.md#levels-of-detail) needs plugi
 and calls but cannot fold them, set `depth` or `focus`, or draw lanes inside them.
 
 A host that bundles its own Mermaid, such as GitHub, GitLab, Notion or
-Obsidian, will not draw `bpmn-beta` unless that host loads the plugin. Mermaid
+Obsidian, will not draw `process-map` unless that host loads the plugin. Mermaid
 never loads a plugin because diagram text asks for it.
 
 ## How a render works
@@ -25,11 +25,11 @@ never loads a plugin because diagram text asks for it.
 sequenceDiagram
     participant Page as Your page
     participant M as Mermaid 13
-    participant P as bpmn-beta plugin
+    participant P as process-map plugin
     Page->>M: registerPlugins([bpmnPlugin])
     Page->>M: render(id, text)
     M->>P: detector(text)
-    P-->>M: true when the text starts with bpmn-beta
+    P-->>M: true when the text starts with process-map
     M->>P: parse(text)
     M->>P: layout(model)
     M->>P: render(model, layout)
@@ -42,7 +42,7 @@ worker.
 ## Install
 
 ```sh
-npm install --save-exact mermaid@13.0.0 @okhp3/mermaid-diagram-bpmn@0.3.0
+npm install --save-exact mermaid@13.0.0 @okhp3/mermaid-diagram-bpmn@0.4.0
 ```
 
 ## Draw every diagram on a page
@@ -60,7 +60,7 @@ await mermaid.run();
 text with a drawing.
 
 On a page that rarely shows a process, register the lazy entry instead. It is
-about half a kilobyte, and the rest loads with the first `bpmn-beta` diagram.
+about half a kilobyte, and the rest loads with the first `process-map` diagram.
 
 ```typescript
 import { bpmnLazy } from '@okhp3/mermaid-diagram-bpmn/lazy';
@@ -93,7 +93,7 @@ await mermaid.run();
 
 A click, Enter or Space opens one level, and the minus on the corner closes it. Your source stays as it is. It
 works with `mermaid.run()` and `mermaid.mount()`. The picture from `mermaid.render()` does not open, and neither
-does a BPMN diagram inside another diagram. `bpmn: { foldToggle: false }` switches it off for a site or, in front
+does a BPMN diagram inside another diagram. `'process-map': { foldToggle: false }` switches it off for a site or, in front
 matter, for one diagram. Try it in the
 [browser example](https://okhp3.github.io/mermaid-diagram-bpmn/browser-cdn-example.html).
 
@@ -137,7 +137,7 @@ for a page, where the variables let the drawing follow the page's theme.
 
 ## What to plan for
 
-- The keyword is `bpmn-beta`. A BPMN diagram of Mermaid's own has been proposed under the same keyword ([#9252](https://github.com/mermaid-js/mermaid/issues/9252), open on 2026-12-24). This plugin reads both spellings. Before Mermaid ships its own, this plugin will move to a keyword and id of its own.
+- The keyword is `process-map`, from version 0.4.0 on. Until 0.3.0 it was `bpmn-beta`, and a BPMN diagram of Mermaid's own has been proposed under that word ([#9252](https://github.com/mermaid-js/mermaid/issues/9252), open on 2026-12-30). Both words still draw here. Once Mermaid ships its own, a text that starts with `bpmn-beta` goes to Mermaid's. `npx @okhp3/mermaid-diagram-bpmn docs --new-keyword` changes the word in a folder of files.
 - The syntax can still change before a stable release.
 - Tools that do not support CSS variables, such as some SVG-to-PNG converters, may draw solid black shapes and no connectors. [Write plain colors](#make-a-png-without-a-browser) for them.
 

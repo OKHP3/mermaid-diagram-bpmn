@@ -40,7 +40,7 @@ describe('ExampleStepTimeline — end marker', () => {
     const { container, getByText } = render(
       <ExampleStepTimeline
         steps={MINIMAL_STEPS}
-        bpmnSource="bpmn-beta"
+        bpmnSource="process-map"
         endLabel="PROC-TEST-001 published"
         endStatusCode="published"
       />

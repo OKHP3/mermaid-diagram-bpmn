@@ -112,7 +112,7 @@ export interface BpmnGroup {
 export type BpmnView = 'collapsed' | 'expanded';
 
 /**
- * Typed diagram store for bpmn-beta diagrams.
+ * Typed diagram store for process-map diagrams.
  *
  * Shared by the React workbench and the Mermaid 13 adapter. The adapter
  * serializes this data into a plain model for the host pipeline.
@@ -169,13 +169,13 @@ export class BpmnDb {
 
   /**
    * Called by Mermaid after rendering to bind interactive event handlers.
-   * No-op for bpmn-beta (read-only SVG; no interactive bindings in v1).
+   * No-op for process-map (read-only SVG; no interactive bindings in v1).
    */
   bindFunctions(_element: Element): void { /* no-op */ }
 
   /**
    * Returns the diagram config subset.
-   * bpmn-beta has no per-diagram config overrides in v1.
+   * process-map has no per-diagram config overrides in v1.
    */
   getConfig(): undefined { return undefined; }
 

@@ -2,7 +2,7 @@
 
 ## What it measures
 
-Whether every process element in a `bpmn-beta` diagram (events of every kind, tasks, sub-processes, call activities and gateways) carries a `%% pns:act-NNN` trace comment on the immediately preceding line, linking each visual element back to the authoritative PNS activity record.
+Whether every process element in a `process-map` diagram (events of every kind, tasks, sub-processes, call activities and gateways) carries a `%% pns:act-NNN` trace comment on the immediately preceding line, linking each visual element back to the authoritative PNS activity record.
 
 ## Convention
 

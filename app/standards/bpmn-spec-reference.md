@@ -29,7 +29,7 @@
 
 ## Dual-compliance requirement
 
-`bpmn-beta` has two co-equal hard requirements. **Both must be satisfied. Neither takes priority.**
+`process-map` has two co-equal hard requirements. **Both must be satisfied. Neither takes priority.**
 
 | Requirement | What it means | Acceptance target |
 |---|---|---|
@@ -53,9 +53,9 @@ Including the spec in the repository means:
 
 ## Covered elements
 
-`bpmn-beta` is based on BPMN 2.0.2 and claims no conformance class. It draws a subset for process documentation that people read, and leaves out execution semantics, choreography, and conversation diagrams.
+`process-map` is based on BPMN 2.0.2 and claims no conformance class. It draws a subset for process documentation that people read, and leaves out execution semantics, choreography, and conversation diagrams.
 
-| Element | BPMN 2.0.2 section | bpmn-beta status |
+| Element | BPMN 2.0.2 section | process-map status |
 |---|---|---|
 | Start and End Events, with triggers | 10.5.2, 10.5.3, 10.5.5 | ✅ Implemented (`start`, `end`, `:trigger`) |
 | Intermediate and Boundary Events | 10.5.4 | ✅ Implemented (`intermediate`, `throw`, `boundary`) |

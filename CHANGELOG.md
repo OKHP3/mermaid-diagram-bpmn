@@ -9,12 +9,19 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
+---
+
+## [0.4.0] - 2026-12-30
+
+Needs Mermaid 13, like 0.3.0. A diagram now starts with `process-map`. Files that start with `bpmn-beta` read the same and
+draw the same, with a warning, for as long as they reach this plugin.
+
 ### Added
 
 - **A new first word, `process-map`.** Mermaid's own BPMN diagram is proposed with `bpmn-beta`
   ([#9252](https://github.com/mermaid-js/mermaid/issues/9252)), and Mermaid asks its own diagrams before any plugin. On
   a Mermaid that has it, a text that starts with `bpmn-beta` will not reach this plugin. Both words are read and draw
-  the same. Not in 0.3.0.
+  the same. The old one gives the warning `OLD_KEYWORD`. Version 0.3.0 and older can only read `bpmn-beta`.
 - **`npx @okhp3/mermaid-diagram-bpmn docs --new-keyword`** changes the first word in `.mmd`,
   `.mermaid` and Markdown files, and nothing else in them.
 - **A command that checks a folder of diagrams.** `npx @okhp3/mermaid-diagram-bpmn docs` reads every process diagram
@@ -36,6 +43,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ### Changed
 
+- **This project's own diagrams, guides and skills start with `process-map`.** File names stay, such as `bpmn-beta.mmd` in
+  a process folder. `bpmn-exchange.mjs` and the repair script write the new word.
 - **The diagram type is `process-map`.** `mermaid.detectType()`, the package's manifest and `aria-roledescription` said
   `BPMNDiagram`.
 - **Options stand under `process-map`** in front matter and in `mermaid.initialize()`. The old section, `bpmn`, still

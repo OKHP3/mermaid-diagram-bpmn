@@ -73,7 +73,7 @@ vi.mock('wouter', () => ({
 
 // bpmn-plugin
 vi.mock('@/lib/bpmn-plugin', () => ({
-  bpmnPlugin:            { id: 'bpmn-beta', detector: () => false, loader: async () => ({}) },
+  bpmnPlugin:            { id: 'process-map', detector: () => false, loader: async () => ({}) },
   MERMAID_VERSION_TARGET: '13.0.0',
 }));
 
@@ -82,7 +82,7 @@ vi.mock('@/lib/bpmn-renderer', () => ({
   BpmnRenderer: ({ source }: { source: string }) =>
     source.trim()
       ? <svg data-testid="mock-renderer" role="img" aria-label="BPMN diagram" />
-      : <div>No nodes parsed. Check your bpmn-beta syntax.</div>,
+      : <div>No nodes parsed. Check your process-map syntax.</div>,
 }));
 
 // Heavy AgentSkills sub-components

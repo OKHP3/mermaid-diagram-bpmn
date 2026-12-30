@@ -1,7 +1,7 @@
 /**
  * bpmn-lint.ts
  *
- * Domain-rule lint pass for bpmn-beta diagrams.
+ * Domain-rule lint pass for process-map diagrams.
  *
  * The lint pass runs AFTER a successful parse and returns advisory warnings
  * for things the parser accepts but that produce semantically questionable
@@ -29,7 +29,7 @@ import type { BpmnDb, BpmnNode } from './bpmn-db';
 // ── Warning codes ─────────────────────────────────────────────────────────────
 
 /**
- * Structured codes emitted by the bpmn-beta lint pass.
+ * Structured codes emitted by the process-map lint pass.
  * Each code maps to exactly one lint rule.
  */
 export type LintWarningCode =
@@ -47,7 +47,7 @@ export type LintWarningCode =
 // ── Warning type ──────────────────────────────────────────────────────────────
 
 /**
- * An advisory lint warning for a bpmn-beta diagram.
+ * An advisory lint warning for a process-map diagram.
  *
  * Warnings never block rendering — they are shown alongside the rendered
  * diagram to guide the author towards a semantically correct model.

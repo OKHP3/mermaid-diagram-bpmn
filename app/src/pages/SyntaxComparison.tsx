@@ -6,7 +6,7 @@ import sourceBaseline from "../../../docs/dfki-7699-source-baseline.json";
 // The shared process: a purchase-request approval workflow with two roles and
 // a split path. Concrete enough to exercise events, tasks, gateways, and flows.
 
-const BPMN_BETA = `bpmn-beta
+const BPMN_BETA = `process-map
 accTitle: Purchase Request Approval
 accDescr: A manager reviews a purchase request and either approves or rejects it.
 
@@ -104,8 +104,8 @@ const MERMAID_FLOWCHART = `flowchart TD
 
 const SYNTAXES = [
   {
-    id: "bpmn-beta",
-    label: "bpmn-beta",
+    id: "process-map",
+    label: "process-map",
     tag: "This project",
     tagClass: "bg-primary/10 text-primary border-primary/20",
     code: BPMN_BETA,
@@ -161,7 +161,7 @@ const SYNTAXES = [
     ],
     tradeoffs: [
       "Regex-based parser and prototype implementation",
-      "Uses auto layout (ELK by default) rather than bpmn-beta's deterministic handwritten layout",
+      "Uses auto layout (ELK by default) rather than process-map's deterministic handwritten layout",
       "PR intent was signalled on 2026-07-31; no Mermaid PR existed as of 2026-08-21",
     ],
   },
@@ -213,7 +213,7 @@ const CAPABILITY_MATRIX = [
   {
     capability: "Renders in GitHub / Notion / Obsidian natively",
     notes: {
-      "bpmn-beta": "only where the host loads the plugin",
+      "process-map": "only where the host loads the plugin",
       "dfki-7699": "no implementation yet",
       "derari": "via live external prototype",
       "plantuml": "GitLab / Confluence (not GitHub/Notion)",
@@ -223,7 +223,7 @@ const CAPABILITY_MATRIX = [
   {
     capability: "BPMN event circles (start / end / intermediate)",
     notes: {
-      "bpmn-beta": "✓ start, intermediate, throw, boundary and end, with triggers",
+      "process-map": "✓ start, intermediate, throw, boundary and end, with triggers",
       "dfki-7699": "proposed — original issue targets all subtypes",
       "derari": "✓ broad event vocabulary",
       "plantuml": "approximate via activity shapes",
@@ -233,7 +233,7 @@ const CAPABILITY_MATRIX = [
   {
     capability: "Gateway diamonds with BPMN markers (XOR / AND / OR)",
     notes: {
-      "bpmn-beta": "✓ xor, and, or, event-based, complex",
+      "process-map": "✓ xor, and, or, event-based, complex",
       "dfki-7699": "proposed",
       "derari": "✓ exclusive / parallel gates",
       "plantuml": "if/else branching only",
@@ -243,7 +243,7 @@ const CAPABILITY_MATRIX = [
   {
     capability: "Task subtypes (user, service, script, send, receive)",
     notes: {
-      "bpmn-beta": "✓ user, service, script, send, receive, manual, business rule",
+      "process-map": "✓ user, service, script, send, receive, manual, business rule",
       "dfki-7699": "proposed via optional detailed syntax",
       "derari": "✓ user, service, send, receive, and more",
       "plantuml": "not natively differentiated",
@@ -253,7 +253,7 @@ const CAPABILITY_MATRIX = [
   {
     capability: "Pools and swim lanes",
     notes: {
-      "bpmn-beta": "✓ pool { lane { } } blocks",
+      "process-map": "✓ pool { lane { } } blocks",
       "dfki-7699": "proposed via detailed syntax; original issue shows pool attributes",
       "derari": "✓ indented pool / lane blocks",
       "plantuml": "| Swimlane | partitions",
@@ -263,7 +263,7 @@ const CAPABILITY_MATRIX = [
   {
     capability: "Message flows between pools",
     notes: {
-      "bpmn-beta": "✓ ~~> operator",
+      "process-map": "✓ ~~> operator",
       "dfki-7699": "proposed",
       "derari": "✓ pool-to-event links",
       "plantuml": "not native BPMN message flow",
@@ -273,7 +273,7 @@ const CAPABILITY_MATRIX = [
   {
     capability: "No XML authoring",
     notes: {
-      "bpmn-beta": "✓",
+      "process-map": "✓",
       "dfki-7699": "✓ (proposed text DSL)",
       "derari": "✓ (XML import/export available)",
       "plantuml": "✓",
@@ -283,7 +283,7 @@ const CAPABILITY_MATRIX = [
   {
     capability: "No bpmn-js / server-side dependency",
     notes: {
-      "bpmn-beta": "✓ pure-JS SVG renderer",
+      "process-map": "✓ pure-JS SVG renderer",
       "dfki-7699": "✓ (proposed)",
       "derari": "✓ client-side Mermaid plugin",
       "plantuml": "✗ requires PlantUML server or JAR",
@@ -293,7 +293,7 @@ const CAPABILITY_MATRIX = [
   {
     capability: "Working implementation today",
     notes: {
-      "bpmn-beta": "✓ prototype — try in Playground",
+      "process-map": "✓ prototype — try in Playground",
       "dfki-7699": "community prototype linked; DFKI author’s work not public",
       "derari": "✓ live editor",
       "plantuml": "✓ mature",
@@ -303,7 +303,7 @@ const CAPABILITY_MATRIX = [
   {
     capability: "Conciseness for simple processes",
     notes: {
-      "bpmn-beta": "high — keyword + id + label per element",
+      "process-map": "high — keyword + id + label per element",
       "dfki-7699": "not settled — concise default layer; detailed tier is more verbose",
       "derari": "high — entity-first, IDs optional",
       "plantuml": "medium — @startuml wrapper + swimlane syntax",
@@ -359,7 +359,7 @@ export default function SyntaxComparison() {
         </h1>
         <p className="mt-2 text-sm text-muted-foreground leading-relaxed max-w-2xl">
            A purchase-request approval process compared across five syntax approaches —{" "}
-          <strong className="text-foreground">bpmn-beta</strong> (this project),{" "}
+          <strong className="text-foreground">process-map</strong> (this project),{" "}
           <strong className="text-foreground">PlantUML activity-beta</strong>, and{" "}
           <strong className="text-foreground">Mermaid flowchart</strong> — plus the{" "}
           <strong className="text-foreground">verbatim syntax snippet</strong> from{" "}
@@ -414,7 +414,7 @@ export default function SyntaxComparison() {
         </h2>
         <p className="text-xs text-muted-foreground mb-6 max-w-2xl leading-relaxed">
            A requester raises a purchase request; a manager reviews it and either approves (creating
-          a purchase order) or rejects it (notifying the requester). The bpmn-beta, PlantUML, and
+          a purchase order) or rejects it (notifying the requester). The process-map, PlantUML, and
           Mermaid flowchart columns each render this full process: one start event, two end events,
           four tasks, one exclusive gateway, and seven sequence flows. The DFKI #7699 column shows
           the author's later, verbatim simple/default snippet from the issue — five elements covering
@@ -495,7 +495,7 @@ export default function SyntaxComparison() {
               <thead>
                 <tr className="border-b border-border bg-muted/50">
                   <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide min-w-[180px]">Capability</th>
-                  <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide min-w-[140px]">bpmn-beta</th>
+                  <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide min-w-[140px]">process-map</th>
                   <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide min-w-[140px]">DFKI #7699</th>
                   <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide min-w-[140px]">@derari</th>
                   <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide min-w-[140px]">PlantUML</th>
@@ -506,7 +506,7 @@ export default function SyntaxComparison() {
                 {CAPABILITY_MATRIX.map((row, i) => (
                   <tr key={i} className={`border-b border-border last:border-0 ${i % 2 === 0 ? "bg-card" : "bg-muted/10"}`}>
                     <td className="px-4 py-3 font-semibold text-foreground align-top leading-relaxed">{row.capability}</td>
-                    <td className="px-4 py-3 text-muted-foreground align-top leading-relaxed">{row.notes["bpmn-beta"]}</td>
+                    <td className="px-4 py-3 text-muted-foreground align-top leading-relaxed">{row.notes["process-map"]}</td>
                     <td className="px-4 py-3 text-muted-foreground align-top leading-relaxed">{row.notes["dfki-7699"]}</td>
                     <td className="px-4 py-3 text-muted-foreground align-top leading-relaxed">{row.notes["derari"]}</td>
                     <td className="px-4 py-3 text-muted-foreground align-top leading-relaxed">{row.notes["plantuml"]}</td>
@@ -525,7 +525,7 @@ export default function SyntaxComparison() {
           Context and methodology
         </h2>
         <p className="text-xs text-muted-foreground mb-4 max-w-2xl leading-relaxed">
-          This comparison is maintained by the bpmn-beta project team. The bpmn-beta, PlantUML, and
+          This comparison is maintained by the BPMN for Mermaid project. The process-map, PlantUML, and
           Mermaid flowchart examples are hand-written for the same notional process and verified to
           be syntactically valid in their respective parsers. The DFKI #7699 column reproduces one
           complete, later author-authored fenced example from the issue exactly — no elements were
@@ -591,7 +591,7 @@ export default function SyntaxComparison() {
                 ) empirically
               compared nine Process Model Representations for LLM-based process modeling. Mermaid
               scored highest across six criteria (token compactness, expressivity, human readability,
-              visualization, usability, extensibility). bpmn-beta is designed to preserve that
+              visualization, usability, extensibility). process-map is designed to preserve that
               LLM-readability advantage while adding BPMN semantic precision.
             </p>
           </div>
@@ -605,7 +605,7 @@ export default function SyntaxComparison() {
         </h2>
         <div className="flex flex-wrap gap-3">
           <a href="/playground" className="forge-btn-primary inline-flex items-center gap-2 text-xs">
-            Try bpmn-beta in the Playground
+            Try process-map in the Playground
           </a>
           <a
             href="https://github.com/mermaid-js/mermaid/issues/7699"
@@ -616,7 +616,7 @@ export default function SyntaxComparison() {
             View Mermaid issue #7699 <ExternalLink size={11} />
           </a>
           <a href="/dsl" className="forge-btn-secondary inline-flex items-center gap-2 text-xs">
-            bpmn-beta DSL Reference
+            process-map DSL Reference
           </a>
         </div>
       </section>

@@ -40,7 +40,7 @@ function errorsWithCode(source: string, code: ValidationErrorCode): ValidationEr
 // ── UNDEFINED_NODE_REF ────────────────────────────────────────────────────────
 
 describe('validation rule: UNDEFINED_NODE_REF', () => {
-  const GHOST_TARGET = `bpmn-beta
+  const GHOST_TARGET = `process-map
 start s1 "Start"
 task t1 "Task"
 end e1 "End"
@@ -48,14 +48,14 @@ s1 --> t1
 t1 --> ghost
 ghost --> e1`;
 
-  const GHOST_SOURCE = `bpmn-beta
+  const GHOST_SOURCE = `process-map
 start s1 "Start"
 task t1 "Task"
 end e1 "End"
 s1 --> t1
 nobody --> e1`;
 
-  const VALID = `bpmn-beta
+  const VALID = `process-map
 start s1 "Start"
 task t1 "Task"
 end e1 "End"
@@ -85,7 +85,7 @@ t1 --> e1`;
   });
 
   it('no errors on a diagram with no flows at all', () => {
-    const src = `bpmn-beta
+    const src = `process-map
 start s1 "Start"
 end e1 "End"`;
     // No flows means no undefined refs (and two orphans — separate rule)
@@ -103,7 +103,7 @@ end e1 "End"`;
 // ── ORPHAN_NODE ───────────────────────────────────────────────────────────────
 
 describe('validation rule: ORPHAN_NODE', () => {
-  const ORPHANED_TASK = `bpmn-beta
+  const ORPHANED_TASK = `process-map
 start s1 "Start"
 task t1 "Connected Task"
 task t2 "Orphaned Task"
@@ -111,13 +111,13 @@ end e1 "End"
 s1 --> t1
 t1 --> e1`;
 
-  const ORPHANED_GATEWAY = `bpmn-beta
+  const ORPHANED_GATEWAY = `process-map
 start s1 "Start"
 xor g1 "Decision"
 end e1 "End"
 s1 --> e1`;
 
-  const ORPHANED_START = `bpmn-beta
+  const ORPHANED_START = `process-map
 start s1 "Orphaned Start"
 start s2 "Connected Start"
 task t1 "Task"
@@ -125,14 +125,14 @@ end e1 "End"
 s2 --> t1
 t1 --> e1`;
 
-  const VALID_LINEAR = `bpmn-beta
+  const VALID_LINEAR = `process-map
 start s1 "Start"
 task t1 "Task"
 end e1 "End"
 s1 --> t1
 t1 --> e1`;
 
-  const VALID_GATEWAY = `bpmn-beta
+  const VALID_GATEWAY = `process-map
 start s1 "Start"
 xor g1 "Decision"
 end e1 "End A"
@@ -181,7 +181,7 @@ g1 --> e2: "no"`;
 
   it('a start event that has outflow but no inflow is not an orphan', () => {
     // Start events legitimately have no incoming flows
-    const src = `bpmn-beta
+    const src = `process-map
 start s1 "Start"
 task t1 "Task"
 end e1 "End"
@@ -192,7 +192,7 @@ t1 --> e1`;
 
   it('an end event that has inflow but no outflow is not an orphan', () => {
     // End events legitimately have no outgoing flows
-    const src = `bpmn-beta
+    const src = `process-map
 start s1 "Start"
 task t1 "Task"
 end e1 "End"
@@ -202,7 +202,7 @@ t1 --> e1`;
   });
 
   it('counts every kind of connector, messages included', () => {
-    const src = `bpmn-beta
+    const src = `process-map
 pool customer "Customer" {
   task c1 "Send order"
 }
@@ -241,7 +241,7 @@ c1 ~~> s1`;
   });
 
   it('no ORPHAN_NODE for a note annotation attached to a task via association', () => {
-    const src = `bpmn-beta
+    const src = `process-map
 start s1 "Start"
 task t1 "Task"
 end e1 "End"
@@ -257,7 +257,7 @@ t1 --- n1`;
 // ── Default flows ─────────────────────────────────────────────────────────────
 
 describe('validation rule: default flows', () => {
-  const FROM = (source: string, ...flows: string[]) => `bpmn-beta\nstart s1\n${source}\ntask a\ntask b\nend e1\n${flows.join('\n')}\na --> e1\nb --> e1`;
+  const FROM = (source: string, ...flows: string[]) => `process-map\nstart s1\n${source}\ntask a\ntask b\nend e1\n${flows.join('\n')}\na --> e1\nb --> e1`;
 
   it('warns when the default flow is the only way out', () => {
     const errors = errorsWithCode(FROM('task t1 "Check"', 's1 --> t1', 't1 ==> a', 's1 --> b'), 'DEFAULT_FLOW_ALONE');
@@ -281,16 +281,16 @@ describe('validation rule: default flows', () => {
 // ── What may connect to what ──────────────────────────────────────────────────
 
 describe('validation rules: what may connect to what', () => {
-  const POOLS = (a: string, b: string) => `bpmn-beta\npool p {\n${a}\n}\npool q {\n${b}\n}\na ~~> b`;
+  const POOLS = (a: string, b: string) => `process-map\npool p {\n${a}\n}\npool q {\n${b}\n}\na ~~> b`;
 
   it('treats everything outside the pools as one participant', () => {
-    expect(errorCodes('bpmn-beta\ntask a\ntask b\na ~~> b')).toEqual(['MESSAGE_FLOW_SAME_POOL']);
-    expect(errorCodes('bpmn-beta\ntask a\npool p {\ntask b\n}\na --> b')).toEqual(['CROSS_POOL_SEQUENCE_FLOW']);
-    expect(errorCodes('bpmn-beta\ntask a\npool p {\ntask b\n}\na ~~> b')).toEqual([]);
+    expect(errorCodes('process-map\ntask a\ntask b\na ~~> b')).toEqual(['MESSAGE_FLOW_SAME_POOL']);
+    expect(errorCodes('process-map\ntask a\npool p {\ntask b\n}\na --> b')).toEqual(['CROSS_POOL_SEQUENCE_FLOW']);
+    expect(errorCodes('process-map\ntask a\npool p {\ntask b\n}\na ~~> b')).toEqual([]);
   });
 
   it('knows which boundary events BPMN allows (table 10.90)', () => {
-    const on = (host: string, event: string, ...flows: string[]) => errorCodes(['bpmn-beta', `${host} h`, `boundary${event} b on h`, 'task x', 'h --> x', ...flows].join('\n'));
+    const on = (host: string, event: string, ...flows: string[]) => errorCodes(['process-map', `${host} h`, `boundary${event} b on h`, 'task x', 'h --> x', ...flows].join('\n'));
     expect(on('task', ':timer', 'b --> x')).toEqual([]);
     expect(on('task', '', 'b --> x')).toEqual(['BOUNDARY_EVENT_MISUSED']);
     expect(on('task', ':cancel', 'b --> x')).toEqual(['BOUNDARY_EVENT_MISUSED']);
@@ -300,14 +300,14 @@ describe('validation rules: what may connect to what', () => {
   });
 
   it('keeps a compensation activity out of the flow (10.7.1)', () => {
-    const undo = (...flows: string[]) => errorCodes(['bpmn-beta', 'task a', 'boundary:compensation b on a', 'task u "Undo" compensation', 'task z', 'a --> z', ...flows].join('\n'));
+    const undo = (...flows: string[]) => errorCodes(['process-map', 'task a', 'boundary:compensation b on a', 'task u "Undo" compensation', 'task z', 'a --> z', ...flows].join('\n'));
     expect(undo('b ..> u')).toEqual([]);
     expect(undo('b ..> u', 'u --> z')).toEqual(['COMPENSATION_IN_FLOW']);
     expect(undo('b ..> u', 'a --> u')).toEqual(['COMPENSATION_IN_FLOW']);
   });
 
   it('names the border a sequence flow crosses', () => {
-    const crossing = (block: string) => validate(parse(`bpmn-beta\n${block} s {\n  task a\n}\ntask b\na --> b`)).find(({ code }) => code === 'FLOW_CROSSES_SUBPROCESS')?.message;
+    const crossing = (block: string) => validate(parse(`process-map\n${block} s {\n  task a\n}\ntask b\na --> b`)).find(({ code }) => code === 'FLOW_CROSSES_SUBPROCESS')?.message;
     expect(crossing('subprocess')).toContain('Connect the sub-process itself');
     expect(crossing('call')).toContain('Connect the call itself');
   });
@@ -329,21 +329,21 @@ describe('validation rules: what may connect to what', () => {
 
   it('keeps sequence and message flows away from data and notes', () => {
     for (const artifact of ['data d1', 'store d1', 'note d1 "N"']) {
-      expect(errorCodes(`bpmn-beta\ntask t1\n${artifact}\nt1 --> d1`), artifact).toEqual(['FLOW_ON_ARTIFACT']);
-      expect(errorCodes(`bpmn-beta\ntask t1\n${artifact}\nt1 --- d1`), artifact).toEqual([]);
+      expect(errorCodes(`process-map\ntask t1\n${artifact}\nt1 --> d1`), artifact).toEqual(['FLOW_ON_ARTIFACT']);
+      expect(errorCodes(`process-map\ntask t1\n${artifact}\nt1 --- d1`), artifact).toEqual([]);
     }
-    expect(errorCodes('bpmn-beta\ntask t1\ndata d1\nt1 ..> d1')).toEqual([]);
+    expect(errorCodes('process-map\ntask t1\ndata d1\nt1 ..> d1')).toEqual([]);
   });
 
   it('asks what happens after a boundary event', () => {
-    const after = (event: string, flow = '') => errorCodes(`bpmn-beta\ntask t1\ntask t2\n${event} on t1\nt1 --> t2${flow}`);
+    const after = (event: string, flow = '') => errorCodes(`process-map\ntask t1\ntask t2\n${event} on t1\nt1 --> t2${flow}`);
     expect(after('boundary:timer b1')).toEqual(['BOUNDARY_EVENT_NO_OUTFLOW']);
     expect(after('boundary:timer b1', '\nb1 --> t2')).toEqual([]);
     expect(after('boundary:compensation b1')).toEqual([]);
   });
 
   it('wants an event after an event-based gateway (10.6.6)', () => {
-    const next = (target: string) => errorCodes(`bpmn-beta\nstart s1\nevent-gateway g1\n${target} a\nintermediate:timer b\nend e1\ns1 --> g1\ng1 --> a --> e1\ng1 --> b --> e1`);
+    const next = (target: string) => errorCodes(`process-map\nstart s1\nevent-gateway g1\n${target} a\nintermediate:timer b\nend e1\ns1 --> g1\ng1 --> a --> e1\ng1 --> b --> e1`);
     for (const target of ['intermediate:message', 'task:receive']) expect(next(target), target).toEqual([]);
     for (const target of ['task', 'throw:message', 'xor']) expect(next(target), target).toEqual(['EVENT_GATEWAY_TARGET']);
   });
@@ -352,7 +352,7 @@ describe('validation rules: what may connect to what', () => {
 // ── CROSS_POOL_SEQUENCE_FLOW ──────────────────────────────────────────────────
 
 describe('validation rule: CROSS_POOL_SEQUENCE_FLOW', () => {
-  const CROSS_POOL_SEQ = `bpmn-beta
+  const CROSS_POOL_SEQ = `process-map
 pool p1 "Pool A" {
   start s1 "Start"
   task t1 "Task A"
@@ -365,7 +365,7 @@ s1 --> t1
 t1 --> t2
 t2 --> e1`;
 
-  const CROSS_POOL_CONDITIONAL = `bpmn-beta
+  const CROSS_POOL_CONDITIONAL = `process-map
 pool p1 "Pool A" {
   xor g1 "Decision"
 }
@@ -374,7 +374,7 @@ pool p2 "Pool B" {
 }
 g1 --> e1: "approved"`;
 
-  const CROSS_POOL_DEFAULT = `bpmn-beta
+  const CROSS_POOL_DEFAULT = `process-map
 pool p1 "Pool A" {
   xor g1 "Decision"
 }
@@ -383,7 +383,7 @@ pool p2 "Pool B" {
 }
 g1 ==> e1`;
 
-  const CORRECT_MESSAGE_FLOW = `bpmn-beta
+  const CORRECT_MESSAGE_FLOW = `process-map
 pool p1 "Buyer" {
   lane req "Requester" {
     start s1 "Start"
@@ -400,7 +400,7 @@ pool p2 "Supplier" {
 }
 t1 ~~> t2`;
 
-  const SAME_POOL_FLOW = `bpmn-beta
+  const SAME_POOL_FLOW = `process-map
 pool p1 "Single Pool" {
   start s1 "Start"
   task t1 "Task"
@@ -443,7 +443,7 @@ pool p1 "Single Pool" {
   });
 
   it('no CROSS_POOL_SEQUENCE_FLOW for top-level nodes (no pool)', () => {
-    const src = `bpmn-beta
+    const src = `process-map
 start s1 "Start"
 task t1 "Task"
 end e1 "End"
@@ -470,7 +470,7 @@ t1 --> e1`;
 // ── UNBALANCED_GATEWAY ────────────────────────────────────────────────────────
 
 describe('validation rule: UNBALANCED_GATEWAY', () => {
-  const MIXED_XOR = `bpmn-beta
+  const MIXED_XOR = `process-map
 start s1 "Start A"
 start s2 "Start B"
 xor g1 "Mixed Decision"
@@ -481,7 +481,7 @@ s2 --> g1
 g1 --> e1: "path a"
 g1 --> e2: "path b"`;
 
-  const MIXED_AND = `bpmn-beta
+  const MIXED_AND = `process-map
 start s1 "Input 1"
 start s2 "Input 2"
 and g1 "Mixed AND"
@@ -492,7 +492,7 @@ s2 --> g1
 g1 --> e1
 g1 --> e2`;
 
-  const VALID_SPLIT = `bpmn-beta
+  const VALID_SPLIT = `process-map
 start s1 "Start"
 xor g1 "Decision"
 end e1 "End A"
@@ -501,7 +501,7 @@ s1 --> g1
 g1 --> e1: "yes"
 g1 --> e2: "no"`;
 
-  const VALID_JOIN = `bpmn-beta
+  const VALID_JOIN = `process-map
 start s1 "Start A"
 start s2 "Start B"
 and g1 "Join"
@@ -510,7 +510,7 @@ s1 --> g1
 s2 --> g1
 g1 --> e1`;
 
-  const VALID_PARALLEL = `bpmn-beta
+  const VALID_PARALLEL = `process-map
 start s1 "Start"
 and g1 "Split"
 task t1 "Task A"
@@ -567,7 +567,7 @@ g2 --> e1`;
   });
 
   it('no UNBALANCED_GATEWAY for gateway with exactly 1 in and 1 out', () => {
-    const src = `bpmn-beta
+    const src = `process-map
 start s1 "Start"
 xor g1 "Pass-through"
 end e1 "End"
@@ -588,7 +588,7 @@ g1 --> e1`;
 
 describe('validate() — general robustness', () => {
   it('returns an empty array for a minimal valid diagram', () => {
-    const src = `bpmn-beta
+    const src = `process-map
 start s1 "Start"
 task t1 "Task"
 end e1 "End"
@@ -598,7 +598,7 @@ t1 --> e1`;
   });
 
   it('returns ValidationError objects with required fields', () => {
-    const src = `bpmn-beta
+    const src = `process-map
 start s1 "Start"
 task orphan "Floating"
 end e1 "End"
@@ -614,7 +614,7 @@ s1 --> e1`;
 
   it('can accumulate multiple violation types simultaneously', () => {
     // Orphan node + cross-pool sequence flow in one diagram
-    const src = `bpmn-beta
+    const src = `process-map
 pool p1 "Pool A" {
   start s1 "Start"
   task orphan "Orphan"

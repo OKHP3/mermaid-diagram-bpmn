@@ -17,7 +17,7 @@ const leadingComments = Array.from(
     : `%% Context note ${index + 1}`,
 );
 const INVALID_SOURCE = [
-  'bpmn-beta',
+  'process-map',
   ...leadingComments,
   '',
   'pool p1 "Outer" {',
@@ -29,7 +29,7 @@ const INVALID_SOURCE = [
 const ERROR_LINE = 45;
 
 const COMPRESSED_SHARED_SOURCE = [
-  'bpmn-beta',
+  'process-map',
   'accTitle: Compressed Browser Round Trip',
   'start s1 "Receive request"',
   'task:user t1 "Review request"',
@@ -56,7 +56,7 @@ test('falls back safely when a compressed shared source exceeds the limit', asyn
 
   const textarea = page.locator('[data-testid="textarea-bpmn-source"]');
   await page.waitForTimeout(250);
-  await expect(textarea).toHaveValue(/bpmn-beta/);
+  await expect(textarea).toHaveValue(/process-map/);
   await expect(textarea).not.toHaveValue(OVERSIZED_COMPRESSED_SOURCE);
 });
 

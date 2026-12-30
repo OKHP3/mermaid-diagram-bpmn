@@ -30,7 +30,7 @@ function hover(source: string): string | undefined {
   return language.hover({ offset, token, symbol }, { text, result })?.contents;
 }
 
-const HEAD = 'bpmn-beta\npool p "Shop" {\n  start s1 "Go"\n  task:user t1 "Review"\n  end e1\n}\npool q "Bank"\n';
+const HEAD = 'process-map\npool p "Shop" {\n  start s1 "Go"\n  task:user t1 "Review"\n  end e1\n}\npool q "Bank"\n';
 
 describe('completion', () => {
   it('offers statements and declared ids at the start of a line', () => {
@@ -74,7 +74,7 @@ describe('completion', () => {
     for (const source of [
       `${HEAD}task t2 "a ^`, `${HEAD}task t2 "a ^" `, `${HEAD}s1 --> t1: ye^`, `${HEAD}s1 -->|y^`,
       `${HEAD}%% task:^`, `${HEAD}s1 --> t1 %% ^`, `${HEAD}title My ^`, `${HEAD}accDescr {\n  ta^\n}`,
-      '---\ntitle: a\nta^\n---\nbpmn-beta\n',
+      '---\ntitle: a\nta^\n---\nprocess-map\n',
     ]) expect(complete(source), source).toEqual([]);
   });
 
@@ -130,14 +130,14 @@ describe('hover', () => {
 
 describe('symbols', () => {
   it('keeps lane ids apart by pool and nodes and groups together', () => {
-    const text = 'bpmn-beta\npool a {\n  lane ops {\n    task t\n  }\n}\npool b {\n  lane ops {\n    group g {\n      task u\n    }\n  }\n}\n';
+    const text = 'process-map\npool a {\n  lane ops {\n    task t\n  }\n}\npool b {\n  lane ops {\n    group g {\n      task u\n    }\n  }\n}\n';
     const kinds = parse(text).symbols.map(symbol => `${symbol.kind} ${symbol.name}`);
     expect(kinds).toEqual(['pool a', 'lane:a ops', 'node t', 'pool b', 'lane:b ops', 'group g', 'node u']);
     expect(language.namespaces[0]).toEqual(['node', 'group']);
   });
 
   it('keeps the lanes of a sub-process apart from those around it, and finds an id where it is folded', () => {
-    const text = 'bpmn-beta\npool a "A" {\n  lane ops "Outer" {\n    subprocess a "S" {\n      lane ops "Inner" {\n        task t\n      }\n    }\n  }\n}\na@{ view: collapsed }\n';
+    const text = 'process-map\npool a "A" {\n  lane ops "Outer" {\n    subprocess a "S" {\n      lane ops "Inner" {\n        task t\n      }\n    }\n  }\n}\na@{ view: collapsed }\n';
     const result = parse(text);
     expect(result.symbols.map(symbol => `${symbol.role} ${symbol.kind} ${symbol.name}`))
       .toEqual(['def pool a', 'def lane:a ops', 'def node a', 'def lane:inside a ops', 'def node t', 'ref node a']);

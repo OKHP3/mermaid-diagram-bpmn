@@ -81,11 +81,11 @@ describe('BpmnRenderer snapshots', () => {
       .filter(position => position !== 'boundary')
       .map(position => `${position}:${trigger} ${position}_${trigger.replace('-', '_')} "${trigger}"`));
     const tasks = TASK_TYPES.map(type => `task:${type} ${type}_task "${type}"`);
-    expect(renderSvg(['bpmn-beta', ...events, ...tasks].join('\n'))).toMatchSnapshot();
+    expect(renderSvg(['process-map', ...events, ...tasks].join('\n'))).toMatchSnapshot();
   });
 
   it('intermediate event: SVG matches snapshot', () => {
-    const svg = renderSvg(`bpmn-beta
+    const svg = renderSvg(`process-map
 start s1 "Start"
 intermediate wait1 "Waiting"
 end e1 "Done"
@@ -95,7 +95,7 @@ wait1 --> e1`);
   });
 
   it('collapsed subprocess: SVG matches snapshot', () => {
-    const svg = renderSvg(`bpmn-beta
+    const svg = renderSvg(`process-map
 start s1 "Start"
 subprocess review "Review subprocess"
 end e1 "Done"
@@ -105,7 +105,7 @@ review --> e1`);
   });
 
   it('annotation note: SVG matches snapshot', () => {
-    const svg = renderSvg(`bpmn-beta
+    const svg = renderSvg(`process-map
 start s1 "Start"
 task t1 "Review request"
 note n1 "See SLA policy"
@@ -142,7 +142,7 @@ describe('BpmnRenderer structural class presence', () => {
   });
 
   it('annotation diagram has expected CSS classes', () => {
-    const { container } = render(<BpmnRenderer source={`bpmn-beta
+    const { container } = render(<BpmnRenderer source={`process-map
 note n1 "See SLA policy"`} />);
     expect(container.querySelector('.bpmn-annotation')).not.toBeNull();
   });

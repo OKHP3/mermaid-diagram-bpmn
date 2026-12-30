@@ -17,7 +17,7 @@ function readExampleSource(filename: string): string {
 const LINEAR_SOURCE = readExampleSource('01-linear-process.mmd');
 const GATEWAY_SOURCE = readExampleSource('02-gateway-decision.mmd');
 const CUSTOM_SOURCE = [
-  'bpmn-beta',
+  'process-map',
   'accTitle: Shared URL approval path',
   'start s9 "Portal intake"',
   'task:user t9 "URL proof"',

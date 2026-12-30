@@ -2,14 +2,14 @@
  * Playground lint warnings — real-browser coverage.
  *
  * Confirms advisory diagnostics remain visibly distinct from parse errors and
- * never block rendering of a valid bpmn-beta diagram.
+ * never block rendering of a valid process-map diagram.
  */
 
 import { expect, test } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
 const SOURCE_WITH_WARNING = [
-  'bpmn-beta',
+  'process-map',
   'accTitle: Browser lint warning',
   'task:user t1 "Review request"',
   'end e1 "Complete"',
@@ -21,7 +21,7 @@ const LEADING_COMMENTS = Array.from(
   (_, index) => `%% Context note ${index + 1}`,
 );
 const SOURCE_WITH_DISTANT_GATEWAY_WARNING = [
-  'bpmn-beta',
+  'process-map',
   ...LEADING_COMMENTS,
   'start s1 "Start"',
   'xor g1 "Route?"',
@@ -32,7 +32,7 @@ const SOURCE_WITH_DISTANT_GATEWAY_WARNING = [
 const GATEWAY_WARNING_LINE = 43;
 
 const SOURCE_WITH_ASSOCIATION = [
-  'bpmn-beta',
+  'process-map',
   'start s1 "Start"',
   'task t1 "Review request"',
   'end e1 "Complete"',

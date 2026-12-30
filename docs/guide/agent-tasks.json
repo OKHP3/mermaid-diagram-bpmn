@@ -9,14 +9,14 @@
       "id": "draw",
       "label": "Draw a process",
       "input": "Step list or a short description with the trigger, roles, decisions and outcomes. Attach the agent reference for syntax.",
-      "request": "Return diagram.mmd in bpmn-beta with accessible labels. Explain each stated outcome.",
+      "request": "Return diagram.mmd in process-map with accessible labels. Explain each stated outcome.",
       "result": "Editable diagram.mmd and a plain-language account of each outcome. Check the paths against the source."
     },
     {
       "id": "repair",
       "label": "Fix a diagram",
       "input": "The .mmd source and any Workbench errors. Attach the agent reference for syntax.",
-      "request": "Fix the reported bpmn-beta errors in diagram.mmd. Preserve IDs, owners and outcomes. List changes and warnings.",
+      "request": "Fix the reported process-map errors in diagram.mmd. Preserve IDs, owners and outcomes. List changes and warnings.",
       "result": "Corrected diagram.mmd, a short change list and any remaining warnings. Compare the original and corrected paths."
     },
     {

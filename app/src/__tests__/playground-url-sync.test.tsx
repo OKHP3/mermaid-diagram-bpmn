@@ -22,8 +22,8 @@ vi.mock("@/components/StatusRibbon", () => ({
 import Playground from "@/pages/Playground";
 import { parseShareParams, SHARE_SOURCE_LIMIT } from "@/lib/url-share";
 
-const SOURCE_A = 'bpmn-beta\nstart s1 "First"';
-const SOURCE_B = 'bpmn-beta\nstart s2 "Latest"';
+const SOURCE_A = 'process-map\nstart s1 "First"';
+const SOURCE_B = 'process-map\nstart s2 "Latest"';
 
 function changeSource(value: string) {
   fireEvent.change(screen.getByTestId("textarea-bpmn-source"), {

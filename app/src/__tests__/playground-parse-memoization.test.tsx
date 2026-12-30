@@ -21,7 +21,7 @@ describe("Playground source analysis", () => {
     render(<Playground />);
     vi.mocked(analysis.analyze).mockClear();
 
-    const updatedSource = `bpmn-beta
+    const updatedSource = `process-map
 start s2 "Updated"
 end e2 "Done"
 s2 --> e2`;

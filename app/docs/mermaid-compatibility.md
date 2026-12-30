@@ -1,5 +1,5 @@
 # Mermaid Compatibility Reference
-## `mermaid-diagram-bpmn` / `bpmn-beta`
+## `mermaid-diagram-bpmn` / `process-map`
 
 > Historical reference: the sections below retain the August 2026 adapter
 > design and test record. Use [the current compatibility record](../../docs/mermaid-compatibility.md)
@@ -25,7 +25,7 @@ await mermaid.registerExternalDiagrams([bpmnPlugin]);
 
 ## Browser CDN contract
 
-> **2026-12-30.** For Mermaid 13, use the [0.3.0 ES module](https://cdn.jsdelivr.net/npm/@okhp3/mermaid-diagram-bpmn@0.3.0/dist/index.mjs)
+> **2026-12-30.** For Mermaid 13, use the [0.4.0 ES module](https://cdn.jsdelivr.net/npm/@okhp3/mermaid-diagram-bpmn@0.4.0/dist/index.mjs)
 > with `await mermaid.registerPlugins([bpmnPlugin])`. The [current browser example](../public/browser-cdn-example.html)
 > loads Mermaid 13.0.0 from jsDelivr and the locally built plugin from `./bpmn-plugin.mjs`.
 > The August test used the two URLs below and the older registration API.
@@ -63,14 +63,14 @@ plugin contract and CDN pair are version-pinned.
 
 ```ts
 interface ExternalDiagramDefinition {
-  id: string;                  // 'BPMNDiagram'
+  id: string;                  // 'process-map'
   detector: DiagramDetector;   // (text, config?) => boolean
   loader: DiagramLoader;       // () => Promise<{ id, diagram: DiagramDefinition }>
 }
 ```
 
 The `loader` uses the lazy-load pattern: diagram modules are only evaluated
-when Mermaid encounters the first `bpmn-beta` diagram. This matches how
+when Mermaid encounters the first `process-map` diagram. This matches how
 `mermaid-zenuml` and other external diagrams register.
 
 ---
@@ -196,7 +196,7 @@ output strategies (JSX vs. string interpolation). This avoids bundling
 
 **Marker ID scoping:** Arrow and slash marker IDs are prefixed with the
 diagram's `id` (e.g. `mermaid-123-arrow`). This prevents conflicts when
-multiple `bpmn-beta` diagrams appear on the same page.
+multiple `process-map` diagrams appear on the same page.
 
 ---
 
@@ -283,7 +283,7 @@ The test:
 
 ## What Is Not Yet Wired
 
-> **2026-12-30.** [Plugin 0.3.0 is on npm](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn/v/0.3.0)
+> **2026-12-30.** [Plugin 0.4.0 is on npm](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn/v/0.4.0)
 > for Mermaid 13. The 0.1.1 result below records the August verification.
 
 **August 2026 status table**
@@ -325,7 +325,7 @@ pnpm --filter @workspace/mermaid-diagram-bpmn exec vitest run \
 
 # Live editor fork test (manual — optional, outside the supported contract)
 # Clone mermaid-live-editor, add bpmnPlugin to registerExternalDiagrams call,
-# type a bpmn-beta diagram, verify SVG renders.
+# type a process-map diagram, verify SVG renders.
 ```
 
 ---
@@ -336,6 +336,6 @@ pnpm --filter @workspace/mermaid-diagram-bpmn exec vitest run \
 |---|---|
 | Separate React playground renderer from Mermaid draw function | Keeps the plugin bundle free of `react-dom/server`; playground and plugin share parse/layout pipeline but use different output strategies |
 | Shared mutable `db` instance via `parser.yy` | Matches Mermaid's parser convention; avoids re-parsing in the renderer when parser has already populated the db |
-| Scoped marker IDs (`${diagramId}-arrow`) | Prevents SVG `<defs>` conflicts when multiple bpmn-beta diagrams appear on the same page |
-| `buildMermaidTheme()` maps Mermaid theme vars → BpmnThemeOptions | Ensures bpmn-beta respects user theme; falls back to `MERMAID_FALLBACK_THEME` for unknown theme vars |
+| Scoped marker IDs (`${diagramId}-arrow`) | Prevents SVG `<defs>` conflicts when multiple process-map diagrams appear on the same page |
+| `buildMermaidTheme()` maps Mermaid theme vars → BpmnThemeOptions | Ensures process-map respects user theme; falls back to `MERMAID_FALLBACK_THEME` for unknown theme vars |
 | `LIGHT_THEME` retained for playground | CSS vars resolve correctly in browser DOM context; only the plugin uses concrete values |

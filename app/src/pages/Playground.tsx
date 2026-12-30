@@ -903,7 +903,7 @@ export default function Playground({ processSession }: { processSession?: { sour
         >
           {/* Source panel toolbar */}
           <div className="forge-code-panel-tab flex items-center gap-2 px-4 py-2 border-b">
-            <label htmlFor="workbench-source" className="text-xs font-mono shrink-0">Editable bpmn-beta source</label>
+            <label htmlFor="workbench-source" className="text-xs font-mono shrink-0">Editable process-map source</label>
 
             {/* This bar is dark in both themes, so its text is light in both. */}
             <div className="ml-auto flex items-center gap-3">
@@ -1040,7 +1040,7 @@ export default function Playground({ processSession }: { processSession?: { sour
               onScroll={e => setEditorScrollTop(e.currentTarget.scrollTop)}
               spellCheck={false}
               wrap="off"
-              aria-label="bpmn-beta source code editor"
+              aria-label="process-map source code editor"
               data-testid="textarea-bpmn-source"
               style={{ lineHeight: `${EDITOR_LINE_HEIGHT_PX}px` }}
             />

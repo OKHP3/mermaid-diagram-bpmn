@@ -4,7 +4,7 @@
  * End-to-end coverage for the Purchase Approval worked example (Task #270).
  *
  * What this proves beyond the unit tests:
- *   - The bpmn-beta diagram in Step 06 (Visual Process Modeling) renders to a
+ *   - The process-map diagram in Step 06 (Visual Process Modeling) renders to a
  *     real SVG in Chromium.
  *   - Linked nodes carry role="button" and are therefore interactive.
  *   - Clicking or keyboard-activating a linked task node or gateway navigates

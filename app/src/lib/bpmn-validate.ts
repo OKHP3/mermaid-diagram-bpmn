@@ -1,7 +1,7 @@
 /**
  * bpmn-validate.ts
  *
- * Post-parse semantic validation pass for bpmn-beta diagrams.
+ * Post-parse semantic validation pass for process-map diagrams.
  *
  * Runs AFTER a successful parse() and detects structural violations that
  * the parser accepts but that produce diagrams that are semantically incorrect

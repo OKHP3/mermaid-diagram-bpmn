@@ -184,7 +184,7 @@ export async function decodeSource(encoded: string): Promise<string | null> {
 
     // Version 0 was reserved for uncompressed payloads. Payloads generated
     // before versioning began have no prefix, so their first byte is ordinary
-    // source text (normally `b` from the bpmn-beta header) and follow this path.
+    // source text (normally `b` from the process-map header) and follow this path.
     const bytes = payload[0] === LEGACY_VERSION ? payload.subarray(1) : payload;
     if (bytes.length > SHARE_SOURCE_LIMIT) return null;
     return new TextDecoder().decode(bytes);

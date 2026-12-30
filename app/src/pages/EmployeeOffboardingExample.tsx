@@ -35,7 +35,7 @@ export const OFFBOARDING_NODE_LINKS: Record<string, string> = {
   e1: "/skills/okhp3-publication-handoff-packaging",
 };
 
-const OFFBOARDING_BPMN = `bpmn-beta
+const OFFBOARDING_BPMN = `process-map
 accTitle: Employee Offboarding — Voluntary Resignation
 accDescr: HR and management coordinate with IT to complete an employee departure.
 
@@ -104,7 +104,7 @@ export default function EmployeeOffboardingExample() {
           the key input provided, and an excerpt of the artifact produced.
         </p>
         <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl mb-8">
-          The <code className="font-mono text-xs bg-muted px-1 rounded">bpmn-beta</code> diagram
+          The <code className="font-mono text-xs bg-muted px-1 rounded">process-map</code> diagram
           at Skill 06 uses a pool/lane layout — HR, management, and IT as separate pools with
           cross-pool message flows. Skills 09 features two DMN decision tables.
         </p>

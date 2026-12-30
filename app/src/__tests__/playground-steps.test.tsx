@@ -79,9 +79,9 @@ describe("Read as steps", () => {
   it("keeps the steps of the last version without errors", () => {
     open("?steps=1", "02-gateway");
     const before = lines();
-    fireEvent.change(screen.getByTestId("textarea-bpmn-source"), { target: { value: "bpmn-beta\ntaks t1" } });
+    fireEvent.change(screen.getByTestId("textarea-bpmn-source"), { target: { value: "process-map\ntaks t1" } });
     expect(lines()).toEqual(before);
-    fireEvent.change(screen.getByTestId("textarea-bpmn-source"), { target: { value: 'bpmn-beta\nstart s1\ntask t1 "Call back"\ns1 --> t1' } });
+    fireEvent.change(screen.getByTestId("textarea-bpmn-source"), { target: { value: 'process-map\nstart s1\ntask t1 "Call back"\ns1 --> t1' } });
     expect(lines()).toEqual(["1. Call back. The process ends."]);
   });
 
@@ -99,7 +99,7 @@ describe("Read as steps", () => {
   it("shows the page behind a step, and only names an address that has no page here", () => {
     open("?steps=1", "02-gateway");
     fireEvent.change(screen.getByTestId("textarea-bpmn-source"), { target: { value: [
-      "bpmn-beta", 'task a "Call"', 'task b "Write"', "a --> b", 'click a href "https://example.com/a" "Why this step"', 'click b href "#act-002"',
+      "process-map", 'task a "Call"', 'task b "Write"', "a --> b", 'click a href "https://example.com/a" "Why this step"', 'click b href "#act-002"',
     ].join("\n") } });
     expect(lines()).toEqual(["1. Call. Why this step (opens in a new tab)", "2. Write. The process ends. (More about this step: #act-002)"]);
     const [link, ...others] = Array.from(panel()!.querySelectorAll("a"));

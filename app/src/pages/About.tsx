@@ -42,7 +42,7 @@ export default function About() {
           About & Contribution
         </h1>
         <p className="mt-2 text-sm text-muted-foreground max-w-2xl leading-relaxed">
-          The governance record for <code className="font-mono text-xs bg-muted px-1 py-0.5 rounded">bpmn-beta</code>,
+          The governance record for <code className="font-mono text-xs bg-muted px-1 py-0.5 rounded">process-map</code>,
           the risks this project is managing, and how to get involved.
         </p>
         <div className="flex items-center gap-3 mt-4 flex-wrap" data-testid="about-badges">
@@ -154,7 +154,7 @@ export default function About() {
                 "Guided capture — skillz elicitation",
                 "Process narrative — PNS.md",
                 "Structured model — BpmnDb",
-                "bpmn-beta syntax",
+                "process-map syntax",
                 "Mermaid diagram — SVG output",
                 "Visual governance — Mermaid Theme Builder",
                 "Publication — skillz packaging",
@@ -191,7 +191,7 @@ export default function About() {
           Competitive landscape
         </h2>
         <p className="text-xs text-muted-foreground mb-4 max-w-2xl leading-relaxed">
-          bpmn-beta should not compete head-on with full BPM suites. It should own a specific lane:{" "}
+          process-map should not compete head-on with full BPM suites. It should own a specific lane:{" "}
           <strong className="text-foreground">BPMN descriptive diagrams for Markdown-first, Git-native, AI-assisted documentation workflows.</strong>
         </p>
         <div className="rounded-lg border border-border overflow-hidden">
@@ -201,7 +201,7 @@ export default function About() {
                 <tr className="border-b border-border bg-muted/50">
                   <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Tool</th>
                   <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Strength</th>
-                  <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Weakness relative to bpmn-beta</th>
+                  <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Weakness relative to process-map</th>
                 </tr>
               </thead>
               <tbody>
@@ -236,7 +236,7 @@ export default function About() {
         </p>
         <div className="flex flex-col gap-3">
           {[
-            { label: "Not an official Mermaid diagram type", intentional: false, note: "The plugin adapter (@okhp3/mermaid-diagram-bpmn) registers with mermaid.registerPlugins() and is tested against mermaid.render() on Mermaid 13. This project has not proposed it for Mermaid core. Mermaid issue #9252 proposes a first-party diagram with the same keyword." },
+            { label: "Not an official Mermaid diagram type", intentional: false, note: "The plugin adapter (@okhp3/mermaid-diagram-bpmn) registers with mermaid.registerPlugins() and is tested against mermaid.render() on Mermaid 13. This project has not proposed it for Mermaid core. Mermaid issue #9252 proposes a first-party diagram with the keyword this plugin had until 0.3.0." },
             { label: "Parser is hand-written", intentional: false, note: "The external plugin retains this parser. A core migration depends on maintainer direction; current guidance targets Chevrotain." },
             { label: "The language is not stable", intentional: false, note: "Syntax may change before 1.0. Changes are recorded in the decision log." },
             { label: "Some elements are missing", intentional: false, note: "No event sub-processes, transactions or nested lanes." },
@@ -270,9 +270,9 @@ export default function About() {
           <div className="forge-card" data-testid="card-bp-skill-suite">
             <p className="text-sm font-semibold text-foreground mb-1">BP-SKILL v0.3 Suite</p>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              A companion suite of 15 agent skills covering the full bpmn-beta authoring lifecycle —
+              A companion suite of 15 agent skills covering the full process-map authoring lifecycle —
               from process discovery through publication. Designed for LLM-assisted documentation
-              workflows that generate valid <code className="font-mono bg-muted px-1 py-0.5 rounded">bpmn-beta</code> diagrams.
+              workflows that generate valid <code className="font-mono bg-muted px-1 py-0.5 rounded">process-map</code> diagrams.
             </p>
           </div>
           <div className="forge-card flex items-start justify-between gap-4">
@@ -280,7 +280,7 @@ export default function About() {
               <p className="text-sm font-semibold text-foreground mb-1">New to the project?</p>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 The BP-SKILL Suite Walkthrough shows how all 15 skills connect — from intake to publication —
-                in a single bpmn-beta pipeline diagram and step-by-step handoff table.
+                in a single process-map pipeline diagram and step-by-step handoff table.
               </p>
             </div>
             <Link href="/walkthrough" className="forge-btn-primary shrink-0 inline-flex items-center gap-2 text-xs">
@@ -298,7 +298,7 @@ export default function About() {
             {
               step: "2",
               title: "Try the playground",
-              body: "Use the Playground page to write bpmn-beta diagrams. File an issue in this repo if the parser mishandles valid syntax.",
+              body: "Use the Playground page to write process-map diagrams. File an issue in this repo if the parser mishandles valid syntax.",
             },
             {
               step: "3",

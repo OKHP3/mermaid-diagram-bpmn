@@ -10,7 +10,7 @@ describe("SyntaxComparison — reviewed competitive surface", () => {
     const pageText = container.textContent ?? "";
 
     for (const label of [
-      "bpmn-beta",
+      "process-map",
       "DFKI #7699",
       "@derari",
       "PlantUML",

@@ -31,7 +31,7 @@ vi.mock("@/lib/bpmn-renderer", () => ({
     if (!source.trim()) {
       return (
         <div data-testid="renderer-fallback">
-          No nodes parsed. Check your bpmn-beta syntax.
+          No nodes parsed. Check your process-map syntax.
         </div>
       );
     }
@@ -47,22 +47,22 @@ afterEach(() => vi.restoreAllMocks());
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-const VALID_SOURCE = `bpmn-beta
+const VALID_SOURCE = `process-map
 start s1 "Begin"
 task t1 "Do work"
 end e1 "Done"
 s1 --> t1
 t1 --> e1`;
 
-/** A parse error that the bpmn-beta parser throws with a line number. */
-const SOURCE_WITH_NESTED_POOL = `bpmn-beta
+/** A parse error that the process-map parser throws with a line number. */
+const SOURCE_WITH_NESTED_POOL = `process-map
 pool p1 "Outer" {
   pool p2 "Inner" {
   }
 }`;
 
 /** A ParseError after comments and blank lines; its physical error line is 7. */
-const SOURCE_WITH_GAPS_BEFORE_ERROR = `bpmn-beta
+const SOURCE_WITH_GAPS_BEFORE_ERROR = `process-map
 %% Document the outer participant
 
 pool p1 "Outer" {
@@ -73,7 +73,7 @@ pool p1 "Outer" {
 }`;
 
 /** A source that is syntactically legal but has no nodes (>10 chars). */
-const SOURCE_NO_NODES = `bpmn-beta
+const SOURCE_NO_NODES = `process-map
 %% This is a long comment with no actual node definitions whatsoever`;
 
 function setSource(value: string) {
@@ -225,7 +225,7 @@ describe("Playground error panel — clears when source becomes valid", () => {
 // ── Every error, not only the first ───────────────────────────────────────────
 
 describe("Playground error panel: several errors", () => {
-  const TWO_ERRORS = `bpmn-beta
+  const TWO_ERRORS = `process-map
 start s1 "Begin"
 taks t1 "Do work"
 end e1 "Done"
@@ -261,7 +261,7 @@ s1 -> e1`;
   it("does not move the editor while the author is typing in it", () => {
     render(<Playground />);
     const editor = screen.getByTestId<HTMLTextAreaElement>("textarea-bpmn-source");
-    const broken = `bpmn-beta\n${"%% note\n".repeat(80)}t1 --> t2`;
+    const broken = `process-map\n${"%% note\n".repeat(80)}t1 --> t2`;
     editor.focus();
     setSource(broken);
     expect(screen.getByTestId("text-parse-error-detail").getAttribute("data-parse-error-line")).toBe("82");

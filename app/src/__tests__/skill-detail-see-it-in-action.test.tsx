@@ -169,7 +169,7 @@ describe('See it in Action — section absent', () => {
 // ── Tests: anchor IDs in example pages ───────────────────────────────────────
 
 describe('Anchor IDs — ExampleStepTimeline', () => {
-  const MINIMAL_BPMN = 'bpmn-beta\nstart s1 "S"\nend e1 "E"\ns1 --> e1';
+  const MINIMAL_BPMN = 'process-map\nstart s1 "S"\nend e1 "E"\ns1 --> e1';
 
   it('renders id="step-{skillId}" for every step in the Purchase Approval example', () => {
     const { container } = render(

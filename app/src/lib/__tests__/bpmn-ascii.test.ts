@@ -28,7 +28,7 @@ function draw(source: string, options?: TextDrawingOptions) {
 
 describe('drawing in character cells', () => {
   it('draws shapes, connectors and names', () => {
-    expect(`\n${draw(`bpmn-beta
+    expect(`\n${draw(`process-map
 start s "Request in"
 task:user t "Review"
 xor g "Approved?"
@@ -46,13 +46,13 @@ Request in ╰─────────╯     /          Done
 
   it.each(['README.md', 'lib/bpmn-plugin/README.md'])('gives what %s shows', file => {
     const readme = readFileSync(resolve(EXAMPLES, '../..', file), 'utf-8').replace(/\r\n/g, '\n');
-    const [, source] = /(?:^```\n|`)(bpmn-beta\n[^`]*)/m.exec(readme)!;
+    const [, source] = /(?:^```\n|`)(process-map\n[^`]*)/m.exec(readme)!;
     const drawing = [...readme.matchAll(/^```text\n([^]*?)^```$/gm)].map(([, block]) => block.trimEnd()).find(block => block.includes('╭─'));
     expect(drawing).toBe(draw(source).text);
   });
 
   it('has a sign for every kind of element', () => {
-    const { text } = draw(`bpmn-beta
+    const { text } = draw(`process-map
 start:timer a
 throw:signal b
 boundary:error c on k non-interrupting
@@ -77,12 +77,12 @@ m --- n`.replace(' non-interrupting', ''));
   });
 
   it('writes the markers of an activity on its lower border, and what a call runs on the upper one', () => {
-    const { text } = draw('bpmn-beta\ntask:user a "Check" parallel\nsubprocess b "Ship" loop\ncall:rule c "Rate"\ntask d "Undo" sequential compensation\ncall e "Bill" loop {\n  task f "Add"\n}');
+    const { text } = draw('process-map\ntask:user a "Check" parallel\nsubprocess b "Ship" loop\ncall:rule c "Rate"\ntask d "Undo" sequential compensation\ncall e "Bill" loop {\n  task f "Add"\n}');
     for (const sign of ['─ user ─', '[parallel]', '[loop +]', '━ call rule ━', '[sequential compensation]', '╭─ call: Bill [loop] ─']) expect(text).toContain(sign);
   });
 
   it('marks what a timer leaves running', () => {
-    expect(draw('bpmn-beta\ntask t "Wait"\nboundary:timer b on t non-interrupting\ntask u\nb --> u').text).toContain('(┄timer┄)');
+    expect(draw('process-map\ntask t "Wait"\nboundary:timer b on t non-interrupting\ntask u\nb --> u').text).toContain('(┄timer┄)');
   });
 
   it('keeps to 7-bit characters on request', () => {
@@ -93,7 +93,7 @@ m --- n`.replace(' non-interrupting', ''));
   });
 
   it('marks the default on the branch it belongs to', () => {
-    const { text } = draw(`bpmn-beta
+    const { text } = draw(`process-map
 xor g "Amount?"
 task a "Approve"
 task b "Review"
@@ -116,12 +116,12 @@ Amount?        ╭─────────╮
   });
 
   it('keeps the name of a message right beside its line', () => {
-    const { text } = draw('bpmn-beta\npool p "Buyer" {\ntask a "Ask"\n}\npool q "Seller"\na ~~> q: "offer"\nq ~~> a: "answer"');
+    const { text } = draw('process-map\npool p "Buyer" {\ntask a "Ask"\n}\npool q "Seller"\na ~~> q: "offer"\nq ~~> a: "answer"');
     expect(text).toContain('offer ▽ ○ answer');
   });
 
   it('wraps a title that is wider than the reader asked for', () => {
-    const { text } = draw('bpmn-beta\ntitle How the company reviews and approves a request for new equipment\ntask a "Review"', { maxWidth: 30 });
+    const { text } = draw('process-map\ntitle How the company reviews and approves a request for new equipment\ntask a "Review"', { maxWidth: 30 });
     expect(Math.max(...text!.split('\n').map(cellWidth))).toBeLessThanOrEqual(30);
     expect(text!.replace(/\s+/g, ' ')).toContain('How the company reviews and approves a request for new equipment');
   });
@@ -129,7 +129,7 @@ Amount?        ╭─────────╮
   it('counts wide characters as two cells and lone marks as none', () => {
     expect([cellWidth('Order'), cellWidth('注文'), cellWidth('e\u0301'), cellWidth('🎉')]).toEqual([5, 4, 1, 2]);
     expect(['✅', '⏰', '⚡', '❌', '⛔', '🇺🇸', '👩‍💻', '☎️', '✓', '→'].map(cellWidth)).toEqual([2, 2, 2, 2, 2, 2, 2, 2, 1, 1]);
-    const { text } = draw('bpmn-beta\ntask a "在庫を確認する"\ntask b "Zwölf Boxkämpfer"\na --> b');
+    const { text } = draw('process-map\ntask a "在庫を確認する"\ntask b "Zwölf Boxkämpfer"\na --> b');
     const widths = text!.split('\n').map(cellWidth);
     expect(new Set(widths).size, text).toBe(1);
   });
@@ -143,7 +143,7 @@ Amount?        ╭─────────╮
     const width = Math.max(...draw(source).text!.split('\n').map(cellWidth));
     expect(draw(source, { maxWidth: width }).text).toBeDefined();
     expect(draw(source, { maxWidth: width - 1 }).text).toBeUndefined();
-    expect(draw(['bpmn-beta', ...Array.from({ length: 1600 }, (_, i) => `task t${i}`)].join('\n')).text).toBeUndefined();
+    expect(draw(['process-map', ...Array.from({ length: 1600 }, (_, i) => `task t${i}`)].join('\n')).text).toBeUndefined();
   });
 
   it.each(examples)('%s', (file) => {

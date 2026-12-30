@@ -1,7 +1,7 @@
 /**
  * export.ts
  *
- * Writes bpmn-beta text as a BPMN 2.0 XML file, with the drawing that other tools need to show it.
+ * Writes process-map text as a BPMN 2.0 XML file, with the drawing that other tools need to show it.
  *
  * The plugin's own parser reads the text and its own layout places it, so a file opens in another
  * tool with the picture that Mermaid draws. What the text cannot say is not made up: where the

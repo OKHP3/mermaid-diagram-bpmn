@@ -27,7 +27,7 @@ const PIPELINE_EXTENSION_NODE_IDS: string[] = SKILLS
   .filter((s) => s.status === "recommended-extension")
   .map((s) => `sk${String(s.pipelineOrder).padStart(2, "0")}`);
 
-const PIPELINE_BPMN = `bpmn-beta
+const PIPELINE_BPMN = `process-map
 accTitle: BP-SKILL v0.3 — 15-Skill Pipeline
 accDescr: Business process documentation lifecycle from intake to publication. Core skills have a dark border; extension skills have an orange border. Click any skill node to open its detail page.
 
@@ -177,7 +177,7 @@ export default function SkillsWalkthrough() {
         </div>
       </section>
 
-      {/* ── bpmn-beta Pipeline Diagram ────────────────────────── */}
+      {/* ── process-map Pipeline Diagram ────────────────────────── */}
       <section className="border-t border-border bg-card/40">
         <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-12">
           <p className="forge-eyebrow mb-3">Pipeline Diagram</p>
@@ -185,7 +185,7 @@ export default function SkillsWalkthrough() {
             15 Skills — Sequential Critical Path
           </h2>
           <p className="text-sm text-muted-foreground mb-6 max-w-2xl leading-relaxed">
-            Rendered as a <code className="font-mono text-xs bg-muted px-1 rounded">bpmn-beta</code> diagram.
+            Rendered as a <code className="font-mono text-xs bg-muted px-1 rounded">process-map</code> diagram.
             Each box is a BP-SKILL skill. The flow follows the primary handoff sequence —
             see the table below for branch paths and optional tracks.
             Scroll right to view the full pipeline. Click any skill to open its detail page.
@@ -209,7 +209,7 @@ export default function SkillsWalkthrough() {
           </div>
 
           <p className="mt-3 text-[10px] font-mono text-muted-foreground">
-            bpmn-beta · accTitle: BP-SKILL v0.3 — 15-Skill Pipeline
+            process-map · accTitle: BP-SKILL v0.3 — 15-Skill Pipeline
           </p>
 
           {/* Legend */}

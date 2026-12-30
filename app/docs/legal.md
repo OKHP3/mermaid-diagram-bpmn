@@ -3,7 +3,7 @@
 **Owner:** OverKill Hill P³ / Jamie Hill
 **Status:** Internal reference — plain-language summary, not legal advice
 
-This document explains the legal and standards context for the `bpmn-beta` DSL, the BPMN 2.0 descriptive subset claim, and the relationship to the OMG specification.
+This document explains the legal and standards context for the `process-map` DSL, the BPMN 2.0 descriptive subset claim, and the relationship to the OMG specification.
 
 ---
 
@@ -33,15 +33,15 @@ Use of BPMN element names and notation (start event, end event, gateway, task, l
 
 ---
 
-## 2. "bpmn-beta" keyword and name
+## 2. "process-map" keyword and name
 
-The DSL keyword `bpmn-beta` is original to this project. "BPMN" as a term is widely used in technical literature and is not a trademark owned by OMG or any single company. The name "BPMN for Mermaid" describes the tool's purpose and relationship to the Mermaid ecosystem; it is not a claim of official affiliation.
+The DSL keyword `process-map` is original to this project. "BPMN" as a term is widely used in technical literature and is not a trademark owned by OMG or any single company. The name "BPMN for Mermaid" describes the tool's purpose and relationship to the Mermaid ecosystem; it is not a claim of official affiliation.
 
 ---
 
 ## 3. Relationship to Mermaid
 
-This project uses Mermaid's public plugin API (`registerPlugins()`) to register the `bpmn-beta` diagram type as a third-party plugin. It does not fork, copy, or redistribute Mermaid source code.
+This project uses Mermaid's public plugin API (`registerPlugins()`) to register the `process-map` diagram type as a third-party plugin. It does not fork, copy, or redistribute Mermaid source code.
 
 The Mermaid library is published under the MIT License. Use of its public API does not require affiliation with or approval from the Mermaid maintainers.
 

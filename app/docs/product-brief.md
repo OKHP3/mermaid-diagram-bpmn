@@ -2,7 +2,7 @@
 
 **Project:** BPMN for Mermaid (`mermaid-diagram-bpmn`)
 **Owner:** Jamie Hill / OverKill Hill P³
-**Status:** Contributor prototype. Version 0.3.0 is on npm, for Mermaid 13
+**Status:** Contributor prototype. Version 0.4.0 is on npm, for Mermaid 13
 **Last updated:** 2026-12-23
 
 ---
@@ -19,10 +19,10 @@ The source targets `mermaid@13.0.0` and registers with `mermaid.registerPlugins(
 
 Mermaid is the dominant text-to-diagram tool in developer documentation. It has no native BPMN diagram type. Business analysts, architects, and developers who want version-controllable process diagrams must either misuse `flowchart`, leave Markdown, or use heavyweight tools like bpmn-js or Camunda Modeler that have fundamentally different design goals.
 
-`bpmn-beta` fills this gap with a Mermaid-idiomatic DSL:
+`process-map` fills this gap with a Mermaid-idiomatic DSL:
 
 ```
-bpmn-beta
+process-map
 start s1 "Order Received"
 task:user t1 "Review Order"
 xor g1 "Valid?"
@@ -40,11 +40,11 @@ t2 --> e1
 ## Core workflow
 
 ```
-bpmn-beta text → detect → parse → layout → scene → SVG or text
+process-map text → detect → parse → layout → scene → SVG or text
 ```
 
 1. **Write** the text in any file or Markdown block
-2. **Detect** the `bpmn-beta` header
+2. **Detect** the `process-map` header
 3. **Parse** every line or report it with line and column
 4. **Layout** on one column grid with routed connectors
 5. **Draw** one scene, used by the plugin and the playground
@@ -66,7 +66,7 @@ bpmn-beta text → detect → parse → layout → scene → SVG or text
 
 | Persona | Goal | How this helps |
 |---|---|---|
-| Mermaid contributor | Propose a credible bpmn-beta implementation | Working DSL + plugin + tests to build on |
+| Mermaid contributor | Propose a credible process-map implementation | Working DSL + plugin + tests to build on |
 | Mermaid maintainer | Evaluate the DSL for upstream inclusion | Complete spec, tests, playground, compatibility doc |
 | Developer/BA | Write BPMN as code in Markdown | Text-first, version-controllable process diagrams |
 | BPMN practitioner | Validate notation correctness | Playground for live feedback |
@@ -80,7 +80,7 @@ bpmn-beta text → detect → parse → layout → scene → SVG or text
 - A Mermaid 13 `DiagramPlugin`, tested with a real host in the app test suite
 - A playground and documentation site on GitHub Pages
 - Canonical examples in `app/examples/`
-- Version 0.3.0 on npm, for Mermaid 13. Version 0.1.1 uses the earlier Mermaid API and does not work there
+- Version 0.4.0 on npm, for Mermaid 13. Version 0.1.1 uses the earlier Mermaid API and does not work there
 
 ## What is still missing
 
@@ -94,7 +94,7 @@ Run `cd app && pnpm test` for the current test results.
 
 ## Competitive context
 
-[Mermaid issue #7699](https://github.com/mermaid-js/mermaid/issues/7699) (filed 2026-05-02 by Andreas Emrich, DFKI) proposes a BPMN implementation with academic backing. [#9252](https://github.com/mermaid-js/mermaid/issues/9252) proposes a first-party `@mermaid-js/diagram-bpmn` with the same `bpmn-beta` keyword. It is open and undecided as of 2026-12-23. See [DEC-027](./decisions.md) and [the strategy note](../../docs/strategy.md).
+[Mermaid issue #7699](https://github.com/mermaid-js/mermaid/issues/7699) (filed 2026-05-02 by Andreas Emrich, DFKI) proposes a BPMN implementation with academic backing. [#9252](https://github.com/mermaid-js/mermaid/issues/9252) proposes a first-party `@mermaid-js/diagram-bpmn` with the keyword `bpmn-beta`, which was this project's until version 0.3.0. It is open and undecided as of 2026-12-30. See [DEC-027 and DEC-039](./decisions.md) and [the strategy note](../../docs/strategy.md).
 
 ---
 

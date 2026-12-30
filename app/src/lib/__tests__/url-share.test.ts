@@ -20,34 +20,34 @@ function encodeBase64Url(bytes: Uint8Array): string {
 
 describe('encodeSource', () => {
   it('produces a string with no base64 special characters', async () => {
-    const encoded = await encodeSource('bpmn-beta\nstart s1 "Hello"');
+    const encoded = await encodeSource('process-map\nstart s1 "Hello"');
     expect(encoded).not.toMatch(/[+/=]/);
   });
 
   it('produces only URL-safe characters (alphanumeric, - and _)', async () => {
-    const encoded = await encodeSource('bpmn-beta\nstart s1 "Hello"');
+    const encoded = await encodeSource('process-map\nstart s1 "Hello"');
     expect(encoded).toMatch(/^[A-Za-z0-9\-_]+$/);
   });
 
   it('prefixes compressed payloads with version 1', async () => {
-    const encoded = await encodeSource('bpmn-beta\nstart s1 "Hello"');
+    const encoded = await encodeSource('process-map\nstart s1 "Hello"');
     const b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
     const payload = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4));
     expect(payload.charCodeAt(0)).toBe(0x01);
   });
 
   it('round-trips ASCII source', async () => {
-    const source = 'bpmn-beta\nstart s1 "Start"\ntask t1 "Do work"\nend e1 "End"';
+    const source = 'process-map\nstart s1 "Start"\ntask t1 "Do work"\nend e1 "End"';
     expect(await decodeSource(await encodeSource(source))).toBe(source);
   });
 
   it('round-trips Unicode source (emoji, CJK, accented)', async () => {
-    const source = 'bpmn-beta\nstart s1 "Démarrage 🚀"\ntask t1 "作業"\nend e1 "Fin"';
+    const source = 'process-map\nstart s1 "Démarrage 🚀"\ntask t1 "作業"\nend e1 "Fin"';
     expect(await decodeSource(await encodeSource(source))).toBe(source);
   });
 
   it('round-trips source with newlines and indentation', async () => {
-    const source = 'bpmn-beta\n  start  s1  "Start"\n\ttask t1 "Task"\n  end e1 "End"\n';
+    const source = 'process-map\n  start  s1  "Start"\n\ttask t1 "Task"\n  end e1 "End"\n';
     expect(await decodeSource(await encodeSource(source))).toBe(source);
   });
 
@@ -61,8 +61,8 @@ describe('encodeSource', () => {
   });
 
   it('different sources produce different encoded strings', async () => {
-    const a = await encodeSource('bpmn-beta\nstart s1 "A"');
-    const b = await encodeSource('bpmn-beta\nstart s1 "B"');
+    const a = await encodeSource('process-map\nstart s1 "A"');
+    const b = await encodeSource('process-map\nstart s1 "B"');
     expect(a).not.toBe(b);
   });
 });
@@ -77,7 +77,7 @@ describe('decodeSource', () => {
   });
 
   it('returns null for truncated compressed input', async () => {
-    const encoded = await encodeSource('bpmn-beta\nstart s1 "Hello"');
+    const encoded = await encodeSource('process-map\nstart s1 "Hello"');
     expect(await decodeSource(encoded.slice(0, 3))).toBeNull();
     expect(await decodeSource('%&^$')).toBeNull();
   });
@@ -98,7 +98,7 @@ describe('decodeSource', () => {
   });
 
   it('decodes a version 0 uncompressed payload', async () => {
-    const source = 'bpmn-beta\nstart s1 "Version zero"';
+    const source = 'process-map\nstart s1 "Version zero"';
     const sourceBytes = new TextEncoder().encode(source);
     const payload = new Uint8Array(sourceBytes.length + 1);
     payload[0] = 0x00;
@@ -108,7 +108,7 @@ describe('decodeSource', () => {
   });
 
   it('decodes a historical unversioned base64url payload', async () => {
-    const source = 'bpmn-beta\nstart s1 "Older link"';
+    const source = 'process-map\nstart s1 "Older link"';
     const encoded = encodeBase64Url(new TextEncoder().encode(source));
     expect(await decodeSource(encoded)).toBe(source);
   });
@@ -128,7 +128,7 @@ describe('decodeSource', () => {
 
 describe('isOverLimit', () => {
   it('returns false for a short ASCII string', () => {
-    expect(isOverLimit('bpmn-beta\nstart s1 "Start"')).toBe(false);
+    expect(isOverLimit('process-map\nstart s1 "Start"')).toBe(false);
   });
 
   it('returns false for a string exactly at the limit (ASCII)', () => {
@@ -168,14 +168,14 @@ describe('parseShareParams', () => {
   });
 
   it('parses ?src=<encoded> correctly', async () => {
-    const source = 'bpmn-beta\nstart s1 "Loaded from URL"';
+    const source = 'process-map\nstart s1 "Loaded from URL"';
     const encoded = await encodeSource(source);
     const result = await parseShareParams(`?src=${encoded}`);
     expect(result).toEqual({ kind: 'source', source });
   });
 
   it('src takes precedence over example when both are present', async () => {
-    const source = 'bpmn-beta\nstart s1 "Has src"';
+    const source = 'process-map\nstart s1 "Has src"';
     const encoded = await encodeSource(source);
     const result = await parseShareParams(`?src=${encoded}&example=02-gateway`);
     expect(result?.kind).toBe('source');
@@ -187,7 +187,7 @@ describe('parseShareParams', () => {
 
   it('round-trips a realistic diagram source', async () => {
     const source = [
-      'bpmn-beta',
+      'process-map',
       'accTitle: Purchase Approval',
       'start s1 "Submit Request"',
       'task:user t1 "Review Request"',

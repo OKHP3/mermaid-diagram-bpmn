@@ -2,14 +2,14 @@
 /**
  * bpmn-exchange.mjs
  *
- *   node bpmn-exchange.mjs <model.bpmn> [out.mmd|out.md]      BPMN 2.0 XML to bpmn-beta text
- *   node bpmn-exchange.mjs <diagram.mmd|notes.md> [out.bpmn]  bpmn-beta text to BPMN 2.0 XML
+ *   node bpmn-exchange.mjs <model.bpmn> [out.mmd|out.md]      BPMN 2.0 XML to process-map text
+ *   node bpmn-exchange.mjs <diagram.mmd|notes.md> [out.bpmn]  process-map text to BPMN 2.0 XML
  *
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: 23f5ba264951d3e24f6b88a0f5e154d3d432e418fb706ef3e1545e0841e82f9c
- * code:    b3a6d4d9b4865562c987eef17b430c98e24e0a3dab5a583ad4f84341c44aa1d7
+ * sources: a01d867f2074f8ac4d162af8081d566eb10cd52ef2c670a8614c2ea5ee7353d6
+ * code:    038e5c9f9045fbb1c174d27ae580d38e5dab8ca99196cbbf81e04fe95d3e279f
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -30,7 +30,7 @@ function edgeMarkers(node) {
 	];
 }
 /**
-* Typed diagram store for bpmn-beta diagrams.
+* Typed diagram store for process-map diagrams.
 *
 * Shared by the React workbench and the Mermaid 13 adapter. The adapter
 * serializes this data into a plain model for the host pipeline.
@@ -113,12 +113,12 @@ var BpmnDb = class {
 	}
 	/**
 	* Called by Mermaid after rendering to bind interactive event handlers.
-	* No-op for bpmn-beta (read-only SVG; no interactive bindings in v1).
+	* No-op for process-map (read-only SVG; no interactive bindings in v1).
 	*/
 	bindFunctions(_element) {}
 	/**
 	* Returns the diagram config subset.
-	* bpmn-beta has no per-diagram config overrides in v1.
+	* process-map has no per-diagram config overrides in v1.
 	*/
 	getConfig() {}
 	/** Reset all state. Called by the parser before each new parse. */
@@ -2970,6 +2970,9 @@ function placeFlowLabels(layout, depth, labels, links, style) {
 		});
 	}
 }
+// app/src/lib/bpmn-detector.ts
+/** The diagram id that `mermaid.detectType()` returns, and the first word of a diagram. */
+var DETECTOR_KEY = "process-map";
 /** The header statement: either word, a direction, a comment. Group 1 is the word, group 2 the direction. */
 var HEADER = /^(process-map|bpmn-beta)(?:\s+(LR|RL|TB|TD|BT))?\s*(?:%%.*)?$/s;
 /** A line that starts with either word, anywhere in a text. */
@@ -3039,7 +3042,7 @@ function safeHref(written, schemes = LINK_SCHEMES) {
 /**
 * bpmn-parser.ts
 *
-* Reads bpmn-beta text into a `BpmnDb`.
+* Reads process-map text into a `BpmnDb`.
 *
 * The rule that shapes this file: every line is either understood or reported.
 * A process diagram that silently loses a step is worse than one that does not
@@ -4098,7 +4101,7 @@ function parseSource(source) {
 		}
 		const lower = first.text.toLowerCase();
 		const guess = lookup(lower) ? lower : HINTS[lower] ?? closest(first.text, [...Object.keys(KEYWORDS), "click"]);
-		report("UNKNOWN_STATEMENT", first.type === "word" ? `"${first.text}" is not a bpmn-beta keyword.${guess ? ` Did you mean ${guess}?` : ""}` : `This line is not a bpmn-beta statement: ${span.text}`, first.type === "word" ? first : span);
+		report("UNKNOWN_STATEMENT", first.type === "word" ? `"${first.text}" is not a process-map keyword.${guess ? ` Did you mean ${guess}?` : ""}` : `This line is not a process-map statement: ${span.text}`, first.type === "word" ? first : span);
 	}
 	let skipTo;
 	let frontTitle = "";
@@ -4186,11 +4189,15 @@ function parseSource(source) {
 					start: span.start,
 					end: span.start + header[1].length
 				});
+				if (header[1] === "bpmn-beta") report("OLD_KEYWORD", "Start the diagram with process-map, which draws the same. The word bpmn-beta is proposed for Mermaid's own BPMN diagram.", {
+					start: span.start,
+					end: span.start + 9
+				}, "warning");
 				if (header[2] && header[2] !== "LR") report("DIRECTION_IGNORED", `Only left to right is drawn. ${header[2]} is ignored.`, span, "warning");
 				continue;
 			}
 			headerMissing = true;
-			report("MISSING_HEADER", "The first line must be process-map or bpmn-beta.", span);
+			report("MISSING_HEADER", "The first line must be process-map.", span);
 			if (/^bpmn\b/i.test(body)) continue;
 		} else if (body === "process-map" || body === "bpmn-beta") {
 			report("REPEATED_LINE", "The diagram has already started, so this line is ignored. Put a second diagram in a file of its own.", span, "warning");
@@ -4311,7 +4318,7 @@ function parseSource(source) {
 		start: description.start,
 		end: description.start + 8
 	}, "error", description.line);
-	if (!headerSeen && source.trim()) report("MISSING_HEADER", "The first line must be process-map or bpmn-beta.", {
+	if (!headerSeen && source.trim()) report("MISSING_HEADER", "The first line must be process-map.", {
 		start: 0,
 		end: 0
 	}, "error", 1);
@@ -4871,7 +4878,7 @@ function escapeXml(text) {
 /**
 * export.ts
 *
-* Writes bpmn-beta text as a BPMN 2.0 XML file, with the drawing that other tools need to show it.
+* Writes process-map text as a BPMN 2.0 XML file, with the drawing that other tools need to show it.
 *
 * The plugin's own parser reads the text and its own layout places it, so a file opens in another
 * tool with the picture that Mermaid draws. What the text cannot say is not made up: where the
@@ -5537,7 +5544,7 @@ function analyze(source, bodyStart) {
 /**
 * import.ts
 *
-* Reads a BPMN 2.0 XML file and writes the same process as bpmn-beta text.
+* Reads a BPMN 2.0 XML file and writes the same process as process-map text.
 *
 * One rule shapes this file: nothing is dropped in silence. Every element of the BPMN namespace is
 * either carried into the text or counted in the report, also those this code has never heard of.
@@ -6478,7 +6485,7 @@ function importBpmn(source, options = {}) {
 		lines.forEach(({ el, words }) => nameFlow(el, words));
 		return lines.map(({ text }) => text);
 	}
-	const lines = ["bpmn-beta"];
+	const lines = [DETECTOR_KEY];
 	const put = (depth, text) => lines.push(text ? "  ".repeat(depth) + text : "");
 	function writeNode(node, depth) {
 		tally(node.word);
@@ -6666,15 +6673,15 @@ function findDiagrams(markdown) {
 /**
 * bpmn-exchange.mjs
 *
-*   node bpmn-exchange.mjs <model.bpmn> [out.mmd|out.md]     BPMN 2.0 XML to bpmn-beta text
-*   node bpmn-exchange.mjs <diagram.mmd|notes.md> [out.bpmn] bpmn-beta text to BPMN 2.0 XML
+*   node bpmn-exchange.mjs <model.bpmn> [out.mmd|out.md]     BPMN 2.0 XML to process-map text
+*   node bpmn-exchange.mjs <diagram.mmd|notes.md> [out.bpmn] process-map text to BPMN 2.0 XML
 *
 * One file, no dependency, no network. It reads and writes only the paths it is given.
 */
 var HELP = `Usage: node bpmn-exchange.mjs <input> [output] [options]
 
-  model.bpmn            read a BPMN 2.0 XML file and write bpmn-beta text (.mmd, or .md with a fenced block)
-  diagram.mmd, notes.md read bpmn-beta text and write a BPMN 2.0 XML file
+  model.bpmn            read a BPMN 2.0 XML file and write process-map text (.mmd, or .md with a fenced block)
+  diagram.mmd, notes.md read process-map text and write a BPMN 2.0 XML file
 
   --report <file.json>  write what was carried over, changed and left out
   --ids auto|short|keep ids in the text: keep the readable ones (auto), number all, or keep all
@@ -6774,12 +6781,12 @@ function main(argv) {
 	if (/\.(md|markdown)$/i.test(input) || findDiagrams(text).length) {
 		const found = findDiagrams(text);
 		if (!found.length) {
-			console.error("This file has no mermaid block that starts with bpmn-beta.");
+			console.error("This file has no mermaid block that starts with process-map.");
 			return 1;
 		}
 		const wanted = options.diagram === void 0 ? void 0 : Number(options.diagram);
 		if (wanted === void 0 && found.length > 1) {
-			console.error(`This file has ${found.length} bpmn-beta diagrams, on lines ${found.map(({ line }) => line).join(", ")}. Say which with --diagram 1 to ${found.length}.`);
+			console.error(`This file has ${found.length} process-map diagrams, on lines ${found.map(({ line }) => line).join(", ")}. Say which with --diagram 1 to ${found.length}.`);
 			return 2;
 		}
 		const chosen = found[(wanted ?? 1) - 1];

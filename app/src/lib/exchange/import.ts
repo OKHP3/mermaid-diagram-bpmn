@@ -1,12 +1,13 @@
 /**
  * import.ts
  *
- * Reads a BPMN 2.0 XML file and writes the same process as bpmn-beta text.
+ * Reads a BPMN 2.0 XML file and writes the same process as process-map text.
  *
  * One rule shapes this file: nothing is dropped in silence. Every element of the BPMN namespace is
  * either carried into the text or counted in the report, also those this code has never heard of.
  */
 
+import { DETECTOR_KEY } from '../bpmn-detector';
 import { EVENT_TRIGGERS, KEYWORDS, WORD_PATTERN } from '../bpmn-parser';
 import type { EventTrigger } from '../bpmn-db';
 import { analyze } from '../bpmn-analyze';
@@ -1272,7 +1273,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
 
   // ── Text ────────────────────────────────────────────────────────────────────
 
-  const lines: string[] = ['bpmn-beta'];
+  const lines: string[] = [DETECTOR_KEY];
   const put = (depth: number, text: string) => lines.push(text ? '  '.repeat(depth) + text : '');
 
   function writeNode(node: Node, depth: number) {

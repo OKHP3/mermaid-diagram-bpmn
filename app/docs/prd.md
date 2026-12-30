@@ -5,7 +5,7 @@
 > Requirements marked “planned” in this document may now be complete; consult those sources for current status.
 ---
 
-# PRD: bpmn-beta Diagram Type
+# PRD: process-map Diagram Type
 
 | Field | Value |
 |---|---|
@@ -19,7 +19,7 @@
 
 Mermaid is a JavaScript-based diagramming library that renders Markdown-flavored text into SVG diagrams. BPMN 2.0 is an OMG standard (also published as ISO/IEC 19510) used to describe business processes.
 
-Mermaid does not currently support BPMN. This document captures the formal product requirements for closing that gap with a Mermaid-native `bpmn-beta` diagram type.
+Mermaid does not currently support BPMN. This document captures the formal product requirements for closing that gap with a Mermaid-native `process-map` diagram type.
 
 ---
 
@@ -33,7 +33,7 @@ Neither option is good for documentation that needs to live in version control, 
 
 ## 3. Goals (v1)
 
-- Provide a Mermaid-native `bpmn-beta` diagram type that covers a readable subset of BPMN 2.0. [`conformance.md`](./conformance.md) lists the elements.
+- Provide a Mermaid-native `process-map` diagram type that covers a readable subset of BPMN 2.0. [`conformance.md`](./conformance.md) lists the elements.
 - Maintain visual fidelity to standard BPMN notation.
 - Author experience: readable to non-experts, writable without XML.
 - Ship as External Diagram plugin first; upstream later.
@@ -66,7 +66,7 @@ Neither option is good for documentation that needs to live in version control, 
 | Enterprise architect | Document processes next to system designs in the same repo | Single `.mmd` file renders in GitHub/VS Code |
 | Process analyst | Author BPMN without XML or heavyweight tools | Writes 20 lines of DSL, gets correct shapes |
 | Developer | Embed process docs in code repos | Renders in README; no build step |
-| AI prompt author | Generate process diagrams from natural language | Valid `bpmn-beta` on first try; clear errors |
+| AI prompt author | Generate process diagrams from natural language | Valid `process-map` on first try; clear errors |
 
 ---
 

@@ -105,7 +105,7 @@ test("a checked message view can be recorded without replacing imported BPMN or 
   await page.getByRole("button", { name: "Use purchase starter" }).click();
   const input = await bundle(page);
   input.diagram = {
-    source: 'bpmn-beta\nstart s "Received"\ntask:user a "Review"\nend e "Reply"\ns --> a --> e',
+    source: 'process-map\nstart s "Received"\ntask:user a "Review"\nend e "Reply"\ns --> a --> e',
     provenance: "Earlier drawing",
   };
   input.scope.evidence = "E1 Request log. E2 Reply log.";
@@ -229,7 +229,7 @@ test("an oversized interview entry remains editable and leaves the brief intact"
 test("a pending source preview cannot replace later worksheet notes", async ({ page }) => {
   await page.goto("intake");
   await page.getByRole("button", { name: "04 Review result" }).click();
-  const source = { name: "view.mmd", mimeType: "text/plain", buffer: Buffer.from('bpmn-beta\nstart s\nend e\ns --> e') };
+  const source = { name: "view.mmd", mimeType: "text/plain", buffer: Buffer.from('process-map\nstart s\nend e\ns --> e') };
   const picker = page.getByLabel("Import process result");
   await picker.setInputFiles(source);
   const apply = page.getByRole("button", {name: "Apply imported copy"});
@@ -279,7 +279,7 @@ test("a reviewer must enter a new review after worksheet evidence changes", asyn
   await page.getByLabel("Import process result").setInputFiles({
     name: "diagram.mmd",
     mimeType: "text/plain",
-    buffer: Buffer.from('bpmn-beta\nstart s "Received"\ntask:user t "Review"\nend e "Done"\ns --> t --> e'),
+    buffer: Buffer.from('process-map\nstart s "Received"\ntask:user t "Review"\nend e "Done"\ns --> t --> e'),
   });
   await page.getByRole("button", { name: "Apply imported copy" }).click();
   await page.getByText("Record a stakeholder review", { exact: true }).click();

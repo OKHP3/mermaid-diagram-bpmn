@@ -40,8 +40,8 @@ for (const route of ROUTES) {
 }
 
 for (const [state, source, sign] of [
-  ['errors', 'bpmn-beta\ntaks t1 "Check"\nstart s1\ns1 -> t1', 'div-errors'],
-  ['warnings', 'bpmn-beta\ntask t1 "Check"\ntask t2 "Send"\nt1 ~~> t2\nt1 ==> t2', 'div-lint-warnings'],
+  ['errors', 'process-map\ntaks t1 "Check"\nstart s1\ns1 -> t1', 'div-errors'],
+  ['warnings', 'process-map\ntask t1 "Check"\ntask t2 "Send"\nt1 ~~> t2\nt1 ==> t2', 'div-lint-warnings'],
 ]) {
   test(`the playground stays readable with ${state}`, async ({ page }) => {
     await page.goto('playground?view=split');

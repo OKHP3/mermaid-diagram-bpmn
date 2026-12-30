@@ -4,7 +4,7 @@
  * End-to-end coverage for the Vendor Onboarding worked example (Task #262).
  *
  * What this proves beyond the unit tests:
- *   - The bpmn-beta diagram in Step 06 (Visual Process Modeling) renders to a
+ *   - The process-map diagram in Step 06 (Visual Process Modeling) renders to a
  *     real SVG in Chromium.
  *   - Task nodes that have a nodeLinks entry carry role="button" and are
  *     therefore interactive.

@@ -1,6 +1,6 @@
 /**
  * lint-process-model.mjs
- * Process modeling quality checks for bpmn-beta diagrams.
+ * Process modeling quality checks for process-map diagrams.
  * No external dependencies. Run with: node scripts/lint-process-model.mjs
  */
 
@@ -13,7 +13,7 @@ const GENERIC_ACC_TITLES = new Set(['business process diagram', 'bpmn diagram', 
 const MAX_LANE_ELEMENTS = 15;
 
 /**
- * Lint a bpmn-beta diagram for process modeling quality.
+ * Lint a process-map diagram for process modeling quality.
  *
  * @param {string} bpmnBetaCode
  * @returns {{ score: number, issues: Array<{ type: 'syntax'|'quality'|'naming'|'accessibility', message: string, suggestion: string }> }}
@@ -44,7 +44,7 @@ export function lintProcessModel(bpmnBetaCode) {
     issues.push({
       type: 'accessibility',
       message: 'No accTitle found.',
-      suggestion: "Add 'accTitle: [Descriptive Process Name]' after the bpmn-beta declaration.",
+      suggestion: "Add 'accTitle: [Descriptive Process Name]' after the process-map declaration.",
     });
   } else if (GENERIC_ACC_TITLES.has(accTitle.toLowerCase())) {
     issues.push({
@@ -142,7 +142,7 @@ if (process.argv[1]?.endsWith('lint-process-model.mjs')) {
         const read = readBpmnBeta(code);
         const unread = read.issues.filter((issue) => issue.severity === 'error');
         if (unread.length || !read.nodes.length) {
-          throw new Error(unread.length ? `the diagram does not read, so it was not scored: line ${unread[0].line}: ${unread[0].message}` : `${file} has no bpmn-beta elements to score`);
+          throw new Error(unread.length ? `the diagram does not read, so it was not scored: line ${unread[0].line}: ${unread[0].message}` : `${file} has no process-map elements to score`);
         }
         const { score, issues } = lintProcessModel(code);
         console.log(`Process Model Quality Score: ${score}/100`);

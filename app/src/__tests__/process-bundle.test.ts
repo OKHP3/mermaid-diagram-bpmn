@@ -17,7 +17,7 @@ import {
 import { buildHandoffFiles } from "@/lib/process-handoff-download";
 import { validatePir } from "../../../skills/okhp3-process-intake-and-scope/scripts/validate-pir.mjs";
 
-const validSource = 'bpmn-beta\nstart s "Start"\nend e "End"\ns --> e';
+const validSource = 'process-map\nstart s "Start"\nend e "End"\ns --> e';
 describe("process bundle contract", () => {
   it("accepts leading comments using the same header detector as the workbench", () => {
     const commented = `%% Process evidence\n\n${validSource}`;
@@ -29,17 +29,17 @@ describe("process bundle contract", () => {
     ).toBeNull();
   });
   it("rejects source that fits alone but cannot fit in its complete downloadable bundle", () => {
-    const source = "bpmn-beta\n%%" + "é".repeat(499_980);
+    const source = "process-map\n%%" + "é".repeat(499_980);
     expect(new TextEncoder().encode(source).length).toBeLessThan(1_000_000);
     expect(() => importProcessFile("large.mmd", source, blankBundle())).toThrow(
       /1 MB/,
     );
   });
   it("accounts for JSON formatting and escaping while preserving accepted large source", () => {
-    const source = "bpmn-beta\n%%" + "é".repeat(400_000);
+    const source = "process-map\n%%" + "é".repeat(400_000);
     const bundle = importProcessFile("large.mmd", source, blankBundle());
     expect(readBundle(serializeBundle(bundle)).diagram.source).toBe(source);
-    bundle.diagram.source = "bpmn-beta\n%%" + '"'.repeat(499_980);
+    bundle.diagram.source = "process-map\n%%" + '"'.repeat(499_980);
     expect(() => serializeBundle(bundle)).toThrow(/1 MB/);
   });
   it("keeps unknown facts empty and provides questions without inventing validation or approval", () => {
@@ -149,30 +149,30 @@ describe("process bundle contract", () => {
     expect(result.review.status).toBe("not-reviewed");
     expect(bundle.review.status).toBe("review-recorded");
   });
-  it("allows repairable bpmn-beta source but rejects other formats", () => {
+  it("allows repairable process-map source but rejects other formats", () => {
     const result = importProcessFile(
       "broken.mmd",
-      "bpmn-beta\nnot a valid node",
+      "process-map\nnot a valid node",
       blankBundle(),
     );
     expect(diagramCheck(result.diagram.source).error).toBeTruthy();
     expect(() =>
       importProcessFile("wrong.mmd", "flowchart LR\nA-->B", blankBundle()),
-    ).toThrow(/bpmn-beta/);
+    ).toThrow(/process-map/);
     expect(() =>
       importProcessFile("process.bpmn", "<xml/>", blankBundle()),
     ).toThrow(/not imported/);
   });
   it("keeps syntax diagnostics separate from stakeholder review", () => {
     expect(diagramCheck(validSource).error).toBeNull();
-    expect(diagramCheck("bpmn-beta").error).toMatch(/no process nodes/);
-    expect(diagramCheck("flowchart LR\nA --> B").error).toMatch(/Expected bpmn-beta/);
+    expect(diagramCheck("process-map").error).toMatch(/no process nodes/);
+    expect(diagramCheck("flowchart LR\nA --> B").error).toMatch(/Expected process-map/);
   });
   it("asks for a repair when a line would be lost", () => {
     // Older handoffs told agents to write this form, and the flows vanished without a word.
-    expect(diagramCheck('bpmn-beta\nstart s\nend e\nflow s -> e').error).toMatch(/^Line 4: /);
-    expect(diagramCheck('bpmn-beta\nstart s\nend e\ns --> x\ns -> e').error).toMatch(/^Line 5: .*not a flow operator/);
-    expect(diagramCheck('bpmn-beta\nstart s\nend e\ns --> x\ne --> y').error).toMatch(/^Line 4: .*"x".*\(and 1 more\)$/);
+    expect(diagramCheck('process-map\nstart s\nend e\nflow s -> e').error).toMatch(/^Line 4: /);
+    expect(diagramCheck('process-map\nstart s\nend e\ns --> x\ns -> e').error).toMatch(/^Line 5: .*not a flow operator/);
+    expect(diagramCheck('process-map\nstart s\nend e\ns --> x\ne --> y').error).toMatch(/^Line 4: .*"x".*\(and 1 more\)$/);
     expect(purchaseBundle().review.status).toBe("not-reviewed");
   });
   it("writes quoted YAML scalars without interpreting user text as structure", () => {

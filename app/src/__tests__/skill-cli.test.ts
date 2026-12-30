@@ -107,7 +107,7 @@ describe('skill scripts', () => {
     copyFileSync(fixture('okhp3-process-intake-and-scope', 'intake-purchase-approval.yaml'), join(bundle, 'pir.yaml'));
     copyFileSync(fixture('okhp3-process-narrative-authoring', 'pns-example.yaml'), join(bundle, 'pns.yaml'));
     copyFileSync(fixture('okhp3-process-validation-scoring', 'validation-report-example.yaml'), join(bundle, 'validation-report.yaml'));
-    writeFileSync(join(bundle, 'bpmn-beta.mmd'), 'bpmn-beta\n');
+    writeFileSync(join(bundle, 'bpmn-beta.mmd'), 'process-map\n');
     const hash = (file: string) => fileHash(readFileSync(join(bundle, file), 'utf8'));
     appendFileSync(join(bundle, 'validation-report.yaml'),
       `input_hashes:\n  pir: ${hash('pir.yaml')}\n  pns: ${hash('pns.yaml')}\n  bpmn: ${hash('bpmn-beta.mmd')}\n`);

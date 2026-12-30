@@ -1,6 +1,6 @@
 # okhp3-bpmn-to-process-narrative
 
-SKILL.md-compatible agent skill for reconstructing a Process Narrative Specification (`pns.yaml` / `PNS.md`) from an existing Mermaid-native `bpmn-beta` diagram.
+SKILL.md-compatible agent skill for reconstructing a Process Narrative Specification (`pns.yaml` / `PNS.md`) from an existing Mermaid-native `process-map` diagram.
 
 Part of the **BP-SKILL v0.3 Business Process Agent Skill Suite** — a recommended extension paired with `okhp3-bpmn-recoverability-audit`, and the structural mirror of `okhp3-visual-process-modeling` run in reverse.
 
@@ -11,7 +11,7 @@ Parses an existing `bpmn-beta.mmd` diagram's own DSL text (pools, lanes, activit
 - **`pns.yaml`** — machine-readable PNS, tagged `narrative_provenance: "diagram-derived"`
 - **`PNS.md`** — human-readable rendering of the same sections
 
-This skill does **not** do vision/image/OCR parsing of a rendered PNG/SVG or a hand-drawn diagram. It reads `bpmn-beta` DSL text only. See `SKILL.md` for the full scope boundary.
+This skill does **not** do vision/image/OCR parsing of a rendered PNG/SVG or a hand-drawn diagram. It reads `process-map` DSL text only. See `SKILL.md` for the full scope boundary.
 
 ## Scripts
 

@@ -178,11 +178,11 @@ test.describe('First-visit outcome evaluation — small screen and recovery', ()
     await expect(editor).toBeVisible();
 
     const started = Date.now();
-    await editor.fill('bpmn-beta\nthis is not valid syntax');
+    await editor.fill('process-map\nthis is not valid syntax');
     await expect(page.getByTestId('text-parse-error-detail')).toBeVisible();
     await expect(editor).toHaveValue(/this is not valid syntax/);
 
-    await editor.fill('bpmn-beta\nstart s "Start"\nend e "End"\ns --> e');
+    await editor.fill('process-map\nstart s "Start"\nend e "End"\ns --> e');
     await expect(page.getByTestId('text-parse-error-detail')).toBeHidden();
     await expect(page.getByTestId('div-diagram-preview')).toBeVisible();
     const elapsedMs = Date.now() - started;
