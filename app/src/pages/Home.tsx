@@ -75,7 +75,7 @@ const DISTINCTIONS = [
   },
   {
     versus: "BPMN XML tools",
-    difference: "BPMN XML tools optimize for standard interchange and execution tooling. bpmn-beta optimizes for readable authoring, version control, documentation, and AI generation. XML import/export is explicitly out of v1 scope.",
+    difference: "BPMN XML tools optimize for standard interchange and execution tooling. bpmn-beta optimizes for readable authoring, version control, documentation, and AI generation. An agent skill converts .bpmn files to and from the text.",
   },
   {
     versus: "bpmn-js",

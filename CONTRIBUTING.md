@@ -186,7 +186,7 @@ frontmatter issue before requesting review.
 | **Plugin** | Mermaid 13 `DiagramPlugin`, tested with a real host. 0.2.0 is on npm; 0.1.1 used the earlier API |
 | **Unstable** | The DSL syntax may change before 1.0 |
 | **Not implemented** | Event sub-processes, transactions, ad-hoc sub-processes, nested lanes, vertical layout |
-| **Out of scope (v1)** | BPMN XML import/export, executable semantics, `bpmn-js` runtime dependency, choreography, conversation |
+| **Out of scope (v1)** | BPMN XML in the plugin or the site (a skill converts files, DEC-037), executable semantics, `bpmn-js` runtime dependency, choreography, conversation |
 
 The [coverage table](./app/docs/conformance.md) compares this with BPMN 2.0.2 Table 2.1. The public claim is always "a documented BPMN 2.0 descriptive subset".
 
@@ -212,7 +212,7 @@ See [`app/standards/bpmn-spec-reference.md`](./app/standards/bpmn-spec-reference
 ## What we don't accept
 
 - `bpmn-js` runtime dependency. The renderer is intentionally hand-written.
-- BPMN XML import or export as v1 scope
+- BPMN XML in the plugin, the npm package or the site. The converter for the skills lives in `app/src/lib/exchange/` (DEC-037)
 - Backend server, user accounts, or cloud storage
 - New element types beyond the current set (DEC-026) without an `app/docs/decisions.md` entry
 - Breaking DSL changes without a minor version bump and decision log entry

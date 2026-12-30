@@ -68,6 +68,7 @@ confirm the process it describes.
 | "Explain this diagram" | Read lanes for who does what, flows for order, gateways for decisions, boundary events for what can go wrong |
 | "Document this process properly" | Load the skill `okhp3-process-intake-and-scope` and follow its handoffs. See [Capturing a process](process-capture.md). |
 | "Turn this process record into a diagram" | Load the skill `okhp3-visual-process-modeling` |
+| "Open this .bpmn file" or "Save this for Camunda" | The same skill, section "Open and save BPMN 2.0 files" |
 | "Draw how this skill works" | The same skill, section "An agent skill as a process" |
 | "Show a diagram in a web page or script" | Follow [Embedding the plugin](embedding.md) |
 
@@ -206,7 +207,7 @@ not machine-checked.
 
 - Say "a documented subset of BPMN 2.0". Do not say that it conforms to BPMN 2.0, and do not say that the BPMN Model Interchange Working Group tested it. The [coverage page](../../app/docs/conformance.md) says what is covered and how that was measured.
 - The diagram does not render on GitHub, GitLab, Notion or Obsidian unless that host loads the plugin. Offer the [playground](https://okhp3.github.io/mermaid-diagram-bpmn/playground) for viewing, or commit the SVG or the text drawing beside the source.
-- There is no BPMN XML export. The text is the source.
+- The plugin has no BPMN XML. For a `.bpmn` file, use the script in `okhp3-visual-process-modeling`, and say what its report left out. The text is the source.
 - For Mermaid 13, install `@okhp3/mermaid-diagram-bpmn@0.2.0` from npm. Use 0.1.1 only with Mermaid 12.4.1 or earlier.
 - A diagram states an order and roles. It does not enforce them.
 

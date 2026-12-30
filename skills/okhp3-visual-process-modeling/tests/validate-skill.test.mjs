@@ -3,7 +3,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -40,12 +42,14 @@ test('description 50-1024 chars', () => {
 
 const FILES = [
   'references/bpmn-beta-syntax.md',
+  'references/bpmn-file-exchange.md',
   'scripts/validate-bpmn-beta.mjs',
   'scripts/normalize-bpmn-beta.mjs',
   'scripts/repair-bpmn-beta.mjs',
   'scripts/lint-process-model.mjs',
   'scripts/check-skill-map.mjs',
   'scripts/bpmn-beta-reader.mjs',
+  'scripts/bpmn-exchange.mjs',
   'assets/fixtures/process-model-example.yaml',
 ];
 for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
@@ -171,6 +175,28 @@ test('a skill folder is checked from its SKILL.md', async () => {
     mkdirSync(join(folder, 'references'));
     for (const id of ['read-request', 'reply']) writeFileSync(join(folder, 'references', `step-${id}.md`), `# ${id}\n`);
     assert.equal(checkSkillMap(folder).valid, true);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test('the file exchange opens a BPMN file, saves it again, and its text passes the validator', async () => {
+  const { validateBpmnBeta } = await import('../scripts/validate-bpmn-beta.mjs');
+  const folder = mkdtempSync(join(tmpdir(), 'bpmn-exchange-'));
+  const run = (...args) => spawnSync(process.execPath, [join(SKILL_ROOT, 'scripts/bpmn-exchange.mjs'), ...args.map(name => name.startsWith('--') ? name : join(folder, name))], { encoding: 'utf8' });
+  try {
+    writeFileSync(join(folder, 'model.bpmn'), `<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" targetNamespace="x"><process id="P">
+      <startEvent id="s"/><userTask id="t" name="Check"><documentation>Two people look.</documentation></userTask><endEvent id="e"/>
+      <sequenceFlow id="f" sourceRef="s" targetRef="t"/><sequenceFlow id="g" sourceRef="t" targetRef="e"/></process></definitions>`);
+    const opened = run('model.bpmn', 'diagram.mmd', '--report', 'report.json');
+    assert.equal(opened.status, 0, opened.stderr);
+    const text = readFileSync(join(folder, 'diagram.mmd'), 'utf8');
+    assert.match(text, /^bpmn-beta\n[\s\S]*task:user t "Check"/);
+    assert.equal(validateBpmnBeta(text).valid, true);
+    assert.equal(JSON.parse(readFileSync(join(folder, 'report.json'), 'utf8')).documentation[0].text, 'Two people look.');
+    const saved = run('diagram.mmd', 'new.bpmn');
+    assert.equal(saved.status, 0, saved.stderr);
+    assert.match(readFileSync(join(folder, 'new.bpmn'), 'utf8'), /<userTask id="t" name="Check"[\s\S]*<bpmndi:BPMNShape/);
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }

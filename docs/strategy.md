@@ -44,7 +44,7 @@ BPMN has a sign for the seam between the first two: the plus on an activity mean
 
 ### What this project is not
 
-- It is not a full BPMN 2.0 implementation. Execution semantics, XML interchange, and BPMN choreography are out of scope.
+- It is not a full BPMN 2.0 implementation. Execution semantics and BPMN choreography are out of scope. The plugin has no XML, and a skill converts `.bpmn` files.
 - It is not a replacement for bpmn.io. It targets plain-text workflow documentation, not graphical modeling.
 - It is not a fork of or competitor to Mermaid. It is a proposed extension to Mermaid.
 

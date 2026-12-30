@@ -16,4 +16,6 @@ and edges in the published XML, apart from the text files, so the two can disagr
 text file cannot express. The table is in [`app/docs/conformance.md`](../../../../../docs/conformance.md).
 
 Passing these tests is not a result in the working group's own interchange tests, which need BPMN XML.
-`bpmn-beta` neither reads nor writes it.
+
+**`published/`** holds four of the files unchanged, as the working group published them, under the same license.
+`bpmn-exchange.test.ts` opens them and compares the result with `expected.json`.

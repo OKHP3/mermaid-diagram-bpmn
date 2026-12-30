@@ -411,8 +411,11 @@ start or an end event (`NO_START_EVENT`, `NO_END_EVENT`), an element that nothin
 ## 10. What is not here
 
 These need a decision-log entry before any work starts: event sub-processes, transactions, ad-hoc
-sub-processes, lanes in lanes, vertical layout, choreography and conversation diagrams, BPMN XML, and
+sub-processes, lanes in lanes, vertical layout, choreography and conversation diagrams, and
 execution semantics.
+
+BPMN 2.0 XML is not part of the language. The visual modeling skill converts between the two
+([DEC-037](./decisions.md)).
 
 ---
 

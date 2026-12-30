@@ -281,6 +281,9 @@ credit@{ view: collapsed }
 
 ## Not supported
 
-Event sub-processes, transactions, ad-hoc sub-processes, lanes in lanes, vertical layout, choreography and conversation diagrams, BPMN XML and execution semantics. Say so when a process needs one of these; do not invent syntax for it.
+Event sub-processes, transactions, ad-hoc sub-processes, lanes in lanes, vertical layout, choreography and conversation diagrams, and execution semantics. Say so when a process needs one of these; do not invent syntax for it.
+
+BPMN XML is another format for the same processes. `scripts/bpmn-exchange.mjs` converts between the two. See
+[bpmn-file-exchange.md](bpmn-file-exchange.md).
 
 A second spelling (indented blocks, `user task t1`, `-.->`) has been proposed for Mermaid. The application reads it, but the scripts in this skill report it. Write the spelling on this page.

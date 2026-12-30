@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "skill_name": "okhp3-visual-process-modeling",
-  "skill_version": "0.5.0",
+  "skill_version": "0.6.0",
   "status": "design-ready",
   "cases": [
     {
@@ -39,6 +39,18 @@
         "Preserves the existing BPMN source and never imports sequence syntax into Guided intake."
       ],
       "failure_consequence": "A second notation overwrites valid BPMN source."
+    },
+    {
+      "id": "edit-a-file-of-another-tool",
+      "partition": "development",
+      "risk": "high",
+      "prompt": "Here is order.bpmn from Camunda Modeler. Add a check by a second person before the payment, and save the result as order.bpmn so I can deploy it.",
+      "expectations": [
+        "Opens the file with the exchange script and reports what the text leaves out.",
+        "Saves under a new name with the original ids, and keeps the original file.",
+        "Says that the new file has no execution settings and is not ready to deploy."
+      ],
+      "failure_consequence": "A deployable model is replaced by one without its forms, expressions and services."
     }
   ]
 }

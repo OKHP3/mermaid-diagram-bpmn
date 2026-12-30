@@ -19,6 +19,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   others are added or moved. [An example](skills/okhp3-sop-work-instructions/assets/fixtures/process-story-example.md).
 - The interview skill says how to ask for the story and for permission to share it.
 - An exception path can name the step where it comes up, with `activity_id`.
+- **Open and save BPMN 2.0 files** (DEC-037). `bpmn-exchange.mjs` in `okhp3-visual-process-modeling` turns a `.bpmn`
+  file of Camunda Modeler, Signavio, Bizagi and other tools into `bpmn-beta` text, and names everything it leaves out.
+  It also writes a file with its drawing from a `.mmd` file or a Markdown block. The plugin and the npm package have
+  no XML, as before.
 
 ---
 

@@ -1,0 +1,214 @@
+/**
+ * Opening and saving BPMN 2.0 files, which only the skills do (DEC-037). The plugin and the site do not import
+ * this code. `corpus/miwg/published` holds four files of the BPMN Model Interchange Working Group as published.
+ *
+ * @vitest-environment node
+ */
+
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterAll, describe, expect, it } from 'vitest';
+import type { BpmnDb } from '../bpmn-db';
+import { fold } from '../bpmn-fold';
+import { parseSource } from '../bpmn-parser';
+import { exportBpmn } from '../exchange/export';
+import { importBpmn, quote } from '../exchange/import';
+import { findDiagrams } from '../exchange/markdown';
+import { decodeXml, parseXml } from '../exchange/xml';
+import type { XmlElement } from '../exchange/xml';
+// @ts-expect-error plain JavaScript shipped inside a portable skill
+import { validateBpmnBeta } from '../../../../skills/okhp3-visual-process-modeling/scripts/validate-bpmn-beta.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const ROOT = resolve(HERE, '../../../..');
+const MIWG = resolve(HERE, 'corpus/miwg');
+const EXAMPLES = resolve(ROOT, 'app/examples');
+const SCRIPT = resolve(ROOT, 'skills/okhp3-visual-process-modeling/scripts/bpmn-exchange.mjs');
+
+const wrap = (body: string) =>
+  `<?xml version="1.0"?><definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" targetNamespace="x">${body}</definitions>`;
+const words = (label: string | undefined) => (label ?? '').replace(/\\n/g, ' ').replace(/\s+/g, ' ').trim();
+const count = (list: (string | undefined)[]) => {
+  const counts: Record<string, number> = {};
+  for (const item of list) if (item) counts[item] = (counts[item] ?? 0) + 1;
+  return counts;
+};
+const everyTag = (el: XmlElement): XmlElement[] => [el, ...el.children.flatMap(everyTag)];
+
+/** What a text says, without its ids, which an import writes anew. */
+function meaning(text: string) {
+  const { db, issues } = parseSource(text);
+  expect(issues.filter(({ severity }) => severity === 'error')).toEqual([]);
+  const pools = db.getPools();
+  const names = new Map<string, string>([
+    // Lanes without a pool come back in a pool, since the skills write only one spelling.
+    ...pools.map(pool => [pool.id, `pool ${pool.implicit ? (pool.laneIds.length ? 'Process' : '') : words(pool.label)}`] as const),
+    ...db.getNodes().map(node => [node.id, [node.kind, node.subtype, node.position, words(node.label), node.throwing,
+      node.nonInterrupting, node.repeat, node.compensation, node.expanded].join('|')] as const),
+  ]);
+  const at = (id: string | undefined) => (id === undefined ? '' : names.get(id));
+  return {
+    nodes: db.getNodes().map(node => [at(node.id), at(node.parentId), at(node.attachedTo), db.getViews().get(node.id)].join(' @ ')).sort(),
+    flows: db.getFlows().map(flow => [flow.kind, words(flow.label), at(flow.source), at(flow.target)].join(' > ')).sort(),
+    pools: pools.map(pool => at(pool.id)).sort(),
+    lanes: db.getLanes().map(lane => words(lane.label)).sort(),
+  };
+}
+
+describe('a file that a BPMN tool wrote', () => {
+  const answers = JSON.parse(readFileSync(join(MIWG, 'expected.json'), 'utf8')) as Record<string, { counts: Record<string, number>; names: string[] }>;
+  const contents = (db: BpmnDb) => count([
+    ...db.getNodes().flatMap(node => [
+      node.kind === 'event'
+        ? `${node.attachedTo ? 'boundary' : node.throwing ? 'throw' : node.position} ${node.subtype ?? 'none'}${node.nonInterrupting ? ' non-interrupting' : ''}`
+        : node.kind === 'gateway' ? (node.subtype === 'event' ? 'event-gateway' : node.subtype)
+        : (node.kind === 'task' || node.kind === 'call') && node.subtype ? `${node.kind}:${node.subtype}` : node.kind,
+      node.repeat, node.compensation ? 'compensation' : undefined]),
+    ...db.getFlows().flatMap(({ kind }) => [
+      kind === 'message' ? 'message flow' : kind === 'association' ? kind : 'sequence flow',
+      kind === 'default' ? 'default flow' : undefined]),
+    ...db.getPools().filter(pool => !pool.implicit).map(() => 'pool'),
+    ...db.getLanes().map(() => 'lane'),
+    ...db.getGroups().map(() => 'group'),
+  ]);
+
+  it.each(readdirSync(join(MIWG, 'published')))('%s holds what the published model draws, and comes back the same', file => {
+    const { text, report } = importBpmn(decodeXml(readFileSync(join(MIWG, 'published', file))));
+    expect(report.diagnostics.filter(({ severity }) => severity === 'error')).toEqual([]);
+    // The text also has what a closed call hides. The answer key was counted from the picture.
+    const drawn = fold(parseSource(text).db);
+    const { counts, names } = answers[file.replace('.bpmn', '')];
+    expect(contents(drawn)).toEqual(counts);
+    const labels = new Set([...drawn.getNodes(), ...drawn.getFlows(), ...drawn.getPools(), ...drawn.getLanes(), ...drawn.getGroups()].map(({ label }) => words(label)));
+    expect(names.filter(name => !labels.has(words(name)))).toEqual([]);
+    expect(meaning(importBpmn(exportBpmn(text).xml).text)).toEqual(meaning(text));
+    expect(validateBpmnBeta(text).errors).toEqual([]);
+  });
+
+  it('puts a pool around lanes that have none, and says so', () => {
+    const { text, report } = importBpmn(wrap('<process id="P" name="Sale"><laneSet id="s"><lane id="a" name="Shop"><flowNodeRef>t</flowNodeRef></lane></laneSet><task id="t" name="Sell"/></process>'));
+    expect(text).toContain('pool p1 "Sale" {\n  lane a "Shop" {\n    task t "Sell"');
+    expect(validateBpmnBeta(text).errors).toEqual([]);
+    expect(report.losses.map(({ code }) => code)).toContain('lanes-without-pool');
+  });
+
+  it('says what it leaves out, also what it has never heard of', () => {
+    const { report } = importBpmn(wrap('<process id="P"><task id="t" name="T"><documentation>Why</documentation><rendering id="r"/></task><laneSetX id="z"/></process>'));
+    expect(report.documentation).toEqual([{ id: 't', name: 'T', text: 'Why' }]);
+    const messages = report.losses.map(({ message }) => message).join('\n');
+    expect(messages).toMatch(/rendering/);
+    expect(messages).toMatch(/laneSetX/);
+  });
+
+  it('ends when two processes call each other', () => {
+    const { text } = importBpmn(wrap('<process id="A"><callActivity id="a" calledElement="B"/></process><process id="B"><callActivity id="b" calledElement="A"/></process>'));
+    expect(text).toContain('call a');
+    expect(text).toContain('call b');
+  });
+
+  it.each([
+    ['a document type, where entities are declared', '<!DOCTYPE d [<!ENTITY x SYSTEM "file:///etc/passwd">]><d>&x;</d>', /document type/],
+    ['an entity', '<d>&x;</d>', /not a character reference/],
+    ['a character that XML bars', '<d>&#0;</d>', /not a character/],
+    ['an element that is not closed', '<a><b></a>', /Line 1/],
+    ['two root elements', '<a/><b/>', /Line 1/],
+    ['an attribute twice', '<a x="1" x="2"/>', /Line 1/],
+    ['an undeclared prefix', '<p:a/>', /Line 1/],
+    ['nothing', '', /Line 1/],
+    ['more levels than a model has', '<a>'.repeat(300) + '</a>'.repeat(300), /too deep/],
+  ])('refuses %s', (_, xml, message) => {
+    expect(() => parseXml(xml)).toThrow(message);
+  });
+
+  it('refuses XML that is not BPMN, and a zip', () => {
+    expect(() => importBpmn('<svg/>')).toThrow(/not a BPMN 2\.0 file/);
+    expect(() => decodeXml(Buffer.from('PK\u0003\u0004'))).toThrow(/zip/);
+  });
+
+  it('reads UTF-16, Latin-1 and CDATA', () => {
+    const utf16 = Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from('<a>é</a>', 'utf16le')]);
+    const latin = Buffer.from('<?xml version="1.0" encoding="ISO-8859-1"?><a>é</a>', 'latin1');
+    expect(parseXml(decodeXml(utf16)).text).toBe('é');
+    expect(parseXml(decodeXml(latin)).text).toBe('é');
+    expect(parseXml('<a><![CDATA[1 < 2]]></a>').text).toBe('1 < 2');
+  });
+});
+
+describe('a file for another BPMN tool', () => {
+  const texts = [EXAMPLES, MIWG].flatMap(folder =>
+    readdirSync(folder).filter(name => name.endsWith('.mmd')).map(name => [name, readFileSync(join(folder, name), 'utf8')] as const));
+
+  it.each(texts)('%s comes back as the same process, and every part has a place in the drawing', (_, text) => {
+    const { xml } = exportBpmn(text);
+    expect(meaning(importBpmn(xml).text)).toEqual(meaning(text));
+    const all = everyTag(parseXml(xml));
+    const ids = all.filter(({ name }) => !name.startsWith('BPMN')).flatMap(({ attrs }) => attrs.get('id') ?? []);
+    expect(new Set(ids).size).toBe(ids.length);
+    const drawn = new Set(all.flatMap(({ attrs }) => attrs.get('bpmnElement') ?? []));
+    expect([...drawn].filter(id => !ids.includes(id))).toEqual([]);
+    const flows = all.filter(({ name }) => /^(sequenceFlow|messageFlow|association)$/.test(name));
+    expect(flows.filter(({ attrs }) => !drawn.has(attrs.get('id')!)).map(({ attrs }) => attrs.get('id'))).toEqual([]);
+  });
+
+  it('gives a folded sub-process a drawing of its own', () => {
+    const { xml } = exportBpmn('bpmn-beta\nsubprocess a "A" {\n  task b "B"\n}\na@{ view: collapsed }\n');
+    expect(xml.match(/<bpmndi:BPMNDiagram /g)).toHaveLength(2);
+    expect(xml).toContain('bpmnElement="b"');
+    expect(importBpmn(xml).text).toContain('view: collapsed');
+  });
+
+  it('writes nothing for a text with an error', () => {
+    expect(() => exportBpmn('bpmn-beta\ntask a "A"\na --> b\n')).toThrow(/Line 3/);
+  });
+
+  it.each(['Say "hi"', "it's", 'a\nb', '50% off %% now', '#quot; literal', '&amp; too', 'ends in \\', 'x --> y', '<b>', '%%{init}%%', '日本語 é', 'a: b { c }'])(
+    'keeps the label %j', label => {
+      const text = `bpmn-beta\ntask n1 ${quote(label)}\n`;
+      expect(parseSource(text).issues).toEqual([]);
+      expect(everyTag(parseXml(exportBpmn(text).xml)).find(({ name }) => name === 'task')!.attrs.get('name')).toBe(label);
+    });
+});
+
+it('finds the diagrams of a Markdown file in every kind of fence', () => {
+  const page = '# x\n```mermaid\nflowchart LR\n```\n\n- item\n  ~~~mermaid\n  bpmn-beta\n  task a "A"\n  ~~~\n\n::: mermaid\nbpmn-beta\ntask b "B"\n:::\n> ```mermaid\n> bpmn-beta\n> task c "C"\n> ```\n````md\n```mermaid\nbpmn-beta\n```\n````\n';
+  expect(findDiagrams(page).map(({ code }) => /task (\w)/.exec(code)?.[1])).toEqual(['a', 'b', 'c']);
+});
+
+describe('the script in the skill', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'bpmn-exchange-'));
+  afterAll(() => rmSync(folder, { recursive: true, force: true }));
+  const at = (name: string) => join(folder, name);
+  const run = (...args: string[]) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8' });
+
+  it('was built from the code tested here', () => {
+    const { status, stderr } = spawnSync(process.execPath, [resolve(ROOT, 'app/scripts/build-bpmn-exchange.mjs'), '--check'], { encoding: 'utf8' });
+    expect(status, stderr).toBe(0);
+  });
+
+  it('opens a file, saves it with the ids it had, and replaces nothing unasked', () => {
+    const ids = ['StartEvent_1abcd2e', 'Activity_0x1y2z3', 'Flow_9zz8yy7'];
+    writeFileSync(at('in.bpmn'), wrap(`<process id="P"><startEvent id="${ids[0]}"/><task id="${ids[1]}" name="Do"/><sequenceFlow id="${ids[2]}" sourceRef="${ids[0]}" targetRef="${ids[1]}"/></process>`));
+    expect(run(at('in.bpmn'), at('out.md'), '--report', at('r.json')).status).toBe(0);
+    expect(readFileSync(at('out.md'), 'utf8')).toMatch(/^```mermaid\nbpmn-beta\n/);
+    expect(run(at('out.md'), at('back.bpmn'), '--ids-from', at('r.json')).status).toBe(0);
+    const back = readFileSync(at('back.bpmn'), 'utf8');
+    for (const id of ids) expect(back).toContain(`id="${id}"`);
+
+    const again = run(at('in.bpmn'), at('out.md'));
+    expect([again.status, again.stderr]).toEqual([2, expect.stringMatching(/exists/)]);
+    const onto = run(at('in.bpmn'), at('in.bpmn'), '--force');
+    expect([onto.status, onto.stderr]).toEqual([2, expect.stringMatching(/different names/)]);
+    expect(readFileSync(at('in.bpmn'), 'utf8')).toContain('<definitions');
+    const wrongIds = run(at('out.md'), '--ids-from', at('in.bpmn'));
+    expect([wrongIds.status, wrongIds.stdout, wrongIds.stderr]).toEqual([1, '', expect.stringMatching(/not a report/)]);
+  });
+
+  it('names the line of an error and writes nothing', () => {
+    writeFileSync(at('bad.mmd'), 'bpmn-beta\ntask a "A"\na --> b\n');
+    const { status, stdout, stderr } = run(at('bad.mmd'));
+    expect([status, stdout, stderr]).toEqual([1, '', expect.stringMatching(/Line 3/)]);
+  });
+});

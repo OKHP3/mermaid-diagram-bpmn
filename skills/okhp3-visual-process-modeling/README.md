@@ -10,6 +10,7 @@ Converts a PNS into a `bpmn-beta` diagram with events, activities, gateways, dat
 
 - **`bpmn-beta.mmd`** — Mermaid-native BPMN diagram ready for the BPMN for Mermaid playground
 - **`process-model.svg`** — rendered SVG (optional)
+- **`process-model.bpmn`**: the same process as a BPMN 2.0 file for another tool (optional)
 
 ## Choose a view
 
@@ -28,9 +29,14 @@ node scripts/normalize-bpmn-beta.mjs <diagram.mmd>
 node scripts/repair-bpmn-beta.mjs <diagram.mmd>
 node scripts/lint-process-model.mjs <diagram.mmd>
 node scripts/check-skill-map.mjs <skill-folder>
+node scripts/bpmn-exchange.mjs <model.bpmn> <diagram.mmd> --report <report.json>
+node scripts/bpmn-exchange.mjs <diagram.mmd> <model.bpmn>
 ```
 
-The last one is for people who write agent skills. Draw the workflow of a skill in its `SKILL.md`, give each
+`bpmn-exchange.mjs` opens files of Camunda Modeler, Signavio, Bizagi and other BPMN tools, and saves files for them.
+[What comes along and what does not](references/bpmn-file-exchange.md). It is generated from `app/src/lib/exchange`.
+
+`check-skill-map.mjs` is for people who write agent skills. Draw the workflow of a skill in its `SKILL.md`, give each
 `call` a file `references/step-<id>.md`, and the check fails when the drawing and the files no longer agree.
 
 ## Tests

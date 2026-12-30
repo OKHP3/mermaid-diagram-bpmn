@@ -2,11 +2,11 @@
 /**
  * check-generated.test.mjs
  *
- * Verifies that the --check mode of both generator scripts:
+ * Verifies that the --check mode of the generator scripts:
  *   - exits 0 when the committed file is up to date (fresh run matches)
  *   - exits 1 when the committed file has drifted (a stale line was appended)
  *
- * Both scripts support a COMMITTED_OUT env-var override so the test can
+ * The scripts support a COMMITTED_OUT env-var override so the test can
  * inject a fake "committed" file without touching the real generated files.
  *
  * Run:  node --test scripts/check-generated.test.mjs
@@ -27,6 +27,8 @@ const root      = resolve(__dirname, '..');
 
 const PNS_SCRIPT       = resolve(__dirname, 'extract-pns-transitions.mjs');
 const DEPS_SCRIPT      = resolve(__dirname, 'extract-skill-deps.mjs');
+const EXCHANGE_SCRIPT = resolve(root, 'app/scripts/build-bpmn-exchange.mjs');
+const REAL_EXCHANGE_FILE = resolve(root, 'skills/okhp3-visual-process-modeling/scripts/bpmn-exchange.mjs');
 const REAL_PNS_FILE    = resolve(root, 'app/src/data/pns-transitions-auto.ts');
 const REAL_DEPS_FILE   = resolve(root, 'app/src/data/skill-deps-auto.ts');
 
@@ -100,4 +102,25 @@ test('skill-deps --check exits 1 when committed file has a stale line', () => {
     output.toLowerCase().includes('stale') || output.toLowerCase().includes('fail'),
     `failure output should mention stale/fail; got:\n${output}`,
   );
+});
+
+// ─── build-bpmn-exchange.mjs ──────────────────────────────────────────────────
+
+test('bpmn-exchange --check exits 0 when the script in the skill is up to date', () => {
+  const { exitCode, output } = runCheck(EXCHANGE_SCRIPT);
+  assert.equal(exitCode, 0, output);
+});
+
+test('bpmn-exchange --check exits 1 for a script that was edited, or built from other sources', () => {
+  const original = readFileSync(REAL_EXCHANGE_FILE, 'utf-8');
+  const cases = [
+    [original + '// stale-marker\n', /edited by hand/],
+    [original.replace(/^ \* sources: \w+$/m, ` * sources: ${'0'.repeat(64)}`), /older than its sources/],
+    ['// nothing generated\n', /no generated header/],
+  ];
+  for (const [text, reason] of cases) {
+    const { exitCode, output } = runCheck(EXCHANGE_SCRIPT, { BPMN_EXCHANGE_OVERRIDE: writeTmp(text) });
+    assert.equal(exitCode, 1, output);
+    assert.match(output, reason);
+  }
 });
