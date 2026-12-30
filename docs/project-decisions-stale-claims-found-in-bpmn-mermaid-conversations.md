@@ -21,7 +21,7 @@ artifact_type: thread-context-extract
 
 ## Introduction
 
-On December 23, 2026, this project corrected a research claim in a public comment and noted that the same claim was also wrong on its own site. A week later the site still makes it. That is the clearest result of reading the project's own conversations against its repository. This extract records it, along with the decisions and lessons those conversations hold that the repository didn't, and a list of older open items that are now closed.
+On December 23, 2026, this project corrected a research claim in a public comment and noted that the same claim was also wrong on its own site. A week later the site still made it. The pull request that adds this document also corrects it. That is the clearest result of reading the project's own conversations against its repository. This extract records it, along with the decisions and lessons those conversations hold that the repository didn't, and a list of older open items that are now closed.
 
 It is a companion to [Two defaults, one survivor](bpmn-engine-skill-defects-found-by-reading-eight-mermaid-repositories.md), which reads the code. This one reads the talk about the code.
 
@@ -68,7 +68,7 @@ Turns are grouped by source, since the originals aren't public.
 
 | Element | Turn | Type | Owner | Fidelity | Source locator | Destination reference | Catalog action |
 |---|---|---|---|---|---|---|---|
-| E001 | T001, T004 | text | mixed | text-extracted | [Site data](../app/src/pages/SyntaxComparison.tsx#L201), [paper](https://arxiv.org/html/2507.11356v1) | Finding 1 | retain |
+| E001 | T001, T004 | text | mixed | text-extracted | Site data at `4b31f5d`, [paper](https://arxiv.org/html/2507.11356v1) | Finding 1 | retain |
 | E002 | T001, T003 | text | mixed | text-extracted | [PRD-06](../app/docs/PRD-06-product-convergence-and-distribution-experience.md#L184) | Finding 2 | retain |
 | E003 | T002, T004 | text | mixed | text-extracted | Project notes; [skill map check](../skills/okhp3-visual-process-modeling/scripts/check-skill-map.mjs) | Finding 3 | retain |
 | E004 | T003 | text | assistant | text-extracted | [Skill ownership](skill-ownership.md) | Finding 4 | retain |
@@ -86,15 +86,15 @@ Turns are grouped by source, since the originals aren't public.
 
 | Finding | Extracted value | Claim class | Source support |
 |---|---|---|---|
-| 1 | The site and one document say Mermaid wins all six criteria in a study; the study says otherwise | stated | Checked against the paper, E001 |
+| 1 | The site and one document said Mermaid wins all six criteria in a study; the study says otherwise | stated | Checked against the paper, E001 |
 | 2 | A required check of public download links has no implementation | stated | Searched the scripts and workflows, E002 |
 | 3 | No tool turns a finished process record into an agent skill | stated | Searched the skills and scripts, E003 |
 | 4 | Parallel agent sessions built overlapping skills on the same day | stated | Reported in the source, E004 |
 | 5 | Reverse direction needs two skills, because a diagram cannot hold the whole record | stated | Reported in the source, E005 |
 
-### Finding 1: a corrected claim is still live
+### Finding 1: a corrected claim stayed on the site
 
-[`SyntaxComparison.tsx`](../app/src/pages/SyntaxComparison.tsx#L201) says "Mermaid wins 6/6 PMo criteria". [`competitive-landscape.md`](../app/docs/competitive-landscape.md#L327) says the same. Both cite [Brissard, Cuppens and Zouaq](https://arxiv.org/html/2507.11356v1). The paper's own scores say this:
+At `4b31f5d`, [`SyntaxComparison.tsx`](https://github.com/OKHP3/mermaid-diagram-bpmn/blob/4b31f5d10f03c9960b21be04eddec2d26775abae/app/src/pages/SyntaxComparison.tsx#L201) said "Mermaid wins 6/6 PMo criteria". [`competitive-landscape.md`](https://github.com/OKHP3/mermaid-diagram-bpmn/blob/4b31f5d10f03c9960b21be04eddec2d26775abae/app/docs/competitive-landscape.md#L327) said the same. Both cited [Brissard, Cuppens and Zouaq](https://arxiv.org/html/2507.11356v1). The paper's own scores say this:
 
 | Criterion | Mermaid, of 5 | Best score in the study |
 |---|---:|---|
@@ -110,7 +110,7 @@ Mermaid has the highest average. It ties for the top on two criteria and leads n
 
 The study covers Mermaid flowcharts. It didn't test `bpmn-beta`.
 
-**Fix:** write "highest average across six criteria (4.00 of 5)" in both places. The correction already posted on the Mermaid issue uses the accurate reading.
+**Fixed here:** both places now give the average and the generation rank. The correction already posted on the Mermaid issue uses the same reading. Two other lines in `competitive-landscape.md` still call Mermaid "empirically" the best target for models. They need the same care.
 
 ### Finding 2: release checks don't open the public links
 
@@ -157,7 +157,7 @@ These were stated in conversation. The repository had the result but not the rea
 | The record is a typed file, not prose passed between prompts | A shared file makes the skills a pipeline. Without it they are separate prompts | stated |
 | Interview first, form second | The skilled part of discovery is knowing which question to ask next. A template can't do that | stated |
 | Fold this repository only if Mermaid ships BPMN and this plugin retires | Until then each repository has its own tests and release path ([DEC-032](../app/docs/decisions.md)) | proposal |
-| Land findings here without changing code | Each fix gets its own review and test | stated |
+| Land findings here without changing behavior | Each fix gets its own review and test. One wrong sentence was corrected | stated |
 
 ## Superseded items
 
@@ -174,13 +174,13 @@ Older notes list these as open. They aren't. Each was checked against `main` at 
 
 ## Actionable handoff
 
-- **Current state:** findings recorded, no code or page changed
-- **Resume point:** Finding 1, because it is a wrong public statement with a one-line fix
+- **Current state:** findings recorded, and the wording in Finding 1 corrected
+- **Resume point:** Finding 2, the missing download check
 - **Required context:** this document and `AGENTS.md`
 
 | Action | Owner | Status | Dependencies | Evidence or acceptance condition |
 |---|---|---|---|---|
-| Correct the "6/6" wording in both files | unknown | proposed | none | A search for "6/6" finds only this document |
+| Reword the two remaining "empirically best" lines | unknown | proposed | none | Each says what the study measured |
 | Add a download link check to the release steps | unknown | proposed | none | Each public file returns 200 and the expected type |
 | Use one version label for the skill suite ZIP | unknown | proposed | none | The site and the packaging script agree |
 | Prototype a record to `SKILL.md` converter | unknown | proposed | a decision on the next goal | `check-skill-map.mjs` passes on its output |
