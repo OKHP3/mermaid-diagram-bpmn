@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "skill_name": "okhp3-visual-process-modeling",
-  "skill_version": "0.6.0",
+  "skill_version": "0.7.0",
   "status": "design-ready",
   "cases": [
     {

@@ -50,7 +50,8 @@ const renderer = read("app/src/lib/bpmn-renderer.tsx");
 const writerBoundary = {
   writerText: /\bw\.text\(/.test(source),
   writerRoot: /\bw\.open\(['"]svg['"]/.test(source),
-  domFree: !/\b(?:innerHTML|outerHTML|insertAdjacentHTML|DOMParser|document|window)\b/.test(source),
+  // The ARIA role of a drawing with links is a word in quotes, not the page's document.
+  domFree: !/\b(?:innerHTML|outerHTML|insertAdjacentHTML|DOMParser|document|window)\b/.test(source.replaceAll("'graphics-document'", "")),
 };
 const comparisonEvidence = checkComparisonEvidence(read("app/src/pages/SyntaxComparison.tsx"));
 const browserEvidence = process.env.RELEASE_BROWSER_EVIDENCE ?? "linux/chromium";

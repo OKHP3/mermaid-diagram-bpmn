@@ -530,7 +530,7 @@ interview that person, but the record had no place for the answer: a rule's `rat
 6. **Text is shown as it was written.** Nothing in a record is read as Markdown or HTML on the page.
 
 **Left out:** links from the shapes of a diagram and from its numbered steps to this page. They need a new statement in
-the language, and come after 0.3.0. The version comparison does not compare stories.
+the language, and come after 0.3.0 (DEC-038). The version comparison does not compare stories.
 
 ---
 
@@ -564,6 +564,37 @@ against the BPMN 2.0 schema. bpmn-moddle reads every one without a warning. No d
 a result in the working group's own tests.
 
 **Left out:** execution settings, such as forms, expressions, assignments and vendor extensions. A file that is opened
-and saved again has lost them, so it must not replace the original. Bizagi's `.bpm` and Visio files are other formats.
+and saved again has lost them, so it must not replace the original. The links of DEC-038: the export names the steps that
+had one. Bizagi's `.bpm` and Visio files are other formats.
 
 **Consequence:** a new kind of element or flow needs its XML form in `exchange/import.ts` and `exchange/export.ts`.
+
+---
+
+## DEC-038: A step links to the page behind it
+
+**Status:** Accepted (2026-12-29)
+
+`click t1 href "process-story.md#act-001" "Why this step"` makes an event, an activity or a gateway a link, in the
+drawing and in the numbered steps.
+
+**Rationale:** DEC-036 gave each step a story and an address. A reader of the diagram had no way to get there. Mermaid's
+flowcharts already have a line for this, so an author learns nothing new, and Mermaid's own BPMN work could read the
+same line.
+
+1. **The flowchart's line, without its callbacks.** The host has no part of this plugin that could run a function for a
+   click, and a diagram from someone else should not be able to ask for one.
+2. **The address is checked where it is read, and again where it is drawn.** `http`, `https`, `mailto` and relative
+   addresses pass, as in Mermaid. Any other is a warning, not an error: the process is still right without it.
+   `stricter` leaves only relative ones, and a site's own shorter list of schemes holds.
+3. **Steps only.** Data, notes, pools, lanes and groups have no line in the numbered steps, so a link on them would be
+   lost to a reader of the steps.
+4. **One click, one meaning.** A box that opens keeps its click. Its link is a small arrow on the corner opposite the
+   minus. No control stands inside another one.
+5. **A link looks like one.** The name is underlined, since a pointer that changes shape says nothing on a phone or on
+   paper. A drawing with links is a `graphics-document` and not an image, or a screen reader would not find them.
+6. **The playground opens no address that it does not have.** Web pages open in a new tab, so nobody loses a draft. An
+   address such as `#act-001` is named.
+
+**Left out:** writing the lines from a process record. The drawing in character cells. Links of a whole sub-process on
+the page that `focus` makes of it. The line needs a version after 0.3.0, because earlier ones report it as an error.

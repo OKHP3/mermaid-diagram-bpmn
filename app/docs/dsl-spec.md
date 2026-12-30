@@ -300,6 +300,32 @@ config:
 
 With every sub-process folded, each element is on exactly one page: that of the sub-process it was written in.
 
+### 6.1 A page behind a step
+
+**Link** an event, an activity or a gateway to a page, with the statement that Mermaid's flowcharts use:
+
+```
+click t1 href "process-story.md#act-001" "Why this step"
+```
+
+It needs a version of the plugin after 0.3.0. Earlier ones report the line as an error.
+
+| Part | Rule |
+|---|---|
+| `click <id>` | On a line of its own, anywhere in the diagram. Data, stores, notes, pools, lanes and groups have no links. The last statement about an id counts |
+| `href "<address>"` | `http`, `https`, `mailto` or a relative address. Any other is left out with the warning `LINK_REFUSED`, and the diagram is drawn. The word `href` can be left out |
+| `"<what is there>"` | Optional. A tooltip in the drawing, and the words of the link in the written steps |
+| `_self`, `_blank`, `_parent`, `_top` | Optional. Where the page opens |
+
+The whole shape is the link, and its name is underlined. On a sub-process or call with contents, a click on the box
+opens the box, so the link is a small arrow on its upper left corner. In the written steps the address comes after the
+step. A folded sub-process hides the links of what is inside it.
+
+With `securityLevel: 'stricter'` only relative addresses become links, as in Mermaid's own diagrams. A click cannot run
+a function: `click t1 call show()` is an error. The drawing in character cells has no links.
+
+An element can still have the id `click`. A line such as `click --> t1` is a flow.
+
 ---
 
 ## 7. The other spelling
@@ -376,11 +402,13 @@ Colors come from the Mermaid theme, from the same variables as flowcharts.
 | `NESTED_POOL`, `NESTED_LANE`, `NESTED_GROUP`, `LANE_OUTSIDE_POOL`, `NESTED_TOO_DEEP` | A block where it cannot be |
 | `MESSAGE_FLOW_INSIDE_BLOCK` | `~~>` inside braces |
 | `INVALID_VIEW` | `@{ }` with anything but `view: collapsed` or `view: expanded`, or after an id that is not a sub-process or call |
+| `INVALID_LINK` | A `click` line without an address in quotes, or for an id that is not an event, an activity or a gateway |
 
 **Warnings** come with a drawing. The source is readable, but a BPMN reader or tool would object:
 
 | Code | Meaning |
 |---|---|
+| `LINK_REFUSED` | A link to an address that is not `http`, `https`, `mailto` or relative. The step is drawn without it. |
 | `CROSS_POOL_SEQUENCE_FLOW` | A sequence flow between pools, or into a pool from outside. Use `~~>`. |
 | `MESSAGE_FLOW_SAME_POOL` | A message within one pool, or in a diagram without pools. Use `-->`. |
 | `MESSAGE_FLOW_ON_GATEWAY` | A message to or from a gateway. Send it from a task or an event. |

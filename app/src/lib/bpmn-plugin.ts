@@ -17,6 +17,8 @@ import { canFold, fold } from './bpmn-fold.js';
 import { layoutGraph } from './bpmn-layout.js';
 import type { BpmnLayout } from './bpmn-layout.js';
 import { drawInCells, printable } from './bpmn-ascii.js';
+import { linkText, safeHref } from './bpmn-links.js';
+import type { BpmnLink } from './bpmn-links.js';
 import { PAINT, buildScene, nodeName } from './bpmn-scene.js';
 import type { Ink, Prim, SceneItem } from './bpmn-scene.js';
 import { FOLD_CLASS } from './bpmn-shapes.js';
@@ -153,17 +155,17 @@ const inksOf = (theme: Theme) => ({
 }) satisfies Record<Ink, unknown>;
 
 const ROLES: Readonly<Record<SceneItem['kind'], 'node' | 'group' | 'edge'>> = {
-  title: 'node', pool: 'group', lane: 'group', group: 'group', flow: 'edge', node: 'node',
+  title: 'node', pool: 'group', lane: 'group', group: 'group', flow: 'edge', node: 'node', link: 'node',
 };
 
-function draw(w: Writer, prim: Prim, inks: ReturnType<typeof inksOf>, k: number, kind: SceneItem['kind']) {
+function draw(w: Writer, prim: Prim, inks: ReturnType<typeof inksOf>, k: number, kind: SceneItem['kind'], linked: boolean) {
   const paint = PAINT[prim.cls];
   if (prim.tag === 'text') {
     const { lines, size, anchor, bold, turn } = prim;
     const single = lines.length === 1 ? lines[0] : undefined;
     w.open('text', {
       class: prim.cls, 'font-size': size, 'text-anchor': anchor, fill: inks[paint.fill ?? 'text'],
-      'font-weight': bold ? 'bold' : undefined, x: single?.x, y: single?.y,
+      'font-weight': bold ? 'bold' : undefined, 'text-decoration': linked ? 'underline' : undefined, x: single?.x, y: single?.y,
       // Numbers only, in the form the host's own `rotate` writes.
       transform: turn ? `rotate(-90,${+turn.x.toFixed(2)},${+turn.y.toFixed(2)})` as Attributes['transform'] : undefined,
     });
@@ -187,9 +189,10 @@ function draw(w: Writer, prim: Prim, inks: ReturnType<typeof inksOf>, k: number,
     'stroke-linecap': paint.round ? 'round' : undefined,
     'stroke-linejoin': paint.round ? 'round' : undefined,
     opacity: paint.opacity,
+    'pointer-events': paint.hit ? 'all' : undefined,
   };
   // An outline can be redrawn by the hand-drawn plugin. Markers and heads stay crisp.
-  const role = /marker|arrow|chip|slash|condition|message-start|ring/.test(prim.cls) ? undefined : ROLES[kind];
+  const role = /link|marker|arrow|chip|slash|condition|message-start|ring/.test(prim.cls) ? undefined : ROLES[kind];
   const put = (tag: 'circle' | 'rect' | 'polygon' | 'path', shape: Attributes) =>
     (role ? w.outline(role, tag, { ...shape, ...attributes }) : w.leaf(tag, { ...shape, ...attributes }));
   if (prim.tag === 'circle') put('circle', { cx: prim.cx, cy: prim.cy, r: prim.r });
@@ -224,6 +227,10 @@ function autoSheet(scope: string, auto: NonNullable<ReturnType<Theme['autoDeclar
   return `${block(auto.light)}@media (prefers-color-scheme:dark){${block(auto.dark)}}` as Parameters<Writer['styleSheet']>[0];
 }
 
+/** The address as this page allows it: `stricter` keeps relative ones, and a site can shorten the list of schemes. */
+const hrefOf = (link: BpmnLink, ctx: Context) =>
+  safeHref(link.href, ctx.securityLevel === 'stricter' ? [] : ctx.linkSchemes) as Attributes['href'];
+
 const render: Plugin['render'] = (full, layout, ctx, w) => {
   const db = shownOf(full, ctx);
   const model = modelOf(db);
@@ -232,6 +239,10 @@ const render: Plugin['render'] = (full, layout, ctx, w) => {
   const font = ctx.theme.font();
   const fontSize = fontSizeOf(ctx);
   const scene = buildScene(db, layout, fontSize);
+  const hrefs = new Map(scene.items.flatMap(item => {
+    const href = item.link && hrefOf(item.link, ctx);
+    return href ? [[item, href] as const] : [];
+  }));
   const width = Math.ceil(scene.width);
   const height = Math.ceil(scene.height);
   const fluid = configOf(ctx).useMaxWidth !== false;
@@ -243,7 +254,8 @@ const render: Plugin['render'] = (full, layout, ctx, w) => {
   w.open('svg', {
     xmlns: 'http://www.w3.org/2000/svg', id: ctx.rootId, class: 'mermaid mermaid-bpmn',
     viewBox: [scene.x, scene.y, width, height], width: fluid ? '100%' as Attributes['width'] : width, height: fluid ? undefined : height,
-    role: 'img', 'aria-roledescription': DETECTOR_KEY, 'aria-labelledby': titleId, 'aria-describedby': descId,
+    // What is inside an image is not there for a screen reader, and a link has to be.
+    role: hrefs.size ? 'graphics-document' : 'img', 'aria-roledescription': DETECTOR_KEY, 'aria-labelledby': titleId, 'aria-describedby': descId,
     'data-mermaid-version': ctx.version, 'data-p': scope, 'font-family': font,
     style: (fluid ? `max-width:${width}px;${theme}` : theme) as Attributes['style'],
   });
@@ -257,9 +269,19 @@ const render: Plugin['render'] = (full, layout, ctx, w) => {
   const types = new Map(model.nodes.map(node => [node.id, node.kind as string]));
   const kinds = new Map(model.flows.map(flow => [flow.id, flow.kind as string]));
   for (const item of scene.items) {
-    const type = item.kind === 'node' ? types.get(item.id) : item.kind === 'flow' ? kinds.get(item.id) : item.kind;
-    w.open('g', { class: item.view && FOLD_CLASS[item.view], 'data-id': item.id, 'data-ast': item.kind === 'title' ? undefined : `${type}:${item.id}`, role: item.name ? 'img' : undefined, 'aria-label': item.name || undefined });
-    for (const prim of item.prims) draw(w, prim, inks, fontSize / 13, item.kind);
+    const href = hrefs.get(item);
+    if (item.kind === 'link' && !href) continue;
+    const type = item.kind === 'node' || item.kind === 'link' ? types.get(item.id) : item.kind === 'flow' ? kinds.get(item.id) : item.kind;
+    const name = item.name || undefined;
+    w.open('g', { class: item.view && FOLD_CLASS[item.view], 'data-id': item.id, 'data-ast': item.kind === 'title' ? undefined : `${type}:${item.id}`, role: name && !href ? 'img' : undefined, 'aria-label': href ? undefined : name });
+    if (href) {
+      w.open('a', { href, target: item.link!.target, 'aria-label': name });
+      w.open('title');
+      w.text(linkText(item.link!));
+      w.close();
+    }
+    for (const prim of item.prims) draw(w, prim, inks, fontSize / 13, item.kind, !!href);
+    if (href) w.close();
     w.close();
   }
   w.close();
@@ -288,7 +310,8 @@ export function textList(model: BpmnModel): string {
     const kind = node.kind === 'event' ? [event, node.subtype].filter(Boolean).join(':')
       : node.kind === 'data' && node.subtype ? `data:${node.subtype}` : node.subtype ?? node.kind;
     const place = node.attachedTo ? ` on [${node.attachedTo}]` : node.parentId ? ` in [${node.parentId}]` : '';
-    lines.push(`[${node.id}] ${role ? `${role} | ` : ''}${kind}${place} | ${flat(node.label || node.id)}`);
+    const link = node.link ? ` (${flat(linkText(node.link))}: ${node.link.href})` : '';
+    lines.push(`[${node.id}] ${role ? `${role} | ` : ''}${kind}${place} | ${flat(node.label || node.id)}${link}`);
   }
   for (const flow of model.flows) {
     const arrow = flow.directed ? '..>' : ARROWS[flow.kind];

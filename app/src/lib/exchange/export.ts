@@ -687,6 +687,8 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
       ]),
     );
   }
+  for (const { id, link } of db.getNodes())
+    if (link) note('links', 'BPMN has no standard place for the link of a step, so these are left out.', id);
   if (tokens.some(token => token.kind === 'comment' && !/^%%\s*(\{|$)/.test(source.slice(token.start, token.end)))) {
     note('comments', 'Comments in the text have no place in a BPMN file and are left out.', '%%');
   }

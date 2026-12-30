@@ -17,6 +17,11 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **A story page.** `generate-story-page.mjs` in `okhp3-sop-work-instructions` writes one Markdown page with the numbered
   steps and, for each step, its rules, checks, exceptions and stories. Each step keeps its address on the page when
   others are added or moved. [An example](skills/okhp3-sop-work-instructions/assets/fixtures/process-story-example.md).
+- **Links from a step to the page behind it** (DEC-038). `click t1 href "process-story.md#act-001" "Why this step"`, the
+  line that Mermaid's flowcharts use, makes an event, an activity or a gateway a link, in the drawing, in the numbered
+  steps and in the playground. Web, `mailto` and relative addresses only. Any other is left out with a warning. A
+  sub-process that opens and closes keeps its click and has the link on a small arrow. Version 0.3.0 and earlier
+  report the line as an error. Diagrams without links draw as before.
 - The interview skill says how to ask for the story and for permission to share it.
 - An exception path can name the step where it comes up, with `activity_id`.
 - **Open and save BPMN 2.0 files** (DEC-037). `bpmn-exchange.mjs` in `okhp3-visual-process-modeling` turns a `.bpmn`

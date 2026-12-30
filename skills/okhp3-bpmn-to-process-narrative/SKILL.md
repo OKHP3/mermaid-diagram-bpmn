@@ -6,7 +6,7 @@ compatibility: "Reading a bpmn-beta.mmd file and reconstructing the PNS sections
 metadata:
   bp_skill_version: 0.3.0
   status: "recommended-extension"
-  version: "0.2.3"
+  version: "0.2.4"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Drafting a Process Narrative Specification from an existing bpmn-beta diagram, with every gap marked."
@@ -148,7 +148,7 @@ Version 0.2.0 reads the current `bpmn-beta` language and adds events, exception 
 
 Version 0.2.1: the script writes nothing for a diagram with errors or without activities. Classified patch per the versioning table.
 
-Version 0.2.3 says where a BPMN 2.0 XML file goes first. Classified patch per the versioning table.
+Version 0.2.4 says where a BPMN 2.0 XML file goes first. Classified patch per the versioning table.
 
 Version 0.2.2: `standards_refs` no longer names a BPMN conformance class. Classified patch per the versioning table.
 

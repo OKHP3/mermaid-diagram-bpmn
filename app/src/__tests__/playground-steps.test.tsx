@@ -95,4 +95,21 @@ describe("Read as steps", () => {
     await act(async () => { fireEvent.click(screen.getByTestId("button-copy-steps")); });
     expect(panel()!.querySelector('[role="status"]')!.textContent).toBe("The steps could not be copied.");
   });
+
+  it("shows the page behind a step, and only names an address that has no page here", () => {
+    open("?steps=1", "02-gateway");
+    fireEvent.change(screen.getByTestId("textarea-bpmn-source"), { target: { value: [
+      "bpmn-beta", 'task a "Call"', 'task b "Write"', "a --> b", 'click a href "https://example.com/a" "Why this step"', 'click b href "#act-002"',
+    ].join("\n") } });
+    expect(lines()).toEqual(["1. Call. Why this step (opens in a new tab)", "2. Write. The process ends. (More about this step: #act-002)"]);
+    const [link, ...others] = Array.from(panel()!.querySelectorAll("a"));
+    expect(others).toEqual([]);
+    expect([link.getAttribute("href"), link.target, link.rel]).toEqual(["https://example.com/a", "_blank", "noopener noreferrer"]);
+
+    const note = screen.getByTestId("text-link-note");
+    expect(note.textContent).toBe("");
+    fireEvent.click(screen.getByTestId("div-diagram-preview").querySelector('a[href="#act-002"]')!);
+    expect(note.textContent).toBe("The link #act-002 opens where the diagram is published.");
+    expect(window.location.hash).toBe("");
+  });
 });

@@ -127,6 +127,7 @@ An SOP says what to do. The story page says what lies behind each step, in one p
 - The page opens with the drawing, if `--picture` names one, then the numbered steps. Each step links to its own section.
 - The address of a section is the step's id, such as `#act-003`, and never its number. Links from a diagram, a ticket or another page still work after a step is added.
 - A story is shown as a quote only with `permission: quote`. With `permission: summary` it carries no quotation marks. Any other story is left out with a warning.
+- To reach the page from a diagram, add one line for each step: `click t1 href "process-story.md#act-001" "Why this step"`, with the id in the diagram and the step's id in the PNS. It needs a plugin version after 0.3.0.
 - A step without a story says so. That is a question for the next interview, never a gap to fill in. Do not write a story that nobody told.
 - A record that is not yet validated says so at the top of its page.
 

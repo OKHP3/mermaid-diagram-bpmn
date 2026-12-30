@@ -160,6 +160,12 @@ describe('a file for another BPMN tool', () => {
     expect(importBpmn(xml).text).toContain('view: collapsed');
   });
 
+  it('says that the links of steps are left out', () => {
+    const { xml, report } = exportBpmn('bpmn-beta\ntask a "A"\ntask b "B"\na --> b\nclick a href "story.md#a" "Why"\n');
+    expect(report.notes).toContainEqual(expect.objectContaining({ code: 'links', ids: ['a'] }));
+    expect(xml).not.toContain('story.md');
+  });
+
   it('writes nothing for a text with an error', () => {
     expect(() => exportBpmn('bpmn-beta\ntask a "A"\na --> b\n')).toThrow(/Line 3/);
   });

@@ -97,6 +97,30 @@ subprocess c "Ship"`;
   expect(control()).toBeNull();
 });
 
+it('draws the links of the text, which open a new tab or say that they lead nowhere from here', () => {
+  const source = `bpmn-beta
+subprocess a "Pack" {
+  task b "Wrap"
+}
+task c "Ship"
+click a href "https://example.com/pack" "Why this step"
+click b href "#wrap"
+click c href "https://example.com/ship"`;
+  const onRelativeLink = vi.fn();
+  const { container, rerender } = render(<BpmnRenderer source={source} onFold={vi.fn()} onRelativeLink={onRelativeLink} />);
+  const link = (name: string) => container.querySelector(`a[aria-label="${name}"]`)!;
+  expect(link('Why this step: Pack').querySelector('title')!.textContent).toBe('Why this step');
+  expect([link('Task: Ship').getAttribute('target'), link('Task: Ship').getAttribute('rel')]).toEqual(['_blank', 'noopener noreferrer']);
+  expect(container.querySelector('[role="button"] a, a [role="button"], [aria-hidden="true"] a')).toBeNull();
+  expect(fireEvent.click(link('Task: Wrap'))).toBe(false);
+  expect(onRelativeLink).toHaveBeenCalledWith({ href: '#wrap' });
+
+  // A page that gives its shapes an address of its own keeps it.
+  rerender(<BpmnRenderer source={source} nodeLinks={{ c: '/skills' }} />);
+  expect(container.querySelector('a[href="https://example.com/ship"]')).toBeNull();
+  expect(container.querySelector('[aria-label="Open Ship"]')).not.toBeNull();
+});
+
 it('renders a labeled self loop with an arrow and a separate forward flow', () => {
   const { container, getByText } = render(<BpmnRenderer source={`bpmn-beta
 task review "Review"

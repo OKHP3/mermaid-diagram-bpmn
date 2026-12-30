@@ -41,19 +41,31 @@ export const STORE_HEIGHT = 40;
 /** Line height as a multiple of the font size. */
 export const LINE_HEIGHT = 1.25;
 
+/**
+ * A square of 14 units on a corner of an open or folded box, and what a pointer has to hit. It
+ * reaches 11 units into the frame, less than the 12 that the name and the contents keep free.
+ */
+function cornerBox(x: number, y: number, k: number) {
+  const square = (half: number) => ({ x: x - half * k, y: y - half * k, width: 2 * half * k, height: 2 * half * k });
+  return { target: square(12), box: square(7) };
+}
+
 /** Classes that mark a sub-process or call with contents, by how it is drawn. */
 export const FOLD_CLASS = { collapsed: 'bpmn-folded', expanded: 'bpmn-unfolded' } as const;
 
 /** The name of a control. It says "expanded" on its own, so the name of the element does not have to. */
 export const foldName = (name: string) => name.replace(/^Expanded (.)/, (_, first: string) => first.toUpperCase());
 
-/**
- * The minus that closes an open sub-process, on its upper right corner. Its box reaches 11 units into the
- * frame, less than the 12 that names and contents keep free. `target` is what a pointer has to hit.
- */
+/** The minus that closes an open sub-process, on its upper right corner. */
 export function foldControl(right: number, top: number, k: number) {
   const x = right - 4 * k;
   const y = top + 4 * k;
-  const square = (half: number) => ({ x: x - half * k, y: y - half * k, width: 2 * half * k, height: 2 * half * k });
-  return { target: square(12), box: square(7), minus: `M${x - 3.5 * k},${y}L${x + 3.5 * k},${y}` };
+  return { ...cornerBox(x, y, k), minus: `M${x - 3.5 * k},${y}L${x + 3.5 * k},${y}` };
+}
+
+/** The link of a sub-process that opens and closes, on its upper left corner. `arrow` is drawn around (x, y). */
+export function linkControl(left: number, top: number, k: number) {
+  const x = left + 4 * k;
+  const y = top + 4 * k;
+  return { ...cornerBox(x, y, k), x, y, arrow: [[-3, 3, 3, -3], [-1.5, -3, 3, -3, 3, 1.5]] };
 }

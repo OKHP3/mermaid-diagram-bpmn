@@ -1,3 +1,5 @@
+import type { BpmnLink } from './bpmn-links';
+
 /** What makes an event start, continue or stop. Drawn as the marker inside the ring. */
 export type EventTrigger =
   | 'message' | 'timer' | 'error' | 'escalation' | 'cancel' | 'compensation'
@@ -31,12 +33,17 @@ export interface BpmnNode {
   repeat?: 'loop' | 'parallel' | 'sequential';
   /** The activity undoes another one. It stands outside the flow, on an association. */
   compensation?: boolean;
+  /** The page behind this step: `click id href "..."`. */
+  link?: BpmnLink;
   /** 1-based physical source line where the node was declared, when parsed from DSL. */
   sourceLine?: number;
 }
 
 /** A task, a sub-process or a call: what repeats, and what a boundary event sits on. */
 export const isActivity = ({ kind }: Pick<BpmnNode, 'kind'>): boolean => kind === 'task' || kind === 'subprocess' || kind === 'call';
+
+/** An event, an activity or a gateway: what a flow runs through, and what can have a link. */
+export const isStep = ({ kind }: Pick<BpmnNode, 'kind'>): boolean => kind !== 'note' && kind !== 'data' && kind !== 'store';
 
 /** The marker in the corner of an activity: its task type, or that of the global task it calls (10.3.6). */
 export const cornerMarker = ({ kind, subtype }: BpmnNode): string | undefined =>

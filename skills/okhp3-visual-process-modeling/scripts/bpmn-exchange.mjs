@@ -8,14 +8,16 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: 755b2a40eb6757ab8949cd41aecb2f9cf784f2d2abaa9d6494b0020d5d9981c2
- * code:    a7fbf4e270f6613eebe7294c3eb5c062eb131b8082a9d0b4bd654054a9cd1059
+ * sources: baf69b48b041a2c09156aa32f92a8f10b3faf17291b16c2dd6fad9ec24e69199
+ * code:    8c8ac2385b2b8931483670a450100aa0afe186ba6c7942be53992fc3a4e7eeab
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
 // app/src/lib/bpmn-db.ts
 /** A task, a sub-process or a call: what repeats, and what a boundary event sits on. */
 var isActivity = ({ kind }) => kind === "task" || kind === "subprocess" || kind === "call";
+/** An event, an activity or a gateway: what a flow runs through, and what can have a link. */
+var isStep = ({ kind }) => kind !== "note" && kind !== "data" && kind !== "store";
 /** The marker in the corner of an activity: its task type, or that of the global task it calls (10.3.6). */
 var cornerMarker = ({ kind, subtype }) => kind === "task" || kind === "call" && subtype !== "task" ? subtype : void 0;
 function edgeMarkers(node) {
@@ -2968,6 +2970,67 @@ function placeFlowLabels(layout, depth, labels, links, style) {
 		});
 	}
 }
+// app/src/lib/bpmn-links.ts
+var LINK_TARGETS = [
+	"_self",
+	"_blank",
+	"_parent",
+	"_top"
+];
+var SCHEME = /^([a-z][a-z\d+.-]*):/i;
+var LINK_SCHEMES = [
+	"http",
+	"https",
+	"mailto"
+];
+/** Characters that no address needs and that can hide what it is: controls, invisible ones, `<` and `>`. */
+var HIDING = /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}<>]/u;
+/** The two joiners are letters' business in some scripts, and ids can hold them. */
+var JOINERS = /[\u200c\u200d]/g;
+/** `//host` and its spelling with backslashes, which leave the site without a scheme. */
+var NETWORK = /^[\\/]{2}/;
+var NAMED$1 = {
+	colon: ":",
+	tab: "	",
+	newline: "\n",
+	sol: "/",
+	bsol: "\\",
+	num: "#",
+	percnt: "%",
+	amp: "&",
+	lt: "<",
+	gt: ">"
+};
+/** One layer of percent escapes, HTML entities and Mermaid's own `#58;` taken off, without what does not show. */
+function unwrapped(text) {
+	const plain = text.replace(/&#(?:x([\da-f]{1,6})|(\d{1,7}));?|#(\d{1,7});/gi, (whole, hex, html, mermaid) => {
+		const code = hex ? parseInt(hex, 16) : Number(html ?? mermaid);
+		return code <= 1114111 ? String.fromCodePoint(code) : whole;
+	}).replace(/[&#]([a-z]{2,8});/gi, (whole, name) => NAMED$1[name.toLowerCase()] ?? whole);
+	let decoded = plain;
+	try {
+		decoded = decodeURIComponent(plain);
+	} catch {}
+	return decoded.replace(new RegExp(HIDING, "gu"), "").replace(/\\[nrt]/g, "").trim();
+}
+/** The scheme of an address, in lower case. Undefined for a relative one. */
+var schemeOf = (href) => SCHEME.exec(href)?.[1].toLowerCase();
+/**
+* The address when it is safe to follow, as it was written. Undefined when it is not.
+* `schemes` narrows the list for a place that allows less.
+*/
+function safeHref(written, schemes = LINK_SCHEMES) {
+	const href = written.trim();
+	let form = href.replace(JOINERS, "");
+	if (!form || HIDING.test(form)) return void 0;
+	for (let layer = 0; layer < 8; layer++) {
+		const scheme = schemeOf(form);
+		if (NETWORK.test(form) || scheme !== void 0 && !(LINK_SCHEMES.includes(scheme) && schemes.includes(scheme))) return void 0;
+		const next = unwrapped(form);
+		if (next === form) return href;
+		form = next;
+	}
+}
 // app/src/lib/bpmn-parser.ts
 /**
 * bpmn-parser.ts
@@ -3167,7 +3230,10 @@ var HINTS = {
 	document: "data",
 	stop: "end",
 	finish: "end",
-	begin: "start"
+	begin: "start",
+	link: "click",
+	href: "click",
+	url: "click"
 };
 /** Letters of any script with their combining marks and joiners, digits and `_`. */
 var PART = "[\\p{L}\\p{N}_][\\p{L}\\p{M}\\p{N}_\\u200c\\u200d]*";
@@ -3436,6 +3502,8 @@ function parseSource(source) {
 	let groupLines = [];
 	/** `id@{ view: ... }` lines, to look into at the end, when it is clear what has contents. */
 	const viewLines = [];
+	/** `click id href "..."` lines, to look into at the end, when every id is known. */
+	const linkLines = [];
 	let flows = 0;
 	let headerSeen = false;
 	let headerMissing = false;
@@ -3931,6 +3999,83 @@ function parseSource(source) {
 		});
 		return true;
 	}
+	/** `click id href "address" "what is there" _blank`, as in Mermaid's flowcharts. `click --> x` is a flow. */
+	function clickStatement(body, span) {
+		const lead = /^click(?:\s+|$)/.exec(body);
+		if (!lead || OPERATORS.some(([pattern]) => at(pattern, body, lead[0].length)) || at(LABELED_FLOW, body, lead[0].length)) return false;
+		const marks = [];
+		let i = lead[0].length;
+		/** Goes on behind `length` characters and the spaces after them, and says where they were. */
+		const take = (length, kind) => {
+			const piece = {
+				text: body.slice(i, i + length),
+				start: span.start + i,
+				end: span.start + i + length
+			};
+			if (kind) marks.push({
+				kind,
+				start: piece.start,
+				end: piece.end
+			});
+			i += length;
+			i += /^\s*/.exec(body.slice(i))[0].length;
+			return piece;
+		};
+		const quoted = () => {
+			if (!QUOTES[body[i]]) return void 0;
+			const label = quotedLabel(body, i, span.start);
+			take(label.end - label.start, "label");
+			return label.closed ? label : void 0;
+		};
+		const word = at(WORD$1, body, i);
+		const id = word ? take(word[0].length, "id") : void 0;
+		if (id && /^href(?=[\s"'\u201c\u201d]|$)/.test(body.slice(i))) take(4, "keyword");
+		const address = id && quoted();
+		const said = address && QUOTES[body[i]];
+		const tip = said ? quoted() : void 0;
+		const target = address && LINK_TARGETS.find((name) => at(new RegExp(`${name}(?=\\s|%%|$)`, "y"), body, i));
+		if (target) take(target.length, "keyword");
+		if (!address || said && !tip || i < body.length && !body.startsWith("%%", i)) {
+			paint("invalid", span);
+			report("INVALID_LINK", `Write the address and what is there in double quotes, on a line of its own: click ${id?.text ?? "t1"} href "stories.md#${id?.text ?? "t1"}" "Why this step".`, span);
+			return true;
+		}
+		tokens.push({
+			kind: "keyword",
+			start: span.start,
+			end: span.start + 5
+		}, ...marks);
+		if (i < body.length) paint("comment", {
+			start: span.start + i,
+			end: span.end
+		});
+		symbols.push({
+			name: id.text,
+			kind: "node",
+			role: "ref",
+			start: id.start,
+			end: id.end
+		});
+		spans.push({
+			id: `${id.text}@${line}`,
+			type: "click",
+			start: span.start,
+			end: marks[marks.length - 1].end
+		});
+		const href = safeHref(source.slice(address.start + 1, address.end - 1));
+		if (href === void 0) report("LINK_REFUSED", "This address is left out. A link can be a web address (https, http), a mailto address or a relative one.", address, "warning");
+		linkLines.push({
+			id: id.text,
+			at: id,
+			line,
+			...href === void 0 ? {} : { link: {
+				href,
+				...tip?.text.trim() ? { tip: tip.text.trim() } : {},
+				...target ? { target } : {}
+			} }
+		});
+		return true;
+	}
 	function unknown(items, span) {
 		paint("invalid", {
 			start: span.start,
@@ -3947,7 +4092,7 @@ function parseSource(source) {
 			return;
 		}
 		const lower = first.text.toLowerCase();
-		const guess = lookup(lower) ? lower : HINTS[lower] ?? closest(first.text, Object.keys(KEYWORDS));
+		const guess = lookup(lower) ? lower : HINTS[lower] ?? closest(first.text, [...Object.keys(KEYWORDS), "click"]);
 		report("UNKNOWN_STATEMENT", first.type === "word" ? `"${first.text}" is not a bpmn-beta keyword.${guess ? ` Did you mean ${guess}?` : ""}` : `This line is not a bpmn-beta statement: ${span.text}`, first.type === "word" ? first : span);
 	}
 	let skipTo;
@@ -4109,7 +4254,7 @@ function parseSource(source) {
 			}).text));
 			continue;
 		}
-		if (viewStatement(body, span)) continue;
+		if (viewStatement(body, span) || clickStatement(body, span)) continue;
 		const items = lexLine(text, base, tokens);
 		if (!items.length) continue;
 		const first = items[0];
@@ -4194,6 +4339,20 @@ function parseSource(source) {
 			const guess = closest(id, db.getNodes().filter((entry) => entry.expanded).map((entry) => entry.id));
 			report("INVALID_VIEW", `"${id}" is not the id of a subprocess or call.${guess ? ` Did you mean ${guess}?` : ""}`, at, "error", on);
 		}
+	}
+	const linked = /* @__PURE__ */ new Map();
+	for (const { id, link, at, line: on } of linkLines) {
+		const node = activities.get(id);
+		if (!node || !isStep(node)) {
+			const guess = closest(id, db.getNodes().filter(isStep).map((entry) => entry.id));
+			report("INVALID_LINK", `"${id}" is not the id of an event, an activity or a gateway, so it cannot have a link.${!node && guess ? ` Did you mean ${guess}?` : ""}`, at, "error", on);
+			continue;
+		}
+		const first = linked.get(id);
+		if (first !== void 0) report("REPEATED_LINE", `This replaces the link of ${id} on line ${first}.`, at, "warning", on);
+		linked.set(id, on);
+		if (link) node.link = link;
+		else delete node.link;
 	}
 	issues.sort((a, b) => a.start - b.start);
 	tokens.sort((a, b) => a.start - b.start);
@@ -5233,6 +5392,7 @@ function exportBpmn(source, options = {}) {
 		id: unique("BPMNDiagram_1"),
 		name: named(node.label)
 	}, [plane(fold(db, { focus: node.id }), node.kind === "call" ? calledIds.get(node.id) : ref(node), node.id)]));
+	for (const { id, link } of db.getNodes()) if (link) note("links", "BPMN has no standard place for the link of a step, so these are left out.", id);
 	if (tokens.some((token) => token.kind === "comment" && !/^%%\s*(\{|$)/.test(source.slice(token.start, token.end)))) note("comments", "Comments in the text have no place in a BPMN file and are left out.", "%%");
 	return {
 		xml: `<?xml version="1.0" encoding="UTF-8"?>\n${print(tag("definitions", {

@@ -256,6 +256,16 @@ credit@{ view: collapsed }
 - The contents stay in the text, and every check still covers them.
 - It needs a version of the plugin after 0.2.0. Earlier ones report the line as an error.
 
+## Links
+
+`click t1 href "process-story.md#act-001" "Why this step"` opens a page from an event, an activity or a gateway.
+
+- One line for each element, anywhere in the diagram. The words at the end are a tooltip and can be left out.
+- The address is `https`, `http`, `mailto` or relative. Any other is left out with a warning.
+- Data, stores, notes, pools, lanes and groups have no links.
+- Link only to a page that exists. On the story page of `okhp3-sop-work-instructions`, the address of a step is its PNS id.
+- It needs a version of the plugin after 0.3.0. Earlier ones report the line as an error and draw nothing.
+
 ## Common mistakes
 
 | Mistake | Write instead |

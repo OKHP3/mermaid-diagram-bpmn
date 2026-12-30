@@ -35,12 +35,15 @@ export function getStyles(options: BpmnThemeOptions): string {
     if (paint.stroke) declarations.push(`stroke: ${inks[paint.stroke]}`, `stroke-width: ${paint.width ?? 1}`);
     if (paint.dash) declarations.push(`stroke-dasharray: ${paint.dash}`);
     if (paint.round) declarations.push('stroke-linecap: round', 'stroke-linejoin: round');
+    if (paint.hit) declarations.push('pointer-events: all');
     if (paint.opacity) declarations.push(`opacity: ${paint.opacity}`);
     if (/^bpmn-(text|title)/.test(name)) declarations.push(`font-family: ${name === 'bpmn-text-muted' ? monoFontFamily : fontFamily}`);
     return `    .${name} { ${declarations.join('; ')}; }`;
   });
   return `
 ${rules.join('\n')}
+    a.bpmn-link { cursor: pointer; }
+    a.bpmn-link text { text-decoration: underline; }
     .bpmn-task-hover { fill: ${options.primaryColor}; fill-opacity: 0.12; stroke: ${options.primaryColor}; stroke-width: 2; pointer-events: none; }
     .bpmn-task-accent { fill: none; stroke: ${options.primaryColor}; stroke-width: 2.4; pointer-events: none; }
   `;
