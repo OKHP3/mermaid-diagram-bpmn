@@ -20,6 +20,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **A command that checks a folder of diagrams.** `npx @okhp3/mermaid-diagram-bpmn docs` reads every process diagram
   in Markdown and Mermaid files, and reports errors, warnings and levels that disagree with the file and the line. It
   exits with 1 when there is something to fix, so a pull request can wait for it.
+- **Example `16-chocolate-chip-cookies.mmd`**: buy, bake, share and eat, as four phases that each open three more times.
+  Steps with a link come from a published recipe. The new guide page `cookies.md` gives the recipe and its source.
 
 ### Fixed
 

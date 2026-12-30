@@ -349,3 +349,15 @@ Order arrives ╰──────[+]───────╯    ╰───�
                                                                         Order declined
 "
 `;
+
+exports[`drawing in character cells > 16-chocolate-chip-cookies.mmd 1`] = `
+"
+                                                      Chocolate chip cookies
+                       ┌─────────────────────────────────────────────────────────────── no ───────────────┐
+                       ▼                                                                                  │
+                ╭─────────────╮    ╭──────────────────╮    ╭─────────────╮    ╭───────────────────╮       /
+      ( )──────►│ Procure the ├───►│ Make the cookies ├───►│ Distribute  ├───►│ Enjoy the cookies ├─────►<X>─ yes ─────►(●)
+Craving strikes │ ingredients │    ╰───────[+]────────╯    │ the cookies │    ╰────────[+]────────╯ Craving gone? Only crumbs left
+                ╰─────[+]─────╯                            ╰─────[+]─────╯
+"
+`;

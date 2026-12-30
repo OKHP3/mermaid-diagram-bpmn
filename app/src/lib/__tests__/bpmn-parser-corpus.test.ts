@@ -190,6 +190,20 @@ describe('corpus: 15-order-to-cash.mmd', () => {
   });
 });
 
+describe('corpus: 16-chocolate-chip-cookies.mmd', () => {
+  const db = parse(loadExample('16-chocolate-chip-cookies.mmd'));
+
+  it('starts with the four phases, all folded', () => {
+    expect([...db.getViews().keys()].sort()).toEqual(db.getNodes().filter(node => node.expanded).map(node => node.id).sort());
+    expect(fold(db).getNodes().map(node => node.id)).toEqual(['o1', 'buy', 'make', 'share', 'enjoy', 'o2', 'o3']);
+  });
+
+  it.each(['buy', 'make', 'share', 'enjoy'])('opens three times inside %s', phase => {
+    expect(foldLevels(db)).toBe(3);
+    expect(foldLevels(db, phase)).toBe(2);
+  });
+});
+
 describe('corpus: non-purchase real-world examples', () => {
   it.each([
     ['06-cross-pool-collaboration.mmd', 'Cross-Pool Vendor Collaboration', 2],

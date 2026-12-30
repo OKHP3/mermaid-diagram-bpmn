@@ -64,6 +64,7 @@ flowchart TD
 | [Short requests for an agent](agents.md#start-with-the-files) | You want a specific result without writing a detailed prompt |
 | [Writing diagrams](writing-diagrams.md) | You need the syntax, with a picture for every construct |
 | [One map, every reader](levels.md) | Executives, supervisors and clerks need the same process at different levels, or you use L0 to L6 |
+| [Chocolate chip cookies](cookies.md) | You want to practice opening levels on a process that everybody knows |
 | [Embedding the plugin](embedding.md) | You render Mermaid in your own page, site generator or script |
 | [Capturing a process](process-capture.md) | You want a process record that people have reviewed, with the diagram as one of its outputs |
 | [Agent reference](agents.md) | You are an agent, or you want to hand this work to one with a short instruction |

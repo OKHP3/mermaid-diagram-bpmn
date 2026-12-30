@@ -173,7 +173,7 @@ describe('nothing is lost in silence', () => {
       ...issues.map(issue => issue.line),
       ...Object.values(model(db)).flat().map(entry => entry.sourceLine),
       ...tokens.filter(token => ['comment', 'brace', 'text'].includes(token.kind)).map(token => lineOf(token.start)),
-      ...spans.filter(span => span.type === 'view').map(span => lineOf(span.start)),
+      ...spans.filter(span => span.type === 'view' || span.type === 'click').map(span => lineOf(span.start)),
     ]);
     return lines.filter((line, i) => line.trim() && !/^\s*(bpmn-beta|title|accTitle|accDescr)/.test(line) && !known.has(i + 1));
   }
