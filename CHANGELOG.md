@@ -9,6 +9,17 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
+### Added
+
+- **The story behind a step** (DEC-036). A process record can keep what people told you about why a step is the way it
+  is, under `step_stories`: the story, the step, the role that told it, the date, and whether it may be quoted or only
+  summarized. The validator refuses a story without that permission.
+- **A story page.** `generate-story-page.mjs` in `okhp3-sop-work-instructions` writes one Markdown page with the numbered
+  steps and, for each step, its rules, checks, exceptions and stories. Each step keeps its address on the page when
+  others are added or moved. [An example](skills/okhp3-sop-work-instructions/assets/fixtures/process-story-example.md).
+- The interview skill says how to ask for the story and for permission to share it.
+- An exception path can name the step where it comes up, with `activity_id`.
+
 ---
 
 ## [0.3.0] - 2026-12-29

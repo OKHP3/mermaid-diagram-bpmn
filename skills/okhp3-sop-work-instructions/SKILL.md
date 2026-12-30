@@ -2,11 +2,11 @@
 name: okhp3-sop-work-instructions
 description: "Generate Standard Operating Procedures (SOPs) and work instructions from a validated PNS. Use this skill when the user needs to produce a human-readable procedure document from a process narrative; when they ask to write an SOP, create work instructions, generate a procedure, or produce an ISO 9001-compliant process document. The generated SOP follows ISO 9001 §4.4.2 documented information requirements and embeds its own RACI summary — use okhp3-raci-governance-matrix instead only when a standalone, wider-audience RACI document is needed. Produces sop.md and optional work-instructions.md for each role."
 license: "MIT"
-compatibility: "Drafting and reviewing the SOP needs no special runtime. scripts/generate-sop.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, assemble sop.md and work-instructions.md by hand from the PNS following the nine-section structure in references/sop-structure-rules.md and say so in your output rather than presenting the result as machine-generated."
+compatibility: "Drafting and reviewing the SOP needs no special runtime. scripts/generate-sop.mjs and scripts/generate-story-page.mjs need a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, assemble sop.md and work-instructions.md by hand from the PNS following the nine-section structure in references/sop-structure-rules.md and say so in your output rather than presenting the result as machine-generated."
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.3.0"
+  version: "0.4.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "SOPs and role-specific work instructions derived from a validated process narrative."
@@ -15,7 +15,7 @@ metadata:
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-documentation"
   standards_refs: "ISO 9001:2015 §4.4.2 (Documented information); ISO 9001:2015 §7.5 (Documented information); BABOK v3 §10.45 (Use Cases and Scenarios); BPM CBOK v4 §9 (Process Documentation)"
-  produces: sop.md, work-instructions.md
+  produces: sop.md, work-instructions.md, process-story.md
   consumes: pns.yaml
   depends_on: "okhp3-process-narrative-authoring"
   tags: "SOP, work-instructions, documented-information, ISO9001, procedure, process-document, work-instruction"
@@ -42,6 +42,7 @@ Generate a Standard Operating Procedure (SOP) and role-specific work instruction
 - User needs a document that practitioners can follow step-by-step
 - Organisation requires ISO 9001 §4.4.2 documented information
 - User wants role-specific work instructions for each lane in the RACI
+- User wants one page that says why each step is done the way it is, for people new to the process
 
 ## When NOT to use this skill
 
@@ -117,6 +118,20 @@ When work-instructions.md is requested, pass `--work-instructions work-instructi
 
 ---
 
+## The Story Page
+
+An SOP says what to do. The story page says what lies behind each step, in one place: who does it, the decision, the rules, the checks, what can go wrong, and what people told about why it is done this way (`step_stories[]`).
+
+`node scripts/generate-story-page.mjs pns.yaml --picture process.svg > process-story.md`
+
+- The page opens with the drawing, if `--picture` names one, then the numbered steps. Each step links to its own section.
+- The address of a section is the step's id, such as `#act-003`, and never its number. Links from a diagram, a ticket or another page still work after a step is added.
+- A story is shown as a quote only with `permission: quote`. With `permission: summary` it carries no quotation marks. Any other story is left out with a warning.
+- A step without a story says so. That is a question for the next interview, never a gap to fill in. Do not write a story that nobody told.
+- A record that is not yet validated says so at the top of its page.
+
+---
+
 ## Generation Workflow
 
 `node scripts/generate-sop.mjs pns.yaml --work-instructions work-instructions.md > sop.md` reads the PNS and:
@@ -134,7 +149,7 @@ When work-instructions.md is requested, pass `--work-instructions work-instructi
 
 ## Handoff Instruction
 
-Pass sop.md and work-instructions.md to `okhp3-publication-handoff-packaging` for bundle assembly.
+Pass sop.md, work-instructions.md and process-story.md, if there is one, to `okhp3-publication-handoff-packaging` for bundle assembly.
 
 ---
 
@@ -158,10 +173,12 @@ Load on demand:
 ## Scripts
 
 - `scripts/generate-sop.mjs`: generates sop.md and work-instructions.md from PNS YAML
+- `scripts/generate-story-page.mjs`: generates process-story.md from PNS YAML
 
 ## Assets
 
 - `assets/fixtures/sop-example.yaml`: canonical SOP metadata fixture for purchase-approval process
+- `assets/fixtures/process-story-example.md`: the story page of the purchase-approval process, as the script writes it
 
 ## Evaluation and release status
 
@@ -170,6 +187,8 @@ This package has no evaluation file yet, and none of the five root-level `evals/
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a discovery-time boundary clarifying the relationship between this skill's embedded RACI summary and the standalone `okhp3-raci-governance-matrix` document. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
 Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read), and the command line now reads the whole file; the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. Decisions appear with their outcomes and where each leads, and `--work-instructions` writes the role-specific file. Definitions and Related Documents are written too. A step where branches meet again no longer carries a condition, outcomes can end the procedure, and open questions are listed. Classified minor per the versioning table.
+
+Version 0.4.0 adds the story page (`generate-story-page.mjs`). `tests/story-page.test.mjs` checks it. The SOP and work instructions of an existing record do not change. Classified minor per the versioning table.
 
 ---
 

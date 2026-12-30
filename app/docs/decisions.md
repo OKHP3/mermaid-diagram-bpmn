@@ -506,3 +506,28 @@ Written from the same text, it cannot.
 author's `accDescr`, because a whole process is too long for it.
 
 **Consequence:** a new kind of element or flow is not done until it has its phrase.
+
+---
+
+## DEC-036: The record keeps the story behind a step
+
+**Status:** Accepted (2026-12-29)
+
+A process record can hold what people told about why a step is the way it is, in the optional section `step_stories`.
+`generate-story-page.mjs` writes a page that shows each step with its rules, checks, exceptions and stories.
+
+**Rationale:** A diagram shows what happens. Rules, controls and owners can be written down beside it, and process
+suites do that. Why a step is the way it is usually lives in the head of the person who does it. The skills already
+interview that person, but the record had no place for the answer: a rule's `rationale` was a policy number.
+
+1. **In the record, not in the diagram.** The diagram text stays short and readable. The step's id joins the two.
+2. **A role, a date and a permission, or no story.** `quote` passes on the words and `summary` a summary the teller
+   agreed to. Anything else is an error, and the page leaves it out. A story without permission belongs in the
+   interview notes, because the record is passed on.
+3. **Optional and unscored.** Old records stay valid and keep their score. Points for stories would invite made-up ones.
+4. **A step without a story says so.** The gap is the next question to ask.
+5. **The address of a step is its id.** `#act-003` still leads to the same step when it becomes step 5.
+6. **Text is shown as it was written.** Nothing in a record is read as Markdown or HTML on the page.
+
+**Left out:** links from the shapes of a diagram and from its numbered steps to this page. They need a new statement in
+the language, and come after 0.3.0. The version comparison does not compare stories.

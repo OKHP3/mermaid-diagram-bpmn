@@ -6,7 +6,7 @@ metadata:
   compatibility: "Facilitation and note-taking need no special runtime. scripts/generate-question-plan.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, build the question plan by hand from the PIR gaps using the technique tables in references/babok-elicitation-techniques.md and say so in your output rather than presenting the result as machine-generated."
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.6.0"
+  version: "0.7.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Interview and workshop plans for checking role responsibilities and filling gaps in an existing process intake."
@@ -147,6 +147,16 @@ keep the field reference and ask for the ID instead of assigning one.
 6. **Close with open invitation**: *"Is there anything else you think I should know to document this correctly?"*
 7. **Write up within 24 hours**: update the PIR before memory fades
 
+### Keep the story behind a step
+
+The rule says what to do. The story says why anyone does it that way, and it leaves with the person who knows it. Ask for it where a step surprises you, or where the reason given is only a policy number:
+
+> What led to doing this step this way? Was it ever different?
+
+Read the answer back, then ask for permission: *"May I pass on these words with your role beside them, may I pass on a summary, or should it stay between us?"* On a small team a role can point to one person, so say so before they choose.
+
+With a yes, note the step ID, the role, the date and the choice (`quote` or `summary`). `okhp3-process-narrative-authoring` records these under `step_stories`. Without one, the story stays in the interview notes. If two people tell it differently, keep both.
+
 ---
 
 ## Elicitation Notes Template
@@ -206,6 +216,8 @@ Version 0.4.0 adds optional `--role` and `--owner` selections. Running the comma
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a discovery-time boundary against `okhp3-process-intake-and-scope` (the two skills' triggers overlap on "help me ask about this process"). Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
 Version 0.3.0: the command line reads the whole PIR. Before, it kept only the process ID and asked for everything again. The command line prints YAML and reads open questions written as plain strings. Classified minor per the versioning table.
+
+Version 0.7.0 adds how to ask for the story behind a step and for permission to share it. The question plan and its format are unchanged.
 
 ---
 

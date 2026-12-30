@@ -4,12 +4,12 @@
   "pluginVersion": "0.3.0",
   "mermaidVersionTarget": "13.0.0",
   "mermaidCompatRange": "^13.0.0",
-  "generatedDate": "2026-12-29",
+  "generatedDate": "2026-12-30",
   "evidenceTiers": [
     {
       "id": "playground-renders",
       "claim": "The playground draws every documented element",
-      "evidence": "1,801 unit and integration tests in 78 files passed on Linux on December 29, 2026",
+      "evidence": "1,802 unit and integration tests in 78 files passed on Linux on December 29, 2026",
       "tier": "confirmed"
     },
     {

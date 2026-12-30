@@ -6,7 +6,7 @@ compatibility: "Drafting and reviewing the narrative needs no special runtime. s
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.3.0"
+  version: "0.4.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Authoring a Process Narrative Specification from a completed intake and stakeholder register."
@@ -81,7 +81,7 @@ A step without a decision is followed by the next one listed. Where that is not 
 
 ### 6. exception_paths
 
-`{ id, description, trigger, handling, owner_role_id, escalation_path }`. `handling` is mandatory and non-empty.
+`{ id, description, trigger, handling, owner_role_id, escalation_path }`, and optionally `activity_id` for the step where it comes up. `handling` is mandatory and non-empty.
 
 ### 7. kpis
 
@@ -111,6 +111,10 @@ Minimum 4 of 6 fields populated (≥20 chars each): `change`, `need`, `solution`
 
 `{ pns_quality_score, ready_for_publication, ready_for_bpmn_modeling }`. Leave it as `{}`. `run-validation-suite.mjs --mark-validated` in `okhp3-process-validation-scoring` writes it, with `status: validated`, once everything passes. score-pns-quality.mjs only prints a score. Do not author it manually.
 
+### Optional: step_stories
+
+`{ id, activity_id, story, told_by_role_id, told_on, permission }`: what someone told you about why a step is the way it is. `permission` is `quote` or `summary`. Record a story only from a named source role that agreed to share it, never from a guess. See `references/pns-schema.md`.
+
 ---
 
 ### File shape
@@ -124,7 +128,7 @@ One YAML document with every section as a top-level key, beside `pns_version`, `
 | Rule | Severity | Description |
 |---|---|---|
 | V1 | error | Required top-level fields including `department`, valid status, ≥4 babok_core_concepts, 13 sections, all seven `process_box` fields populated, at least 3 activities with unique IDs and at least one role with a unique ID. An unresolved question marked `must_resolve_before_publish` is a warning here and blocks publication |
-| V2 | error | Every activity has non-empty description + actor_role_id; every business rule has non-empty source |
+| V2 | error | Every activity has non-empty description + actor_role_id; every business rule has non-empty source; every step story names its step, role, date and permission |
 | V3 | error | Every RACI entry has exactly one Accountable and at least one Responsible; every activity has one RACI entry; every activity and role that any section references exists |
 | V4 | warning | Activity descriptions containing semicolons, >200 chars, or starting with subordinate conjunctions |
 | V5 | error | Every KPI must have non-empty formula and data_source |
@@ -170,7 +174,7 @@ Execute in order:
 7. Define KPIs: at least one KPI with formula and data_source per core process objective
 8. Add controls: map applicable compliance standards to activities
 9. Anchor CCM: populate all 6 babok_core_concepts fields
-10. Record open questions: do not invent content. Mark the ones that must be answered before publication
+10. Record open questions: do not invent content. Mark the ones that must be answered before publication. Add the stories that people agreed to share to `step_stories`
 11. Validate: run `scripts/validate-pns.mjs`; fix all errors before continuing
 12. Score: run `scripts/score-pns-quality.mjs`; ensure score ≥75 before handoff
 
@@ -224,6 +228,7 @@ Version 0.2.1 corrects the eval description and the example PNS, which did not p
 
 Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read); the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. validate-pns.mjs also requires 3 activities, a department and references that exist. Outcomes may end the process with `next_activity: end`, activities may name what follows, and the scorer does not say ready while validate-pns.mjs fails. Classified minor per the versioning table.
 
+Version 0.4.0 adds the optional `step_stories` section and an optional `activity_id` on an exception path. validate-pns.mjs checks both. A record without them gives the same result as before. Classified minor per the versioning table.
 
 ---
 

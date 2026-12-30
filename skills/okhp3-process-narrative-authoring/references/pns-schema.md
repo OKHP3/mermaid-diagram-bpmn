@@ -58,6 +58,32 @@ apqc_pcf_mapping: ""       # APQC PCF category code (e.g. "4.1.1")
 
 V1 requires nonblank text for `trigger`, `criteria`, `resources`, `responsibilities` and `risks`. Both `inputs` and `outputs` must be nonempty lists. Give each input a `name` and `source` and each output a `name` and `consumer`. For compatibility, V1 also accepts a nonblank name alone, either as text or as a record with a `name` field. The quality score separately checks for sources and consumers.
 
+## Optional: The Story Behind a Step
+
+`step_stories` keeps what people told you about why a step is the way it is. A diagram cannot hold it, and a rule or its policy number does not say it.
+
+```yaml
+step_stories:
+  - id: story-001
+    activity_id: act-003
+    story: "Two orders over the limit went out on a verbal yes, and later nobody could say who had agreed."
+    told_by_role_id: role-finance-manager
+    told_on: "2026-05-08"
+    permission: quote
+```
+
+| Field | Meaning |
+|---|---|
+| `activity_id` | The step it belongs to. A step can have several stories, also ones that disagree. |
+| `story` | What was said. Leave out names and details that identify a person. |
+| `told_by_role_id` | The role of the teller, never the name. |
+| `told_on` | The date it was told, as YYYY-MM-DD. |
+| `permission` | `quote`: the teller agreed to have these words passed on. `summary`: the teller agreed to a summary, and `story` holds that summary, not their words. |
+
+Every field is required. A story that its teller has not agreed to share stays in the interview notes, not in this record, because the record is passed on. A small team can tell who is meant from a role alone, so ask with that in mind.
+
+The section is not one of the 13, adds no points to the score, and is never invented to fill a gap. `generate-story-page.mjs` in `okhp3-sop-work-instructions` writes the page that shows each step with its story.
+
 ## Questions That Block Publication
 
 Set `must_resolve_before_publish: true` on an open question that has to be answered before anyone relies on the process:
@@ -103,6 +129,10 @@ Every `decision_points[].activity_id` must reference a valid `activity_sequence.
 Every `exception_paths[].owner_role_id` must reference a valid `roles_and_raci.roles[].role_id`.
 
 Every `business_rules[].applies_to` must be `"all"` or reference a valid `activity_sequence.activities[].id`.
+
+`exception_paths[].activity_id` is optional. It names the step where the exception comes up, and must reference a valid `activity_sequence.activities[].id`.
+
+Every `step_stories[]` entry must reference a valid activity and a valid role.
 
 ## Quality Score Weights
 

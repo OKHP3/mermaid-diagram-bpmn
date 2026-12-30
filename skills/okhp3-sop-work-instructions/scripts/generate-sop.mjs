@@ -23,8 +23,8 @@ function table(headers, rows) {
 
 const listOf = (value) => (Array.isArray(value) ? value : []);
 
-/** The decisions, exceptions and names that both documents use. */
-function reader(pns) {
+/** The decisions, exceptions and names that the documents share. generate-story-page.mjs uses it too. */
+export function reader(pns) {
   const activities = listOf(pns.activity_sequence?.activities);
   const roles = listOf(pns.roles_and_raci?.roles);
   const roleName = (id) => roles.find(r => r.role_id === id)?.role_name || id || 'Unspecified';
