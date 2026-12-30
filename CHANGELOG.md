@@ -13,7 +13,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 - **One link for each reader.** The playground keeps the page and the level in its address, and **Share** copies them, so
   an executive, a supervisor and a clerk each open the same text where they need it. The guide has
-  [a map that leads to each of them](docs/guide/levels.md).
+  [a map that leads to each of them](docs/guide/levels.md), the levels from L0 to L6 with who reads each, and how
+  Signavio, Advaiya, Creately and APQC number them.
 - **A check that the levels agree.** The playground warns when a sub-process can end in different ways and the process
   around it goes on as if there were one (`OUTCOME_NOT_USED`), or when only some of those ends have a name
   (`OUTCOME_NOT_NAMED`). The npm package has no such advice, as before.

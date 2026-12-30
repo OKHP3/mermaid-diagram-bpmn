@@ -30,15 +30,40 @@ happens when credit is refused is in the process.
 
 ## Pick your level
 
-| Level | You are | Open |
-|---|---|---|
-| L0 and L1 | On the board, or an executive | The map above |
-| L2 | A director, or the owner of the process | [The five stages](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=15-order-to-cash&levels=0) |
-| L3 | A manager or supervisor | [Check credit, with a lane for each role](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=15-order-to-cash&page=credit&levels=0) |
-| L4 and L5 | The person who does the work, or trains others | [Review the account, as numbered steps](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=15-order-to-cash&page=review&levels=1&steps=1) |
-| L6 | A developer | [Get the total, down to the system calls](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=15-order-to-cash&page=total) |
+The level names the box, not the page: open an L2 box and you see its L3 boxes.
 
-Frameworks number the levels differently. Here a level names the box: open an L2 box and you see its L3 boxes.
+| Level | A box is | In the example | Who reads it | Open |
+|---|---|---|---|---|
+| L0 | The company's value chain | How a coffee roaster earns its money | Board, executives | The map above |
+| L1 | An end-to-end process | Order to cash | Executives, sponsor of the process | The map above |
+| L2 | A stage | Check credit | Executives, directors, owner of the process | [The five stages](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=15-order-to-cash&levels=0) |
+| L3 | A step in the workflow, in the lane of a role | Review the account | Managers, supervisors | [Check credit](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=15-order-to-cash&page=credit&levels=0) |
+| L4 | A step in one person's task | Add up what's overdue | The person who does it, trainers | [Review the account, as numbered steps](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=15-order-to-cash&page=review&levels=0&steps=1) |
+| L5 | A single action | Leave out disputed invoices | New hires, auditors | [Review the account, with its actions](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=15-order-to-cash&page=review&levels=1&steps=1) |
+| L6 | A system operation | Request open invoices from the ledger | Developers, integration teams | [Get the total](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=15-order-to-cash&page=total) |
+
+Go below L3 only where somebody will read it. A fold lets one branch go to L6 while its neighbors stop at L3.
+
+The numbers are for people. They are not part of the `bpmn-beta` text, because the nesting already says the level and a
+typed number would go stale.
+
+## How other frameworks number the same thing
+
+The three guides below agree on L1 to L3. They differ at the top, and from L4 down. APQC's framework starts one number
+higher.
+
+| This page | [Signavio](https://www.signavio.com/wiki/process-discovery/business-process-mapping-levels/) | [Advaiya](https://advaiya.com/insights/blogs/bpmn-process-levels-explained-a-practical-guide-to-l1-l5-modeling-for-enterprise-operations) | [Creately](https://creately.com/guides/business-process-mapping-levels/) | [APQC](https://www.apqc.org/sites/default/files/files/PCF%20Collateral/Understanding%20the%20PCF%20Elements%20%20-%20FINAL.pdf) |
+|---|---|---|---|---|
+| L0 | 0, value chain | Not numbered | Not numbered | 1, category |
+| L1 | 1, end-to-end process | L1, process landscape | 1, overview | 2, process group |
+| L2 | 2, subprocess | L2, high-level map | 2, process map | 3, process |
+| L3 | 3, detailed map | L3, BPMN flow | 3, workflow | 4, activity |
+| L4 | 4, work instructions | L4, procedure | 4, process detail | 5, task |
+| L5 | 5 to 7, where needed | L4, field by field | 5, work instructions | None |
+| L6 | 5 to 7, where needed | L5, technical execution | None | None |
+
+This is our reading of their pages in December 2026, not a mapping that they publish. The APQC column is the loosest. It
+sorts work by function, so an end-to-end process such as order to cash cuts across its categories.
 
 ## Make one for your process
 
