@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T09:24:16.872Z",
+  "generatedAt": "2026-12-30T09:21:14.542Z",
   "complete": true,
   "errors": [],
   "inventory": {
@@ -242,8 +242,8 @@
         "name": "@okhp3/mermaid-diagram-bpmn",
         "path": "fixtures/plugin-smoke/package.json",
         "field": "dependencies",
-        "declared": "file:okhp3-mermaid-diagram-bpmn-0.2.0.tgz",
-        "effective": "file:okhp3-mermaid-diagram-bpmn-0.2.0.tgz",
+        "declared": "file:okhp3-mermaid-diagram-bpmn-0.3.0.tgz",
+        "effective": "file:okhp3-mermaid-diagram-bpmn-0.3.0.tgz",
         "resolved": null,
         "kind": "local artifact"
       },
@@ -369,7 +369,7 @@
       {
         "path": "lib/bpmn-plugin/package.json",
         "name": "@okhp3/mermaid-diagram-bpmn",
-        "version": "0.2.0"
+        "version": "0.3.0"
       },
       {
         "path": "package.json",
@@ -439,7 +439,7 @@
       {
         "path": "skills/okhp3-process-version-comparison/package.json",
         "name": "@bp-skill/okhp3-process-version-comparison",
-        "version": "0.1.0"
+        "version": "0.1.1"
       },
       {
         "path": "skills/okhp3-publication-handoff-packaging/package.json",
@@ -504,7 +504,7 @@
         "7.29.20"
       ],
       "@isaacs/nonrecursive-glob-match": [
-        "1.1.13"
+        "1.1.14"
       ],
       "@jridgewell/gen-mapping": [
         "0.3.13"
@@ -1015,13 +1015,13 @@
       ],
       "magic-string": [
         "0.30.21",
-        "1.5.3"
+        "1.5.4"
       ],
       "mermaid": [
         "13.0.0"
       ],
       "minimatch": [
-        "11.0.28"
+        "11.0.30"
       ],
       "modern-screenshot": [
         "4.7.0"
@@ -1265,7 +1265,7 @@
       "picomatch@>=4.0.0 <4.0.4": ">=4.0.4",
       "postcss@<8.5.10": ">=8.5.10",
       "brace-expansion": "5.1.6",
-      "minimatch": "11.0.28",
+      "minimatch": "11.0.30",
       "postcss-selector-parser": "6.1.6",
       "source-map-js": "1.3.0",
       "happy-dom>ws": "8.23.4"
@@ -1489,6 +1489,7 @@
       ".agents/skills/okhp3-thread-extract-chatgpt/scripts/validate_package.py",
       ".agents/skills/okhp3-thread-extract-claude/scripts/create_thread_extract.py",
       ".agents/skills/okhp3-thread-extract-claude/scripts/validate_package.py",
+      "scripts/verify-mermaid-sources.py",
       "skills/okhp3-skill-promotion/scripts/sync_skill_mirror.py",
       "skills/okhp3-skill-promotion/tests/test_sync_skill_mirror.py"
     ],
@@ -1706,15 +1707,15 @@
       "source": "https://registry.npmjs.org/%40babel%2Ftypes"
     },
     "@isaacs/nonrecursive-glob-match": {
-      "latest": "1.1.13",
-      "latestTag": "1.1.13",
-      "published": "2026-12-25T17:58:56.614Z",
+      "latest": "1.1.14",
+      "latestTag": "1.1.14",
+      "published": "2026-12-28T22:05:14.095Z",
       "engines": {},
       "stableByMajor": {
-        "1": "1.1.13"
+        "1": "1.1.14"
       },
       "matureByMajor": {
-        "1": "1.1.13"
+        "1": "1.1.14"
       },
       "source": "https://registry.npmjs.org/%40isaacs%2Fnonrecursive-glob-match"
     },
@@ -2347,15 +2348,15 @@
       "source": "https://registry.npmjs.org/%40mermaid-js%2Fshared"
     },
     "@oxc-project/types": {
-      "latest": "0.164.0",
-      "latestTag": "0.164.0",
-      "published": "2026-12-21T18:33:06.794Z",
+      "latest": "0.165.1",
+      "latestTag": "0.165.1",
+      "published": "2026-12-28T11:42:43.139Z",
       "engines": {},
       "stableByMajor": {
-        "0": "0.164.0"
+        "0": "0.165.1"
       },
       "matureByMajor": {
-        "0": "0.164.0"
+        "0": "0.165.1"
       },
       "source": "https://registry.npmjs.org/%40oxc-project%2Ftypes"
     },
@@ -4892,13 +4893,13 @@
       "source": "https://registry.npmjs.org/lightningcss-win32-x64-msvc"
     },
     "lucide-react": {
-      "latest": "1.96.0",
-      "latestTag": "1.96.0",
-      "published": "2026-12-23T06:14:59.177Z",
+      "latest": "1.97.0",
+      "latestTag": "1.97.0",
+      "published": "2026-12-30T06:18:12.904Z",
       "engines": {},
       "stableByMajor": {
         "0": "0.577.0",
-        "1": "1.96.0"
+        "1": "1.97.0"
       },
       "matureByMajor": {
         "0": "0.577.0",
@@ -4920,17 +4921,17 @@
       "source": "https://registry.npmjs.org/lz-string"
     },
     "magic-string": {
-      "latest": "1.5.3",
-      "latestTag": "1.5.3",
-      "published": "2026-12-23T03:30:21.298Z",
+      "latest": "1.5.4",
+      "latestTag": "1.5.4",
+      "published": "2026-12-29T02:13:55.696Z",
       "engines": {},
       "stableByMajor": {
         "0": "0.30.21",
-        "1": "1.5.3"
+        "1": "1.5.4"
       },
       "matureByMajor": {
         "0": "0.30.21",
-        "1": "1.5.3"
+        "1": "1.5.4"
       },
       "source": "https://registry.npmjs.org/magic-string"
     },
@@ -4966,9 +4967,9 @@
       "source": "https://registry.npmjs.org/mermaid"
     },
     "minimatch": {
-      "latest": "11.0.28",
-      "latestTag": "11.0.28",
-      "published": "2026-12-27T01:10:13.768Z",
+      "latest": "11.0.31",
+      "latestTag": "11.0.31",
+      "published": "2026-12-29T16:50:31.954Z",
       "engines": {
         "node": "20 || >=22"
       },
@@ -4981,7 +4982,7 @@
         "8": "8.0.7",
         "9": "9.0.9",
         "10": "10.2.6",
-        "11": "11.0.28"
+        "11": "11.0.31"
       },
       "matureByMajor": {
         "3": "3.1.5",
@@ -4992,7 +4993,7 @@
         "8": "8.0.7",
         "9": "9.0.9",
         "10": "10.2.6",
-        "11": "11.0.28"
+        "11": "11.0.30"
       },
       "source": "https://registry.npmjs.org/minimatch"
     },
@@ -5949,7 +5950,7 @@
         "4": "4.0.0",
         "5": "5.0.0",
         "6": "6.0.0",
-        "7": "7.0.0"
+        "7": "7.0.1"
       },
       "source": "https://registry.npmjs.org/whatwg-mimetype"
     },
@@ -6103,7 +6104,7 @@
     "selectedLine": "3.11.18",
     "source": "https://www.python.org/downloads/"
   },
-  "sourceCommit": "b5cc70a57987e3a31feefee9dc3abf54e825c7fc",
+  "sourceCommit": "66e94c608e9acf30c83c9260b274d73ef8a0a82b",
   "auditNode": "v26.15.1",
   "sourceDirty": true
 }
