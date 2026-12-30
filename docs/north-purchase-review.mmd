@@ -1,0 +1,22 @@
+bpmn-beta
+accTitle: North purchase review
+accDescr: A returned request goes back to the requester for resubmission. Approval leads to a notice.
+
+%% Synthetic route projection of proc-purchase-review, version 1.0.
+%% act-001 = submit, act-003 = review, dec-003 = decision, act-009 = notify.
+pool north "North" {
+  lane author "Requester" {
+    start begin "Request ready"
+    task:user submit "Submit the purchase request"
+  }
+  lane reviewer "Manager" {
+    task:user review "Review the purchase request"
+    xor decision "Approve the request?"
+    task:user notify "Notify the requester"
+    end done "Notice sent"
+  }
+  begin --> submit --> review --> decision
+  decision --> notify: "Approve"
+  decision --> submit: "Return"
+  notify --> done
+}
