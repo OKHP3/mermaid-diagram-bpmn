@@ -7,11 +7,11 @@ behind it. The company is made up.
 ```mermaid
 flowchart LR
   accTitle: How a made-up coffee roaster earns its money
-  accDescr: Win the customer leads into order to cash, which has five stages. Buy green coffee leads into the shipping stage. Each stage opens its own process.
+  accDescr: Win the customer and buy green coffee lead into order to cash, which has five stages. Each stage opens its own process.
 
   subgraph L0["L0: how a coffee roaster earns its money"]
-    win["Win the customer"]:::later --> take
-    buy["Buy green coffee"]:::later --> ship
+    win["Win the customer"]:::later --> L1
+    buy["Buy green coffee"]:::later --> L1
     subgraph L1["L1: order to cash"]
       take["Take the order"] --> credit["Check credit"] --> ship["Ship the order"] --> bill["Send the invoice"] --> collect["Collect the payment"]
     end
