@@ -213,7 +213,7 @@ export default function UserGuide() {
         <dl>
           <dt>Edit later</dt><dd><strong>.mmd</strong> saves source. Paste the file’s text into <strong>Source</strong> to reopen it. <strong>Recover saved work</strong> offers local copies when browser storage is available.</dd>
           <dt>Send a picture</dt><dd><strong>SVG</strong> saves the drawing. <strong>Text</strong> copies a drawing for chat or a terminal. Use either when the reader’s Mermaid host lacks the BPMN plugin.</dd>
-          <dt>Share a link</dt><dd><strong>Share</strong> includes diagram source in the URL. Workbench edits can also put source in browser history. Remove sensitive details first. See <Link href="/privacy">Privacy</Link>.</dd>
+          <dt>Share a link</dt><dd><strong>Share</strong> includes diagram source in the URL. The link opens at the page and level you are looking at, so <a href={`${docs}/levels.md`}>each reader can have one</a>. Workbench edits can also put source in browser history. Remove sensitive details first. See <Link href="/privacy">Privacy</Link>.</dd>
           <dt>Keep evidence</dt><dd>Download the intake bundle for the brief and diagram. Save the complete session separately for passages and reviews. Keep these files private.</dd>
         </dl>
       </section>
