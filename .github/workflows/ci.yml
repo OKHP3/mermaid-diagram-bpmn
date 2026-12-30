@@ -122,6 +122,9 @@ jobs:
       - name: Build plugin package
         run: pnpm --filter @okhp3/mermaid-diagram-bpmn run build
 
+      - name: Check the diagrams in the docs and examples, with their levels
+        run: node lib/bpmn-plugin/dist/check.mjs README.md docs app/docs app/examples lib/bpmn-plugin/README.md skills
+
       - name: Plugin pack dry-run (verify published file list)
         run: pnpm --filter @okhp3/mermaid-diagram-bpmn run pack:dry-run
 

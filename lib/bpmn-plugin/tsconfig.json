@@ -6,6 +6,9 @@
   ],
   "compilerOptions": {
     "noEmit": true,
+    "types": [
+      "node"
+    ],
     "lib": [
       "esnext",
       "dom"

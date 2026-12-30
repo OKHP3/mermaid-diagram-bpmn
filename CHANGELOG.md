@@ -9,6 +9,12 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
+### Added
+
+- **A command that checks a folder of diagrams.** `npx @okhp3/mermaid-diagram-bpmn docs` reads every `bpmn-beta` diagram
+  in Markdown and Mermaid files, and reports errors, warnings and levels that disagree with the file and the line. It
+  exits with 1 when there is something to fix, so a pull request can wait for it.
+
 ### Fixed
 
 - **Opening and saving BPMN 2.0 files** with `bpmn-exchange.mjs`, in `okhp3-visual-process-modeling`. The npm package
