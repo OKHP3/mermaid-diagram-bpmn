@@ -13,6 +13,7 @@ import example12 from '../../examples/12-payment-retry.mmd?raw';
 import example13 from '../../examples/13-event-based-gateway.mmd?raw';
 import example14 from '../../examples/14-refund-agent.mmd?raw';
 import example15 from '../../examples/15-order-to-cash.mmd?raw';
+import example16 from '../../examples/16-chocolate-chip-cookies.mmd?raw';
 
 export interface BpmnExample {
   id: string;
@@ -111,6 +112,12 @@ export const BPMN_EXAMPLES: BpmnExample[] = [
     name: 'Order to cash, level by level',
     description: 'Five stages that open into workflows with lanes, and one task that opens down to the system calls. Pick a page under Show.',
     source: example15,
+  },
+  {
+    id: '16-chocolate-chip-cookies',
+    name: 'Chocolate chip cookies, level by level',
+    description: 'Buy, bake, share and eat. Each of the four phases opens three more times, down to single actions. Steps with a link come from a published recipe.',
+    source: example16,
   },
 ];
 
