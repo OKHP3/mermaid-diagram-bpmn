@@ -69,7 +69,7 @@ const EVIDENCE_TIERS = [
     id: 'e2e-browser',
     claim: 'Mermaid 13 browser checks on Linux',
     evidence:
-      '171 Chromium, 142 Firefox and 142 WebKit cases passed on December 29, 2026. Windows and macOS browsers have not been tested',
+      '177 Chromium, 147 Firefox and 147 WebKit cases passed on December 30, 2026. Windows and macOS browsers have not been tested',
     tier: 'browser-verified',
   },
   {

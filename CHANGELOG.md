@@ -39,7 +39,8 @@ draw the same, with a warning, for as long as they reach this plugin.
   - The report names a process whose name is found only on a step.
   - A second default path out of one step is named in the report. It became an ordinary path in silence.
   - An id in the file that is a keyword of the language, such as `start`, is written as a new one.
-  - A description or a note written with formatting, such as HTML paragraphs, keeps its words. They were lost in silence.
+  - A description or a note written with formatting, such as HTML paragraphs, keeps its words, with a space
+    between table cells. They were lost in silence.
 
 ### Changed
 
