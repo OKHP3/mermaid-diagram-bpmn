@@ -34,7 +34,7 @@ the input it needs and the result to check. Both are indexed in
 
 ## Current status
 
-**Version 0.2.0 is on npm. It needs Mermaid 13.** Use 0.1.1 only with Mermaid 12.4.1 or earlier. The peer dependency declared by 0.1.1 allows Mermaid 13, but rendering fails with `plugin.parse is not a function`. If you see that error on Mermaid 13, upgrade the plugin to 0.2.0 or later.
+**Version 0.3.0 is on npm. It needs Mermaid 13.** Use 0.1.1 only with Mermaid 12.4.1 or earlier. The peer dependency declared by 0.1.1 allows Mermaid 13, but rendering fails with `plugin.parse is not a function`. If you see that error on Mermaid 13, upgrade the plugin to 0.2.0 or later.
 
 | Area | Status |
 |---|---|
@@ -45,7 +45,7 @@ the input it needs and the result to check. Both are indexed in
 | Output | SVG in the host theme, and the same process drawn in text characters |
 | Loading | `registerPlugins`, lazy entry, script tag, `mermaid render --plugin` |
 | Editors | Errors, hover, rename, completion and outline through Mermaid's language server, with plugins allowed |
-| npm | 0.2.0 for Mermaid 13. 0.1.1 for Mermaid 12.4.1 and earlier |
+| npm | 0.3.0 for Mermaid 13. 0.1.1 for Mermaid 12.4.1 and earlier |
 | Upstream Mermaid | Not decided. See [#9252](https://github.com/mermaid-js/mermaid/issues/9252) |
 
 It is not a BPMN engine. The plugin does not read or write BPMN XML. The [visual modeling skill](skills/okhp3-visual-process-modeling/references/bpmn-file-exchange.md) converts between the text and `.bpmn` files of other tools. The [maturity baseline of 2026-08-22](docs/maturity-evidence-baseline-2026-08-22.md) records an earlier version; it does not show external adoption.

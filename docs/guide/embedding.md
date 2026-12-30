@@ -8,7 +8,7 @@ adds the diagram.
 
 | You have | Use | Status |
 |---|---|---|
-| Mermaid 13.0.0 | `@okhp3/mermaid-diagram-bpmn@0.2.0` from npm | Published. The examples on this page use this version. |
+| Mermaid 13.0.0 | `@okhp3/mermaid-diagram-bpmn@0.3.0` from npm | Published. The examples on this page use this version. |
 | Mermaid 12.4.1 | `@okhp3/mermaid-diagram-bpmn@0.1.1` from npm | Published. Older API and older layout. |
 
 The [levels of detail example](writing-diagrams.md#levels-of-detail) needs plugin
@@ -42,7 +42,7 @@ worker.
 ## Install
 
 ```sh
-npm install --save-exact mermaid@13.0.0 @okhp3/mermaid-diagram-bpmn@0.2.0
+npm install --save-exact mermaid@13.0.0 @okhp3/mermaid-diagram-bpmn@0.3.0
 ```
 
 ## Draw every diagram on a page

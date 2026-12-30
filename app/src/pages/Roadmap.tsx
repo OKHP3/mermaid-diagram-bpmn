@@ -239,7 +239,7 @@ const CONTRIBUTION_STEPS: { n: string; title: string; body: React.ReactNode; sta
     status: "done",
     body: (
       <>
-        Plugin 0.2.0 is on npm for Mermaid 13. Use 0.1.1 only with Mermaid 12.4.1 or earlier.{" "}
+        Plugin 0.3.0 is on npm for Mermaid 13. Use 0.1.1 only with Mermaid 12.4.1 or earlier.{" "}
         <span className="text-muted-foreground">
           Evidence:{" "}
           <Link href="/mermaid-host-demo" className="text-primary hover:underline underline-offset-2">
@@ -332,7 +332,7 @@ const READINESS_STEPS: ReadinessStep[] = [
   {
     icon: Puzzle,
     title: "Mermaid plugin API",
-    current: "The plugin draws SVG and process text on Mermaid 13. Version 0.2.0 is on npm. Version 0.1.1 uses the legacy API and fails on Mermaid 13.",
+    current: "The plugin draws SVG and process text on Mermaid 13. Version 0.3.0 is on npm. Version 0.1.1 uses the legacy API and fails on Mermaid 13.",
     target: "Upstream core inclusion — formal PR to mermaid-js/mermaid proposing bpmn-beta as a native diagram type (V1.0 target).",
     status: "done",
   },

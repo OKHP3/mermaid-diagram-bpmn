@@ -40,7 +40,7 @@ const PATH_CARDS = [
     heading: "Add BPMN to your Mermaid setup",
     body: "Register bpmn-beta as an external plugin. BPMN shapes, gateways, and pools render alongside your existing flowcharts and sequence diagrams.",
     cta: { label: "See the Plugin Demo", href: "/mermaid-host-demo", testId: "button-plugin-demo" },
-    limitation: "External plugin, not core Mermaid. Version 0.2.0 needs Mermaid 13. For Mermaid 12.4.1, use 0.1.1.",
+    limitation: "External plugin, not core Mermaid. Version 0.3.0 needs Mermaid 13. For Mermaid 12.4.1, use 0.1.1.",
     testId: "path-card-plugin",
   },
   {
