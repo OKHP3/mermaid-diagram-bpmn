@@ -23,6 +23,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   - The report names a process whose name is found only on a step.
   - A second default path out of one step is named in the report. It became an ordinary path in silence.
   - An id in the file that is a keyword of the language, such as `start`, is written as a new one.
+  - A description or a note written with formatting, such as HTML paragraphs, keeps its words. They were lost in silence.
 
 ### Changed
 

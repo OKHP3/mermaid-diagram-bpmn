@@ -11,7 +11,7 @@ import { EVENT_TRIGGERS, KEYWORDS, WORD_PATTERN } from '../bpmn-parser';
 import type { EventTrigger } from '../bpmn-db';
 import { analyze } from '../bpmn-analyze';
 import type { XmlElement } from './xml';
-import { parseXml } from './xml';
+import { allText, parseXml } from './xml';
 
 export type IdStyle = 'auto' | 'short' | 'keep';
 export interface ImportOptions {
@@ -132,6 +132,9 @@ const DEFAULTS: Readonly<Record<string, readonly string[]>> = {
   method: ['##Compensate'],
   ordering: ['Parallel'],
 };
+const hasPicture = (el: XmlElement): boolean =>
+  el.children.some(child => /^(img|svg|object)$/i.test(child.name) || hasPicture(child));
+
 /** Read as part of something else, or saying what other parts already say. */
 const QUIET = new Set([
   'id',
@@ -759,7 +762,8 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
       if (!MODEL.test(item.ns)) continue;
       if (item.name === 'textAnnotation') {
         use(item);
-        const text = use(kid(item, 'text'))?.text ?? item.attrs.get('text') ?? '';
+        const written = use(kid(item, 'text'));
+        const text = written ? allText(written) : (item.attrs.get('text') ?? '');
         if (drawing && !shapeOf(item)) {
           lose('note-not-drawn', 'left-out', 'notes that the original does not draw', item, text.trim());
           continue;
@@ -1405,17 +1409,23 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
         continue;
       }
       const holder = child.attrs.has('id') && child.name !== 'documentation' ? child : el;
-      if (child.name === 'documentation') {
-        if (!child.text.trim()) continue;
-        documentation.push({ id: el.attrs.get('id'), name: nameOf(el) || undefined, text: child.text.trim() });
-      } else if (!child.children.length && !child.attrs.size && !child.text.trim()) continue;
-      const what = Object.hasOwn(LEFT_OUT, child.name) ? LEFT_OUT[child.name] : `"${child.name}" elements`;
+      const description = child.name === 'documentation' ? allText(child) : undefined;
+      if (description === '' && !hasPicture(child)) continue;
+      if (description) documentation.push({ id: el.attrs.get('id'), name: nameOf(el) || undefined, text: description });
+      else if (!child.children.length && !child.attrs.size && !child.text.trim()) continue;
+      const what =
+        description === ''
+          ? 'pictures in descriptions'
+          : Object.hasOwn(LEFT_OUT, child.name)
+            ? LEFT_OUT[child.name]
+            : `"${child.name}" elements`;
       lose(
         `left-out-${what}`,
         'left-out',
         what,
         holder,
-        child.children.length ? undefined : child.text.trim().slice(0, 200) || nameOf(child) || undefined,
+        description?.slice(0, 200) ||
+          (child.children.length ? undefined : child.text.trim().slice(0, 200) || nameOf(child) || undefined),
       );
     }
     if (!MODEL.test(el.ns)) return;

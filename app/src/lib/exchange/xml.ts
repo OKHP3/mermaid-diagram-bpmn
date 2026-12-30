@@ -18,6 +18,8 @@ export interface XmlElement {
   children: XmlElement[];
   /** The character data directly inside, in one string. */
   text: string;
+  /** How much of the outer element's text comes before this element. */
+  offset: number;
   line: number;
 }
 
@@ -246,13 +248,44 @@ export function parseXml(source: string): XmlElement {
       const [space, own] = resolve(key, true);
       attrs.set(space ? `{${space}}${own}` : own, value);
     }
-    const element: XmlElement = { ns, name: local, attrs, children: [], text: '', line: advance(start) };
+    const element: XmlElement = {
+      ns,
+      name: local,
+      attrs,
+      children: [],
+      text: '',
+      offset: outer?.element.text.length ?? 0,
+      line: advance(start),
+    };
     if (outer) outer.element.children.push(element);
     else root = element;
     if (!empty) stack.push({ element, tag, scope });
   }
   if (stack.length) fail(`<${stack[stack.length - 1].tag}> is never closed.`, text.length);
   return root ?? fail('This file is empty.');
+}
+
+/** Elements of formatted text that start on a line of their own. */
+const BLOCK = /^(p|div|br|hr|li|ul|ol|dl|dt|dd|tr|table|h[1-6]|pre|blockquote)$/i;
+
+/** All words inside an element in reading order, for text that carries markup such as HTML. */
+export function allText(element: XmlElement): string {
+  if (!element.children.length) return element.text.trim();
+  const read = (el: XmlElement): string => {
+    let out = '';
+    let from = 0;
+    for (const child of el.children) {
+      const inner = /^(style|script)$/i.test(child.name) ? '' : read(child);
+      out += el.text.slice(from, child.offset) + (BLOCK.test(child.name) ? `\n${inner}\n` : inner);
+      from = child.offset;
+    }
+    return out + el.text.slice(from);
+  };
+  return read(element)
+    .split('\n')
+    .map(line => line.replace(/[ \t]+/g, ' ').trim())
+    .filter(Boolean)
+    .join('\n');
 }
 
 /** Text for an attribute or an element. Characters that XML has no place for are left out. */
