@@ -6,7 +6,7 @@ compatibility: "An image-capable agent can inspect a photo or sketch. Other host
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.5.0"
+  version: "0.5.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "First-pass process intake, boundary definition, business-rule capture, and Process Intake Record creation."
@@ -212,6 +212,8 @@ Load on demand:
 Maintainers can run `pnpm run eval:run` from the BPMN for Mermaid repository root. The [discovery quality suite](https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/evals/discovery-quality) exercises `validatePir()` with one valid purchase request and two incomplete records. One lacks a trigger and the other lacks scope. The fixtures and runner belong to the repository. The portable skill includes its own PIR validator.
 
 The [visual intake cases](evals/evals.json) cover a transcription, an unavailable image, ambiguous evidence, uncertain permission and a corrected reading. These are development exercises. Live agent quality and skill uplift remain untested.
+
+Version 0.5.1 says that a missing interest or influence stays missing, instead of naming a default. Classified patch per the versioning table.
 
 Version 0.5.0 adds instructions and exercises for safe text alternatives and tracing corrections in the existing evidence field.
 

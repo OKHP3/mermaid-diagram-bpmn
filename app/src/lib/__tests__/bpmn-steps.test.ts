@@ -147,6 +147,11 @@ describe('wording', () => {
     ]);
   });
 
+  it('says "otherwise" once, also when two paths are written as the default', () => {
+    expect(lines('start s1\nxor g1 "Paid?"\ntask a "Ship"\ntask b "Remind"\nend e1\ns1 --> g1\ng1 ==> a\ng1 ==> b\na --> e1\nb --> e1')[0]).toBe(
+      '1. Decide: Paid? Otherwise: go to step 2. Another way: go to step 3.');
+  });
+
   it('says that one path ends, not the process, while another goes on', () => {
     expect(lines('start s1 "Go"\nand g1\ntask a "Pack"\ntask b "Bill"\nend e1\nend e2\ns1 --> g1\ng1 --> a --> e1\ng1 --> b --> e2')).toEqual([
       '1. Start: Go.', '2. Do these at the same time: step 3 and step 4.', '3. Pack. This path ends.', '4. Bill. This path ends.',

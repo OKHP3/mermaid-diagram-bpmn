@@ -51,6 +51,6 @@ Derive `authority_limit` from `pns.business_rules[]` where the rule describes a 
 | Anti-pattern | Why it's a problem | Correction |
 |---|---|---|
 | Multiple A per activity | Creates authority ambiguity | Assign exactly one A; others become R or C |
-| No R for an activity | Activity is unowned | Assign the Accountable role as R if no other R exists |
+| No R for an activity | Activity is unowned | Find out who does the work and mark that role R. It may be the Accountable role only when that is the process owner |
 | Everyone is R | Diffuses accountability | Reduce to primary performer(s) only |
 | System listed as A | Systems cannot be held accountable | Assign the role that owns the system as A |

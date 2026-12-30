@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: 9435ac8ce0f85b452c3b54dacd132559f510b0f8f15847f847c4caeb2235f597
- * code:    15410b3f48913a740a61afdb5a2ee49fe03d48dfe5e79224768a9ce090104ea1
+ * sources: 4a6c66f1e7edcd638084bb78b5924e1a09696c9575d20fcdf78f0fa025994fc0
+ * code:    7e4c69582d06c51afe33da902a2c9d7e9192060188beafe54e0901ba3998ff91
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -4596,11 +4596,63 @@ var ruleDefaultFlow = (db) => {
 			code: "DEFAULT_FLOW_NOT_ALLOWED",
 			message: `"${name}" cannot have a default flow, because it does not choose a path by condition. Use -->.`
 		}];
+		const first = flows.find((other) => other.kind === "default" && other.source === flow.source);
+		if (first !== flow) return [{
+			...at,
+			code: "DEFAULT_FLOW_TWICE",
+			message: `"${name}" already has a default flow, to "${byId.get(first.target)?.label || first.target}". Keep ==> on one of them, and write the others as --> with a label.`
+		}];
 		if (flows.some((other) => other !== flow && other.source === flow.source)) return [];
 		return [{
 			...at,
 			code: "DEFAULT_FLOW_ALONE",
 			message: `The default flow is the only way out of "${name}", so there is nothing to choose. Use --> or add the other paths.`
+		}];
+	});
+};
+/**
+* A choice takes one of its paths, so a gateway that waits for two of them never goes on.
+*
+* A path into the join depends on a way out of the choice when it can't be reached without that way
+* out. Two paths that depend on two ways out of one choice never arrive together. Paths that can also
+* be reached another way are left alone.
+*/
+var ruleJoinAfterChoice = (db) => {
+	const nodes = db.getNodes();
+	const flows = db.getFlows().filter((f) => SEQUENCE_KINDS.has(f.kind));
+	const into = (id) => flows.filter((f) => f.target === id);
+	const joins = nodes.filter((n) => n.kind === "gateway" && n.subtype === "and" && into(n.id).length > 1);
+	if (!joins.length) return [];
+	const next = new Map(nodes.map((n) => [n.id, []]));
+	for (const flow of flows) next.get(flow.source)?.push({
+		flow,
+		to: flow.target
+	});
+	for (const n of nodes) if (n.attachedTo !== void 0) next.get(n.attachedTo)?.push({ to: n.id });
+	const starts = nodes.filter((n) => n.attachedTo === void 0 && !into(n.id).length).map((n) => n.id);
+	/** Every element the work can reach, with or without one flow. */
+	const reach = (without) => {
+		const seen = new Set(starts);
+		for (const id of seen) for (const { flow, to } of next.get(id) ?? []) if (!flow || flow !== without) seen.add(to);
+		return seen;
+	};
+	const all = reach();
+	const choices = nodes.filter((n) => n.kind === "gateway" && (n.subtype === "xor" || n.subtype === "event")).map((node) => ({
+		node,
+		ways: flows.filter((f) => f.source === node.id).map((way) => ({
+			way,
+			left: reach(way)
+		}))
+	}));
+	return joins.flatMap((join) => {
+		const paths = into(join.id).filter((f) => all.has(f.source));
+		const choice = choices.find(({ ways }) => ways.filter(({ way, left }) => paths.some((path) => path === way || !left.has(path.source))).length > 1);
+		if (!choice) return [];
+		return [{
+			code: "JOIN_NEVER_COMPLETES",
+			message: `Gateway "${join.label || join.id}" waits for every path into it, but "${choice.node.label || choice.node.id}" takes only one of them, so it waits forever. Join the paths with xor.`,
+			nodeId: join.id,
+			line: join.sourceLine
 		}];
 	});
 };
@@ -4611,7 +4663,8 @@ var RULES = [
 	ruleUnbalancedGateway,
 	ruleConnections,
 	ruleWaiting,
-	ruleDefaultFlow
+	ruleDefaultFlow,
+	ruleJoinAfterChoice
 ];
 /**
 * Run all semantic validation rules against `db` and return combined errors.

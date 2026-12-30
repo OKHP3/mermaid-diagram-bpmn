@@ -54,6 +54,13 @@ test('generateStakeholderRegister exports named function', async () => {
   assert.equal(typeof mod.generateStakeholderRegister, 'function');
 });
 
+test('interest and influence nobody gave are written as not recorded', async () => {
+  const { generateStakeholderRegister } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/generate-stakeholder-register.mjs')).href);
+  const actor = { role_id: 'r1', role_name: 'Clerk', type: 'performer' };
+  const { register } = generateStakeholderRegister({ process_id: 'p', actors: [actor, { ...actor, role_id: 'r2', interest: 'fewer errors', influence: 'low' }] });
+  assert.deepEqual(register.stakeholders.map((s) => [s.interest, s.influence]), [['not recorded', 'not recorded'], ['fewer errors', 'low']]);
+});
+
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
 });

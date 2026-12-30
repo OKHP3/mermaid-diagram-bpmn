@@ -268,7 +268,9 @@ export function writeSteps(full: BpmnDb, options: FoldOptions = {}): WrittenStep
   /** "Yes: go to step 3." */
   const branch = (node: BpmnNode, flow: BpmnFlow): StepPart[] => {
     const label = flat(flow.label);
-    const when = flow.kind === 'default' ? (label ? `Otherwise (${label})` : 'Otherwise') : capital(label) || 'Another way';
+    // BPMN has one default path. A second one is read as an ordinary path, as the export writes it.
+    const isDefault = outs(node.id).find(other => other.kind === 'default') === flow;
+    const when = isDefault ? (label ? `Otherwise (${label})` : 'Otherwise') : capital(label) || 'Another way';
     return say`${when.replace(/:$/, '')}: ${goOn(node, flow)}.`;
   };
   /** Step 3 and step 5, and what is said of the paths that lead to no step. */

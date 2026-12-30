@@ -61,6 +61,22 @@ test('raci-design-rules.md states exactly-one-A rule', () => {
   assert.ok(read('references/raci-design-rules.md').includes('exactly one'));
 });
 
+test('in both examples only the process owner is Responsible and Accountable for one activity', async () => {
+  const [, head, ...rows] = read('SKILL.md').match(/^\| (?:Activity|act-\d+).*\|$/gm).map((row) => row.split('|').slice(1, -1).map((c) => c.trim())).reduce((all, row) => [...all, row], [null]);
+  const both = new Set();
+  for (const row of rows) {
+    assert.equal(row.filter((c) => /\bA\b/.test(c)).length, 1, `${row[0]} has one A`);
+    assert.ok(row.some((c) => /\bR\b/.test(c)), `${row[0]} has an R`);
+    row.forEach((c, i) => { if (/R\W*A/.test(c)) both.add(head[i]); });
+  }
+  assert.deepEqual([...both], ['Finance Manager']);
+
+  const { loadDocument } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/parse-yaml-minimal.mjs')).href);
+  const raci = await loadDocument(join(SKILL_ROOT, 'assets/fixtures/raci-example.yaml'));
+  assert.ok(raci.matrix.length);
+  for (const row of raci.matrix) if (row.responsible.includes(row.accountable)) assert.equal(row.accountable, raci.process_owner, row.activity_id);
+});
+
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
 });

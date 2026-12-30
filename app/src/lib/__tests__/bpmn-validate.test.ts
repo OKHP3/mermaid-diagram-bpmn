@@ -278,6 +278,42 @@ describe('validation rule: default flows', () => {
   });
 });
 
+// ── More than one default, and joins that never complete ──────────────────────
+
+describe('validation rules: two defaults, and a join after a choice', () => {
+  const lines = (...body: string[]) => ['bpmn-beta', ...body].join('\n');
+
+  it('warns about the second default flow and every one after it', () => {
+    for (const source of ['xor g "Which way?"', 'or g', 'complex g', 'task g']) {
+      const errors = validateSource(lines('start s', source, 'task a "Ship"', 'task b', 'task c', 's --> g', 'g ==> a', 'g ==> b', 'g ==> c'));
+      expect(errors.map(({ code, line }) => [code, line]), source).toEqual([['DEFAULT_FLOW_TWICE', 9], ['DEFAULT_FLOW_TWICE', 10]]);
+      expect(errors[0].message).toContain('"Ship"');
+    }
+  });
+
+  const join = (...flows: string[]) =>
+    errorsWithCode(lines('start s', 'xor g "Paid?"', 'xor m', 'and p', 'and j "Both done"', 'task a', 'task b', 'task c', 'end e', ...flows, 'j --> e'), 'JOIN_NEVER_COMPLETES');
+
+  it('warns when a parallel gateway waits for two ways out of one choice', () => {
+    const [warning, ...others] = join('s --> g', 'g --> a: "yes"', 'g --> b: "no"', 'a --> j', 'b --> j');
+    expect(others).toEqual([]);
+    expect(warning).toMatchObject({ nodeId: 'j', line: 6, message: expect.stringMatching(/"Both done".*"Paid\?"/) });
+    expect(join('s --> g', 'g --> j: "yes"', 'g --> a: "no"', 'a --> j'), 'one path goes straight there').toHaveLength(1);
+    expect(join('s --> g', 'g --> a: "yes"', 'g --> b: "no"', 'g --> c: "ask again"', 'c --> g', 'a --> j', 'b --> j'), 'with a loop').toHaveLength(1);
+    expect(join('s --> p', 'p --> g', 'p --> c', 'g --> a: "yes"', 'g --> b: "no"', 'a --> j', 'b --> j', 'c --> j'), 'beside a third path').toHaveLength(1);
+    const event = lines('start s', 'event-gateway g', 'intermediate:timer t', 'intermediate:message n', 'and j', 'end e', 's --> g', 'g --> t', 'g --> n', 't --> j', 'n --> j', 'j --> e');
+    expect(errorCodes(event)).toEqual(['JOIN_NEVER_COMPLETES']);
+  });
+
+  it('accepts joins whose paths can all arrive', () => {
+    expect(join('s --> p', 'p --> a', 'p --> b', 'a --> j', 'b --> j'), 'split by a parallel gateway').toEqual([]);
+    expect(join('s --> p', 'p --> g', 'p --> c', 'g --> a: "yes"', 'g --> b: "no"', 'a --> m', 'b --> m', 'm --> j', 'c --> j'), 'the choice is closed first').toEqual([]);
+    expect(join('s --> g', 'g --> p: "yes"', 'g --> e: "no"', 'p --> a', 'p --> b', 'a --> j', 'b --> j'), 'both paths follow one answer').toEqual([]);
+    expect(join('s --> p', 'p --> g', 'p --> c', 'g --> a: "yes"', 'g --> c: "no"', 'a --> j', 'c --> j'), 'one path can be reached another way').toEqual([]);
+    expect(join('g --> a', 'g --> b', 'a --> j', 'b --> j', 'c --> g', 'b --> c'), 'nothing starts it').toEqual([]);
+  });
+});
+
 // ── What may connect to what ──────────────────────────────────────────────────
 
 describe('validation rules: what may connect to what', () => {

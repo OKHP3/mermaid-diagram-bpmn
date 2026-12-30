@@ -1,5 +1,6 @@
 raci_version: "0.1"
 process_id: proc-purchase-approval
+process_owner: role-finance-manager
 generated_from: pns.yaml
 generated_date: "2026-05-10"
 
@@ -17,9 +18,9 @@ matrix:
   - activity_id: act-001
     description: Submit purchase request form with vendor quote attached
     responsible: [role-requester]
-    accountable: role-requester
+    accountable: role-finance-manager
     consulted: []
-    informed: [role-finance-manager]
+    informed: []
 
   - activity_id: act-002
     description: Review purchase request for completeness and policy compliance

@@ -6,7 +6,7 @@ compatibility: "The worksheets and manual review need no special runtime. Run th
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.7.1"
+  version: "0.7.2"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Diagram readiness, view selection and Mermaid-native bpmn-beta models derived from a Process Narrative Specification. Conversion between bpmn-beta text and BPMN 2.0 XML files, with a report of what was left out."
@@ -282,6 +282,8 @@ Load on demand:
 Maintainers can run `pnpm run eval:run` at the root of the BPMN for Mermaid repository. Its [traceability suite](https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/evals/bpmn-traceability) checks that each diagram parses and that each event, task, sub-process, call activity and gateway has a `pns:` trace comment on the preceding line. One fixture should pass and one should fail.
 
 The development cases in `evals/evals.json` cover a supported BPMN view, disputed responsibility, a separate sequence view and a file from another tool. Task quality and skill uplift remain unmeasured.
+
+Version 0.7.2 warns about a second default path and about a parallel join that waits for two ways out of one choice. The repair script leaves the text of `accDescr { }` alone. Classified patch per the versioning table.
 
 Version 0.7.1 says how one diagram serves readers at different levels, and maps `part_of` to a sub-process. The scripts are unchanged. Classified patch per the versioning table.
 
