@@ -33,6 +33,13 @@ draw the same, with a warning, for as long as they reach this plugin.
 
 ### Fixed
 
+- **Two faults in a diagram now give a warning.** `DEFAULT_FLOW_TWICE` names a second `==>` out of one element, which can
+  have only one default. `JOIN_NEVER_COMPLETES` names an `and` that waits for two answers of one choice, which takes only
+  one of them. Both drew without a word before.
+- **The numbered steps say "Otherwise" once.** A second default path reads as an ordinary one.
+- **The skills no longer change or invent what people wrote.** The repair script leaves `accDescr { }` alone. A label such
+  as `001` or `-` stays text in a drafted process record. A stakeholder's interest or influence that nobody gave reads
+  `not recorded`. The decision table and RACI examples follow their own rules.
 - **Opening and saving BPMN 2.0 files** with `bpmn-exchange.mjs`, in `okhp3-visual-process-modeling`. The npm package
   is not affected.
   - Several processes that stand in no pool each get a pool with their name. They became one process without a name.

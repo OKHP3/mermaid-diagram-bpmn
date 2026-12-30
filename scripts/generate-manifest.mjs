@@ -55,7 +55,7 @@ const EVIDENCE_TIERS = [
     id: 'playground-renders',
     claim: 'The playground draws every documented element',
     evidence:
-      '2,011 unit and integration tests in 82 files passed on Linux on December 30, 2026',
+      '2,020 unit and integration tests in 82 files passed on Linux on December 30, 2026',
     tier: 'confirmed',
   },
   {
@@ -97,7 +97,7 @@ const EVIDENCE_TIERS = [
     id: 'bundle-size',
     claim: 'Script-tag and CommonJS builds < 50 kB gzip',
     evidence:
-      'Script-tag file 47.7 kB, index.cjs 46.5 kB, lazy entry 0.6 kB; plugin build on December 30, 2026. index.mjs is 53.1 kB, because it ships with its spaces and line breaks. All gzip',
+      'Script-tag file 48.3 kB, index.cjs 47.0 kB, lazy entry 0.6 kB; plugin build on December 30, 2026. index.mjs is 53.6 kB, because it ships with its spaces and line breaks. All gzip',
     tier: 'supported',
   },
   {
