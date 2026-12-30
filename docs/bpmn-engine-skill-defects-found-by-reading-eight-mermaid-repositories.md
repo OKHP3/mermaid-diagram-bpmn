@@ -123,7 +123,7 @@ The turns here are source snapshots.
 
 A gateway has at most one default in BPMN. This source marks two.
 
-```bpmn-beta
+```text
 bpmn-beta
 accTitle: Two defaults
 start s
