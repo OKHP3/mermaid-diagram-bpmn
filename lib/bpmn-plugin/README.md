@@ -35,8 +35,8 @@ g1 ==> e2: "no"
 | 0.3.x and 0.2.x | 13 |
 | 0.1.1 | 12.4.1 or earlier. It does **not** work with Mermaid 13, although npm allows that install. |
 
-Version 0.3.0 adds folding, sub-processes that open with a click, and lanes inside sub-processes and
-calls. Diagrams that do not use them draw as in 0.2.0. The [change log](https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/CHANGELOG.md) has the details.
+Version 0.3.0 adds folding, sub-processes that open with a click, the process as numbered steps, and lanes
+inside sub-processes and calls. Diagrams that do not use them draw as in 0.2.0. The [change log](https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/CHANGELOG.md) has the details.
 
 ## Use it
 
@@ -109,6 +109,19 @@ await mermaid.run();
 A folded sub-process opens with a click, Enter or Space, one level at a time. The minus on its corner closes it.
 Your text does not change. It works with `mermaid.run()` and `mermaid.mount()`, and with the lazy entry too. The
 script tag above brings it along. Set `bpmn: { foldToggle: false }` to switch it off.
+
+### As numbered steps
+
+Since 0.3.0. For a reader who can't see the drawing, or doesn't read BPMN, the same text also gives numbered steps:
+
+```js
+import { bpmnSteps, stepsText } from '@okhp3/mermaid-diagram-bpmn/steps';
+
+console.log(stepsText(bpmnSteps(source, { depth: 1 })));
+```
+
+The steps use fixed English phrases and your own labels. A folded sub-process is one step, and an open one has its
+steps inside. `depth` and `focus` work as they do for the drawing. Groups and the type of a task are left out.
 
 ### On the command line, and in CI
 

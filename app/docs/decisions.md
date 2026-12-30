@@ -481,7 +481,7 @@ Use `run()` or `mount()`.
 
 ## DEC-035: The same text also reads as numbered steps
 
-**Status:** Proposed (2026-12-29)
+**Status:** Accepted (2026-12-29)
 
 A process can be read as numbered steps as well as a drawing: in the playground with **Read as steps**, and from
 the package with `bpmnSteps()` in the new entry `/steps`.
