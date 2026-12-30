@@ -276,7 +276,8 @@ export function allText(element: XmlElement): string {
     let from = 0;
     for (const child of el.children) {
       const inner = /^(style|script)$/i.test(child.name) ? '' : read(child);
-      out += el.text.slice(from, child.offset) + (BLOCK.test(child.name) ? `\n${inner}\n` : inner);
+      const separator = BLOCK.test(child.name) ? '\n' : /^(td|th)$/i.test(child.name) ? ' ' : '';
+      out += el.text.slice(from, child.offset) + separator + inner + separator;
       from = child.offset;
     }
     return out + el.text.slice(from);

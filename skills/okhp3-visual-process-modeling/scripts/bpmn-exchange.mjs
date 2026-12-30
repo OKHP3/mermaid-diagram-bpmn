@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: 23f5ba264951d3e24f6b88a0f5e154d3d432e418fb706ef3e1545e0841e82f9c
- * code:    b3a6d4d9b4865562c987eef17b430c98e24e0a3dab5a583ad4f84341c44aa1d7
+ * sources: 9435ac8ce0f85b452c3b54dacd132559f510b0f8f15847f847c4caeb2235f597
+ * code:    15410b3f48913a740a61afdb5a2ee49fe03d48dfe5e79224768a9ce090104ea1
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -4850,7 +4850,8 @@ function allText(element) {
 		let from = 0;
 		for (const child of el.children) {
 			const inner = /^(style|script)$/i.test(child.name) ? "" : read(child);
-			out += el.text.slice(from, child.offset) + (BLOCK.test(child.name) ? `\n${inner}\n` : inner);
+			const separator = BLOCK.test(child.name) ? "\n" : /^(td|th)$/i.test(child.name) ? " " : "";
+			out += el.text.slice(from, child.offset) + separator + inner + separator;
 			from = child.offset;
 		}
 		return out + el.text.slice(from);
