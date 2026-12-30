@@ -30,6 +30,14 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   - A second default path out of one step is named in the report. It became an ordinary path in silence.
   - An id in the file that is a keyword of the language, such as `start`, is written as a new one.
 
+### Changed
+
+- **The process record and four skills know levels of detail.** A step in a process record can say which larger step it
+  is `part_of`, and `validate-pns.mjs` checks it. The SIPOC then lists the stages and leaves out the steps inside them.
+  The skills for a SIPOC, a RACI, an SOP and a diagram each say which level they describe, and the one for diagrams
+  says to write one text with folds instead of a diagram for each reader. A record without `part_of` gives the same
+  documents as before.
+
 ---
 
 ## [0.3.0] - 2026-12-29

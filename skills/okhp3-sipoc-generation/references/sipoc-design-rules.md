@@ -21,7 +21,7 @@ The SIPOC is a Define-phase tool. Its primary purpose is to scope the process cl
 
 ## Formatting Rules
 
-1. **Process steps** — show the top 5–9 core activities only; omit sub-steps and decision notes
+1. **Process steps** — show the top 5–9 core activities only; omit sub-steps and decision notes. Steps that have `part_of` in the PNS are left out for you
 2. **Suppliers and Customers** — one per row; deduplicate; do not list the same entity twice
 3. **Long lists** — for processes with many inputs, group related inputs under a common category label
 4. **Empty cells** — leave blank; do not write "N/A" or "—"

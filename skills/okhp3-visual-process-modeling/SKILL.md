@@ -6,7 +6,7 @@ compatibility: "The worksheets and manual review need no special runtime. Run th
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.7.0"
+  version: "0.7.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Diagram readiness, view selection and Mermaid-native bpmn-beta models derived from a Process Narrative Specification. Conversion between bpmn-beta text and BPMN 2.0 XML files, with a report of what was left out."
@@ -66,6 +66,7 @@ Generate a Mermaid-native `bpmn-beta` diagram from a validated PNS. `bpmn-beta` 
 | PNS field | bpmn-beta element |
 |---|---|
 | `activity_sequence.activities[]` | `task:<type>`; `subprocess` for a group of steps; `call` for work done by a process defined elsewhere |
+| `part_of` on an activity | The activity stands inside the `subprocess "Name" { }` of the step it names |
 | `decision_points[]` | `xor`, `or` or `complex` gateway; `event-gateway` when whichever event happens first decides; an outcome with `next_activity: end` flows to an end event, and an activity's `next_activity` is its sequence flow |
 | Parallel work | `and` gateway to split, a second `and` gateway to join |
 | "For each item" | The word `parallel` (all at once) or `sequential` (one by one) after the activity's label |
@@ -78,6 +79,29 @@ Generate a Mermaid-native `bpmn-beta` diagram from a validated PNS. `bpmn-beta` 
 | Outside party whose process is unknown | A pool without contents: `pool bank "Bank"` |
 | Documents, records, databases | `data`, `data:input`, `data:output`, `store`, connected with `..>` |
 | Separate organizations | One `pool` each, connected only by `~~>` |
+
+## One text, every level
+
+Readers want one process at different levels: an executive the stages, a supervisor the workflow of one stage, the person who does the work the steps of one task. Do not draw a diagram for each of them. Write one text, with a sub-process for every step that somebody may want to open, and fold it:
+
+```text
+subprocess credit "Check credit" {
+  start c1
+  xor c2 "Extend credit?"
+  end c3 "Credit approved"
+  end c4 "Credit refused"
+  c1 --> c2
+  c2 --> c3: "yes"
+  c2 ==> c4: "no"
+}
+credit@{ view: collapsed }
+```
+
+- Name the ends inside, and ask the matching question after the sub-process. Otherwise a reader who sees only the closed box never learns that credit can be refused.
+- Keep one kind of thing on a page: stages with stages, tasks with tasks.
+- Do not write level numbers into the diagram. The nesting says the level.
+
+Levels run from L0, the company's value chain, to L6, a system operation: see [One map, every reader](https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/levels.md). Contents inside a sub-process that can be folded need plugin 0.3.0 or later.
 
 ## Representation trace convention
 
@@ -258,6 +282,8 @@ Load on demand:
 Maintainers can run `pnpm run eval:run` at the root of the BPMN for Mermaid repository. Its [traceability suite](https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/evals/bpmn-traceability) checks that each diagram parses and that each event, task, sub-process, call activity and gateway has a `pns:` trace comment on the preceding line. One fixture should pass and one should fail.
 
 The development cases in `evals/evals.json` cover a supported BPMN view, disputed responsibility, a separate sequence view and a file from another tool. Task quality and skill uplift remain unmeasured.
+
+Version 0.7.1 says how one diagram serves readers at different levels, and maps `part_of` to a sub-process. The scripts are unchanged. Classified patch per the versioning table.
 
 Version 0.7.0 opens BPMN 2.0 files and saves diagrams as such files. The BPMN syntax and validation rules are unchanged.
 

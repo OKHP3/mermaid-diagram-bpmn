@@ -60,3 +60,15 @@ test('sipoc-design-rules.md defines all 5 SIPOC columns', () => {
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
 });
+
+test('the Process column has the stages, not the steps inside them', async () => {
+  const { generateSipoc } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/generate-sipoc.mjs')).href);
+  const activities = [
+    { id: 'act-001', description: 'Take the order' },
+    { id: 'act-002', description: 'Check credit' },
+    { id: 'act-003', description: 'Compare with the credit limit', part_of: 'act-002' },
+    { id: 'act-004', description: 'Ship the order', part_of: '' },
+  ];
+  const { process } = generateSipoc({ activity_sequence: { activities } }).sipoc;
+  assert.deepEqual(process.map(({ step, id }) => [step, id]), [[1, 'act-001'], [2, 'act-002'], [3, 'act-004']]);
+});

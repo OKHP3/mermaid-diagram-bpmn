@@ -57,6 +57,7 @@ activity_sequence:
   # - id: act-001
   #   description: ""             # one imperative statement
   #   actor_role_id: ""
+  #   part_of: ""                 # optional: the id of the larger step it belongs to
   #   inputs: []
   #   outputs: []
   #   systems: []

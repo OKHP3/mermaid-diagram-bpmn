@@ -81,6 +81,19 @@ function storyProblems(pns, activityIds, roleIds) {
   });
 }
 
+/** What is wrong with the steps that say which larger step they belong to. Saying so is optional. */
+function levelProblems(activities) {
+  const partOf = new Map(activities.map((act) => [act?.id, String(act?.part_of ?? '').trim()]));
+  return activities.flatMap((act) => {
+    const parent = partOf.get(act?.id);
+    if (!act?.id || !parent) return [];
+    if (!partOf.has(parent)) return [`[V2] Activity "${act.id}" part_of refers to unknown activity "${parent}"`];
+    const above = new Set();
+    for (let at = parent; at && !above.has(at); at = partOf.get(at)) above.add(at);
+    return above.has(act.id) ? [`[V2] Activity "${act.id}" is part of itself, by way of part_of`] : [];
+  });
+}
+
 /**
  * Validate a parsed PNS object against V1–V7 rules.
  * @param {object} pns
@@ -177,6 +190,8 @@ export function validatePns(input) {
       errors.push(`[V2] Activity "${act.id || '(no id)'}" actor_role_id "${roleId}" is not defined in roles_and_raci.roles`);
     }
   }
+
+  errors.push(...levelProblems(activities));
 
   const businessRules = Array.isArray(sections.business_rules) ? sections.business_rules : [];
   for (const rule of businessRules) {
