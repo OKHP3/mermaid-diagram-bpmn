@@ -158,7 +158,7 @@ at skill 6 to check whether a BPMN diagram answers your reader's question.
 |---|---|
 | First use | Open the [skill browser](https://okhp3.github.io/mermaid-diagram-bpmn/skills). **Download Starter Pack** includes the intake instructions, organization profile, process taxonomy and setup notes. |
 | Browser | Choose **Download the Suite** for the listed skill instructions, four Markdown worksheets, context templates and PNS template. **Download SKILL.md** saves only one skill's instructions. |
-| One skill | `curl -o skills/<name>/SKILL.md https://okhp3.github.io/mermaid-diagram-bpmn/skills/<name>/SKILL.md` |
+| One skill's instructions | `curl --create-dirs -o <agent-folder>/<name>/SKILL.md https://okhp3.github.io/mermaid-diagram-bpmn/skills/<name>/SKILL.md` |
 | Skills with their scripts | Clone this repository and copy the folders you need from `skills/` |
 
 You can download individual worksheets from the interview and visual modeling
@@ -166,8 +166,8 @@ skill pages. Save them in the corresponding skill's `references/` folder.
 For the full scripts and other references, use the repository or the five
 skills included in the Guided intake handoff.
 
-Put the folders where your agent looks for skills. Platform-specific steps are
-in [`docs/agent-skills-install.md`](../agent-skills-install.md).
+Put the folders where your agent looks for skills, such as `.claude/skills/` for
+Claude Code or `.agents/skills/` for Codex. The full list is in [`docs/agent-skills-install.md`](../agent-skills-install.md).
 
 ## Give the skills your organization's vocabulary
 
