@@ -15,7 +15,7 @@ const require = createRequire(import.meta.url);
 mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
 await mermaid.registerPlugins([bpmnPlugin]);
 
-const LINEAR_PROCESS = `bpmn-beta
+const LINEAR_PROCESS = `process-map
 accTitle: Simple Linear Process
 accDescr: A single user task between a start event and an end event.
 
@@ -27,7 +27,7 @@ s1 --> t1
 t1 --> e1
 `;
 
-const PURCHASE_ORDER = `bpmn-beta
+const PURCHASE_ORDER = `process-map
 accTitle: Purchase Order Approval
 accDescr: Requester submits a PO request. Manager reviews and approves or rejects.
 
@@ -104,7 +104,7 @@ assertContains('SVG contains bpmn-event', svgLinear, 'bpmn-event');
 assertContains('SVG contains bpmn-flow-sequence', svgLinear, 'bpmn-flow-sequence');
 assertContains('SVG has accessible metadata', svgLinear, 'Simple Linear Process');
 assertContains('SVG has a theme', svgLinear, 'fill=');
-const literal = await mermaid.render('smoke-label', 'bpmn-beta\ntask t "A & B <tag>"');
+const literal = await mermaid.render('smoke-label', 'process-map\ntask t "A & B <tag>"');
 assertContains('writer escapes literal text', literal.svg, 'A &amp; B &lt;tag&gt;');
 
 // Pool/lane diagram
@@ -149,8 +149,8 @@ const viaManifest = { id: manifest.id, detector, loader: async () => (await impo
 assert('manifest entry draws the same', await renderWith(viaManifest), reference);
 
 const { language } = await import(inPackage(manifest.language));
-const found = language.parse('bpmn-beta\ntaks t1 "Check"\n', { keepTokens: true }).diagnostics;
-assert('editor support reports the same mistake', found.map(({ code, range }) => `${code} ${range.start}`).join(), 'UNKNOWN_STATEMENT 10');
+const found = language.parse('process-map\ntaks t1 "Check"\n', { keepTokens: true }).diagnostics;
+assert('editor support reports the same mistake', found.map(({ code, range }) => `${code} ${range.start}`).join(), 'UNKNOWN_STATEMENT 12');
 
 const page = {};
 vm.runInNewContext(readFileSync(inPackage(jsdelivr), 'utf8'), page);
@@ -166,9 +166,9 @@ const cli = (source, format, ...options) => {
 assertContains('mermaid render --format svg', cli(PURCHASE_ORDER, 'svg').stdout, 'bpmn-gateway');
 assertContains('mermaid render --format ascii', cli(PURCHASE_ORDER, 'ascii').stdout, '<X>─ no ─►│');
 assertContains('mermaid render --format ascii --width 40', cli(PURCHASE_ORDER, 'ascii', '--width', '40').stdout, '[g1] --> [t4] no');
-const broken = cli('bpmn-beta\ntaks t1 "Check"\n', 'svg');
+const broken = cli('process-map\ntaks t1 "Check"\n', 'svg');
 assert('a broken file fails the command', broken.status, 1);
-assertContains('and says where and why', broken.stderr, 'line 2, column 1: "taks" is not a bpmn-beta keyword. Did you mean task?');
+assertContains('and says where and why', broken.stderr, 'line 2, column 1: "taks" is not a process-map keyword. Did you mean task?');
 
 const checkCommand = (source, ...options) => {
   writeFileSync('smoke.md', `# Order to cash\n\n\`\`\`mermaid\n${source}\`\`\`\n`);
@@ -176,7 +176,7 @@ const checkCommand = (source, ...options) => {
   rmSync('smoke.md');
   return result;
 };
-const LEVELS_AGREE = `bpmn-beta
+const LEVELS_AGREE = `process-map
 start o1
 subprocess credit "Check credit" {
   start c1
@@ -205,7 +205,7 @@ const renaming = spawnSync(process.execPath, [inPackage(bin['bpmn-check']), 'ren
 assert('--new-keyword works', renaming.status, 0);
 assert('and changes one word of the file', readFileSync('rename.md', 'utf8'), renameIn.replace('bpmn-beta LR', 'process-map LR'));
 rmSync('rename.md');
-assertContains('mermaid render reads process-map', cli(PURCHASE_ORDER.replace('bpmn-beta', 'process-map'), 'svg').stdout, 'aria-roledescription="process-map"');
+assertContains('mermaid render still reads bpmn-beta', cli(PURCHASE_ORDER.replace('process-map', 'bpmn-beta'), 'svg').stdout, 'aria-roledescription="process-map"');
 assert('--errors-only lets a warning pass', checkCommand(LEVELS_DRIFTED, '--errors-only').status, 0);
 
 // ── Summary ──────────────────────────────────────────────────────────────────

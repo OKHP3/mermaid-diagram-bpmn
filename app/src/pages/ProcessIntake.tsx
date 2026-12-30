@@ -999,7 +999,7 @@ export default function ProcessIntake() {
                 <span>
                   <strong>Import a result or saved bundle</strong>
                   <small>
-                    A process bundle (.json) or bpmn-beta source (.mmd), up to 1
+                    A process bundle (.json) or process-map source (.mmd), up to 1
                     MB. Unzip packages first.
                   </small>
                 </span>

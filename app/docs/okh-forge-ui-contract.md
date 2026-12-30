@@ -149,7 +149,7 @@ theme. On this site they come from the semantic tokens above.
 BPMN for Mermaid may differ from Mermaid Theme Builder in:
 
 - App icon and favicon
-- `bpmn-beta` DSL badge in the header
+- `process-map` DSL badge in the header
 - DSL syntax examples and diagram fixtures
 - Process-modeling vocabulary and reference pages
 - Spec pages, DSL reference, and roadmap content

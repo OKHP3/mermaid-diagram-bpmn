@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-const source = 'bpmn-beta\naccTitle: Recovery example\nstart s "Begin"\nend e "Finish"\ns --> e';
+const source = 'process-map\naccTitle: Recovery example\nstart s "Begin"\nend e "Finish"\ns --> e';
 test('edited source survives reload and can be recovered without replacing the example on arrival', async ({ page }) => {
   await page.goto('playground?view=split');
   await page.getByTestId('textarea-bpmn-source').fill(source);
@@ -12,7 +12,7 @@ test('edited source survives reload and can be recovered without replacing the e
   await expect(page.getByTestId('heading-playground')).toHaveText('Recovery example');
 });
 const sourceBeforeRestore = [
-  'bpmn-beta',
+  'process-map',
   'accTitle: Before restoring a draft',
   'start s1 "Start"',
   'task t1 "Connected task"',
@@ -23,7 +23,7 @@ const sourceBeforeRestore = [
 ].join('\n');
 
 const sourceWithShiftedWarning = [
-  'bpmn-beta',
+  'process-map',
   'accTitle: Restored warning draft',
   '%% Context retained in this saved draft',
   '%% The warning belongs to a different source line',
@@ -139,7 +139,7 @@ test('a long warning list remains scrollable without hiding the source editor', 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('playground?view=source');
   const editor = page.getByTestId('textarea-bpmn-source');
-  await editor.fill('bpmn-beta\n' + Array.from({ length: 30 }, (_, i) => `task t${i} "Disconnected ${i}"`).join('\n'));
+  await editor.fill('process-map\n' + Array.from({ length: 30 }, (_, i) => `task t${i} "Disconnected ${i}"`).join('\n'));
   const warnings = page.getByTestId('div-lint-warnings');
   await expect(warnings).toBeVisible();
   expect(await warnings.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true);

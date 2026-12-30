@@ -52,7 +52,7 @@ async function show(host: Element, mount: Mount, id: string, view: BpmnView): Pr
       await mount.rerender(state.drawing);
     }
   } catch (error) {
-    console.error(`bpmn-beta: "${id}" could not be drawn ${view}.`, error);
+    console.error(`process-map: "${id}" could not be drawn ${view}.`, error);
   } finally {
     redraws.delete(host);
   }

@@ -9,7 +9,7 @@ gateways, sub-processes, pools, lanes and messages in a documented BPMN 2.0 desc
 and no BPMN runtime.
 
 ```
-bpmn-beta
+process-map
 title Purchase approval
 
 start s1 "Request received"
@@ -32,11 +32,12 @@ g1 ==> e2: "no"
 
 | This package | Mermaid |
 |---|---|
-| 0.3.x and 0.2.x | 13 |
+| 0.4.x, 0.3.x and 0.2.x | 13 |
 | 0.1.1 | 12.4.1 or earlier. It does **not** work with Mermaid 13, although npm allows that install. |
 
-Version 0.3.0 adds folding, sub-processes that open with a click, the process as numbered steps, links
-from a step to a page, and lanes inside sub-processes and calls. Diagrams that do not use them draw as in 0.2.0. The [change log](https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/CHANGELOG.md) has the details.
+Since version 0.4.0 a diagram starts with `process-map`. The old first word, `bpmn-beta`, is still read. Version 0.3.0
+added folding, sub-processes that open with a click, the process as numbered steps, links from a step to a page, and
+lanes inside sub-processes and calls. The [change log](https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/CHANGELOG.md) has the details.
 
 ## Use it
 
@@ -59,7 +60,7 @@ It needs no browser. The same code runs in Node, in a worker and in a page.
 ### In a page that rarely shows a process
 
 The lazy entry is about half a kilobyte. Your bundler puts the rest in a file of its own, which loads with
-the first `bpmn-beta` diagram.
+the first `process-map` diagram.
 
 ```js
 import { bpmnLazy } from '@okhp3/mermaid-diagram-bpmn/lazy';
@@ -73,9 +74,9 @@ Add the plugin before or after Mermaid's own script. There is nothing to registe
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@okhp3/mermaid-diagram-bpmn@0.3.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/@okhp3/mermaid-diagram-bpmn@0.4.0"></script>
 <pre class="mermaid">
-bpmn-beta
+process-map
 start s1 "Begin"
 end e1 "Done"
 s1 --> e1
@@ -108,7 +109,7 @@ await mermaid.run();
 
 A folded sub-process opens with a click, Enter or Space, one level at a time. The minus on its corner closes it.
 Your text does not change. It works with `mermaid.run()` and `mermaid.mount()`, and with the lazy entry too. The
-script tag above brings it along. Set `bpmn: { foldToggle: false }` to switch it off.
+script tag above brings it along. Set `'process-map': { foldToggle: false }` to switch it off.
 
 ### As numbered steps
 
@@ -155,7 +156,7 @@ list, one line for each element and flow. `--width 1` always gives the list, whi
 A file with a mistake ends with exit code 1 and says where the mistake is:
 
 ```text
-process.mmd: Error at line 2, column 1: "taks" is not a bpmn-beta keyword. Did you mean task?
+process.mmd: Error at line 2, column 1: "taks" is not a process-map keyword. Did you mean task?
 2 | taks t1 "Check"
   | ^^^^
 ```
@@ -198,13 +199,13 @@ const service = createLanguageService({
 
 ### Check a folder of diagrams
 
-After 0.3.0. The package brings a command of its own that reads diagrams without drawing them:
+Since 0.4.0. The package brings a command of its own that reads diagrams without drawing them:
 
 ```sh
 npx @okhp3/mermaid-diagram-bpmn docs README.md
 ```
 
-It finds every `bpmn-beta` diagram in `.mmd`, `.mermaid` and Markdown files, and prints one line for each problem, with
+It finds every `process-map` diagram in `.mmd`, `.mermaid` and Markdown files, and prints one line for each problem, with
 the file and the line. Besides mistakes in the text, it says when two levels of a process disagree: a sub-process that
 can end as "Credit approved" or "Credit refused", in a process that goes on as if there were one answer.
 
@@ -215,7 +216,7 @@ the process can.
 ## Options
 
 ```js
-mermaid.initialize({ bpmn: { rankSpacing: 60 } });
+mermaid.initialize({ 'process-map': { rankSpacing: 60 } });
 ```
 
 | Option | Default | Effect |
@@ -257,10 +258,11 @@ loses a step without telling you.
 
 - This is an independent project. It is not part of Mermaid and not affiliated with OMG.
 - It draws BPMN notation. It does not read or write BPMN XML, and it does not run processes.
-- The keyword is `bpmn-beta` because the syntax can still change before 1.0.
-- Mermaid may get a BPMN diagram of its own with the same keyword
-  ([proposal](https://github.com/mermaid-js/mermaid/issues/9252)). Files in that spelling already work here.
-  Before it ships, this package will move to a keyword and id of its own, and the change log will say how.
+- The syntax can still change before 1.0.
+- Until 0.3.0 a diagram started with `bpmn-beta`. Mermaid may get a BPMN diagram of its own with that word
+  ([proposal](https://github.com/mermaid-js/mermaid/issues/9252)), so this package moved to `process-map`. The old
+  word is still read, with a warning. `npx @okhp3/mermaid-diagram-bpmn docs --new-keyword` changes it in a folder of
+  files. A site that looks for the diagram type has to look for `process-map` instead of `BPMNDiagram`.
 
 ## Build from source
 
@@ -274,7 +276,7 @@ pnpm --dir lib/bpmn-plugin pack
 Then, in your project, with the path of that tarball:
 
 ```sh
-npm install --save-exact mermaid@13.0.0 /path/to/okhp3-mermaid-diagram-bpmn-0.3.0.tgz
+npm install --save-exact mermaid@13.0.0 /path/to/okhp3-mermaid-diagram-bpmn-0.4.0.tgz
 ```
 
 `MERMAID_VERSION_TARGET` is the Mermaid version that a build was tested with:

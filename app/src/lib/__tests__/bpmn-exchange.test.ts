@@ -197,38 +197,38 @@ describe('a file for another BPMN tool', () => {
   });
 
   it('gives a folded sub-process a drawing of its own', () => {
-    const { xml } = exportBpmn('bpmn-beta\nsubprocess a "A" {\n  task b "B"\n}\na@{ view: collapsed }\n');
+    const { xml } = exportBpmn('process-map\nsubprocess a "A" {\n  task b "B"\n}\na@{ view: collapsed }\n');
     expect(xml.match(/<bpmndi:BPMNDiagram /g)).toHaveLength(2);
     expect(xml).toContain('bpmnElement="b"');
     expect(importBpmn(xml).text).toContain('view: collapsed');
   });
 
   it('says that the links of steps are left out', () => {
-    const { xml, report } = exportBpmn('bpmn-beta\ntask a "A"\ntask b "B"\na --> b\nclick a href "story.md#a" "Why"\n');
+    const { xml, report } = exportBpmn('process-map\ntask a "A"\ntask b "B"\na --> b\nclick a href "story.md#a" "Why"\n');
     expect(report.notes).toContainEqual(expect.objectContaining({ code: 'links', ids: ['a'] }));
     expect(xml).not.toContain('story.md');
   });
 
   it('says that a second default path is written as an ordinary one', () => {
-    const { xml, report } = exportBpmn('bpmn-beta\nxor g "Which?"\ntask a "A"\ntask b "B"\ng ==> a\ng ==> b\n');
+    const { xml, report } = exportBpmn('process-map\nxor g "Which?"\ntask a "A"\ntask b "B"\ng ==> a\ng ==> b\n');
     expect(report.notes.find(({ code }) => code === 'second-default')?.ids).toHaveLength(1);
     expect(everyTag(parseXml(xml)).filter(({ attrs }) => attrs.has('default'))).toHaveLength(1);
   });
 
   it('writes nothing for a text with an error', () => {
-    expect(() => exportBpmn('bpmn-beta\ntask a "A"\na --> b\n')).toThrow(/Line 3/);
+    expect(() => exportBpmn('process-map\ntask a "A"\na --> b\n')).toThrow(/Line 3/);
   });
 
   it.each(['Say "hi"', "it's", 'a\nb', '50% off %% now', '#quot; literal', '&amp; too', 'ends in \\', 'x --> y', '<b>', '%%{init}%%', '日本語 é', 'a: b { c }'])(
     'keeps the label %j', label => {
-      const text = `bpmn-beta\ntask n1 ${quote(label)}\n`;
+      const text = `process-map\ntask n1 ${quote(label)}\n`;
       expect(parseSource(text).issues).toEqual([]);
       expect(everyTag(parseXml(exportBpmn(text).xml)).find(({ name }) => name === 'task')!.attrs.get('name')).toBe(label);
     });
 });
 
 it('finds the diagrams of a Markdown file in every kind of fence', () => {
-  const page = '# x\n```mermaid\nflowchart LR\n```\n\n- item\n  ~~~mermaid\n  bpmn-beta\n  task a "A"\n  ~~~\n\n::: mermaid\nbpmn-beta\ntask b "B"\n:::\n> ```mermaid\n> bpmn-beta\n> task c "C"\n> ```\n````md\n```mermaid\nbpmn-beta\n```\n````\n';
+  const page = '# x\n```mermaid\nflowchart LR\n```\n\n- item\n  ~~~mermaid\n  process-map\n  task a "A"\n  ~~~\n\n::: mermaid\nprocess-map\ntask b "B"\n:::\n> ```mermaid\n> process-map\n> task c "C"\n> ```\n````md\n```mermaid\nprocess-map\n```\n````\n';
   expect(findDiagrams(page).map(({ code }) => /task (\w)/.exec(code)?.[1])).toEqual(['a', 'b', 'c']);
 });
 
@@ -247,7 +247,7 @@ describe('the script in the skill', () => {
     const ids = ['StartEvent_1abcd2e', 'Activity_0x1y2z3', 'Flow_9zz8yy7'];
     writeFileSync(at('in.bpmn'), wrap(`<process id="P"><startEvent id="${ids[0]}"/><task id="${ids[1]}" name="Do"/><sequenceFlow id="${ids[2]}" sourceRef="${ids[0]}" targetRef="${ids[1]}"/></process>`));
     expect(run(at('in.bpmn'), at('out.md'), '--report', at('r.json')).status).toBe(0);
-    expect(readFileSync(at('out.md'), 'utf8')).toMatch(/^```mermaid\nbpmn-beta\n/);
+    expect(readFileSync(at('out.md'), 'utf8')).toMatch(/^```mermaid\nprocess-map\n/);
     expect(run(at('out.md'), at('back.bpmn'), '--ids-from', at('r.json')).status).toBe(0);
     const back = readFileSync(at('back.bpmn'), 'utf8');
     for (const id of ids) expect(back).toContain(`id="${id}"`);
@@ -262,7 +262,7 @@ describe('the script in the skill', () => {
   });
 
   it('names the line of an error and writes nothing', () => {
-    writeFileSync(at('bad.mmd'), 'bpmn-beta\ntask a "A"\na --> b\n');
+    writeFileSync(at('bad.mmd'), 'process-map\ntask a "A"\na --> b\n');
     const { status, stdout, stderr } = run(at('bad.mmd'));
     expect([status, stdout, stderr]).toEqual([1, '', expect.stringMatching(/Line 3/)]);
   });

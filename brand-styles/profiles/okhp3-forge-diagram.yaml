@@ -9,7 +9,7 @@ style:
     Deep navy (#0f1f1c) base, warm parchment text, rust-orange borders and
     lines. Used exclusively inside Mermaid diagram renders and code-editor
     panels. Suitable for diagram-embedding contexts, iframe embeds, standalone
-    render targets, and any surface that hosts bpmn-beta or Mermaid output.
+    render targets, and any surface that hosts process-map or Mermaid output.
   owner_context: owned
   tags: [dark, diagram, mermaid, bpmn, code-panel, forge, okhp3, always-dark]
   created_on: "2026-08-03"

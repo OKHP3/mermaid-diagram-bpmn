@@ -78,7 +78,7 @@ function drawingOf(source: string, depth?: number, focus?: string, reader?: Read
   return {
     empty: db.getNodes().length === 0 && db.getPools().length === 0,
     title: db.getAccTitle() ?? (db.getDiagramTitle() || 'BPMN Diagram'),
-    description: db.getAccDescription() ?? 'A bpmn-beta diagram',
+    description: db.getAccDescription() ?? 'A process-map diagram',
     boxes: new Map<string, BpmnLayoutNode>(layout.nodes.map(node => [node.id, node])),
     kinds: new Map(db.getNodes().map(node => [node.id, node.kind])),
     scene: buildScene(db, layout),
@@ -119,7 +119,7 @@ export function BpmnRenderer({ source, nodeLinks, nodeTooltips, interactivityHin
   if (empty) {
     return (
       <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-        <p className="text-sm font-mono">No nodes parsed. Check your bpmn-beta syntax.</p>
+        <p className="text-sm font-mono">No nodes parsed. Check your process-map syntax.</p>
       </div>
     );
   }

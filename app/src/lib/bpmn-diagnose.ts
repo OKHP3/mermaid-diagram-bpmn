@@ -6,6 +6,7 @@
  * here is fine there. Advice on style is added, which a host does not show.
  */
 
+import { DETECTOR_KEY } from './bpmn-detector';
 import { analyze } from './bpmn-analyze';
 import { foldLevels } from './bpmn-fold';
 import { lint } from './bpmn-lint';
@@ -49,7 +50,7 @@ export function diagnose(source: string): Diagnosis {
     .map(({ code, message, range }) => ({ code, message, range, line: source.slice(0, range.start).split(/\r\n?|\n/).length }));
   const errors = found('error');
   const nodes = db.getNodes();
-  if (!errors.length && !nodes.length && !db.getPools().length && source.trim().length > 10) {
+  if (!errors.length && !nodes.length && !db.getPools().length && source.trim().length > DETECTOR_KEY.length + 1) {
     errors.push({ code: 'NO_NODES', message: 'No nodes found. Put each element on a line of its own, such as: task t1 "Check order"' });
   }
   if (errors.length) return { errors, warnings: [], labels: [], pages: [], levels: 0 };

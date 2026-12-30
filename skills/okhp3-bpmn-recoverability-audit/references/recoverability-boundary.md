@@ -1,9 +1,9 @@
-# Recoverability Boundary — pns.yaml sections vs. bpmn-beta grammar
+# Recoverability Boundary — pns.yaml sections vs. process-map grammar
 
 The definitive table this skill is built on. For every section and field of
 the `pns.yaml` schema (see `docs/pns-schema.md` and
 `skills/okhp3-process-narrative-authoring/assets/fixtures/pns-example.yaml`),
-this table states whether a **textually valid `bpmn-beta` diagram** can
+this table states whether a **textually valid `process-map` diagram** can
 structurally encode it — not whether a sufficiently clever parser or a human
 reading the picture *might guess* it.
 
@@ -18,7 +18,7 @@ Three ratings are used:
   not as equivalent to the elicited original.
 - **no** — the diagram has no grammar channel for this field at all. No parser
   improvement changes this; the field is a narrative, rationale, governance, or
-  measurement fact that `bpmn-beta` was never designed to carry.
+  measurement fact that `process-map` was never designed to carry.
 
 `scripts/audit-diagram-fidelity.mjs` encodes this same table as
 `RECOVERABILITY_TABLE`; keep the two in sync when either changes.
@@ -32,7 +32,7 @@ Three ratings are used:
 | `trigger` | partial | Start event node and its label show that a trigger exists and give its short name, but the business-context sentence — why this is the correct trigger, its preconditions — is not diagram-native. |
 | `outputs[].name` / `.consumer` | partial | End event nodes give a terminal label; `.consumer` is only recoverable when an explicit message flow (`~~>`) names an external pool or lane as the target. Most diagrams don't carry this. |
 | `inputs[]` | partial | A `data:input` element names an input the author drew. Its source is not encoded. |
-| `criteria`, `resources`, `responsibilities`, `risks` | no | No `bpmn-beta` element carries success-criteria prose, named resources, accountability prose, or risk narrative. These are elicitation-only fields. |
+| `criteria`, `resources`, `responsibilities`, `risks` | no | No `process-map` element carries success-criteria prose, named resources, accountability prose, or risk narrative. These are elicitation-only fields. |
 
 ## activity_sequence
 
@@ -43,21 +43,21 @@ Three ratings are used:
 | `activities[].actor_role_id` | partial | Lane assignment names an owning lane, but mapping that lane name onto a validated `actor_role_id` from `role-dictionary.md` is an inference, not a structural guarantee. |
 | `activities[].inputs`, `.outputs` | partial | `data` and `store` elements joined to the activity with `..>`. Only what the author drew. |
 | `activities[].systems` | partial | A `store` joined to the activity. A task type such as `task:service` is a hint, not a system name. |
-| `activities[].preconditions`, `.postconditions` | no | Pre and postcondition prose has no `bpmn-beta` element. |
+| `activities[].preconditions`, `.postconditions` | no | Pre and postcondition prose has no `process-map` element. |
 
 ## roles_and_raci
 
 | Field | Recoverable? | Diagram signal / why not |
 |---|---|---|
 | `roles[]` (role list) | partial | Pool and lane names give a candidate role list. Names may not match `role-dictionary.md` IDs, and lane presence doesn't confirm the role is current or correctly scoped. |
-| `raci_matrix[]` (accountable / responsible / consulted / informed) | no | `bpmn-beta` has no grammar for the four RACI categories. Lane ownership at best implies "whoever performs tasks in this lane," which reads closer to Responsible than to a validated Accountable/Consulted/Informed split. Presenting lane ownership as a full RACI entry is a fabrication risk. |
+| `raci_matrix[]` (accountable / responsible / consulted / informed) | no | `process-map` has no grammar for the four RACI categories. Lane ownership at best implies "whoever performs tasks in this lane," which reads closer to Responsible than to a validated Accountable/Consulted/Informed split. Presenting lane ownership as a full RACI entry is a fabrication risk. |
 
 ## business_rules
 
 | Field | Recoverable? | Diagram signal / why not |
 |---|---|---|
 | `description` | partial | A gateway condition label can carry a short rule statement, but only when the label itself states the rule rather than asking a bare question (e.g. `"Approved?"` gives no rule text at all). |
-| `source`, `rationale` | no | Policy citation and rationale prose have no `bpmn-beta` grammar element. |
+| `source`, `rationale` | no | Policy citation and rationale prose have no `process-map` grammar element. |
 
 ## decision_points
 
@@ -73,7 +73,7 @@ Three ratings are used:
 |---|---|---|
 | Existence of an exception path | partial | A boundary event on an activity, or an error, escalation or cancel end event, shows that exception handling exists and where it attaches. Weaker than a fully elicited exception register entry. |
 | `handling` | partial | The steps that follow a boundary event show what runs next, not the procedure for doing it. |
-| `escalation_path` | no | The escalation chain is prose with no dedicated `bpmn-beta` element. |
+| `escalation_path` | no | The escalation chain is prose with no dedicated `process-map` element. |
 
 ## systems_and_integrations
 
@@ -85,7 +85,7 @@ Three ratings are used:
 
 | Field | Recoverable? | Diagram signal / why not |
 |---|---|---|
-| `name`, `formula`, `data_source`, `target`, `frequency` | no | There is no measurement or metric concept anywhere in `bpmn-beta` grammar. |
+| `name`, `formula`, `data_source`, `target`, `frequency` | no | There is no measurement or metric concept anywhere in `process-map` grammar. |
 
 ## controls_and_compliance
 

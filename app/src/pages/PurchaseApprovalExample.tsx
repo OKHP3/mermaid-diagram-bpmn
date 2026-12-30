@@ -27,7 +27,7 @@ export const PURCHASE_APPROVAL_NODE_LINKS: Record<string, string> = {
   e2: "/skills/okhp3-process-gap-exception-analysis",
 };
 
-const PURCHASE_APPROVAL_BPMN = `bpmn-beta
+const PURCHASE_APPROVAL_BPMN = `process-map
 accTitle: Purchase Request Approval
 accDescr: A manager reviews a request and either approves or rejects it via an exclusive gateway.
 
@@ -74,7 +74,7 @@ export default function PurchaseApprovalExample() {
           the key input provided, and an excerpt of the artifact produced.
         </p>
         <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl mb-8">
-          The <code className="font-mono text-xs bg-muted px-1 rounded">bpmn-beta</code> diagram is
+          The <code className="font-mono text-xs bg-muted px-1 rounded">process-map</code> diagram is
           embedded at Skill 06 (Visual Process Modeling), rendered from the same DSL the practitioner
           would generate at that stage.
         </p>

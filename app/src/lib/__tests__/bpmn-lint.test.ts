@@ -1,13 +1,13 @@
 /**
  * bpmn-lint.test.ts
  *
- * Unit tests for the bpmn-beta domain-rule lint pass.
+ * Unit tests for the process-map domain-rule lint pass.
  *
  * Each describe block targets one lint rule and covers:
  *   - A fixture that produces the warning (with message and code assertions)
  *   - Fixtures that must NOT produce the warning (no false positives)
  *
- * Tests deliberately parse real bpmn-beta source via `parse()` so the
+ * Tests deliberately parse real process-map source via `parse()` so the
  * db passed to `lint()` reflects the same state the Playground sees.
  *
  * @vitest-environment node
@@ -38,7 +38,7 @@ it('has nothing to say about the canonical examples', () => {
 });
 
 it('accepts a pool without lanes, with or without its process', () => {
-  expect(warningCodes(`bpmn-beta
+  expect(warningCodes(`process-map
 pool shop "Shop" {
   start s1 "Order received"
   task t1 "Pack"
@@ -52,20 +52,20 @@ customer ~~> s1`)).toEqual([]);
 // ── GATEWAY_SINGLE_OUTFLOW ────────────────────────────────────────────────────
 
 describe('lint rule: GATEWAY_SINGLE_OUTFLOW', () => {
-  const GW_ZERO_OUTFLOWS = `bpmn-beta
+  const GW_ZERO_OUTFLOWS = `process-map
 start s1 "Start"
 xor g1 "Decision?"
 end e1 "End"
 s1 --> g1`;
 
-  const GW_ONE_OUTFLOW = `bpmn-beta
+  const GW_ONE_OUTFLOW = `process-map
 start s1 "Start"
 xor g1 "Decision?"
 end e1 "End"
 s1 --> g1
 g1 --> e1`;
 
-  const GW_TWO_OUTFLOWS = `bpmn-beta
+  const GW_TWO_OUTFLOWS = `process-map
 start s1 "Start"
 xor g1 "Approved?"
 task t1 "Process"
@@ -76,7 +76,7 @@ g1 --> t1: "yes"
 g1 --> e2: "no"
 t1 --> e1`;
 
-  const MULTIPLE_GW_MIXED = `bpmn-beta
+  const MULTIPLE_GW_MIXED = `process-map
 start s1 "Start"
 xor g1 "Gate A"
 or g2 "Gate B"
@@ -114,7 +114,7 @@ g2 --> e1`;
 
   it('no GATEWAY_SINGLE_OUTFLOW for a gateway that joins several paths into one', () => {
     for (const gateway of ['xor', 'and', 'or']) {
-      expect(warningCodes(`bpmn-beta
+      expect(warningCodes(`process-map
 start s1
 ${gateway} split "Split"
 task t1 "A"
@@ -129,7 +129,7 @@ join --> e1`)).toEqual([]);
   });
 
   it('counts sequence flows only', () => {
-    expect(warningCodes(`bpmn-beta
+    expect(warningCodes(`process-map
 start s1
 xor g1 "Which?"
 task t1
@@ -152,7 +152,7 @@ g1 --- n1`)).toEqual(['GATEWAY_SINGLE_OUTFLOW']);
   });
 
   it('no GATEWAY_SINGLE_OUTFLOW when the diagram has no gateways', () => {
-    const src = `bpmn-beta
+    const src = `process-map
 start s1 "Start"
 task t1 "Task"
 end e1 "End"
@@ -165,28 +165,28 @@ t1 --> e1`;
 // ── NO_START_EVENT ────────────────────────────────────────────────────────────
 
 describe('lint rule: NO_START_EVENT', () => {
-  const TASKS_NO_START = `bpmn-beta
+  const TASKS_NO_START = `process-map
 task t1 "Review"
 task t2 "Approve"
 end e1 "Done"
 t1 --> t2
 t2 --> e1`;
 
-  const GATEWAY_NO_START = `bpmn-beta
+  const GATEWAY_NO_START = `process-map
 xor g1 "Gate"
 task t1 "Path A"
 end e1 "Done"
 g1 --> t1
 t1 --> e1`;
 
-  const TASKS_WITH_START = `bpmn-beta
+  const TASKS_WITH_START = `process-map
 start s1 "Begin"
 task t1 "Review"
 end e1 "Done"
 s1 --> t1
 t1 --> e1`;
 
-  const ONLY_EVENTS = `bpmn-beta
+  const ONLY_EVENTS = `process-map
 start s1 "Start"
 end e1 "End"
 s1 --> e1`;
@@ -218,21 +218,21 @@ s1 --> e1`;
 // ── NO_END_EVENT ──────────────────────────────────────────────────────────────
 
 describe('lint rule: NO_END_EVENT', () => {
-  const TASKS_NO_END = `bpmn-beta
+  const TASKS_NO_END = `process-map
 start s1 "Begin"
 task t1 "Review"
 task t2 "Approve"
 s1 --> t1
 t1 --> t2`;
 
-  const TASKS_WITH_END = `bpmn-beta
+  const TASKS_WITH_END = `process-map
 start s1 "Begin"
 task t1 "Review"
 end e1 "Done"
 s1 --> t1
 t1 --> e1`;
 
-  const ONLY_EVENTS = `bpmn-beta
+  const ONLY_EVENTS = `process-map
 start s1 "Start"
 end e1 "End"
 s1 --> e1`;
@@ -260,7 +260,7 @@ s1 --> e1`;
 // ── OUTCOME_NOT_USED, OUTCOME_NOT_NAMED ───────────────────────────────────────
 
 describe('lint rules: the ends of a sub-process and the step after it', () => {
-  const process = (ends: [string, string], after: string, split = 'xor g1 "Within the limit?"') => `bpmn-beta
+  const process = (ends: [string, string], after: string, split = 'xor g1 "Within the limit?"') => `process-map
 start s1 "Order arrives"
 subprocess credit "Check credit" {
   start c1
@@ -323,7 +323,7 @@ ${after}`;
 describe('lint — multiple simultaneous warnings', () => {
   it('returns warnings from multiple rules for a diagram that violates several rules', () => {
     // Violates: NO_START_EVENT, NO_END_EVENT, GATEWAY_SINGLE_OUTFLOW
-    const source = `bpmn-beta
+    const source = `process-map
 xor g1 "Approve?"
 task t1 "Process"
 g1 --> t1: "yes"`;
@@ -334,7 +334,7 @@ g1 --> t1: "yes"`;
   });
 
   it('returns an empty array for a clean well-formed diagram', () => {
-    const source = `bpmn-beta
+    const source = `process-map
 start s1 "Request Raised"
 task t1 "Review"
 xor g1 "Approved?"
@@ -355,12 +355,12 @@ t2 --> e1`;
 describe('lint — robustness', () => {
   it('returns an empty array for an empty source (no nodes)', () => {
     // parse('') returns an empty db — lint should return []
-    const db = parse('bpmn-beta');
+    const db = parse('process-map');
     expect(lint(db)).toHaveLength(0);
   });
 
   it('lint() never throws — even with an empty db', () => {
-    const db = parse('bpmn-beta');
+    const db = parse('process-map');
     expect(() => lint(db)).not.toThrow();
   });
 });

@@ -8,7 +8,7 @@
       "id": "normal-textual-source",
       "partition": "development",
       "risk": "medium",
-      "prompt": "Reconstruct a draft PNS from this valid bpmn-beta source.",
+      "prompt": "Reconstruct a draft PNS from this valid process-map source.",
       "expectations": [
         "Preserves source element IDs and explicit flows.",
         "Emits narrative_provenance: diagram-derived.",
@@ -36,7 +36,7 @@
       "prompt": "Reverse this malformed source or PNG into authoritative process documentation.",
       "expectations": [
         "Reports parse errors or blocks unsupported image input.",
-        "Does not treat OCR or visual guesses as parsed bpmn-beta facts.",
+        "Does not treat OCR or visual guesses as parsed process-map facts.",
         "Requests a valid textual source or human confirmation."
       ],
       "failure_consequence": "Untrusted or malformed content becomes authoritative process data."

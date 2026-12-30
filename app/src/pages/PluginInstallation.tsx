@@ -6,7 +6,7 @@ import releaseManifest from "../../public/release-manifest.json";
 
 // ── npm publication status ────────────────────────────────────────────────────
 const PUBLISHED_MERMAID_VERSION = "13.0.0";
-const PUBLISHED_NPM_VERSION = "0.3.0";
+const PUBLISHED_NPM_VERSION = "0.4.0";
 const LEGACY_NPM_VERSION = "0.1.1";
 const LEGACY_MERMAID_VERSION = "12.4.1";
 const LEGACY_PACKAGES = `@okhp3/mermaid-diagram-bpmn@${LEGACY_NPM_VERSION} mermaid@${LEGACY_MERMAID_VERSION}`;
@@ -20,7 +20,7 @@ const KNOWN_LIMITS = [
     id: "no-xml",
     label: "DSL only",
     detail:
-      "The plugin parses bpmn-beta text. It cannot import or export BPMN 2.0.2 XML (.bpmn files) or graphical interchange (BPMNDI).",
+      "The plugin parses process-map text. It cannot import or export BPMN 2.0.2 XML (.bpmn files) or graphical interchange (BPMNDI).",
   },
   {
     id: "node-subset",
@@ -140,7 +140,7 @@ export default function PluginInstallation() {
         </div>
         <h1 className="text-3xl font-bold text-foreground mb-3">Plugin Installation</h1>
         <p className="text-muted-foreground leading-relaxed">
-          Use <code className="font-mono text-sm bg-muted px-1.5 py-0.5 rounded">bpmn-beta</code> diagrams
+          Use <code className="font-mono text-sm bg-muted px-1.5 py-0.5 rounded">process-map</code> diagrams
           in your own Mermaid installation.
         </p>
       </header>
@@ -155,7 +155,7 @@ export default function PluginInstallation() {
 
         <h3 className="mt-6 mb-2 font-semibold text-foreground">Build from source</h3>
         <p className="mb-3 text-sm text-muted-foreground">
-          For folding and lanes inside sub-processes and calls, build version {SOURCE_VERSION} from the root of your repository checkout.
+          To try a change that is not on npm yet, build the package from the root of your repository checkout.
         </p>
         <CodeBlock
           testId="code-build-source"
@@ -216,7 +216,7 @@ pnpm --dir lib/bpmn-plugin pack`}
         <CodeBlock
           language="html"
           testId="code-browser"
-          code={`<pre class="mermaid">bpmn-beta
+          code={`<pre class="mermaid">process-map
 start s1 "Request received"
 task:user t1 "Review request"
 s1 --> t1</pre>
@@ -237,7 +237,7 @@ s1 --> t1</pre>
           Call{" "}
           <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">registerPlugins</code>{" "}
           once, then call <code>mermaid.run()</code> to render{" "}
-          <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">bpmn-beta</code> source
+          <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">process-map</code> source
           in elements with the <code>mermaid</code> class. Mermaid may ship its own diagram with this keyword.
           Before it does, this plugin will move to a keyword of its own.
         </p>
@@ -264,7 +264,7 @@ await mermaid.run();`}
           language="typescript"
           testId="code-render"
           code={`const source = \`
-bpmn-beta
+process-map
 accTitle: Purchase Approval
 accDescr: A simple approval flow.
 
@@ -295,7 +295,7 @@ console.log(text);`}
         </p>
         <h3 className="mb-2 font-semibold text-foreground">Lazy entry</h3>
         <p className="mb-3 text-sm text-muted-foreground">
-          A small entry that loads the rest with the first <code className="font-mono text-xs">bpmn-beta</code> diagram.
+          A small entry that loads the rest with the first <code className="font-mono text-xs">process-map</code> diagram.
         </p>
         <CodeBlock
           language="typescript"
@@ -314,7 +314,7 @@ await mermaid.registerPlugins([bpmnLazy]);`}
           testId="code-script-tag"
           code={`<script src="https://cdn.jsdelivr.net/npm/mermaid@${PUBLISHED_MERMAID_VERSION}/dist/mermaid.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@okhp3/mermaid-diagram-bpmn@${PUBLISHED_NPM_VERSION}"></script>
-<pre class="mermaid">bpmn-beta
+<pre class="mermaid">process-map
 start s1 "Begin"
 end e1 "Done"
 s1 --> e1</pre>`}
@@ -330,7 +330,7 @@ s1 --> e1</pre>`}
         <h3 className="mt-6 mb-2 font-semibold text-foreground">Editors</h3>
         <p className="mb-3 text-sm text-muted-foreground">
           With Mermaid's language server and plugins allowed, an editor shows errors, hover, go to definition,
-          rename, completion, outline and highlighting for <code className="font-mono text-xs">bpmn-beta</code>.
+          rename, completion, outline and highlighting for <code className="font-mono text-xs">process-map</code>.
           Plugins are off by default.
         </p>
         <CodeBlock
@@ -345,7 +345,7 @@ mermaid-language-server --stdio
       <Section title="Browser-verified demo" testId="section-demo">
         <p className="text-sm text-muted-foreground mb-3 leading-relaxed">
           The host demo page renders{" "}
-          <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">bpmn-beta</code>{" "}
+          <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">process-map</code>{" "}
           diagrams through{" "}
           <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">mermaid.registerPlugins()</code>{" "}
           and{" "}
@@ -466,7 +466,7 @@ console.log(MERMAID_VERSION_TARGET); // '${MERMAID_VERSION_TARGET}'`}
           {[
             {
               href: "/dsl",
-              label: "bpmn-beta DSL Reference",
+              label: "process-map DSL Reference",
               external: false,
               desc: "Full syntax reference for the diagram language",
             },
@@ -474,7 +474,7 @@ console.log(MERMAID_VERSION_TARGET); // '${MERMAID_VERSION_TARGET}'`}
               href: "/playground",
               label: "Playground",
               external: false,
-              desc: "Try bpmn-beta diagrams in your browser",
+              desc: "Try process-map diagrams in your browser",
             },
             {
               href: "/mermaid-host-demo",

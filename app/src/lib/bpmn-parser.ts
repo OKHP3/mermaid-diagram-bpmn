@@ -1,7 +1,7 @@
 /**
  * bpmn-parser.ts
  *
- * Reads bpmn-beta text into a `BpmnDb`.
+ * Reads process-map text into a `BpmnDb`.
  *
  * The rule that shapes this file: every line is either understood or reported.
  * A process diagram that silently loses a step is worse than one that does not
@@ -788,8 +788,8 @@ export function parseSource(source: string): ParsedSource {
     const lower = first.text.toLowerCase();
     const guess = lookup(lower) ? lower : HINTS[lower] ?? closest(first.text, [...Object.keys(KEYWORDS), 'click']);
     report('UNKNOWN_STATEMENT', first.type === 'word'
-      ? `"${first.text}" is not a bpmn-beta keyword.${guess ? ` Did you mean ${guess}?` : ''}`
-      : `This line is not a bpmn-beta statement: ${span.text}`, first.type === 'word' ? first : span);
+      ? `"${first.text}" is not a process-map keyword.${guess ? ` Did you mean ${guess}?` : ''}`
+      : `This line is not a process-map statement: ${span.text}`, first.type === 'word' ? first : span);
   }
 
   // Front matter, directives and `accDescr { ... }` can span lines.
@@ -856,13 +856,16 @@ export function parseSource(source: string): ParsedSource {
       const header = HEADER.exec(body);
       if (header) {
         paint('keyword', { start: span.start, end: span.start + header[1].length });
+        if (header[1] === OLD_KEYWORD) {
+          report('OLD_KEYWORD', 'Start the diagram with process-map, which draws the same. The word bpmn-beta is proposed for Mermaid\'s own BPMN diagram.', { start: span.start, end: span.start + OLD_KEYWORD.length }, 'warning');
+        }
         if (header[2] && header[2] !== 'LR') {
           report('DIRECTION_IGNORED', `Only left to right is drawn. ${header[2]} is ignored.`, span, 'warning');
         }
         continue;
       }
       headerMissing = true;
-      report('MISSING_HEADER', 'The first line must be process-map or bpmn-beta.', span);
+      report('MISSING_HEADER', 'The first line must be process-map.', span);
       if (/^bpmn\b/i.test(body)) continue;
     } else if (body === DETECTOR_KEY || body === OLD_KEYWORD) { report('REPEATED_LINE', 'The diagram has already started, so this line is ignored. Put a second diagram in a file of its own.', span, 'warning'); continue; }
 
@@ -954,7 +957,7 @@ export function parseSource(source: string): ParsedSource {
     }
   }
   if (description) report('UNCLOSED_BLOCK', 'accDescr { is never closed. Add } after the description.', { start: description.start, end: description.start + 8 }, 'error', description.line);
-  if (!headerSeen && source.trim()) report('MISSING_HEADER', 'The first line must be process-map or bpmn-beta.', { start: 0, end: 0 }, 'error', 1);
+  if (!headerSeen && source.trim()) report('MISSING_HEADER', 'The first line must be process-map.', { start: 0, end: 0 }, 'error', 1);
 
   const activities = new Map(db.getNodes().map(node => [node.id, node]));
   for (const { node, host, line: on, at: where } of boundaries) {

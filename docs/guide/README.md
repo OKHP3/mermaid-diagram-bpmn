@@ -25,7 +25,7 @@ flowchart LR
   subgraph capture["1. Capture (BP-SKILL agent skills)"]
     brief["Brief and interviews"] --> pns["Process record<br/>pns.yaml"]
   end
-  subgraph draw["2. Draw (bpmn-beta syntax)"]
+  subgraph draw["2. Draw (process-map syntax)"]
     source["Diagram text<br/>.mmd"]
   end
   subgraph show["3. Show (plugin and workbench)"]
@@ -41,7 +41,7 @@ flowchart LR
 | Part | What it does | Where it lives |
 |---|---|---|
 | Capture | Fifteen agent skills take a process from a one-paragraph brief to a reviewed, versioned process record | [`skills/`](../../skills), [skill browser](https://okhp3.github.io/mermaid-diagram-bpmn/skills) |
-| Draw | A short text syntax, `bpmn-beta`, for events, tasks, gateways, pools, lanes and flows | [Writing diagrams](writing-diagrams.md) |
+| Draw | A short text syntax, `process-map`, for events, tasks, gateways, pools, lanes and flows | [Writing diagrams](writing-diagrams.md) |
 | Show | A Mermaid 13 diagram plugin that lays the process out and draws it as a picture or as text | [Embedding the plugin](embedding.md), [playground](https://okhp3.github.io/mermaid-diagram-bpmn/playground) |
 
 ## Choose your path
@@ -74,8 +74,8 @@ flowchart TD
 
 Source:
 
-```bpmn-beta
-bpmn-beta
+```process-map
+process-map
 accTitle: Expense claim
 accDescr: An employee submits a claim, a manager decides, and finance pays approved claims.
 
@@ -113,7 +113,7 @@ Claim submitted ╰──────────────╯     │        
 
 ## What is in scope today
 
-This guide covers [plugin 0.3.0 on npm](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn/v/0.3.0)
+This guide covers [plugin 0.4.0 on npm](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn/v/0.4.0)
 for Mermaid 13. For Mermaid 12.4.1 or earlier, use [plugin 0.1.1](embedding.md#which-version-to-use).
 
 | Works | Not here |

@@ -45,7 +45,7 @@ describe('user guide', () => {
   it('prints example files, not versions of its own', () => {
     const files = EXAMPLES.map(name => read(`examples/${name}.mmd`));
     for (const page of PAGES.filter(page => !PRINTED_ONLY.includes(page))) {
-      for (const [, block] of read(page).matchAll(/```bpmn-beta\n([\s\S]*?)```/g)) {
+      for (const [, block] of read(page).matchAll(/```process-map\n([\s\S]*?)```/g)) {
         expect(files, `${page}: ${block.slice(0, 60)}`).toContain(block);
       }
     }

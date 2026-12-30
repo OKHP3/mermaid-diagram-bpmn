@@ -385,7 +385,7 @@ export function diagramCheck(source: string): {
   if (!detect(source))
     return {
       error:
-        "Expected bpmn-beta source. Other Mermaid diagrams and BPMN XML are not supported here.",
+        "Expected process-map source. Other Mermaid diagrams and BPMN XML are not supported here.",
       warnings: [],
     };
   const {
@@ -413,11 +413,11 @@ export function importProcessFile(
   if (name.toLowerCase().endsWith(".json")) return readBundle(text);
   if (!name.toLowerCase().endsWith(".mmd"))
     throw new Error(
-      "Choose a process bundle (.json) or bpmn-beta source (.mmd). Unzip handoff packages first. YAML, BPMN XML and other file types are not imported.",
+      "Choose a process bundle (.json) or process-map source (.mmd). Unzip handoff packages first. YAML, BPMN XML and other file types are not imported.",
     );
   if (text.length > 500_000 || !detect(text))
     throw new Error(
-      "Choose bpmn-beta source under 500,000 characters. Keep unsupported content in its original file.",
+      "Choose process-map source under 500,000 characters. Keep unsupported content in its original file.",
     );
   const imported: ProcessBundle = {
     ...current,

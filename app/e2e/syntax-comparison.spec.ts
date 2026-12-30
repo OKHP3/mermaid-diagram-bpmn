@@ -15,7 +15,7 @@ const sourceBaseline = JSON.parse(readFileSync(
 ));
 
 const PUBLIC_SYNTAX_LABELS = [
-  'bpmn-beta',
+  'process-map',
   'DFKI #7699',
   '@derari',
   'PlantUML',

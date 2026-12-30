@@ -90,7 +90,7 @@ The Analytic sub-class adds these elements to those of Table 2.1.
 
 The [BPMN Model Interchange Working Group](https://github.com/bpmn-miwg/bpmn-miwg-test-suite) publishes 22
 models so that tools can compare what they read and write. They are a fair yardstick, because people outside
-this project chose what is in them. All 22 are written in `bpmn-beta` in
+this project chose what is in them. All 22 are written in `process-map` in
 [`corpus/miwg`](../src/lib/__tests__/corpus/miwg/README.md) and checked against a count of the shapes and
 connectors in the published XML: 1,159 of them, with their types and their names.
 

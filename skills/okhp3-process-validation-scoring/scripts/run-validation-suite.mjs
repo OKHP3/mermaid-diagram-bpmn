@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * run-validation-suite.mjs
- * Runs the V1–V9 checks on a PIR, a PNS and a bpmn-beta diagram and returns a
+ * Runs the V1–V9 checks on a PIR, a PNS and a process-map diagram and returns a
  * composite 0–100 quality score with band classification. It runs the PIR and PNS
  * validators and both scorers itself. Scores stored in the files are not used.
  *
@@ -76,10 +76,10 @@ function checkV9(bpmn, pns) {
   const say = (i) => `V9: line ${i.line}: ${i.message}`;
   const errors = issues.filter((i) => i.severity === 'error').map(say);
   const warnings = issues.filter((i) => i.severity !== 'error').map(say);
-  if (nodes.length === 0) errors.push('V9: bpmn-beta diagram has no elements');
-  else if (flows.length === 0) errors.push('V9: bpmn-beta diagram has no flows');
+  if (nodes.length === 0) errors.push('V9: process-map diagram has no elements');
+  else if (flows.length === 0) errors.push('V9: process-map diagram has no flows');
   if (pools.length === 0 && lanes.length === 0) {
-    warnings.push('V9: bpmn-beta diagram has no pool or lane definitions; consider adding swimlanes');
+    warnings.push('V9: process-map diagram has no pool or lane definitions; consider adding swimlanes');
   }
   const names = compareNames(pns, nodes);
   if (names.none) errors.push('V9: no PNS activity has a task of the same name in the diagram, so it draws another process');

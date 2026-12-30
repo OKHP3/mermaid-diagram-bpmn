@@ -52,7 +52,7 @@ test('SKILL.md documents the vision/OCR scope boundary', () => {
   const content = read('SKILL.md');
   assert.ok(content.toLowerCase().includes('vision'));
   assert.ok(content.toLowerCase().includes('ocr'));
-  assert.ok(content.includes('bpmn-beta DSL TEXT/grammar') || content.includes('bpmn-beta` DSL TEXT/grammar') || content.toLowerCase().includes('does not do vision, image, or ocr parsing'));
+  assert.ok(content.includes('process-map DSL TEXT/grammar') || content.includes('process-map` DSL TEXT/grammar') || content.toLowerCase().includes('does not do vision, image, or ocr parsing'));
 });
 
 test('SKILL.md documents narrative_provenance as an optional, non-schema-breaking field', () => {
@@ -84,10 +84,10 @@ test('reverseBpmnBeta exports named function', async () => {
   assert.equal(typeof mod.toMarkdown, 'function');
 });
 
-test('reverseBpmnBeta round-trips a real bpmn-beta fixture into a pns.yaml-shaped object', async () => {
+test('reverseBpmnBeta round-trips a real process-map fixture into a pns.yaml-shaped object', async () => {
   const mod = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/reverse-bpmn-beta.mjs')).href);
   const source = [
-    'bpmn-beta',
+    'process-map',
     'pool proc "Test Process" {',
     '  lane requester "Requester" {',
     '    start s1 "Request Submitted"',
@@ -130,7 +130,7 @@ test('reverseBpmnBeta round-trips a real bpmn-beta fixture into a pns.yaml-shape
 test('parallel (and) gateways are not emitted as decision_points', async () => {
   const mod = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/reverse-bpmn-beta.mjs')).href);
   const source = [
-    'bpmn-beta',
+    'process-map',
     'start s1 "Start"',
     'task t1 "Do A"',
     'and g1 "Split"',
@@ -174,7 +174,7 @@ test('package.json test script correct', () => {
 
 test('a gateway that joins keeps its type, so waiting for every path stays visible', async () => {
   const { reverseBpmnBeta, toMarkdown } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/reverse-bpmn-beta.mjs')).href);
-  const code = (join) => ['bpmn-beta', 'start s', 'and split', 'task a "A"', 'task b "B"', `${join} meet`, 'end e', 's --> split', 'split --> a', 'split --> b', 'a --> meet', 'b --> meet', 'meet --> e'].join('\n');
+  const code = (join) => ['process-map', 'start s', 'and split', 'task a "A"', 'task b "B"', `${join} meet`, 'end e', 's --> split', 'split --> a', 'split --> b', 'a --> meet', 'b --> meet', 'meet --> e'].join('\n');
   const gateways = (join) => reverseBpmnBeta(code(join)).pns.activity_sequence.structural_gateways.map((g) => `${g.gateway_type} ${g.behavior}`);
   assert.deepEqual(gateways('and'), ['parallel split', 'parallel join']);
   assert.deepEqual(gateways('xor'), ['parallel split', 'exclusive join']);

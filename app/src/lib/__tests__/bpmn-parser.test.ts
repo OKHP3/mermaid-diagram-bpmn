@@ -2,28 +2,28 @@ import { describe, it, expect } from 'vitest';
 import { parse, ParseError } from '../bpmn-parser';
 
 describe('parse — header and directives', () => {
-  it('accepts bpmn-beta header', () => {
-    const db = parse('bpmn-beta\nstart s1 "Hello"');
+  it('accepts process-map header', () => {
+    const db = parse('process-map\nstart s1 "Hello"');
     expect(db.getNodes()).toHaveLength(1);
   });
 
   it('parses accTitle', () => {
-    const db = parse('bpmn-beta\naccTitle: My Process');
+    const db = parse('process-map\naccTitle: My Process');
     expect(db.getAccTitle()).toBe('My Process');
   });
 
   it('parses accDescr', () => {
-    const db = parse('bpmn-beta\naccDescr: Description text');
+    const db = parse('process-map\naccDescr: Description text');
     expect(db.getAccDescription()).toBe('Description text');
   });
 
   it('ignores %% comments', () => {
-    const db = parse('bpmn-beta\n%% this is a comment\nstart s1 "Start"');
+    const db = parse('process-map\n%% this is a comment\nstart s1 "Start"');
     expect(db.getNodes()).toHaveLength(1);
   });
 
   it('retains physical source lines for parsed pools and nodes', () => {
-    const db = parse(`bpmn-beta
+    const db = parse(`process-map
 %% Document the participant
 
 pool p1 "Buyer" {
@@ -38,7 +38,7 @@ xor g1 "Approved?"`);
   });
 
   it('retains physical source lines for parsed flows', () => {
-    const db = parse(`bpmn-beta
+    const db = parse(`process-map
 start s1 "Start"
 task t1 "Task"
 end e1 "End"
@@ -53,7 +53,7 @@ t1 --> e1`);
 
 describe('parse — node types', () => {
   it('parses start event', () => {
-    const db = parse('bpmn-beta\nstart s1 "Start"');
+    const db = parse('process-map\nstart s1 "Start"');
     const node = db.getNodes()[0];
     expect(node.kind).toBe('event');
     expect(node.position).toBe('start');
@@ -61,14 +61,14 @@ describe('parse — node types', () => {
   });
 
   it('parses end event', () => {
-    const db = parse('bpmn-beta\nend e1 "End"');
+    const db = parse('process-map\nend e1 "End"');
     const node = db.getNodes()[0];
     expect(node.kind).toBe('event');
     expect(node.position).toBe('end');
   });
 
   it('parses intermediate event', () => {
-    const db = parse('bpmn-beta\nintermediate wait1 "Waiting for approval"');
+    const db = parse('process-map\nintermediate wait1 "Waiting for approval"');
     const node = db.getNodes()[0];
     expect(node.kind).toBe('event');
     expect(node.position).toBe('intermediate');
@@ -76,7 +76,7 @@ describe('parse — node types', () => {
   });
 
   it('parses collapsed subprocess', () => {
-    const db = parse('bpmn-beta\nsubprocess review "Review subprocess"');
+    const db = parse('process-map\nsubprocess review "Review subprocess"');
     const node = db.getNodes()[0];
     expect(node).toMatchObject({
       id: 'review',
@@ -86,57 +86,57 @@ describe('parse — node types', () => {
   });
 
   it('parses generic task (no subtype)', () => {
-    const db = parse('bpmn-beta\ntask t1 "Do something"');
+    const db = parse('process-map\ntask t1 "Do something"');
     const node = db.getNodes()[0];
     expect(node.kind).toBe('task');
     expect(node.subtype).toBeUndefined();
   });
 
   it('parses task:user', () => {
-    const db = parse('bpmn-beta\ntask:user t1 "Review"');
+    const db = parse('process-map\ntask:user t1 "Review"');
     expect(db.getNodes()[0].subtype).toBe('user');
   });
 
   it('parses task:service', () => {
-    const db = parse('bpmn-beta\ntask:service t1 "Call API"');
+    const db = parse('process-map\ntask:service t1 "Call API"');
     expect(db.getNodes()[0].subtype).toBe('service');
   });
 
   it('parses task:script', () => {
-    const db = parse('bpmn-beta\ntask:script t1 "Transform"');
+    const db = parse('process-map\ntask:script t1 "Transform"');
     expect(db.getNodes()[0].subtype).toBe('script');
   });
 
   it('parses task:receive', () => {
-    const db = parse('bpmn-beta\ntask:receive t1 "Receive PO"');
+    const db = parse('process-map\ntask:receive t1 "Receive PO"');
     expect(db.getNodes()[0].subtype).toBe('receive');
   });
 
   it('parses task:send', () => {
-    const db = parse('bpmn-beta\ntask:send t1 "Send Notification"');
+    const db = parse('process-map\ntask:send t1 "Send Notification"');
     expect(db.getNodes()[0].subtype).toBe('send');
   });
 
   it('parses xor gateway', () => {
-    const db = parse('bpmn-beta\nxor g1 "Decision"');
+    const db = parse('process-map\nxor g1 "Decision"');
     const node = db.getNodes()[0];
     expect(node.kind).toBe('gateway');
     expect(node.subtype).toBe('xor');
   });
 
   it('parses and gateway', () => {
-    const db = parse('bpmn-beta\nand g1 "Split"');
+    const db = parse('process-map\nand g1 "Split"');
     expect(db.getNodes()[0].subtype).toBe('and');
   });
 
   it('parses or gateway', () => {
-    const db = parse('bpmn-beta\nor g1 "Inclusive"');
+    const db = parse('process-map\nor g1 "Inclusive"');
     expect(db.getNodes()[0].subtype).toBe('or');
   });
 });
 
 describe('parse — flow types', () => {
-  const base = 'bpmn-beta\nstart s1 "Start"\nend e1 "End"\n';
+  const base = 'process-map\nstart s1 "Start"\nend e1 "End"\n';
 
   it('parses sequence flow', () => {
     const db = parse(base + 's1 --> e1');
@@ -158,7 +158,7 @@ describe('parse — flow types', () => {
   });
 
   it('parses note declarations', () => {
-    const db = parse('bpmn-beta\nnote n1 "See SLA policy"');
+    const db = parse('process-map\nnote n1 "See SLA policy"');
     expect(db.getNodes()[0]).toMatchObject({ id: 'n1', kind: 'note', label: 'See SLA policy' });
   });
 
@@ -173,7 +173,7 @@ describe('parse — flow types', () => {
   });
 
   it('parses message flow at top level', () => {
-    const src = `bpmn-beta
+    const src = `process-map
 pool p1 "Pool 1" {
   start s1 "Start"
 }
@@ -187,7 +187,7 @@ s1 ~~> e1`;
   });
 
   it('throws on message flow inside pool block', () => {
-    const src = `bpmn-beta
+    const src = `process-map
 pool p1 "Pool 1" {
   start s1 "Start"
   end e1 "End"
@@ -205,7 +205,7 @@ pool p1 "Pool 1" {
 
 describe('parse — pools and lanes', () => {
   it('parses a pool block', () => {
-    const src = `bpmn-beta
+    const src = `process-map
 pool p1 "Buyer" {
   start s1 "Start"
 }`;
@@ -216,7 +216,7 @@ pool p1 "Buyer" {
   });
 
   it('parses lanes inside a pool', () => {
-    const src = `bpmn-beta
+    const src = `process-map
 pool p1 "Buyer" {
   lane l1 "Requester" {
     start s1 "Start"
@@ -237,7 +237,7 @@ pool p1 "Buyer" {
   });
 
   it('clears lane context after a lane closes while retaining its pool context', () => {
-    const src = `bpmn-beta
+    const src = `process-map
 pool p1 "Buyer" {
   lane l1 "Requester" {
     task t1 "Submit"
@@ -253,7 +253,7 @@ pool p1 "Buyer" {
   });
 
   it('throws on nested pools', () => {
-    const src = `bpmn-beta
+    const src = `process-map
 pool p1 "Outer" {
   pool p2 "Inner" {
     start s1 "Start"
@@ -263,7 +263,7 @@ pool p1 "Outer" {
   });
 
   it('reports the physical source line through blank lines and comments', () => {
-    const src = `bpmn-beta
+    const src = `process-map
 %% Document the outer participant
 
 pool p1 "Outer" {
@@ -286,7 +286,7 @@ pool p1 "Outer" {
   });
 
   it('throws on lane outside pool', () => {
-    const src = `bpmn-beta
+    const src = `process-map
 lane l1 "Orphan Lane" {
   start s1 "Start"
 }`;
@@ -294,7 +294,7 @@ lane l1 "Orphan Lane" {
   });
 
   it('throws on unexpected closing brace', () => {
-    const src = `bpmn-beta
+    const src = `process-map
 start s1 "Start"
 }`;
     expect(() => parse(src)).toThrow('unexpected }');

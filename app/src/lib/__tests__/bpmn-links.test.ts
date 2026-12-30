@@ -20,11 +20,11 @@ import { bpmnSteps, stepsText, writeSteps } from '../bpmn-steps';
 import type { Step } from '../bpmn-steps';
 import { randomDiagram } from './support/random-diagram';
 
-const d = (...lines: string[]) => ['bpmn-beta', 'task a "Check the order"', ...lines].join('\n');
+const d = (...lines: string[]) => ['process-map', 'task a "Check the order"', ...lines].join('\n');
 const linkOf = (source: string, id = 'a') => parse(source).getNodes().find(node => node.id === id)!.link;
 const issues = (source: string) => parseSource(source).issues.map(({ code, severity, line }) => `${severity} ${code} ${line}`);
 
-const PROCESS = `bpmn-beta
+const PROCESS = `process-map
 title Orders
 start s "Order received"
 task:user a "Check the order"
@@ -64,12 +64,12 @@ describe('reading a link', () => {
   });
 
   it('can stand anywhere, also before the element and inside a block', () => {
-    expect(linkOf('bpmn-beta\nclick a href "#a"\npool p "P" {\nclick a2 href "#a2"\ntask a\ntask a2\n}', 'a2')).toEqual({ href: '#a2' });
-    expect(issues('bpmn-beta\npool p "P"\n  task a\nclick a href "#a"\n  task b')).toEqual([]);
+    expect(linkOf('process-map\nclick a href "#a"\npool p "P" {\nclick a2 href "#a2"\ntask a\ntask a2\n}', 'a2')).toEqual({ href: '#a2' });
+    expect(issues('process-map\npool p "P"\n  task a\nclick a href "#a"\n  task b')).toEqual([]);
   });
 
   it('leaves an element that is called click alone', () => {
-    const source = 'bpmn-beta\ntask click "Click"\ntask b\nclick --> b\nclick -- again --> b\nclick ==> b\nclick click href "#c"';
+    const source = 'process-map\ntask click "Click"\ntask b\nclick --> b\nclick -- again --> b\nclick ==> b\nclick click href "#c"';
     expect(issues(source)).toEqual([]);
     expect(parse(source).getFlows()).toHaveLength(3);
     expect(linkOf(source, 'click')).toEqual({ href: '#c' });

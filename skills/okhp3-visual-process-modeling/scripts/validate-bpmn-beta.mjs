@@ -1,6 +1,6 @@
 /**
  * validate-bpmn-beta.mjs
- * Syntax, connection and modeling checks for bpmn-beta diagrams.
+ * Syntax, connection and modeling checks for process-map diagrams.
  * No external dependencies. Run with: node scripts/validate-bpmn-beta.mjs <file.mmd>
  *
  * Errors mean the diagram will not draw. Warnings mean it draws, but a BPMN
@@ -59,9 +59,9 @@ if (process.argv[1]?.endsWith('validate-bpmn-beta.mjs')) {
     try {
       const result = validateBpmnBeta(readFileSync(file, 'utf8'));
       if (result.valid) {
-        console.log('bpmn-beta check: PASS');
+        console.log('process-map check: PASS');
       } else {
-        console.log(`bpmn-beta check: FAIL (${result.errors.length} error(s))`);
+        console.log(`process-map check: FAIL (${result.errors.length} error(s))`);
         result.errors.forEach((e, i) => console.log(`  [Error ${i + 1}] [${e.ruleId}] ${e.message}`));
       }
       if (result.warnings.length > 0) {

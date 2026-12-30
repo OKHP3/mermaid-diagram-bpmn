@@ -88,20 +88,20 @@ test('validateBpmnBeta exports named function', async () => {
 test('repair fixes safe errors without inventing or dropping anything', async () => {
   const { repairBpmnBeta } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/repair-bpmn-beta.mjs')).href);
   const result = repairBpmnBeta('# pns:act-001\ntask t1 Review request\nevent:timer i1 "a ... b"\nt1 --> i1');
-  assert.equal(result.repaired, 'bpmn-beta\n%% pns:act-001\ntask t1 "Review request"\nintermediate:timer i1 "a ... b"\nt1 --> i1');
+  assert.equal(result.repaired, 'process-map\n%% pns:act-001\ntask t1 "Review request"\nintermediate:timer i1 "a ... b"\nt1 --> i1');
   assert.ok(result.valid);
 });
 
 test('normalize changes whitespace only and keeps CRLF', async () => {
   const { normalizeBpmnBeta } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/normalize-bpmn-beta.mjs')).href);
-  const { normalized } = normalizeBpmnBeta('bpmn-beta\r\nsubprocess s-1 "A {" {\r\ntask t-1\r\n}\r\n\r\n\r\n');
-  assert.equal(normalized, 'bpmn-beta\r\nsubprocess s-1 "A {" {\r\n  task t-1\r\n}\r\n');
+  const { normalized } = normalizeBpmnBeta('process-map\r\nsubprocess s-1 "A {" {\r\ntask t-1\r\n}\r\n\r\n\r\n');
+  assert.equal(normalized, 'process-map\r\nsubprocess s-1 "A {" {\r\n  task t-1\r\n}\r\n');
 });
 
 test('validator accepts every element and flow the parser reads', async () => {
   const mod = await import('../scripts/validate-bpmn-beta.mjs');
   const source = [
-    'bpmn-beta',
+    'process-map',
     'start s1 "Start"',
     'task t1 "Work"',
     'intermediate i1 "Waited"',
@@ -127,7 +127,7 @@ test('validator accepts every element and flow the parser reads', async () => {
 
 test('validator warns about a branch without a name at an exclusive gateway', async () => {
   const mod = await import('../scripts/validate-bpmn-beta.mjs');
-  const source = ['bpmn-beta', 'start s1 "S"', 'xor g1 "Q?"', 'end e1 "A"', 'end e2 "B"', 's1 --> g1', 'g1 --> e1', 'g1 ==> e2'].join('\n');
+  const source = ['process-map', 'start s1 "S"', 'xor g1 "Q?"', 'end e1 "A"', 'end e2 "B"', 's1 --> g1', 'g1 --> e1', 'g1 ==> e2'].join('\n');
   const { errors, warnings } = mod.validateBpmnBeta(source);
   assert.deepEqual([errors.length, warnings.map(warning => warning.ruleId)], [0, ['UNLABELED_BRANCH']]);
 });
@@ -139,7 +139,7 @@ test('package.json test script correct', () => {
 // ── The map of an agent skill ──
 
 const { checkSkillMap, compareMap, findMap } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/check-skill-map.mjs')));
-const MAP = 'bpmn-beta\nstart s1\ncall read-request "Read the Request"\ntask pay "Pay"\ncall reply "Write the Reply" loop\nend e1\ns1 --> read-request --> pay --> reply --> e1';
+const MAP = 'process-map\nstart s1\ncall read-request "Read the Request"\ntask pay "Pay"\ncall reply "Write the Reply" loop\nend e1\ns1 --> read-request --> pay --> reply --> e1';
 
 test('a map agrees with one step file for each call', () => {
   assert.deepEqual(compareMap(MAP, ['step-read-request.md', 'step-reply.md', 'glossary.md']), { valid: true, problems: [], steps: ['read-request', 'reply'] });
@@ -152,15 +152,15 @@ test('a call without a file and a file without a call are both reported', () => 
   assert.match(problems[1], /step-refund\.md is not on the map/);
 });
 test('a sub-process with its steps on the map, and a call of a single task, need no file', () => {
-  const map = 'bpmn-beta\nsubprocess a "A" {\n  task b "B"\n}\ncall:user c "C"\ncall d "D"\na --> c --> d';
+  const map = 'process-map\nsubprocess a "A" {\n  task b "B"\n}\ncall:user c "C"\ncall d "D"\na --> c --> d';
   assert.deepEqual(compareMap(map, ['step-d.md']).steps, ['d']);
 });
 test('a map that does not parse is reported with its line', () => {
-  const { valid, problems } = compareMap('bpmn-beta\ncal read "Read"', []);
+  const { valid, problems } = compareMap('process-map\ncal read "Read"', []);
   assert.equal(valid, false);
   assert.match(problems[0], /Line 2/);
 });
-test('the map is the first bpmn-beta block of the Markdown', () => {
+test('the map is the first process-map block of the Markdown', () => {
   const text = ['# Skill', '```mermaid', 'flowchart LR', '```', '````mermaid', '---', 'title: T', '---', MAP, '````'].join('\n');
   assert.ok(findMap(text).includes('read-request'));
   assert.equal(findMap('```mermaid\nflowchart LR\n```'), undefined);
@@ -191,7 +191,7 @@ test('the file exchange opens a BPMN file, saves it again, and its text passes t
     const opened = run('model.bpmn', 'diagram.mmd', '--report', 'report.json');
     assert.equal(opened.status, 0, opened.stderr);
     const text = readFileSync(join(folder, 'diagram.mmd'), 'utf8');
-    assert.match(text, /^bpmn-beta\n[\s\S]*task:user t "Check"/);
+    assert.match(text, /^process-map\n[\s\S]*task:user t "Check"/);
     assert.equal(validateBpmnBeta(text).valid, true);
     assert.equal(JSON.parse(readFileSync(join(folder, 'report.json'), 'utf8')).documentation[0].text, 'Two people look.');
     const saved = run('diagram.mmd', 'new.bpmn');

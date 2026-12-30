@@ -9,7 +9,7 @@
  * Creates:
  *   <root>/artifacts/<process-id>/
  *     pns.yaml         the current PNS template with the process ID and dates set
- *     bpmn/            bpmn-beta diagram output
+ *     bpmn/            process-map diagram output
  *     dmn/             DMN decision model output
  *     sop/             SOP and work instruction output
  *     governance/      RACI and governance matrix output

@@ -244,7 +244,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 BPMN for Mermaid
               </span>
               <code className="text-[10px] font-mono forge-brand-badge self-start px-1 py-px rounded">
-                bpmn-beta
+                process-map
               </code>
             </div>
           </Link>

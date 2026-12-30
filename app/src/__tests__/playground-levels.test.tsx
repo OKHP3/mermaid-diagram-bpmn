@@ -62,7 +62,7 @@ describe("Workbench levels of detail", () => {
     render(<Playground />);
     choose("select-example", "15-order-to-cash");
     choose("select-page", "ship");
-    choose("textarea-bpmn-source", "bpmn-beta\nsubprocess a \"A\" {\n  task b\n}");
+    choose("textarea-bpmn-source", "process-map\nsubprocess a \"A\" {\n  task b\n}");
     expect(drawn()).toEqual(["undefined", "undefined"]);
     expect(optionsOf("select-page")).toEqual(["Whole process", "A"]);
   });

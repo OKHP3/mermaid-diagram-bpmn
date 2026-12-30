@@ -37,9 +37,9 @@ Choose a view by asking what the reader needs to find out. A process can support
 | When do scheduled activities overlap or depend on each other? | [Gantt chart](https://mermaid.js.org/syntax/gantt.html) | Verify dates or durations, time units and dependencies. Distinguish a plan from actual event times. |
 | Which facts still conflict, or which role owns a disputed step? | Evidence table and open question card | Keep each account visible. Hold the disputed claim until a reviewer can verify it. |
 
-**Guided intake accepts only `bpmn-beta` diagram source.** Keep other Mermaid formats separate from `diagram.source` and `diagram.mmd`. For an evidence table, return the question and the evidence needed to proceed. Leave existing source intact.
+**Guided intake accepts only `process-map` diagram source.** Keep other Mermaid formats separate from `diagram.source` and `diagram.mmd`. For an evidence table, return the question and the evidence needed to proceed. Leave existing source intact.
 
-For a swimlane view, check whether the intended viewer supports the `bpmn-beta` plugin. If it does not, recommend a standard Mermaid flowchart with a named subgraph per verified role. Label transfers explicitly. A role grouping alone cannot prove who accepted work.
+For a swimlane view, check whether the intended viewer supports the `process-map` plugin. If it does not, recommend a standard Mermaid flowchart with a named subgraph per verified role. Label transfers explicitly. A role grouping alone cannot prove who accepted work.
 
 When a reader asks two questions, choose a primary view first. Add another only if it answers a different question and the evidence supports it. Reuse step and question IDs across views.
 

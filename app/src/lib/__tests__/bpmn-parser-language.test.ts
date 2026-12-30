@@ -17,7 +17,7 @@ const EXAMPLES = resolve(dirname(fileURLToPath(import.meta.url)), '../../../exam
 const examples = readdirSync(EXAMPLES).filter(file => file.endsWith('.mmd')).sort()
   .map(file => [file, readFileSync(resolve(EXAMPLES, file), 'utf-8')] as const);
 
-const doc = (...lines: string[]) => ['bpmn-beta', ...lines].join('\n');
+const doc = (...lines: string[]) => ['process-map', ...lines].join('\n');
 const node = (source: string) => parse(doc(source)).getNodes()[0];
 const model = (db: BpmnDb) => ({ nodes: db.getNodes(), flows: db.getFlows(), pools: db.getPools(), lanes: db.getLanes(), groups: db.getGroups(), views: [...db.getViews()] });
 /** The model without line numbers, which differ between two spellings. */
@@ -69,7 +69,7 @@ describe('a mistake is reported where it is, with a way to fix it', () => {
     ['a pool in a pool', ['pool a "A" {', '  pool b "B" {', '  }', '}'], 'NESTED_POOL', 'pool', /top level/],
     ['a lane in a lane', ['pool a "A" {', '  lane b "B" {', '    lane c "C" {', '    }', '  }', '}'], 'NESTED_LANE', 'lane', /one level deep/],
     ['a group in a group', ['group a "A" {', '  task t1', '  group b "B" {', '    task t2', '  }', '}'], 'NESTED_GROUP', 'group', /cannot hold another group/],
-    ['a styling statement', ['classDef red fill:#f00'], 'UNKNOWN_STATEMENT', 'classDef', /not a bpmn-beta keyword/],
+    ['a styling statement', ['classDef red fill:#f00'], 'UNKNOWN_STATEMENT', 'classDef', /not a process-map keyword/],
   ];
 
   it.each(cases)('%s', (_name, lines, code, at, advice) => {
@@ -89,13 +89,13 @@ describe('a mistake is reported where it is, with a way to fix it', () => {
   });
 
   it('says so when a line replaces or repeats an earlier one', () => {
-    const { db, issues } = parseSource(doc('title One', 'title Two', 'accTitle: A', 'accTitle: B', 'accDescr: C', 'accDescr {', 'D', '}', 'bpmn-beta', 'task a'));
+    const { db, issues } = parseSource(doc('title One', 'title Two', 'accTitle: A', 'accTitle: B', 'accDescr: C', 'accDescr {', 'D', '}', 'process-map', 'task a'));
     expect([db.getDiagramTitle(), db.getAccTitle(), db.getAccDescription()]).toEqual(['Two', 'B', 'D']);
     expect(issues.map(({ severity, code, line }) => [severity, code, line])).toEqual([3, 5, 7, 10].map(line => ['warning', 'REPEATED_LINE', line]));
   });
 
   it('reads the rest of a line after a directive or a description', () => {
-    for (const source of ['%%{init: {}}%% bpmn-beta\ntask a', '%%{init: {\n}}%% bpmn-beta\ntask a', 'bpmn-beta\naccDescr {\nx\n} task a']) {
+    for (const source of ['%%{init: {}}%% process-map\ntask a', '%%{init: {\n}}%% process-map\ntask a', 'process-map\naccDescr {\nx\n} task a']) {
       const { db, issues } = parseSource(source);
       expect([db.getNodes().map(({ id }) => id), issues]).toEqual([['a'], []]);
     }
@@ -143,7 +143,7 @@ describe('a mistake is reported where it is, with a way to fix it', () => {
   });
 
   it('warns about what it reads but does not draw as written', () => {
-    expect(parseSource('bpmn-beta TB\ntask a').issues).toMatchObject([{ severity: 'warning', code: 'DIRECTION_IGNORED' }]);
+    expect(parseSource('process-map TB\ntask a').issues).toMatchObject([{ severity: 'warning', code: 'DIRECTION_IGNORED' }]);
     expect(parseSource(doc('start message "Order"')).issues).toMatchObject([{ severity: 'warning', code: 'TRIGGER_READ_AS_ID' }]);
   });
 
@@ -175,7 +175,7 @@ describe('nothing is lost in silence', () => {
       ...tokens.filter(token => ['comment', 'brace', 'text'].includes(token.kind)).map(token => lineOf(token.start)),
       ...spans.filter(span => span.type === 'view' || span.type === 'click').map(span => lineOf(span.start)),
     ]);
-    return lines.filter((line, i) => line.trim() && !/^\s*(bpmn-beta|title|accTitle|accDescr)/.test(line) && !known.has(i + 1));
+    return lines.filter((line, i) => line.trim() && !/^\s*(process-map|title|accTitle|accDescr)/.test(line) && !known.has(i + 1));
   }
 
   it.each(examples)('%s: every line counts', (_file, source) => {
@@ -337,11 +337,11 @@ describe('the vocabulary', () => {
     ['title:', 'In the body'],
     ['config:\n  title: Not this one', 'In the body'],
   ])('reads the title from front matter: %s', (matter, title) => {
-    expect(parse(`---\n${matter}\n---\nbpmn-beta\ntitle In the body\nstart s1 "Go"\n`).getDiagramTitle()).toBe(title);
+    expect(parse(`---\n${matter}\n---\nprocess-map\ntitle In the body\nstart s1 "Go"\n`).getDiagramTitle()).toBe(title);
   });
 
   it('skips front matter, directives and comments without moving line numbers', () => {
-    const source = '---\nconfig:\n  theme: dark\n---\n%%{init: {}}%%\n%% note\nbpmn-beta\ntask t "T" %% trailing\ntaks x';
+    const source = '---\nconfig:\n  theme: dark\n---\n%%{init: {}}%%\n%% note\nprocess-map\ntask t "T" %% trailing\ntaks x';
     expect(parse(source.replace('\ntaks x', '')).getNodes()[0]).toMatchObject({ label: 'T', sourceLine: 8 });
     expect(parseSource(source).issues).toMatchObject([{ line: 9 }]);
   });
@@ -349,7 +349,7 @@ describe('the vocabulary', () => {
   it('takes a long line in its stride', () => {
     const started = performance.now();
     for (const line of ['-- '.repeat(16000), 'a -- b '.repeat(7000), `title a${' '.repeat(50000)}b`, '"'.repeat(50000)]) parseSource(doc(line));
-    parseSource(`---\ntitle: a${' '.repeat(50000)}b\n---\nbpmn-beta`);
+    parseSource(`---\ntitle: a${' '.repeat(50000)}b\n---\nprocess-map`);
     // A few milliseconds each. The limit only catches a return to quadratic time.
     expect(performance.now() - started).toBeLessThan(1500);
   });
@@ -359,8 +359,8 @@ describe('the vocabulary', () => {
       const plain = source.replace(/\r\n/g, '\n');
       for (const ending of ['\r\n', '\r']) expect(meaning(plain.replace(/\n/g, ending)), file).toEqual(meaning(plain));
     }
-    expect(parseSource('bpmn-beta\rtask a\r\ntaks b\n').issues).toMatchObject([{ line: 3, start: 18 }]);
-    expect(() => parse('bpmn-beta\r  taks b')).toThrow(expect.objectContaining({ line: 2, column: 3 }));
+    expect(parseSource('process-map\rtask a\r\ntaks b\n').issues).toMatchObject([{ line: 3, start: 20 }]);
+    expect(() => parse('process-map\r  taks b')).toThrow(expect.objectContaining({ line: 2, column: 3 }));
   });
 });
 

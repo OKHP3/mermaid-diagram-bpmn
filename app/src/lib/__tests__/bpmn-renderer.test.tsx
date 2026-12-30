@@ -10,14 +10,14 @@ vi.mock('wouter', () => ({
   useLocation: () => ['/', mockNavigate],
 }));
 
-const MINIMAL_SOURCE = `bpmn-beta
+const MINIMAL_SOURCE = `process-map
 start s1 "Start"
 task t1 "My Task"
 end e1 "End"
 s1 --> t1
 t1 --> e1`;
 
-const ACCESSIBLE_SOURCE = `bpmn-beta
+const ACCESSIBLE_SOURCE = `process-map
 accTitle: Purchase request review
 accDescr: A reviewer checks a purchase request and records the outcome.
 start s1 "Start"
@@ -28,7 +28,7 @@ s1 --> t1
 t1 --> t2
 t2 --> e1`;
 
-const SEMANTIC_NODE_SOURCE = `bpmn-beta
+const SEMANTIC_NODE_SOURCE = `process-map
 accTitle: Request decision
 accDescr: A request is reviewed before it is approved or rejected.
 start s1 "Request received"
@@ -41,7 +41,7 @@ t1 --> g1
 g1 --> t2
 t2 --> e1`;
 
-const ASSOCIATION_SOURCE = `bpmn-beta
+const ASSOCIATION_SOURCE = `process-map
 start s1 "Start"
 task t1 "Review request"
 end e1 "Complete"
@@ -51,7 +51,7 @@ t1 --> e1
 t1 --- n1`;
 
 it('draws a level or a page of the source, and otherwise what the source folds', () => {
-  const source = `bpmn-beta
+  const source = `process-map
 start s "Order"
 subprocess credit "Check credit" {
   lane clerk "Clerk" {
@@ -74,7 +74,7 @@ credit@{ view: collapsed }`;
 });
 
 it('opens and closes sub-processes where the page asks for it', () => {
-  const source = `bpmn-beta
+  const source = `process-map
 subprocess a "Pack" {
   task b "Wrap"
 }
@@ -98,7 +98,7 @@ subprocess c "Ship"`;
 });
 
 it('draws the links of the text, which open a new tab or say that they lead nowhere from here', () => {
-  const source = `bpmn-beta
+  const source = `process-map
 subprocess a "Pack" {
   task b "Wrap"
 }
@@ -122,7 +122,7 @@ click c href "https://example.com/ship"`;
 });
 
 it('renders a labeled self loop with an arrow and a separate forward flow', () => {
-  const { container, getByText } = render(<BpmnRenderer source={`bpmn-beta
+  const { container, getByText } = render(<BpmnRenderer source={`process-map
 task review "Review"
 end done "Done"
 review --> review: "Retry"
@@ -271,11 +271,11 @@ describe('BpmnRenderer — interactive behaviour', () => {
 
   it('says what is wrong when the source does not parse', () => {
     const { getByText } = render(<BpmnRenderer source="not-valid-bpmn" />);
-    expect(getByText(/Line 1: The first line must be process-map or bpmn-beta/)).toBeTruthy();
+    expect(getByText(/Line 1: The first line must be process-map/)).toBeTruthy();
   });
 
   it('says so when there is nothing to draw', () => {
-    const { getByText } = render(<BpmnRenderer source="bpmn-beta" />);
+    const { getByText } = render(<BpmnRenderer source="process-map" />);
     expect(getByText(/No nodes parsed/)).toBeTruthy();
   });
 
@@ -288,7 +288,7 @@ describe('BpmnRenderer — interactive behaviour', () => {
   });
 
   it('sizes the background of a flow label for the font it is drawn in', () => {
-    const { container } = render(<BpmnRenderer source={'bpmn-beta\nxor g "Ok?"\ntask t "Do it"\ng --> t: "millimeters"'} />);
+    const { container } = render(<BpmnRenderer source={'process-map\nxor g "Ok?"\ntask t "Do it"\ng --> t: "millimeters"'} />);
     const chip = container.querySelector('rect.bpmn-chip')!;
     // 11 characters at 0.6 em of 11.96 px.
     expect(Number(chip.getAttribute('width'))).toBeGreaterThan(11 * 0.6 * 11.9);

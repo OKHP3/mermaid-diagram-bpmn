@@ -251,7 +251,7 @@ controls_and_compliance: []
 controls_and_compliance_unrecoverable_from_diagram: true
 open_questions:
   - id: oq-diagram-001
-    question: "What is the business rationale, policy source, and approval authority behind each business rule implied by this process? None is encoded in bpmn-beta source."
+    question: "What is the business rationale, policy source, and approval authority behind each business rule implied by this process? None is encoded in process-map source."
     owner_role_id: null
     target_resolution_date: null
   - id: oq-diagram-002
@@ -259,11 +259,11 @@ open_questions:
     owner_role_id: null
     target_resolution_date: null
   - id: oq-diagram-003
-    question: "What KPIs, formulas, data sources, and targets apply to this process? None is encoded in bpmn-beta source."
+    question: "What KPIs, formulas, data sources, and targets apply to this process? None is encoded in process-map source."
     owner_role_id: null
     target_resolution_date: null
   - id: oq-diagram-004
-    question: "What controls, compliance standards, and systems/integrations govern this process? bpmn-beta encodes at most data stores and task-type hints (e.g. \"task:service\")."
+    question: "What controls, compliance standards, and systems/integrations govern this process? process-map encodes at most data stores and task-type hints (e.g. \"task:service\")."
     owner_role_id: null
     target_resolution_date: null
   - id: oq-diagram-005
@@ -288,7 +288,7 @@ revision_history:
   - version: 0.1
     date: 2026-12-23
     author_role: "okhp3-bpmn-to-process-narrative (automated)"
-    summary: "Reconstructed from bpmn-beta source (app/examples/08-purchase-order-approval.mmd) by parsing the diagram's own DSL text. Not human-authored; not elicited. Treat as a first-draft skeleton requiring SME review before narrative-authored status."
+    summary: "Reconstructed from process-map source (app/examples/08-purchase-order-approval.mmd) by parsing the diagram's own DSL text. Not human-authored; not elicited. Treat as a first-draft skeleton requiring SME review before narrative-authored status."
 validation:
   pns_quality_score: null
   ready_for_publication: false

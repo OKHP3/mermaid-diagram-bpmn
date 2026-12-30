@@ -25,7 +25,7 @@ flowchart LR
   C -->|Default, labeled no| F[Notify rejection] --> G([Rejected])
 ```
 
-This reading aid uses ordinary Mermaid so you can see it on GitHub. The [actual Workbench source](../../app/examples/02-gateway-decision.mmd) uses `bpmn-beta`. In the app, a thin circle starts the work, rounded rectangles show tasks, the X in the diamond means one path is taken, and a thick circle marks an ending.
+This reading aid uses ordinary Mermaid so you can see it on GitHub. The [actual Workbench source](../../app/examples/02-gateway-decision.mmd) uses `process-map`. In the app, a thin circle starts the work, rounded rectangles show tasks, the X in the diamond means one path is taken, and a thick circle marks an ending.
 
 1. Choose **Split** to see source and picture together. On a phone, alternate between **Source** and **Diagram**.
 2. Find `task:user t1 "Review Request"`. Change the label to `"Check purchase request"`. Leave `t1` alone. The arrows refer to that ID.
@@ -148,4 +148,4 @@ If you switch examples by accident, use **Undo example change**. In **Recover sa
 
 ### Where the other projects fit
 
-You can finish the exercise here. Use [Diagram Truth](https://overkillhill.com/projects/diagram-truth/) to practice challenging a first draft. The [Skillz catalog](https://github.com/OKHP3/skillz) helps you discover related skills. Use the skills in your downloaded handoff when returning a result to the app. [Mermaid Theme Builder](https://okhp3.github.io/mermaid-theme-builder/) helps you choose a visual style for supported diagrams. Its document editor can leave `bpmn-beta` blocks untouched. Review the original in this Workbench or a host with the matching plugin.
+You can finish the exercise here. Use [Diagram Truth](https://overkillhill.com/projects/diagram-truth/) to practice challenging a first draft. The [Skillz catalog](https://github.com/OKHP3/skillz) helps you discover related skills. Use the skills in your downloaded handoff when returning a result to the app. [Mermaid Theme Builder](https://okhp3.github.io/mermaid-theme-builder/) helps you choose a visual style for supported diagrams. Its document editor can leave `process-map` blocks untouched. Review the original in this Workbench or a host with the matching plugin.

@@ -1,8 +1,8 @@
 /**
  * bpmn-exchange.mjs
  *
- *   node bpmn-exchange.mjs <model.bpmn> [out.mmd|out.md]     BPMN 2.0 XML to bpmn-beta text
- *   node bpmn-exchange.mjs <diagram.mmd|notes.md> [out.bpmn] bpmn-beta text to BPMN 2.0 XML
+ *   node bpmn-exchange.mjs <model.bpmn> [out.mmd|out.md]     BPMN 2.0 XML to process-map text
+ *   node bpmn-exchange.mjs <diagram.mmd|notes.md> [out.bpmn] process-map text to BPMN 2.0 XML
  *
  * One file, no dependency, no network. It reads and writes only the paths it is given.
  */
@@ -16,8 +16,8 @@ import { XmlError, decodeXml } from './xml';
 
 const HELP = `Usage: node bpmn-exchange.mjs <input> [output] [options]
 
-  model.bpmn            read a BPMN 2.0 XML file and write bpmn-beta text (.mmd, or .md with a fenced block)
-  diagram.mmd, notes.md read bpmn-beta text and write a BPMN 2.0 XML file
+  model.bpmn            read a BPMN 2.0 XML file and write process-map text (.mmd, or .md with a fenced block)
+  diagram.mmd, notes.md read process-map text and write a BPMN 2.0 XML file
 
   --report <file.json>  write what was carried over, changed and left out
   --ids auto|short|keep ids in the text: keep the readable ones (auto), number all, or keep all
@@ -127,13 +127,13 @@ function main(argv: string[]): number {
   if (/\.(md|markdown)$/i.test(input) || findDiagrams(text).length) {
     const found = findDiagrams(text);
     if (!found.length) {
-      console.error('This file has no mermaid block that starts with bpmn-beta.');
+      console.error('This file has no mermaid block that starts with process-map.');
       return 1;
     }
     const wanted = options.diagram === undefined ? undefined : Number(options.diagram);
     if (wanted === undefined && found.length > 1) {
       console.error(
-        `This file has ${found.length} bpmn-beta diagrams, on lines ${found.map(({ line }) => line).join(', ')}. Say which with --diagram 1 to ${found.length}.`,
+        `This file has ${found.length} process-map diagrams, on lines ${found.map(({ line }) => line).join(', ')}. Say which with --diagram 1 to ${found.length}.`,
       );
       return 2;
     }

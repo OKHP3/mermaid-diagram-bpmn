@@ -1,6 +1,6 @@
 ---
 name: okhp3-bpmn-recoverability-audit
-description: "Audit a diagram-derived pns.yaml — lacking a companion pir.yaml, typically from okhp3-bpmn-to-process-narrative — and produce an explicit recoverability report on what bpmn-beta grammar can and cannot structurally encode. Use when a PNS was reconstructed from a diagram rather than elicited; when you need to know which sections (KPIs, controls, business-rule rationale, RACI nuance beyond lane-as-owner) are genuinely unrecoverable from the diagram alone; or when a diagram-only reconstruction must not be silently treated as equivalent to an elicited PNS. Do not use it for full publication-readiness scoring — that is okhp3-process-validation-scoring's job, running V1-V9 including the hard V8 gate (pir.yaml completeness_score >= 70) a diagram-only PNS was never meant to satisfy. This skill gives a separate completeness_verdict (full, partial-diagram-derived, or insufficient) and routes gaps to okhp3-elicitation-interviews. Never marks a PNS ready_for_publication: true."
+description: "Audit a diagram-derived pns.yaml — lacking a companion pir.yaml, typically from okhp3-bpmn-to-process-narrative — and produce an explicit recoverability report on what process-map grammar can and cannot structurally encode. Use when a PNS was reconstructed from a diagram rather than elicited; when you need to know which sections (KPIs, controls, business-rule rationale, RACI nuance beyond lane-as-owner) are genuinely unrecoverable from the diagram alone; or when a diagram-only reconstruction must not be silently treated as equivalent to an elicited PNS. Do not use it for full publication-readiness scoring — that is okhp3-process-validation-scoring's job, running V1-V9 including the hard V8 gate (pir.yaml completeness_score >= 70) a diagram-only PNS was never meant to satisfy. This skill gives a separate completeness_verdict (full, partial-diagram-derived, or insufficient) and routes gaps to okhp3-elicitation-interviews. Never marks a PNS ready_for_publication: true."
 license: "MIT"
 compatibility: "Reading the report and its recoverability table needs no special runtime. scripts/audit-diagram-fidelity.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, work through references/recoverability-boundary.md by hand against the pns.yaml under audit and say so in your output rather than presenting an unrun audit's verdict as machine-computed."
 metadata:
@@ -9,7 +9,7 @@ metadata:
   version: "0.3.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
-  in_scope: "Review of an existing bpmn-beta diagram for what a reader can and cannot recover from it."
+  in_scope: "Review of an existing process-map diagram for what a reader can and cannot recover from it."
   out_of_scope: "Redrawing the diagram, inventing missing process facts, conformance claims, or unauthorized publication."
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
@@ -42,7 +42,7 @@ This is **not** a duplicate of `okhp3-process-validation-scoring`. That skill's 
 
 - A pns.yaml carries `narrative_provenance: "diagram-derived"` (set by `okhp3-bpmn-to-process-narrative`) and needs a disclosed completeness assessment before anyone treats it as a real process record
 - A pns.yaml has no companion pir.yaml at all — regardless of how it was produced — and you need to know specifically what that absence costs
-- You need the fixed boundary table of which PNS fields a `bpmn-beta` diagram's grammar can and cannot structurally carry, independent of any one PNS instance
+- You need the fixed boundary table of which PNS fields a `process-map` diagram's grammar can and cannot structurally carry, independent of any one PNS instance
 - You need a routing recommendation (typically to `okhp3-elicitation-interviews`) that names the exact gaps a follow-up pass must close
 
 ## When NOT to use this skill
@@ -55,7 +55,7 @@ This is **not** a duplicate of `okhp3-process-validation-scoring`. That skill's 
 
 ## The recoverability boundary
 
-`bpmn-beta` grammar has dedicated elements for process *shape* (tasks, sequence flows, gateways, branch labels, lanes, pools, events including boundary events, sub-processes, data and data stores) and no elements at all for process *rationale, governance, or measurement*. Concretely:
+`process-map` grammar has dedicated elements for process *shape* (tasks, sequence flows, gateways, branch labels, lanes, pools, events including boundary events, sub-processes, data and data stores) and no elements at all for process *rationale, governance, or measurement*. Concretely:
 
 | Genuinely recoverable (yes/partial) | Genuinely unrecoverable (no) |
 |---|---|
@@ -79,7 +79,7 @@ The full field-by-field table, with the reasoning behind every row, lives in `re
 fidelity-report.yaml contains, at minimum:
 
 - `source_pns`: the audited PNS's `process_id` and `title`, and its `narrative_provenance` value
-- `recoverable_from_diagram[]`: PNS fields/sections a `bpmn-beta` diagram's own grammar CAN structurally encode, each with its `diagram_signal` and any `caveat`
+- `recoverable_from_diagram[]`: PNS fields/sections a `process-map` diagram's own grammar CAN structurally encode, each with its `diagram_signal` and any `caveat`
 - `unrecoverable_from_diagram[]`: PNS fields/sections that CANNOT be recovered from diagram grammar alone, each with a `reason`, plus a `populated_in_this_pns` flag — when a nominally unrecoverable field is populated anyway, that is a fabrication-risk warning, not a pass
 - `completeness_verdict`: one of
   - `full` — a real, qualifying pir.yaml exists; this PNS is not actually diagram-only
@@ -132,9 +132,9 @@ When `completeness_verdict: partial-diagram-derived`, pass `recommended_next_act
 
 ## Evaluation and release status
 
-The package includes `evals/evals.json` with development cases for ordinary diagram-derived input, the PIR boundary, and populated-but-unrecoverable fields. The maintainer-facing `tests/validate-skill.test.mjs` also checks the worked fixture's shape and enum values. These are structural and design-level checks, not an independently benchmarked task-quality result against a held-out set of real `bpmn-beta` diagrams and elicited counterparts. Evidence status: `not-run` for task quality and skill uplift; external holdout evaluation remains required before promotion.
+The package includes `evals/evals.json` with development cases for ordinary diagram-derived input, the PIR boundary, and populated-but-unrecoverable fields. The maintainer-facing `tests/validate-skill.test.mjs` also checks the worked fixture's shape and enum values. These are structural and design-level checks, not an independently benchmarked task-quality result against a held-out set of real `process-map` diagrams and elicited counterparts. Evidence status: `not-run` for task quality and skill uplift; external holdout evaluation remains required before promotion.
 
-Version 0.2.0 updates the recoverability boundary for data, data stores and boundary events, which `bpmn-beta` now has. Classified minor per the versioning table. It was authored against the flat pns.yaml shape that `okhp3-bpmn-to-process-narrative` writes and `okhp3-process-validation-scoring` reads, not against docs/pns-schema.md's separate PNS.md-with-Markdown-sections description, which this repository's own validators and fixtures do not follow. That discrepancy between the two schema descriptions is disclosed here rather than silently resolved. The package has no external regression benchmark yet; that limitation is disclosed, not implied away.
+Version 0.2.0 updates the recoverability boundary for data, data stores and boundary events, which `process-map` now has. Classified minor per the versioning table. It was authored against the flat pns.yaml shape that `okhp3-bpmn-to-process-narrative` writes and `okhp3-process-validation-scoring` reads, not against docs/pns-schema.md's separate PNS.md-with-Markdown-sections description, which this repository's own validators and fixtures do not follow. That discrepancy between the two schema descriptions is disclosed here rather than silently resolved. The package has no external regression benchmark yet; that limitation is disclosed, not implied away.
 
 Version 0.3.0: the command line prints YAML, and sections that hold only empty values are no longer called populated. Classified minor per the versioning table.
 

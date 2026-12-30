@@ -34,7 +34,7 @@ const write = (file: string, text: string) => writeFileSync(join(dir, file), tex
 const read = (file: string) => readFileSync(join(dir, file), 'utf8');
 const yaml = (file: string) => parseYaml(read(file)) as any;
 
-const diagram = `bpmn-beta
+const diagram = `process-map
 pool library "Town library" {
   lane desk "Desk clerk" {
     start s "Member asks for a book"

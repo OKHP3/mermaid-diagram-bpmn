@@ -38,9 +38,9 @@ const PATH_CARDS = [
     iconClass: "text-emerald-700 dark:text-emerald-400",
     audience: "Teams already using Mermaid",
     heading: "Add BPMN to your Mermaid setup",
-    body: "Register bpmn-beta as an external plugin. BPMN shapes, gateways, and pools render alongside your existing flowcharts and sequence diagrams.",
+    body: "Register process-map as an external plugin. BPMN shapes, gateways, and pools render alongside your existing flowcharts and sequence diagrams.",
     cta: { label: "See the Plugin Demo", href: "/mermaid-host-demo", testId: "button-plugin-demo" },
-    limitation: "External plugin, not core Mermaid. Version 0.3.0 needs Mermaid 13. For Mermaid 12.4.1, use 0.1.1.",
+    limitation: "External plugin, not core Mermaid. Version 0.4.0 needs Mermaid 13. For Mermaid 12.4.1, use 0.1.1.",
     testId: "path-card-plugin",
   },
   {
@@ -71,19 +71,19 @@ const MARKET_WEDGE = [
 const DISTINCTIONS = [
   {
     versus: "Mermaid flowchart",
-    difference: "Flowchart is generic shape syntax. bpmn-beta is domain-specific process notation — it encodes BPMN concepts (events, activities, gateways, sequence flows, message flows, pools, lanes) directly into the syntax and data model.",
+    difference: "Flowchart is generic shape syntax. process-map is domain-specific process notation — it encodes BPMN concepts (events, activities, gateways, sequence flows, message flows, pools, lanes) directly into the syntax and data model.",
   },
   {
     versus: "BPMN XML tools",
-    difference: "BPMN XML tools optimize for standard interchange and execution tooling. bpmn-beta optimizes for readable authoring, version control, documentation, and AI generation. An agent skill converts .bpmn files to and from the text.",
+    difference: "BPMN XML tools optimize for standard interchange and execution tooling. process-map optimizes for readable authoring, version control, documentation, and AI generation. An agent skill converts .bpmn files to and from the text.",
   },
   {
     versus: "bpmn-js",
-    difference: "bpmn-js is a comprehensive BPMN modeler/renderer ecosystem with different design goals. bpmn-beta is a lightweight Mermaid-native path that keeps bundle size manageable and avoids coupling to a heavier runtime.",
+    difference: "bpmn-js is a comprehensive BPMN modeler/renderer ecosystem with different design goals. process-map is a lightweight Mermaid-native path that keeps bundle size manageable and avoids coupling to a heavier runtime.",
   },
   {
     versus: "PlantUML",
-    difference: "PlantUML has broad text-diagram support but is not Mermaid-native. bpmn-beta is aimed specifically at filling Mermaid's own native BPMN gap — where Markdown-first adoption already exists.",
+    difference: "PlantUML has broad text-diagram support but is not Mermaid-native. process-map is aimed specifically at filling Mermaid's own native BPMN gap — where Markdown-first adoption already exists.",
   },
 ];
 
@@ -98,7 +98,7 @@ const RELATED_ISSUES = [
   { id: "#7699", title: "Native BPMN 2.0 support proposal", url: "https://github.com/mermaid-js/mermaid/issues/7699" },
   { id: "#2623", title: "BPMN support discussion", url: "https://github.com/mermaid-js/mermaid/issues/2623" },
   { id: "#660", title: "Older BPMN 2.0 diagram request", url: "https://github.com/mermaid-js/mermaid/issues/660" },
-  { id: "#9252", title: "Proposed first-party bpmn-beta package", url: "https://github.com/mermaid-js/mermaid/issues/9252" },
+  { id: "#9252", title: "Proposed first-party BPMN package, bpmn-beta", url: "https://github.com/mermaid-js/mermaid/issues/9252" },
 ];
 
 // Support matrix is derived from the canonical capability registry.
@@ -237,7 +237,7 @@ export default function Home() {
               className="font-mono font-medium text-lg text-primary mb-1"
               data-testid="text-dsl-keyword"
             >
-              bpmn-beta
+              process-map
             </p>
             <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-4">
               Standards-aware · Text-first · Git-native
@@ -259,7 +259,7 @@ export default function Home() {
                 The credible path is not to force BPMN through{" "}
                 <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">flowchart</code>,
                 but to create a dedicated{" "}
-                <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">bpmn-beta</code> plugin
+                <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">process-map</code> plugin
                 implementing a documented descriptive subset — and later propose upstream inclusion once the syntax stabilizes.
               </p>
             </div>
@@ -304,7 +304,7 @@ export default function Home() {
           <blockquote className="forge-callout text-sm text-foreground leading-relaxed max-w-3xl">
             This is not an attempt to implement the entire BPMN 2.0 execution model inside Mermaid.
             It is a Mermaid-native{" "}
-            <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">bpmn-beta</code> diagram type
+            <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">process-map</code> diagram type
             implementing a documented BPMN 2.0 descriptive subset for readable, version-controllable process diagrams.
           </blockquote>
         </div>
@@ -317,7 +317,7 @@ export default function Home() {
             Current support
           </h2>
           <p className="mt-1.5 text-sm text-muted-foreground max-w-2xl">
-            What version 0.3.0 draws, what may still change, what is deferred, and what is out of scope.
+            What version 0.4.0 draws, what may still change, what is deferred, and what is out of scope.
           </p>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -449,7 +449,7 @@ export default function Home() {
                   <tr className="border-b border-border bg-muted/50">
                     <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Segment</th>
                     <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Pain</th>
-                    <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Why bpmn-beta fits</th>
+                    <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Why process-map fits</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -476,7 +476,7 @@ export default function Home() {
       <section className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-14">
         <div className="grid md:grid-cols-2 gap-8 items-start">
           <div>
-            <h2 className="text-xl font-bold text-foreground mb-3">What bpmn-beta looks like</h2>
+            <h2 className="text-xl font-bold text-foreground mb-3">What process-map looks like</h2>
             <p className="text-sm text-muted-foreground mb-5 leading-relaxed">
               The DSL is designed to feel like Mermaid, not like XML. IDs are short, labels are quoted,
               flow operators are familiar, and BPMN semantics are readable without requiring XML knowledge.
@@ -498,13 +498,13 @@ export default function Home() {
                 <div className="w-2.5 h-2.5 rounded-full bg-border" />
                 <div className="w-2.5 h-2.5 rounded-full bg-border" />
               </div>
-              <span className="text-xs font-mono text-muted-foreground">approval.bpmn-beta</span>
+              <span className="text-xs font-mono text-muted-foreground">approval.process-map</span>
             </div>
             <pre
               tabIndex={0}
               className="p-4 text-xs font-mono text-foreground bg-card overflow-x-auto leading-relaxed whitespace-pre"
               data-testid="code-preview-home"
-            >{`bpmn-beta
+            >{`process-map
 accTitle: Purchase Request Approval
 accDescr: Manager reviews and approves or rejects.
 
@@ -531,7 +531,7 @@ t3 --> e2`}</pre>
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14">
           <h2 className="text-xl font-bold text-foreground mb-2">Why not existing tools?</h2>
           <p className="text-sm text-muted-foreground mb-6 max-w-2xl leading-relaxed">
-            Each tool in this space solves a different problem. bpmn-beta is not trying to replace any of them —
+            Each tool in this space solves a different problem. process-map is not trying to replace any of them —
             it fills a specific gap: BPMN descriptive diagrams for Markdown-first, Git-native, AI-assisted documentation.
           </p>
           <div className="grid md:grid-cols-2 gap-4">

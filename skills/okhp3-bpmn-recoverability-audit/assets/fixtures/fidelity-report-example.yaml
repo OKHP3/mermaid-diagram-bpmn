@@ -1,7 +1,7 @@
 # fidelity-report.yaml — worked example
 #
 # Audited PNS: a pns.yaml reconstructed by okhp3-bpmn-to-process-narrative
-# from examples/08-purchase-order-approval.mmd (bpmn-beta). No pir.yaml
+# from examples/08-purchase-order-approval.mmd (process-map). No pir.yaml
 # exists for this process_id — nobody has run elicitation on it. Compare
 # against skills/okhp3-process-narrative-authoring/assets/fixtures/pns-example.yaml,
 # the real elicited PNS for the same underlying process, to see what this
@@ -110,22 +110,22 @@ recoverable_from_diagram:
 unrecoverable_from_diagram:
   - section: process_box
     field: "criteria, resources, responsibilities, risks"
-    reason: "No bpmn-beta element carries success-criteria prose, named resources, accountability prose, or risk narrative."
+    reason: "No process-map element carries success-criteria prose, named resources, accountability prose, or risk narrative."
     populated_in_this_pns: false
 
   - section: activity_sequence
     field: "activities[].preconditions, postconditions"
-    reason: "Pre and postcondition prose has no bpmn-beta element."
+    reason: "Pre and postcondition prose has no process-map element."
     populated_in_this_pns: false
 
   - section: roles_and_raci
     field: "raci_matrix[] (accountable/responsible/consulted/informed)"
-    reason: "bpmn-beta has no grammar for the four RACI categories. Lane ownership implies at best \"whoever performs tasks here,\" closer to Responsible than a validated A/C/I split."
+    reason: "process-map has no grammar for the four RACI categories. Lane ownership implies at best \"whoever performs tasks here,\" closer to Responsible than a validated A/C/I split."
     populated_in_this_pns: false
 
   - section: business_rules
     field: "source, rationale"
-    reason: "Policy citation and rationale prose have no bpmn-beta grammar element."
+    reason: "Policy citation and rationale prose have no process-map grammar element."
     populated_in_this_pns: false
 
   - section: decision_points
@@ -135,12 +135,12 @@ unrecoverable_from_diagram:
 
   - section: exception_paths
     field: "escalation_path"
-    reason: "The escalation chain is prose with no dedicated bpmn-beta element."
+    reason: "The escalation chain is prose with no dedicated process-map element."
     populated_in_this_pns: false
 
   - section: kpis
     field: "name, formula, data_source, target, frequency"
-    reason: "There is no measurement or metric concept anywhere in bpmn-beta grammar."
+    reason: "There is no measurement or metric concept anywhere in process-map grammar."
     populated_in_this_pns: false
 
   - section: controls_and_compliance

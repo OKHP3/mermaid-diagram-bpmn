@@ -17,7 +17,7 @@ import { randomDiagram, randomLevels } from './support/random-diagram';
 const ids = (db: BpmnDb) => db.getNodes().map(node => node.id);
 const links = (db: BpmnDb) => db.getFlows().map(({ source, target, label }) => `${source} ${target}${label ? ` ${label}` : ''}`);
 
-const ORDER = `bpmn-beta
+const ORDER = `process-map
 title Order to cash
 accTitle: Order to cash
 accDescr: Everything from the order to the money.
@@ -67,7 +67,7 @@ describe('folding', () => {
     const [stages, workflows] = [0, 1].map(depth => fold(db, { depth }));
     expect(ids(stages)).toEqual(['s', 'credit', 'ship', 'e']);
     expect(stages.getLanes()).toEqual([]);
-    expect(links(stages)).toEqual(links(parse('bpmn-beta\nstart s\nsubprocess credit\nsubprocess ship\nend e\ns --> credit --> ship --> e')));
+    expect(links(stages)).toEqual(links(parse('process-map\nstart s\nsubprocess credit\nsubprocess ship\nend e\ns --> credit --> ship --> e')));
     expect(ids(workflows)).toEqual(['s', 'credit', 'c1', 'review', 'c2', 'ship', 't1', 'e']);
     expect(workflows.getNodes().filter(node => node.expanded).map(node => node.id)).toEqual(['credit', 'ship']);
   });
@@ -95,7 +95,7 @@ describe('folding', () => {
   });
 
   it('ends a connector at the folded sub-process that holds its end, once for each thing it says', () => {
-    const db = parse(`bpmn-beta
+    const db = parse(`process-map
 pool p "Company" {
   subprocess a "A" {
     task a1
@@ -115,7 +115,7 @@ n --- a2`);
   });
 
   it('keeps a boundary event with its host, and a group only while something in it is drawn', () => {
-    const db = parse(`bpmn-beta
+    const db = parse(`process-map
 subprocess a "A" {
   group g "G" {
     task a1
@@ -176,7 +176,7 @@ describe('lanes in a sub-process', () => {
 
   it('may repeat the id of a lane elsewhere, but not in the same sub-process', () => {
     const lanes = 'lane l "L" {\ntask A\n}';
-    const nested = (more: string) => parseSource(`bpmn-beta\npool p {\nlane l {\nsubprocess s {\n${lanes.replace('A', 'a')}\n${more}\n}\n}\n}`).issues.map(issue => issue.code);
+    const nested = (more: string) => parseSource(`process-map\npool p {\nlane l {\nsubprocess s {\n${lanes.replace('A', 'a')}\n${more}\n}\n}\n}`).issues.map(issue => issue.code);
     expect(nested('')).toEqual([]);
     expect(nested(lanes.replace('A', 'b'))).toEqual(['DUPLICATE_ID']);
   });

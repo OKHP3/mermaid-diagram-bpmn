@@ -41,7 +41,7 @@ vi.mock("@/lib/bpmn-renderer", () => ({
         data-testid="mock-svg-renderer"
       >
         <title>Mock BPMN Diagram</title>
-        <desc>A mock bpmn-beta diagram for test</desc>
+        <desc>A mock process-map diagram for test</desc>
         <circle cx="50" cy="50" r="18" className="bpmn-event" />
         <line
           x1="68"
@@ -142,11 +142,11 @@ describe("Playground — SVG export button disabled states", () => {
 
   it("button is disabled when source produces a parse error", async () => {
     render(<Playground />);
-    // A >10-char string that has no valid bpmn-beta nodes triggers the parse-error path.
+    // A >10-char string that has no valid process-map nodes triggers the parse-error path.
     // Inject a line that is syntactically invalid so the parser throws.
     await act(async () => {
       fireEvent.change(screen.getByTestId("textarea-bpmn-source"), {
-        target: { value: "bpmn-beta\n!!!invalid_token_that_cannot_parse!!!" },
+        target: { value: "process-map\n!!!invalid_token_that_cannot_parse!!!" },
       });
     });
     const btn = screen.getByTestId("button-export-svg") as HTMLButtonElement;
@@ -190,7 +190,7 @@ describe("Playground — SVG export download", () => {
     render(<Playground />);
     fireEvent.click(screen.getByTestId("button-export-svg"));
     const text = await capturedBlob!.text();
-    expect(text).toContain("mock bpmn-beta diagram");
+    expect(text).toContain("mock process-map diagram");
   });
 
   it("Blob content preserves association connector class and dash pattern", async () => {

@@ -22,9 +22,9 @@ BP-SKILL packages the full business process documentation lifecycle as 15 core S
 
 ---
 
-## Why bpmn-beta is the visual output layer, not the whole product
+## Why process-map is the visual output layer, not the whole product
 
-Practitioners who encounter this repository through the [live playground](https://okhp3.github.io/mermaid-diagram-bpmn/playground) often assume bpmn-beta is the product. It is one output of one skill. Skill 06 (`okhp3-visual-process-modeling`) reads a completed pns.yaml and produces a bpmn-beta diagram — a text-first BPMN representation in a Mermaid-compatible code fence. The diagram is the deliverable that gets embedded in Confluence, pasted into a GitHub PR, or dropped into a README. Everything upstream of that diagram — discovery, stakeholder mapping, narrative authoring, gap analysis, gap remediation, validation — is handled by the other 14 skills.
+Practitioners who encounter this repository through the [live playground](https://okhp3.github.io/mermaid-diagram-bpmn/playground) often assume process-map is the product. It is one output of one skill. Skill 06 (`okhp3-visual-process-modeling`) reads a completed pns.yaml and produces a process-map diagram — a text-first BPMN representation in a Mermaid-compatible code fence. The diagram is the deliverable that gets embedded in Confluence, pasted into a GitHub PR, or dropped into a README. Everything upstream of that diagram — discovery, stakeholder mapping, narrative authoring, gap analysis, gap remediation, validation — is handled by the other 14 skills.
 
 ---
 
@@ -52,7 +52,7 @@ Practitioners who encounter this repository through the [live playground](https:
 
 ### Layer 3 — Visual and Decision Modeling
 
-**06 okhp3-visual-process-modeling** [core] — Converts pns.yaml activity sequence into a bpmn-beta diagram. The visual output layer.
+**06 okhp3-visual-process-modeling** [core] — Converts pns.yaml activity sequence into a process-map diagram. The visual output layer.
 
 **09 okhp3-decision-model-authoring** [extension] - Documents decision points as DMN-aligned YAML and Markdown tables.
 
@@ -76,9 +76,9 @@ Practitioners who encounter this repository through the [live playground](https:
 
 ## Recommended reverse-direction extensions
 
-**okhp3-bpmn-to-process-narrative** [recommended extension] — Reconstructs a traceable draft PNS from bpmn-beta source text, preserving IDs and explicitly marking fields that the diagram cannot encode.
+**okhp3-bpmn-to-process-narrative** [recommended extension] — Reconstructs a traceable draft PNS from process-map source text, preserving IDs and explicitly marking fields that the diagram cannot encode.
 
-**okhp3-bpmn-recoverability-audit** [recommended extension] — Audits that draft against the bpmn-beta recoverability boundary, identifies unsupported or suspiciously populated fields, and routes the gaps to targeted elicitation before normal validation.
+**okhp3-bpmn-recoverability-audit** [recommended extension] — Audits that draft against the process-map recoverability boundary, identifies unsupported or suspiciously populated fields, and routes the gaps to targeted elicitation before normal validation.
 
 These extensions complete the text-to-diagram-to-text interchange concept without claiming that a diagram contains elicitation-only facts. They remain outside the 15-skill public application catalog until independent holdout evidence and a catalog decision are complete.
 
@@ -101,7 +101,7 @@ human decision.
 
 ## How the variable layer tailors the suite
 
-Without the variable layer, BP-SKILL produces generic output: role names like "Process Owner" and "Subject Matter Expert", APQC process IDs for cross-industry benchmarking, and notation preferences set to bpmn-beta defaults.
+Without the variable layer, BP-SKILL produces generic output: role names like "Process Owner" and "Subject Matter Expert", APQC process IDs for cross-industry benchmarking, and notation preferences set to process-map defaults.
 
 With the variable layer populated, every skill personalises its output. `role-dictionary.md` replaces generic role names with your organisation's actual titles. `process-taxonomy.md` maps your internal process names to APQC PCF codes. `compliance-controls-registry.md` links process activities to your GRC control inventory. `business-glossary-and-rulebook.md` enforces your organisation's controlled vocabulary throughout every output document.
 

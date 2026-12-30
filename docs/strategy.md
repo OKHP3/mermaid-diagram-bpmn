@@ -6,7 +6,7 @@ This document is the canonical strategy record for the project. It replaces any 
 
 ## Thesis
 
-Mermaid ships no BPMN diagram type (checked 2026-12-23). People who document processes next to their code either draw them in a graphical tool, write BPMN XML, or bend a flowchart into something that looks like BPMN. A readable `bpmn-beta` diagram type covers what a process description needs without any knowledge of BPMN's execution model.
+Mermaid ships no BPMN diagram type (checked 2026-12-23). People who document processes next to their code either draw them in a graphical tool, write BPMN XML, or bend a flowchart into something that looks like BPMN. A readable `process-map` diagram type covers what a process description needs without any knowledge of BPMN's execution model.
 
 The diagram is the smaller half of the problem. Somebody has to find out what the process is before anyone can draw it. The BP-SKILL suite is for that half, and it is where this project has most to add.
 
@@ -18,7 +18,7 @@ A written procedure for an agent and a business process have the same parts: ste
 
 | Layer | Says | Written as |
 |---|---|---|
-| Process | Who acts, when, what waits for a person, what happens when it goes wrong | `bpmn-beta` |
+| Process | Who acts, when, what waits for a person, what happens when it goes wrong | `process-map` |
 | Skill | How one step is done | `SKILL.md` and its files |
 | Run | What a machine does right now | An engine, a script, or Mermaid's `agentflow` |
 
@@ -37,7 +37,7 @@ BPMN has a sign for the seam between the first two: the plus on an activity mean
 
 **What nobody else in this list does:** start with the people who do the work, and end with a diagram and a document that can be checked against each other.
 
-**What would change this plan:** Mermaid ships its own BPMN diagram. This plugin then gives up the `bpmn-beta` keyword, and the method and the skills stay.
+**What would change this plan:** Mermaid ships its own BPMN diagram. This plugin gave up the `bpmn-beta` keyword for that in 0.4.0. The method and the skills stay.
 
 ---
 
@@ -51,7 +51,7 @@ BPMN has a sign for the seam between the first two: the plus on an activity mean
 
 ### What this project is
 
-- A Mermaid-native DSL (`bpmn-beta`) that is readable as plain text and renderable as SVG
+- A Mermaid-native DSL (`process-map`) that is readable as plain text and renderable as SVG
 - A reference implementation (parser + renderer + layout) built as a Mermaid external diagram plugin
 - A 15-skill BP-SKILL agent suite (with five supplemental skills) that packages the full business process documentation lifecycle as portable SKILL.md files
 - A contributor prototype designed to support a formal upstream Mermaid PR at V1.0
@@ -72,7 +72,7 @@ BPMN for Mermaid is the **process-structure and notation layer**. It formalizes 
 
 ### Relationship to ReFolDec
 
-ReFolDec is the recursive folding/unfolding transformation grammar that underpins the OKHP³ stack. BPMN for Mermaid is a concrete instance of this theory: process ideas are *folded* into structured `bpmn-beta` notation and *unfolded* into diagrams, documentation, and downstream artifacts. The DSL keyword, the `BpmnDb` data model, and the layout/renderer pipeline are all expressions of a fold-then-unfold transformation.
+ReFolDec is the recursive folding/unfolding transformation grammar that underpins the OKHP³ stack. BPMN for Mermaid is a concrete instance of this theory: process ideas are *folded* into structured `process-map` notation and *unfolded* into diagrams, documentation, and downstream artifacts. The DSL keyword, the `BpmnDb` data model, and the layout/renderer pipeline are all expressions of a fold-then-unfold transformation.
 
 ### Relationship to Mermaid Theme Builder
 
@@ -82,12 +82,12 @@ Mermaid Theme Builder handles the visual-governance contract that BPMN for Merma
 |---|---|
 | Process semantics — what the diagram means | Visual governance — how the diagram looks |
 | BPMN notation correctness | Renderer profile, palette, and style tokens |
-| `bpmn-beta` DSL and `BpmnDb` data model | Semantic color contracts and theme variables |
+| `process-map` DSL and `BpmnDb` data model | Semantic color contracts and theme variables |
 | Diagram structure output | Style-preserving update, syntax repair, export |
 
 ### Relationship to skillz / BP-SKILL
 
-BP-SKILL is the skillz layer for this stack: 15 portable SKILL.md agent workflows covering the full business process documentation lifecycle. The skills do the human-in-the-loop work — elicitation, narrative authoring, gap analysis, governance, publication — and produce `PNS.md` (Process Narrative Specification) as the central handoff. `okhp3-visual-process-modeling` (skill 06) is the bridge that converts a completed PNS into `bpmn-beta` syntax.
+BP-SKILL is the skillz layer for this stack: 15 portable SKILL.md agent workflows covering the full business process documentation lifecycle. The skills do the human-in-the-loop work — elicitation, narrative authoring, gap analysis, governance, publication — and produce `PNS.md` (Process Narrative Specification) as the central handoff. `okhp3-visual-process-modeling` (skill 06) is the bridge that converts a completed PNS into `process-map` syntax.
 
 ### PathScrib-R / Flowpilot Scribbler lineage
 
@@ -102,7 +102,7 @@ The end-to-end flow the stack is designed to support:
 2. Guided capture (skillz elicitation)
 3. Process narrative (PNS.md)
 4. Structured model (BpmnDb)
-5. bpmn-beta syntax
+5. process-map syntax
 6. Mermaid diagram (SVG output)
 7. Visual governance (Mermaid Theme Builder styling)
 8. Publication and documentation (skillz packaging)
@@ -116,14 +116,14 @@ Each step is owned by a distinct layer. BPMN for Mermaid owns steps 4–6.
 
 | Issue | Title | Relevance |
 |---|---|---|
-| [#7699](https://github.com/mermaid-js/mermaid/issues/7699) | BPMN support (Andreas Emrich, DFKI, 2026-05-02) | Primary upstream reference. Proposes a metadata-heavy DSL. Our `bpmn-beta` is a deliberately readable alternative. |
+| [#7699](https://github.com/mermaid-js/mermaid/issues/7699) | BPMN support (Andreas Emrich, DFKI, 2026-05-02) | Primary upstream reference. Proposes a metadata-heavy DSL. Our `process-map` is a deliberately readable alternative. |
 | [#2623](https://github.com/mermaid-js/mermaid/issues/2623) | BPMN diagram type request | Earlier community request; useful as evidence of demand. |
 | [#660](https://github.com/mermaid-js/mermaid/issues/660) | BPMN 2.0 diagram | The first detailed request, from 2018-05-08. Closed. |
 
 ### What #9252 means (updated 2026-12-30)
 
 - [#9252](https://github.com/mermaid-js/mermaid/issues/9252) proposes a first-party `@mermaid-js/diagram-bpmn` with the `bpmn-beta` keyword and an indentation syntax. Filip Sajdak opened it on 2026-11-12. No one is assigned, and no maintainer had confirmed the proposed answers on 2026-12-30.
-- If it ships, the first-party package takes the `bpmn-beta` id. Before that, this plugin moves to a keyword and id of its own. That was [promised on the issue](https://github.com/mermaid-js/mermaid/issues/9252#issuecomment-8021898901) on 2026-12-24. The proposal's author has since agreed, unless the maintainer prefers another way.
+- If it ships, the first-party package takes the `bpmn-beta` id. This plugin moves to `process-map` before that, in 0.4.0 (DEC-039). The move was [promised on the issue](https://github.com/mermaid-js/mermaid/issues/9252#issuecomment-8021898901) on 2026-12-24. The proposal's author has since agreed, unless the maintainer prefers another way.
 - The author asked for this project's diagram generator and layout checks when the port starts, and will use the vendor onboarding example as a fixture. [The commitments record](mermaid-bpmn-upstream-commitments-labels-that-turn-into-numbers.md) lists who owes what.
 - The parser reads both spellings, so diagrams do not need a rewrite (DEC-027).
 - Offering this work upstream is not decided.
@@ -131,7 +131,7 @@ Each step is owned by a distinct layer. BPMN for Mermaid owns steps 4–6.
 
 ### Engagement strategy for Issue #7699
 
-Andreas Emrich's proposal (issue #7699) uses a metadata-heavy DSL with type annotations on every node. Our `bpmn-beta` takes the opposite position: readability first, with type inferred from context where possible.
+Andreas Emrich's proposal (issue #7699) uses a metadata-heavy DSL with type annotations on every node. Our `process-map` takes the opposite position: readability first, with type inferred from context where possible.
 
 Engagement approach:
 1. Do not publish a competing proposal before demonstrating a working prototype
@@ -158,7 +158,7 @@ At least two BABOK-implementing skill packages exist in public repositories as o
 
 The prior claim “Zero implement a BABOK knowledge area” is no longer accurate and must not appear in any external post or issue comment. Neither package has measurable adoption as of the check date.
 
-**BP-SKILL’s defensible differentiation** is not uniqueness in the BABOK space but completeness and integration: 15 skills covering the full process lifecycle from elicitation through publication, the PNS handoff artifact as a structured interchange between lifecycle stages, and direct integration with the `bpmn-beta` diagram type via `okhp3-visual-process-modeling`. No comparable lifecycle-complete, BPMN-integrated business process skill suite has been identified in public registries as of 2026-08-07.
+**BP-SKILL’s defensible differentiation** is not uniqueness in the BABOK space but completeness and integration: 15 skills covering the full process lifecycle from elicitation through publication, the PNS handoff artifact as a structured interchange between lifecycle stages, and direct integration with the `process-map` diagram type via `okhp3-visual-process-modeling`. No comparable lifecycle-complete, BPMN-integrated business process skill suite has been identified in public registries as of 2026-08-07.
 
 ---
 
@@ -167,7 +167,7 @@ The prior claim “Zero implement a BABOK knowledge area” is no longer accurat
 | Decision | Rationale |
 |---|---|
 | No bpmn-js dependency | Avoids coupling to a heavyweight library with different design goals and a non-plain-text rendering model |
-| `bpmn-beta` keyword only | "beta" belongs only in the DSL header keyword, not in the project name or documentation |
+| `process-map` keyword only | "beta" belongs only in the DSL header keyword, not in the project name or documentation |
 | Plugin-first path | Target an external plugin first (`registerPlugins()` on Mermaid 13); upstream core proposal comes after syntax stabilizes |
 | Client-side only | No backend routes for diagram rendering; parser, layout, and renderer all run in the browser |
 | Descriptive subset | Explicitly not full BPMN 2.0; MVP scope documented and deferred features named |

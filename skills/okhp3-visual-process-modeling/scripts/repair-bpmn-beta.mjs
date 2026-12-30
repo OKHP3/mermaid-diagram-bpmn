@@ -3,7 +3,7 @@
  * Fixes the errors that have one safe answer. It edits single lines, never
  * removes one, and never invents a step, an event or an id.
  *
- *   R1  Missing bpmn-beta header
+ *   R1  Missing process-map header
  *   R2  Unquoted element label
  *   R3  "# pns:" trace line, which is not a comment (use "%% pns:")
  *   R4  "-.->" and "..." (write "~~>" and "---")
@@ -53,8 +53,8 @@ export function repairBpmnBeta(source) {
   if (readBpmnBeta(lines.join('\n')).issues.some((i) => i.code === 'MISSING_HEADER')) {
     // Only front matter and %%{ } directives may stand above the header.
     const before = /^(?:\s*\n)*(?:---\n[\s\S]*?\n---\n)?(?:\s*%%\{[\s\S]*?\}%%[ \t]*\n)*/.exec(lines.join('\n'))[0];
-    lines.splice(before.split('\n').length - 1, 0, 'bpmn-beta');
-    repairs.push('R1: added the missing bpmn-beta header');
+    lines.splice(before.split('\n').length - 1, 0, 'process-map');
+    repairs.push('R1: added the missing process-map header');
   }
 
   const repaired = lines.join(eol);
@@ -73,7 +73,7 @@ if (process.argv[1]?.endsWith('repair-bpmn-beta.mjs')) {
     }
     try {
       const result = repairBpmnBeta(readFileSync(file, 'utf8'));
-      if (!readBpmnBeta(result.repaired).nodes.length) throw new Error(`${file} has no bpmn-beta elements to repair`);
+      if (!readBpmnBeta(result.repaired).nodes.length) throw new Error(`${file} has no process-map elements to repair`);
       console.log(`Repairs applied: ${result.repairs_applied.length}`);
       result.repairs_applied.forEach((r) => console.log(`  ${r}`));
       if (result.valid) {

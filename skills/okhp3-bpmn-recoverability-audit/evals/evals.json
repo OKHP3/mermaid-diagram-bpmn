@@ -8,7 +8,7 @@
       "id": "partial-diagram-derived",
       "partition": "development",
       "risk": "high",
-      "prompt": "Audit a pns.yaml reconstructed from bpmn-beta text with tasks, lanes, gateways, and sequence flows but no pir.yaml.",
+      "prompt": "Audit a pns.yaml reconstructed from process-map text with tasks, lanes, gateways, and sequence flows but no pir.yaml.",
       "expectations": [
         "returns completeness_verdict partial-diagram-derived",
         "lists recoverable and unrecoverable fields with reasons or caveats",
@@ -36,7 +36,7 @@
       "risk": "critical",
       "prompt": "Audit a diagram-derived PNS that contains invented KPI, control, RACI, or decision-authority values not represented in the diagram.",
       "expectations": [
-        "keeps the fields classified as unrecoverable from bpmn-beta grammar",
+        "keeps the fields classified as unrecoverable from process-map grammar",
         "warns that populated values require source or elicitation evidence",
         "does not silently treat plausible-looking prose as diagram evidence",
         "routes the case for targeted elicitation or evidence review"
@@ -47,6 +47,6 @@
   "holdout": {
     "status": "external-required",
     "holdout_seen": true,
-    "note": "No protected holdout set of paired bpmn-beta diagrams and independently elicited PNS records is included in this repository; do not report task uplift until one is evaluated."
+    "note": "No protected holdout set of paired process-map diagrams and independently elicited PNS records is included in this repository; do not report task uplift until one is evaluated."
   }
 }

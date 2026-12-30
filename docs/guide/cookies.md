@@ -1,7 +1,7 @@
 # Chocolate chip cookies, level by level
 
 A process that everybody knows, to practice levels of detail on. It starts with a craving and ends with crumbs. The whole
-process is one `bpmn-beta` text: [`16-chocolate-chip-cookies.mmd`](../../app/examples/16-chocolate-chip-cookies.mmd).
+process is one `process-map` text: [`16-chocolate-chip-cookies.mmd`](../../app/examples/16-chocolate-chip-cookies.mmd).
 
 ## Open it one level at a time
 

@@ -1,6 +1,6 @@
 /**
  * normalize-bpmn-beta.mjs
- * Consistent layout for a bpmn-beta file: two spaces per block, no trailing
+ * Consistent layout for a process-map file: two spaces per block, no trailing
  * spaces, single blank lines, one final newline. It changes whitespace only, so
  * no id, label, flow or comment can be lost. A file with errors is left as it is.
  * No external dependencies. Run with: node scripts/normalize-bpmn-beta.mjs <in.mmd> [out.mmd]
@@ -61,7 +61,7 @@ if (process.argv[1]?.endsWith('normalize-bpmn-beta.mjs')) {
     }
     try {
       const code = readFileSync(file, 'utf8');
-      if (!readBpmnBeta(code).nodes.length) throw new Error(`${file} has no bpmn-beta elements to normalize`);
+      if (!readBpmnBeta(code).nodes.length) throw new Error(`${file} has no process-map elements to normalize`);
       const { normalized, changes } = normalizeBpmnBeta(code);
       console.log(changes.length ? changes.join('\n') : 'No changes needed. Diagram is already normalized.');
       if (outFile) {

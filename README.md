@@ -1,4 +1,4 @@
-# BPMN for Mermaid: bpmn-beta and the BP-SKILL agent suite
+# BPMN for Mermaid: process-map and the BP-SKILL agent suite
 
 **Text-first. Standards-aware. Git-native.**
 
@@ -11,11 +11,11 @@ The plugin drew this from [31 lines of text](#a-sample).
 
 This repository contains three related assets:
 
-1. **bpmn-beta**: a text-first DSL for BPMN process diagrams, drawn by a Mermaid 13 plugin. No XML and no BPMN runtime. Process models live next to your code and diff like it.
+1. **process-map**: a text-first DSL for BPMN process diagrams, drawn by a Mermaid 13 plugin. No XML and no BPMN runtime. Process models live next to your code and diff like it.
 
 2. **A playground app**: a live workbench, the DSL reference, worked examples, and the Agent Skills browser. Deployed at [okhp3.github.io/mermaid-diagram-bpmn](https://okhp3.github.io/mermaid-diagram-bpmn/).
 
-3. **BP-SKILL v0.3**: a 15-skill Business Process Agent Skill Suite packaged in the Agent Skills open standard. The repository also carries five supplemental packages outside the 15-skill pipeline. `bpmn-beta` is the visual output layer of a broader business process documentation methodology.
+3. **BP-SKILL v0.3**: a 15-skill Business Process Agent Skill Suite packaged in the Agent Skills open standard. The repository also carries five supplemental packages outside the 15-skill pipeline. `process-map` is the visual output layer of a broader business process documentation methodology.
 
 ---
 
@@ -34,18 +34,18 @@ the input it needs and the result to check. Both are indexed in
 
 ## Current status
 
-**Version 0.3.0 is on npm. It needs Mermaid 13.** Use 0.1.1 only with Mermaid 12.4.1 or earlier. The peer dependency declared by 0.1.1 allows Mermaid 13, but rendering fails with `plugin.parse is not a function`. If you see that error on Mermaid 13, upgrade the plugin to 0.2.0 or later.
+**Version 0.4.0 is on npm. It needs Mermaid 13.** Use 0.1.1 only with Mermaid 12.4.1 or earlier. The peer dependency declared by 0.1.1 allows Mermaid 13, but rendering fails with `plugin.parse is not a function`. If you see that error on Mermaid 13, upgrade the plugin to 0.2.0 or later.
 
 | Area | Status |
 |---|---|
 | Language | A documented BPMN 2.0 descriptive subset. Unstable before 1.0 |
 | Errors | Every line is read or reported, with line and column |
 | Layout | One column grid across pools and lanes, routed connectors, wrapped labels |
-| Mermaid plugin | 0.3.0 (`DiagramPlugin`), browser-tested against `mermaid@13.0.0` |
+| Mermaid plugin | 0.4.0 (`DiagramPlugin`), browser-tested against `mermaid@13.0.0` |
 | Output | SVG in the host theme, and the same process drawn in text characters |
 | Loading | `registerPlugins`, lazy entry, script tag, `mermaid render --plugin` |
 | Editors | Errors, hover, rename, completion and outline through Mermaid's language server, with plugins allowed |
-| npm | 0.3.0 for Mermaid 13. 0.1.1 for Mermaid 12.4.1 and earlier |
+| npm | 0.4.0 for Mermaid 13. 0.1.1 for Mermaid 12.4.1 and earlier |
 | Upstream Mermaid | Not decided. See [#9252](https://github.com/mermaid-js/mermaid/issues/9252) |
 
 It is not a BPMN engine. The plugin does not read or write BPMN XML. The [visual modeling skill](skills/okhp3-visual-process-modeling/references/bpmn-file-exchange.md) converts between the text and `.bpmn` files of other tools. The [maturity baseline of 2026-08-22](docs/maturity-evidence-baseline-2026-08-22.md) records an earlier version; it does not show external adoption.
@@ -79,7 +79,7 @@ Jamie Hill, OverKill Hill P³
 
 | Repository | What it owns |
 |---|---|
-| **mermaid-diagram-bpmn** (this one) | The `bpmn-beta` language and plugin, and the skills that turn a conversation into a process record and a diagram |
+| **mermaid-diagram-bpmn** (this one) | The `process-map` language and plugin, and the skills that turn a conversation into a process record and a diagram |
 | [mermaid-theme-builder](https://github.com/OKHP3/mermaid-theme-builder) | How Mermaid diagrams look: palettes, theme code, and the skills for styling, repairing and publishing them |
 | [skillz](https://github.com/OKHP3/skillz) | The catalog where the skills can be found and installed. A skill that another repository owns is a copy there |
 | [first-diagram-is-a-liar](https://github.com/OKHP3/first-diagram-is-a-liar) | The essay and field guide this grew out of, kept as published |
@@ -109,7 +109,7 @@ import { bpmnPlugin } from '@okhp3/mermaid-diagram-bpmn';
 
 mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
 await mermaid.registerPlugins([bpmnPlugin]);
-const source = `bpmn-beta
+const source = `process-map
 start s1 "Request in"
 task:user t1 "Review request"
 xor g1 "Approved?"
@@ -136,7 +136,7 @@ Pass `ascii: { charset: 'ascii' }` for 7-bit characters. The playground copies t
 
 Layout is automatic. All lanes and pools share one set of columns, so a handoff always reads left to right. Connectors run on horizontal and vertical lines and go around shapes. Labels wrap, and shapes grow to fit them. See [how it works](app/docs/architecture.md).
 
-Both `bpmn-beta` spellings are read (the one above and the indented one in [#9252](https://github.com/mermaid-js/mermaid/issues/9252)). Mermaid may ship its own diagram with this keyword. Before it does, this plugin [will move](https://github.com/mermaid-js/mermaid/issues/9252#issuecomment-8021898901) to a keyword and id of its own.
+Until 0.3.0 a diagram started with `bpmn-beta`. Mermaid's own BPMN diagram is proposed with that word ([#9252](https://github.com/mermaid-js/mermaid/issues/9252)), so version 0.4.0 moved to `process-map`. The old word is still read, with a warning, and `npx @okhp3/mermaid-diagram-bpmn docs --new-keyword` changes it in a folder of files. The indented spelling of the proposal is read too.
 
 See the [Plugin Setup page](https://okhp3.github.io/mermaid-diagram-bpmn/plugin) for the full guide including version compatibility, testing notes, and DSL reference links.
 
@@ -145,7 +145,7 @@ See the [Plugin Setup page](https://okhp3.github.io/mermaid-diagram-bpmn/plugin)
 ## A sample
 
 ```text
-bpmn-beta
+process-map
 title Order fulfillment
 
 pool shop "Web Shop" {
@@ -195,7 +195,7 @@ See [docs/strategy.md](./docs/strategy.md#okhp³-visual-language-stack) for wher
 | Surface | Purpose |
 |---|---|
 | [Public project page](https://overkillhill.com/projects/bpmn-for-mermaid/) | OverKill Hill P³ project home and public positioning |
-| [Live playground](https://okhp3.github.io/mermaid-diagram-bpmn/playground) | In-browser `bpmn-beta` parser and SVG renderer |
+| [Live playground](https://okhp3.github.io/mermaid-diagram-bpmn/playground) | In-browser `process-map` parser and SVG renderer |
 | [Root app](https://okhp3.github.io/mermaid-diagram-bpmn/) | GitHub Pages application shell |
 | [Agent Skills Browser](https://okhp3.github.io/mermaid-diagram-bpmn/skills) | Browse, explore, and download the BP-SKILL suite |
 | [DSL Reference](https://okhp3.github.io/mermaid-diagram-bpmn/dsl) | Element vocabulary and syntax rules |
@@ -238,7 +238,7 @@ mermaid-diagram-bpmn/
       pages/AgentSkills.tsx    Skills browser page
       pages/SkillDetail.tsx    Individual skill detail page
       lib/                     Parser, layout, router, scene, renderer, plugin
-    examples/                  Canonical bpmn-beta examples
+    examples/                  Canonical process-map examples
     public/
       skills/                  Generated SKILL.md files
       context/                 Generated variable layer templates
@@ -293,13 +293,13 @@ LAYER 6: PUBLICATION
 
 See [docs/agent-skills-install.md](./docs/agent-skills-install.md) for platform-specific install instructions and full suite download.
 
-The repository also contains support/meta skills and two recommended, not-yet-core extensions for the reverse direction: `okhp3-bpmn-to-process-narrative` reconstructs a draft PNS from bpmn-beta text, and `okhp3-bpmn-recoverability-audit` reports which narrative fields the diagram can and cannot support. They remain outside the 15-skill public application catalog until independent holdout evidence and a catalog decision are complete.
+The repository also contains support/meta skills and two recommended, not-yet-core extensions for the reverse direction: `okhp3-bpmn-to-process-narrative` reconstructs a draft PNS from process-map text, and `okhp3-bpmn-recoverability-audit` reports which narrative fields the diagram can and cannot support. They remain outside the 15-skill public application catalog until independent holdout evidence and a catalog decision are complete.
 
 To compare how sites, teams, or revisions handle one process, use the standalone [process version comparison skill](skills/okhp3-process-version-comparison/README.md). It puts two or more process records side by side and traces shared steps, differences, and open questions to the source records.
 
 ---
 
-## What bpmn-beta is, and is not
+## What process-map is, and is not
 
 **It is:**
 
@@ -347,7 +347,7 @@ pnpm --filter @workspace/mermaid-diagram-bpmn run skill:generate
 
 This project welcomes contributions in three areas:
 
-**bpmn-beta DSL**: syntax proposals, shape corrections, pool/lane improvements, and plugin compatibility work. Open an issue first for syntax changes because syntax stability is the gating concern for upstream Mermaid submission.
+**process-map DSL**: syntax proposals, shape corrections, pool/lane improvements, and plugin compatibility work. Open an issue first for syntax changes because syntax stability is the gating concern for upstream Mermaid submission.
 
 **BP-SKILL agent skills**: new skills, skill improvements, additional variable file schemas, and eval fixtures. Read [docs/bp-skill-contributing.md](./docs/bp-skill-contributing.md) before submitting.
 
