@@ -6,7 +6,7 @@ compatibility: "Interpreting the result needs no special runtime. scripts/run-va
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.3.0"
+  version: "0.3.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "V1 to V9 validation and quality scoring across a complete process documentation set."

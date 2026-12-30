@@ -185,7 +185,8 @@ The authorities for syntax are:
 Use syntax such as `task:user t1 "Review Request"`, `start s1`, and `t1 --> g1`.
 Do not introduce flowchart metadata syntax as bpmn-beta syntax. The one exception
 is `id@{ view: collapsed }` and `id@{ view: expanded }`, which fold a sub-process or
-call (DEC-033). Names, types and shapes never go in `@{ }`. Samples in the
+call (DEC-033). Names, types and shapes never go in `@{ }`. A link is the flowchart line
+`click t1 href "address" "Why this step"` (DEC-038), never a callback. Samples in the
 docs and site pages are checked by `app/src/__tests__/documented-samples.test.ts`.
 
 ## Technology and runtime

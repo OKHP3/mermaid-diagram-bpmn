@@ -12,6 +12,8 @@ import { BpmnDb } from './bpmn-db.js';
 import type { BpmnFlow, BpmnNode } from './bpmn-db.js';
 import { fold } from './bpmn-fold.js';
 import type { FoldOptions } from './bpmn-fold.js';
+import { linkText } from './bpmn-links.js';
+import type { BpmnLink } from './bpmn-links.js';
 import { printable } from './bpmn-text.js';
 
 /** Words, or a mention of another step: `text` is "step 3.2", `id` the element it is about. */
@@ -25,6 +27,8 @@ export interface Step {
   /** The lane or pool it is in, where that is not the one of the line before. */
   role?: string;
   parts: StepPart[];
+  /** The page behind this step, as the author wrote it. A page that shows it decides what it allows. */
+  link?: BpmnLink;
   /** What is inside an open sub-process or call. */
   steps: Step[];
 }
@@ -166,7 +170,7 @@ function plan(db: BpmnDb) {
   /** Elements that need no line: unnamed ones that only pass the work on, and unnamed ends. */
   const passed = new Map<string, string>();
   const ends = new Set<string>();
-  const plain = (node: BpmnNode) => !flat(node.label) && !besides(node.id).length;
+  const plain = (node: BpmnNode) => !flat(node.label) && !node.link && !besides(node.id).length;
   for (const node of nodes.values()) {
     const [only, more] = outs(node.id);
     if (node.kind === 'event' && node.position === 'end' && !node.subtype && plain(node) && !only && ins(node.id).length) ends.add(node.id);
@@ -404,7 +408,7 @@ export function writeSteps(full: BpmnDb, options: FoldOptions = {}): WrittenStep
       : [...(node.kind === 'event' ? event(node) : activity(node)), ...beside(node), ...onward(node, next)];
     return {
       id: node.id, number: numbers.get(node.id)!, ...(changed ? { role } : {}),
-      parts: joined(said), steps: node.expanded ? write(node.id) : [],
+      parts: joined(said), ...(node.link ? { link: node.link } : {}), steps: node.expanded ? write(node.id) : [],
     };
   });
   const steps = write(undefined);
@@ -425,10 +429,10 @@ export function writeSteps(full: BpmnDb, options: FoldOptions = {}): WrittenStep
 
 export const textOf = (parts: readonly StepPart[]): string => parts.map(part => (typeof part === 'string' ? part : part.text)).join('');
 
-/** The steps as plain text, one line for each, with what is inside a step set in. */
+/** The steps as plain text, one line for each with its link, and what is inside a step set in. */
 export function stepsText({ title, description, steps, notes }: WrittenSteps): string {
   const lines = (list: Step[], indent: string): string[] => list.flatMap(step => [
-    ...(step.role ? [`${indent}${step.role}:`] : []), `${indent}${step.number}. ${textOf(step.parts)}`, ...lines(step.steps, `${indent}  `),
+    ...(step.role ? [`${indent}${step.role}:`] : []), `${indent}${step.number}. ${textOf(step.parts)}${step.link ? ` (${flat(linkText(step.link))}: ${step.link.href})` : ''}`, ...lines(step.steps, `${indent}  `),
   ]);
   return [[title, ...(description ? [description] : [])], lines(steps, ''), notes].filter(block => block.length).map(block => block.join('\n')).join('\n\n');
 }

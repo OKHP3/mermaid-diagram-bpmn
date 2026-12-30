@@ -14,10 +14,12 @@
  * (`user task t1`, indentation, `-.->`). Both are read. See DEC-027.
  */
 
-import { BpmnDb, isActivity } from './bpmn-db';
+import { BpmnDb, isActivity, isStep } from './bpmn-db';
 import type { BpmnFlow, BpmnNode, BpmnView, EventTrigger } from './bpmn-db';
 import { ParseError } from './bpmn-error';
 import type { ParseErrorCode } from './bpmn-error';
+import { LINK_TARGETS, safeHref } from './bpmn-links';
+import type { BpmnLink, LinkTarget } from './bpmn-links';
 export { BpmnDb } from './bpmn-db';
 export { ParseError } from './bpmn-error';
 export type { ParseErrorCode } from './bpmn-error';
@@ -83,7 +85,7 @@ const HINTS: Readonly<Record<string, string>> = {
   gateway: 'xor (exclusive), and (parallel) or or (inclusive)', exclusive: 'xor', decision: 'xor', parallel: 'and', inclusive: 'or', fork: 'and', join: 'and',
   activity: 'task', process: 'subprocess', step: 'task', usertask: 'task:user', servicetask: 'task:service',
   event: 'start, intermediate or end', catch: 'intermediate', annotation: 'note', participant: 'pool', actor: 'pool',
-  swimlane: 'lane', database: 'store', document: 'data', stop: 'end', finish: 'end', begin: 'start',
+  swimlane: 'lane', database: 'store', document: 'data', stop: 'end', finish: 'end', begin: 'start', link: 'click', href: 'click', url: 'click',
 };
 
 // ── Results ───────────────────────────────────────────────────────────────────
@@ -336,6 +338,8 @@ export function parseSource(source: string): ParsedSource {
   let groupLines: { id: string; at: Piece; line: number }[] = [];
   /** `id@{ view: ... }` lines, to look into at the end, when it is clear what has contents. */
   const viewLines: { id: string; view: BpmnView; at: Piece; line: number }[] = [];
+  /** `click id href "..."` lines, to look into at the end, when every id is known. */
+  const linkLines: { id: string; link?: BpmnLink; at: Piece; line: number }[] = [];
   let flows = 0;
   let headerSeen = false;
   let headerMissing = false;
@@ -721,6 +725,52 @@ export function parseSource(source: string): ParsedSource {
     return true;
   }
 
+  /** `click id href "address" "what is there" _blank`, as in Mermaid's flowcharts. `click --> x` is a flow. */
+  function clickStatement(body: string, span: Piece): boolean {
+    const lead = /^click(?:\s+|$)/.exec(body);
+    if (!lead || OPERATORS.some(([pattern]) => at(pattern, body, lead[0].length)) || at(LABELED_FLOW, body, lead[0].length)) return false;
+    const marks: SourceToken[] = [];
+    let i = lead[0].length;
+    /** Goes on behind `length` characters and the spaces after them, and says where they were. */
+    const take = (length: number, kind?: TokenKind): Piece => {
+      const piece = { text: body.slice(i, i + length), start: span.start + i, end: span.start + i + length };
+      if (kind) marks.push({ kind, start: piece.start, end: piece.end });
+      i += length;
+      i += /^\s*/.exec(body.slice(i))![0].length;
+      return piece;
+    };
+    const quoted = (): Lexeme & { type: 'label' } | undefined => {
+      if (!QUOTES[body[i]]) return undefined;
+      const label = quotedLabel(body, i, span.start);
+      take(label.end - label.start, 'label');
+      return label.closed ? label : undefined;
+    };
+    const word = at(WORD, body, i);
+    const id = word ? take(word[0].length, 'id') : undefined;
+    if (id && /^href(?=[\s"'\u201c\u201d]|$)/.test(body.slice(i))) take(4, 'keyword');
+    const address = id && quoted();
+    const said = address && QUOTES[body[i]];
+    const tip = said ? quoted() : undefined;
+    const target = address && LINK_TARGETS.find(name => at(new RegExp(`${name}(?=\\s|%%|$)`, 'y'), body, i));
+    if (target) take(target.length, 'keyword');
+    if (!address || (said && !tip) || (i < body.length && !body.startsWith('%%', i))) {
+      paint('invalid', span);
+      report('INVALID_LINK', `Write the address and what is there in double quotes, on a line of its own: click ${id?.text ?? 't1'} href "stories.md#${id?.text ?? 't1'}" "Why this step".`, span);
+      return true;
+    }
+    tokens.push({ kind: 'keyword', start: span.start, end: span.start + 5 }, ...marks);
+    if (i < body.length) paint('comment', { start: span.start + i, end: span.end });
+    symbols.push({ name: id.text, kind: 'node', role: 'ref', start: id.start, end: id.end });
+    spans.push({ id: `${id.text}@${line}`, type: 'click', start: span.start, end: marks[marks.length - 1].end });
+    const href = safeHref(source.slice(address.start + 1, address.end - 1));
+    if (href === undefined) report('LINK_REFUSED', 'This address is left out. A link can be a web address (https, http), a mailto address or a relative one.', address, 'warning');
+    linkLines.push({
+      id: id.text, at: id, line,
+      ...(href === undefined ? {} : { link: { href, ...(tip?.text.trim() ? { tip: tip.text.trim() } : {}), ...(target ? { target: target as LinkTarget } : {}) } }),
+    });
+    return true;
+  }
+
   function unknown(items: Lexeme[], span: Piece) {
     paint('invalid', { start: span.start, end: items[items.length - 1].end });
     const first = items[0];
@@ -734,7 +784,7 @@ export function parseSource(source: string): ParsedSource {
       return;
     }
     const lower = first.text.toLowerCase();
-    const guess = lookup(lower) ? lower : HINTS[lower] ?? closest(first.text, Object.keys(KEYWORDS));
+    const guess = lookup(lower) ? lower : HINTS[lower] ?? closest(first.text, [...Object.keys(KEYWORDS), 'click']);
     report('UNKNOWN_STATEMENT', first.type === 'word'
       ? `"${first.text}" is not a bpmn-beta keyword.${guess ? ` Did you mean ${guess}?` : ''}`
       : `This line is not a bpmn-beta statement: ${span.text}`, first.type === 'word' ? first : span);
@@ -849,7 +899,7 @@ export function parseSource(source: string): ParsedSource {
       continue;
     }
 
-    if (viewStatement(body, span)) continue;
+    if (viewStatement(body, span) || clickStatement(body, span)) continue;
 
     const items = lexLine(text, base, tokens);
     if (!items.length) continue;
@@ -934,6 +984,21 @@ export function parseSource(source: string): ParsedSource {
       const guess = closest(id, db.getNodes().filter(entry => entry.expanded).map(entry => entry.id));
       report('INVALID_VIEW', `"${id}" is not the id of a subprocess or call.${guess ? ` Did you mean ${guess}?` : ''}`, at, 'error', on);
     }
+  }
+
+  const linked = new Map<string, number>();
+  for (const { id, link, at, line: on } of linkLines) {
+    const node = activities.get(id);
+    if (!node || !isStep(node)) {
+      const guess = closest(id, db.getNodes().filter(isStep).map(entry => entry.id));
+      report('INVALID_LINK', `"${id}" is not the id of an event, an activity or a gateway, so it cannot have a link.${!node && guess ? ` Did you mean ${guess}?` : ''}`, at, 'error', on);
+      continue;
+    }
+    const first = linked.get(id);
+    if (first !== undefined) report('REPEATED_LINE', `This replaces the link of ${id} on line ${first}.`, at, 'warning', on);
+    linked.set(id, on);
+    // A refused address must not leave an earlier one in place.
+    if (link) node.link = link; else delete node.link;
   }
 
   issues.sort((a, b) => a.start - b.start);

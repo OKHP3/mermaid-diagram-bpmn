@@ -6,7 +6,7 @@ compatibility: "Reading a bpmn-beta.mmd file and reconstructing the PNS sections
 metadata:
   bp_skill_version: 0.3.0
   status: "recommended-extension"
-  version: "0.2.2"
+  version: "0.2.3"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Drafting a Process Narrative Specification from an existing bpmn-beta diagram, with every gap marked."

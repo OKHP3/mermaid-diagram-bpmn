@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { stepsText } from "@/lib/bpmn-steps";
 import type { Step, StepPart, WrittenSteps } from "@/lib/bpmn-steps";
+import { isRelative, linkText } from "@/lib/bpmn-links";
+import type { BpmnLink } from "@/lib/bpmn-links";
 
 const placeOf = (id: string) => `step-of-${id}`;
 
@@ -17,12 +19,18 @@ function Words({ parts }: { parts: StepPart[] }) {
   >{part.text}</a>)}</>;
 }
 
+/** The page behind a step. An address like "#a1" belongs to the page that shows the diagram, so here it is only named. */
+function Behind({ link }: { link: BpmnLink }) {
+  return isRelative(link) ? <span>({linkText(link)}: <code>{link.href}</code>)</span>
+    : <a href={link.href} target="_blank" rel="noopener noreferrer">{linkText(link)}<span className="sr-only"> (opens in a new tab)</span></a>;
+}
+
 function StepList({ steps }: { steps: Step[] }) {
   // The numbers are text, because links and copies name them. The role keeps it a list in Safari without markers.
   return <ol role="list">
     {steps.map(step => <li key={step.id}>
       {step.role && <p className="workbench-step-role">{step.role}</p>}
-      <p id={placeOf(step.id)} tabIndex={-1}><span className="workbench-step-number">{step.number}.</span> <Words parts={step.parts} /></p>
+      <p id={placeOf(step.id)} tabIndex={-1}><span className="workbench-step-number">{step.number}.</span> <Words parts={step.parts} />{step.link && <> <Behind link={step.link} /></>}</p>
       {step.steps.length > 0 && <StepList steps={step.steps} />}
     </li>)}
   </ol>;

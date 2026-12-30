@@ -81,6 +81,52 @@ const decode = (text) => text
     return named[name] ?? (code > 31 && code <= 0x10ffff ? String.fromCodePoint(code) : whole);
   });
 
+/** Where the quoted text that starts at `i` ends, and what it says. */
+function quoted(text, i) {
+  const closing = QUOTES[text[i]];
+  let end = i + 1;
+  // An apostrophe inside a word does not close a single-quoted label.
+  while (end < text.length) {
+    const next = text[end];
+    if ((next === closing || (closing === '\u201d' && next === '"'))
+      && !((closing === "'" || closing === '\u2019') && /^[\p{L}\p{N}]/u.test(text.slice(end + 1)))) break;
+    end += next === '\\' ? 2 : 1;
+  }
+  const closed = end < text.length;
+  return { closed, raw: text.slice(i + 1, closed ? end : text.length), end: closed ? end + 1 : text.length };
+}
+
+/**
+ * The address of a link when it is safe to follow, else undefined: http, https, mailto or relative,
+ * with nothing in it that hides another one. The same rule as `safeHref` in the application.
+ */
+const HIDING = /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}<>]/u;
+const JOINERS = /[\u200c\u200d]/g;
+const NAMED = { colon: ':', tab: '\t', newline: '\n', sol: '/', bsol: '\\', num: '#', percnt: '%', amp: '&', lt: '<', gt: '>' };
+function unwrapped(text) {
+  let out = text
+    .replace(/&#(?:x([\da-f]{1,6})|(\d{1,7}));?|#(\d{1,7});/gi, (whole, hex, html, mermaid) => {
+      const code = hex ? parseInt(hex, 16) : Number(html ?? mermaid);
+      return code <= 0x10ffff ? String.fromCodePoint(code) : whole;
+    })
+    .replace(/[&#]([a-z]{2,8});/gi, (whole, name) => NAMED[name.toLowerCase()] ?? whole);
+  try { out = decodeURIComponent(out); } catch { /* A lone percent sign stands for itself. */ }
+  return out.replace(new RegExp(HIDING, 'gu'), '').replace(/\\[nrt]/g, '').trim();
+}
+export function safeHref(written) {
+  const href = written.trim();
+  let form = href.replace(JOINERS, '');
+  if (!form || HIDING.test(form)) return undefined;
+  for (let layer = 0; layer < 8; layer++) {
+    const scheme = /^([a-z][a-z\d+.-]*):/i.exec(form)?.[1].toLowerCase();
+    if (/^[\\/]{2}/.test(form) || (scheme && !['http', 'https', 'mailto'].includes(scheme))) return undefined;
+    const next = unwrapped(form);
+    if (next === form) return href;
+    form = next;
+  }
+  return undefined;
+}
+
 function lex(text) {
   const out = [];
   const lastArrow = text.lastIndexOf('-->');
@@ -89,19 +135,10 @@ function lex(text) {
     const char = text[i];
     if (/\s/.test(char)) { i++; continue; }
     if (text.startsWith('%%', i)) break;
-    const closing = QUOTES[char];
-    if (closing) {
-      let end = i + 1;
-      // An apostrophe inside a word does not close a single-quoted label.
-      while (end < text.length) {
-        const next = text[end];
-        if ((next === closing || (closing === '\u201d' && next === '"'))
-          && !((closing === "'" || closing === '\u2019') && /^[\p{L}\p{N}]/u.test(text.slice(end + 1)))) break;
-        end += next === '\\' ? 2 : 1;
-      }
-      const closed = end < text.length;
-      out.push({ type: 'label', text: decode(text.slice(i + 1, closed ? end : text.length)), closed });
-      i = closed ? end + 1 : text.length;
+    if (QUOTES[char]) {
+      const { raw, closed, end } = quoted(text, i);
+      out.push({ type: 'label', text: decode(raw), closed });
+      i = end;
       continue;
     }
     const word = match(WORD, text, i);
@@ -144,12 +181,39 @@ function lex(text) {
   return out;
 }
 
+/** What follows `click` in a line, or undefined when it is not a link. */
+function clickStatement(text) {
+  let i = 0;
+  const skip = (to) => { i = to + /^\s*/.exec(text.slice(to))[0].length; };
+  const label = () => {
+    if (!QUOTES[text[i]]) return undefined;
+    const { raw, closed, end } = quoted(text, i);
+    skip(end);
+    return closed ? raw : undefined;
+  };
+  const id = match(WORD, text, 0)?.[0];
+  if (!id) return undefined;
+  skip(id.length);
+  if (/^href(?=[\s"'\u201c\u201d]|$)/.test(text.slice(i))) skip(i + 4);
+  const address = label();
+  if (address === undefined) return undefined;
+  const said = QUOTES[text[i]] ? label() : '';
+  if (said === undefined) return undefined;
+  const tip = decode(said).trim();
+  const target = match(/_(?:self|blank|parent|top)(?=\s|%%|$)/y, text, i)?.[0];
+  if (target) skip(i + target.length);
+  if (i < text.length && !text.startsWith('%%', i)) return undefined;
+  const href = safeHref(address);
+  return { id, ...(href ? { href } : {}), ...(tip ? { tip } : {}), ...(target ? { target } : {}) };
+}
+
 /**
  * Read bpmn-beta text. Never throws: every problem is in `issues`.
  *
  * @param {string} source
  * @returns {{ valid: boolean, issues: Array<{severity: 'error'|'warning', code: string, message: string, line: number, element?: string}>,
  *   nodes: object[], flows: object[], pools: object[], lanes: object[], groups: object[], views: Array<{id: string, view: 'collapsed'|'expanded', line: number}>,
+ *   links: Array<{id: string, href?: string, tip?: string, target?: string, line: number}>,
  *   title: string|null, accTitle: string|null, accDescr: string|null }}
  */
 export function readBpmnBeta(source) {
@@ -160,6 +224,7 @@ export function readBpmnBeta(source) {
   const lanes = [];
   const groups = [];
   const views = [];
+  const links = [];
   const meta = { title: null, accTitle: null, accDescr: null };
   const declared = new Map();
   const counters = {};
@@ -456,6 +521,18 @@ export function readBpmnBeta(source) {
       continue;
     }
 
+    // `click id href "address" "what is there" _blank`. `click --> x` is a flow.
+    const click = /^click(?:\s+|$)/.exec(body);
+    if (click && !OPERATORS.some(([pattern]) => match(pattern, body, click[0].length)) && !match(LABELED_FLOW, body, click[0].length)) {
+      const link = clickStatement(body.slice(click[0].length));
+      if (!link) report('INVALID_LINK', 'Write the address and what is there in double quotes, on a line of its own: click t1 href "stories.md#t1" "Why this step".');
+      else {
+        if (!link.href) warn('LINK_REFUSED', 'This address is left out. A link can be a web address (https, http), a mailto address or a relative one.', { line, element: link.id });
+        links.push({ ...link, line });
+      }
+      continue;
+    }
+
     const items = lex(text);
     if (!items.length) continue;
     const first = items[0];
@@ -519,9 +596,16 @@ export function readBpmnBeta(source) {
     if (node && ACTIVITIES.includes(node.kind)) warn('NOTHING_TO_FOLD', `"${id}" has no contents, so there is nothing to ${view === 'collapsed' ? 'fold' : 'open'}. Only a subprocess or call with a { } block has.`, { line: on, element: id });
     else report('INVALID_VIEW', `"${id}" is not the id of a subprocess or call.`, { line: on, element: id });
   }
+  const linked = new Map();
+  for (const { id, line: on } of links) {
+    const node = byId.get(id);
+    if (!node || ARTIFACTS.includes(node.kind)) report('INVALID_LINK', `"${id}" is not the id of an event, an activity or a gateway, so it cannot have a link.`, { line: on, element: id });
+    else if (linked.has(id)) warn('REPEATED_LINE', `This replaces the link of ${id} on line ${linked.get(id)}.`, { line: on, element: id });
+    linked.set(id, on);
+  }
   checkConnections();
   issues.sort((a, b) => a.line - b.line);
-  return { valid: !issues.some((i) => i.severity === 'error'), issues, nodes, flows, pools, lanes, groups, views, ...meta };
+  return { valid: !issues.some((i) => i.severity === 'error'), issues, nodes, flows, pools, lanes, groups, views, links, ...meta };
 
   /** The rules the application warns about, under the same codes. */
   function checkConnections() {

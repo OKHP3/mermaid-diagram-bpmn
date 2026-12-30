@@ -59,11 +59,13 @@ flowchart TD
 | `UNCLOSED_BLOCK`, `UNEXPECTED_CLOSE_BRACE` | Braces that do not match | Add or remove one |
 | `MESSAGE_FLOW_INSIDE_BLOCK` | A `~~>` flow inside a pool or lane | Move it to the top level, after the pools |
 | `INVALID_VIEW` | `@{ }` with something other than a view, or after an id that is not a sub-process or call | Write `id@{ view: collapsed }` or `id@{ view: expanded }` |
+| `INVALID_LINK` | A `click` line without an address in quotes, or for data, a note, a pool, a lane or a group | Write `click t1 href "stories.md#t1" "Why this step"`, with the id of an event, an activity or a gateway |
 
 ## Warnings that come with a drawing
 
 | Warning | Meaning | Fix |
 |---|---|---|
+| `LINK_REFUSED` | A link that is not `http`, `https`, `mailto` or relative. The step is drawn without it | Use one of these |
 | `CROSS_POOL_SEQUENCE_FLOW` | A sequence flow between two pools | Use `~~>` |
 | `MESSAGE_FLOW_SAME_POOL` | A message inside one pool | Use `-->` |
 | `MESSAGE_FLOW_ON_EVENT` | A message to an event that cannot receive one | Use `start:message`, `intermediate:message` or `boundary:message` |

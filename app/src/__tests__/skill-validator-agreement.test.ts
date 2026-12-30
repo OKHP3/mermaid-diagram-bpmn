@@ -88,6 +88,14 @@ const broken: [string, string][] = [
   ['view of an event', d('start a', 'a@{ view: collapsed }')],
   ['view of an id that nothing declares', d('task a', 'zzz@{ view: collapsed }')],
   ['lane in a lane of a sub-process', d('subprocess s {', 'lane l {', 'lane m {', 'task a', '}', '}', '}')],
+  ['link without an address', d('task a', 'click a')],
+  ['link without quotes', d('task a', 'click a href https://example.com')],
+  ['link that never closes', d('task a', 'click a href "https://example.com')],
+  ['tooltip that never closes', d('task a', 'click a href "#a" "Why')],
+  ['link that runs a function', d('task a', 'click a call show()')],
+  ['text after a link', d('task a', 'click a href "#a" "Why" now')],
+  ['link of a note', d('task a', 'note n "N"', 'n --- a', 'click n href "#n"')],
+  ['link of an id that nothing declares', d('task a', 'click zzz href "#a"')],
   ['two lanes of a sub-process with one id', d('subprocess s {', 'lane l {', 'task a', '}', 'lane l {', 'task b', '}', '}')],
 ];
 
@@ -133,6 +141,8 @@ const awkward: [string, string][] = [
   ['flow across a call', d('task a', 'call s {', 'task b', '}', 'a --> b')],
   ['compensation in the flow', d('task a', 'boundary:compensation b on a', 'task u "Undo" compensation', 'task z', 'b ..> u', 'a --> z', 'u --> z')],
   ['views', d('subprocess s "S" {', 'task a', '}', 'call c "C" {', 'task b', '}', 'subprocess e "E"', 'task t', 's@{ view: collapsed }', 'c@{view:"expanded"} %% open', 's@{ "view": expanded }', 'e@{ view: collapsed }', 't@{ view: collapsed }', 's --> c --> e --> t')],
+  ['links', d('start s', 'task a', 'xor click', 's --> a --> click', 'click --> s: "again"', 'click -- end --> a', 'click a href "#a" "Why #quot;this#quot; step" _blank %% note', 'click s "https://example.com/?a=1&b=2"', "click click href 'docs/it isn't.md' “Why”", 'click a href"mailto:a@example.com"')],
+  ['refused links', d('task a', 'task b', 'a --> b', 'click a href "#a"', 'click a href "java&#115;cript:alert(1)"', 'click b href "//example.com" "Off this site"')],
   ['lanes in a sub-process', d('pool p "P" {', 'lane l "L" {', 'subprocess s "S" {', 'lane l "Inner" {', 'task a', 'boundary:timer x on a "1 day"', '}', 'group g "G" {', 'lane m "M" {', 'task b', '}', '}', 'a --> b', 'x --> b', '}', '}', '}')],
   ['boundary on a sub-process that cancels', d('subprocess s "S"', 'end e', 'boundary:cancel b on s', 's --> e', 'b --> e')],
 ];
@@ -155,6 +165,7 @@ function app(source: string) {
     expanded: db.getNodes().filter(n => n.expanded).map(n => n.label).sort(),
     counts: [db.getNodes().length, db.getFlows().length, db.getPools().length, db.getLanes().length],
     marked: db.getNodes().map(n => [n.kind, n.subtype, n.repeat, n.compensation]),
+    links: db.getNodes().flatMap(n => (n.link ? [{ id: n.id, ...n.link }] : [])).sort((a, b) => (a.id < b.id ? -1 : 1)),
     warnings: [...issues.filter(i => i.severity === 'warning'), ...found].map(i => i.code as string).sort(),
   };
 }
@@ -166,6 +177,9 @@ function portable(source: string) {
     expanded: model.nodes.filter((n: { expanded?: boolean }) => n.expanded).map((n: { label: string }) => n.label).sort(),
     counts: [model.nodes.length, model.flows.length, model.pools.length, model.lanes.length],
     marked: model.nodes.map((n: Record<string, unknown>) => [n.kind, n.subtype, n.repeat, n.compensation]),
+    // The last line about an id counts, also when its address was refused.
+    links: [...new Map(model.links.map(({ line: _, ...link }: { line: number; id: string; href?: string }) => [link.id, link])).values() as Iterable<{ id: string; href?: string }>]
+      .filter(link => link.href).sort((a, b) => (a.id < b.id ? -1 : 1)),
     warnings: model.issues
       .filter((i: { severity: string }) => i.severity === 'warning')
       .map((i: { code: string }) => i.code).sort(),

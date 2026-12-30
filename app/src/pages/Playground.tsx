@@ -126,6 +126,8 @@ export default function Playground({ processSession }: { processSession?: { sour
   const [depth, setDepth] = useState<number | null>(null);
   // What the reader opened or closed in the drawing. The source does not change.
   const [views, setViews] = useState<ReadonlyMap<string, BpmnView>>(() => new Map());
+  // The address of a link that was clicked and has no page here.
+  const [linkNote, setLinkNote] = useState<string | null>(null);
   const page = pages.find(({ id }) => id === pageId);
   const deepest = page ? page.levels : levels;
   const focus = page?.id;
@@ -221,6 +223,7 @@ export default function Playground({ processSession }: { processSession?: { sour
   // diagram. Parser errors derive their own coordinate and need no local state.
   useEffect(() => {
     setActiveLintWarningLine(null);
+    setLinkNote(null);
   }, [source]);
 
   // Show the first error of a diagram that was opened with one. Never while the author is
@@ -1150,8 +1153,13 @@ export default function Playground({ processSession }: { processSession?: { sour
             onMouseMove={handleMouseMove}
             onMouseUp={handlePanEnd}
             onMouseLeave={handlePanEnd}
-            // A drag that ends on a sub-process moves the canvas. It does not open the sub-process.
-            onClickCapture={event => { if (draggedRef.current && event.detail > 0) event.stopPropagation(); }}
+            // A drag that ends on a sub-process or a link moves the canvas. It opens neither.
+            onClickCapture={event => {
+              if (!draggedRef.current || event.detail === 0) return;
+              event.stopPropagation();
+              event.preventDefault();
+            }}
+            onDragStart={event => event.preventDefault()}
             data-testid="div-diagram-preview"
           >
             <div
@@ -1167,6 +1175,7 @@ export default function Playground({ processSession }: { processSession?: { sour
                   <BpmnRenderer
                     source={drawn} depth={shownDepth} focus={focus} views={views}
                     onFold={(id, view) => setViews(new Map([...views, [id, view]]))}
+                    onRelativeLink={link => setLinkNote(link.href)}
                   />
                 )}
               </div>
@@ -1177,6 +1186,10 @@ export default function Playground({ processSession }: { processSession?: { sour
                 The diagram appears here when the source has no errors.
               </p>
             )}
+
+            <p role="status" className="workbench-link-note" data-testid="text-link-note">
+              {linkNote !== null && <>The link <code>{linkNote}</code> opens where the diagram is published.</>}
+            </p>
 
             {/* Affordance hint — always visible; closes TD-016 */}
             <div

@@ -4,6 +4,8 @@ import { useLocation } from 'wouter';
 import { isActivity } from './bpmn-db';
 import type { BpmnView } from './bpmn-db';
 import { fold } from './bpmn-fold';
+import { isRelative, linkText } from './bpmn-links';
+import type { BpmnLink } from './bpmn-links';
 import { layoutGraph } from './bpmn-layout';
 import type { BpmnLayoutNode } from './bpmn-layout';
 import { parse } from './bpmn-parser';
@@ -65,6 +67,8 @@ export interface BpmnRendererProps {
   views?: ReadonlyMap<string, BpmnView>;
   /** Makes sub-processes with contents open and close with a click, Enter or Space. The parent keeps the answer in `views`. */
   onFold?: (id: string, view: BpmnView) => void;
+  /** A click on a link to an address like "#a1", which leads nowhere from here. */
+  onRelativeLink?: (link: BpmnLink) => void;
 }
 
 function drawingOf(source: string, depth?: number, focus?: string, reader?: ReadonlyMap<string, BpmnView>) {
@@ -81,7 +85,7 @@ function drawingOf(source: string, depth?: number, focus?: string, reader?: Read
   };
 }
 
-export function BpmnRenderer({ source, nodeLinks, nodeTooltips, interactivityHint, accentNodeIds, depth, focus, views, onFold }: BpmnRendererProps) {
+export function BpmnRenderer({ source, nodeLinks, nodeTooltips, interactivityHint, accentNodeIds, depth, focus, views, onFold, onRelativeLink }: BpmnRendererProps) {
   const [, navigate] = useLocation();
   const [hoveredNode, setHoveredNode] = useState<string | null>(null);
   const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
@@ -146,9 +150,23 @@ export function BpmnRenderer({ source, nodeLinks, nodeTooltips, interactivityHin
     },
   });
 
+  /** A link from the text. It opens a new tab, so nobody loses what they are writing here. */
+  const anchor = (link: BpmnLink, name: string, inside: ReactNode) => (
+    <a
+      href={link.href} className="bpmn-link" aria-label={name}
+      {...(isRelative(link) ? {
+        onClick: (event: MouseEvent) => { event.preventDefault(); onRelativeLink?.(link); },
+      } : { target: '_blank', rel: 'noopener noreferrer' })}
+    >
+      <title>{linkText(link)}</title>
+      {inside}
+    </a>
+  );
+
   function node(item: SceneItem) {
-    const link = nodeLinks?.[item.id];
-    const open = link ? () => navigate(link) : undefined;
+    const route = nodeLinks?.[item.id];
+    const open = route ? () => navigate(route) : undefined;
+    const link = open ? undefined : item.link;
     const foldTo = (view: BpmnView) => press(() => {
       foldedId.current = item.id;
       onFold!(item.id, view);
@@ -161,24 +179,25 @@ export function BpmnRenderer({ source, nodeLinks, nodeTooltips, interactivityHin
       <rect x={n(box.x - box.width / 2)} y={n(box.y - box.height / 2)} width={n(box.width)} height={n(box.height)} rx={TASK_RX} className={className} />
     );
     const activity = isActivity({ kind: kinds.get(item.id)! });
+    const inside = <>
+      {item.prims.map(shape)}
+      {interactive && activity && hoveredNode === item.id && overlay('bpmn-task-hover')}
+      {activity && accentNodeIds?.includes(item.id) && overlay('bpmn-task-accent')}
+      {folded && overlay('bpmn-fold-ring')}
+    </>;
     const element = (
       <g
         key={`node-${item.id}`}
         role="group"
         {...(open ? press(open) : folded ? foldTo('expanded') : undefined)}
-        aria-label={open ? `Open ${linkName}` : item.name}
+        aria-label={open ? `Open ${linkName}` : link ? undefined : item.name}
         aria-expanded={folded ? false : undefined}
         data-id={folded ? item.id : undefined}
         className={folded ? FOLD_CLASS.collapsed : undefined}
         onMouseEnter={interactive ? event => enter(event, item.id) : undefined}
         onMouseLeave={interactive ? () => setHoveredNode(null) : undefined}
       >
-        <g aria-hidden="true">
-          {item.prims.map(shape)}
-          {interactive && activity && hoveredNode === item.id && overlay('bpmn-task-hover')}
-          {activity && accentNodeIds?.includes(item.id) && overlay('bpmn-task-accent')}
-          {folded && overlay('bpmn-fold-ring')}
-        </g>
+        {link ? anchor(link, item.name, inside) : <g aria-hidden="true">{inside}</g>}
       </g>
     );
     if (!onFold || item.view !== 'expanded') return element;
@@ -208,7 +227,9 @@ export function BpmnRenderer({ source, nodeLinks, nodeTooltips, interactivityHin
         <title id={`${id}title`}>{title}</title>
         <desc id={`${id}desc`}>{description}</desc>
         <defs><style>{getStyles(LIGHT_THEME) + (onFold ? getFoldStyles(LIGHT_THEME) : '')}</style></defs>
-        {scene.items.map((item, i) => (item.kind === 'node' ? node(item) : (
+        {scene.items.map((item, i) => (item.kind === 'node' ? node(item) : item.kind === 'link' ? (
+          <Fragment key={`link-${item.id}`}>{anchor(item.link!, item.name, item.prims.map(shape))}</Fragment>
+        ) : (
           <g key={`${item.kind}-${item.id}-${i}`} role={item.name ? 'img' : undefined} aria-label={item.name || undefined}>{item.prims.map(shape)}</g>
         )))}
       </svg>

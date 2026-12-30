@@ -303,6 +303,27 @@ Enter and Space do the same. A page of your own can offer that too:
 see [Let readers open and close](embedding.md#let-readers-open-and-close). A picture in a document does not
 open, so there link each stage to the page that shows its inside.
 
+## Link a step to the page behind it
+
+A diagram shows what happens. Why a step is done that way fits on a page beside it. Join the two with one line for
+each step, the same line as in a Mermaid flowchart:
+
+```text
+click t1 href "process-story.md#act-001" "Why this step"
+```
+
+`t1` is the id in the diagram. The address can be a web page (`https`, `http`), a `mailto` address, or a place on your
+own site. The words at the end appear as a tooltip. Leave them out if the page speaks for itself.
+
+- **On the drawing**, the shape is a link and its name is underlined. A box that opens and closes has its link on the
+  small arrow in its corner. The Tab key and Enter work too.
+- **In the numbered steps**, the link comes after the step.
+- **In the playground**, a web page opens in a new tab. An address such as `#act-001` works only where you publish the
+  diagram, so the playground just names it.
+
+The process skills can write that page: see [the story page](../../skills/okhp3-sop-work-instructions/SKILL.md#the-story-page).
+Links need a version of the plugin after 0.3.0. Earlier versions report the line as an error and draw nothing.
+
 ## How the drawing is laid out
 
 You do not position anything. The layout engine does it.

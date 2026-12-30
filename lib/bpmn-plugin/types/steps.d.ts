@@ -9,6 +9,8 @@ export interface Step {
   /** The lane or pool it is in, where that is not the one of the line before. */
   role?: string;
   parts: StepPart[];
+  /** The page behind this step. The address is `http`, `https`, `mailto` or relative. */
+  link?: { href: string; tip?: string; target?: '_self' | '_blank' | '_parent' | '_top' };
   /** What is inside an open sub-process or call. */
   steps: Step[];
 }
@@ -33,5 +35,5 @@ export interface StepsOptions {
 /** Writes the text of a bpmn-beta diagram as numbered steps, in English. Throws a SyntaxError on a text with errors. */
 export declare function bpmnSteps(source: string, options?: StepsOptions): WrittenSteps;
 
-/** The steps as plain text, one line for each. */
+/** The steps as plain text, one line for each, with its link. */
 export declare function stepsText(steps: WrittenSteps): string;
