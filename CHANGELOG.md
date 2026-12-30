@@ -22,6 +22,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   exits with 1 when there is something to fix, so a pull request can wait for it.
 - **Example `16-chocolate-chip-cookies.mmd`**: buy, bake, share and eat, as four phases that each open three more times.
   Steps with a link come from a published recipe. The new guide page `cookies.md` gives the recipe and its source.
+  When the butter runs out, a `boundary:error` leads around it, and each way returns at its own step.
 
 ### Fixed
 

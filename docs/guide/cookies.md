@@ -9,13 +9,34 @@ process is one `bpmn-beta` text: [`16-chocolate-chip-cookies.mmd`](../../app/exa
 |---|---|---|
 | 1 | The whole process as four phases: procure, make, distribute, enjoy | [All four phases](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=16-chocolate-chip-cookies&levels=0) |
 | 2 | Inside a phase, with a lane for each role | [Procure](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=16-chocolate-chip-cookies&page=buy&levels=0), [make](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=16-chocolate-chip-cookies&page=make&levels=0), [distribute](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=16-chocolate-chip-cookies&page=share&levels=0), [enjoy](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=16-chocolate-chip-cookies&page=enjoy&levels=0) |
-| 3 | Inside a step | [Check the pantry](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=16-chocolate-chip-cookies&page=pantry&levels=0), [make the dough](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=16-chocolate-chip-cookies&page=dough&levels=0), [deliver the boxes](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=16-chocolate-chip-cookies&page=deliver&levels=0), [eat a cookie](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=16-chocolate-chip-cookies&page=savor&levels=0) |
+| 3 | Inside a step | [Check the pantry](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=16-chocolate-chip-cookies&page=pantry&levels=0), [make the dough](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=16-chocolate-chip-cookies&page=dough&levels=0), [deliver the boxes](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=16-chocolate-chip-cookies&page=deliver&levels=0), [eat a cookie](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=16-chocolate-chip-cookies&page=savor&levels=0), [find a stand-in for butter](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=16-chocolate-chip-cookies&page=standin), [what the oven does by itself](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=16-chocolate-chip-cookies&page=m6) |
 | 4 | Single actions | [Check each ingredient](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=16-chocolate-chip-cookies&page=count), [bake until golden brown](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=16-chocolate-chip-cookies&page=golden), [hand over each box](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=16-chocolate-chip-cookies&page=drop), [dunk it](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=16-chocolate-chip-cookies&page=dunk) |
 
 Or start at level 1 and click a box to open it in place. The minus on its corner closes it again.
 
 The number here is the level that you have opened. [One map, every reader](levels.md) numbers the boxes instead, so the
 four phases on the level 1 picture are its L2 boxes.
+
+## When the butter runs out
+
+A process needs an answer for the bad day too. In
+[Procure](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=16-chocolate-chip-cookies&page=buy&levels=0),
+a `boundary:error` on "Set the butter out to soften" leads to a box with three questions, each asked only when the one
+before it got a no.
+
+| Try | If yes | Back in at |
+|---|---|---|
+| Margarine | The same amount | Setting it out to soften |
+| Getting butter | Go shopping | The shopping |
+| Oil | 3/4 to 7/8 cup for the cup of butter | The dough, with a different way to start it |
+| None of these | No cookies today | Level 1, where the phase ends in two ways |
+
+Sources differ on the oil. [Iowa State
+Extension](https://blogs.extension.iastate.edu/answerline/2018/04/09/olive-oil-a-healthier-baking-option/) (for olive
+oil) and [Bob's Red Mill](https://bobsredmill.com/articles/can-i-substitute-oil-for-butter) say about 3/4 cup, and [NDSU
+Extension](https://www.ndsu.edu/agriculture/extension/publications/ingredient-substitutions) says 7/8. The first two
+also say that oil is a poor choice where butter is creamed with sugar, as it is here. So oil comes last, and the cookies
+turn out different.
 
 ## What comes from the recipe
 

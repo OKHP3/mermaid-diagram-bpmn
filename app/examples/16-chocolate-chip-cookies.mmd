@@ -1,7 +1,7 @@
 bpmn-beta
 title Chocolate chip cookies
 accTitle: Chocolate chip cookies, from craving to crumbs
-accDescr: A household buys the ingredients, makes the cookies, shares them out and enjoys them. If the craving is still there, it starts again. Each phase opens three more times, down to single actions.
+accDescr: A household buys the ingredients, makes the cookies, shares them out and enjoys them. If the craving is still there, it starts again. If the butter runs out, there is a way around it. Each phase opens three more times, down to single actions.
 
 %% The baking follows a published recipe, in our own words. Those steps link to the recipe in the guide.
 %% Every other step is made up for this example. See docs/guide/cookies.md.
@@ -34,7 +34,30 @@ subprocess buy "Procure the ingredients" {
       p1 --> p2 --> count --> p3 --> p4
     }
     xor b2 "Anything on the list?"
+    task:manual b4 "Set the butter out to soften"
+    boundary:error b5 "Not enough butter" on b4
+    subprocess standin "Find a stand-in for butter" {
+      %% Level 3: each question is asked only when the one before it got a no
+      start sb1
+      xor sb2 "Margarine in the house?"
+      xor sb3 "Can somebody still get butter?"
+      xor sb4 "Oil in the house?"
+      end sb5 "Use margarine"
+      end sb6 "Get butter"
+      end sb7 "Use oil"
+      end sb8 "Nothing works"
+      sb1 --> sb2
+      sb2 --> sb5: "yes"
+      sb2 ==> sb3: "no"
+      sb3 --> sb6: "yes"
+      sb3 ==> sb4: "no"
+      sb4 --> sb7: "yes"
+      sb4 ==> sb8: "no"
+    }
+    xor b6 "Which stand-in?"
+    task:manual b7 "Measure the oil instead"
     end b3 "Ingredients in the house"
+    end b8 "Nothing to bake with"
   }
   lane shopper "Shopper" {
     subprocess shop "Buy what's missing" {
@@ -44,14 +67,19 @@ subprocess buy "Procure the ingredients" {
         start i1
         task:manual i2 "Find the shelf"
         xor i3 "In stock?"
+        xor i8 "Is it the butter?"
         task:manual i4 "Choose a substitute"
+        task:manual i9 "Tell the baker there is none"
         task:manual i5 "Check the size and the date"
         task:manual i6 "Put it in the cart"
         end i7
         i1 --> i2 --> i3
         i3 --> i5: "yes"
-        i3 ==> i4: "no"
+        i3 ==> i8: "no"
+        i8 ==> i4: "no"
+        i8 --> i9: "yes"
         i4 --> i5 --> i6 --> i7
+        i9 --> i7
       }
       task:user s3 "Pay at the checkout"
       task:manual s4 "Carry it home"
@@ -61,8 +89,15 @@ subprocess buy "Procure the ingredients" {
   }
   b1 --> pantry --> b2
   b2 --> shop: "yes"
-  b2 ==> b3: "no"
-  shop --> b3
+  b2 ==> b4: "no"
+  shop --> b4 --> b3
+  %% The way around missing butter. Two answers return to the normal path, each at its own step.
+  b5 --> standin --> b6
+  b6 --> b4: "margarine"
+  b6 --> shop: "get butter"
+  b6 --> b7: "oil"
+  b6 ==> b8: "nothing"
+  b7 --> b3
 }
 subprocess make "Make the cookies" {
   lane baker "Baker" {
@@ -87,15 +122,23 @@ subprocess make "Make the cookies" {
       }
       subprocess wet "Beat the butter, sugars and eggs" {
         start w1
+        xor w10 "Butter or oil?"
         task:manual w2 "Put 1 cup of soft butter in a large bowl"
         task:manual w3 "Add 3/4 cup of each sugar and 1 teaspoon of vanilla"
         task:manual w4 "Beat until creamy"
+        task:manual w11 "Put 3/4 to 7/8 cup of oil in a large bowl"
+        task:manual w12 "Whisk in the sugars and the vanilla"
         xor w5
         task:manual w6 "Add one egg"
         task:manual w7 "Beat well"
         xor w8 "Both eggs in?"
         end w9
-        w1 --> w2 --> w3 --> w4 --> w5 --> w6 --> w7 --> w8
+        w1 --> w10
+        w10 ==> w2: "butter or margarine"
+        w10 --> w11: "oil"
+        w2 --> w3 --> w4 --> w5
+        w11 --> w12 --> w5
+        w5 --> w6 --> w7 --> w8
         w8 --> w9: "yes"
         w8 ==> w5: "no"
       }
@@ -149,7 +192,20 @@ subprocess make "Make the cookies" {
     end m5 "Cookies ready"
   }
   lane oven "Oven" {
-    task:service m6 "Heat up to 375°F"
+    subprocess m6 "Heat up to 375°F" {
+      %% Level 3: what the oven does by itself
+      start hh1
+      task:service hh2 "Read the temperature sensor"
+      xor hh3 "At 375°F?"
+      task:service hh4 "Switch the heat on"
+      task:service hh5 "Sound the beep"
+      end hh6
+      hh1 --> hh2 --> hh3
+      hh3 --> hh5: "yes"
+      hh3 ==> hh4: "no"
+      hh4 --> hh2
+      hh5 --> hh6
+    }
   }
   m1 --> m2 --> m3
   m3 --> dough --> m4
@@ -294,9 +350,14 @@ subprocess enjoy "Enjoy the cookies" {
   }
   e1 --> serve --> savor --> tidy --> e2
 }
+xor o4 "Ingredients in the house?"
 xor o2 "Craving gone?"
 end o3 "Only crumbs left"
-o1 --> buy --> make --> share --> enjoy --> o2
+end o5 "No cookies today"
+o1 --> buy --> o4
+o4 --> make: "yes"
+o4 ==> o5: "no"
+make --> share --> enjoy --> o2
 o2 --> o3: "yes"
 o2 ==> buy: "no"
 
@@ -328,11 +389,13 @@ click t6 href "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guid
 
 %% What is folded until a reader asks for more. The text keeps every level.
 buy@{ view: collapsed }
+standin@{ view: collapsed }
 pantry@{ view: collapsed }
 count@{ view: collapsed }
 shop@{ view: collapsed }
 pick@{ view: collapsed }
 make@{ view: collapsed }
+m6@{ view: collapsed }
 dough@{ view: collapsed }
 dry@{ view: collapsed }
 wet@{ view: collapsed }
