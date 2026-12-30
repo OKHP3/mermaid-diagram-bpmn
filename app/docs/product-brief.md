@@ -54,7 +54,7 @@ bpmn-beta text → detect → parse → layout → scene → SVG or text
 
 ## Non-goals (v1)
 
-- No BPMN XML import or export
+- No BPMN XML in the plugin or the playground. A script in the visual modeling skill converts files (DEC-037)
 - No full BPMN 2.0 execution semantics
 - No bpmn-js runtime dependency
 - No backend, login, or cloud storage

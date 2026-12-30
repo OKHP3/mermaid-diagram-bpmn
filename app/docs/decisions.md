@@ -534,6 +534,43 @@ the language, and come after 0.3.0 (DEC-038). The version comparison does not co
 
 ---
 
+## DEC-037: A skill opens and saves BPMN 2.0 files
+
+**Status:** Accepted (2026-12-29)
+
+`bpmn-exchange.mjs` in `okhp3-visual-process-modeling` turns a BPMN 2.0 XML file into `bpmn-beta` text, and text into
+such a file. This replaces the rule that BPMN XML is out of scope for v1. The plugin, the npm package and the site
+still have none.
+
+**Rationale:** XML was kept out so that the plugin stays small and the language readable. Both reasons still hold. But a
+process that lives in another tool could not be brought in, and a diagram could not leave. An agent that was asked for
+a file had to write the XML itself, and could not know what it got wrong.
+
+1. **Outside the plugin.** The code is in `app/src/lib/exchange/`, and only the script uses it. Exchange is work for an
+   agent or a person at a command line, and a page that draws need not carry it.
+2. **The plugin's own parser and layout.** A saved file opens with the picture that Mermaid draws. That is why the
+   script is JavaScript: another language would need a second parser and a second layout.
+3. **One generated file.** A skill has to work without this repository. `check:generated` fails when the file is
+   older than its sources or was edited by hand.
+4. **Nothing is dropped in silence.** Every element of the BPMN namespace is in the text or counted in the report, also
+   one the script does not know. Descriptions are in the report in full, for the narrative.
+5. **A file is untrusted.** The reader refuses document types and entities, so nothing outside the file is read. It
+   takes no network, and replaces a file only with `--force`.
+6. **No bpmn-js and no bpmn-moddle.** The reader and the writer are ours, as the renderer is.
+
+**Measured:** on the files of the BPMN MIWG test suite at commit `4d7d9ff`, 1,002 of 1,010 were converted. Four are
+empty and four are not valid XML. All 1,002 come back as the same process, and what was written for them is valid
+against the BPMN 2.0 schema. bpmn-moddle reads every one without a warning. No desktop tool was tried, and this is not
+a result in the working group's own tests.
+
+**Left out:** execution settings, such as forms, expressions, assignments and vendor extensions. A file that is opened
+and saved again has lost them, so it must not replace the original. The links of DEC-038: the export names the steps that
+had one. Bizagi's `.bpm` and Visio files are other formats.
+
+**Consequence:** a new kind of element or flow needs its XML form in `exchange/import.ts` and `exchange/export.ts`.
+
+---
+
 ## DEC-038: A step links to the page behind it
 
 **Status:** Accepted (2026-12-29)

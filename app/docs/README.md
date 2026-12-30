@@ -1,6 +1,6 @@
 # BPMN for Mermaid — bpmn-beta Diagram Type Proposal
 
-> **Status:** Contributor prototype. DSL unstable before 1.0. A documented BPMN 2.0 descriptive subset. No BPMN XML. No bpmn-js runtime.
+> **Status:** Contributor prototype. DSL unstable before 1.0. A documented BPMN 2.0 descriptive subset. No BPMN XML in the plugin. No bpmn-js runtime.
 
 An external Mermaid diagram type for business process modeling. Text-first, version-controllable, Markdown-compatible. Write BPMN the way you write flowcharts, then commit it.
 
@@ -53,7 +53,7 @@ Lead with:
 
 **In scope:** events with triggers (start, intermediate, throw, boundary, end), task types, sub-processes, call activities, loop, multi-instance and compensation markers, gateways (XOR, AND, OR, event-based, complex), sequence, conditional, default and message flows, associations, data, annotations, groups, pools, one-level lanes, `accTitle`/`accDescr`, theme-aware SVG. See [conformance.md](./conformance.md).
 
-**Not included:** event sub-processes, transactions, choreography, conversation diagrams, BPMN XML import/export, execution semantics, nested lanes.
+**Not included:** event sub-processes, transactions, choreography, conversation diagrams, execution semantics, nested lanes, and BPMN XML in the plugin. A skill converts `.bpmn` files ([DEC-037](./decisions.md)).
 
 ---
 

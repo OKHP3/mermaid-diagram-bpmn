@@ -201,7 +201,7 @@ const DEFERRED = [
   "Vertical layout",
   "Choreography diagrams",
   "Conversation diagrams",
-  "BPMN XML import / export",
+  "BPMN XML in the plugin",
   "Full BPMN 2.0 execution semantics",
 ];
 

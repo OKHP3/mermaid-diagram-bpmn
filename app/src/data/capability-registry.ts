@@ -318,7 +318,7 @@ export const BPMN_CAPABILITIES: BpmnCapability[] = [
 
 
   // ── out of scope ──────────────────────────────────────────────────────────
-  { id: 'xml-import-export',    label: 'BPMN XML import / export',        tier: 'out-of-scope' },
+  { id: 'xml-import-export',    label: 'BPMN XML in the plugin',          tier: 'out-of-scope' },
   { id: 'execution-semantics',  label: 'Full BPMN 2.0 execution semantics', tier: 'out-of-scope' },
   { id: 'bpmnjs-runtime',       label: 'bpmn-js runtime dependency',      tier: 'out-of-scope' },
   { id: 'choreography',         label: 'Choreography diagrams',            tier: 'out-of-scope' },

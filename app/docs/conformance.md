@@ -5,9 +5,9 @@
 This page is a coverage table, not a conformance claim. The project's claim is "a documented
 BPMN 2.0 descriptive subset". To claim a sub-class itself, a tool must support every listed
 element and every listed attribute (BPMN 2.0.2, clause 2.2.2). A text drawing has no place for
-some of those attributes, and it has no BPMN XML interchange. The compliance notice at the front
-of the specification says what is left: software that matches a part may claim that it is based
-on the specification, and may not claim compliance or conformance.
+some of those attributes, and the script that converts BPMN XML files names them as left out (DEC-037).
+The compliance notice at the front of the specification says what is left: software that matches a part
+may claim that it is based on the specification, and may not claim compliance or conformance.
 
 What can be said, and what the tests check: every element of the two tables below that has a
 shape in a diagram can be written and is drawn, and so can the two reference models that the BPMN
@@ -120,7 +120,7 @@ connectors in the published XML: 1,159 of them, with their types and their names
 | C.9.2 | Checking a customer by hand | 33 | 3 event sub-processes, whose start events do not interrupt |
 
 Not measured: anything a drawing does not show, such as expressions, forms, assignments and extensions. This is
-not a result in the working group's own tests, which compare BPMN XML. `bpmn-beta` neither reads nor writes it.
+not a result in the working group's own tests, which compare BPMN XML.
 
 ## The maintainer's starting list
 
@@ -146,7 +146,7 @@ script tasks, compensation activities, complex gateways, and data inputs, output
 ## Not drawn
 
 Event sub-processes, transactions, ad-hoc sub-processes, lanes in lanes, choreography and conversation
-diagrams, BPMN XML and execution semantics. Pools are always horizontal.
+diagrams, and execution semantics. Pools are always horizontal.
 
 ## Evidence
 

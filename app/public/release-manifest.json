@@ -9,7 +9,7 @@
     {
       "id": "playground-renders",
       "claim": "The playground draws every documented element",
-      "evidence": "1,880 unit and integration tests in 79 files passed on Linux on December 29, 2026",
+      "evidence": "1,954 unit and integration tests in 80 files passed on Linux on December 29, 2026",
       "tier": "confirmed"
     },
     {
