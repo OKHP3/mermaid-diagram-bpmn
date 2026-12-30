@@ -103,6 +103,16 @@ describe('a file that a BPMN tool wrote', () => {
     expect(messages).toMatch(/laneSetX/);
   });
 
+  it('says when processes without a pool become one, and which names go', () => {
+    const { text, report } = importBpmn(wrap('<process id="P" name="Sales"><task id="a" name="Sell"/></process><process id="Q" name="Support"><task id="b" name="Help"/></process>'));
+    expect(text).toContain('task b "Help"');
+    const found = (code: string) => report.losses.find(loss => loss.code === code)?.items.map(({ name }) => name);
+    expect(found('processes-together')).toEqual(['Sales', 'Support']);
+    expect(found('process-name')).toEqual(['Sales', 'Support']);
+    // The name of a process on its own is the title, so nothing is lost.
+    expect(importBpmn(wrap('<process id="P" name="Sales"><task id="a" name="Sell"/></process>')).report.losses).toEqual([]);
+  });
+
   it('ends when two processes call each other', () => {
     const { text } = importBpmn(wrap('<process id="A"><callActivity id="a" calledElement="B"/></process><process id="B"><callActivity id="b" calledElement="A"/></process>'));
     expect(text).toContain('call a');

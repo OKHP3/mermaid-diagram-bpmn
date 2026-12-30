@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: baf69b48b041a2c09156aa32f92a8f10b3faf17291b16c2dd6fad9ec24e69199
- * code:    8c8ac2385b2b8931483670a450100aa0afe186ba6c7942be53992fc3a4e7eeab
+ * sources: 538b015474532b7778f63197a44dbf13d7129ff802befa50c9fc3b2f6b1a418f
+ * code:    674b8e8ae1f1aa569d4b48208abb39359a994996bfbacad62d3174257c899a11
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -6150,6 +6150,8 @@ function importBpmn(source, options = {}) {
 	/** Some tools hang the shape of a pool on its process. */
 	const poolShape = (participant, mine) => shapeOf(participant) ?? (mine && shapeOf(mine));
 	const top = newBlock();
+	/** Processes with contents that stand in no pool. The text has one place for all of them. */
+	const loose = [];
 	const pools = [];
 	const poolOf = /* @__PURE__ */ new Map();
 	const hasShapes = (el) => el.children.some((child) => MODEL.test(child.ns) && child.name !== "laneSet" && !!shapeOf(child) || hasShapes(child));
@@ -6167,6 +6169,7 @@ function importBpmn(source, options = {}) {
 		if (drawing && !poolShape(participant, mine) && mine && hasShapes(mine)) {
 			if (nameOf(participant)) lose("pool-not-drawn", "left-out", "pools that the original does not draw. What they hold stands outside every pool", participant);
 			readInto(top, mine, void 0, /* @__PURE__ */ new Set([mine]));
+			loose.push(mine);
 			continue;
 		}
 		if (drawing && !poolShape(participant, mine) && !(mine && mine.children.some((child) => MODEL.test(child.ns) && child.name !== "laneSet"))) {
@@ -6194,7 +6197,9 @@ function importBpmn(source, options = {}) {
 	const readTop = (el) => {
 		written.add(el);
 		use(el);
+		const before = top.nodes.length + top.lanes.length;
 		readInto(top, el, void 0, /* @__PURE__ */ new Set([el]));
+		if (top.nodes.length + top.lanes.length > before) loose.push(el);
 		if (drawing && !hasShapes(el) && el.children.some((child) => Object.hasOwn(TASKS, child.name) || Object.hasOwn(EVENTS, child.name))) lose("hidden-process", "changed", "processes are in the file and not in its drawing. The text shows them", el);
 	};
 	processes.filter((el) => !written.has(el) && callers.get(el) !== 1).forEach((el) => {
@@ -6453,6 +6458,7 @@ function importBpmn(source, options = {}) {
 		writeBlock(pool.block, 1);
 		put(0, "}");
 	}
+	let frameLabel = "";
 	if (top.nodes.length || top.lanes.length || top.flows.length) {
 		if (lines.length > 1) put(0, "");
 		if (frame === void 0) writeBlock(top, 0);
@@ -6460,6 +6466,7 @@ function importBpmn(source, options = {}) {
 			let owner = parentOf.get(top.lanes[0].el);
 			while (owner && owner.name !== "process") owner = parentOf.get(owner);
 			const label = owner && nameOf(owner) || title || "Process";
+			frameLabel = label;
 			lose("lanes-without-pool", "changed", "lanes stand in no pool. The text puts a pool around them", owner, label);
 			tally("pool");
 			put(0, `pool ${frame} ${quote(label)} {`);
@@ -6528,6 +6535,14 @@ function importBpmn(source, options = {}) {
 		}
 	};
 	sweep(root);
+	if (loose.length > 1) for (const el of loose) lose("processes-together", "changed", "processes stand in no pool. The text holds their steps as one process", el);
+	const said = /* @__PURE__ */ new Set([
+		title,
+		frameLabel,
+		...pools.map(({ label }) => label),
+		...allNodes.map(({ label }) => label)
+	]);
+	for (const el of processes) if (nameOf(el) && !said.has(nameOf(el))) lose("process-name", "left-out", "names of processes that no pool, call or title has", el);
 	if (planes > 1) lose("several-diagrams", "changed", `the file has ${planes} drawings. The text holds everything in one`, root);
 	if (drawing) lose("positions", "changed", "the drawing is laid out again by the plugin. Positions and sizes are not kept", root);
 	if (colored) lose("colors", "left-out", "colors", root, `${colored} shapes and connectors`);
