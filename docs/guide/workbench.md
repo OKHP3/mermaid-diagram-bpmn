@@ -133,6 +133,8 @@ Try it with [Order to cash](https://okhp3.github.io/mermaid-diagram-bpmn/playgro
 `page` is the id of a sub-process, and `levels` says how many levels are open in it. A recipient can still open and close
 every box. If you rename the sub-process, the link shows the whole process.
 
+To put a map of the business on top, with a link behind each box, see [One map, every reader](levels.md).
+
 Standalone Workbench edits can put source into the address bar and browser history. Encoded text is readable by anyone who has the URL. For long source or sensitive work, keep a local file and use an appropriate private sharing method. See [Privacy](https://okhp3.github.io/mermaid-diagram-bpmn/privacy).
 
 If you switch examples by accident, use **Undo example change**. In **Recover saved work**, choose **Restore draft** to open a copy. Check the contents before removing an older draft. Local storage can be cleared, disabled or full. Keep your own durable copy.

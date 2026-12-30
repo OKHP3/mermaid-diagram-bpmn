@@ -11,7 +11,10 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { createMermaid } from 'mermaid';
 import { describe, expect, it } from 'vitest';
+import { diagnose } from '../bpmn-diagnose';
+import { BPMN_EXAMPLES } from '../bpmn-examples';
 import { bpmnPlugin } from '../bpmn-plugin';
+import { readLevel } from '../url-share';
 
 const GUIDE = resolve(__dirname, '../../../../docs/guide');
 const read = (path: string) => readFileSync(join(GUIDE, path), 'utf8').replace(/\r\n/g, '\n');
@@ -53,5 +56,25 @@ describe('user guide', () => {
     expect(index).toContain(`\`\`\`text\n${read('figures/first-diagram.txt')}\`\`\``);
     const shown = PAGES.flatMap(page => [...read(page).matchAll(/\]\(figures\/([\w-]+)\.(?:svg|txt)\)/g)].map(match => match[1]));
     expect([...new Set(shown)].sort()).toEqual([...EXAMPLES].sort());
+  });
+
+  it('sends each reader to a page and a level that exist, under the name on the map', () => {
+    const links = PAGES.flatMap(page => [...read(page).matchAll(/\/playground(\?example=[^)"\s]+)/g)].map(match => match[1]));
+    expect(links.length).toBeGreaterThan(10);
+    for (const link of links) {
+      const example = BPMN_EXAMPLES.find(({ id }) => id === new URLSearchParams(link).get('example'));
+      expect(example, link).toBeDefined();
+      const { pages, levels } = diagnose(example!.source);
+      const { page, depth } = readLevel(link);
+      if (page) expect(pages.map(({ id }) => id), link).toContain(page);
+      expect(depth ?? 0, link).toBeLessThanOrEqual(levels);
+    }
+
+    const map = read('levels.md');
+    const boxes = [...map.matchAll(/click (\w+) href "[^"?]+(\?[^"]+)"/g)];
+    expect(boxes).toHaveLength(5);
+    const { pages } = diagnose(BPMN_EXAMPLES.find(({ id }) => id === '15-order-to-cash')!.source);
+    for (const [, box, link] of boxes)
+      expect(map).toContain(`${box}["${pages.find(({ id }) => id === readLevel(link).page)?.label}"]`);
   });
 });
