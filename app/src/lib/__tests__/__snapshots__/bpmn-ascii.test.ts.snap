@@ -352,12 +352,14 @@ Order arrives ╰──────[+]───────╯    ╰───�
 
 exports[`drawing in character cells > 16-chocolate-chip-cookies.mmd 1`] = `
 "
-                                                      Chocolate chip cookies
-                       ┌─────────────────────────────────────────────────────────────── no ───────────────┐
-                       ▼                                                                                  │
-                ╭─────────────╮    ╭──────────────────╮    ╭─────────────╮    ╭───────────────────╮       /
-      ( )──────►│ Procure the ├───►│ Make the cookies ├───►│ Distribute  ├───►│ Enjoy the cookies ├─────►<X>─ yes ─────►(●)
-Craving strikes │ ingredients │    ╰───────[+]────────╯    │ the cookies │    ╰────────[+]────────╯ Craving gone? Only crumbs left
-                ╰─────[+]─────╯                            ╰─────[+]─────╯
+                                                            Chocolate chip cookies
+                       ┌──────────────────────────────────────────────────────────────────────────── no ───────────────┐
+                       ▼        Ingredients in                                                                         │
+                ╭─────────────╮   the house?    ╭──────────────────╮    ╭─────────────╮    ╭───────────────────╮       /
+      ( )──────►│ Procure the ├─────►<X>─ yes ─►│ Make the cookies ├───►│ Distribute  ├───►│ Enjoy the cookies ├─────►<X>─ yes ─────►(●)
+Craving strikes │ ingredients │       /         ╰───────[+]────────╯    │ the cookies │    ╰────────[+]────────╯ Craving gone? Only crumbs left
+                ╰─────[+]─────╯       │                                 ╰─────[+]─────╯
+                                      └─── no ─────────►(●)
+                                                  No cookies today
 "
 `;
