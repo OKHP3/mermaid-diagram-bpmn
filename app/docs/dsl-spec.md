@@ -1,9 +1,9 @@
-# DSL Specification: bpmn-beta
+# DSL Specification: process-map
 
 > **Stability:** Unstable. Syntax may still change before v1.0. Changes are recorded in the
 > [decision log](./decisions.md).
 
-`bpmn-beta` describes a documented BPMN 2.0 descriptive subset. This page is the reference for
+`process-map` describes a documented BPMN 2.0 descriptive subset. This page is the reference for
 what the parser reads. A test checks that every keyword appears here
 (`app/src/lib/__tests__/bpmn-parser-language.test.ts`).
 
@@ -16,7 +16,7 @@ with a line, a column and, where a likely correction exists, that correction. It
 One pass reports every problem in the file.
 
 ```
-Line 3: "taks" is not a bpmn-beta keyword. Did you mean task?
+Line 3: "taks" is not a process-map keyword. Did you mean task?
 ```
 
 ---
@@ -24,7 +24,7 @@ Line 3: "taks" is not a bpmn-beta keyword. Did you mean task?
 ## 2. A file
 
 ```
-bpmn-beta
+process-map
 title Purchase approval
 accTitle: Purchase Request Approval
 accDescr: A manager reviews a request and either approves or rejects it.
@@ -40,11 +40,11 @@ g1 --> e1: "yes"
 g1 ==> e2: "no"
 ```
 
-- **First line:** `bpmn-beta`, or `process-map` from version 0.4.0 on (DEC-039). Front matter,
-  `%%{init: ...}%%` directives and comments may come before it.
+- **First line:** `process-map`. Front matter, `%%{init: ...}%%` directives and comments may come before
+  it. Until version 0.3.0 the word was `bpmn-beta`, which is still read, with a warning (DEC-039).
 - **Statements:** one per line.
 - **Comments:** `%%` to the end of the line, on a line of its own or after a statement.
-- **Direction:** the diagram is always drawn left to right. `bpmn-beta LR` is accepted. Any other
+- **Direction:** the diagram is always drawn left to right. `process-map LR` is accepted. Any other
   direction gives a warning and is ignored.
 
 ### Ids and labels
@@ -290,7 +290,7 @@ lanes are drawn as the lanes of a pool with that name. Connectors that lead out 
 ```
 ---
 config:
-  bpmn:
+  process-map:
     focus: credit
     depth: 0
 ---
@@ -331,7 +331,7 @@ An element can still have the id `click`. A line such as `click --> t1` is a flo
 
 ## 7. The other spelling
 
-A second spelling of `bpmn-beta` has been proposed for Mermaid itself
+Another spelling of BPMN as text has been proposed for Mermaid itself, with the first word `bpmn-beta`
 ([#8160](https://github.com/mermaid-js/mermaid/issues/8160),
 [#9252](https://github.com/mermaid-js/mermaid/issues/9252)). The parser reads both, and both give the
 same model, so a file written for either one draws here. See DEC-027.
@@ -354,17 +354,17 @@ indentation: a block that opens with `{` ends at its `}`, and any other ends whe
 
 ## 8. Options
 
-Options go under `bpmn` in Mermaid's configuration or in front matter:
+Options go under `process-map` in Mermaid's configuration or in front matter:
 
 ```
 ---
 title: Purchase approval
 config:
   theme: neutral
-  bpmn:
+  process-map:
     rankSpacing: 60
 ---
-bpmn-beta
+process-map
 ...
 ```
 
@@ -388,7 +388,7 @@ Colors come from the Mermaid theme, from the same variables as flowcharts.
 
 | Code | Meaning |
 |---|---|
-| `MISSING_HEADER` | The first statement is not `process-map` or `bpmn-beta` |
+| `MISSING_HEADER` | The first statement is not `process-map` or `process-map` |
 | `UNKNOWN_STATEMENT` | Not an element and not a flow |
 | `UNEXPECTED_TEXT` | Something after a complete statement |
 | `UNKNOWN_SUBTYPE` | No such task type, trigger or data role |
@@ -425,11 +425,12 @@ Colors come from the Mermaid theme, from the same variables as flowcharts.
 | `DEFAULT_FLOW_TWICE` | A second `==>` out of one element, which can have only one default. The steps and the export read it as `-->` |
 | `JOIN_NEVER_COMPLETES` | An `and` that waits for two paths of one `xor` or `event-gateway`, which takes only one of them |
 | `DIRECTION_IGNORED` | A direction other than left to right |
+| `OLD_KEYWORD` | The diagram starts with `bpmn-beta`. It draws the same. The word is proposed for Mermaid's own BPMN diagram. |
 | `UNCLOSED_DIRECTIVE` | `%%{` without `}%%`. The line is skipped, and the lines after it are read as usual. |
 | `EMPTY_GROUP` | A group without elements, for which nothing is drawn |
 | `NOTHING_TO_FOLD` | A `view` of an activity without contents |
 | `FOCUS_NOT_FOUND` | A `focus` in front matter that is not the id of a sub-process or call with contents. The whole diagram is drawn. |
-| `REPEATED_LINE` | A second `bpmn-beta`, which is ignored, or a second title or description, which replaces the first |
+| `REPEATED_LINE` | A second `process-map`, which is ignored, or a second title or description, which replaces the first |
 | `TRIGGER_READ_AS_ID` | `start message "Order"` names the event "message" and gives it no trigger |
 | `KEYWORD_AS_ID` | `start start "Order"` names the event "start". An element should have an id that is not a keyword. Pools, lanes and groups may use one, such as `lane store "Warehouse"`. |
 

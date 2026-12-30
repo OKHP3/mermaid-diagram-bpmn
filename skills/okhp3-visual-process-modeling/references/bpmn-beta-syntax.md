@@ -1,11 +1,11 @@
-# bpmn-beta DSL Syntax Reference
+# process-map DSL Syntax Reference
 
-`bpmn-beta` draws a documented BPMN 2.0 descriptive subset. Every line is either understood or reported as an error. Nothing is skipped silently.
+`process-map` draws a documented BPMN 2.0 descriptive subset. Every line is either understood or reported as an error. Nothing is skipped silently.
 
 ## A file
 
 ```
-bpmn-beta
+process-map
 title Purchase approval
 accTitle: Purchase Request Approval
 accDescr: A manager reviews a request and either approves or rejects it.
@@ -21,7 +21,7 @@ g1 --> e1: "yes"
 g1 ==> e2: "no"
 ```
 
-- The first line is `bpmn-beta`. Front matter, `%%{init: ...}%%` directives and comments may come before it.
+- The first line is `process-map`. Front matter, `%%{init: ...}%%` directives and comments may come before it.
 - One statement per line.
 - `%%` starts a comment, on its own line or after a statement. `#` does not.
 - The diagram is always drawn left to right. There is no `direction` or `theme` statement. Colors come from the Mermaid theme.
@@ -37,7 +37,7 @@ g1 ==> e2: "no"
 - Ids are letters, digits, `_`, and `-` between them. Element ids are unique and are not keywords: `start s1`, not `start start`. Lane ids are unique within their pool or sub-process.
 - Labels are in double quotes. Inside a label, `#quot;` is a double quote and `<br/>` is a line break.
 - A flow label ends its line: write the next flow on a new line, give a flow one label only, and quote a label that holds an arrow.
-- A second `bpmn-beta`, title or description is reported: the first is ignored or replaced.
+- A second `process-map`, title or description is reported: the first is ignored or replaced.
 - Declare every element, then connect ids. A flow never holds a label or a shape in place of an id.
 
 ## Events
@@ -70,7 +70,7 @@ A trigger follows a colon, as in `start:timer`. BPMN does not allow every trigge
 A **boundary event** is how you show a timeout, an error or a cancellation on a task, sub-process or call activity. It names its activity after `on`. It stops the activity unless the line ends in `non-interrupting`, which `error`, `cancel` and `compensation` do not allow. Nothing flows into it. It needs a trigger; `cancel` sits only on a sub-process, and `compensation` leads to its handler with `..>`.
 
 ```
-bpmn-beta
+process-map
 start s1 "Order Placed"
 task:service t1 "Charge Card"
 boundary:error b1 "Card declined" on t1
@@ -111,7 +111,7 @@ A word after the label says how often an activity runs, or that it undoes anothe
 | `compensation` | Undoes another activity. It stands outside the flow, and `boundary:compensation` leads to it |
 
 ```
-bpmn-beta
+process-map
 start s1 "Order Placed"
 task:user t1 "Check Each Line" parallel
 task:service t2 "Charge Card"
@@ -126,7 +126,7 @@ b1 ..> t3
 A sub-process written with braces holds its own flow. Connect the sub-process itself, never an element inside it.
 
 ```
-bpmn-beta
+process-map
 start s1 "Claim Received"
 subprocess sp1 "Assess Damage" {
   start a1
@@ -153,7 +153,7 @@ s1 --> sp1 --> c1 --> e1
 Use one gateway to split and another to join. Never do both with one.
 
 ```
-bpmn-beta
+process-map
 start s1 "Quote Requested"
 task:send t1 "Send Quote"
 event-gateway g1 "Wait for First"
@@ -177,7 +177,7 @@ g1 --> i2 --> e2
 | `group ... { }` | A frame around related elements. It has no effect on the flow. |
 
 ```
-bpmn-beta
+process-map
 start s1 "Claim Received"
 task:user t1 "Register Claim"
 end e1 "Claim Registered"
@@ -207,7 +207,7 @@ Any flow can have a label. In a chain such as `a --> b --> c: "yes"` the label b
 ## Pools and lanes
 
 ```
-bpmn-beta
+process-map
 pool shop "Web Shop" {
   lane sales "Sales" {
     start s1 "Order Received"
@@ -234,7 +234,7 @@ t2 ~~> courier: "pickup request"
 Write one process once, with sub-processes inside sub-processes, and fold what a reader does not need yet:
 
 ```
-bpmn-beta
+process-map
 start s1 "Order Received"
 subprocess credit "Check Credit" {
   lane clerk "Credit Clerk" {

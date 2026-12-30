@@ -9,7 +9,7 @@ applicability: []
 
 ## Notation Preferences
 
-Specifies the diagram notation and formatting conventions that `okhp3-bpmn-for-mermaid` applies when generating or normalizing `bpmn-beta` diagrams. Preferences here override skill defaults without requiring the analyst to specify them in each session.
+Specifies the diagram notation and formatting conventions that `okhp3-bpmn-for-mermaid` applies when generating or normalizing `process-map` diagrams. Preferences here override skill defaults without requiring the analyst to specify them in each session.
 
 ### Required Fields
 

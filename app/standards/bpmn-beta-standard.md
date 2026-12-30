@@ -1,4 +1,4 @@
-# bpmn-beta Standard
+# process-map Standard
 
 **Version:** 0.1
 **Owner:** OverKill Hill P³ / Jamie Hill
@@ -57,10 +57,10 @@ This project targets a documented BPMN 2.0 descriptive process-modeling subset. 
 
 | Context | Correct | Incorrect |
 |---|---|---|
-| DSL header keyword | `bpmn-beta` | `bpmn`, `BPMN`, `bpmn-diagram` |
-| Public product name | BPMN for Mermaid | bpmn-beta tool, BPMN Beta |
+| DSL header keyword | `process-map` | `bpmn-beta`, `bpmn`, `BPMN`, `bpmn-diagram` |
+| Public product name | BPMN for Mermaid | process-map tool, BPMN Beta |
 | Repository name | `mermaid-diagram-bpmn` | anything else |
-| Detector key constant | `BPMNDiagram` | anything else |
+| Detector key constant | `process-map` | anything else |
 
 ### 1.3 Compliance claims
 
@@ -122,7 +122,7 @@ All parsing, layout, and rendering must run in the browser with no server round-
 ```ts
 export const bpmnPlugin: Plugin = {
   kind: 'diagram',
-  id: DETECTOR_KEY,          // 'BPMNDiagram'
+  id: DETECTOR_KEY,          // 'process-map'
   configSection: 'bpmn',
   configDefaults: { useMaxWidth: true },
   detector: detect,
@@ -150,7 +150,7 @@ a summary that stands on its own, because the process handoff package ships this
 without the specification.
 
 ```text
-bpmn-beta
+process-map
 accTitle: Order check
 
 pool shop "Web Shop" {
@@ -176,7 +176,7 @@ customer ~~> s1: "order"
 
 | Topic | Rule |
 |---|---|
-| Header | The first statement is `bpmn-beta`. Front matter, directives and `%%` comments may come before it |
+| Header | The first statement is `process-map`. Front matter, directives and `%%` comments may come before it |
 | Statements | `<keyword>[:<type>] <id> "<label>"`, or a flow. One per line |
 | Ids | Unique letters, digits, `_` and `-` between them |
 | Events | `start`, `intermediate`, `throw`, `end`; `boundary:<trigger> <id> "<label>" on <activityId> [non-interrupting]` |

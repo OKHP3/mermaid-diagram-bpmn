@@ -32,7 +32,7 @@ export interface StepsOptions {
   views?: boolean;
 }
 
-/** Writes the text of a bpmn-beta diagram as numbered steps, in English. Throws a SyntaxError on a text with errors. */
+/** Writes the text of a process-map diagram as numbered steps, in English. Throws a SyntaxError on a text with errors. */
 export declare function bpmnSteps(source: string, options?: StepsOptions): WrittenSteps;
 
 /** The steps as plain text, one line for each, with its link. */

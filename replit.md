@@ -1,10 +1,10 @@
 # BPMN for Mermaid — mermaid-diagram-bpmn
 
-A contributor-facing prototype and documentation workspace for a Mermaid-native `bpmn-beta` diagram type. GitHub `OKHP3/mermaid-diagram-bpmn` is canonical; Replit is the development and preview environment. See `AGENTS.md` for the authoritative guide.
+A contributor-facing prototype and documentation workspace for a Mermaid-native `process-map` diagram type. GitHub `OKHP3/mermaid-diagram-bpmn` is canonical; Replit is the development and preview environment. See `AGENTS.md` for the authoritative guide.
 
 ## Related work
 
-- Andreas Emrich (DFKI) filed [mermaid-js/mermaid#7699](https://github.com/mermaid-js/mermaid/issues/7699) on 2026-05-02 with a metadata-heavy DSL proposal. Our `bpmn-beta` is a deliberately readable alternative. [#9252](https://github.com/mermaid-js/mermaid/issues/9252) proposes a first-party package with the same keyword and is open. See `docs/strategy.md`.
+- Andreas Emrich (DFKI) filed [mermaid-js/mermaid#7699](https://github.com/mermaid-js/mermaid/issues/7699) on 2026-05-02 with a metadata-heavy DSL proposal. Our `process-map` syntax is a deliberately readable alternative. [#9252](https://github.com/mermaid-js/mermaid/issues/9252) proposes a first-party package with our old keyword, `bpmn-beta`, and is open. See `docs/strategy.md`.
 
 ## Run & Operate
 
@@ -37,7 +37,7 @@ Current versions and supported-runtime exceptions are recorded in
 ## Where things live
 
 - `app/src/lib/` — all library modules
-  - `bpmn-detector.ts` — `detect(text): boolean`, `DETECTOR_KEY = 'BPMNDiagram'`
+  - `bpmn-detector.ts` — `detect(text): boolean`, `DETECTOR_KEY = 'process-map'`
   - `bpmn-db.ts`: `BpmnDb` with typed nodes, flows, pools, lanes, groups
   - `bpmn-parser.ts`: `parseSource(source)` returns the model and every issue; `parse(source)` returns the model
   - `bpmn-validate.ts`: warnings about BPMN rules
@@ -58,7 +58,7 @@ Current versions and supported-runtime exceptions are recorded in
 ## Architecture decisions
 
 - **No bpmn-js dependency**: Drawing is hand-written SVG. Avoids coupling to a heavyweight library with different design goals.
-- **bpmn-beta keyword only**: `beta` belongs only in the DSL header keyword. The project title is "BPMN for Mermaid" throughout.
+- **process-map is the first word of a diagram** (DEC-039). `bpmn-beta`, the word until 0.3.0, is read with a warning. The project title is "BPMN for Mermaid" throughout.
 - **Plugin-first path**: A Mermaid 13 `DiagramPlugin`, registered with `registerPlugins()`. Upstream is not decided.
 - **Client-side only**: No backend routes for diagram rendering. Parser, layout, and renderer all run in the browser.
 - **Descriptive subset**: Explicitly not full BPMN 2.0. The element set and what is missing are in `app/docs/conformance.md`.
@@ -68,7 +68,7 @@ Current versions and supported-runtime exceptions are recorded in
 ## Product
 
 - **Home**: Project thesis, strategic positioning, DSL preview, related GitHub issues
-- **Playground**: Live two-panel `bpmn-beta` editor with real SVG rendering; examples from `app/examples/`
+- **Playground**: Live two-panel `process-map` editor with real SVG rendering; examples from `app/examples/`
 - **DSL Reference**: Syntax tables for elements, triggers, flows, pools and lanes, options and errors
 - **Architecture**: Module workstream map with current file structure
 - **Roadmap**: Current scope, what is missing, and the contribution path
@@ -78,7 +78,7 @@ Current versions and supported-runtime exceptions are recorded in
 
 - Repo/package slug: `mermaid-diagram-bpmn` (matches future GitHub repo name)
 - Public title: "BPMN for Mermaid"
-- DSL header keyword: `bpmn-beta` (beta only in DSL, not in project name)
+- DSL header keyword: `process-map`
 - No overclaiming BPMN 2.0 compliance
 - Start with minimal vertical slice before expanding scope
 

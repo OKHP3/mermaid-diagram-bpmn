@@ -15,21 +15,21 @@ import example13 from '../../examples/13-event-based-gateway.mmd?raw';
 import example14 from '../../examples/14-refund-agent.mmd?raw';
 
 // ── Error-case fixture ────────────────────────────────────────────────────────
-// Intentionally invalid bpmn-beta source used to exercise the error render path.
+// Intentionally invalid process-map source used to exercise the error render path.
 // Nested pool blocks are explicitly rejected by the parser.
-const INVALID_SOURCE = `bpmn-beta
+const INVALID_SOURCE = `process-map
 pool p1 "Outer" {
   pool p2 "Nested" {
   }
 }
 `;
-const INTERMEDIATE_EVENT_SOURCE = `bpmn-beta
+const INTERMEDIATE_EVENT_SOURCE = `process-map
 start s1 "Start"
 intermediate i1 "Validated"
 end e1 "Done"
 s1 --> i1
 i1 --> e1`;
-const COLLAPSED_SUBPROCESS_SOURCE = `bpmn-beta
+const COLLAPSED_SUBPROCESS_SOURCE = `process-map
 start s1 "Start"
 subprocess sp1 "Process Order"
 end e1 "Done"
@@ -290,7 +290,7 @@ export default function MermaidHostDemo() {
           Mermaid Host Demo
         </h1>
         <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
-          Renders <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">bpmn-beta</code>{' '}
+          Renders <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">process-map</code>{' '}
           diagrams through{' '}
           <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">mermaid.registerPlugins()</code>{' '}
           and{' '}

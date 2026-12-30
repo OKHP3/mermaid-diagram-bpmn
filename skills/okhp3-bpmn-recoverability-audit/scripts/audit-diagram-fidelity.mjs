@@ -3,7 +3,7 @@
  * audit-diagram-fidelity.mjs
  * Audits a diagram-derived pns.yaml (one lacking a companion pir.yaml
  * elicitation record) against the fixed recoverability boundary between
- * pns.yaml sections and bpmn-beta diagram grammar, and produces a
+ * pns.yaml sections and process-map diagram grammar, and produces a
  * fidelity-report.yaml-shaped object.
  *
  * This does NOT run the V1-V9 publication-readiness suite and NEVER sets
@@ -87,7 +87,7 @@ export const RECOVERABILITY_TABLE = [
     diagram_signal: 'Data input element (data:input)',
     caveat: 'Names an input only when the author drew it; its source is not encoded.' },
   { section: 'process_box', field: 'criteria, resources, responsibilities, risks', checkKey: 'process_box.other', recoverable: 'no',
-    reason: 'No bpmn-beta element carries success-criteria prose, named resources, accountability prose, or risk narrative.' },
+    reason: 'No process-map element carries success-criteria prose, named resources, accountability prose, or risk narrative.' },
 
   { section: 'activity_sequence', field: 'activities[].description', checkKey: 'activity_sequence.core', recoverable: 'yes',
     diagram_signal: 'Task node label' },
@@ -103,19 +103,19 @@ export const RECOVERABILITY_TABLE = [
     diagram_signal: 'Data store joined to the activity; the task type as a hint',
     caveat: 'A task type such as service is not a system name.' },
   { section: 'activity_sequence', field: 'activities[].preconditions, postconditions', checkKey: 'activity_sequence.detail', recoverable: 'no',
-    reason: 'Pre and postcondition prose has no bpmn-beta element.' },
+    reason: 'Pre and postcondition prose has no process-map element.' },
 
   { section: 'roles_and_raci', field: 'roles[] (role list)', checkKey: 'roles_and_raci.roles', recoverable: 'partial',
     diagram_signal: 'Pool and lane names',
     caveat: 'A candidate role list, not confirmation the names match role-dictionary.md or are still current.' },
   { section: 'roles_and_raci', field: 'raci_matrix[] (accountable/responsible/consulted/informed)', checkKey: 'roles_and_raci.raci', recoverable: 'no',
-    reason: 'bpmn-beta has no grammar for the four RACI categories. Lane ownership implies at best "whoever performs tasks here," closer to Responsible than a validated A/C/I split; treating it as a full RACI entry is a fabrication risk.' },
+    reason: 'process-map has no grammar for the four RACI categories. Lane ownership implies at best "whoever performs tasks here," closer to Responsible than a validated A/C/I split; treating it as a full RACI entry is a fabrication risk.' },
 
   { section: 'business_rules', field: 'description', checkKey: 'business_rules.description', recoverable: 'partial',
     diagram_signal: 'Gateway condition label',
     caveat: 'Only recovered when the label states the rule rather than asking a bare question (e.g. "Approved?" gives no rule text).' },
   { section: 'business_rules', field: 'source, rationale', checkKey: 'business_rules.source', recoverable: 'no',
-    reason: 'Policy citation and rationale prose have no bpmn-beta grammar element.' },
+    reason: 'Policy citation and rationale prose have no process-map grammar element.' },
 
   { section: 'decision_points', field: 'description', checkKey: 'decision_points.core', recoverable: 'yes',
     diagram_signal: 'Gateway node label' },
@@ -131,14 +131,14 @@ export const RECOVERABILITY_TABLE = [
     diagram_signal: 'The steps that follow a boundary event',
     caveat: 'Shows which steps run next, not the procedure for doing them.' },
   { section: 'exception_paths', field: 'escalation_path', checkKey: 'exception_paths.escalation', recoverable: 'no',
-    reason: 'The escalation chain is prose with no dedicated bpmn-beta element.' },
+    reason: 'The escalation chain is prose with no dedicated process-map element.' },
 
   { section: 'systems_and_integrations', field: 'system_name, integration_type, activities_supported', checkKey: 'systems_and_integrations.core', recoverable: 'partial',
     diagram_signal: 'Data store element and its associations',
     caveat: 'Shows data stores only; other systems and integration methods are not encoded.' },
 
   { section: 'kpis', field: 'name, formula, data_source, target, frequency', checkKey: 'kpis.core', recoverable: 'no',
-    reason: 'There is no measurement or metric concept anywhere in bpmn-beta grammar.' },
+    reason: 'There is no measurement or metric concept anywhere in process-map grammar.' },
 
   { section: 'controls_and_compliance', field: 'type, description, standard_ref, activities_covered, waiver', checkKey: 'controls_and_compliance.core', recoverable: 'no',
     reason: 'Controls and compliance mappings are governance narrative with no diagram-grammar channel.' },
@@ -288,7 +288,7 @@ export function auditDiagramFidelity({ pns: input, pir } = {}) {
       'This PNS has a qualifying pir.yaml and is not diagram-only; route to okhp3-process-validation-scoring for the full V1-V9 publication-readiness suite instead of relying on this report.';
   } else if (completenessVerdict === 'insufficient') {
     recommendedNextAction =
-      'The source diagram is too sparse to support a meaningful recoverability audit (no activities and/or no lanes recovered). Return to okhp3-bpmn-to-process-narrative with a richer bpmn-beta source, or start from okhp3-elicitation-interviews instead of relying on this reconstruction.';
+      'The source diagram is too sparse to support a meaningful recoverability audit (no activities and/or no lanes recovered). Return to okhp3-bpmn-to-process-narrative with a richer process-map source, or start from okhp3-elicitation-interviews instead of relying on this reconstruction.';
   } else {
     recommendedNextAction =
       `Route to okhp3-elicitation-interviews for a targeted follow-up pass covering: ${unrecoverableKeys.join(', ')}. ` +

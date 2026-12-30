@@ -18,7 +18,7 @@ import { readBpmnBeta } from './bpmn-beta-reader.mjs';
 
 const STEP = /^step-(.+)\.md$/;
 
-/** The first bpmn-beta diagram in a Markdown text, or undefined. */
+/** The first process-map diagram in a Markdown text, or undefined. */
 export function findMap(markdown) {
   const blocks = String(markdown).replace(/\r\n?/g, '\n').matchAll(/^(`{3,}|~{3,})[ \t]*mermaid[^\n]*\n([\s\S]*?)^\1[ \t]*$/gm);
   for (const [, , code] of blocks) if (/^\s*(?:process-map|bpmn-beta)(?![\w-])/m.test(code)) return code;
@@ -27,7 +27,7 @@ export function findMap(markdown) {
 
 /**
  * Compares a diagram with the names of the step files.
- * @param {string} map bpmn-beta source
+ * @param {string} map process-map source
  * @param {string[]} files names in the skill's references folder
  */
 export function compareMap(map, files) {
@@ -51,7 +51,7 @@ export function compareMap(map, files) {
 /** Reads a skill folder and compares its map with its files. */
 export function checkSkillMap(folder) {
   const map = findMap(readFileSync(join(folder, 'SKILL.md'), 'utf8'));
-  if (map === undefined) return { valid: false, problems: ['SKILL.md has no Mermaid block that starts with bpmn-beta.'], steps: [] };
+  if (map === undefined) return { valid: false, problems: ['SKILL.md has no Mermaid block that starts with process-map.'], steps: [] };
   const references = join(folder, 'references');
   return compareMap(map, existsSync(references) ? readdirSync(references) : []);
 }

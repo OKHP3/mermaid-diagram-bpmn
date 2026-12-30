@@ -32,7 +32,7 @@ Implement BPMN shapes from scratch as hand-written SVG. No bpmn-js runtime depen
 
 ## DEC-003: Header keyword = `bpmn-beta`
 
-**Status:** Accepted
+**Status:** Superseded by DEC-039 (0.4.0)
 
 The DSL detection keyword is `bpmn-beta`. The word `beta` belongs only in the first line of a diagram source file, and nowhere else in the project name, URLs, or documentation.
 
@@ -42,7 +42,7 @@ The DSL detection keyword is `bpmn-beta`. The word `beta` belongs only in the fi
 
 ## DEC-004: aria-roledescription key = `BPMNDiagram`
 
-**Status:** Accepted
+**Status:** Superseded by DEC-039: the key is `process-map` (0.4.0)
 
 `DETECTOR_KEY = 'BPMNDiagram'` is used as both the Mermaid detector key and the ARIA `aria-roledescription` value on the SVG root element.
 
@@ -261,8 +261,7 @@ both costs little, and a file written for the other one keeps working here whate
 **Consequence if Mermaid ships its own:** A first-party diagram takes precedence over an external one with
 the same type. Jamie Hill has therefore [told the authors of the proposal](https://github.com/mermaid-js/mermaid/issues/9252#issuecomment-8021898901)
 (2026-12-24) that this plugin moves to another keyword and id before theirs ships, and that the change will be
-documented for anyone who has both. Until then the keyword stays `bpmn-beta`. Which name follows is a decision
-of its own.
+documented for anyone who has both. The name is `process-map` (DEC-039).
 
 **Not decided here:** Whether to offer this implementation upstream. That is a conversation to have on the
 existing issues, not a claim to make in this repository.
@@ -619,6 +618,10 @@ of the standard to Mermaid.
 4. **`bpmn-check --new-keyword` does the move**, one word per diagram.
 5. **`bpmn` alone is not read.** That is Mermaid's.
 
-**Left out for now:** a warning for the old word, and the new word in this project's own diagrams, guides and skills.
-Both come right before 0.4.0. Until it is on npm, a reader who copies `process-map` from here into 0.3.0 would get an
-unknown diagram.
+6. **The old word gives a warning**, `OLD_KEYWORD`, in the workbench, the editor, the checker and the host.
+7. **File names keep the old word**: `bpmn-beta.mmd` in a process folder, the skill scripts and references, and the
+   standard. Other tools and existing process folders look for them, and a file name does not reach Mermaid.
+
+This project's own diagrams, guides and skills moved right before 0.4.0, because 0.3.0 does not read `process-map` and
+people copy them. Records with a date keep the word in
+their text. Their diagrams have the new one, since the checks read those.

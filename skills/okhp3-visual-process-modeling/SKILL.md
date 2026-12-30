@@ -1,6 +1,6 @@
 ---
 name: okhp3-visual-process-modeling
-description: "Check readiness and choose a diagram type. Use a validated PNS to draw a BPMN process or skill workflow with pools, lanes and gateways. Validate, normalize, repair or explain bpmn-beta diagrams. Open a BPMN 2.0 file (.bpmn) from Camunda, Signavio, Bizagi or another tool as text, and save a diagram as such a file. Recommend another viewer for other notations."
+description: "Check readiness and choose a diagram type. Use a validated PNS to draw a BPMN process or skill workflow with pools, lanes and gateways. Validate, normalize, repair or explain process-map diagrams. Open a BPMN 2.0 file (.bpmn) from Camunda, Signavio, Bizagi or another tool as text, and save a diagram as such a file. Recommend another viewer for other notations."
 license: "MIT"
 compatibility: "The worksheets and manual review need no special runtime. Run the bundled validation, normalization, repair, lint, skill map and file exchange scripts with Node.js. If unavailable, check against references/bpmn-beta-syntax.md and report which checks you could not run."
 metadata:
@@ -9,7 +9,7 @@ metadata:
   version: "0.7.2"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
-  in_scope: "Diagram readiness, view selection and Mermaid-native bpmn-beta models derived from a Process Narrative Specification. Conversion between bpmn-beta text and BPMN 2.0 XML files, with a report of what was left out."
+  in_scope: "Diagram readiness, view selection and Mermaid-native process-map models derived from a Process Narrative Specification. Conversion between process-map text and BPMN 2.0 XML files, with a report of what was left out."
   out_of_scope: "Non-BPMN diagram authoring, execution settings of BPMN files, unsupported renderer guarantees, production system changes, or unauthorized publication."
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
@@ -18,8 +18,8 @@ metadata:
   produces: bpmn-beta.mmd, process-model.svg, process-model.bpmn
   consumes: pns.yaml
   depends_on: "okhp3-process-narrative-authoring"
-  tags: "bpmn, mermaid, bpmn-beta, visual-modeling, process-flow, swimlane, gateways, pools, lanes, workflow, bpmn-xml, camunda"
-  triggers: "create a BPMN diagram; draw a business process; draw an agent skill's workflow; convert process to mermaid; bpmn-beta; swimlane diagram; process flow with gateways; validate BPMN; pools and lanes; model this workflow; check diagram readiness; choose a diagram type; open this .bpmn file; convert BPMN XML to Mermaid; export to Camunda, Signavio or Bizagi"
+  tags: "bpmn, mermaid, process-map, visual-modeling, process-flow, swimlane, gateways, pools, lanes, workflow, bpmn-xml, camunda"
+  triggers: "create a BPMN diagram; draw a business process; draw an agent skill's workflow; convert process to mermaid; process-map; swimlane diagram; process flow with gateways; validate BPMN; pools and lanes; model this workflow; check diagram readiness; choose a diagram type; open this .bpmn file; convert BPMN XML to Mermaid; export to Camunda, Signavio or Bizagi"
   homepage: "https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/skills/okhp3-visual-process-modeling"
   repository: "https://github.com/OKHP3/mermaid-diagram-bpmn"
 ---
@@ -32,7 +32,7 @@ metadata:
 
 ## Purpose
 
-Generate a Mermaid-native `bpmn-beta` diagram from a validated PNS. `bpmn-beta` is a readable text form of a documented BPMN 2.0 descriptive subset: events, tasks, sub-processes, call activities, gateways, data, pools, lanes, and sequence and message flows.
+Generate a Mermaid-native `process-map` diagram from a validated PNS. `process-map` is a readable text form of a documented BPMN 2.0 descriptive subset: events, tasks, sub-processes, call activities, gateways, data, pools, lanes, and sequence and message flows.
 
 ---
 
@@ -41,7 +41,7 @@ Generate a Mermaid-native `bpmn-beta` diagram from a validated PNS. `bpmn-beta` 
 - The user needs to check diagram readiness or choose a view for one question.
 - For new BPMN source, the PNS passed validation and its score reports `ready_for_bpmn_modeling: true`.
 - User wants a visual process diagram in Mermaid syntax
-- User wants to validate or normalise existing `bpmn-beta` code
+- User wants to validate or normalise existing `process-map` code
 - User has a `.bpmn` file from another tool, or wants one: see [Open and save BPMN 2.0 files](#open-and-save-bpmn-20-files). This needs no PNS.
 - PNS contains ≥3 decision_points → also trigger `okhp3-decision-model-authoring` for a DMN table
 
@@ -57,13 +57,13 @@ Generate a Mermaid-native `bpmn-beta` diagram from a validated PNS. `bpmn-beta` 
 ## Check readiness and choose the view
 
 1. Use the [diagram readiness checklist](references/diagram-readiness-checklist.md) for one reader question and revision. Explain exclusions. Put the view on **Hold** if any required check fails or is unknown. Identify the missing evidence and refer unresolved questions to `okhp3-elicitation-interviews`. A narrower view needs its own decision.
-2. For **Draft for review**, use the [diagram type picker](references/mermaid-diagram-type-picker-prompt.md). Record the reason, an alternative, the viewer and any claims you left out. If another notation fits, recommend it separately. Keep the existing source intact. Only `bpmn-beta` diagrams can return to Guided intake.
+2. For **Draft for review**, use the [diagram type picker](references/mermaid-diagram-type-picker-prompt.md). Record the reason, an alternative, the viewer and any claims you left out. If another notation fits, recommend it separately. Keep the existing source intact. Only `process-map` diagrams can return to Guided intake.
 3. For BPMN, confirm the PNS passed validation and scored at least 75 before mapping. A worksheet decision cannot set computed readiness, stakeholder review or publication approval. Keep the check and choice in the working notes, outside the PIR and PNS.
 4. After drawing, check the target viewer, title, description and text walkthrough. Preserve evidence and question IDs in the notes. Report untested rendering explicitly and recheck affected claims after edits.
 
-## PNS → bpmn-beta Mapping
+## PNS → process-map Mapping
 
-| PNS field | bpmn-beta element |
+| PNS field | process-map element |
 |---|---|
 | `activity_sequence.activities[]` | `task:<type>`; `subprocess` for a group of steps; `call` for work done by a process defined elsewhere |
 | `part_of` on an activity | The activity stands inside the `subprocess "Name" { }` of the step it names |
@@ -162,10 +162,10 @@ When the PNS has **≥3 decision_points**, hand off to `okhp3-decision-model-aut
 
 ---
 
-## bpmn-beta DSL Quick Reference
+## process-map DSL Quick Reference
 
 ```
-bpmn-beta
+process-map
 accTitle: Purchase Order Approval
 
 pool finance "Finance" {
@@ -196,7 +196,7 @@ c1 ~~> vendor: "purchase order"
 ```
 
 Rules:
-- The first line is `bpmn-beta`
+- The first line is `process-map`
 - A flow label ends its line; an arrow inside a label needs double quotes
 - A boundary event needs a trigger; `error`, `cancel` and `compensation` have no `non-interrupting` form
 - Each element is declared once as `keyword[:type] id "label"`; flows connect ids
@@ -260,7 +260,7 @@ If any of the scripts cannot run, check the diagram by hand against `references/
 ## References
 
 Load on demand:
-- `references/bpmn-beta-syntax.md`: complete bpmn-beta DSL keyword reference, element types, and flow operator rules
+- `references/bpmn-beta-syntax.md`: complete process-map DSL keyword reference, element types, and flow operator rules
 - `references/bpmn-file-exchange.md`: how to open a file of another BPMN tool and save one, and what does not come along
 
 ## Scripts
@@ -271,11 +271,11 @@ Load on demand:
 - `scripts/lint-process-model.mjs`: naming and structure lint
 - `scripts/check-skill-map.mjs`: a skill's diagram against its step files
 - `scripts/bpmn-beta-reader.mjs`: the dependency-free reader that the scripts above use
-- `scripts/bpmn-exchange.mjs`: BPMN 2.0 XML to `bpmn-beta` text and back. It carries its own reader and needs no other file
+- `scripts/bpmn-exchange.mjs`: BPMN 2.0 XML to `process-map` text and back. It carries its own reader and needs no other file
 
 ## Assets
 
-- `assets/fixtures/process-model-example.yaml`: metadata fixture for a purchase-approval bpmn-beta diagram
+- `assets/fixtures/process-model-example.yaml`: metadata fixture for a purchase-approval process-map diagram
 
 ## Evaluation and release status
 
@@ -293,7 +293,7 @@ Version 0.6.0 adds links from an element to the page behind it, in the syntax re
 
 Version 0.5.0 adds the diagram readiness checklist and diagram type picker. The BPMN syntax and validation rules are unchanged.
 
-Version 0.4.0 adds the markers for repeated work and compensation, calls with contents, and the map of an agent skill with its check. Version 0.3.0 rewrote the syntax guidance and the scripts to match the current `bpmn-beta` language. Both are minor per the versioning table. Script behavior is covered by tests; task quality has not been re-benchmarked. Its reader follows the current app parser, and the normalize, lint and repair scripts refuse a diagram with no elements.
+Version 0.4.0 adds the markers for repeated work and compensation, calls with contents, and the map of an agent skill with its check. Version 0.3.0 rewrote the syntax guidance and the scripts to match the current `process-map` language. Both are minor per the versioning table. Script behavior is covered by tests; task quality has not been re-benchmarked. Its reader follows the current app parser, and the normalize, lint and repair scripts refuse a diagram with no elements.
 
 ---
 

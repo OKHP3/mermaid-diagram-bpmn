@@ -1,7 +1,7 @@
 # Reference models of the BPMN Model Interchange Working Group
 
 These files hold the 22 reference models of the
-[BPMN MIWG test suite](https://github.com/bpmn-miwg/bpmn-miwg-test-suite), written in `bpmn-beta`. The working
+[BPMN MIWG test suite](https://github.com/bpmn-miwg/bpmn-miwg-test-suite), written in `process-map`. The working
 group publishes them so that BPMN tools can compare what they read and write. Here they measure something
 else: which parts of real BPMN models this language can say, and which it cannot.
 

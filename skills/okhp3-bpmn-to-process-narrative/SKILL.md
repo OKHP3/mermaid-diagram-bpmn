@@ -1,6 +1,6 @@
 ---
 name: okhp3-bpmn-to-process-narrative
-description: "Reconstruct a traceable draft Process Narrative Specification from a textual bpmn-beta diagram. Use when a Mermaid BPMN source file exists and its narrative was lost or never authored, or when recovering activity sequence, decisions, and lane-derived ownership from diagram text. Preserve source IDs and mark unsupported fields such as KPIs, controls, rule rationale, and true RACI accountability as unrecoverable instead of inventing them. Do not use for rendered PNG/SVG or hand-drawn diagrams; route those to a vision-capable workflow. Route diagram-derived output to okhp3-bpmn-recoverability-audit before elicitation or publication."
+description: "Reconstruct a traceable draft Process Narrative Specification from a textual process-map diagram. Use when a Mermaid BPMN source file exists and its narrative was lost or never authored, or when recovering activity sequence, decisions, and lane-derived ownership from diagram text. Preserve source IDs and mark unsupported fields such as KPIs, controls, rule rationale, and true RACI accountability as unrecoverable instead of inventing them. Do not use for rendered PNG/SVG or hand-drawn diagrams; route those to a vision-capable workflow. Route diagram-derived output to okhp3-bpmn-recoverability-audit before elicitation or publication."
 license: "MIT"
 compatibility: "Reading a bpmn-beta.mmd file and reconstructing the PNS sections by hand needs no special runtime. scripts/reverse-bpmn-beta.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, parse the diagram by hand against references/reversal-mapping.md and say so in your output rather than presenting an unrun reversal's results as machine-verified."
 metadata:
@@ -9,7 +9,7 @@ metadata:
   version: "0.2.5"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
-  in_scope: "Drafting a Process Narrative Specification from an existing bpmn-beta diagram, with every gap marked."
+  in_scope: "Drafting a Process Narrative Specification from an existing process-map diagram, with every gap marked."
   out_of_scope: "Filling gaps with invented facts, validating the process itself, or unauthorized publication."
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
@@ -17,8 +17,8 @@ metadata:
   standards_refs: "BPMN 2.0.2 (OMG formal/2013-12-09), documented descriptive subset; Mermaid 13 DiagramPlugin contract; BPM CBOK v4 §6 (Process Modeling); BABOK v3 §7.2 (business analysis scope)"
   produces: pns.yaml, pns.md
   consumes: bpmn-beta.mmd
-  tags: "bpmn, mermaid, bpmn-beta, reverse-modeling, process-narrative, pns, provenance, reconstruction, diagram-to-narrative"
-  triggers: "reverse this BPMN diagram into a PNS; reconstruct the process narrative from this diagram; convert bpmn-beta back to pns.yaml; what process does this diagram encode; recover activities from this bpmn-beta file; diagram-derived PNS; turn this .mmd into a process document"
+  tags: "bpmn, mermaid, process-map, reverse-modeling, process-narrative, pns, provenance, reconstruction, diagram-to-narrative"
+  triggers: "reverse this BPMN diagram into a PNS; reconstruct the process narrative from this diagram; convert process-map back to pns.yaml; what process does this diagram encode; recover activities from this process-map file; diagram-derived PNS; turn this .mmd into a process document"
   homepage: "https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/skills/okhp3-bpmn-to-process-narrative"
   repository: "https://github.com/OKHP3/mermaid-diagram-bpmn"
 ---
@@ -31,9 +31,9 @@ metadata:
 
 ## Purpose
 
-Reconstruct a Process Narrative Specification from an existing Mermaid-native `bpmn-beta` diagram. This is the exact structural mirror of `okhp3-visual-process-modeling` (which goes from a pns.yaml to a bpmn-beta.mmd), run in the opposite direction.
+Reconstruct a Process Narrative Specification from an existing Mermaid-native `process-map` diagram. This is the exact structural mirror of `okhp3-visual-process-modeling` (which goes from a pns.yaml to a bpmn-beta.mmd), run in the opposite direction.
 
-A `bpmn-beta` diagram encodes real structure — tasks, gateways, lanes, flows — but it does not encode why a business rule exists, what a KPI target is, who is truly accountable versus merely performing a task, or what controls govern the process. This skill recovers everything the diagram genuinely supports and marks everything it does not as explicit, never invented.
+A `process-map` diagram encodes real structure — tasks, gateways, lanes, flows — but it does not encode why a business rule exists, what a KPI target is, who is truly accountable versus merely performing a task, or what controls govern the process. This skill recovers everything the diagram genuinely supports and marks everything it does not as explicit, never invented.
 
 ---
 
@@ -45,7 +45,7 @@ A `bpmn-beta` diagram encodes real structure — tasks, gateways, lanes, flows �
 
 ## When NOT to use this skill
 
-- **The input is a rendered image (PNG/SVG), a screenshot, or a hand-drawn diagram — not this skill.** This skill parses the project's own `bpmn-beta` DSL TEXT/grammar only (the `.mmd` source file: pools, lanes, tasks, gateways, events, sequence/message flows). It does not do vision, image, or OCR parsing of a rendered diagram from outside this project. That is out of scope here and would need a distinct, vision-capable host — a possible future skill, not this one.
+- **The input is a rendered image (PNG/SVG), a screenshot, or a hand-drawn diagram — not this skill.** This skill parses the project's own `process-map` DSL TEXT/grammar only (the `.mmd` source file: pools, lanes, tasks, gateways, events, sequence/message flows). It does not do vision, image, or OCR parsing of a rendered diagram from outside this project. That is out of scope here and would need a distinct, vision-capable host — a possible future skill, not this one.
 - The input is a BPMN 2.0 XML file (`.bpmn`) from another tool: open it as text first with `okhp3-visual-process-modeling`, section "Open and save BPMN 2.0 files". The report of that step also holds the descriptions in the file, which belong in the narrative.
 - A validated PNS already exists for this process: there is nothing to reconstruct — use the existing pns.yaml directly
 - The user wants a fresh diagram generated from a narrative (the forward direction): use `okhp3-visual-process-modeling` instead
@@ -53,9 +53,9 @@ A `bpmn-beta` diagram encodes real structure — tasks, gateways, lanes, flows �
 
 ---
 
-## bpmn-beta → PNS Mapping
+## process-map → PNS Mapping
 
-| bpmn-beta element | PNS field | Recoverable? |
+| process-map element | PNS field | Recoverable? |
 |---|---|---|
 | First top-level `start` | The `trigger` field of `process_box` | Yes |
 | Top-level `end` (not error, escalation or cancel) | `process_box.outputs[]` | Partial: `consumer` only when a message flow leaves the end event |
@@ -125,7 +125,7 @@ Pass the reconstructed pns.yaml to a human reviewer or to `okhp3-elicitation-int
 ## References
 
 Load on demand:
-- `references/reversal-mapping.md`: complete bpmn-beta-element → PNS-field mapping table (inverse of `okhp3-visual-process-modeling`'s forward table), including how the diagram is read and the recommended (not-built-here) follow-up for richer round-tripping
+- `references/reversal-mapping.md`: complete process-map-element → PNS-field mapping table (inverse of `okhp3-visual-process-modeling`'s forward table), including how the diagram is read and the recommended (not-built-here) follow-up for richer round-tripping
 
 ## Scripts
 
@@ -144,7 +144,7 @@ file presence, exported reversal behavior, and the diagram-derived fixture.
 Evidence status is `live` for structural/test correctness and `not-run` for a
 with-skill/without-skill uplift benchmark or protected release holdout.
 
-Version 0.2.0 reads the current `bpmn-beta` language and adds events, exception paths, data, annotations and flows to the draft. Classified minor per the versioning table.
+Version 0.2.0 reads the current `process-map` language and adds events, exception paths, data, annotations and flows to the draft. Classified minor per the versioning table.
 
 Version 0.2.1: the script writes nothing for a diagram with errors or without activities. Classified patch per the versioning table.
 

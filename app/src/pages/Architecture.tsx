@@ -12,7 +12,7 @@ const MODULES: Module[] = [
   {
     name: "Detector",
     file: "bpmn-detector.ts",
-    responsibility: "Recognize the bpmn-beta header and route the diagram to this plugin.",
+    responsibility: "Recognize the process-map header and route the diagram to this plugin.",
     status: "in-progress",
     notes: "DETECTOR_KEY = 'process-map'. Skips front matter, directives and comments."
   },
@@ -21,7 +21,7 @@ const MODULES: Module[] = [
     file: "bpmn-parser.ts",
     responsibility: "Turn text into a typed model. Read or report every line.",
     status: "in-progress",
-    notes: "Hand-written. parseSource returns the model and all issues with line and column. Reads both bpmn-beta spellings."
+    notes: "Hand-written. parseSource returns the model and all issues with line and column. Reads the spelling proposed for Mermaid too."
   },
   {
     name: "DiagramDB",
@@ -242,13 +242,13 @@ export default function Architecture() {
         <p className="text-sm font-medium text-foreground mb-2">How it plugs into Mermaid</p>
         <p className="text-xs text-muted-foreground leading-relaxed">
           Mermaid 13 loads third-party diagrams registered with <code className="font-mono bg-muted px-1 py-0.5 rounded">mermaid.registerPlugins()</code>.
-          The <code className="font-mono bg-muted px-1 py-0.5 rounded">bpmn-beta</code> plugin
+          The <code className="font-mono bg-muted px-1 py-0.5 rounded">process-map</code> plugin
           uses a separate model for each render. Mermaid 13 supplies the SVG writer and theme. A text view lists participants, tasks and connections.
           Upstream inclusion can be proposed after the syntax, renderer, and test suite are stable.
         </p>
         <div className="flex flex-wrap gap-2 mt-3 text-[10px] font-mono">
           <span className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
-            npm 0.3.0 · Mermaid 13
+            npm 0.4.0 · Mermaid 13
           </span>
           <span className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
             Legacy npm 0.1.1 · Mermaid 12.4.1
@@ -265,7 +265,7 @@ export default function Architecture() {
         </p>
         <ol className="flex flex-col gap-2">
           {[
-            ["DSL", "A readable, Mermaid-native bpmn-beta syntax — human-readable, Markdown-compatible, AI-generatable, and semantically richer than a generic flowchart."],
+            ["DSL", "A readable, Mermaid-native process-map syntax — human-readable, Markdown-compatible, AI-generatable, and semantically richer than a generic flowchart."],
             ["Parser", "Converts DSL text into a structured BPMN data model. Reports every line it cannot read, and warns about flows that break BPMN rules."],
             ["BpmnDb", "Parser-independent representation of nodes, flows, pools, lanes, and metadata. Renderer-independent — supports future parser and layout backends without rewriting downstream layers."],
             ["Layout engine", "Deterministic placement on one column grid across pools and lanes, with routed connectors. Vertical layout is not supported."],

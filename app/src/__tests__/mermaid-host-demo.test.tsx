@@ -26,7 +26,7 @@ vi.mock('mermaid/slim', () => ({
 
 // Lightweight stub so vi.mock of bpmn-plugin resolves quickly.
 vi.mock('@/lib/bpmn-plugin', () => ({
-  bpmnPlugin: { id: 'bpmn-beta', detector: () => false, loader: async () => ({}) },
+  bpmnPlugin: { id: 'process-map', detector: () => false, loader: async () => ({}) },
   MERMAID_VERSION_TARGET: '99.99.99',
 }));
 
@@ -129,7 +129,7 @@ describe('MermaidHostDemo — initialization', () => {
     const [pluginArray] = mockRegisterPlugins.mock.calls[0] as [unknown[]];
     expect(Array.isArray(pluginArray)).toBe(true);
     expect(pluginArray).toHaveLength(1);
-    expect((pluginArray[0] as { id: string }).id).toBe('bpmn-beta');
+    expect((pluginArray[0] as { id: string }).id).toBe('process-map');
   });
 });
 
@@ -195,7 +195,7 @@ describe('MermaidHostDemo — diagram rendering', () => {
       });
 
       const text = await screen.findByText(/Request received/);
-      expect(mockRender).toHaveBeenCalledWith('demo-linear-text', expect.stringContaining('bpmn-beta'), { format: 'ascii' });
+      expect(mockRender).toHaveBeenCalledWith('demo-linear-text', expect.stringContaining('process-map'), { format: 'ascii' });
       await act(async () => {
         fireEvent.click(screen.getByRole('button', { name: 'Copy process text' }));
       });

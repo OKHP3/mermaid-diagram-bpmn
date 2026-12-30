@@ -108,13 +108,13 @@ IP policy ambiguity flagged for gap analysis — not resolved in narrative.`,
     skillId: "okhp3-visual-process-modeling",
     pnsConsumed: "modeled",
     pnsSet: null,
-    triggerUsed: "Generate the bpmn-beta diagram for employee-offboarding using pool-lane notation.",
+    triggerUsed: "Generate the process-map diagram for employee-offboarding using pool-lane notation.",
     inputLabel: "PNS.md [modeled] + notation-preferences",
     inputSnippet:
 `§5 activity sequence: 9 acts across 3 stakeholder groups.
 Notation preference: pool-lane BPMN with message flows for cross-pool handoffs.
-Render target: bpmn-beta DSL for Mermaid.`,
-    outputLabel: "bpmn-beta pool/lane diagram",
+Render target: process-map DSL for Mermaid.`,
+    outputLabel: "process-map pool/lane diagram",
     outputSnippet: "",
     hasDiagram: true,
   },

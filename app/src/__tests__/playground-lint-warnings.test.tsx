@@ -40,7 +40,7 @@ afterEach(() => vi.restoreAllMocks());
 // ── Source fixtures ───────────────────────────────────────────────────────────
 
 /** Triggers GATEWAY_SINGLE_OUTFLOW — gateway with only one outgoing flow. */
-const SOURCE_GW_SINGLE_OUTFLOW = `bpmn-beta
+const SOURCE_GW_SINGLE_OUTFLOW = `process-map
 start s1 "Start"
 xor g1 "Route?"
 end e1 "Done"
@@ -48,25 +48,25 @@ s1 --> g1
 g1 --> e1`;
 
 /** Triggers NO_START_EVENT. */
-const SOURCE_NO_START = `bpmn-beta
+const SOURCE_NO_START = `process-map
 task t1 "Do work"
 end e1 "Done"
 t1 --> e1`;
 
 /** Triggers NO_END_EVENT. */
-const SOURCE_NO_END = `bpmn-beta
+const SOURCE_NO_END = `process-map
 start s1 "Begin"
 task t1 "Do work"
 s1 --> t1`;
 
 /** Triggers NO_START_EVENT + NO_END_EVENT + GATEWAY_SINGLE_OUTFLOW. */
-const SOURCE_MULTIPLE_WARNINGS = `bpmn-beta
+const SOURCE_MULTIPLE_WARNINGS = `process-map
 xor g1 "Gate"
 task t1 "Work"
 g1 --> t1: "yes"`;
 
 /** Clean: no warnings. */
-const SOURCE_CLEAN = `bpmn-beta
+const SOURCE_CLEAN = `process-map
 start s1 "Start"
 task t1 "Work"
 xor g1 "Approved?"
@@ -80,7 +80,7 @@ g1 --> e2: "no"
 t2 --> e1`;
 
 /** Hard parse error — nested pool. */
-const SOURCE_PARSE_ERROR = `bpmn-beta
+const SOURCE_PARSE_ERROR = `process-map
 pool p1 "Outer" {
   pool p2 "Inner" {
   }

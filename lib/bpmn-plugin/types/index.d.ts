@@ -3,11 +3,11 @@ import type { DiagramPlugin } from 'mermaid';
 /** The Mermaid version this build was tested with. */
 export declare const MERMAID_VERSION_TARGET: string;
 
-/** Register with `mermaid.registerPlugins([bpmnPlugin])` before rendering bpmn-beta. */
+/** Register with `mermaid.registerPlugins([bpmnPlugin])` before rendering process-map. */
 export declare const bpmnPlugin: DiagramPlugin;
 export default bpmnPlugin;
 
-/** Options under `bpmn` in `mermaid.initialize()` or in front matter. */
+/** Options under `process-map` in `mermaid.initialize()` or in front matter. */
 export interface BpmnConfig {
   /** Font size of element labels in pixels. Shapes scale with it. Defaults to the theme's. */
   fontSize?: number;

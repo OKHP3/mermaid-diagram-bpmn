@@ -1,7 +1,7 @@
 # One map, every reader
 
 An executive, a supervisor and a clerk need the same process at different levels of detail. This page shows how to give
-each of them a way in, without a second file to keep in step: a small Mermaid map on top, and one `bpmn-beta` text
+each of them a way in, without a second file to keep in step: a small Mermaid map on top, and one `process-map` text
 behind it. The company is made up.
 
 ```mermaid
@@ -44,7 +44,7 @@ The level names the box, not the page: open an L2 box and you see its L3 boxes.
 
 Go below L3 only where somebody will read it. A fold lets one branch go to L6 while its neighbors stop at L3.
 
-The numbers are for people. They are not part of the `bpmn-beta` text, because the nesting already says the level and a
+The numbers are for people. They are not part of the `process-map` text, because the nesting already says the level and a
 typed number would go stale.
 
 ## How other frameworks number the same thing

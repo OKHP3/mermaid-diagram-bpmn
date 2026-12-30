@@ -1,6 +1,6 @@
 # Writing diagrams
 
-The `bpmn-beta` syntax, with a drawing for each construct. A test reads every
+The `process-map` syntax, with a drawing for each construct. A test reads every
 example on this page and redraws every picture, so what you see here is what
 the parser accepts. The [language specification](../../app/docs/dsl-spec.md)
 has every detail.
@@ -8,7 +8,7 @@ has every detail.
 ## The shape of a diagram
 
 ```text
-bpmn-beta                         the header, always first
+process-map                       the header, always first
 title ...                         optional title above the drawing
 accTitle: ...                     optional title for screen readers
 accDescr: ...                     optional description for screen readers
@@ -86,8 +86,8 @@ Source: [`examples/parallel.mmd`](examples/parallel.mmd).
 
 An event can sit on the border of an activity. It names the activity after `on`.
 
-```bpmn-beta
-bpmn-beta
+```process-map
+process-map
 accTitle: Card payment
 accDescr: A card is charged. After 30 seconds the customer sees a notice while the charge goes on. A declined card leads to another payment method.
 
@@ -112,8 +112,8 @@ stops the activity.
 
 ### Sub-processes, data and notes
 
-```bpmn-beta
-bpmn-beta
+```process-map
+process-map
 accTitle: Damage claim
 accDescr: Damage is assessed photo by photo in a sub-process. The payment is calculated by a process that is defined elsewhere, and the decision is sent.
 
@@ -169,8 +169,8 @@ A flow back to an earlier step draws a return path under or over the row.
 A pool is one participant: a company, a department, a customer. A lane is a
 role inside a pool.
 
-```bpmn-beta
-bpmn-beta
+```process-map
+process-map
 accTitle: Purchase request
 accDescr: A requester raises a purchase request and a manager approves it or sends it back.
 
@@ -208,8 +208,8 @@ pool org "Acme Supplies" {
 
 Participants talk through message flows. Sequence flows stay inside one pool.
 
-```bpmn-beta
-bpmn-beta
+```process-map
+process-map
 accTitle: Order and delivery
 accDescr: A customer places an order and a shop confirms and ships it. Messages cross between the two pools.
 
@@ -254,8 +254,8 @@ all of it once, as sub-processes inside sub-processes, and fold what a reader do
 not need yet. This needs plugin 0.3.0 or later. The playground has it.
 [One map, every reader](levels.md) names the levels from L0 to L6 and who reads each.
 
-```bpmn-beta
-bpmn-beta
+```process-map
+process-map
 accTitle: Order to cash
 accDescr: The order goes through a credit check, which is open and shows a clerk and a manager, and then through shipping, which is folded.
 

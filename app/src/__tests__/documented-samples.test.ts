@@ -1,10 +1,10 @@
 /**
- * Every bpmn-beta sample that readers can copy must read cleanly: no parse
+ * Every process-map sample that readers can copy must read cleanly: no parse
  * errors, no parse warnings and nothing for the validator to report.
  *
  * Covered: README.md, the package README, app/docs, app/standards, docs, the
- * user guide and every string in app/src/pages. A sample is any text that starts like a bpmn-beta diagram, or a
- * fence tagged bpmn-beta. Samples inside TypeScript, JavaScript and HTML fences
+ * user guide and every string in app/src/pages. A sample is any text that starts like a process-map diagram, or a
+ * fence tagged process-map. Samples inside TypeScript, JavaScript and HTML fences
  * count too. A line holding only `...` marks text left out on purpose. A page
  * string built with `+` or `join` is not put together, so it is not checked.
  *
@@ -60,7 +60,7 @@ function fromScript(code: string, where: (line: number) => string): Sample[] {
     const at = where(code.slice(0, offset).split('\n').length - 1);
     if (!text.includes('\n')) return;
     if (detect(text)) found.push({ where: at, source: text });
-    else if (text.includes('bpmn-beta')) {
+    else if (text.includes('process-map')) {
       found.push(...(text.includes('<script') ? fromHtml(text, () => at) : fromScript(text, () => at)));
     }
   };
@@ -90,7 +90,7 @@ function fromMarkdown(name: string, markdown: string): Sample[] {
       found.push(...fromScript(body, where));
     } else if (language === 'html') {
       found.push(...fromHtml(body, where));
-    } else if (language === 'bpmn-beta' || detect(body)) {
+    } else if (language === 'process-map' || detect(body)) {
       found.push({ where: where(0), source: body });
     } else if (language === 'markdown' || language === 'md') {
       found.push(...fromMarkdown(name, body));
@@ -125,7 +125,7 @@ const intendedError = (sample: Sample) => INTENDED_ERRORS.find(
   ({ file, code }) => sample.where.startsWith(`${file}:`) && problemsIn(sample.source).some(problem => problem.includes(code)),
 );
 
-describe('documented bpmn-beta samples', () => {
+describe('documented process-map samples', () => {
   it.each(['README.md', 'lib/bpmn-plugin/README.md', 'app/docs/dsl-spec.md', 'app/src/pages/DslReference.tsx'])(
     'finds the samples in %s', name => {
       expect(SAMPLES.filter(sample => sample.where.startsWith(`${name}:`))).not.toHaveLength(0);

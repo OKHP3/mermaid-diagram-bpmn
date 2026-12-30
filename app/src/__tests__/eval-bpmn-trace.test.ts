@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 // @ts-expect-error plain JavaScript used by scripts/run-eval-suite.mjs
 import { checkBpmnTraceability } from '../../../scripts/src/check-bpmn-trace.mjs';
 
-const d = (...lines: string[]) => ['bpmn-beta', ...lines].join('\n');
+const d = (...lines: string[]) => ['process-map', ...lines].join('\n');
 
 describe('bpmn-traceability eval check', () => {
   it.each([

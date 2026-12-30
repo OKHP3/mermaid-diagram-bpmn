@@ -6,10 +6,10 @@
 ## Representative export
 
 The export was generated through the live Playground UI, not by calling the
-serializer directly, using this `bpmn-beta` source:
+serializer directly, using this `process-map` source:
 
 ```text
-bpmn-beta
+process-map
 accTitle: Export Compatibility Check
 accDescr: A representative process with a task label and a muted annotation.
 

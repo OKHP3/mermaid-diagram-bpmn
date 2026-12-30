@@ -118,7 +118,7 @@ A refusal isn't a failure. When a manager says no, the process worked. Give it a
 This example uses all ten and draws without a warning:
 
 ```bpmn-beta
-bpmn-beta
+process-map
 accTitle: Access request with every process role
 accDescr: A requester asks for access. A manager decides, with a reminder after two days. Approved requests go to the access system, which can fail.
 

@@ -113,7 +113,7 @@ const VERSION_LADDER: VersionStep[] = [
       "Coverage of the BPMN 2.0.2 Descriptive sub-class published element by element (done)",
       "WCAG 2.1 AA accessibility audit on all rendered SVG output",
       "Bundle size baseline documented; dependency audit with no critical CVEs (done)",
-      "LLM benchmark prompts tested across ChatGPT, Claude, Gemini for bpmn-beta generation accuracy",
+      "LLM benchmark prompts tested across ChatGPT, Claude, Gemini for process-map generation accuracy",
       "CONTRIBUTING.md, SECURITY.md, CODE_OF_CONDUCT.md added (done)",
     ],
   },
@@ -141,7 +141,7 @@ const VERSION_LADDER: VersionStep[] = [
     title: "Upstream Mermaid PR",
     status: "planned",
     deliverables: [
-      "Formal PR open at mermaid-js/mermaid proposing bpmn-beta as a core diagram type",
+      "Formal PR open at mermaid-js/mermaid proposing this syntax as a core diagram type",
       "BP-SKILL v1.0 published as standalone npm package (@okhp3/bp-skill)",
       "DSL spec v1.0 frozen — no breaking syntax changes without a new major",
       "Full plugin documentation written for Mermaid maintainers",
@@ -231,7 +231,7 @@ const CONTRIBUTION_STEPS: { n: string; title: string; body: React.ReactNode; sta
     n: "02",
     title: "Publish DSL proposal",
     status: "pending",
-    body: "Share a scoped bpmn-beta DSL proposal as a GitHub Discussions post or issue comment. Gather early syntax feedback.",
+    body: "Share a scoped process-map DSL proposal as a GitHub Discussions post or issue comment. Gather early syntax feedback.",
   },
   {
     n: "03",
@@ -239,7 +239,7 @@ const CONTRIBUTION_STEPS: { n: string; title: string; body: React.ReactNode; sta
     status: "done",
     body: (
       <>
-        Plugin 0.3.0 is on npm for Mermaid 13. Use 0.1.1 only with Mermaid 12.4.1 or earlier.{" "}
+        Plugin 0.4.0 is on npm for Mermaid 13. Use 0.1.1 only with Mermaid 12.4.1 or earlier.{" "}
         <span className="text-muted-foreground">
           Evidence:{" "}
           <Link href="/mermaid-host-demo" className="text-primary hover:underline underline-offset-2">
@@ -284,7 +284,7 @@ const CONTRIBUTION_STEPS: { n: string; title: string; body: React.ReactNode; sta
     n: "06",
     title: "Collect examples and feedback",
     status: "pending",
-    body: "Publish real process examples. Add LLM benchmark prompts — give identical process prompts to ChatGPT, Claude, and Gemini and compare whether they produce valid bpmn-beta. Gather usage patterns and identify the 20% of features covering 80% of use cases.",
+    body: "Publish real process examples. Add LLM benchmark prompts — give identical process prompts to ChatGPT, Claude, and Gemini and compare whether they produce valid process-map. Gather usage patterns and identify the 20% of features covering 80% of use cases.",
   },
   {
     n: "07",
@@ -332,8 +332,8 @@ const READINESS_STEPS: ReadinessStep[] = [
   {
     icon: Puzzle,
     title: "Mermaid plugin API",
-    current: "The plugin draws SVG and process text on Mermaid 13. Version 0.3.0 is on npm. Version 0.1.1 uses the legacy API and fails on Mermaid 13.",
-    target: "Upstream core inclusion — formal PR to mermaid-js/mermaid proposing bpmn-beta as a native diagram type (V1.0 target).",
+    current: "The plugin draws SVG and process text on Mermaid 13. Version 0.4.0 is on npm. Version 0.1.1 uses the legacy API and fails on Mermaid 13.",
+    target: "Upstream core inclusion — formal PR to mermaid-js/mermaid proposing this syntax as a native diagram type (V1.0 target).",
     status: "done",
   },
   {
@@ -386,7 +386,7 @@ export default function Roadmap() {
         </h1>
         <p className="mt-2 text-sm text-muted-foreground max-w-2xl leading-relaxed">
           The language covers a documented BPMN 2.0 descriptive subset. Deferred features are named
-          so contributors and users know what to expect. This is version 0.3.0. Version 0.1.1 covers less.
+          so contributors and users know what to expect. This is version 0.4.0. Version 0.1.1 covers less.
         </p>
       </div>
 

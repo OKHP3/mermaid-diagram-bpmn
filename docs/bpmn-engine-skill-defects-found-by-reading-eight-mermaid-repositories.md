@@ -124,7 +124,7 @@ The turns here are source snapshots.
 A gateway has at most one default in BPMN. This source marks two.
 
 ```text
-bpmn-beta
+process-map
 accTitle: Two defaults
 start s
 xor g "Which way?"

@@ -1,6 +1,6 @@
 /**
  * bpmn-beta-reader.mjs
- * Small dependency-free reader for the canonical bpmn-beta spelling (braces,
+ * Small dependency-free reader for the canonical process-map spelling (braces,
  * `keyword:type id "label"`, `~~>`). Every line is read or reported.
  *
  * Skills stay portable, so identical copies of this file live in each skill
@@ -208,7 +208,7 @@ function clickStatement(text) {
 }
 
 /**
- * Read bpmn-beta text. Never throws: every problem is in `issues`.
+ * Read process-map text. Never throws: every problem is in `issues`.
  *
  * @param {string} source
  * @returns {{ valid: boolean, issues: Array<{severity: 'error'|'warning', code: string, message: string, line: number, element?: string}>,
@@ -479,12 +479,13 @@ export function readBpmnBeta(source) {
     }
     if (!headerSeen) {
       headerSeen = true;
-      const header = /^(?:process-map|bpmn-beta)(?:\s+(LR|RL|TB|TD|BT))?\s*(?:%%.*)?$/.exec(body);
+      const header = /^(process-map|bpmn-beta)(?:\s+(LR|RL|TB|TD|BT))?\s*(?:%%.*)?$/.exec(body);
       if (header) {
-        if (header[1] && header[1] !== 'LR') warn('DIRECTION_IGNORED', `Only left to right is drawn. ${header[1]} is ignored.`);
+        if (header[1] === 'bpmn-beta') warn('OLD_KEYWORD', 'Start the diagram with process-map, which draws the same. The word bpmn-beta is proposed for Mermaid\'s own BPMN diagram.');
+        if (header[2] && header[2] !== 'LR') warn('DIRECTION_IGNORED', `Only left to right is drawn. ${header[2]} is ignored.`);
         continue;
       }
-      report('MISSING_HEADER', 'The first line must be process-map or bpmn-beta.');
+      report('MISSING_HEADER', 'The first line must be process-map.');
       if (/^bpmn\b/i.test(body)) continue;
     } else if (body === 'process-map' || body === 'bpmn-beta') { warn('REPEATED_LINE', 'The diagram has already started, so this line is ignored. Put a second diagram in a file of its own.'); continue; }
 
@@ -561,14 +562,14 @@ export function readBpmnBeta(source) {
       }
       declaration(items, indent);
     } else {
-      report('UNKNOWN_STATEMENT', `This line is not a bpmn-beta statement and was not read: ${body}`);
+      report('UNKNOWN_STATEMENT', `This line is not a process-map statement and was not read: ${body}`);
     }
   }
 
   line = 1;
   for (const block of stack) report('UNCLOSED_BLOCK', `This ${block.word} is never closed. Add } on its own line.`, { line: block.line });
   if (description) report('UNCLOSED_BLOCK', 'accDescr { is never closed.');
-  if (!headerSeen) report('MISSING_HEADER', 'The first line must be process-map or bpmn-beta.');
+  if (!headerSeen) report('MISSING_HEADER', 'The first line must be process-map.');
   if (frontTitle) meta.title = frontTitle;
 
   const byId = new Map(nodes.map((node) => [node.id, node]));

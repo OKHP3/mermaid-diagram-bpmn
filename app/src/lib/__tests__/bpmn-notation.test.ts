@@ -17,7 +17,7 @@ import type { Prim } from '../bpmn-scene';
 const HOST = 'task host "Host"';
 
 function sceneOf(...lines: string[]) {
-  const db = parse(`bpmn-beta\n${lines.join('\n')}`);
+  const db = parse(`process-map\n${lines.join('\n')}`);
   const scene = buildScene(db, layoutGraph(db));
   const item = (id: string) => scene.items.find(entry => entry.id === id)!;
   const flow = (from: string, to: string) => item(db.getFlows().find(({ source, target }) => source === from && target === to)!.id);

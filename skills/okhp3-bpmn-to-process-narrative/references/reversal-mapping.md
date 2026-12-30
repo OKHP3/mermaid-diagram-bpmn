@@ -1,6 +1,6 @@
-# bpmn-beta → PNS Reversal Mapping
+# process-map → PNS Reversal Mapping
 
-The inverse of the "PNS → bpmn-beta Mapping" table in
+The inverse of the "PNS → process-map Mapping" table in
 `../../okhp3-visual-process-modeling/SKILL.md`. Read that table first if you
 have not already — this document assumes it.
 
@@ -14,7 +14,7 @@ have not already — this document assumes it.
 
 ## Element mapping table
 
-| bpmn-beta element | PNS field | Recoverable? |
+| process-map element | PNS field | Recoverable? |
 |---|---|---|
 | `start` (first top-level one) | `process_box.trigger` | Yes. Other starts are listed in `activity_sequence.events[]` and `open_questions`. |
 | `end` (top level, not error, escalation or cancel) | `process_box.outputs[]` | Name yes. `consumer` only when a message flow leaves the end event. |

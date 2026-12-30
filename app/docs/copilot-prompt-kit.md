@@ -1,8 +1,8 @@
-# bpmn-beta Prompt Kit for AI Assistants
+# process-map Prompt Kit for AI Assistants
 
 ## Purpose
 
-Reusable prompt parts for generating consistent `bpmn-beta` diagrams with AI assistants. The same
+Reusable prompt parts for generating consistent `process-map` diagrams with AI assistants. The same
 language rules, different process content. The [DSL specification](./dsl-spec.md) is authoritative.
 
 ---
@@ -12,11 +12,11 @@ language rules, different process content. The [DSL specification](./dsl-spec.md
 Paste this at the start of a conversation:
 
 ```
-You are writing Mermaid bpmn-beta diagrams, a documented BPMN 2.0 descriptive subset.
+You are writing Mermaid process-map diagrams, a documented BPMN 2.0 descriptive subset.
 Follow these rules exactly. Every line must be understood by the parser; there are no other keywords.
 
 ## Header
-The first line is: bpmn-beta
+The first line is: process-map
 
 ## Elements: <keyword>[:<type>] <id> "<label>"
 Events:     start, intermediate, throw, boundary, end
@@ -68,12 +68,12 @@ pool <id> "<label>"          (a participant whose process is not shown)
 
 **Prompt:**
 ```
-Using bpmn-beta syntax, diagram: customer submits order, system validates it, warehouse fulfils it, order completes.
+Using process-map syntax, diagram: customer submits order, system validates it, warehouse fulfils it, order completes.
 ```
 
 **Expected output:**
 ```
-bpmn-beta
+process-map
 start:message s1 "Order Received"
 task:service t1 "Validate Order"
 task:manual t2 "Fulfil Order"
@@ -87,12 +87,12 @@ s1 --> t1 --> t2 --> e1
 
 **Prompt:**
 ```
-Using bpmn-beta syntax, diagram: loan application received, eligibility checked, if eligible: process loan, if not eligible: send rejection, end.
+Using process-map syntax, diagram: loan application received, eligibility checked, if eligible: process loan, if not eligible: send rejection, end.
 ```
 
 **Expected output:**
 ```
-bpmn-beta
+process-map
 start s1 "Application Received"
 task:user t1 "Check Eligibility"
 xor g1 "Eligible?"
@@ -113,12 +113,12 @@ t3 --> e2
 
 **Prompt:**
 ```
-Using bpmn-beta syntax, diagram: order received, then in parallel: prepare shipment and send invoice, then order complete.
+Using process-map syntax, diagram: order received, then in parallel: prepare shipment and send invoice, then order complete.
 ```
 
 **Expected output:**
 ```
-bpmn-beta
+process-map
 start s1 "Order Received"
 and g1 "Split"
 task t1 "Prepare Shipment"
@@ -139,12 +139,12 @@ g2 --> e1
 
 **Prompt:**
 ```
-Using bpmn-beta syntax, diagram a purchase order: a customer sends it, finance checks the budget and confirms.
+Using process-map syntax, diagram a purchase order: a customer sends it, finance checks the budget and confirms.
 ```
 
 **Expected output:**
 ```
-bpmn-beta
+process-map
 pool customer "Customer" {
   start s1 "Need Goods"
   task:send t1 "Send Order"
@@ -174,7 +174,7 @@ report back to the assistant.
 
 ### Fix: parser errors
 ```
-The bpmn-beta parser reported the problems below. Fix only those lines and return the whole diagram.
+The process-map parser reported the problems below. Fix only those lines and return the whole diagram.
 <paste the report>
 ```
 
@@ -185,12 +185,12 @@ Message flows (~~>) stand at the top level. Move every ~~> line after the closin
 
 ### Fix: wrong header
 ```
-The first statement must be: bpmn-beta
+The first statement must be: process-map
 ```
 
 ### Fix: element that does not exist
 ```
-bpmn-beta has no [element]. Use only the keywords in the rules. Event sub-processes, transactions,
+process-map has no [element]. Use only the keywords in the rules. Event sub-processes, transactions,
 nested lanes and choreography are not supported.
 ```
 
@@ -203,9 +203,9 @@ For editor extensions:
 ```
 ## BPMN diagram syntax
 
-When the user asks for a business process diagram, use bpmn-beta.
+When the user asks for a business process diagram, use process-map.
 
-1. First line: bpmn-beta
+1. First line: process-map
 2. Elements: start, intermediate, throw, boundary, end, task, subprocess, call, xor, and, or,
    event-gateway, complex, data, store, note, group. Types go after a colon: task:user, start:timer
 3. Quote all labels
@@ -213,7 +213,7 @@ When the user asks for a business process diagram, use bpmn-beta.
 5. Swim lanes: pool <id> "<label>" { lane <id> "<label>" { ... } }
 
 Example:
-bpmn-beta
+process-map
 start s1 "Start"
 task t1 "Do Work"
 end e1 "Done"

@@ -94,7 +94,7 @@ describe('layout invariants on random diagrams', () => {
   });
 
   it('lays out a thousand elements in reasonable time', () => {
-    const lines = ['bpmn-beta', 'pool p "Process" {'];
+    const lines = ['process-map', 'pool p "Process" {'];
     const flows: string[] = [];
     for (let lane = 0; lane < 10; lane++) {
       lines.push(`lane l${lane} "Lane ${lane}" {`);
@@ -121,7 +121,7 @@ describe('layout invariants on random diagrams', () => {
     ['2,000 named flows', () => [...Array.from({ length: 100 }, (_, i) => `task t${i}`), ...Array.from({ length: 2000 }, (_, i) => `t${i % 100} --> t${(i * 37 + 11) % 100}: "go"`)]],
   ])('does not freeze on %s', (_, lines) => {
     const started = performance.now();
-    draw(['bpmn-beta', ...lines()].join('\n'));
+    draw(['process-map', ...lines()].join('\n'));
     // Each takes about a second. Before the search had a budget, they took up to half a minute.
     expect(performance.now() - started).toBeLessThan(10000);
   });

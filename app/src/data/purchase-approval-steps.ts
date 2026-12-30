@@ -113,13 +113,13 @@ Glossary terms needed: PO, cost centre, countersignature.`,
     skillId: "okhp3-visual-process-modeling",
     pnsConsumed: "modeled",
     pnsSet: null,
-    triggerUsed: "Generate the bpmn-beta diagram for purchase-approval.",
+    triggerUsed: "Generate the process-map diagram for purchase-approval.",
     inputLabel: "PNS.md [modeled] + notation-preferences",
     inputSnippet:
 `§5 activity sequence: 7 acts, 1 xor gateway, 2 end events.
 Notation preference: BPMN 2.0 task types (user, service).
-Render target: bpmn-beta DSL for Mermaid.`,
-    outputLabel: "bpmn-beta diagram",
+Render target: process-map DSL for Mermaid.`,
+    outputLabel: "process-map diagram",
     outputSnippet: "",
     hasDiagram: true,
   },

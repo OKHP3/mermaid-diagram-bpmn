@@ -8,8 +8,8 @@ Use this checklist before tagging and deploying any release.
 
 - [ ] Canonical disclaimer present in README and major docs
 - [ ] No full BPMN 2.0 compliance claimed anywhere in UI or docs
-- [ ] DSL keyword `bpmn-beta` used consistently — not `bpmn` (without beta)
-- [ ] Public title is "BPMN for Mermaid" — not "bpmn-beta tool" in any user-facing copy
+- [ ] DSL keyword `process-map` used consistently, not `bpmn-beta` or `bpmn`
+- [ ] Public title is "BPMN for Mermaid" — not "process-map tool" in any user-facing copy
 - [ ] The Home page status ribbon reflects the prototype status, and the plugin guidance matches the npm release and its Mermaid compatibility
 
 ---
@@ -26,7 +26,7 @@ Use this checklist before tagging and deploying any release.
 ## Pre-release: tests and typecheck
 
 - [ ] `pnpm --filter @workspace/mermaid-diagram-bpmn run check:browser` — confirm Chromium can launch before local E2E work; if native libraries are missing, check `.replit` `[nix]` and run `playwright install --with-deps chromium`
-- [ ] Run `pnpm --filter @workspace/mermaid-diagram-bpmn run test` and confirm all tests pass (2016 as of 2026-12-30).
+- [ ] Run `pnpm --filter @workspace/mermaid-diagram-bpmn run test` and confirm all tests pass (2018 as of 2026-12-30).
 - [ ] `pnpm --filter @workspace/mermaid-diagram-bpmn run typecheck` — zero errors
 - [ ] No `console.log` in any lib module (test files excepted)
 
@@ -85,7 +85,7 @@ Run `pnpm run check:roadmap-evidence` to confirm that
 ## Pre-release: playground functionality
 
 ### Test A — Simple flow
-- [ ] Paste a simple `bpmn-beta` diagram with start, tasks, gateway, end
+- [ ] Paste a simple `process-map` diagram with start, tasks, gateway, end
 - [ ] SVG renders correctly with proper BPMN notation
 - [ ] Pan and zoom work
 

@@ -16,7 +16,7 @@ interface Completion {
 }
 
 /**
- * Editor support for bpmn-beta: a facet for `createLanguageService()` from
+ * Editor support for process-map: a facet for `createLanguageService()` from
  * `@mermaid-js/language-service`, which passes it `LanguageFacet`'s arguments.
  */
 export declare const language: {

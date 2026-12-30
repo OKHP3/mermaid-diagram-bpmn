@@ -1,6 +1,6 @@
 /**
  * The skills cannot import the application, so they carry their own small
- * reader for bpmn-beta. These tests hold it to the application parser.
+ * reader for process-map. These tests hold it to the application parser.
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -22,10 +22,10 @@ const examples = readdirSync(resolve(root, 'app/examples'))
 
 const skill = 'skills/okhp3-visual-process-modeling';
 const samples = [`${skill}/SKILL.md`, `${skill}/references/bpmn-beta-syntax.md`].flatMap(path =>
-  [...read(path).matchAll(/```[\w-]*\r?\n(bpmn-beta\b[\s\S]*?)```/g)].map((m, i) => [`${path} #${i + 1}`, m[1]]),
+  [...read(path).matchAll(/```[\w-]*\r?\n(process-map\b[\s\S]*?)```/g)].map((m, i) => [`${path} #${i + 1}`, m[1]]),
 );
 
-const d = (...lines: string[]) => ['bpmn-beta', ...lines].join('\n');
+const d = (...lines: string[]) => ['process-map', ...lines].join('\n');
 const broken: [string, string][] = [
   ['no header', 'task a\ntask b\na --> b'],
   ['misspelled header', 'bpmn\ntask a'],
@@ -101,7 +101,7 @@ const broken: [string, string][] = [
 
 /** Constructs that are valid but easy to get wrong in a second reader. */
 const awkward: [string, string][] = [
-  ['front matter, directive and title', '---\ntitle: T\n---\n%%{init: {}}%%\nbpmn-beta LR\ntitle Other\naccDescr {\n  two\n  lines\n}\ntask a "A #quot;b#quot;"'],
+  ['front matter, directive and title', '---\ntitle: T\n---\n%%{init: {}}%%\nprocess-map LR\ntitle Other\naccDescr {\n  two\n  lines\n}\ntask a "A #quot;b#quot;"'],
   ['chain and label forms', d('task a', 'task b', 'task c', 'a --> b --> c: "x"', 'a -->|y| c', 'a -- z --> b', 'a --> c: unquoted text %% note')],
   ['no ids or labels', d('start', 'xor', 'end')],
   ['boundary label after host', d('task a', 'boundary:timer b on a "2 days" non-interrupting')],
@@ -112,7 +112,7 @@ const awkward: [string, string][] = [
   ['warnings', d('pool p {', 'task a', 'start s', '}', 'pool q {', 'end e', 'xor g', '}', 'a --> s', 'e --> a', 'a ~~> g', 'a ~~> s', 'a --> g')],
   ['join and split', d('task a', 'task b', 'task c', 'task d', 'xor g', 'a --> g', 'b --> g', 'g --> c', 'g --> d')],
   ['flow across a sub-process', d('task a', 'subprocess s {', 'task b', '}', 'a --> b')],
-  ['direction', 'bpmn-beta TB\ntask a'],
+  ['direction', 'process-map TB\ntask a'],
   ['lone default flow', d('task a', 'task b', 'a ==> b')],
   ['default flow that chooses', d('xor g', 'task a', 'task b', 'g ==> a', 'g --> b: "x"')],
   ['default flow where none belongs', d('and g', 'event-gateway w', 'start s', 'task a', 'task b', 'g ==> a', 'w ==> b', 's ==> a')],
@@ -136,7 +136,7 @@ const awkward: [string, string][] = [
   ['text after a closing description', d('accDescr {', 'x', '} task a', 'task b', 'a --> b')],
   ['curly single quotes', d('task a \u2018Review\u2019', 'task b', 'a --> b: \u2018yes\u2019')],
   ['apostrophe in a single-quoted label', d("task a 'Check the member's card'", 'task b', "a --> b: 'it isn't'")],
-  ['repeated lines', d('bpmn-beta', 'title One', 'title Two', 'accTitle: a', 'accTitle: b', 'accDescr: c', 'accDescr { d }', 'task a', 'task b', 'a --> b')],
+  ['repeated lines', d('process-map', 'title One', 'title Two', 'accTitle: a', 'accTitle: b', 'accDescr: c', 'accDescr { d }', 'task a', 'task b', 'a --> b')],
   ['boundary events misused', d('task a', 'end e', 'boundary b1 on a', 'boundary:cancel b2 on a', 'boundary:compensation b3 on a', 'a --> e', 'b1 --> e', 'b2 --> e', 'b3 --> e')],
   ['messages outside every pool', d('task a', 'task b', 'a ~~> b')],
   ['sequence flow out of a pool', d('pool p {', 'task a', '}', 'task b', 'a --> b', 'b --> a')],
@@ -233,7 +233,7 @@ describe('line endings', () => {
     expect(readBpmnBeta(source.replaceAll('\n', eol))).toEqual(readBpmnBeta(source));
   });
   // The parser on main before the 1.3 engine splits on \n only.
-  const parserReadsCr = parseSource('bpmn-beta\rtask a').issues.length === 0;
+  const parserReadsCr = parseSource('process-map\rtask a').issues.length === 0;
   it.runIf(parserReadsCr)('agrees with the parser on lone CR', () => {
     for (const [, text] of examples) {
       const cr = text.replace(/\r?\n/g, '\r');

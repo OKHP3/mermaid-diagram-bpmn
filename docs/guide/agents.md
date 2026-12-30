@@ -1,7 +1,7 @@
 # Agent reference
 
 One page for an AI agent, or for a person directing one. If you have read this
-page you can draw, check and explain a `bpmn-beta` diagram, and you know which
+page you can draw, check and explain a `process-map` diagram, and you know which
 skill to load for anything larger. People: you can hand an agent this page and a
 one-line request.
 
@@ -62,7 +62,7 @@ confirm the process it describes.
 
 | The request is | Do this |
 |---|---|
-| "Draw this process", with the steps given | Write `bpmn-beta` text using the grammar below, then validate it |
+| "Draw this process", with the steps given | Write `process-map` text using the grammar below, then validate it |
 | "Draw this process", with only a vague description | Ask for the roles, the decision points and the outcomes first. Do not invent steps. |
 | "Fix this diagram" | Run the validator, repair what it reports, then compare with the modeling rules below |
 | "Explain this diagram" | Read lanes for who does what, flows for order, gateways for decisions, boundary events for what can go wrong |
@@ -75,7 +75,7 @@ confirm the process it describes.
 ## Grammar
 
 ```text
-diagram   = "bpmn-beta" newline { line newline }
+diagram   = "process-map" newline { line newline }
 line      = element | block | flow | view | "}" | text | comment | blank
 text      = "title" words | "accTitle:" words | "accDescr:" words
 element   = ( event | activity | gateway | data ) id [ label ] [ tail ]
@@ -146,8 +146,8 @@ These are yours to keep. The parser cannot know what the process is.
 
 ## Template
 
-```bpmn-beta
-bpmn-beta
+```process-map
+process-map
 accTitle: Purchase request
 accDescr: A requester raises a purchase request and a manager approves it or sends it back. After two days the manager is reminded.
 
@@ -210,7 +210,7 @@ not machine-checked.
 - Say "a documented subset of BPMN 2.0". Do not say that it conforms to BPMN 2.0, and do not say that the BPMN Model Interchange Working Group tested it. The [coverage page](../../app/docs/conformance.md) says what is covered and how that was measured.
 - The diagram does not render on GitHub, GitLab, Notion or Obsidian unless that host loads the plugin. Offer the [playground](https://okhp3.github.io/mermaid-diagram-bpmn/playground) for viewing, or commit the SVG or the text drawing beside the source.
 - The plugin has no BPMN XML. For a `.bpmn` file, use the script in `okhp3-visual-process-modeling`, and say what its report left out. The text is the source.
-- For Mermaid 13, install `@okhp3/mermaid-diagram-bpmn@0.3.0` from npm. Use 0.1.1 only with Mermaid 12.4.1 or earlier.
+- For Mermaid 13, install `@okhp3/mermaid-diagram-bpmn@0.4.0` from npm. Use 0.1.1 only with Mermaid 12.4.1 or earlier.
 - A diagram states an order and roles. It does not enforce them.
 
 ## Skills, when the job is bigger than a diagram

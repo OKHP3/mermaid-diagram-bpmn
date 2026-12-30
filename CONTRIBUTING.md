@@ -81,7 +81,7 @@ app/
 
 See `AGENTS.md`. Do not claim full BPMN 2.0 compliance. Do not use `bpmn`
 without `-beta` as the DSL keyword anywhere. The public title is
-"BPMN for Mermaid", not "bpmn-beta tool" or any name with "beta" in the
+"BPMN for Mermaid", not "process-map tool" or any name with "beta" in the
 product title.
 
 ## Forge brand profile
@@ -183,7 +183,7 @@ frontmatter issue before requesting review.
 | Category | Elements |
 |---|---|
 | **Implemented** | The language in [`app/docs/dsl-spec.md`](./app/docs/dsl-spec.md): events with triggers, task types, sub-processes, call activities, five gateway kinds, sequence, conditional, default and message flows, associations, data, notes, groups, pools and one-level lanes |
-| **Plugin** | Mermaid 13 `DiagramPlugin`, tested with a real host. 0.3.0 is on npm; 0.1.1 used the earlier API |
+| **Plugin** | Mermaid 13 `DiagramPlugin`, tested with a real host. 0.4.0 is on npm; 0.1.1 used the earlier API |
 | **Unstable** | The DSL syntax may change before 1.0 |
 | **Not implemented** | Event sub-processes, transactions, ad-hoc sub-processes, nested lanes, vertical layout |
 | **Out of scope (v1)** | BPMN XML in the plugin or the site (a skill converts files, DEC-037), executable semantics, `bpmn-js` runtime dependency, choreography, conversation |

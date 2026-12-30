@@ -1,4 +1,4 @@
-# BPMN for Mermaid — bpmn-beta Diagram Type Proposal
+# BPMN for Mermaid — process-map Diagram Type Proposal
 
 > **Status:** Contributor prototype. DSL unstable before 1.0. A documented BPMN 2.0 descriptive subset. No BPMN XML in the plugin. No bpmn-js runtime.
 
@@ -19,16 +19,16 @@ An external Mermaid diagram type for business process modeling. Text-first, vers
 
 ## Project snapshot
 
-**Working name:** BPMN for Mermaid / `bpmn-beta`  
+**Working name:** BPMN for Mermaid / `process-map`  
 **Project type:** Open-source contribution concept, Mermaid diagram-type proposal, BPMN 2.0 descriptive subset renderer  
 **Repo:** [OKHP3/mermaid-diagram-bpmn](https://github.com/OKHP3/mermaid-diagram-bpmn)  
 **Live playground:** [okhp3.github.io/mermaid-diagram-bpmn](https://okhp3.github.io/mermaid-diagram-bpmn/)  
-**Status:** 0.3.0 on npm, before 1.0  
+**Status:** 0.4.0 on npm, before 1.0  
 **Created:** 2026-05-05
 
 ### Primary thesis
 
-Mermaid has a material diagram-type gap: BPMN 2.0 is not represented as a native syntax. The credible path is not to force BPMN through `flowchart`, but to create a dedicated Mermaid-compliant diagram type, starting as an external `bpmn-beta` plugin and later proposing upstream inclusion in Mermaid core.
+Mermaid has a material diagram-type gap: BPMN 2.0 is not represented as a native syntax. The credible path is not to force BPMN through `flowchart`, but to create a dedicated Mermaid-compliant diagram type, starting as an external `process-map` plugin and later proposing upstream inclusion in Mermaid core.
 
 ### Why this matters
 
@@ -38,7 +38,7 @@ Mermaid already supports many diagram types, including recent beta additions suc
 
 ### Strategic positioning
 
-> This is not an attempt to implement the entire BPMN 2.0 execution model inside Mermaid. It is a Mermaid-native `bpmn-beta` diagram type implementing a documented BPMN 2.0 descriptive subset for readable, version-controllable process diagrams.
+> This is not an attempt to implement the entire BPMN 2.0 execution model inside Mermaid. It is a Mermaid-native `process-map` diagram type implementing a documented BPMN 2.0 descriptive subset for readable, version-controllable process diagrams.
 
 Lead with:
 - Mermaid-native readability
@@ -60,7 +60,7 @@ Lead with:
 ## Progressive contribution path
 
 1. Engage on existing Mermaid BPMN issues (#7699, #2623, #660).
-2. Publish a scoped `bpmn-beta` DSL proposal.
+2. Publish a scoped `process-map` DSL proposal.
 3. Build an external Mermaid diagram plugin (`registerPlugins()` on Mermaid 13).
 4. Document supported BPMN elements and deferred features.
 5. Collect examples, feedback, and usage.

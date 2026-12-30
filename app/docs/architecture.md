@@ -1,13 +1,13 @@
-# Architecture: bpmn-beta Prototype
+# Architecture: process-map Prototype
 
 ---
 
 ## Module map
 
 ```
-bpmn-beta text
+process-map text
       |
-  bpmn-detector.ts     detect(text): is this a bpmn-beta diagram?
+  bpmn-detector.ts     detect(text): is this a process-map diagram?
       |
   bpmn-parser.ts       parseSource(text): model, issues, symbols, spans
       |
@@ -38,7 +38,7 @@ advice) and `bpmn-examples.ts`, which imports the files in `app/examples/`.
 
 The npm package source is in `lib/bpmn-plugin/`. It builds `app/src/lib/bpmn-plugin.ts`.
 The package also has `lazy`, `detector`, `language` and script-tag entries.
-Version 0.3.0 is on npm, for Mermaid 13. Version 0.1.1 uses the earlier Mermaid API.
+Version 0.4.0 is on npm, for Mermaid 13. Version 0.1.1 uses the earlier Mermaid API.
 
 ---
 
@@ -50,13 +50,13 @@ Version 0.3.0 is on npm, for Mermaid 13. Version 0.1.1 uses the earlier Mermaid 
 
 BPMN shapes are implemented from scratch as hand-written SVG in React. No bpmn-js runtime dependency. Rationale: bundle size, license friction, and divergent design goals. bpmn-js is a full BPMN editor runtime; we only need shape rendering.
 
-### DSL header keyword = `bpmn-beta` (DEC-003)
+### DSL header keyword = `process-map` (DEC-039)
 
 **Status:** Accepted
 
-`beta` belongs only in the DSL header keyword. The project title is "BPMN for Mermaid" everywhere else. This avoids coupling the public project name to a stability qualifier.
+The first word of a diagram, its type in Mermaid and its options' section are all `process-map`. `bpmn-beta`, the word until 0.3.0, is still read. The project title is "BPMN for Mermaid" everywhere else.
 
-### aria-roledescription key = `BPMNDiagram` (DEC-004)
+### aria-roledescription key = `process-map` (DEC-004, DEC-039)
 
 **Status:** Accepted
 

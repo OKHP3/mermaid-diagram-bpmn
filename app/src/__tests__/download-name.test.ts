@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { diagramBaseName, fileNameSlug } from "@/lib/download-name";
 
-const diagram = (line: string) => `bpmn-beta\n${line}\nstart s1\nend e1\ns1 --> e1`;
+const diagram = (line: string) => `process-map\n${line}\nstart s1\nend e1\ns1 --> e1`;
 
 describe("download names", () => {
   it.each([

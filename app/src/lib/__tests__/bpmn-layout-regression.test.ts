@@ -86,7 +86,7 @@ describe('layoutGraph — flat: 01-linear-process', () => {
 
 describe('layoutGraph — labels', () => {
   it('fits a note to its text and puts it beside what it annotates', () => {
-    const layout = layoutGraph(parse(`bpmn-beta
+    const layout = layoutGraph(parse(`process-map
 start s1 "Start"
 note n1 "See SLA policy"
 end e1 "Done"
@@ -102,7 +102,7 @@ s1 --- n1`));
 
   it('widens and then grows a task instead of cutting its label', () => {
     const [short, long] = ['Check', 'Gather the customer requirements and confirm every product specification with the internationalization team']
-      .map(label => layoutGraph(parse(`bpmn-beta\ntask t1 "${label}"`)).nodes[0]);
+      .map(label => layoutGraph(parse(`process-map\ntask t1 "${label}"`)).nodes[0]);
     expect(long.width).toBeGreaterThan(short.width);
     expect(long.height).toBeGreaterThan(short.height);
     expect(long.label!.lines.length).toBeGreaterThan(3);
@@ -111,7 +111,7 @@ s1 --- n1`));
 
   it('makes room between columns for the label of a flow', () => {
     const gap = (label: string) => {
-      const { nodes } = layoutGraph(parse(`bpmn-beta\nxor g "Ok?"\ntask t "Do it"\ng --> t${label}`));
+      const { nodes } = layoutGraph(parse(`process-map\nxor g "Ok?"\ntask t "Do it"\ng --> t${label}`));
       return nodes[1].x - nodes[0].x;
     };
     expect(gap(': "only when the amount is above the limit"')).toBeGreaterThan(gap('') + 40);
@@ -228,7 +228,7 @@ describe('layoutGraph — pool/lane: 08-purchase-order-approval', () => {
 // ---------------------------------------------------------------------------
 describe('layoutGraph — edge cases', () => {
   it('returns a valid layout for an empty diagram', () => {
-    const db = parse('bpmn-beta\n');
+    const db = parse('process-map\n');
     const layout = layoutGraph(db);
     expect(layout.nodes).toHaveLength(0);
     expect(layout.edges).toHaveLength(0);
@@ -236,7 +236,7 @@ describe('layoutGraph — edge cases', () => {
   });
 
   it('returns a valid layout for a single-node diagram', () => {
-    const db = parse('bpmn-beta\nstart s1 "Start"\n');
+    const db = parse('process-map\nstart s1 "Start"\n');
     const layout = layoutGraph(db);
     expect(layout.nodes).toHaveLength(1);
     expect(layout.nodes[0].id).toBe('s1');
@@ -246,7 +246,7 @@ describe('layoutGraph — edge cases', () => {
 });
 
 /** A return path that has to get past an element in the row above it. */
-const STACKED = `bpmn-beta
+const STACKED = `process-map
 start s "Received"
 task d "Log request"
 task a "Review"
@@ -257,7 +257,7 @@ a --> b
 b --> a`;
 
 describe('layoutGraph — messages between the same two ends', () => {
-  const SHOP = 'bpmn-beta\npool shop "Shop" {\ntask t "Check stock"\n}\n';
+  const SHOP = 'process-map\npool shop "Shop" {\ntask t "Check stock"\n}\n';
   const talk = (...lines: string[]) => {
     const db = parse(SHOP + lines.join('\n'));
     return { db, layout: layoutGraph(db) };
@@ -320,7 +320,7 @@ describe('layoutGraph — messages between the same two ends', () => {
 
 describe('layoutGraph — a gateway with many branches', () => {
   const ids = ['a', 'b', 'c', 'd', 'e'];
-  const db = parse(['bpmn-beta', 'xor g "Which?"', ...ids.map(id => `task ${id}`), ...ids.map(id => (id === 'e' ? 'g ==> e: "otherwise"' : `g --> ${id}: "${id}"`))].join('\n'));
+  const db = parse(['process-map', 'xor g "Which?"', ...ids.map(id => `task ${id}`), ...ids.map(id => (id === 'e' ? 'g ==> e: "otherwise"' : `g --> ${id}: "${id}"`))].join('\n'));
   const layout = layoutGraph(db);
   const edge = (to: string) => layout.edges.find(entry => entry.to === to)!;
   const row = (id: string) => layout.nodes.find(node => node.id === id)!.y;
@@ -340,7 +340,7 @@ describe('layoutGraph — a gateway with many branches', () => {
 });
 
 describe('layoutGraph — the name of a branch', () => {
-  const branches = (...flows: string[]) => ['bpmn-beta', 'start s', 'xor g "Which channel?"', ...['a', 'b', 'c', 'd', 'f'].map(id => `task ${id}`), 'xor j', 's --> g', ...flows, ...['a', 'b', 'c', 'd', 'f'].map(id => `${id} --> j`)].join('\n');
+  const branches = (...flows: string[]) => ['process-map', 'start s', 'xor g "Which channel?"', ...['a', 'b', 'c', 'd', 'f'].map(id => `task ${id}`), 'xor j', 's --> g', ...flows, ...['a', 'b', 'c', 'd', 'f'].map(id => `${id} --> j`)].join('\n');
 
   it('stands on the part that is only its own', () => {
     const db = parse(branches('g --> a: "email"', 'g --> b: "phone call during business hours"', 'g --> c: "chat"', 'g --> d: "post"', 'g ==> f: "otherwise"'));
@@ -355,9 +355,9 @@ describe('layoutGraph — the name of a branch', () => {
 
   it.each([
     ['a default in the middle', branches('g --> a: "short"', 'g ==> b: "nothing else applies here"', 'g --> c: "long enough to wrap in two"', 'g --> d', 'g --> f')],
-    ['conditions of two rows on a task', 'bpmn-beta\ntask t "Check the invoice"\ntask a\ntask b\ntask c\nt --> a: "amount and date are right"\nt --> b: "something is missing on it"\nt ==> c: "neither of the two"'],
-    ['a retry on the same side as the way on', 'bpmn-beta\nstart s "Wait"\ntask t\ns --> s: "not yet"\ns --> t: "as soon as the payment is there"'],
-    ['three ways past each other', 'bpmn-beta\npool p {\nlane l "One" {\ntask a\nxor x "OK?"\ntask b\n}\nlane m "Two" {\ntask c\ntask d\n}\n}\na --> x\nx --> b: "everything in order"\nx --> d: "ask the other team"\na --> c: "in parallel, for the record"\nc --> d'],
+    ['conditions of two rows on a task', 'process-map\ntask t "Check the invoice"\ntask a\ntask b\ntask c\nt --> a: "amount and date are right"\nt --> b: "something is missing on it"\nt ==> c: "neither of the two"'],
+    ['a retry on the same side as the way on', 'process-map\nstart s "Wait"\ntask t\ns --> s: "not yet"\ns --> t: "as soon as the payment is there"'],
+    ['three ways past each other', 'process-map\npool p {\nlane l "One" {\ntask a\nxor x "OK?"\ntask b\n}\nlane m "Two" {\ntask c\ntask d\n}\n}\na --> x\nx --> b: "everything in order"\nx --> d: "ask the other team"\na --> c: "in parallel, for the record"\nc --> d'],
   ])('is clear of every line and name with %s', (_, source) => {
     const db = parse(source);
     expect(inspect(db, layoutGraph(db))).toEqual({ defects: [], flaws: [] });
@@ -366,7 +366,7 @@ describe('layoutGraph — the name of a branch', () => {
 
 /** Diagrams that once came out with flows on each other's lines, from pull requests #126 and #127. */
 const KNOWN_HARD: [string, string][] = [
-  ['handoffs that cross each other', `bpmn-beta
+  ['handoffs that cross each other', `process-map
 task a "A"
 task b "B"
 task c "C"
@@ -374,7 +374,7 @@ task d "D"
 a --> c
 a --> d
 b --> c`],
-  ['long wrapped flow names', `bpmn-beta
+  ['long wrapped flow names', `process-map
 start s "Request received"
 task a "Check"
 xor g "Approved?"
@@ -388,7 +388,7 @@ g --> c: "No, or the amount is above the limit and needs a second approval first
 b --> e
 c --> a: "Resubmitted with the missing documents attached to the request"
 a --> a: "Ask for one more document before deciding"`],
-  ['return flows that meet in one channel', `bpmn-beta
+  ['return flows that meet in one channel', `process-map
 task n1 "n1"
 task n2 "n2"
 task n3 "n3"
@@ -406,7 +406,7 @@ n5 --> n4
 n5 --> n6
 n6 --> n5
 n8 --> n3`],
-  ['gateways that send and receive on one side', `bpmn-beta
+  ['gateways that send and receive on one side', `process-map
 pool p0 "Front office" {
   start s "Start"
   and g0 "Split"
@@ -424,7 +424,7 @@ pool p1 "Back office" {
 }
 g4 ~~> g5
 g5 ~~> g4`],
-  ['return flows that cross in one channel', `bpmn-beta
+  ['return flows that cross in one channel', `process-map
 xor n0 "Node 0"
 start n1 "Node 1"
 task n2 "Node 2"
@@ -443,7 +443,7 @@ n3 --> n0: "c7"
 n1 --> n1
 n3 --> n6
 n0 --> n2`],
-  ['loops across lanes', `bpmn-beta
+  ['loops across lanes', `process-map
 pool p "Claims" {
   lane a "Adjuster" {
     start s "Claim filed"
@@ -471,7 +471,7 @@ pool p "Claims" {
   g2 --> e: "yes"
   g2 --> t2: "rework"
 }`],
-  ['skip flows around a fork', `bpmn-beta
+  ['skip flows around a fork', `process-map
 start s "Start"
 and f "Fork"
 task a "Alpha"
@@ -493,7 +493,7 @@ j --> z
 s --> z
 z --> e
 a --> z`],
-  ['messages in both directions on one task', `bpmn-beta
+  ['messages in both directions on one task', `process-map
 accTitle: Vendor Onboarding - New Supplier Qualification
 accDescr: Procurement, Legal, and the vendor coordinate to qualify and activate a new supplier.
 
@@ -533,7 +533,7 @@ t4 ~~> t6
 t6 ~~> t8
 t8 ~~> t9
 t9 ~~> t7`],
-  ['a collaboration of three pools', `bpmn-beta
+  ['a collaboration of three pools', `process-map
 pool shop "Web Shop" {
   lane sales "Sales" {
     start s1 "Order placed"
@@ -591,7 +591,7 @@ describe('layoutGraph — settings', () => {
 
 describe('layoutGraph with rework loops', () => {
   it('ranks the forward path and routes the labeled return above it', () => {
-    const db = parse(`bpmn-beta
+    const db = parse(`process-map
 xor decision "Approved?"
 task:user review "Review"
 start request "Received"
@@ -621,7 +621,7 @@ review --> decision`);
   });
 
   it('keeps a lane cycle without an entry and its self loop inside the lane', () => {
-    const layout = layoutGraph(parse(`bpmn-beta
+    const layout = layoutGraph(parse(`process-map
 pool p "Process" {
   lane l "Review" {
     task check "Check"
@@ -646,7 +646,7 @@ pool p "Process" {
   });
 
   it('uses valid node identifiers as data and ignores flows with missing endpoints', () => {
-    const layout = layoutGraph(parse(`bpmn-beta
+    const layout = layoutGraph(parse(`process-map
 start __proto__ "Start"
 task constructor "Review"
 end toString "End"
@@ -669,7 +669,7 @@ constructor --> valueOf`));
 // ---------------------------------------------------------------------------
 describe('layoutGraph — connectors that reach into a sub-process', () => {
   const draw = (...lines: string[]) => {
-    const db = parse(['bpmn-beta', ...lines].join('\n'));
+    const db = parse(['process-map', ...lines].join('\n'));
     const layout = layoutGraph(db);
     expect(inspect(db, layout)).toEqual({ defects: [], flaws: [] });
     const node = (id: string) => layout.nodes.find(entry => entry.id === id)!;
@@ -697,7 +697,7 @@ describe('layoutGraph — connectors that reach into a sub-process', () => {
     const { node, edge } = draw(...lines);
     expect(edge('n', 'pay').points.at(-1)!.y).toBeCloseTo(node('pay').y - node('pay').height / 2);
     expect(edge('pay', 'd').points[0].y).toBeCloseTo(node('pay').y + node('pay').height / 2);
-    const across = layoutGraph(parse(['bpmn-beta', ...lines.filter(line => line !== 'sp --> e'), 'pay --> e'].join('\n')));
+    const across = layoutGraph(parse(['process-map', ...lines.filter(line => line !== 'sp --> e'), 'pay --> e'].join('\n')));
     const sp = across.nodes.find(({ id }) => id === 'sp')!;
     expect(across.edges.find(({ from, to }) => from === 'pay' && to === 'e')!.points[0].x).toBeCloseTo(sp.x + sp.width / 2);
   });
@@ -713,7 +713,7 @@ describe('layoutGraph — connectors that reach into a sub-process', () => {
 
 describe('layoutGraph — notes and data without a lane', () => {
   it('stand with the element they are connected to', () => {
-    const db = parse(['bpmn-beta', 'pool p "Shop" {', '  lane a "Sales" {', '    task t1 "Sell"', '  }', '  lane b "Stock" {', '    task t2 "Pick"', '  }', '  data d "Order"', '  data loose "Unused"', '}', 'note n "Fragile"', 't1 --> t2', 't1 ..> d', 'n --- t2'].join('\n'));
+    const db = parse(['process-map', 'pool p "Shop" {', '  lane a "Sales" {', '    task t1 "Sell"', '  }', '  lane b "Stock" {', '    task t2 "Pick"', '  }', '  data d "Order"', '  data loose "Unused"', '}', 'note n "Fragile"', 't1 --> t2', 't1 ..> d', 'n --- t2'].join('\n'));
     const layout = layoutGraph(db);
     const inside = (id: string, laneId: string) => {
       const [{ y }, lane] = [layout.nodes.find(node => node.id === id)!, layout.lanes.find(entry => entry.id === laneId)!];
@@ -727,7 +727,7 @@ describe('layoutGraph — notes and data without a lane', () => {
 
 describe('layoutGraph — long words', () => {
   it('break after a hyphen or a slash before they break anywhere else', () => {
-    const [node] = layoutGraph(parse('bpmn-beta\ntask t "Start Non-Interrupting-Notifications/Reminders"')).nodes;
+    const [node] = layoutGraph(parse('process-map\ntask t "Start Non-Interrupting-Notifications/Reminders"')).nodes;
     for (const line of node.label!.lines.slice(0, -1)) expect(line).toMatch(/[-/]$|^Start$/);
   });
 });

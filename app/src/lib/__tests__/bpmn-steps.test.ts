@@ -18,7 +18,7 @@ const example = (id: string) => BPMN_EXAMPLES.find(entry => entry.id === id)!.so
 /** The lines of the steps, without title, roles and indentation. */
 const lines = (body: string, options?: Parameters<typeof bpmnSteps>[1]) => {
   const flat = (steps: Step[]): string[] => steps.flatMap(step => [`${step.number}. ${textOf(step.parts)}`, ...flat(step.steps)]);
-  return flat(bpmnSteps(body.startsWith('bpmn-beta') ? body : `bpmn-beta\n${body}`, options).steps);
+  return flat(bpmnSteps(body.startsWith('process-map') ? body : `process-map\n${body}`, options).steps);
 };
 
 /** What the steps leave out of a drawing. Reads only the result, so it does not repeat the writer's own reasoning. */
@@ -202,7 +202,7 @@ describe('wording', () => {
   });
 
   it('keeps notes and data with their step, and lists the rest', () => {
-    const { steps, notes } = bpmnSteps('bpmn-beta\nstart s "Go"\ntask t "Check"\nend e "Done"\ndata d "Form"\nstore l "Ledger"\nnote n "Twice a year"\nnote m "Draft"\ns --> t --> e\nd ..> t\nt ..> l\nt --- n');
+    const { steps, notes } = bpmnSteps('process-map\nstart s "Go"\ntask t "Check"\nend e "Done"\ndata d "Form"\nstore l "Ledger"\nnote n "Twice a year"\nnote m "Draft"\ns --> t --> e\nd ..> t\nt ..> l\nt --- n');
     expect(textOf(steps[1].parts)).toBe('Check. Uses Form. Saves to Ledger. Note: Twice a year.');
     expect(notes).toEqual(['Note: Draft.']);
   });
@@ -237,7 +237,7 @@ describe('nothing is lost', () => {
   });
 
   it('says what is wrong with a text that has errors', () => {
-    expect(() => bpmnSteps('bpmn-beta\ntaks t1 "Check"')).toThrow('Line 2: "taks" is not a bpmn-beta keyword. Did you mean task?');
-    expect(stepsText(bpmnSteps('bpmn-beta'))).toBe('Process steps');
+    expect(() => bpmnSteps('process-map\ntaks t1 "Check"')).toThrow('Line 2: "taks" is not a process-map keyword. Did you mean task?');
+    expect(stepsText(bpmnSteps('process-map'))).toBe('Process steps');
   });
 });

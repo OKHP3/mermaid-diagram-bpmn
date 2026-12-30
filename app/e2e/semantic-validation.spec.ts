@@ -17,7 +17,7 @@ import { expect, test } from '@playwright/test';
 
 /** Triggers ORPHAN_NODE: t2 has no incoming or outgoing flows. */
 const SOURCE_ORPHAN_NODE = [
-  'bpmn-beta',
+  'process-map',
   'start s1 "Start"',
   'task t1 "Connected Task"',
   'task t2 "Orphaned Task"',
@@ -27,7 +27,7 @@ const SOURCE_ORPHAN_NODE = [
 ].join('\n');
 
 const SOURCE_ORPHAN_NODE_WITH_DISTANT_LINE = [
-  'bpmn-beta',
+  'process-map',
   ...Array.from({ length: 40 }, (_, index) => `%% Context note ${index + 1}`),
   'start s1 "Start"',
   'task t1 "Connected Task"',
@@ -39,7 +39,7 @@ const SOURCE_ORPHAN_NODE_WITH_DISTANT_LINE = [
 const ORPHAN_WARNING_LINE = 44;
 
 const SOURCE_NOTE_ASSOCIATION = [
-  'bpmn-beta',
+  'process-map',
   'start s1 "Start"',
   'task t1 "Review request"',
   'end e1 "Complete"',
@@ -54,7 +54,7 @@ const SOURCE_NOTE_ASSOCIATION = [
  * boundaries.
  */
 const SOURCE_CROSS_POOL = [
-  'bpmn-beta',
+  'process-map',
   'pool p1 "Pool A" {',
   '  start s1 "Start"',
   '  task t1 "Task A"',
@@ -67,7 +67,7 @@ const SOURCE_CROSS_POOL = [
 ].join('\n');
 
 const SOURCE_CROSS_POOL_WITH_DISTANT_LINE = [
-  'bpmn-beta',
+  'process-map',
   ...Array.from({ length: 40 }, (_, index) => `%% Context note ${index + 1}`),
   'pool p1 "Pool A" {',
   '  start s1 "Start"',
@@ -86,7 +86,7 @@ const CROSS_POOL_WARNING_LINE = 50;
  * acting simultaneously as a join and a split.
  */
 const SOURCE_UNBALANCED_GATEWAY = [
-  'bpmn-beta',
+  'process-map',
   'start s1 "Start A"',
   'start s2 "Start B"',
   'xor g1 "Mixed Decision"',
@@ -99,7 +99,7 @@ const SOURCE_UNBALANCED_GATEWAY = [
 ].join('\n');
 
 const SOURCE_UNBALANCED_GATEWAY_WITH_DISTANT_LINE = [
-  'bpmn-beta',
+  'process-map',
   ...Array.from({ length: 40 }, (_, index) => `%% Context note ${index + 1}`),
   'start s1 "Start A"',
   'start s2 "Start B"',
@@ -115,7 +115,7 @@ const UNBALANCED_GATEWAY_WARNING_LINE = 44;
 
 /** Triggers UNDEFINED_NODE_REF: "ghost" is never declared as a node. */
 const SOURCE_UNDEFINED_NODE_REF = [
-  'bpmn-beta',
+  'process-map',
   'start s1 "Start"',
   'task t1 "Task"',
   'end e1 "End"',
@@ -124,7 +124,7 @@ const SOURCE_UNDEFINED_NODE_REF = [
 ].join('\n');
 
 const SOURCE_UNDEFINED_NODE_REF_WITH_DISTANT_LINE = [
-  'bpmn-beta',
+  'process-map',
   ...Array.from({ length: 40 }, (_, index) => `%% Context note ${index + 1}`),
   'start s1 "Start"',
   'task t1 "Task"',
@@ -141,7 +141,7 @@ const UNDEFINED_NODE_REF_LINE = 46;
  * editor highlight rather than leaving stale navigation state behind.
  */
 const SOURCE_MULTIPLE_WARNINGS = [
-  'bpmn-beta',
+  'process-map',
   ...Array.from({ length: 40 }, (_, index) => `%% Context note ${index + 1}`),
   'start s1 "Start"',
   'task t1 "Connected Task"',
@@ -157,7 +157,7 @@ const MULTIPLE_WARNINGS = {
 };
 
 const SOURCE_MULTIPLE_WARNINGS_WITH_SHIFTED_LINES = [
-  'bpmn-beta',
+  'process-map',
   ...Array.from({ length: 42 }, (_, index) => `%% Context note ${index + 1}`),
   'start s1 "Start"',
   'task t1 "Connected Task"',
@@ -170,7 +170,7 @@ const SOURCE_MULTIPLE_WARNINGS_WITH_SHIFTED_LINES = [
 
 /** A fully valid minimal diagram — no warnings expected. */
 const SOURCE_VALID = [
-  'bpmn-beta',
+  'process-map',
   'start s1 "Start"',
   'task t1 "Do the work"',
   'end e1 "End"',

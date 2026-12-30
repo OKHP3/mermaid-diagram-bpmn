@@ -9,7 +9,7 @@ import { createMermaid } from 'mermaid';
 import { bpmnFolding, withView } from '../bpmn-folding';
 import { bpmnPlugin } from '../bpmn-plugin';
 
-const LEVELS = `bpmn-beta
+const LEVELS = `process-map
 start s "Order"
 subprocess credit "Check credit" {
   task a "Look it up"
@@ -55,7 +55,7 @@ const mounted = async (source = LEVELS, config = {}) => {
 
 describe('the text that a click draws', () => {
   it('adds the statement that an author writes, at the end', () => {
-    expect(withView('bpmn-beta\ntask a', 'a', 'expanded')).toBe('bpmn-beta\ntask a\na@{ view: expanded }');
+    expect(withView('process-map\ntask a', 'a', 'expanded')).toBe('process-map\ntask a\na@{ view: expanded }');
   });
 
   it('replaces what an earlier click added, and leaves other elements alone', () => {
@@ -66,7 +66,7 @@ describe('the text that a click draws', () => {
   });
 
   it('does not touch the same words in the middle of the text', () => {
-    const source = 'bpmn-beta\naccDescr {\na@{ view: collapsed }\n}\ntask a';
+    const source = 'process-map\naccDescr {\na@{ view: collapsed }\n}\ntask a';
     expect(withView(source, 'a', 'expanded')).toBe(`${source}\na@{ view: expanded }`);
   });
 });
@@ -147,7 +147,7 @@ describe('opening and closing in the page', () => {
   it('can be switched off, and leaves other drawings alone', async () => {
     await mounted(LEVELS, { bpmn: { foldToggle: false } });
     expect(controls(element)).toEqual([]);
-    for (const source of ['bpmn-beta\nsubprocess a "No contents"', 'flowchart LR\nsubgraph a\nb\nend']) {
+    for (const source of ['process-map\nsubprocess a "No contents"', 'flowchart LR\nsubgraph a\nb\nend']) {
       await mounted(source);
       expect(controls(element)).toEqual([]);
       expect(element.querySelector('svg')!.getAttribute('role')).not.toBe('group');

@@ -1,5 +1,5 @@
 /**
- * Random but repeatable bpmn-beta sources, for tests that state what must hold
+ * Random but repeatable process-map sources, for tests that state what must hold
  * for every diagram rather than what one diagram looks like.
  */
 
@@ -30,7 +30,7 @@ export function randomDiagram(seed: number): string {
   const int = (n: number) => Math.floor(random() * n);
   const pick = <T,>(items: readonly T[]): T => items[int(items.length)];
   const label = () => Array.from({ length: 1 + int(8) }, () => pick(WORDS)).join(' ');
-  const lines = ['bpmn-beta'];
+  const lines = ['process-map'];
   const all: { id: string; pool: number }[] = [];
   /** Elements inside expanded sub-processes, which only messages and associations reach from outside. */
   const nested: typeof all = [];
@@ -128,7 +128,7 @@ export function randomLevels(seed: number): string {
   const int = (n: number) => Math.floor(random() * n);
   const pick = <T,>(items: readonly T[]): T => items[int(items.length)];
   const label = () => Array.from({ length: 1 + int(5) }, () => pick(WORDS)).join(' ');
-  const lines = ['bpmn-beta', 'title Levels', 'accDescr: All of it'];
+  const lines = ['process-map', 'title Levels', 'accDescr: All of it'];
   const all: string[] = [];
   const blocks: string[] = [];
   let count = 0;
@@ -190,7 +190,7 @@ const NOTES = ['order', 'invoice', 'payment advice', 'question', 'answer', 'deli
 export function randomConversation(seed: number): string {
   const random = seeded(seed + 1e6);
   const int = (n: number) => Math.floor(random() * n);
-  const lines = ['bpmn-beta'];
+  const lines = ['process-map'];
   const ends = Array.from({ length: 2 + int(3) }, (_, p) => {
     if (p && random() < 0.3) { lines.push(`pool p${p} "Pool ${p}"`); return [`p${p}`]; }
     const tasks = Array.from({ length: 1 + int(4) }, (_, t) => `t${p}x${t}`);

@@ -122,7 +122,7 @@ const NOT_HERE: string[] = [
   "Vertical layout", "Choreography diagrams", "Conversation diagrams", "BPMN XML", "Execution semantics",
 ];
 
-const FULL_EXAMPLE = `bpmn-beta
+const FULL_EXAMPLE = `process-map
 title Purchase approval
 accTitle: Purchase Request Approval
 accDescr: A manager reviews a request and either approves or rejects it.
@@ -137,7 +137,7 @@ s1 --> t1 --> g1
 g1 --> e1: "yes"
 g1 ==> e2: "no"`;
 
-const BOUNDARY_EXAMPLE = `bpmn-beta
+const BOUNDARY_EXAMPLE = `process-map
 start s1 "Order Received"
 task:service t1 "Charge Card"
 boundary:error b1 "Card declined" on t1
@@ -152,7 +152,7 @@ s1 --> t1 --> e1
 b1 --> t2 --> e2
 b2 --> t3 --> e3`;
 
-const SUBPROCESS_EXAMPLE = `bpmn-beta
+const SUBPROCESS_EXAMPLE = `process-map
 start s1 "Claim Received"
 subprocess sp1 "Assess Damage" {
   start a1
@@ -163,7 +163,7 @@ subprocess sp1 "Assess Damage" {
 end e1 "Assessed"
 s1 --> sp1 --> e1`;
 
-const POOL_EXAMPLE = `bpmn-beta
+const POOL_EXAMPLE = `process-map
 pool shop "Web Shop" {
   lane sales "Sales" {
     start s1 "Order Received"
@@ -238,7 +238,7 @@ export default function DslReference() {
           DSL Reference
         </h1>
         <p className="mt-2 text-sm text-muted-foreground leading-relaxed max-w-2xl">
-          <code className="font-mono text-xs bg-muted px-1 py-0.5 rounded">bpmn-beta</code> describes a documented BPMN 2.0 descriptive subset
+          <code className="font-mono text-xs bg-muted px-1 py-0.5 rounded">process-map</code> describes a documented BPMN 2.0 descriptive subset
           in Mermaid-style text. Every line is either understood or reported with its line and column, all in one pass.
           The syntax may still change before version 1.0.
         </p>
@@ -248,12 +248,13 @@ export default function DslReference() {
       <section className="mb-10">
         <h2 className="text-base font-semibold text-foreground mb-3" data-testid="heading-header">Diagram header</h2>
         <div className="rounded-lg border border-border overflow-hidden">
-          <pre className="px-4 py-3 bg-card text-sm font-mono text-primary">bpmn-beta</pre>
+          <pre className="px-4 py-3 bg-card text-sm font-mono text-primary">process-map</pre>
         </div>
         <p className={`${NOTE} mt-2`}>
           The first statement. Front matter, <code className={CODE}>{"%%{init: ...}%%"}</code> directives and comments may come before it.
-          Write one statement per line. The diagram is drawn left to right: <code className={CODE}>bpmn-beta LR</code> is accepted,
-          and any other direction gives a warning.
+          Write one statement per line. The diagram is drawn left to right: <code className={CODE}>process-map LR</code> is accepted,
+          and any other direction gives a warning. Until version 0.3.0 the first word was <code className={CODE}>bpmn-beta</code>.
+          It is still read, with a warning, because Mermaid's own BPMN diagram is proposed with it.
         </p>
       </section>
 
@@ -317,11 +318,11 @@ export default function DslReference() {
           A boundary event interrupts its activity unless the line ends in <code className={CODE}>non-interrupting</code>,
           which draws dashed rings.
         </p>
-        <CodeBlock title="boundary-events.bpmn-beta" code={BOUNDARY_EXAMPLE} />
+        <CodeBlock title="boundary-events.process-map" code={BOUNDARY_EXAMPLE} />
         <p className={`${NOTE} mt-4 mb-3`}>
           An expanded sub-process holds its own flow. Connect the sub-process itself, not an element inside it.
         </p>
-        <CodeBlock title="expanded-subprocess.bpmn-beta" code={SUBPROCESS_EXAMPLE} />
+        <CodeBlock title="expanded-subprocess.process-map" code={SUBPROCESS_EXAMPLE} />
       </section>
 
       {/* Flow operators */}
@@ -338,14 +339,14 @@ export default function DslReference() {
           go in a lane without a name. Sequence flows stay inside one pool. Message flows join participants and stand
           outside every block with braces.
         </p>
-        <CodeBlock title="pool-lane-collaboration.bpmn-beta" code={POOL_EXAMPLE} />
+        <CodeBlock title="pool-lane-collaboration.process-map" code={POOL_EXAMPLE} />
       </section>
 
       {/* Other spelling */}
       <section className="mb-10">
         <h2 className="text-base font-semibold text-foreground mb-3" data-testid="heading-other-spelling">The other spelling</h2>
         <p className={`${NOTE} mb-3`}>
-          A second spelling of <code className={CODE}>bpmn-beta</code> has been proposed for Mermaid itself (
+          Another spelling, with the first word <code className={CODE}>bpmn-beta</code>, has been proposed for Mermaid itself (
           <ExternalLinkAnchor href="https://github.com/mermaid-js/mermaid/issues/9252" className="underline">issue #9252</ExternalLinkAnchor>
           , open and undecided as of December 23, 2026). The parser reads both and gives the same model.
           This project writes the left column.
@@ -357,7 +358,7 @@ export default function DslReference() {
       <section className="mb-10">
         <h2 className="text-base font-semibold text-foreground mb-3" data-testid="heading-options">Options</h2>
         <p className={`${NOTE} mb-3`}>
-          Set them under <code className={CODE}>bpmn</code> in Mermaid's configuration or front matter. Colors come from the Mermaid theme.
+          Set them under <code className={CODE}>process-map</code> in Mermaid's configuration or front matter. Colors come from the Mermaid theme.
         </p>
         <RefTable rows={OPTIONS} />
         <h2 className="text-base font-semibold text-foreground mt-8 mb-3" data-testid="heading-messages">Errors and warnings</h2>
@@ -402,7 +403,7 @@ export default function DslReference() {
       {/* Full example */}
       <section>
         <h2 className="text-base font-semibold text-foreground mb-3" data-testid="heading-full-example">Complete worked example</h2>
-        <CodeBlock title="approval-process.bpmn-beta" code={FULL_EXAMPLE} />
+        <CodeBlock title="approval-process.process-map" code={FULL_EXAMPLE} />
       </section>
     </div>
   );

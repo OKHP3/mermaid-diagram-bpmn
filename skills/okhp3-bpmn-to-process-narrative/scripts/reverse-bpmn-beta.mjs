@@ -1,9 +1,9 @@
 /**
  * reverse-bpmn-beta.mjs
- * Parses a bpmn-beta diagram (.mmd) and reconstructs a pns.yaml-shaped object.
+ * Parses a process-map diagram (.mmd) and reconstructs a pns.yaml-shaped object.
  * No external dependencies: runs with: node scripts/reverse-bpmn-beta.mjs <file.mmd>
  *
- * Reads the canonical bpmn-beta spelling through ./bpmn-beta-reader.mjs, the
+ * Reads the canonical process-map spelling through ./bpmn-beta-reader.mjs, the
  * same reader the other skills carry. Lines it cannot read are listed in
  * source_diagram.parse_errors and in open_questions; they are never dropped
  * without a trace.
@@ -70,7 +70,7 @@ function nearestUpstreamActivity(gatewayId, byId, flows) {
 // ─── Reversal ────────────────────────────────────────────────────────────────
 
 /**
- * Reconstruct a pns.yaml-shaped object from bpmn-beta source.
+ * Reconstruct a pns.yaml-shaped object from process-map source.
  *
  * Populates every section the diagram can support. Every section (or field
  * within a section) it cannot support is present but explicit: either an
@@ -78,7 +78,7 @@ function nearestUpstreamActivity(gatewayId, byId, flows) {
  * with an inline `_note`: never a fabricated fact. See
  * references/reversal-mapping.md for the full field-by-field mapping table.
  *
- * @param {string} source - raw bpmn-beta .mmd file contents
+ * @param {string} source - raw process-map .mmd file contents
  * @param {object} [opts]
  * @param {string} [opts.sourceFile] - path to the source file, recorded for traceability
  * @param {string} [opts.processId] - override the derived process_id
@@ -91,7 +91,7 @@ export function reverseBpmnBeta(source, opts = {}) {
   const date = opts.date || todayIso();
 
   if (issues.some((i) => i.code === 'MISSING_HEADER')) {
-    warnings.push("Source does not start with 'bpmn-beta': reconstruction proceeded but the file may not be a valid bpmn-beta diagram.");
+    warnings.push("Source does not start with 'process-map': reconstruction proceeded but the file may not be a valid process-map diagram.");
   }
   if (parseErrors.length) {
     warnings.push(`${parseErrors.length} problem(s) in the source: the narrative may be incomplete. See source_diagram.parse_errors.`);
@@ -316,7 +316,7 @@ export function reverseBpmnBeta(source, opts = {}) {
   const open_questions = [
     {
       id: 'oq-diagram-001',
-      question: 'What is the business rationale, policy source, and approval authority behind each business rule implied by this process? None is encoded in bpmn-beta source.',
+      question: 'What is the business rationale, policy source, and approval authority behind each business rule implied by this process? None is encoded in process-map source.',
       owner_role_id: null,
       target_resolution_date: null,
     },
@@ -328,13 +328,13 @@ export function reverseBpmnBeta(source, opts = {}) {
     },
     {
       id: 'oq-diagram-003',
-      question: 'What KPIs, formulas, data sources, and targets apply to this process? None is encoded in bpmn-beta source.',
+      question: 'What KPIs, formulas, data sources, and targets apply to this process? None is encoded in process-map source.',
       owner_role_id: null,
       target_resolution_date: null,
     },
     {
       id: 'oq-diagram-004',
-      question: 'What controls, compliance standards, and systems/integrations govern this process? bpmn-beta encodes at most data stores and task-type hints (e.g. "task:service").',
+      question: 'What controls, compliance standards, and systems/integrations govern this process? process-map encodes at most data stores and task-type hints (e.g. "task:service").',
       owner_role_id: null,
       target_resolution_date: null,
     },
@@ -380,7 +380,7 @@ export function reverseBpmnBeta(source, opts = {}) {
       version: '0.1',
       date,
       author_role: 'okhp3-bpmn-to-process-narrative (automated)',
-      summary: `Reconstructed from bpmn-beta source${opts.sourceFile ? ` (${opts.sourceFile})` : ''} by parsing the diagram's own DSL text. Not human-authored; not elicited. Treat as a first-draft skeleton requiring SME review before narrative-authored status.`,
+      summary: `Reconstructed from process-map source${opts.sourceFile ? ` (${opts.sourceFile})` : ''} by parsing the diagram's own DSL text. Not human-authored; not elicited. Treat as a first-draft skeleton requiring SME review before narrative-authored status.`,
     },
   ];
 
@@ -563,7 +563,7 @@ export function toMarkdown(pns) {
   lines.push(`- **narrative_provenance**: ${pns.narrative_provenance}`);
   lines.push(`- **created_date**: ${pns.created_date}`);
   lines.push('');
-  lines.push('> Diagram-derived reconstruction. Sections below marked `unrecoverable_from_diagram` were not encoded in the source `bpmn-beta` file and were left explicitly empty rather than invented. See `open_questions` for what still needs elicitation.');
+  lines.push('> Diagram-derived reconstruction. Sections below marked `unrecoverable_from_diagram` were not encoded in the source `process-map` file and were left explicitly empty rather than invented. See `open_questions` for what still needs elicitation.');
   lines.push('');
 
   const one = (text) => String(text ?? '').replace(/\s*\n\s*/g, ' ');
@@ -621,7 +621,7 @@ export function toMarkdown(pns) {
   for (const q of pns.open_questions) lines.push(`- \`${q.id}\`: ${q.question}`);
   lines.push('');
 
-  lines.push('## Sections not recoverable from a bpmn-beta diagram');
+  lines.push('## Sections not recoverable from a process-map diagram');
   lines.push('business_rules, kpis, controls_and_compliance, and babok_core_concepts are present in `pns.yaml` but empty/null, each flagged `unrecoverable_from_diagram: true`. systems_and_integrations lists only data stores shown in the diagram. Do not populate them from inference: elicit from a process owner via okhp3-elicitation-interviews.');
   lines.push('');
 
@@ -638,7 +638,7 @@ if (process.argv[1]?.endsWith('reverse-bpmn-beta.mjs')) {
   const file = args[0];
   if (!file || file.startsWith('--')) {
     console.log('Usage: node scripts/reverse-bpmn-beta.mjs <file.mmd> [--out-yaml pns.yaml] [--out-md PNS.md]');
-    console.log('Reconstructs a pns.yaml-shaped object from bpmn-beta DSL source and prints a summary.');
+    console.log('Reconstructs a pns.yaml-shaped object from process-map DSL source and prints a summary.');
     process.exit(0);
   }
   const outYamlIdx = args.indexOf('--out-yaml');

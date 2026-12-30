@@ -10,7 +10,7 @@ is authoritative when the two disagree.
 **Confirmed:** This is the `OKHP3/mermaid-diagram-bpmn` Git repository. It is a
 pnpm monorepo containing a React playground application and a BP-SKILL suite.
 The public project name is **BPMN for Mermaid**. The DSL header is
-`bpmn-beta`.
+`process-map`.
 
 **Confirmed purpose:** The project provides a readable, text-first DSL for a
 documented BPMN descriptive subset. The browser application parses the DSL,
@@ -28,13 +28,13 @@ not a current production guarantee.
 ## Current status
 
 The project is a working prototype and documentation site, not a finished
-product or a BPMN execution platform. Version 0.3.0 is on npm and needs
+product or a BPMN execution platform. Version 0.4.0 is on npm and needs
 Mermaid 13. Version 0.1.1 uses the earlier Mermaid API and fails on Mermaid 13.
 
 - The parser, `BpmnDb`, validation, layout, router, scene, React renderer,
   detector, and Mermaid plugin are present under `app/src/lib/`. Every source
-  line is read or reported (DEC-028). Both `bpmn-beta` spellings are read
-  (DEC-027). The element set follows DEC-026.
+  line is read or reported (DEC-028). A diagram starts with `process-map`. The old first word,
+  `bpmn-beta`, is read with a warning (DEC-039), and so is the spelling proposed for Mermaid itself (DEC-027). The element set follows DEC-026.
 - `bpmn-language.ts` is the editor facet for Mermaid's language service, shipped
   as the package's `/language` entry. `bpmn-analyze.ts` is the diagnosis it
   shares with the plugin. `bpmn-diagnose.ts` gives the playground and the intake
@@ -116,7 +116,7 @@ app/                         React/Vite static application package
   src/__tests__/             application-level Vitest tests
   src/lib/__tests__/         parser, database, renderer, and corpus tests
   data/                      hand-authored and generated application data
-  examples/                  canonical bpmn-beta .mmd fixtures
+  examples/                  canonical process-map .mmd fixtures
   docs/                      application architecture and product documents
   standards/                 DSL, parser-safety, and BPMN references
   public/                    static assets plus generated skill/context files
@@ -152,7 +152,7 @@ The privacy page documents local retention and source-bearing shared URLs.
 Preserve this application pipeline:
 
 ```text
-bpmn-beta text
+process-map text
   -> bpmn-detector.ts
   -> bpmn-parser.ts        (BpmnDb, issues; bpmn-validate.ts warns)
   -> bpmn-fold.ts          (what a reader sees of it; the text is checked whole)
@@ -177,7 +177,7 @@ and the author's labels, never from a model. Each new element or flow kind needs
 `mermaid.registerPlugins([bpmnPlugin])`. It and the React renderer draw the same
 scene, so a shape is changed in one place.
 
-`app/src/lib/exchange/` converts between BPMN 2.0 XML and bpmn-beta text (DEC-037). It uses the parser, the fold
+`app/src/lib/exchange/` converts between BPMN 2.0 XML and process-map text (DEC-037). It uses the parser, the fold
 and the layout above. `app/scripts/build-bpmn-exchange.mjs` bundles it into the one-file script
 `skills/okhp3-visual-process-modeling/scripts/bpmn-exchange.mjs`. After a change to any of these sources, run
 `pnpm run regen:generated`. `check:generated` fails until then.
@@ -189,7 +189,7 @@ The authorities for syntax are:
 - `app/standards/bpmn-beta-standard.md` and `app/standards/parser-safety-checklist.md` for engineering rules
 
 Use syntax such as `task:user t1 "Review Request"`, `start s1`, and `t1 --> g1`.
-Do not introduce flowchart metadata syntax as bpmn-beta syntax. The one exception
+Do not introduce flowchart metadata syntax as process-map syntax. The one exception
 is `id@{ view: collapsed }` and `id@{ view: expanded }`, which fold a sub-process or
 call (DEC-033). Names, types and shapes never go in `@{ }`. A link is the flowchart line
 `click t1 href "address" "Why this step"` (DEC-038), never a callback. Samples in the
@@ -319,7 +319,7 @@ The deployment workflow uses this sequence:
 - Use PascalCase filenames for React components, camelCase filenames for React
   hooks, and kebab-case for other authored files unless a tool requires another
   name.
-- Preserve the public title `BPMN for Mermaid` and the DSL keyword `bpmn-beta`.
+- Preserve the public title `BPMN for Mermaid` and the DSL keyword `process-map`.
 - Do not claim full BPMN 2.0 compliance, executable semantics, or a production
   Mermaid plugin unless the repository evidence supports the claim.
 - Do not add employer or unrelated corporate branding to this personal project.

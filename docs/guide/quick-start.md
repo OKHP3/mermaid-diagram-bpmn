@@ -14,8 +14,8 @@ you type when the source has no errors. For a control-by-control tour, see the
 
 Replace the text with this:
 
-```bpmn-beta
-bpmn-beta
+```process-map
+process-map
 accTitle: Expense claim
 accDescr: An employee submits a claim, a manager decides, and finance pays approved claims.
 
@@ -45,12 +45,12 @@ connects them.
 
 ```mermaid
 flowchart LR
-  h["Line 1: bpmn-beta"] --> d["Declare shapes<br/>keyword, id, label"] --> f["Connect them<br/>id, arrow, id, arrow, id"]
+  h["Line 1: process-map"] --> d["Declare shapes<br/>keyword, id, label"] --> f["Connect them<br/>id, arrow, id, arrow, id"]
 ```
 
 | Line | Meaning |
 |---|---|
-| `bpmn-beta` | Says which diagram type this is. Always the first line. |
+| `process-map` | Says which diagram type this is. Always the first line. |
 | `accTitle:` and `accDescr:` | A title and description for screen readers. Optional and recommended. |
 | `start s1 "Claim submitted"` | A start event with the id `s1` and the label "Claim submitted" |
 | `task:user t1 "Review claim"` | A task done by a person |

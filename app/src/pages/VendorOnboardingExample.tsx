@@ -43,7 +43,7 @@ export const VENDOR_ONBOARDING_NODE_LINKS: Record<string, string> = {
  * this is: t6 ~~> t8 ~~> t9 ~~> t7.  t7 has no incoming sequence flow from t6;
  * it is only reachable via the cross-pool message flow from t9.
  */
-export const VENDOR_ONBOARDING_BPMN = `bpmn-beta
+export const VENDOR_ONBOARDING_BPMN = `process-map
 accTitle: Vendor Onboarding — New Supplier Qualification
 accDescr: Procurement, Legal, and the vendor coordinate to qualify and activate a new supplier.
 
@@ -118,7 +118,7 @@ export default function VendorOnboardingExample() {
           used, the key input provided, and an excerpt of the artifact produced.
         </p>
         <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl mb-8">
-          The <code className="font-mono text-xs bg-muted px-1 rounded">bpmn-beta</code> diagram
+          The <code className="font-mono text-xs bg-muted px-1 rounded">process-map</code> diagram
           at Skill 06 uses three pools — Procurement (two lanes), Legal, and the Vendor — with
           cross-pool message flows coordinating the RFI exchange and agreement signing.
         </p>

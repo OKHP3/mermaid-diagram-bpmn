@@ -1,6 +1,6 @@
 /**
  * The files the site writes for an agent must teach syntax the parser accepts:
- * every bpmn-beta sample in them reads with no error and no warning.
+ * every process-map sample in them reads with no error and no warning.
  */
 
 import { describe, expect, it } from 'vitest';
@@ -23,7 +23,7 @@ function samplesIn(markdown: string): string[] {
       language,
       body: indent ? body.replace(new RegExp(`^${indent}`, 'gm'), '') : body,
     }))
-    .filter(({ language, body }) => language === 'bpmn-beta' || detect(body))
+    .filter(({ language, body }) => language === 'process-map' || detect(body))
     .map(({ body }) => body);
 }
 

@@ -50,7 +50,7 @@ node .claude/skills/okhp3-visual-process-modeling/scripts/validate-bpmn-beta.mjs
   /tmp/bpmn-for-mermaid/app/examples/08-purchase-order-approval.mmd
 ```
 
-It should print `bpmn-beta check: PASS`. Then start a new agent session and name the skill in your request.
+It should print `process-map check: PASS`. Then start a new agent session and name the skill in your request.
 
 ---
 
@@ -66,7 +66,7 @@ The [skills browser](https://okhp3.github.io/mermaid-diagram-bpmn/skills) offers
 
 ## Agents without a skills folder
 
-Give the agent [`docs/guide/agents.md`](guide/agents.md) as an attachment or pasted text. It is a single page that teaches an agent to write and repair `bpmn-beta`. It doesn't carry the skills' scripts, so check the result in the [playground](https://okhp3.github.io/mermaid-diagram-bpmn/playground).
+Give the agent [`docs/guide/agents.md`](guide/agents.md) as an attachment or pasted text. It is a single page that teaches an agent to write and repair `process-map`. It doesn't carry the skills' scripts, so check the result in the [playground](https://okhp3.github.io/mermaid-diagram-bpmn/playground).
 
 Some hosted agents take a skill as an upload. Perplexity, for example, [accepts a `.zip` with `SKILL.md` at its root](https://www.perplexity.ai/help-center/en/articles/13914413-how-to-use-computer-skills), up to 10 MB. Upload rules change, so check your host's own page. These uploads haven't been tested with this suite.
 
@@ -90,7 +90,7 @@ If a skill does not activate, check:
 
 ## Installing the full suite vs individual skills
 
-**Individual skills** are appropriate when you want to use one or two specific stages of the pipeline — for example, generating a bpmn-beta diagram from an existing process description (skill 06) or generating a SIPOC from an existing PNS.md (skill 14).
+**Individual skills** are appropriate when you want to use one or two specific stages of the pipeline — for example, generating a process-map diagram from an existing process description (skill 06) or generating a SIPOC from an existing PNS.md (skill 14).
 
 **The full suite** is appropriate when you want to run a complete process documentation engagement from intake to publication handoff. All 15 skills work together via PNS.md as the shared handoff artifact. Running the full suite in order produces a complete, validated process documentation package.
 
@@ -107,7 +107,7 @@ The 9 variable files in `context/` tailor the skill outputs to your organisation
 5. `regional-context.md` — jurisdiction, language variants, compliance frameworks
 6. `compliance-controls-registry.md` — internal control IDs and GRC framework mappings
 7. `integration-registry.md` — named systems with stable IDs referenced in process steps
-8. `notation-preferences.md` — diagram notation, renderer target (bpmn-beta by default), palette
+8. `notation-preferences.md` — diagram notation, renderer target (process-map by default), palette
 9. `business-glossary-and-rulebook.md` — controlled vocabulary and business rules
 
 **Minimum viable configuration:** Files 1 and 2. The remaining 7 are optional until the skills that specifically consume them are triggered. See [docs/variable-layer-guide.md](./variable-layer-guide.md) for field-level documentation.

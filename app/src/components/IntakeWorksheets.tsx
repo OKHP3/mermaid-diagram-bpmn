@@ -357,7 +357,7 @@ export function IntakeWorksheets({ stage, bundle, onAdd }: Props) {
               </p>
               {picking && (
                 <p>
-                  Guided intake accepts only bpmn-beta. Keep other formats in a
+                  Guided intake accepts only process-map. Keep other formats in a
                   separate viewer. The picker never changes your source.
                 </p>
               )}

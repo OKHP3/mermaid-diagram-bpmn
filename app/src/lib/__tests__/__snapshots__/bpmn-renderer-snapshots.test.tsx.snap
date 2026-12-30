@@ -307,7 +307,7 @@ exports[`BpmnRenderer snapshots > 11-insurance-claim: SVG matches snapshot (sub-
 `;
 
 exports[`BpmnRenderer snapshots > annotation note: SVG matches snapshot 1`] = `
-"<svg class="w-full h-full" viewBox="-8 -8 320 155.95" preserveAspectRatio="xMidYMid meet" role="group" aria-labelledby="_r_9_title _r_9_desc"><title id="_r_9_title">BPMN Diagram</title><desc id="_r_9_desc">A bpmn-beta diagram</desc><defs><style>
+"<svg class="w-full h-full" viewBox="-8 -8 320 155.95" preserveAspectRatio="xMidYMid meet" role="group" aria-labelledby="_r_9_title _r_9_desc"><title id="_r_9_title">BPMN Diagram</title><desc id="_r_9_desc">A process-map diagram</desc><defs><style>
     .bpmn-pool { fill: none; stroke: hsl(var(--muted-foreground)); stroke-width: 1.6; }
     .bpmn-pool-header { fill: hsl(var(--muted)); stroke: hsl(var(--muted-foreground)); stroke-width: 1.6; }
     .bpmn-lane { fill: none; stroke: hsl(var(--muted-foreground)); stroke-width: 1.2; }
@@ -358,7 +358,7 @@ exports[`BpmnRenderer snapshots > annotation note: SVG matches snapshot 1`] = `
 `;
 
 exports[`BpmnRenderer snapshots > collapsed subprocess: SVG matches snapshot 1`] = `
-"<svg class="w-full h-full" viewBox="-8 -8 320 97.95" preserveAspectRatio="xMidYMid meet" role="group" aria-labelledby="_r_8_title _r_8_desc"><title id="_r_8_title">BPMN Diagram</title><desc id="_r_8_desc">A bpmn-beta diagram</desc><defs><style>
+"<svg class="w-full h-full" viewBox="-8 -8 320 97.95" preserveAspectRatio="xMidYMid meet" role="group" aria-labelledby="_r_8_title _r_8_desc"><title id="_r_8_title">BPMN Diagram</title><desc id="_r_8_desc">A process-map diagram</desc><defs><style>
     .bpmn-pool { fill: none; stroke: hsl(var(--muted-foreground)); stroke-width: 1.6; }
     .bpmn-pool-header { fill: hsl(var(--muted)); stroke: hsl(var(--muted-foreground)); stroke-width: 1.6; }
     .bpmn-lane { fill: none; stroke: hsl(var(--muted-foreground)); stroke-width: 1.2; }
@@ -409,7 +409,7 @@ exports[`BpmnRenderer snapshots > collapsed subprocess: SVG matches snapshot 1`]
 `;
 
 exports[`BpmnRenderer snapshots > every event trigger and task type: SVG matches snapshot 1`] = `
-"<svg class="w-full h-full" viewBox="-8 -8 1308.76 417.8" preserveAspectRatio="xMidYMid meet" role="group" aria-labelledby="_r_6_title _r_6_desc"><title id="_r_6_title">BPMN Diagram</title><desc id="_r_6_desc">A bpmn-beta diagram</desc><defs><style>
+"<svg class="w-full h-full" viewBox="-8 -8 1308.76 417.8" preserveAspectRatio="xMidYMid meet" role="group" aria-labelledby="_r_6_title _r_6_desc"><title id="_r_6_title">BPMN Diagram</title><desc id="_r_6_desc">A process-map diagram</desc><defs><style>
     .bpmn-pool { fill: none; stroke: hsl(var(--muted-foreground)); stroke-width: 1.6; }
     .bpmn-pool-header { fill: hsl(var(--muted)); stroke: hsl(var(--muted-foreground)); stroke-width: 1.6; }
     .bpmn-lane { fill: none; stroke: hsl(var(--muted-foreground)); stroke-width: 1.2; }
@@ -460,7 +460,7 @@ exports[`BpmnRenderer snapshots > every event trigger and task type: SVG matches
 `;
 
 exports[`BpmnRenderer snapshots > intermediate event: SVG matches snapshot 1`] = `
-"<svg class="w-full h-full" viewBox="-8 -8 230.27 83.95" preserveAspectRatio="xMidYMid meet" role="group" aria-labelledby="_r_7_title _r_7_desc"><title id="_r_7_title">BPMN Diagram</title><desc id="_r_7_desc">A bpmn-beta diagram</desc><defs><style>
+"<svg class="w-full h-full" viewBox="-8 -8 230.27 83.95" preserveAspectRatio="xMidYMid meet" role="group" aria-labelledby="_r_7_title _r_7_desc"><title id="_r_7_title">BPMN Diagram</title><desc id="_r_7_desc">A process-map diagram</desc><defs><style>
     .bpmn-pool { fill: none; stroke: hsl(var(--muted-foreground)); stroke-width: 1.6; }
     .bpmn-pool-header { fill: hsl(var(--muted)); stroke: hsl(var(--muted-foreground)); stroke-width: 1.6; }
     .bpmn-lane { fill: none; stroke: hsl(var(--muted-foreground)); stroke-width: 1.2; }

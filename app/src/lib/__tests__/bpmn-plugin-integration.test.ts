@@ -29,7 +29,7 @@ const corpusFiles = readdirSync(EXAMPLES_DIR).filter(file => file.endsWith('.mmd
 const LINEAR_PROCESS = readFileSync(resolve(EXAMPLES_DIR, '01-linear-process.mmd'), 'utf-8');
 const mermaid = createMermaid();
 
-const ANNOTATION = `bpmn-beta
+const ANNOTATION = `process-map
 start s1 "Start"
 task t1 "Review request"
 note n1 "See SLA policy"
@@ -38,14 +38,14 @@ s1 --> t1
 t1 --> e1
 t1 --- n1`;
 
-const INTERMEDIATE_EVENT = `bpmn-beta
+const INTERMEDIATE_EVENT = `process-map
 start s1 "Start"
 intermediate i1 "Validated"
 end e1 "Done"
 s1 --> i1
 i1 --> e1`;
 
-const COLLAPSED_SUBPROCESS = `bpmn-beta
+const COLLAPSED_SUBPROCESS = `process-map
 start s1 "Start"
 subprocess sp1 "Process Order"
 end e1 "Done"
@@ -161,7 +161,7 @@ describe('Mermaid external host annotation rendering', () => {
 
 describe('Mermaid external host text', () => {
   it('preserves literal punctuation and markup-like text in labels', async () => {
-    const source = `bpmn-beta
+    const source = `process-map
 accTitle: R&D <QA> process
 start s1 "R&D <QA>"
 task t1 "Review A > B"
@@ -185,13 +185,13 @@ s1 --> t1`;
   it('prints a title above the drawing only when the source has one', async () => {
     const steps = 'task a "A"\ntask b "B"\na --> b';
     const top = async (source: string) => (await mermaid.render('test-text-top', source, { format: 'ascii' })).text.split('\n')[0].trim();
-    expect(await top(`bpmn-beta\n${steps}`)).toMatch(/^╭─/);
-    expect(await top(`bpmn-beta\naccTitle: Handoff\n${steps}`)).toBe('Handoff');
-    expect(await top(`bpmn-beta\ntitle Two steps\naccTitle: Handoff\n${steps}`)).toBe('Two steps');
+    expect(await top(`process-map\n${steps}`)).toMatch(/^╭─/);
+    expect(await top(`process-map\naccTitle: Handoff\n${steps}`)).toBe('Handoff');
+    expect(await top(`process-map\ntitle Two steps\naccTitle: Handoff\n${steps}`)).toBe('Two steps');
   });
 
   it('prints the title above the drawing, and keeps to 7-bit characters on request', async () => {
-    const source = '---\ntitle: Two steps\n---\nbpmn-beta\ntask a "First"\ntask b "Second"\na --> b';
+    const source = '---\ntitle: Two steps\n---\nprocess-map\ntask a "First"\ntask b "Second"\na --> b';
     const { text } = await mermaid.render('test-text-title', source, { format: 'ascii', ascii: { charset: 'ascii' } });
     expect(text).toBe([
       '        Two steps',
@@ -281,10 +281,10 @@ describe('Mermaid external host error recovery', () => {
     const prior = await mermaid.render(id, LINEAR_PROCESS);
     expect(prior.svg).toContain('Simple Linear Process');
 
-    const malformed = 'bpmn-beta\naccTitle: Rejected BPMN\n}';
+    const malformed = 'process-map\naccTitle: Rejected BPMN\n}';
     await expect(mermaid.render(id, malformed)).rejects.toThrow(/line 3, column 1: unexpected }/);
 
-    const corrected = `bpmn-beta
+    const corrected = `process-map
 accTitle: Corrected BPMN
 start s1 "Restart"
 end e1 "Resolved"
@@ -299,7 +299,7 @@ s1 --> e1`;
 
 describe('Mermaid host limits and rework', () => {
   it('routes a return and a self loop without losing the exit', async () => {
-    const source = `bpmn-beta
+    const source = `process-map
 start s "Open"
 task:user a "Check"
 xor b "Complete?"
@@ -324,7 +324,7 @@ b --> e: "yes"`;
   });
 
   it('retains physical error lines after front matter', async () => {
-    const source = '---\ntitle: Review\n---\nbpmn-beta\n  }';
+    const source = '---\ntitle: Review\n---\nprocess-map\n  }';
     await expect(mermaid.render('preamble', source)).rejects.toThrow(/line 5, column 3: unexpected/);
     expect(await mermaid.parse(source, { suppressErrors: true })).toBe(false);
   });
@@ -335,7 +335,7 @@ b --> e: "yes"`;
 // ---------------------------------------------------------------------------
 describe('Mermaid 13 contract', () => {
   const sources = corpusFiles.map(file => [file, readFileSync(resolve(EXAMPLES_DIR, file), 'utf-8')] as const);
-  const SMALL = 'bpmn-beta\nstart s "Go"\ntask:user t "Check"\nend e "Done"\ns --> t --> e';
+  const SMALL = 'process-map\nstart s "Go"\ntask:user t "Check"\nend e "Done"\ns --> t --> e';
   const parsed = (svg: string) => new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
 
   it.each(sources)('%s renders without a warning, and the same way twice', async (_file, source) => {
@@ -360,17 +360,17 @@ describe('Mermaid 13 contract', () => {
       const error = await mermaid.parse(source).then(() => undefined, caught => caught as MermaidError);
       return error!.diagnostics.map(({ code, message, range }) => ({ code, message, text: source.slice(range.start, range.end) }));
     };
-    expect((await problems('bpmn-beta\nstart s "Go"\ntaks:user t "Check"\nend e "Done"\ns -> t\nt --> e')).map(({ code, text }) => [code, text])).toEqual([
+    expect((await problems('process-map\nstart s "Go"\ntaks:user t "Check"\nend e "Done"\ns -> t\nt --> e')).map(({ code, text }) => [code, text])).toEqual([
       ['UNKNOWN_STATEMENT', 'taks'],
       ['INVALID_FLOW', '->'],
     ]);
-    const [missing] = await problems('bpmn-beta\nstart begin "Go"\nend e "Done"\nbegn --> e');
+    const [missing] = await problems('process-map\nstart begin "Go"\nend e "Done"\nbegn --> e');
     expect(missing).toMatchObject({ code: 'UNDEFINED_NODE_REF', text: 'begn' });
     expect(missing.message).toContain('Did you mean begin?');
   });
 
   it('draws bad BPMN with a warning instead of refusing it', async () => {
-    const { warnings, svg } = await mermaid.render('warned', 'bpmn-beta\npool a "A" {\n  task x "X"\n}\npool b "B" {\n  task y "Y"\n}\nx --> y');
+    const { warnings, svg } = await mermaid.render('warned', 'process-map\npool a "A" {\n  task x "X"\n}\npool b "B" {\n  task y "Y"\n}\nx --> y');
     expect(warnings.map(warning => warning.code)).toEqual(['CROSS_POOL_SEQUENCE_FLOW']);
     expect(parsed(svg).querySelector('path.bpmn-flow-sequence')).not.toBeNull();
   });
@@ -387,7 +387,7 @@ describe('Mermaid 13 contract', () => {
   });
 
   describe('levels of detail', () => {
-    const LEVELS = `bpmn-beta
+    const LEVELS = `process-map
 title Order to cash
 start s "Order"
 subprocess credit "Check credit" {
@@ -466,7 +466,7 @@ s --> credit --> e`;
     const payloads = ['</text></svg><script>alert(1)</script>', '\" onload=\"alert(1)', '<img src=x onerror=alert(1)>', 'javascript:alert(1)', '#60;script#62;', '&lt;b&gt;'];
     for (const payload of payloads) {
       const text = payload.replace(/"/g, '#quot;');
-      const source = `bpmn-beta\ntitle ${text}\naccTitle: ${text}\naccDescr: ${text}\npool p "${text}" {\n  lane l "${text}" {\n    group g "${text}" {\n      task t "${text}"\n    }\n    note n "${text}"\n    end e "${text}"\n  }\n}\nt --> e: "${text}"\nn --- t`;
+      const source = `process-map\ntitle ${text}\naccTitle: ${text}\naccDescr: ${text}\npool p "${text}" {\n  lane l "${text}" {\n    group g "${text}" {\n      task t "${text}"\n    }\n    note n "${text}"\n    end e "${text}"\n  }\n}\nt --> e: "${text}"\nn --- t`;
       const { svg } = await mermaid.render('hostile', source);
       const tags = new Set([...svg.matchAll(/<([a-z]+)/gi)].map(match => match[1]));
       expect([...tags].filter(tag => !['svg', 'title', 'desc', 'g', 'path', 'polygon', 'circle', 'rect', 'text', 'tspan'].includes(tag)), payload).toEqual([]);

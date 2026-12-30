@@ -1,6 +1,6 @@
 /**
  * A small entry for web pages: the detector now, and the rest of the plugin when
- * a page has its first bpmn-beta diagram.
+ * a page has its first process-map diagram.
  */
 import type { bpmnPlugin } from '../../../app/src/lib/bpmn-plugin';
 import { DETECTOR_KEY, detect } from '../../../app/src/lib/bpmn-detector';

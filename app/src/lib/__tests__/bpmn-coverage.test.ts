@@ -108,9 +108,9 @@ describe('docs/conformance.md', () => {
       const codes = [...syntax.matchAll(/`([^`]+)`/g)].map(([, code]) => code);
       expect(codes.length, element).toBeGreaterThan(0);
       for (const code of codes) {
-        const { db, issues } = parseSource(['bpmn-beta', ...given, code.replace('{ }', '{\ntask inner\n}')].join('\n'));
+        const { db, issues } = parseSource(['process-map', ...given, code.replace('{ }', '{\ntask inner\n}')].join('\n'));
         expect(issues, `${element}: ${code}`).toEqual([]);
-        expect(items(db), `${element}: ${code}`).toBeGreaterThan(items(parseSource(['bpmn-beta', ...given].join('\n')).db) + (code.includes('{ }') ? 1 : 0));
+        expect(items(db), `${element}: ${code}`).toBeGreaterThan(items(parseSource(['process-map', ...given].join('\n')).db) + (code.includes('{ }') ? 1 : 0));
       }
     }
   });

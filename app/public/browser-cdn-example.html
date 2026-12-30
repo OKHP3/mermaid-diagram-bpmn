@@ -23,7 +23,7 @@
     <h1>Browser CDN example</h1>
     <p>This example pairs Mermaid from jsDelivr with the BPMN plugin built from this site's source.</p>
     <p><a href="./bpmn-plugin.mjs" download>Download the BPMN plugin ES module</a></p>
-    <div id="status" data-state="loading" role="status" aria-live="polite">Loading Mermaid and bpmn-beta…</div>
+    <div id="status" data-state="loading" role="status" aria-live="polite">Loading Mermaid and process-map…</div>
     <div id="output" aria-label="Rendered BPMN diagram"></div>
     <h2>Levels of detail</h2>
     <p>Open a box with a plus by a click, or with the Tab key and Enter. The minus closes it again.
@@ -38,7 +38,7 @@
     <script type="module">
       const MERMAID_URL = "https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.esm.min.mjs";
       const PLUGIN_URL = "./bpmn-plugin.mjs";
-      const SOURCE = `bpmn-beta
+      const SOURCE = `process-map
 accTitle: Browser CDN proof
 accDescr: A request is reviewed and either accepted or rejected.
 start s1 "Request received"
@@ -51,7 +51,7 @@ t1 --> g1
 g1 --> e1: "yes"
 g1 --> e2: "no"`;
       const FOLDING_URL = "./bpmn-folding.mjs";
-      const LEVELS = `bpmn-beta
+      const LEVELS = `process-map
 accTitle: Order with a credit check
 accDescr: An order arrives, its credit is checked, and it ships. The check opens into its steps.
 start s1 "Order arrives"

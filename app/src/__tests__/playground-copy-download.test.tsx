@@ -203,7 +203,7 @@ describe("Playground — copy the drawing as text", () => {
     const writeText = stubClipboardSuccess();
     render(<Playground />);
     fireEvent.change(screen.getByTestId("textarea-bpmn-source"), {
-      target: { value: 'bpmn-beta\ntitle Shipping\nstart s\ntask:user t "Pack goods"\ns --> t' },
+      target: { value: 'process-map\ntitle Shipping\nstart s\ntask:user t "Pack goods"\ns --> t' },
     });
     await clickAndFlush("button-copy-drawing");
     const drawing = writeText.mock.calls[0][0] as string;
@@ -222,7 +222,7 @@ describe("Playground — copy the drawing as text", () => {
 
   it("is off while the source has errors", () => {
     render(<Playground />);
-    fireEvent.change(screen.getByTestId("textarea-bpmn-source"), { target: { value: "bpmn-beta\ntaks t" } });
+    fireEvent.change(screen.getByTestId("textarea-bpmn-source"), { target: { value: "process-map\ntaks t" } });
     expect((screen.getByTestId("button-copy-drawing") as HTMLButtonElement).disabled).toBe(true);
   });
 });
@@ -297,7 +297,7 @@ describe("Playground — download .mmd button", () => {
     await act(async () => {
       fireEvent.change(screen.getByTestId("textarea-bpmn-source"), {
         target: {
-          value: 'bpmn-beta\naccTitle: Purchase Approval\nstart s1 "Submit request"',
+          value: 'process-map\naccTitle: Purchase Approval\nstart s1 "Submit request"',
         },
       });
     });
@@ -312,7 +312,7 @@ describe("Playground — download .mmd button", () => {
 
     await act(async () => {
       fireEvent.change(screen.getByTestId("textarea-bpmn-source"), {
-        target: { value: 'bpmn-beta\nstart s1 "Submit request"' },
+        target: { value: 'process-map\nstart s1 "Submit request"' },
       });
     });
 

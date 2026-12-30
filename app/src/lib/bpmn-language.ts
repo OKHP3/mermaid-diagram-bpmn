@@ -1,7 +1,7 @@
 /**
  * bpmn-language.ts
  *
- * The bpmn-beta language facet for Mermaid 13's language service: diagnostics,
+ * The process-map language facet for Mermaid 13's language service: diagnostics,
  * highlighting, outline, rename, completion and hover. It reads nothing but the
  * one parser's results, and imports no layout or renderer code.
  */

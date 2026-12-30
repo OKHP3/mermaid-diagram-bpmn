@@ -183,20 +183,20 @@ test('ready_for_publication is true when all blocking rules pass and band is A o
   }
 });
 
-test('V9 warns when bpmn-beta header keyword is missing', async () => {
+test('V9 warns when process-map header keyword is missing', async () => {
   const { runValidationSuite } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/run-validation-suite.mjs')).href);
-  const bpmn = 'start(S) --> task(T) --> end(E)'; // valid-ish structure but no bpmn-beta header
+  const bpmn = 'start(S) --> task(T) --> end(E)'; // valid-ish structure but no process-map header
   const result = runValidationSuite({ bpmn });
   const v9 = result.report.rules_run.find(r => r.rule_id === 'V9');
   assert.ok(v9, 'V9 must be in rules_run');
-  const hasHeaderWarn = v9.findings.some(f => f.includes('bpmn-beta'));
-  assert.ok(hasHeaderWarn, `expected bpmn-beta header warning, got: ${JSON.stringify(v9.findings)}`);
+  const hasHeaderWarn = v9.findings.some(f => f.includes('process-map'));
+  assert.ok(hasHeaderWarn, `expected process-map header warning, got: ${JSON.stringify(v9.findings)}`);
 });
 
-test('V9 passes for a structurally sound bpmn-beta diagram with pool/lane', async () => {
+test('V9 passes for a structurally sound process-map diagram with pool/lane', async () => {
   const { runValidationSuite } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/run-validation-suite.mjs')).href);
   const bpmn = [
-    'bpmn-beta',
+    'process-map',
     'pool purchasing "Purchasing" {',
     '  lane requester "Requester" {',
     '    start s "Need identified"',
@@ -221,7 +221,7 @@ test('CLI reads the files it is given', () => {
   const file = (name, text) => { writeFileSync(join(dir, name), text); return join(dir, name); };
   const pir = file('pir.yaml', 'validation:\n  completeness_score: 90\n  ready_for_narrative: true\n');
   const pns = file('pns.yaml', 'process_id: p1\nactivity_sequence:\n  activities: [{id: act-042, description: Review}]\n');
-  const bpmn = file('d.mmd', 'bpmn-beta\ntaks a\n');
+  const bpmn = file('d.mmd', 'process-map\ntaks a\n');
   const run = cli('--pir', pir, '--pns', pns, '--bpmn', bpmn);
   assert.equal(run.status, 1);
   assert.match(run.stderr, /V2: Activity "act-042" is missing actor_role_id/);

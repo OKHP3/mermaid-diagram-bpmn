@@ -64,7 +64,7 @@ Complete the variable files in this order. Each file you complete unlocks more c
 
 ## 2. role-dictionary.md
 
-**Purpose:** Defines all named roles with stable IDs that skills use when writing stakeholder registers, RACI matrices, and lane assignments in bpmn-beta diagrams. Without this file, skills generate generic role names (Process Owner, Subject Matter Expert, Approver) that require manual replacement.
+**Purpose:** Defines all named roles with stable IDs that skills use when writing stakeholder registers, RACI matrices, and lane assignments in process-map diagrams. Without this file, skills generate generic role names (Process Owner, Subject Matter Expert, Approver) that require manual replacement.
 
 **Required fields (per role entry):**
 
@@ -82,7 +82,7 @@ Complete the variable files in this order. Each file you complete unlocks more c
 | `reports_to` | string | role_id of the manager role | `"ROLE-005"` |
 | `hr_system_id` | string | ID in the HR system for import/export | `"HRS-2041"` |
 | `abbreviation` | string | Short form used in diagrams | `"PM"` |
-| `lane_label` | string | Label for bpmn-beta lane declaration | `"Procurement"` |
+| `lane_label` | string | Label for process-map lane declaration | `"Procurement"` |
 
 **Which skills read it:** Skills 02, 04, 05, 06, 12, 13, 14, 15.
 
@@ -205,7 +205,7 @@ The [regional context template](../context/regional-context.md) uses US dollars 
 
 ## 7. integration-registry.md
 
-**Purpose:** Provides the organisation's named system inventory with stable IDs. Skills use this file to resolve system names in PNS.md Section 7 (System Touchpoints) and in bpmn-beta diagrams, ensuring that system references are consistent and traceable across all process documents.
+**Purpose:** Provides the organisation's named system inventory with stable IDs. Skills use this file to resolve system names in PNS.md Section 7 (System Touchpoints) and in process-map diagrams, ensuring that system references are consistent and traceable across all process documents.
 
 **Required fields (per system entry):**
 
@@ -227,19 +227,19 @@ The [regional context template](../context/regional-context.md) uses US dollars 
 
 **Which skills read it:** Skills 04, 05, 06, 10, 15.
 
-**Validation rules:** V5 in skill 10 checks that every `system_id` referenced in PNS.md Section 7 exists in this file. Missing system IDs fail V5. Skill 06 (okhp3-visual-process-modeling) uses system IDs as annotation labels in bpmn-beta diagrams — unresolved IDs produce placeholder text in the diagram.
+**Validation rules:** V5 in skill 10 checks that every `system_id` referenced in PNS.md Section 7 exists in this file. Missing system IDs fail V5. Skill 06 (okhp3-visual-process-modeling) uses system IDs as annotation labels in process-map diagrams — unresolved IDs produce placeholder text in the diagram.
 
 ---
 
 ## 8. notation-preferences.md
 
-**Purpose:** Configures the output format and visual style for all diagram-producing skills. Sets the diagram notation (bpmn-beta by default), renderer target, colour palette, and labelling conventions. Without this file, skills default to bpmn-beta notation with the default palette.
+**Purpose:** Configures the output format and visual style for all diagram-producing skills. Sets the diagram notation (process-map by default), renderer target, colour palette, and labelling conventions. Without this file, skills default to process-map notation with the default palette.
 
 **Required fields:**
 
 | Field | Type | Description | Example |
 |---|---|---|---|
-| `primary_notation` | string | Diagram notation for skill 06 output | `"bpmn-beta"` |
+| `primary_notation` | string | Diagram notation for skill 06 output | `"process-map"` |
 | `renderer_target` | string | Where diagrams will be rendered | `"github-markdown"` |
 
 **Optional fields:**
@@ -254,7 +254,7 @@ The [regional context template](../context/regional-context.md) uses US dollars 
 
 **Which skills read it:** Skill 06 (okhp3-visual-process-modeling).
 
-**Validation rules:** If `primary_notation` is not `"bpmn-beta"`, skill 06 will warn that bpmn-beta is the only notation currently supported by the renderer. The field is present for future extensibility.
+**Validation rules:** If `primary_notation` is not `"process-map"`, skill 06 will warn that process-map is the only notation currently supported by the renderer. The field is present for future extensibility.
 
 ---
 

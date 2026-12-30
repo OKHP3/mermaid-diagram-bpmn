@@ -21,7 +21,7 @@ flowchart TD
   skills --> record["Reviewed narrative"]
   intake --> bundle["Process bundle"]
   sessions --> bundle
-  visual --> diagram["bpmn-beta diagram"]
+  visual --> diagram["process-map diagram"]
   record --> diagram
   bundle -->|Supported BPMN view| diagram
   bundle -->|Missing evidence| ask["Ask the next question"]
@@ -138,7 +138,7 @@ the usual order of work.
 | 3 | `okhp3-elicitation-interviews` | `pir.yaml` and the scope statement | Question plan and interview notes with disputed facts and open questions |
 | 4 | `okhp3-as-is-process-capture` | `pir.yaml` | Current steps, exceptions and systems in `as-is-process.yaml` |
 | 5 | `okhp3-process-narrative-authoring` | `pir.yaml` and the stakeholder register | `pns.yaml` and a Markdown narrative |
-| 6 | `okhp3-visual-process-modeling` | Validated `pns.yaml` | The `bpmn-beta` diagram when evidence supports the view |
+| 6 | `okhp3-visual-process-modeling` | Validated `pns.yaml` | The `process-map` diagram when evidence supports the view |
 | 7 | `okhp3-process-gap-exception-analysis` | `as-is-process.yaml` | Gap analysis and exception catalog |
 | 8 | `okhp3-future-state-change-strategy` | PNS at `analyzed` | Target state and change strategy |
 | 9 | `okhp3-decision-model-authoring` | PNS at `modeled` or later | Decision tables with stable ids |

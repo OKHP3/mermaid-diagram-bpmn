@@ -1,7 +1,7 @@
 /**
  * analytics.test.ts
  *
- * Unit tests for the bpmn-beta analytics beacon utility.
+ * Unit tests for the process-map analytics beacon utility.
  *
  * Scope:
  *   - trackEvent() is a no-op when VITE_ANALYTICS_ENDPOINT is absent or empty

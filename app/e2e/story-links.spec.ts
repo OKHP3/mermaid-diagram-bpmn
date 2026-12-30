@@ -33,7 +33,7 @@ test('the Playground opens a link in a new tab, and says when an address has no 
   await context.route('https://example.com/**', route => route.fulfill({ body: 'The reason', contentType: 'text/plain' }));
   await page.goto('playground?example=01-linear-process&view=split&steps=1');
   await page.getByTestId('textarea-bpmn-source').fill([
-    'bpmn-beta', 'task a "Call back"', 'task b "Write it down"', 'a --> b',
+    'process-map', 'task a "Call back"', 'task b "Write it down"', 'a --> b',
     'click a href "https://example.com/why" "Why this step"', 'click b href "#act-002" "Why this step"',
   ].join('\n'));
   const canvas = page.getByTestId('div-diagram-preview');

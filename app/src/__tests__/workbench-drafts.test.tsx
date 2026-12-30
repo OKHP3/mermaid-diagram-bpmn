@@ -5,7 +5,7 @@ import { DRAFT_PREFIX, MAX_DRAFT_LENGTH, useWorkbenchDrafts } from "@/hooks/useW
 vi.mock("@/lib/bpmn-renderer", () => ({ BpmnRenderer: () => <svg /> }));
 vi.mock("@/components/StatusRibbon", () => ({ StatusRibbon: () => null }));
 import Playground from "@/pages/Playground";
-const custom = 'bpmn-beta\naccTitle: My process\nstart s "Begin"\nend e "Finish"\ns --> e';
+const custom = 'process-map\naccTitle: My process\nstart s "Begin"\nend e "Finish"\ns --> e';
 beforeEach(() => { localStorage.clear(); window.history.replaceState(null, "", "/playground"); });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 function denyWrites() {

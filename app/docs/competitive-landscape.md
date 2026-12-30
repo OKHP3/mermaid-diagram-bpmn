@@ -503,7 +503,7 @@ Post this as body text; add the link (https://okhp3.github.io/mermaid-diagram-bp
 > So I built a prototype: `bpmn-beta`, an external Mermaid diagram type plugin. Pools, lanes, tasks, gateways, message flows, authored as plain text, rendered to BPMN-shaped SVG in the browser. No bpmn-js dependency, no XML.
 >
 > ```
-> bpmn-beta
+> process-map
 >
 > pool procurement "Procurement" {
 >   lane buyer "Procurement Officer" {
@@ -523,7 +523,7 @@ Post this as body text; add the link (https://okhp3.github.io/mermaid-diagram-bp
 >
 > Alongside the diagram plugin, I've been building a 15-skill agent suite (BP-SKILL), SKILL.md-format workflows for the full process documentation lifecycle from elicitation through publication. Researchers at Polytechnique Montréal found that Mermaid achieves the highest overall score across six criteria when evaluating nine process model representations for LLM-based process modeling (arXiv 2507.11356). The thesis: a Mermaid-flavoured BPMN DSL sits at the intersection of the two representations that perform best.
 >
-> Status, plainly: version 0.3.0 is on npm and needs Mermaid 13. It covers a documented BPMN 2.0 descriptive subset. The syntax may change before 1.0. Demo and GitHub in the comments. Happy to answer questions about the parser or layout.
+> Status, plainly: version 0.4.0 is on npm and needs Mermaid 13. It covers a documented BPMN 2.0 descriptive subset. The syntax may change before 1.0. Demo and GitHub in the comments. Happy to answer questions about the parser or layout.
 >
 > #BPMN #Mermaid #ProcessModeling #DiagramsAsCode #OpenSource #BuildInPublic
 
@@ -546,7 +546,7 @@ Post this as body text; add the link (https://okhp3.github.io/mermaid-diagram-bp
 >
 > There's a parallel BPMN proposal for Mermaid core (issue #7699, by DFKI researchers). Its author has proposed both a simple default layer and a detailed BPMN-aware layer; the design is still evolving. The proposal targets full BPMN 2.0, while mine targets the Descriptive Conformance subset used in documentation-grade diagrams. A source-linked side-by-side syntax comparison is on the demo site at /comparison.
 >
-> Technical details: a hand-written TypeScript parser that reports every line it cannot read, its own layout with routed connectors, and SVG output that takes its colors from the Mermaid theme. Version 0.3.0 is on npm and needs Mermaid 13.
+> Technical details: a hand-written TypeScript parser that reports every line it cannot read, its own layout with routed connectors, and SVG output that takes its colors from the Mermaid theme. Version 0.4.0 is on npm and needs Mermaid 13.
 >
 > The repo also includes a 15-skill agent suite (BP-SKILL) — SKILL.md-format workflows for business process documentation from elicitation through publication.
 >

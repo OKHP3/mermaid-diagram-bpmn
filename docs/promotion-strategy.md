@@ -6,9 +6,9 @@ Status snapshot and decision memo. Written 2026-08-06. Supersede this file's "cu
 
 ## npm release: 2026-12-30
 
-[Plugin 0.3.0 shipped on npm](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn/v/0.3.0).
+[Plugin 0.4.0 shipped on npm](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn/v/0.4.0).
 For current install commands, use the [embedding guide](guide/embedding.md#which-version-to-use).
-It pairs 0.3.0 with Mermaid 13 and 0.1.1 with Mermaid 12.4.1.
+It pairs 0.4.0 with Mermaid 13 and 0.1.1 with Mermaid 12.4.1.
 
 ## Update: 2026-12-23
 
@@ -16,7 +16,7 @@ Read this before using anything below. The rest of this memo is the 2026-08-06 r
 
 - The npm 404 is closed. `@okhp3/mermaid-diagram-bpmn@0.1.1` was published on 2026-08-06.
 - That release fails on Mermaid 13. Version 0.2.0 replaces it and is on npm. Name version 0.2.0 or later in every install command.
-- [#9252](https://github.com/mermaid-js/mermaid/issues/9252) proposes a first-party BPMN diagram with the same keyword. See `docs/strategy.md`.
+- [#9252](https://github.com/mermaid-js/mermaid/issues/9252) proposes a first-party BPMN diagram with the keyword `bpmn-beta`, which this plugin had until 0.3.0. See `docs/strategy.md`.
 - Public claim: "a documented BPMN 2.0 descriptive subset".
 
 ## Current state (as of 2026-08-06)
@@ -40,7 +40,7 @@ Not bpmn-js (GUI toolkit, different category) or draw.io/PlantUML (already scope
 | Stated intent | "I will try and implement it myself" |
 | Syntax approach | Metadata-heavy, type annotations on every node |
 
-`bpmn-beta` targets the same upstream slot with a readability-first syntax. `docs/strategy.md` already has an engagement plan for this issue (don't publish a competing proposal before a working prototype exists; share the prototype once the plugin is wired at V0.6; frame as an alternative syntax, not a rejection). That trigger was met and executed on 2026-08-05.
+`process-map` targets the same upstream slot with a readability-first syntax. `docs/strategy.md` already has an engagement plan for this issue (don't publish a competing proposal before a working prototype exists; share the prototype once the plugin is wired at V0.6; frame as an alternative syntax, not a rejection). That trigger was met and executed on 2026-08-05.
 
 ## Options considered
 

@@ -69,7 +69,7 @@ for (const nonInterrupting of [false, true]) {
   const mode = nonInterrupting ? 'non-interrupting' : 'interrupting';
 
   test(`a Theme Builder header preserves the ${mode} boundary timer`, async ({ page }) => {
-    const source = `bpmn-beta
+    const source = `process-map
 start open "Draft received"
 task:user review "Review draft"
 boundary:timer due "PT1H" on review${nonInterrupting ? ' non-interrupting' : ''}
@@ -353,7 +353,7 @@ test.describe('Host demo — non-purchase process corpus', () => {
 
 // ── Error case — invalid source ───────────────────────────────────────────────
 
-test.describe('Host demo — error case (invalid bpmn-beta source)', () => {
+test.describe('Host demo — error case (invalid process-map source)', () => {
   test.beforeEach(async ({ page }) => { await loadDemoPage(page); });
 
   test('error panel shows the parser diagnostic for nested pools', async ({ page }) => {
