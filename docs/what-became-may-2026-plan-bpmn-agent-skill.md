@@ -175,7 +175,7 @@ The opening question now has a short answer. Mermaid doesn't pass instructions t
 |---|---|---|---|---|
 | Correct the install guide | this pull request | done | none | Folders match vendor documentation; the copied skill passes its validator |
 | Decide whether a keyword as an id should warn | project owner | open | none | `start start "S"` warns, or the spec says it is allowed |
-| Point the Gemini CLI tab on the skill pages at `.agents/skills` | unknown | proposed | none | `InstallTabs.tsx` no longer uses the portable `skills` folder for Gemini |
+| Point the Gemini CLI tab on the skill pages at `.agents/skills` | [PR 196](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/196) | in progress | none | `InstallTabs.tsx` no longer uses the portable `skills` folder for Gemini |
 | Say on every skill page that the command copies instructions only | unknown | proposed | none | The skills without worksheets carry the same warning as those with them |
 
 ## Reusable methods and assets
