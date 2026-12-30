@@ -858,6 +858,8 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
   const poolShape = (participant: XmlElement, mine?: XmlElement) => shapeOf(participant) ?? (mine && shapeOf(mine));
 
   const top = newBlock();
+  /** Processes with contents that stand in no pool. The text has one place for all of them. */
+  const loose: XmlElement[] = [];
   const pools: Pool[] = [];
   const poolOf = new Map<string, Pool>();
   const hasShapes = (el: XmlElement): boolean =>
@@ -891,6 +893,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
           participant,
         );
       readInto(top, mine, undefined, new Set([mine]));
+      loose.push(mine);
       continue;
     }
     if (
@@ -940,7 +943,9 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
   const readTop = (el: XmlElement) => {
     written.add(el);
     use(el);
+    const before = top.nodes.length + top.lanes.length;
     readInto(top, el, undefined, new Set([el]));
+    if (top.nodes.length + top.lanes.length > before) loose.push(el);
     if (
       drawing &&
       !hasShapes(el) &&
@@ -1300,6 +1305,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     writeBlock(pool.block, 1);
     put(0, '}');
   }
+  let frameLabel = '';
   if (top.nodes.length || top.lanes.length || top.flows.length) {
     if (lines.length > 1) put(0, '');
     if (frame === undefined) writeBlock(top, 0);
@@ -1307,6 +1313,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
       let owner = parentOf.get(top.lanes[0].el);
       while (owner && owner.name !== 'process') owner = parentOf.get(owner);
       const label = (owner && nameOf(owner)) || title || 'Process';
+      frameLabel = label;
       lose('lanes-without-pool', 'changed', 'lanes stand in no pool. The text puts a pool around them', owner, label);
       tally('pool');
       put(0, `pool ${frame} ${quote(label)} {`);
@@ -1394,6 +1401,18 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     }
   };
   sweep(root);
+  if (loose.length > 1)
+    for (const el of loose)
+      lose(
+        'processes-together',
+        'changed',
+        'processes stand in no pool. The text holds their steps as one process',
+        el,
+      );
+  const said = new Set([title, frameLabel, ...pools.map(({ label }) => label), ...allNodes.map(({ label }) => label)]);
+  for (const el of processes)
+    if (nameOf(el) && !said.has(nameOf(el)))
+      lose('process-name', 'left-out', 'names of processes that no pool, call or title has', el);
   if (planes > 1)
     lose('several-diagrams', 'changed', `the file has ${planes} drawings. The text holds everything in one`, root);
   if (drawing)
