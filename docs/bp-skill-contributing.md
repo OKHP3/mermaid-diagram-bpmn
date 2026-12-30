@@ -136,7 +136,6 @@ The build-time check (`check-standards-licensing.mjs`, roadmap) will block commi
 This is an OverKill Hill P3 personal brand project. The following content is never acceptable in any contribution:
 
 - Any reference to any employer, corporation, or third-party commercial entity
-- Any reference to Builders FirstSource, BFS, or any related brand
 - Any proprietary process content from any organisation
 - Any client-specific or engagement-specific process data
 
@@ -154,6 +153,6 @@ Before submitting a pull request:
 - [ ] `pnpm build` passes
 - [ ] Both pass and fail eval fixtures are present for new skills
 - [ ] No standards copyrighted text is embedded anywhere in the contribution
-- [ ] No employer or BFS references appear anywhere in the contribution
+- [ ] No employer references appear anywhere in the contribution
 - [ ] `skills-registry.ts` updated if a new skill was added (the registry is the source of truth for the UI)
 - [ ] `pnpm --filter @workspace/mermaid-diagram-bpmn run skill:generate` has been run to regenerate `public/skills/`
