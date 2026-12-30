@@ -146,7 +146,7 @@ BP-SKILL is a lifecycle-complete, standards-conformant business process agent sk
 
 **BABOK skill landscape — re-verified 2026-08-07:**
 
-The SKILL.md ecosystem has grown significantly since the project's initial positioning memo. Cross-agent registries report 93,000–164,000+ SKILL.md-format files as of August 2026 (GuildSkills: 164,000+ total / 93,000+ quality-filtered; OpenAgentSkill: 20,876 curated). Note: `agentskills.io` is the open standard specification site, not a searchable skill directory — the 89,000+ figure in earlier strategy drafts referred to skills across GitHub-indexed registries, not an agentskills.io internal catalog.
+The SKILL.md ecosystem has grown significantly since the project's initial positioning memo. Cross-agent registries report 93,000–164,000+ SKILL.md-format files as of August 2026 (GuildSkills: 164,000+ total / 93,000+ quality-filtered; OpenAgentSkill: 20,876 curated). Note: `agentskills.io` is the open standard specification site, governed since October 2026 by the Agentic AI Foundation. It is not a searchable skill directory and does not accept skill submissions. The 89,000+ figure in earlier strategy drafts referred to skills across GitHub-indexed registries, not an agentskills.io internal catalog.
 
 At least two BABOK-implementing skill packages exist in public repositories as of 2026-08-07:
 

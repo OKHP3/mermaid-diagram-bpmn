@@ -21,7 +21,7 @@ A frank account of what makes BP-SKILL harder to adopt than a simple prompt temp
 
 **Problem:** Agent runtimes (Claude Code, Codex CLI, GitHub Copilot) are optimised for code execution and file manipulation. Long-running, multi-skill business process discovery engagements — stakeholder interviews, gap analysis, narrative authoring — are not their native mode. Sessions can time out, context windows fill, and multi-turn coherence degrades over complex processes.
 
-**BP-SKILL's response:** All 15 skills are pure text transformations. No script execution is required. They work identically on every Agent Skills-compatible platform. PNS.md serves as a persistent external memory artifact that can be loaded at the start of any session, recovering context without relying on the agent's own context window.
+**BP-SKILL's response:** The skills share one file format, not one behavior. Each platform discovers, activates and runs skills in its own way, so test a skill on the platform you use. All 15 core skills include scripts that need Node.js. On a platform that can't run them, the agent has to do those checks by hand and say so. The process record (`pns.yaml`, with `pns.md` for readers) serves as a persistent external memory artifact that can be loaded at the start of any session, recovering context without relying on the agent's own context window.
 
 **What you need:** Patience with multi-turn sessions for complex processes. Break large processes into sub-processes and run each through the pipeline independently. Merge at the SIPOC and RACI layers.
 
