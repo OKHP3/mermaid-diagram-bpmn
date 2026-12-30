@@ -214,6 +214,7 @@ See [docs/strategy.md](./docs/strategy.md#okhp³-visual-language-stack) for wher
 | Resource | Link |
 |---|---|
 | BPMN standard home | https://www.bpmn.org/ |
+| Who governs the skill format, and how the process skills began | [Whose format is it now?](./docs/agent-skills-standard-ownership-how-bp-skill-process-skills-began.md) |
 | OMG BPMN 2.0.2 specification | https://www.omg.org/spec/BPMN/2.0.2/PDF |
 | Specification PDF in this repo | [app/standards/omg-bpmn-2.0.2-formal-specification.pdf](./app/standards/omg-bpmn-2.0.2-formal-specification.pdf) |
 | BPMN compliance reference | [app/standards/bpmn-spec-reference.md](./app/standards/bpmn-spec-reference.md) |
@@ -221,7 +222,6 @@ See [docs/strategy.md](./docs/strategy.md#okhp³-visual-language-stack) for wher
 | Process review and source evidence | [Does a refused order reach shipping?](./docs/checking-bpmn-decision-paths-across-eight-mermaid-repositories.md) |
 | Engine and skill defects, with reading coverage | [Two defaults, one survivor](./docs/bpmn-engine-skill-defects-found-by-reading-eight-mermaid-repositories.md) |
 | Decisions, corrections and closed items from project conversations | [The claim that outlived its correction](./docs/project-decisions-stale-claims-found-in-bpmn-mermaid-conversations.md) |
-| Who owns the skill format, and how the process skills began | [Whose format is it now?](./docs/agent-skills-standard-ownership-how-bp-skill-process-skills-began.md) |
 | DSL specification | [app/docs/dsl-spec.md](./app/docs/dsl-spec.md) |
 
 ---

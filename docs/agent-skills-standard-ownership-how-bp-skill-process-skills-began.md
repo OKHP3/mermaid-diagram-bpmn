@@ -33,7 +33,7 @@ In May 2026 a short question, what is a `SKILL.md` file and did Anthropic invent
 - **Must preserve:** who contributed which idea, what was decided, and what was never built
 - **Safe exclusions:** private links, named contacts, personal plans and employer details
 - **Coverage rule:** messages are grouped where several did one job; attachments are listed one by one
-- **Not carried forward:** points already in [The claim that outlived its correction](project-decisions-stale-claims-found-in-bpmn-mermaid-conversations.md), such as record before diagram and interview before form
+- **Not carried forward:** points already in [The claim that outlived its correction](project-decisions-stale-claims-found-in-bpmn-mermaid-conversations.md), such as record before diagram and interview before form, and the install folders, which pull request 195 covers
 - **Source-independence test:** pass
 
 ## Coverage accounting
@@ -92,7 +92,7 @@ Three models then answered the same research prompt. Their results were compared
 | Finding 3: our own docs misstated the format | The contributor guide required top-level `version` and `triggers` and capped descriptions at 280 characters. The standard has neither field and allows 1,024. 16 of the 19 single-line descriptions here are longer than 280, and all 20 packages pass our own validator | stated | [Specification](https://agentskills.io/specification); `scripts/validate-skills.mjs` |
 | Finding 4: the archived draft has an author | The v0.1 draft was written by Claude on May 25, 2026, in this conversation. The archive doesn't name an author | stated | T018 matches the archived text |
 | Finding 5: one format, different behavior | The chat said a skill "works identically" everywhere and, in the same message, that platforms differ in discovery and tooling. The second statement is the right one. This repository had repeated the first | stated | T006; [adoption blockers](adoption-blockers.md) |
-| Finding 6: wrong install folders | The install guide sent Claude Code, Codex and Gemini CLI users to a bare `skills/` folder. None of the three documents that location | stated | the vendor links in [the install guide](agent-skills-install.md) |
+| Finding 6: one install tab was wrong | The site's Gemini CLI tab saved skills to a bare `skills/` folder. Gemini CLI documents `.gemini/skills/` and `.agents/skills/`. The tab now uses the second | stated | [Gemini CLI documentation](https://geminicli.com/docs/cli/skills/) |
 | Reasoning | A diagram says what happens. A skill says how an agent should behave when asked to do it. "The diagram is the map. The skill is the operating manual for the agent holding the map" | stated | T008 |
 | Reasoning | A skill is a packaged prompting unit, not a mega-prompt. It lives in files, combines with other skills, and loads only when needed | stated | T006 |
 
@@ -109,15 +109,14 @@ Three models then answered the same research prompt. Their results were compared
 
 ## Actionable handoff
 
-- **Current state:** the skills, context files, record format and evaluations exist. The corrections in Findings 3, 5 and 6 ship with this file, including the Gemini CLI folder shown on the site.
+- **Current state:** the skills, context files, record format and evaluations exist. The corrections in Findings 3, 5 and 6 ship with this file. [Pull request 195](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/195) corrects the install guide and records what became of the earlier single-skill plan.
 - **Resume point:** decide where BP-SKILL should be announced, now that a submission to the standard isn't possible.
-- **Required context:** [strategy](strategy.md) and [the install guide](agent-skills-install.md).
+- **Required context:** [strategy](strategy.md) and [skill ownership](skill-ownership.md).
 
 | Action | Owner | Status | Dependencies | Evidence or acceptance condition |
 |---|---|---|---|---|
 | Submit BP-SKILL to agentskills.io as a domain extension | project owner | closed, no such route | none | Finding 2 |
 | Pick public skill catalogs to list the suite in | project owner | proposed | none | Each catalog's own rules are read first |
-| Confirm Cursor's skill folders | unknown | proposed | a reachable Cursor page | The install table names a source |
 | Rewrite the evaluation fixture section of the contributor guide | unknown | proposed | none | It describes `evals/<category>/manifest.json`, which is what exists |
 | Build the standards licensing check the docs call "roadmap", or drop the mention | unknown | proposed | a decision | The docs and the scripts agree |
 

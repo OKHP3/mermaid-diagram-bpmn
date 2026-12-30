@@ -111,7 +111,7 @@ The minimum viable configuration is `organization-profile.md` (company name, ind
 
 ## Where to go next
 
-- **Install the skills:** [docs/agent-skills-install.md](./agent-skills-install.md): install commands and the folder each platform reads
+- **Install the skills:** [docs/agent-skills-install.md](./agent-skills-install.md) — platform-specific install commands for all 6 compatible platforms
 - **Understand the PNS:** [schema and worked example](./pns-schema.md)
 - **Configure the variable layer:** [docs/variable-layer-guide.md](./variable-layer-guide.md) — recommended completion order and field-level reference for all 9 files
 - **Browse the skills:** [okhp3.github.io/mermaid-diagram-bpmn/skills](https://okhp3.github.io/mermaid-diagram-bpmn/skills) — interactive browser with downloads
