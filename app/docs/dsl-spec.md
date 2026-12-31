@@ -390,7 +390,7 @@ in `themeVariables` to choose their color, or `poolBorder` and `stepBorder` to c
 
 | Code | Meaning |
 |---|---|
-| `MISSING_HEADER` | The first statement is not `process-map` or `process-map` |
+| `MISSING_HEADER` | The first statement is not `process-map` or `bpmn-beta` |
 | `UNKNOWN_STATEMENT` | Not an element and not a flow |
 | `UNEXPECTED_TEXT` | Something after a complete statement |
 | `UNKNOWN_SUBTYPE` | No such task type, trigger or data role |
@@ -406,6 +406,8 @@ in `themeVariables` to choose their color, or `poolBorder` and `stepBorder` to c
 | `MESSAGE_FLOW_INSIDE_BLOCK` | `~~>` inside braces |
 | `INVALID_VIEW` | `@{ }` with anything but `view: collapsed` or `view: expanded`, or after an id that is not a sub-process or call |
 | `INVALID_LINK` | A `click` line without an address in quotes, or for an id that is not an event, an activity or a gateway |
+| `NODE_LIMIT`, `EDGE_LIMIT` | More elements or flows than the Mermaid host allows. Reported by the plugin. |
+| `NO_NODES` | A header and no elements. Reported by the playground and the intake page. |
 
 **Warnings** come with a drawing. The source is readable, but a BPMN reader or tool would object:
 
@@ -432,7 +434,7 @@ in `themeVariables` to choose their color, or `poolBorder` and `stepBorder` to c
 | `EMPTY_GROUP` | A group without elements, for which nothing is drawn |
 | `NOTHING_TO_FOLD` | A `view` of an activity without contents |
 | `FOCUS_NOT_FOUND` | A `focus` in front matter that is not the id of a sub-process or call with contents. The whole diagram is drawn. |
-| `REPEATED_LINE` | A second `process-map`, which is ignored, or a second title or description, which replaces the first |
+| `REPEATED_LINE` | A second `process-map`, which is ignored, or a second title, description or `click` line for one id, which replaces the first |
 | `TRIGGER_READ_AS_ID` | `start message "Order"` names the event "message" and gives it no trigger |
 | `KEYWORD_AS_ID` | `start start "Order"` names the event "start". An element should have an id that is not a keyword. Pools, lanes and groups may use one, such as `lane store "Warehouse"`. |
 

@@ -32,7 +32,7 @@ Provides the organizational context that skills use to tailor PIR intake questio
 
 ### Usage Contract
 
-Skills read this file at session initialization. Values are substituted into:
+Tell your agent to read this file. Values are substituted into:
 - The default for `process_owner` in the PIR
 - PNS document headers and the `process_owner` field
 - BPMN diagram `accTitle` pool labels when actor names are not explicit

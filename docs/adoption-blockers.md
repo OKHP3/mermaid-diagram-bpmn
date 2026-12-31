@@ -31,7 +31,7 @@ A frank account of what makes BP-SKILL harder to adopt than a simple prompt temp
 
 **Problem:** BABOK, BPM CBOK, and APQC PCF use overlapping but incompatible terminology for the same concepts. "Activity" in BPM CBOK is not the same as "task" in BPMN 2.0.2 is not the same as "work step" in an internal SOP. Without alignment, agents produce outputs that are technically correct under one standard and non-compliant under another.
 
-**BP-SKILL's response:** The Variable Layer (specifically `role-dictionary.md`, `process-taxonomy.md`, and `business-glossary-and-rulebook.md`) is the bridge. All skills read these files at session initialisation. Once populated, they normalise terminology across the pipeline. The APQC PCF dual-tagging rule (v7.4 and v8.0 IDs for every process element) prevents taxonomy drift as the APQC standard evolves.
+**BP-SKILL's response:** The Variable Layer (specifically `role-dictionary.md`, `process-taxonomy.md`, and `business-glossary-and-rulebook.md`) is the bridge. Fill in the ones you need and tell your agent to read them. Then the output uses your terms. The record holds one APQC PCF code, so note which PCF version it comes from.
 
 **What you need:** Upfront effort to populate the variable layer correctly. The minimum viable configuration is `organization-profile.md` and `role-dictionary.md`. Add `business-glossary-and-rulebook.md` before any engagement where terminology precision is contractually required.
 
@@ -41,9 +41,9 @@ A frank account of what makes BP-SKILL harder to adopt than a simple prompt temp
 
 **Problem:** The Agent Skills ecosystem treats skills as independent units with unstructured text output. There is no community-accepted standard for a typed handoff artifact between skills in a pipeline. Each skill produces whatever format feels appropriate to the skill author, making pipeline composition fragile.
 
-**BP-SKILL's response:** PNS.md is the proposed standard handoff artifact. Every skill in the pipeline either reads PNS.md (consuming prior work), enriches it (adding new sections), or validates it (running the V1-V9 traceability checks). The `metadata.consumes` and `metadata.produces` fields in each SKILL.md frontmatter declare the contract explicitly. `validate-pns.mjs` (roadmap) will enforce structural conformance at commit time.
+**BP-SKILL's response:** `pns.yaml` is the proposed standard handoff artifact. The skills in the pipeline read it (consuming prior work), enrich it (adding new sections), or validate it (running the V1-V9 traceability checks). The `metadata.consumes` and `metadata.produces` fields in each SKILL.md frontmatter declare the contract explicitly. `validate-pns.mjs`, in the narrative authoring skill, checks the structure. Nothing runs it for you at commit time.
 
-**What you need:** To treat PNS.md as a first-class artifact, not just a document. Check it into version control alongside code. Review it in pull requests. The pipeline works because every skill can trust that the previous skill's output conforms to the schema.
+**What you need:** To treat `pns.yaml` as a first-class artifact, not just a document. Check it into version control alongside code. Review it in pull requests. The pipeline works because every skill can trust that the previous skill's output conforms to the schema.
 
 ---
 
@@ -51,6 +51,6 @@ A frank account of what makes BP-SKILL harder to adopt than a simple prompt temp
 
 **Problem:** 9 context files is a non-trivial onboarding requirement. A practitioner starting a new engagement faces a configuration task before they can run a single skill. For one-off or exploratory use, this overhead is disproportionate.
 
-**BP-SKILL's response:** Minimal viable defaults ship with every template in `context/`. The generic cross-industry APQC PCF taxonomy, default RACI patterns, and a boilerplate organisation profile are pre-populated. Variable files are read opportunistically: if a skill requires `sector-context.md` and it is absent, the skill proceeds with generic assumptions and flags the gap in its output rather than failing.
+**BP-SKILL's response:** No context file is required. Every template in `context/` lists its fields and has a filled-in example. A skill runs without the files and uses general terms.
 
-**What you need:** Start with `organization-profile.md` and `role-dictionary.md`. Those two files cover the majority of the vocabulary alignment work. Add the remaining 7 files only when the skills that explicitly consume them are triggered. See [docs/variable-layer-guide.md](./variable-layer-guide.md) for the recommended completion order.
+**What you need:** Start with `organization-profile.md` and `role-dictionary.md`. Those two files cover the majority of the vocabulary alignment work. Add the remaining 7 files only when you need them. See [docs/variable-layer-guide.md](./variable-layer-guide.md) for the recommended completion order.

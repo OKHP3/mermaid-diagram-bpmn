@@ -9,6 +9,11 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
+### Fixed
+
+- **The guide and four reference documents say what the code does**, such as the configuration key, the error codes and how
+  the context files are read.
+
 ---
 
 ## [0.4.1] - 2026-12-31
@@ -22,6 +27,9 @@ the process skills, the site and this repository are not in the npm package.
 - **A message and its answer no longer hang the drawing.** When both used the same step, following the other's line lowered
   the price of a route, so in rare diagrams the search never ended. One of 6,000 random diagrams did this. About 1 in 100
   random diagrams is drawn slightly differently now.
+- **A comment after `accTitle:` or `accDescr:` is no longer read out.** `accTitle: Order to cash %% draft` now gives the name
+  "Order to cash", as `title` already did. The Workbench heading and the names of saved drafts follow the same rule.
+- **A second `process-map LR` gives a warning, as a second `process-map` does.** It stopped the drawing.
 - **Outlines are easy to see in every Mermaid theme.** Pools and lanes took `clusterBorder`, which many themes keep faint:
   nine of the 13 themes were under 3:1 against the page. Step borders were under it in `base` and `neutral`. Now a faint
   outline gets the first color that has 3:1: its own mixed with the text color, the text color, or black or white. This

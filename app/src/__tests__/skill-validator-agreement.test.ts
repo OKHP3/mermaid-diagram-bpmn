@@ -139,6 +139,9 @@ const awkward: [string, string][] = [
   ['curly single quotes', d('task a \u2018Review\u2019', 'task b', 'a --> b: \u2018yes\u2019')],
   ['apostrophe in a single-quoted label', d("task a 'Check the member's card'", 'task b', "a --> b: 'it isn't'")],
   ['repeated lines', d('process-map', 'title One', 'title Two', 'accTitle: a', 'accTitle: b', 'accDescr: c', 'accDescr { d }', 'task a', 'task b', 'a --> b')],
+  ['second header with a direction or a comment', d('task a', 'process-map LR', 'bpmn-beta TB', 'process-map %% again')],
+  ['comments after the names of the diagram', d('title One %% note', 'accTitle: Two %% note', 'accDescr: 100%% sure %% note', 'task a')],
+  ['a comment in place of each name', d('title:%% note', 'accTitle:%% note', 'accDescr :%% note', 'task a')],
   ['boundary events misused', d('task a', 'end e', 'boundary b1 on a', 'boundary:cancel b2 on a', 'boundary:compensation b3 on a', 'a --> e', 'b1 --> e', 'b2 --> e', 'b3 --> e')],
   ['messages outside every pool', d('task a', 'task b', 'a ~~> b')],
   ['sequence flow out of a pool', d('pool p {', 'task a', '}', 'task b', 'a --> b', 'b --> a')],
@@ -168,6 +171,7 @@ function app(source: string) {
   const valid = !issues.some(i => i.severity === 'error') && !found.some(f => f.code === 'UNDEFINED_NODE_REF');
   return {
     valid,
+    names: [db.getDiagramTitle(), db.getAccTitle() ?? '', db.getAccDescription() ?? ''],
     expanded: db.getNodes().filter(n => n.expanded).map(n => n.label).sort(),
     counts: [db.getNodes().length, db.getFlows().length, db.getPools().length, db.getLanes().length],
     marked: db.getNodes().map(n => [n.kind, n.subtype, n.repeat, n.compensation]),
@@ -180,6 +184,7 @@ function portable(source: string) {
   const model = readBpmnBeta(source);
   return {
     valid: model.valid,
+    names: [model.title ?? '', model.accTitle ?? '', model.accDescr ?? ''],
     expanded: model.nodes.filter((n: { expanded?: boolean }) => n.expanded).map((n: { label: string }) => n.label).sort(),
     counts: [model.nodes.length, model.flows.length, model.pools.length, model.lanes.length],
     marked: model.nodes.map((n: Record<string, unknown>) => [n.kind, n.subtype, n.repeat, n.compensation]),

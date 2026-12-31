@@ -92,6 +92,9 @@ describe('a mistake is reported where it is, with a way to fix it', () => {
     const { db, issues } = parseSource(doc('title One', 'title Two', 'accTitle: A', 'accTitle: B', 'accDescr: C', 'accDescr {', 'D', '}', 'process-map', 'task a'));
     expect([db.getDiagramTitle(), db.getAccTitle(), db.getAccDescription()]).toEqual(['Two', 'B', 'D']);
     expect(issues.map(({ severity, code, line }) => [severity, code, line])).toEqual([3, 5, 7, 10].map(line => ['warning', 'REPEATED_LINE', line]));
+    for (const again of ['process-map LR', 'bpmn-beta TB', 'process-map %% again']) {
+      expect(parseSource(doc('task a', again)).issues).toMatchObject([{ severity: 'warning', code: 'REPEATED_LINE', line: 3 }]);
+    }
   });
 
   it('reads the rest of a line after a directive or a description', () => {
@@ -325,6 +328,13 @@ describe('the vocabulary', () => {
     expect(parse(doc('title 100%% sure', 'title Order to cash %% draft')).getDiagramTitle()).toBe('Order to cash');
     expect(parse(doc('title 100%% sure')).getDiagramTitle()).toBe('100%% sure');
     expect(parse(doc('title %% nothing yet')).getDiagramTitle()).toBe('');
+    for (const [text, said] of [['Order to cash %% draft', 'Order to cash'], ['100%% sure', '100%% sure'], ['%% nothing yet', '']]) {
+      const { db: named, tokens } = parseSource(doc(`accTitle: ${text}`, `accDescr: ${text}`));
+      expect([named.getAccTitle(), named.getAccDescription()]).toEqual([said, said]);
+      const source = doc(`accTitle: ${text}`, `accDescr: ${text}`);
+      expect(tokens.filter(token => token.kind === 'text').map(token => source.slice(token.start, token.end))).toEqual(said ? [said, said] : []);
+      expect(tokens.filter(token => token.kind === 'comment')).toHaveLength(text === said ? 0 : 2);
+    }
     const db = parse(doc('task title "Transfer title"', 'end e', 'title --> e'));
     expect(db.getFlows()).toHaveLength(1);
     expect(db.getDiagramTitle()).toBe('');
@@ -433,13 +443,17 @@ describe('the DSL specification', () => {
   const spec = readFileSync(resolve(EXAMPLES, '../docs/dsl-spec.md'), 'utf-8');
 
   it('lists every keyword', () => {
-    const missing = [...Object.keys(KEYWORDS), ...Object.keys(EVENT_TRIGGERS), ...TASK_TYPES, ...ACTIVITY_MARKERS, ...DATA_ROLES].filter(word => !spec.includes(word));
+    const missing = [...Object.keys(KEYWORDS), ...Object.keys(EVENT_TRIGGERS), ...TASK_TYPES, ...ACTIVITY_MARKERS, ...DATA_ROLES].filter(word => !new RegExp('`(?:[\\w-]+:)?' + word + '[`: ]').test(spec));
     expect(missing).toEqual([]);
   });
 
   it('explains every error, warning and piece of advice', () => {
     const codes = ['bpmn-error', 'bpmn-validate', 'bpmn-lint'].flatMap(file =>
       [...readFileSync(resolve(EXAMPLES, `../src/lib/${file}.ts`), 'utf-8').matchAll(/^ {2}\| '([A-Z_]+)'/gm)].map(match => match[1]));
+    for (const file of ['bpmn-plugin', 'bpmn-diagnose']) {
+      codes.push(...[...readFileSync(resolve(EXAMPLES, `../src/lib/${file}.ts`), 'utf-8').matchAll(/code: '([A-Z_]+)'/g)].map(match => match[1]));
+    }
+    expect(codes).toEqual(expect.arrayContaining(['NODE_LIMIT', 'EDGE_LIMIT', 'NO_NODES']));
     expect(codes.length).toBeGreaterThan(30);
     expect(codes.filter(code => !spec.includes(`\`${code}\``))).toEqual([]);
   });

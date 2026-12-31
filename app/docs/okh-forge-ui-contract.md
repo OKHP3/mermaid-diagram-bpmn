@@ -212,7 +212,7 @@ grep 'Alfa+Slab+One' app/index.html
 
 # First-load theme behavior: must default to light
 # Check: useDarkMode() or equivalent reads localStorage and uses dark only if stored
-grep -n 'prefers-color-scheme\|matchMedia' app/src/
+grep -rn 'prefers-color-scheme\|matchMedia' app/src/
 ```
 
 Visual check: open BPMN for Mermaid and Mermaid Theme Builder side by side in a fresh
