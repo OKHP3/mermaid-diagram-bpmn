@@ -16,11 +16,13 @@ pool p1 "Office"
   lane l1 "Clerk"
     start s1 "Start"
     task:user t1 "Check"
+    intermediate:timer i1 "Wait"
     xor g1 "Complete?"
     end e1 "Done"
     end e2 "Returned"
 s1 --> t1
-t1 --> g1
+t1 --> i1
+i1 --> g1
 g1 -->|yes| e1
 g1 ==>|no| e2`;
 
@@ -38,30 +40,43 @@ const frontMatter = (themeVariables: object) =>
 const mermaid = createMermaid();
 type Host = Parameters<typeof bpmnPlugin.render>[2]['theme'];
 let host: Host;
+/** The name of each color that the plugin asked Mermaid for, by what it got. */
+const names = new Map<string, string>();
 beforeAll(async () => {
   mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
   // The plugin as it is, with a look at the colors that Mermaid hands to it.
-  await mermaid.registerPlugins([{ ...bpmnPlugin, render: (model, layout, ctx, writer) => { host = ctx.theme; return bpmnPlugin.render(model, layout, ctx, writer); } }]);
+  await mermaid.registerPlugins([{
+    ...bpmnPlugin,
+    render: (model, layout, ctx, writer) => {
+      host = ctx.theme;
+      const color: Host['color'] = name => {
+        const got = host.color(name);
+        names.set(String(got), name);
+        return got;
+      };
+      const theme = new Proxy(host, { get: (target, key) => {
+        const value = Reflect.get(target, key, target) as unknown;
+        return key === 'color' ? color : typeof value === 'function' ? value.bind(target) as unknown : value;
+      } });
+      return bpmnPlugin.render(model, layout, { ...ctx, theme }, writer);
+    },
+  }]);
 });
 
-const channels = (color: string) => [1, 3, 5].map(at => parseInt(color.slice(at, at + 2), 16));
-const contrast = (one: number[], two: number[]) => {
-  const [light, dark] = [one, two].map(color => color.map(value => value / 255)
-    .map(value => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
-    .reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0)).sort((a, b) => b - a);
-  return (light + 0.05) / (dark + 0.05);
-};
+/** Red, green, blue and alpha from 0 to 255. */
+const channels = (color: string) => [1, 3, 5, 7].map(at => parseInt(color.slice(at, at + 2) || 'ff', 16));
 
 /** Every color that differs by more than rounding from what the plugin draws with in Mermaid. */
 async function differences(source: string) {
-  await mermaid.render('themed', source);
+  names.clear();
+  const { svg } = await mermaid.render('themed', source);
   const theme = themeOf(source)!;
-  const rgb = (name: string) => [...host.rgba(name)!].slice(0, 3);
-  // `outlineOf` in the plugin: the theme's outline where it can be seen, else the plugin's own.
-  const outline = (shared: string, own: string) => rgb(contrast(rgb(shared), rgb('background')) >= 3 ? shared : own);
+  const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
+  const rgb = (name: string) => host.rgba(name)!.map((value, i) => (i < 3 ? value : value * 255));
+  const strokeOf = (selector: string) => rgb(names.get(root.querySelector(selector)!.getAttribute('stroke')!)!);
   const drawn = {
     ...Object.fromEntries((['background', 'mainBkg', 'nodeTextColor', 'textColor', 'lineColor', 'clusterBkg', 'edgeLabelBackground'] as const).map(name => [name, rgb(name)])),
-    nodeBorder: outline('nodeBorder', 'stepBorder'), clusterBorder: outline('clusterBorder', 'poolBorder'),
+    nodeBorder: strokeOf('.bpmn-task'), clusterBorder: strokeOf('.bpmn-pool'), ringColor: strokeOf('.bpmn-event-inner, .bpmn-event-waiting-inner'),
   };
   return Object.entries(drawn).flatMap(([name, wanted]) => {
     const color = theme[name as keyof typeof theme]!;
@@ -72,6 +87,13 @@ async function differences(source: string) {
 describe('the workbench has the colors of Mermaid', () => {
   it.each(Object.entries(PALETTES))('for the palette %s, in each form that Theme Builder writes', async (_name, palette) => {
     for (const write of [directive, frontMatter, neo]) expect(await differences(write(palette))).toEqual([]);
+  });
+
+  it.each([
+    { poolBorder: '#0000ff', stepBorder: '#008000' }, { primaryBorderColor: '#eeeeee', tertiaryBorderColor: '#eeeeee' },
+    { nodeBorder: '#fafafa', clusterBorder: '#fafafa' }, { ...PALETTES['Ocean Depth'], nodeBorder: '#dbeafe' },
+  ])('for outlines that the author writes: %o', async colors => {
+    expect(await differences(directive({ ...PALETTES['Ocean Depth'], ...colors }))).toEqual([]);
   });
 
   it.each(Object.keys(THEMES))('for the theme %s', async theme => {
@@ -108,7 +130,7 @@ describe('themeOf', () => {
     // White text is meant for the shapes. On a white page it would take the pool and its name with it.
     expect(themeOf(directive({ primaryColor: '#1a4f8a', primaryTextColor: '#ffffff' })))
       .toMatchObject({ nodeTextColor: '#ffffff', textColor: '#0f172a' });
-    expect(themeOf(directive({ primaryBorderColor: '#eeeeee', tertiaryBorderColor: '#eeeeee' }))).toMatchObject({ nodeBorder: '#333333', clusterBorder: '#333333' });
+    expect(themeOf(directive({ primaryBorderColor: '#eeeeee', tertiaryBorderColor: '#eeeeee' }))).toMatchObject({ nodeBorder: '#eeeeee', clusterBorder: '#eeeeee' });
     expect(themeOf(directive({ nodeBorder: '#eeeeee' }))?.nodeBorder).toBe('#eeeeee');
     for (const dark of ['navy', 'rgb(10, 20, 30)', 'rgb(10 20 30 / 0.9)', '#102030ff', '#123', 'hsl(210, 50%, 12%)']) {
       expect(themeOf(directive({ mainBkg: dark }))?.nodeTextColor, dark).toBe('#f4f4f4');
@@ -135,7 +157,7 @@ describe('themeOf', () => {
     expect(themeOf(header('dark', { background: '#ffffff' }))).toMatchObject({ mainBkg: '#23254a', nodeTextColor: '#e8e9f7' });
     expect(themeOf(header('dark', { textColor: '#1a4f8a' }))?.nodeTextColor).toBe('#ffffff');
     expect(themeOf(header('neo', { primaryTextColor: '#ffffff' }))?.nodeTextColor).toBe('#0f172a');
-    expect(themeOf(header('default', { textColor: '#ffffff' }))?.clusterBorder).toBe('#0f172a');
+    expect(themeOf(header('default', { textColor: '#ffffff' }))?.clusterBorder).toBe('#000000');
   });
 
   it('leaves out what is commented out, and reads a map over several lines', () => {

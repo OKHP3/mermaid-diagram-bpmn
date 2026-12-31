@@ -50,13 +50,13 @@ jobs:
       - name: Safety and portability release gate
         run: pnpm run check:release-gates -- --output release-gate-report.json
 
-      - name: Upload release gate report on failure
-        if: failure()
+      - name: Keep the release gate report
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7.0.2
         with:
           name: release-gate-report-npm
           path: release-gate-report.json
-          retention-days: 14
+          retention-days: 90
 
       - name: Type-check
         run: pnpm run typecheck

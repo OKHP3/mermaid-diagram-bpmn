@@ -55,14 +55,14 @@ const EVIDENCE_TIERS = [
     id: 'playground-renders',
     claim: 'The playground draws every documented element',
     evidence:
-      '2,020 unit and integration tests in 82 files passed on Linux on December 30, 2026',
+      '2,100 unit and integration tests in 85 files passed on Linux on December 31, 2026',
     tier: 'confirmed',
   },
   {
     id: 'mermaid-integration',
-    claim: 'Mermaid 13 integration (version 0.4.0)',
+    claim: 'Mermaid 13 integration (version 0.4.1)',
     evidence:
-      'Tests against mermaid@13.0.0 passed on December 30, 2026, and so did 38 checks of the packed package in a clean install: browser, Node, script tag, command line and plugin discovery',
+      'Tests against mermaid@13.0.0 passed on December 31, 2026, and so did 38 checks of the packed package in a clean install: browser, Node, script tag, command line and plugin discovery',
     tier: 'supported',
   },
   {
@@ -95,9 +95,9 @@ const EVIDENCE_TIERS = [
   },
   {
     id: 'bundle-size',
-    claim: 'Script-tag and CommonJS builds < 50 kB gzip',
+    claim: 'CommonJS build < 50 kB gzip, script-tag file just over it',
     evidence:
-      'Script-tag file 48.3 kB, index.cjs 47.0 kB, lazy entry 0.6 kB; plugin build on December 30, 2026. index.mjs is 53.6 kB, because it ships with its spaces and line breaks. All gzip',
+      'Script-tag file 50.2 kB, index.cjs 48.9 kB, lazy entry 0.7 kB; plugin build on December 31, 2026. index.mjs is 55.9 kB, because it ships with its spaces and line breaks. All gzip',
     tier: 'supported',
   },
   {

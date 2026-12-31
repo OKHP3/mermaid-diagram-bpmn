@@ -19,6 +19,14 @@ node scripts/run-validation-suite.mjs --pir <pir.yaml> --pns <pns.yaml> [--bpmn 
 
 It exits 0 with no validation errors, 1 with errors, and 2 for bad arguments or a file it cannot read.
 
+While you draw, check only that each answer of a decision leads where the process record sends it:
+
+```bash
+node scripts/compare-answers.mjs --pns <pns.yaml> --bpmn <bpmn.mmd>
+```
+
+It exits 1 when there is an error or a warning, and names every decision that it could not compare.
+
 ## Tests
 
 ```bash

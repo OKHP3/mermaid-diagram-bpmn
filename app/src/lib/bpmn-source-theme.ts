@@ -13,12 +13,15 @@ import type { BpmnThemeOptions } from './bpmn-styles';
 const DRAWN = ['background', 'mainBkg', 'nodeBorder', 'nodeTextColor', 'textColor', 'lineColor', 'clusterBkg', 'clusterBorder'] as const;
 /** What some themes take a drawn color from. */
 const SOURCES = ['primaryColor', 'primaryTextColor', 'primaryBorderColor', 'tertiaryColor', 'tertiaryBorderColor'] as const;
+/** What the plugin lets an author set for process maps alone. */
+const ALONE = ['poolBorder', 'stepBorder'] as const;
 type Drawn = (typeof DRAWN)[number];
 type Source = (typeof SOURCES)[number];
 type Settings = Record<string, unknown>;
 
 export interface SourceTheme extends BpmnThemeOptions {
   nodeTextColor: string;
+  ringColor: string;
   edgeLabelBackground: string;
   /** The page the colors are made for. */
   background: string;
@@ -50,7 +53,7 @@ export const THEMES: Readonly<Record<string, { colors: string; from?: Partial<Re
   'redux-dark': { colors: '#333333 #111113 #ffffff #e0dfdf #cccccc #cccccc #1e1a2e #bdbccc' },
   'redux-dark-color': { colors: '#333333 #111113 #ffffff #e0dfdf #cccccc #cccccc #1e1a2e #bdbccc' },
   dark: { colors: '#13141f #23254a #8a8ff5 #e8e9f7 #e8e9f7 #e8e9f7 #1e1a2e #bdbccc' },
-  'classic-dark': { colors: '#333333 #1f2020 #cccccc #cccccc #cccccc #d3d3d3 #474949 #ffffff' },
+  'classic-dark': { colors: '#333333 #1f2020 #cccccc #cccccc #cccccc #d3d3d3 #474949 #ffffff40' },
   classic: { colors: '#ffffff #ececff #9370db #333333 #333333 #333333 #ffffde #aaaa33' },
   forest: { colors: '#ffffff #cde498 #13540c #000000 #000000 #000000 #cdffb2 #6eaa49' },
   neutral: { colors: '#ffffff #eeeeee #999999 #000000 #000000 #666666 #fcfcfc #707070' },
@@ -86,14 +89,21 @@ function rgbOf(color: string): number[] | undefined {
   }), alpha];
 }
 
-/** `share` of one color and the rest of another. */
+const hexOf = (channels: number[]) => `#${channels.map(value => Math.round(value * 255).toString(16).padStart(2, '0')).join('')}`.replace(/^(#.{6})ff$/, '$1');
+
+/** `share` of one color and the rest of another, as Mermaid mixes them: a clear color counts for less. */
 function mix(one: string, two: string, share: number): string {
   const [a, b] = [rgbOf(one)!, rgbOf(two)!];
-  return `#${[0, 1, 2].map(i => Math.round((a[i] * share + b[i] * (1 - share)) * 255).toString(16).padStart(2, '0')).join('')}`;
+  const [first, second] = [a[3] * share, b[3] * (1 - share)];
+  const alpha = first + second;
+  return hexOf([...[0, 1, 2].map(i => (alpha ? (a[i] * first + b[i] * second) / alpha : 0)), alpha]);
 }
 
 /** A color that lets some of the page through, as it looks there. */
-const over = (color: string, page: string) => mix(color, page, rgbOf(color)![3]);
+function over(color: string, page: string): string {
+  const [a, b] = [rgbOf(color)!, rgbOf(page)!];
+  return hexOf([0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])));
+}
 
 /** WCAG 2.2 contrast of two colors. */
 function contrast(one: string, two: string): number {
@@ -154,12 +164,12 @@ function* settingsIn(source: string): Generator<Settings> {
 /** The colors a diagram asks for, or undefined when it asks for none. */
 export function themeOf(source: string): SourceTheme | undefined {
   let name: unknown;
-  const own: Partial<Record<Drawn | Source | 'edgeLabelBackground', string>> = {};
+  const own: Partial<Record<Drawn | Source | (typeof ALONE)[number] | 'edgeLabelBackground', string>> = {};
   for (const settings of settingsIn(source)) {
     name = settings.theme ?? name;
     const values = settings.themeVariables;
     if (typeof values !== 'object' || values === null) continue;
-    for (const key of [...DRAWN, ...SOURCES, 'edgeLabelBackground'] as const) {
+    for (const key of [...DRAWN, ...SOURCES, ...ALONE, 'edgeLabelBackground'] as const) {
       const value = (values as Settings)[key];
       // The value goes into a stylesheet, and a shared link can carry any text. So it is a color or nothing.
       if (typeof value === 'string' && rgbOf(value.trim())) own[key] = value.trim();
@@ -182,20 +192,21 @@ export function themeOf(source: string): SourceTheme | undefined {
   const paper = over(mainBkg, background);
   const inside = mainBkg === theme.mainBkg && label === theme.textColor ? theme.nodeTextColor : clearerOn(paper, label, background);
   const nodeTextColor = own.nodeTextColor ?? (contrast(paper, inside) >= 4.5 ? inside : clearerOn(paper, EXPORT_THEME.textColor, '#ffffff'));
-  /** A faint outline gives way to a mix with the text color, or to the text color, as in the plugin. */
-  const outline = (color: string) => {
-    const mixed = mix(color, textColor, 0.5);
-    return [color, mixed].find((ink, i) => contrast(background, ink) >= [3, 4.5][i]) ?? seen(textColor, 3);
-  };
+  /** The first color that is easy to see on `ground`, else black or white, as in the plugin. Its limit has a little to spare. */
+  const clear = (ground: string, ...inks: string[]) =>
+    inks.find(ink => contrast(ground, over(ink, ground)) >= 3.05) ?? clearerOn(ground, '#000000', '#ffffff');
+  /** A faint outline of the theme gives way to a mix with the text color, or to the text color. */
+  const outline = (color: string) => clear(background, color, mix(color, textColor, 0.5), textColor);
   const shadeOf = (color: string | undefined) => (color && shade ? mix(color, ...shade) : undefined);
-  const nodeBorder = own.nodeBorder ?? outline(given('nodeBorder') ?? shadeOf(own.primaryColor) ?? theme.nodeBorder);
+  const nodeBorder = own.stepBorder ?? own.nodeBorder ?? given('nodeBorder') ?? outline(shadeOf(own.primaryColor) ?? theme.nodeBorder);
   /** Names of pools and labels on connectors have the color of text on the page, so what is behind them has to suit it. */
   const ground = (color: string) => (own.textColor || contrast(over(color, background), textColor) >= 4.5 ? color : background);
   return {
     background, mainBkg, textColor, nodeTextColor, nodeBorder,
+    ringColor: clear(paper, nodeBorder, nodeTextColor),
     lineColor: own.lineColor ?? seen(theme.lineColor, 3),
     clusterBkg: ground(own.clusterBkg ?? given('clusterBkg') ?? (own.background || own.primaryColor ? background : theme.clusterBkg)),
-    clusterBorder: own.clusterBorder ?? outline(given('clusterBorder') ?? shadeOf(own.tertiaryColor) ?? theme.clusterBorder),
+    clusterBorder: own.poolBorder ?? own.clusterBorder ?? given('clusterBorder') ?? outline(shadeOf(own.tertiaryColor) ?? theme.clusterBorder),
     edgeLabelBackground: ground(own.edgeLabelBackground ?? background),
     // The plugin draws the end event in the color of the other outlines.
     primaryColor: nodeBorder,

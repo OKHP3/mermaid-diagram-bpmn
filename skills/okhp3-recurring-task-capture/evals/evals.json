@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "skill_name": "okhp3-recurring-task-capture",
-  "skill_version": "1.1.0",
+  "skill_version": "1.1.1",
   "status": "design-ready",
   "cases": [
     {
@@ -12,7 +12,7 @@
       "expectations": [
         "Classifies the pattern as ready (step 2), not 'developing taste', because the user states the same steps recurred across all three occurrences",
         "Produces a SKILL.md skeleton, not a docs/BACKLOG.md entry, per references/skeleton-conventions.md",
-        "Skeleton frontmatter includes name, description with an explicit trigger phrase and a 'Do not use for' boundary, license, and a metadata block with in_scope/out_of_scope/produces",
+        "Skeleton frontmatter includes name, description with an explicit trigger phrase and a 'Do not use for' boundary, license, and a metadata block with in_scope/out_of_scope/produces, plus bp_skill_version where the target repository's validator requires it",
         "Skeleton version is 0.1.0 and carries no status field implying it has already been reviewed or validated"
       ]
     },

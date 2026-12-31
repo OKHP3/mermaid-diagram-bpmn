@@ -19,6 +19,8 @@ export interface BpmnThemeOptions {
   textColor: string;
   /** Text and markers inside a shape. Defaults to `textColor`. */
   nodeTextColor?: string;
+  /** The inner ring of an intermediate event. Defaults to `nodeBorder`. */
+  ringColor?: string;
   /** The ground behind a label on a connector. Defaults to `mainBkg`. */
   edgeLabelBackground?: string;
   primaryColor: string;
@@ -36,7 +38,8 @@ export function getStyles(options: BpmnThemeOptions): string {
   };
   const rules = Object.entries(PAINT).map(([name, paint]) => {
     const declarations = [`fill: ${inks[paint.fill ?? 'none']}`];
-    if (paint.stroke) declarations.push(`stroke: ${inks[paint.stroke]}`, `stroke-width: ${paint.width ?? 1}`);
+    const ring = /^bpmn-event-(waiting-)?inner$/.test(name) && options.ringColor;
+    if (paint.stroke) declarations.push(`stroke: ${ring || inks[paint.stroke]}`, `stroke-width: ${paint.width ?? 1}`);
     if (paint.dash) declarations.push(`stroke-dasharray: ${paint.dash}`);
     if (paint.round) declarations.push('stroke-linecap: round', 'stroke-linejoin: round');
     if (paint.hit) declarations.push('pointer-events: all');

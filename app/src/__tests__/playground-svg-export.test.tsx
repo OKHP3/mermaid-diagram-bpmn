@@ -238,7 +238,7 @@ describe("Playground — SVG export download", () => {
     });
     fireEvent.click(screen.getByTestId("button-export-svg"));
     const text = await capturedBlob!.text();
-    expect(text).toContain(".bpmn-task { fill: #ffcc00; stroke: #333333");
+    expect(text).toContain(".bpmn-task { fill: #ffcc00; stroke: #868178");
     expect(text).not.toContain("var(--card)");
     expect(text).toMatch(/<rect[^>]* fill="#f4f4f4"/);
   });
