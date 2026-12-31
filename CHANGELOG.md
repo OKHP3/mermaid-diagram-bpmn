@@ -80,6 +80,13 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   no longer earns points as an answer, a draft SOP no longer calls itself version 1.0, and BABOK section numbers match
   the BABOK Guide.
 
+### Fixed
+
+- **The Workbench draws in a diagram's own colors.** It ignored `theme` and `themeVariables`, so a header from Mermaid
+  Theme Builder changed the drawing in Mermaid and nothing in the Workbench. The preview and the SVG download now use the
+  theme and its colors, from front matter or an `%%{init}%%` line, on the page color they are made for. A test compares
+  Mermaid 13's built-in themes and two Theme Builder palettes with Mermaid itself. Fonts are still read by Mermaid only.
+
 ---
 
 ## [0.4.1] - 2026-12-31

@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } fr
 import { BpmnRenderer } from "@/lib/bpmn-renderer";
 import { BPMN_EXAMPLES, DEFAULT_EXAMPLE_ID } from "@/lib/bpmn-examples";
 import { EXPORT_THEME, getStyles } from "@/lib/bpmn-styles";
+import { themeOf } from "@/lib/bpmn-source-theme";
 import {
   AlertCircle,
   TriangleAlert,
@@ -621,7 +622,7 @@ export default function Playground({ processSession }: { processSession?: { sour
 
     // Export a copy so the live renderer remains bound to its CSS-variable theme.
     // Vector editors do not resolve those variables, so replace all SVG styles
-    // with a concrete light-palette theme before serializing.
+    // with the diagram's own colors or a concrete light palette before serializing.
     const exportSvg = svgEl.cloneNode(true) as SVGSVGElement;
     exportSvg.querySelectorAll("style, .bpmn-fold-control, .bpmn-fold-ring").forEach(element => element.remove());
     // Nothing opens in a file, so nothing in it is a button.
@@ -636,8 +637,16 @@ export default function Playground({ processSession }: { processSession?: { sour
       exportSvg.insertBefore(defs, exportSvg.firstChild);
     }
     const style = document.createElementNS(svgNamespace, "style");
-    style.textContent = getStyles(EXPORT_THEME);
+    const theme = themeOf(drawn ?? source);
+    style.textContent = getStyles({ ...EXPORT_THEME, ...theme });
     defs.insertBefore(style, defs.firstChild);
+    if (theme) {
+      // Not every viewer paints the root's CSS background, and light text needs its dark page.
+      const paper = document.createElementNS(svgNamespace, "rect");
+      const [x, y, width, height] = (exportSvg.getAttribute("viewBox") ?? "0 0 100% 100%").split(" ");
+      Object.entries({ x, y, width, height, fill: theme.background }).forEach(([name, value]) => paper.setAttribute(name, value));
+      defs.after(paper);
+    }
 
     const serializer = new XMLSerializer();
     const svgStr = serializer.serializeToString(exportSvg);
@@ -1244,7 +1253,7 @@ export default function Playground({ processSession }: { processSession?: { sour
 
             {/* Affordance hint — always visible; closes TD-016 */}
             <div
-              className="absolute bottom-2 right-3 text-xs text-muted-foreground font-mono pointer-events-none select-none"
+              className="absolute bottom-2 right-3 text-xs text-muted-foreground font-mono pointer-events-none select-none rounded bg-card/90 px-1.5"
               data-testid="canvas-hint"
             >
               {pages.length > 0 && "+ and − boxes open and close · "}scroll to zoom · drag or touch to pan · +/− keys
