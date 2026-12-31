@@ -206,7 +206,7 @@ The seminal SAP/academic vision paper coining "Large Process Models" (LPMs) — 
 ### 2.4 Implications for bpmn-beta
 
 - "AI-friendly BPMN DSL" is a defensible positioning angle, anchored in arXiv 2507.11356 (Brissard, Cuppens, Zouaq, Polytechnique Montréal).
-- The honest claim is **not** "BPMN for Mermaid is the best LLM target for process modeling" (no benchmark exists yet for it) but rather "Mermaid is empirically the best LLM target for process modeling among nine evaluated representations in the PMo Dataset; bpmn-beta extends that strength into native BPMN semantics."
+- The honest claim is **not** "BPMN for Mermaid is the best LLM target for process modeling" (no benchmark exists yet for it) but rather "Among nine representations in the PMo Dataset, Mermaid had the highest average over six criteria (4.00 of 5). It was not first at everything: when models generated the diagrams, BPMN text (0.54) and JSON branches (0.53) scored above it (0.48)." The study did not test this project's syntax. (Corrected 2026-12-31. An earlier version called Mermaid "empirically the best LLM target".)
 - A future contribution could be a BPMN-flavoured analogue of MermaidSeqBench.
 
 ---
@@ -336,7 +336,7 @@ The defensible strategic move is to ship the external plugin, document the synta
 | **Developers writing technical documentation** | Already use Mermaid; want to document workflows in PR-reviewable text without leaving the repo | Large — every team that uses Mermaid for sequence/flowchart diagrams is a candidate |
 | **Technical writers and platform-engineering docs teams** | Mintlify, ReadMe, Docusaurus, GitBook all support Mermaid; BPMN is requested in those communities (cf. Issue #2623) | Medium — the docs-as-code crowd |
 | **Process analysts who already work in Notion / Obsidian** | Issue #2623 was literally filed because Mermaid renders in Notion and the requester wanted BPMN there. This is the canonical use case. | Niche but well-defined — the "lightweight BPMN" crowd |
-| **AI tool builders (MCP servers, agentic frameworks)** | Need a structured text format LLMs can reliably emit/consume for process diagrams; arXiv 2507.11356 identifies Mermaid as the empirically best target across six PMo criteria | Growing fast — likely the most strategic segment for the next 12–24 months |
+| **AI tool builders (MCP servers, agentic frameworks)** | Need a structured text format LLMs can reliably emit/consume for process diagrams; arXiv 2507.11356 gives Mermaid the highest average across six PMo criteria (4.00 of 5), though not the top score for generated models | Growing fast — likely the most strategic segment for the next 12–24 months |
 | **Enterprise architects (Visio/Signavio/Lucidchart users)** | Probably not — they need the heavy modelers' governance and execution features | Out of scope |
 | **BPM execution engine developers (Camunda, Flowable, Zeebe users)** | Probably not — they need executable BPMN XML | Out of scope |
 

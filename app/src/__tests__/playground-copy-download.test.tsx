@@ -220,6 +220,13 @@ describe("Playground — copy the drawing as text", () => {
     expect(screen.getByTestId("button-copy-drawing").textContent).toBe("Failed");
   });
 
+  it("says so when a share link cannot be copied", async () => {
+    stubClipboardFailure();
+    render(<Playground />);
+    await clickAndFlush("button-share-url");
+    expect(screen.getByTestId("button-share-url").textContent).toBe("Failed");
+  });
+
   it("is off while the source has errors", () => {
     render(<Playground />);
     fireEvent.change(screen.getByTestId("textarea-bpmn-source"), { target: { value: "process-map\ntaks t" } });
