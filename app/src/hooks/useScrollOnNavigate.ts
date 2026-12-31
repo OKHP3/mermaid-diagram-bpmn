@@ -4,6 +4,9 @@ import { usePathname, useLocationProperty } from "wouter/use-browser-location";
 /** How long a page that is still loading may take to show the place that a link names. */
 const WAIT_MS = 3000;
 
+/** The header stays on top of the page, so the place has to stop below it. */
+const HEADER_MARGIN = "72px";
+
 /** The element that `#some-id` names, if the page has it yet. */
 function placeOf(hash: string): HTMLElement | null {
   try {
@@ -46,8 +49,10 @@ export function useScrollOnNavigate(): void {
     }
     const show = () => {
       const place = placeOf(hash);
-      place?.scrollIntoView();
-      return place !== null;
+      if (!place) return false;
+      if (!parseFloat(getComputedStyle(place).scrollMarginTop)) place.style.scrollMarginTop = HEADER_MARGIN;
+      place.scrollIntoView();
+      return true;
     };
     if (show()) return;
     if (newPage && !first) window.scrollTo(0, 0);
