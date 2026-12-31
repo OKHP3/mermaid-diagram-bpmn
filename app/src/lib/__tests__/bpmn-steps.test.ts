@@ -54,9 +54,9 @@ function lost(db: BpmnDb, options: FoldOptions, written: WrittenSteps): string[]
     if (flow.label && !textOf(from.step.parts).toLowerCase().includes(flow.label.replace(/\s+/g, ' ').trim().toLowerCase().replace(/:$/, ''))) missing.push(`label of ${flow.source} to ${flow.target}`);
   }
   for (const flow of shown.getFlows().filter(({ kind }) => kind === 'message')) {
-    for (const [id, word] of [[flow.source, 'Message to'], [flow.target, 'Message from']]) {
+    for (const [id, word] of [[flow.source, /message (goes )?to /i], [flow.target, /message (comes )?from /i]] as const) {
       const step = found.get(id)?.step;
-      if (nodes.has(id) && !(step && textOf(step.parts).includes(word))) missing.push(`message ${flow.source} to ${flow.target}`);
+      if (nodes.has(id) && !(step && word.test(textOf(step.parts)))) missing.push(`message ${flow.source} to ${flow.target}`);
     }
   }
   // Every mention is of a step that is there, under the number it has.
@@ -85,6 +85,7 @@ describe('the hard cases', () => {
   it('employee onboarding: both ways out of the check, then two jobs at once', () => {
     expect(stepsText(bpmnSteps(example('07-employee-onboarding')))).toBe(`Employee Onboarding
 HR initiates onboarding and runs a background check. If the check passes, IT and HR complete setup tasks in parallel. The hiring manager confirms the new hire is ready to start.
+Read from top to bottom. When a step doesn't say where to go, go on to the next one.
 
 HR:
 1. Start: Onboarding Initiated.
@@ -176,14 +177,17 @@ describe('wording', () => {
   it('writes messages at both ends, repeated work and how to undo a step', () => {
     const text = stepsText(bpmnSteps(example('14-refund-agent')));
     for (const line of [
-      '1. Start, when a message arrives: Refund Requested. Message from Customer: request.',
+      '1. Start, when a message arrives: Refund Requested. The message comes from Customer: request.',
       '3. Check Item Against Policy. Do this once for each item, all at the same time.',
       '9. Pay Refund. To undo it: step 12.',
       '12. If step 9 has to be undone, do step 13.',
-      '13. Take Refund Back. Only to undo step 9.',
+      '13. Take Refund Back. Only to undo step 9. This path ends.',
       'Customer takes part. Its own steps are not shown.',
     ]) expect(text).toContain(line);
-    expect(stepsText(bpmnSteps(example('03-pool-lane')))).toContain('5. Send PO. Message to Supplier (step 8).');
+    expect(stepsText(bpmnSteps(example('03-pool-lane')))).toContain('5. Send PO. Sends a message to Supplier (step 8).');
+    // Messages that differ only in the step at the other end are one sentence, and a start named "Start" is told once.
+    expect(lines(example('06-vendor-collaboration'))).toContain('4. Receive Vendor Response. Gets a message from Vendor (step 11 or step 12).');
+    expect(lines(example('01-linear'))[0]).toBe('1. Start.');
   });
 
   it('writes inclusive and complex gateways, jumps and conditions on a task', () => {
@@ -239,5 +243,8 @@ describe('nothing is lost', () => {
   it('says what is wrong with a text that has errors', () => {
     expect(() => bpmnSteps('process-map\ntaks t1 "Check"')).toThrow('Line 2: "taks" is not a process-map keyword. Did you mean task?');
     expect(stepsText(bpmnSteps('process-map'))).toBe('Process steps');
+    // How to read the steps is said only where one of them is silent.
+    expect(bpmnSteps('process-map\ntask a "A"\ntask b "B"\na --> b').about).toContain('go on to the next one');
+    expect(bpmnSteps('process-map\ntask a "A"').about).toBeUndefined();
   });
 });
