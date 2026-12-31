@@ -229,12 +229,13 @@ function outlineOf(ctx: Context, shared: string, base: string, own: string): str
   }
   // The live rule can still measure the page, and a drawing without variables keeps what the author sees elsewhere.
   if (!isKnown(theme, 'background')) return theme.cssVariables ? own : `${own}Kept`;
-  if (theme.cssVariables && !(isKnown(theme, shared) && isKnown(theme, 'textColor'))) return own;
+  // The rule ends in black or white too, and follows the CSS of the page. It needs a page to measure.
+  const measurable = (theme.rgba('background')?.[3] ?? 0) === 1;
+  if (measurable && theme.cssVariables && !(isKnown(theme, shared) && isKnown(theme, 'textColor'))) return own;
   const page = pageOf(theme);
   const first = ['Kept', 'Mixed', 'Text'].find(name => isClear(theme.rgba(`${own}${name}`), page));
   if (first) return `${own}${first}`;
-  // The rule ends in black or white too, and follows the CSS of the page. It needs a page to measure.
-  if ((theme.rgba('background')?.[3] ?? 0) === 1) return own;
+  if (measurable) return own;
   return `${own}${luminance(page) > 0.179 ? 'Black' : 'White'}`;
 }
 
@@ -244,7 +245,7 @@ function outlineOf(ctx: Context, shared: string, base: string, own: string): str
  */
 function ringOf({ theme }: Context, border: string): string {
   if (theme.autoDeclarations()) return border === 'stepBorder' || theme.authorColor?.(border) || theme.authorColor?.('mainBkg') ? 'stepRing' : border;
-  if (!isKnown(theme, 'mainBkg')) return theme.cssVariables ? 'stepRing' : border;
+  if (!isKnown(theme, 'mainBkg') || !isKnown(theme, border)) return theme.cssVariables ? 'stepRing' : border;
   const fill = over(theme.rgba('mainBkg') ?? [255, 255, 255, 0], pageOf(theme));
   // `stepBorder` itself is a live rule, whose color in the page can differ from the one measured here.
   return [border === 'stepBorder' ? 'stepRing' : border, 'nodeTextColor'].find(name => isClear(theme.rgba(name), fill)) ?? (luminance(fill) > 0.179 ? 'stepRingBlack' : 'stepRingWhite');

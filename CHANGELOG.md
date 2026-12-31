@@ -22,8 +22,9 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **Outlines are easy to see in every Mermaid theme.** Pools and lanes took `clusterBorder`, which many themes keep faint:
   nine of the 13 themes were under 3:1 against the page. Step borders were under it in `base` and `neutral`. Now a faint
   outline gets the first color that has 3:1: its own mixed with the text color, the text color, or black or white. This
-  also covers your own palettes and a transparent background. An outline that was easy to see keeps its
-  color, except under `auto` when you set a background.
+  also covers your own palettes and a transparent background. An outline that was easy to see keeps its color,
+  except under `auto` when you set a background, and next to colors that Mermaid cannot compute, such as `oklch()`.
+  There the limit is 4.5:1.
 - **A border color you set is drawn as written**: `clusterBorder`, `nodeBorder`, or the `primaryBorderColor` and
   `tertiaryBorderColor` they come from in themes such as `base`. The new `poolBorder` and `stepBorder` change process
   maps alone.

@@ -400,8 +400,19 @@ describe('Mermaid external host theme variables', () => {
         expect(svg).toMatch(/class="bpmn-lane"[^>]* stroke="var\(--_pmpb\)"/);
         expect(svg).toMatch(/class="bpmn-task"[^>]* stroke="var\(--_pmsb\)"/);
       }
-      const box = { theme: 'base', themeVariables: { primaryColor: 'oklch(0.3 0.1 260)', primaryTextColor: '#ffffff' } } as const;
-      expect((await host.render('oklch-box', LANE, { config: box })).svg).toMatch(/class="bpmn-event-inner"[^>]* stroke="var\(--_pmr\)"/);
+      // The rule cannot measure a page that shows through.
+      for (const theme of ['base', 'neo', 'redux', 'forest']) {
+        const themeVariables = { background: 'transparent', textColor: 'oklch(0.25 0.03 260)', primaryTextColor: 'oklch(0.25 0.03 260)' };
+        expect((await host.render('oklch-open', LANE, { config: { theme, themeVariables } })).svg).not.toMatch(/stroke="var\(--_pm[ps]b\)"/);
+      }
+      for (const [theme, border] of [['default', 'oklch(0.9 0.05 260)'], ['forest', 'oklch(0.75 0.12 130)']]) {
+        const { svg } = await host.render('oklch-border', LANE, { config: { theme, themeVariables: { stepBorder: border } } });
+        expect(svg).toMatch(/class="bpmn-event-inner"[^>]* stroke="var\(--_pmr\)"/);
+      }
+      for (const border of [{}, { primaryBorderColor: '#1e293b' }]) {
+        const box = { theme: 'base', themeVariables: { primaryColor: 'oklch(0.3 0.1 260)', primaryTextColor: '#ffffff', ...border } } as const;
+        expect((await host.render('oklch-box', LANE, { config: box })).svg).toMatch(/class="bpmn-event-inner"[^>]* stroke="var\(--_pmr\)"/);
+      }
     });
 
     it('show the ring of a non-interrupting event on a dark box', async () => {
@@ -409,6 +420,11 @@ describe('Mermaid external host theme variables', () => {
       const source = 'process-map\nstart s\ntask t "Check"\nboundary:timer b "Late" on t non-interrupting\nend e\ns --> t --> e\nb --> e';
       const { svg } = await host.render('waiting', source, { config: { theme: 'base', themeVariables: { background: '#ffffff', primaryColor: '#1e3a8a', primaryTextColor: '#ffffff' } } });
       expect(svg).toMatch(/class="bpmn-event-waiting-inner"[^>]* stroke="#ffffff"/);
+      // Where the border and the text are both faint on the box, black or white is left.
+      for (const [background, box, faint, ring] of [['#000000', '#eeeeee', '#dddddd', '#000000'], ['#ffffff', '#333333', '#222222', '#ffffff']]) {
+        const { svg } = await host.render('faint', source, { config: { theme: 'base', themeVariables: { background, mainBkg: box, nodeBorder: faint, nodeTextColor: faint } } });
+        expect(svg).toMatch(new RegExp(`class="bpmn-event-waiting-inner"[^>]* stroke="${ring}"`));
+      }
     });
 
     describe('with the theme auto', () => {
@@ -440,6 +456,9 @@ describe('Mermaid external host theme variables', () => {
         expect((await palettes('bpmn-event-inner', { mainBkg: '#1e3a8a' })).alias).toBe('--_pmr');
         expect((await palettes('bpmn-task', { primaryBorderColor: '#eeeeee' })).alias).toBe('--_pmsb1');
         expect((await palettes('bpmn-event-inner', { primaryBorderColor: '#eeeeee' })).alias).toBe('--_pmr');
+        // Three limits choose between four colors: the border, the text in the box, black and white.
+        const ring = await palettes('bpmn-event-inner', { mainBkg: '#374151' });
+        for (const value of ring.values) expect(value.match(/\*1e9/g)).toHaveLength(3);
       });
     });
 
