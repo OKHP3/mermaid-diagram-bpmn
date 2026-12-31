@@ -15,7 +15,7 @@ This repository contains three related assets:
 
 2. **A playground app**: a live workbench, the DSL reference, worked examples, and the Agent Skills browser. Deployed at [okhp3.github.io/mermaid-diagram-bpmn](https://okhp3.github.io/mermaid-diagram-bpmn/).
 
-3. **BP-SKILL v0.3**: a 15-skill Business Process Agent Skill Suite packaged in the Agent Skills open standard. The repository also carries five supplemental packages outside the 15-skill pipeline. `process-map` is the visual output layer of a broader business process documentation methodology.
+3. **BP-SKILL v0.4**: a 15-skill Business Process Agent Skill Suite packaged in the Agent Skills open standard. The repository also carries five supplemental packages outside the 15-skill pipeline. `process-map` is the visual output layer of a broader business process documentation methodology.
 
 ---
 

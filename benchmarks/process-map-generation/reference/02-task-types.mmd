@@ -1,0 +1,10 @@
+process-map
+accTitle: Task types
+accDescr: Reference answer for the generation benchmark, prompt 02.
+
+start:message s1 "Order received"
+task:service t1 "Reserve stock"
+task:user t2 "Confirm delivery date"
+task:send t3 "Send confirmation"
+end e1 "Order confirmed"
+s1 --> t1 --> t2 --> t3 --> e1

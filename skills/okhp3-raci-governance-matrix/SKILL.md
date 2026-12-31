@@ -4,7 +4,7 @@ description: "Generate and validate a RACI matrix and governance responsibility 
 license: "MIT"
 compatibility: "Reviewing and presenting the matrix needs no special runtime. scripts/generate-raci.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, build the RACI and governance tables by hand from PNS roles_and_raci and business_rules using references/raci-design-rules.md and say so in your output rather than presenting the result as machine-derived."
 metadata:
-  bp_skill_version: 0.3.0
+  bp_skill_version: 0.4.0
   status: "core"
   version: "0.4.1"
   origin: "OKHP3/mermaid-diagram-bpmn"

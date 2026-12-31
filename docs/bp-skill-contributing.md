@@ -33,7 +33,7 @@ These fields go under `metadata`. Each value is a string, because the spec defin
 
 | Field | Format | Checked by `skill:validate` |
 |---|---|---|
-| `bp_skill_version` | The suite version the skill targets, e.g. `"0.3.0"` | Yes, must be present |
+| `bp_skill_version` | The suite version the skill targets, e.g. `"0.4.0"` | Yes, must be present |
 | `produces` | Comma-separated artifact names, e.g. `pir.yaml, scope-statement.md` | Yes, must be present |
 | `consumes` | Comma-separated artifact and context file names | Yes, when `depends_on` is set |
 | `depends_on` | Skill IDs that should finish first, or `""` | No |
@@ -77,6 +77,7 @@ The validator checks, for each skill:
 7. JSON assets parse
 8. Scripts don't import React or use the DOM, and the skill's validator passes on its first canonical example
 9. No employer name appears, and no overclaim appears outside a denial
+10. Each of the 15 core skills has these sections, with text in them: Purpose, When to use this skill, When NOT to use this skill, Handoff Instruction, Execution contract, References, Scripts
 
 It also checks the frontmatter of the nine files in `context/`. Copyrighted standards text has [its own check](#standards-licensing-constraint).
 
@@ -91,10 +92,10 @@ Two kinds of check cover a skill. They answer different questions.
 | | Skill tests | Eval suites |
 |---|---|---|
 | Where | `skills/<skill-id>/tests/*.test.mjs` | `evals/<category>/` |
-| Question | Does this package work as its `SKILL.md` says? | Does a validator accept good records and refuse poor ones? |
-| Organized by | Skill | Quality rule, such as control coverage |
+| Question | Does this package work as its `SKILL.md` says? | Does a script accept good input and name what is wrong with poor input? |
+| Organized by | Skill | Quality rule, such as control coverage. One suite covers whole skills |
 | Run | `pnpm run skill:test` | `pnpm run eval:run` |
-| Needed for | Every new skill, and every change to a script | A new or changed quality rule |
+| Needed for | Every new skill, and every change to a script | A new or changed quality rule, and each core skill |
 
 Neither one measures how well an agent writes when it uses the skill. No automated check here does. If you tried the skill on a real task, say so in the pull request, with what you gave it and what came back.
 
@@ -113,8 +114,9 @@ Each directory in `evals/` is one category. It holds a `manifest.json`, a `rubri
 | `role-consistency` | V2, V3 | `validatePns` |
 | `control-coverage` | V7 | `validatePns`, with V7 warnings counted as failures |
 | `bpmn-traceability` | Trace comments | the built-in `bpmn-trace` check |
+| `skill-outputs` | One script of each core skill | the script itself, see below |
 
-This is a complete manifest:
+This is a complete manifest for a quality rule:
 
 ```json
 {
@@ -141,6 +143,32 @@ This is a complete manifest:
 A fixture is an ordinary record or diagram, with no extra front matter. Give each category at least one `pass` and one `fail` fixture, and break one thing in each `fail` fixture, so that the failure proves the rule you meant. Use an invented process.
 
 To add a fixture, put the file beside the manifest and list it there. A file that isn't listed doesn't run. Then run `pnpm run eval:run`. CI runs it too.
+
+### A case for each core skill
+
+The category for whole skills is [`evals/skill-outputs`](../evals/skill-outputs/rubric.md). Each of the 15 core skills has at
+least two entries in its manifest:
+
+- **pass:** a complete input. The skill's own script accepts it, and what it writes is complete enough.
+- **fail:** the same input with one thing wrong. The script has to report that thing. `finding` holds words from the message,
+  so an unrelated complaint doesn't count.
+
+```json
+{
+  "file": "measures: a KPI without a formula",
+  "skill": "okhp3-process-measures-controls",
+  "script": "generate-measures-register.mjs",
+  "fn": "generateMeasuresRegister",
+  "inputs": [{ "file": "skills/okhp3-process-narrative-authoring/assets/fixtures/pns-example.yaml", "set": { "kpis.0.formula": "" } }],
+  "expected": "fail",
+  "finding": "has no formula"
+}
+```
+
+`set` replaces fields of the file for this case, and `null` removes one. `pnpm run eval:test` fails when a core skill lacks a
+pass or a fail case, or rules for the [completeness of its output](output-completeness.md).
+
+These cases check the scripts. They don't check what an agent writes when it follows the `SKILL.md`.
 
 ---
 

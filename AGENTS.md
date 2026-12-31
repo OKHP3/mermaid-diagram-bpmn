@@ -73,7 +73,7 @@ Mermaid 13. Version 0.1.1 uses the earlier Mermaid API and fails on Mermaid 13.
   a pinned CDN host with the locally built module. Version 0.1.1 uses the
   legacy API. Check `docs/mermaid-compatibility.md` before making
   compatibility or publication claims.
-- The 15 source skills and five evaluation suites are present. Generated skill
+- The 15 source skills and six evaluation suites are present. Generated skill
   and context copies are present under `app/public/`.
 - The application is intended to be static and browser-only. GitHub Pages is
   deployed by `.github/workflows/deploy-gh-pages.yml`.
@@ -135,7 +135,8 @@ scripts/                     root validation and packaging scripts package
   src/parse-yaml-minimal.mjs shared YAML helper used by root scripts
 skills/                      15 core BP-SKILL packages plus supplemental ones
 context/                     nine source variable-layer templates
-evals/                       five evaluation suites
+evals/                       six evaluation suites; skill-outputs covers all 15 core skills
+benchmarks/                  prompts and method for language models that write process-map
 docs/                        repository-level documentation
 lib/bpmn-plugin/             the npm package, built from app/src/lib/
 fixtures/plugin-smoke/       clean-install consumer of the packed plugin
@@ -259,6 +260,9 @@ pnpm run skill:plugin:check
 pnpm run skill:plugin:test
 pnpm run check:standards-licensing
 pnpm run check:standards-licensing:test
+pnpm run eval:test
+pnpm run score:outputs <file or folder>
+pnpm run benchmark:score <answers folder>
 pnpm run technology:check
 pnpm run technology:test
 pnpm run vendor:update

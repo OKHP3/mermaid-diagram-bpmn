@@ -4,7 +4,7 @@ description: "Author and validate a Process Narrative Specification (PNS) from a
 license: "MIT"
 compatibility: "Drafting and reviewing the narrative needs no special runtime. scripts/validate-pns.mjs and scripts/score-pns-quality.mjs need a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If they cannot run, check the V1–V7 rules and the weighted score by hand against references/pns-schema.md and say so in your output rather than presenting the PNS as machine-validated."
 metadata:
-  bp_skill_version: 0.3.0
+  bp_skill_version: 0.4.0
   status: "core"
   version: "0.6.0"
   origin: "OKHP3/mermaid-diagram-bpmn"

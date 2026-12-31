@@ -1,3 +1,5 @@
+import { DependencyFlowDiagram } from "@/components/skills/DependencyFlowDiagram";
+
 type Status = "planned" | "prototype" | "in-progress";
 
 interface Module {
@@ -98,7 +100,7 @@ const MODULES: Module[] = [
     file: "bpmn-plugin.ts",
     responsibility: "Support accTitle and accDescr. Name the diagram and its elements.",
     status: "in-progress",
-    notes: "SVG title and desc, aria-labelledby, role=img, and a label on each item. No screen reader study yet."
+    notes: "SVG title and desc, aria-labelledby, and a label on each item. Colors, names and text spacing are measured in every theme. No screen reader study yet."
   },
   {
     name: "Examples",
@@ -236,6 +238,19 @@ export default function Architecture() {
           </pre>
         </div>
       </div>
+
+      {/* Skill dependencies */}
+      <section className="mt-12" aria-labelledby="skill-dependencies">
+        <h2 id="skill-dependencies" className="text-base font-semibold text-foreground mb-2">
+          How the 15 process skills depend on each other
+        </h2>
+        <p className="text-xs text-muted-foreground mb-4 max-w-2xl leading-relaxed">
+          The skill suite is separate from the diagram code. An arrow runs from a skill to one that needs its result, as
+          the <code className="font-mono bg-muted px-1 py-0.5 rounded">depends_on</code> field of each SKILL.md says.
+          Select a skill to open its page.
+        </p>
+        <DependencyFlowDiagram />
+      </section>
 
       {/* Integration note */}
       <div className="mt-8 p-5 rounded-lg border border-border bg-card">

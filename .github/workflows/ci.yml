@@ -113,7 +113,7 @@ jobs:
       - name: Test the skill plugin builder
         run: pnpm run skill:plugin:test
 
-      - name: Run the five evaluation suites
+      - name: Run the six evaluation suites
         run: pnpm run eval:run
 
       - name: Test the process folder scaffold
@@ -130,6 +130,9 @@ jobs:
 
       - name: Test skill:validate failure-mode detection (exits 1 on bad frontmatter)
         run: pnpm run skill:validate:test
+
+      - name: Skill evaluations, output completeness and generation benchmark
+        run: pnpm run eval:test
 
       - name: Check that no restricted name, abbreviation or color is in the repository
         run: pnpm run check:scope
@@ -178,6 +181,9 @@ jobs:
         env:
           VERSION_STATUS_GITHUB_ANNOTATIONS: "true"
         run: pnpm run check:version-status
+
+      - name: Test release-status failure detection
+        run: pnpm run check:version-status:test
 
       - name: Check Mermaid DFKI #7699 source drift
         env:

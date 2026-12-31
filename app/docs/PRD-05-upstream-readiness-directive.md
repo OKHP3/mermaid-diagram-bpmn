@@ -101,12 +101,20 @@ Small, cheap, and it's the discipline this whole project has been earning back s
 
 ### Phase C — Public-readiness quality gates (`version-checklist.md` V0.8)
 
+**Status 2026-12-31:** two of four are done. The automated part of the [accessibility audit](../../docs/diagram-accessibility-audit-2026-12-31.md)
+is written and runs in CI, and a session with a screen reader is still open. The [language model benchmark](../../benchmarks/process-map-generation/README.md) has its prompts, method
+and scoring, and still has to be run on ChatGPT, Claude and Gemini.
+
 - Publish the full BPMN 2.0.2 Descriptive Conformance Sub-Class element matrix (the raw material already exists in `app/standards/bpmn-spec-reference.md` and the OMG spec PDF in-repo; this is a synthesis task, not new research).
 - Accessibility audit: WCAG 2.1 AA pass on rendered SVG output. TD-011 and TD-017 (per-element `aria-label` on SVG node groups) belong here; per-diagram accessibility (`accTitle`/`accDescr`) already works, per-element does not yet.
 - Dependency and license audit, folds naturally out of Phase B's TD-001 work.
 - LLM benchmark prompts: identical prompts run across ChatGPT, Claude, Gemini for `bpmn-beta` generation accuracy. This is genuinely differentiating evidence, `app/docs/competitive-landscape.md` already cites the Mermaid-favorable LLM-generation research (arXiv 2507.11356, MermaidSeqBench) as a legitimate positioning angle; a `bpmn-beta`-specific number would make that claim concrete instead of borrowed.
 
 ### Phase D — Engage on #7699 now, not after Langium (this reorders the original roadmap, deliberately)
+
+**Status 2026-12-31:** the project's own part is done, and the signal has not come. The comments, the comparison and the examples are
+published. The work upstream moved from #7699 to [#9252](https://github.com/mermaid-js/mermaid/issues/9252), a first-party `bpmn-beta`
+proposed by somebody else. Its author and this project agreed on separate keywords. No Mermaid maintainer has decided.
 
 The original roadmap sequenced community engagement (V0.9) after the Langium grammar rewrite (V0.7). That made sense when #7699 was sitting untouched in Triage. It's now `Approved` and in `Required Grooming` with a `Contributor needed` label and zero linked PRs. That's a live opening, and there's no evidence the DFKI side has shipped anything beyond the original comment. Waiting for a full Langium rewrite before saying anything risks either losing the opening to a second mover or spending weeks on grammar work whose exact shape the maintainers might want to weigh in on anyway.
 
@@ -116,6 +124,10 @@ Recommended order:
 - In parallel, not blocking: get real-world example coverage (V0.9's "at least 3 real-world process examples, not purchase-approval" requirement), list in the agentskills.io directory, publish the comparison matrix against PlantUML/bpmn.io/Visio/Mermaid-flowchart (inputs already exist in `competitive-landscape.md` §5).
 
 ### Phase E — V1.0: the actual PR
+
+**Status 2026-12-31:** not started, by its own first rule. Prepared ahead of it: [documentation for maintainers](../../docs/for-mermaid-maintainers.md)
+and a [draft of the release notes](../../docs/release-notes-1.0-draft.md). A pull request for `bpmn-beta` from this project would now compete with
+#9252, so what 1.0 means needs a decision first.
 
 - Only after Phase D produces a maintainer signal: formalize the grammar (Langium per DEC-013, or whatever the maintainer conversation indicates), freeze the DSL spec, write the plugin documentation Mermaid maintainers actually need to review a PR, and open it.
 - BP-SKILL v1.0 as its own published npm package (`@okhp3/bp-skill`) can proceed on its own timeline; it doesn't block the Mermaid PR and shouldn't wait for it.

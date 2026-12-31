@@ -4,7 +4,7 @@ description: "Generate Standard Operating Procedures (SOPs) and work instruction
 license: "MIT"
 compatibility: "Drafting and reviewing the SOP needs no special runtime. scripts/generate-sop.mjs, scripts/generate-story-page.mjs and scripts/generate-agent-skill.mjs need a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, assemble sop.md and work-instructions.md by hand from the PNS following the nine-section structure in references/sop-structure-rules.md and say so in your output rather than presenting the result as machine-generated."
 metadata:
-  bp_skill_version: 0.3.0
+  bp_skill_version: 0.4.0
   status: "core"
   version: "0.7.0"
   origin: "OKHP3/mermaid-diagram-bpmn"

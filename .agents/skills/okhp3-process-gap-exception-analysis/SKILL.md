@@ -4,7 +4,7 @@ description: "Identify deviations, gaps, and exception paths between an as-is pr
 license: "MIT"
 compatibility: "Reading the as-is capture and classifying gaps needs no special runtime. scripts/analyze-gaps.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, classify gaps by hand against the four gap-type patterns in references/gap-analysis-framework.md and say so in your output rather than presenting the result as machine-detected."
 metadata:
-  bp_skill_version: 0.3.0
+  bp_skill_version: 0.4.0
   status: "core"
   version: "0.3.1"
   origin: "OKHP3/mermaid-diagram-bpmn"

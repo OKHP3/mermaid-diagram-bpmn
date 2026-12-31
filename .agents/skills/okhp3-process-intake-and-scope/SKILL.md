@@ -4,7 +4,7 @@ description: "Document a new business process from a conversation, notes, a phot
 license: "MIT"
 compatibility: "An image-capable agent can inspect a photo or sketch. Other hosts need a human transcription. The bundled scripts require Node.js with ES modules. If unavailable, use references/pir-schema.md and the scoring table below. Identify manual checks and disclose which scripts did not run."
 metadata:
-  bp_skill_version: 0.3.0
+  bp_skill_version: 0.4.0
   status: "core"
   version: "0.5.2"
   origin: "OKHP3/mermaid-diagram-bpmn"

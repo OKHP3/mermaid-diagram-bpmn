@@ -1,0 +1,488 @@
+{
+  "category": "skill-outputs",
+  "description": "Each of the 15 core skills accepts a complete input and names what is wrong with a poor one",
+  "v_rule": "skill-script",
+  "validator_type": "skill-script",
+  "weight": 100,
+  "fixtures": [
+    {
+      "file": "intake: complete input",
+      "skill": "okhp3-process-intake-and-scope",
+      "script": "validate-pir.mjs",
+      "fn": "validatePir",
+      "inputs": [
+        "skills/okhp3-process-intake-and-scope/assets/fixtures/intake-purchase-approval.yaml"
+      ],
+      "expected": "pass"
+    },
+    {
+      "file": "intake: no trigger",
+      "skill": "okhp3-process-intake-and-scope",
+      "script": "validate-pir.mjs",
+      "fn": "validatePir",
+      "inputs": [
+        {
+          "file": "skills/okhp3-process-intake-and-scope/assets/fixtures/intake-purchase-approval.yaml",
+          "set": {
+            "trigger": null
+          }
+        }
+      ],
+      "expected": "fail",
+      "finding": "trigger"
+    },
+    {
+      "file": "stakeholders: complete input",
+      "skill": "okhp3-stakeholder-and-role-mapping",
+      "script": "generate-stakeholder-register.mjs",
+      "fn": "generateStakeholderRegister",
+      "inputs": [
+        "skills/okhp3-process-intake-and-scope/assets/fixtures/intake-purchase-approval.yaml"
+      ],
+      "expected": "pass",
+      "output": {
+        "as": "stakeholder-register.yaml",
+        "from": "register",
+        "min": 70
+      }
+    },
+    {
+      "file": "stakeholders: no actors",
+      "skill": "okhp3-stakeholder-and-role-mapping",
+      "script": "generate-stakeholder-register.mjs",
+      "fn": "generateStakeholderRegister",
+      "inputs": [
+        {
+          "file": "skills/okhp3-process-intake-and-scope/assets/fixtures/intake-purchase-approval.yaml",
+          "set": {
+            "actors": []
+          }
+        }
+      ],
+      "expected": "fail",
+      "finding": "actors array is required"
+    },
+    {
+      "file": "interviews: complete input",
+      "skill": "okhp3-elicitation-interviews",
+      "script": "generate-question-plan.mjs",
+      "fn": "generateQuestionPlan",
+      "inputs": [
+        {
+          "file": "skills/okhp3-process-intake-and-scope/assets/fixtures/intake-purchase-approval.yaml",
+          "set": {
+            "exceptions": []
+          }
+        }
+      ],
+      "expected": "pass",
+      "output": {
+        "as": "question-plan.yaml",
+        "from": "plan",
+        "min": 100
+      }
+    },
+    {
+      "file": "interviews: no process id",
+      "skill": "okhp3-elicitation-interviews",
+      "script": "generate-question-plan.mjs",
+      "fn": "generateQuestionPlan",
+      "inputs": [
+        {
+          "file": "skills/okhp3-process-intake-and-scope/assets/fixtures/intake-purchase-approval.yaml",
+          "set": {
+            "process_id": ""
+          }
+        }
+      ],
+      "expected": "fail",
+      "finding": "pir.process_id is empty"
+    },
+    {
+      "file": "as-is: complete input",
+      "skill": "okhp3-as-is-process-capture",
+      "script": "assign-step-ids.mjs",
+      "fn": "assignStepIds",
+      "inputs": [
+        {
+          "file": "skills/okhp3-as-is-process-capture/assets/fixtures/as-is-process-example.yaml",
+          "pick": "steps"
+        }
+      ],
+      "expected": "pass"
+    },
+    {
+      "file": "as-is: repeated step id",
+      "skill": "okhp3-as-is-process-capture",
+      "script": "assign-step-ids.mjs",
+      "fn": "assignStepIds",
+      "inputs": [
+        {
+          "file": "skills/okhp3-as-is-process-capture/assets/fixtures/as-is-process-example.yaml",
+          "pick": "steps",
+          "set": {
+            "1.id": "act-001"
+          }
+        }
+      ],
+      "expected": "fail",
+      "finding": "repeated ID \"act-001\""
+    },
+    {
+      "file": "narrative: complete input",
+      "skill": "okhp3-process-narrative-authoring",
+      "script": "validate-pns.mjs",
+      "fn": "validatePns",
+      "inputs": [
+        "skills/okhp3-process-narrative-authoring/assets/fixtures/pns-example.yaml"
+      ],
+      "expected": "pass"
+    },
+    {
+      "file": "narrative: no accountable role",
+      "skill": "okhp3-process-narrative-authoring",
+      "script": "validate-pns.mjs",
+      "fn": "validatePns",
+      "inputs": [
+        {
+          "file": "skills/okhp3-process-narrative-authoring/assets/fixtures/pns-example.yaml",
+          "set": {
+            "roles_and_raci.raci_matrix.0.accountable": ""
+          }
+        }
+      ],
+      "expected": "fail",
+      "finding": "act-001"
+    },
+    {
+      "file": "diagram: complete input",
+      "skill": "okhp3-visual-process-modeling",
+      "script": "validate-bpmn-beta.mjs",
+      "fn": "validateBpmnBeta",
+      "inputs": [
+        {
+          "text": "evals/skill-outputs/diagram-purchase-request.bpmn-beta.mmd"
+        }
+      ],
+      "expected": "pass",
+      "output": {
+        "as": "bpmn-beta.mmd",
+        "input": 0,
+        "min": 100
+      }
+    },
+    {
+      "file": "diagram: a flow to nowhere",
+      "skill": "okhp3-visual-process-modeling",
+      "script": "validate-bpmn-beta.mjs",
+      "fn": "validateBpmnBeta",
+      "inputs": [
+        {
+          "text": "evals/skill-outputs/diagram-unknown-target.txt"
+        }
+      ],
+      "expected": "fail",
+      "finding": "missing"
+    },
+    {
+      "file": "gaps: complete input",
+      "skill": "okhp3-process-gap-exception-analysis",
+      "script": "analyze-gaps.mjs",
+      "fn": "analyzeGaps",
+      "inputs": [
+        {
+          "file": "skills/okhp3-as-is-process-capture/assets/fixtures/as-is-process-example.yaml",
+          "set": {
+            "controls": [
+              {
+                "id": "ctrl-001",
+                "type": "approval"
+              }
+            ]
+          }
+        }
+      ],
+      "expected": "pass"
+    },
+    {
+      "file": "gaps: no steps",
+      "skill": "okhp3-process-gap-exception-analysis",
+      "script": "analyze-gaps.mjs",
+      "fn": "analyzeGaps",
+      "inputs": [
+        {
+          "file": "skills/okhp3-as-is-process-capture/assets/fixtures/as-is-process-example.yaml",
+          "set": {
+            "steps": []
+          }
+        }
+      ],
+      "expected": "fail",
+      "finding": "No steps found"
+    },
+    {
+      "file": "future state: complete input",
+      "skill": "okhp3-future-state-change-strategy",
+      "script": "generate-future-state.mjs",
+      "fn": "generateFutureState",
+      "inputs": [
+        {
+          "file": "skills/okhp3-process-gap-exception-analysis/assets/fixtures/gap-analysis-example.yaml",
+          "set": {
+            "open_questions": []
+          }
+        }
+      ],
+      "expected": "pass"
+    },
+    {
+      "file": "future state: nothing to change",
+      "skill": "okhp3-future-state-change-strategy",
+      "script": "generate-future-state.mjs",
+      "fn": "generateFutureState",
+      "inputs": [
+        {
+          "file": "skills/okhp3-process-gap-exception-analysis/assets/fixtures/gap-analysis-example.yaml",
+          "set": {
+            "gaps": [],
+            "exception_catalog": []
+          }
+        }
+      ],
+      "expected": "fail",
+      "finding": "No gaps found"
+    },
+    {
+      "file": "decisions: complete input",
+      "skill": "okhp3-decision-model-authoring",
+      "script": "validate-decision-model.mjs",
+      "fn": "validateDecisionModel",
+      "inputs": [
+        "skills/okhp3-decision-model-authoring/assets/fixtures/decision-model-example.yaml",
+        "skills/okhp3-process-narrative-authoring/assets/fixtures/pns-example.yaml"
+      ],
+      "expected": "pass"
+    },
+    {
+      "file": "decisions: two rules for one case",
+      "skill": "okhp3-decision-model-authoring",
+      "script": "validate-decision-model.mjs",
+      "fn": "validateDecisionModel",
+      "inputs": [
+        {
+          "file": "skills/okhp3-decision-model-authoring/assets/fixtures/decision-model-example.yaml",
+          "set": {
+            "decisions.0.rules.1.conditions.purchase_amount": "<= 10000"
+          }
+        },
+        "skills/okhp3-process-narrative-authoring/assets/fixtures/pns-example.yaml"
+      ],
+      "expected": "fail",
+      "finding": "can both match the same input"
+    },
+    {
+      "file": "validation: complete input",
+      "skill": "okhp3-process-validation-scoring",
+      "script": "run-validation-suite.mjs",
+      "fn": "runValidationSuite",
+      "inputs": [
+        {
+          "options": {
+            "pir": "skills/okhp3-process-intake-and-scope/assets/fixtures/intake-purchase-approval.yaml",
+            "pns": "skills/okhp3-process-narrative-authoring/assets/fixtures/pns-example.yaml",
+            "bpmn": {
+              "text": "evals/skill-outputs/diagram-purchase-request.bpmn-beta.mmd"
+            }
+          }
+        }
+      ],
+      "expected": "pass",
+      "output": {
+        "as": "validation-report.yaml",
+        "from": "report",
+        "min": 90
+      }
+    },
+    {
+      "file": "validation: records of two processes",
+      "skill": "okhp3-process-validation-scoring",
+      "script": "run-validation-suite.mjs",
+      "fn": "runValidationSuite",
+      "inputs": [
+        {
+          "options": {
+            "pir": {
+              "file": "skills/okhp3-process-intake-and-scope/assets/fixtures/intake-purchase-approval.yaml",
+              "set": {
+                "process_id": "proc-other"
+              }
+            },
+            "pns": "skills/okhp3-process-narrative-authoring/assets/fixtures/pns-example.yaml"
+          }
+        }
+      ],
+      "expected": "fail",
+      "finding": "V8"
+    },
+    {
+      "file": "measures: complete input",
+      "skill": "okhp3-process-measures-controls",
+      "script": "generate-measures-register.mjs",
+      "fn": "generateMeasuresRegister",
+      "inputs": [
+        "skills/okhp3-process-narrative-authoring/assets/fixtures/pns-example.yaml"
+      ],
+      "expected": "pass"
+    },
+    {
+      "file": "measures: a KPI without a formula",
+      "skill": "okhp3-process-measures-controls",
+      "script": "generate-measures-register.mjs",
+      "fn": "generateMeasuresRegister",
+      "inputs": [
+        {
+          "file": "skills/okhp3-process-narrative-authoring/assets/fixtures/pns-example.yaml",
+          "set": {
+            "kpis.0.formula": ""
+          }
+        }
+      ],
+      "expected": "fail",
+      "finding": "has no formula"
+    },
+    {
+      "file": "procedure: complete input",
+      "skill": "okhp3-sop-work-instructions",
+      "script": "generate-sop.mjs",
+      "fn": "generateSop",
+      "inputs": [
+        "skills/okhp3-process-narrative-authoring/assets/fixtures/pns-example.yaml"
+      ],
+      "expected": "pass",
+      "output": {
+        "as": "sop.md",
+        "from": "sop",
+        "min": 80
+      }
+    },
+    {
+      "file": "procedure: a draft narrative",
+      "skill": "okhp3-sop-work-instructions",
+      "script": "generate-sop.mjs",
+      "fn": "generateSop",
+      "inputs": [
+        {
+          "file": "skills/okhp3-process-narrative-authoring/assets/fixtures/pns-example.yaml",
+          "set": {
+            "status": "draft"
+          }
+        }
+      ],
+      "expected": "fail",
+      "finding": "should be generated from a validated PNS"
+    },
+    {
+      "file": "RACI: complete input",
+      "skill": "okhp3-raci-governance-matrix",
+      "script": "generate-raci.mjs",
+      "fn": "generateRaci",
+      "inputs": [
+        "skills/okhp3-process-narrative-authoring/assets/fixtures/pns-example.yaml"
+      ],
+      "expected": "pass",
+      "output": {
+        "as": "raci.md",
+        "from": "raci",
+        "render": "raciMarkdown",
+        "min": 100
+      }
+    },
+    {
+      "file": "RACI: two accountable roles",
+      "skill": "okhp3-raci-governance-matrix",
+      "script": "generate-raci.mjs",
+      "fn": "generateRaci",
+      "inputs": [
+        {
+          "file": "skills/okhp3-process-narrative-authoring/assets/fixtures/pns-example.yaml",
+          "set": {
+            "roles_and_raci.raci_matrix.0.accountable": "role-requester, role-director"
+          }
+        }
+      ],
+      "expected": "fail",
+      "finding": "exactly one Accountable role"
+    },
+    {
+      "file": "SIPOC: complete input",
+      "skill": "okhp3-sipoc-generation",
+      "script": "generate-sipoc.mjs",
+      "fn": "generateSipoc",
+      "inputs": [
+        "skills/okhp3-process-narrative-authoring/assets/fixtures/pns-example.yaml"
+      ],
+      "expected": "pass",
+      "output": {
+        "as": "sipoc.md",
+        "from": "sipoc",
+        "render": "sipocMarkdown",
+        "min": 100
+      }
+    },
+    {
+      "file": "SIPOC: no activities",
+      "skill": "okhp3-sipoc-generation",
+      "script": "generate-sipoc.mjs",
+      "fn": "generateSipoc",
+      "inputs": [
+        {
+          "file": "skills/okhp3-process-narrative-authoring/assets/fixtures/pns-example.yaml",
+          "set": {
+            "activity_sequence.activities": []
+          }
+        }
+      ],
+      "expected": "fail",
+      "finding": "no process to summarize"
+    },
+    {
+      "file": "handoff: complete input",
+      "skill": "okhp3-publication-handoff-packaging",
+      "script": "build-publication-bundle.mjs",
+      "fn": "buildPublicationBundle",
+      "inputs": [
+        {
+          "folder": {
+            "pir.yaml": "skills/okhp3-process-intake-and-scope/assets/fixtures/intake-purchase-approval.yaml",
+            "pns.yaml": "skills/okhp3-process-narrative-authoring/assets/fixtures/pns-example.yaml",
+            "bpmn-beta.mmd": "evals/skill-outputs/diagram-purchase-request.bpmn-beta.mmd",
+            "sop.md": "evals/skill-outputs/sop-purchase-request.md",
+            "validation-report.yaml": "validated"
+          }
+        }
+      ],
+      "expected": "pass",
+      "output": {
+        "as": "MANIFEST.yaml",
+        "from": "manifest",
+        "min": 70
+      }
+    },
+    {
+      "file": "handoff: files missing",
+      "skill": "okhp3-publication-handoff-packaging",
+      "script": "build-publication-bundle.mjs",
+      "fn": "buildPublicationBundle",
+      "inputs": [
+        {
+          "folder": {
+            "pir.yaml": "skills/okhp3-process-intake-and-scope/assets/fixtures/intake-purchase-approval.yaml",
+            "pns.yaml": "skills/okhp3-process-narrative-authoring/assets/fixtures/pns-example.yaml"
+          }
+        }
+      ],
+      "expected": "fail",
+      "finding": "validation-report.yaml is missing"
+    }
+  ]
+}

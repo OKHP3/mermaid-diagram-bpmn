@@ -4,7 +4,7 @@ description: "Orchestrate the full V1–V9 validation suite across all BP-SKILL 
 license: "MIT"
 compatibility: "Interpreting the result needs no special runtime. scripts/run-validation-suite.mjs orchestrates five underlying .mjs validators and needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, run each artifact's own validate script individually and combine results by hand per references/validation-rules.md, and say so in your output rather than presenting a composite score as machine-computed."
 metadata:
-  bp_skill_version: 0.3.0
+  bp_skill_version: 0.4.0
   status: "core"
   version: "0.6.0"
   origin: "OKHP3/mermaid-diagram-bpmn"

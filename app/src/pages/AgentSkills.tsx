@@ -32,7 +32,7 @@ const SECTION_TABS = [
   { id: "pns",       label: "PNS Schema" },
 ];
 
-const SUITE_README = `# BP-SKILL v0.3 · Business Process Agent Skill Suite\n\nAn independent suite in the open Agent Skills format (agentskills.io)\nBuilt by OverKill Hill P³™ · overkillhill.com\nSource: github.com/OKHP3/mermaid-diagram-bpmn\nLicensed MIT (code) / CC-BY-4.0 (documentation)\n\n## What is BP-SKILL?\n\n15 portable SKILL.md agent skills covering the full business process documentation lifecycle.\nAligned to BABOK v3, BPM CBOK v4.0, APQC PCF v7.4, BPMN 2.0.2, DMN 1.4, and ISO 9001:2015.\n\n## Installation\n\nKeep each skill folder intact, including its references/ worksheets. For the five intake packages with scripts, download the Guided intake handoff.\nSee agentskills.io for platform-specific paths.\n`;
+const SUITE_README = `# BP-SKILL v0.4 · Business Process Agent Skill Suite\n\nAn independent suite in the open Agent Skills format (agentskills.io)\nBuilt by OverKill Hill P³™ · overkillhill.com\nSource: github.com/OKHP3/mermaid-diagram-bpmn\nLicensed MIT (code) / CC-BY-4.0 (documentation)\n\n## What is BP-SKILL?\n\n15 portable SKILL.md agent skills covering the full business process documentation lifecycle.\nAligned to BABOK v3, BPM CBOK v4.0, APQC PCF v7.4, BPMN 2.0.2, DMN 1.4, and ISO 9001:2015.\n\n## Installation\n\nKeep each skill folder intact, including its references/ worksheets. For the five intake packages with scripts, download the Guided intake handoff.\nSee agentskills.io for platform-specific paths.\n`;
 
 function buildSuiteEntries() {
   const base = import.meta.env.BASE_URL;
@@ -140,7 +140,7 @@ export default function AgentSkills() {
 
       {/* ─── Section A: The Standard ──────────────────────────── */}
       <section id="standard" className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-16">
-        <p className="forge-eyebrow mb-4">BP-SKILL v0.3 · agentskills.io</p>
+        <p className="forge-eyebrow mb-4">BP-SKILL v0.4 · agentskills.io</p>
 
         <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-4 leading-tight">
           Skills are the AI analogue of SOPs.
@@ -410,7 +410,7 @@ export default function AgentSkills() {
               label="Download context/ Template Pack"
               variant="outline"
               onDownloaded={() => trackEvent('starter-pack-download')}
-              readme={`# BP-SKILL v0.3 — Context / Variable Layer Templates\n\nBuilt by OverKill Hill P³™ — overkillhill.com\nSource: github.com/OKHP3/mermaid-diagram-bpmn\nLicensed MIT (code) / CC-BY-4.0 (documentation)\n`}
+              readme={`# BP-SKILL v0.4 — Context / Variable Layer Templates\n\nBuilt by OverKill Hill P³™ — overkillhill.com\nSource: github.com/OKHP3/mermaid-diagram-bpmn\nLicensed MIT (code) / CC-BY-4.0 (documentation)\n`}
             />
           </div>
         </div>

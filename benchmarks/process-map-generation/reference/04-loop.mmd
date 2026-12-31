@@ -1,0 +1,12 @@
+process-map
+accTitle: Loop
+accDescr: Reference answer for the generation benchmark, prompt 04.
+
+start s1 "Draft requested"
+task t1 "Write draft"
+task t2 "Review draft"
+xor g1 "Good enough?"
+end e1 "Draft approved"
+s1 --> t1 --> t2 --> g1
+g1 --> t1: "no"
+g1 --> e1: "yes"

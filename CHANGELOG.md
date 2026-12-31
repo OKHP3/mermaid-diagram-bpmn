@@ -87,6 +87,27 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   theme and its colors, from front matter or an `%%{init}%%` line, on the page color they are made for. A test compares
   Mermaid 13's built-in themes and two Theme Builder palettes with Mermaid itself. Fonts are still read by Mermaid only.
 
+### Added
+
+- **An evaluation for each of the 15 core skills.** `pnpm run eval:run` gives every skill's script a complete input and a poor
+  one, and the poor one has to be answered with the right finding.
+- **A completeness score for what the skills write.** `pnpm run score:outputs <folder>` lists what is missing in each file.
+- **`skill:validate` asks for the sections that every core skill needs**, with text in them.
+- **A benchmark for language models that write `process-map`:** ten prompts, a method and a scoring script. No model has been
+  run yet.
+- **The Architecture page shows how the 15 skills depend on each other**, and the boxes of that drawing open with the keyboard.
+- **An accessibility audit of the drawing**, repeated in CI for every example and theme, and a page for Mermaid maintainers.
+
+### Fixed
+
+- **Screen readers are no longer told that a diagram is one picture.** With `role="img"`, a screen reader may leave out the names of
+  the elements and connectors. Every drawing in Mermaid is now a `graphics-document`, as one with links already was. If your page or
+  tests look for `role="img"`, change that.
+
+### Changed
+
+- **The BP-SKILL suite is 0.4.0.** Its downloads are now `bp-skill-suite-v0.4.zip` and `bp-skill-context-templates-v0.4.zip`.
+
 ---
 
 ## [0.4.1] - 2026-12-31

@@ -4,7 +4,7 @@ description: "Generate a SIPOC table from a validated PNS. Use this skill when t
 license: "MIT"
 compatibility: "Reviewing and presenting the table needs no special runtime. scripts/generate-sipoc.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, build the table by hand from PNS process_box and activity_sequence using references/sipoc-design-rules.md and say so in your output rather than presenting the result as machine-derived."
 metadata:
-  bp_skill_version: 0.3.0
+  bp_skill_version: 0.4.0
   status: "core"
   version: "0.5.0"
   origin: "OKHP3/mermaid-diagram-bpmn"

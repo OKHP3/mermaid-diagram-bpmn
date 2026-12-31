@@ -1,0 +1,6 @@
+process-map
+start s1 "Request arrives"
+task t1 "Check the request"
+end e1 "Done"
+s1 --> t1
+t1 --> missing

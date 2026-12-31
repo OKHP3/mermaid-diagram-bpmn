@@ -211,7 +211,7 @@ test("the skill suite includes real worksheet files and refuses a missing worksh
   await page.goto("skills");
   const suite = page.getByRole("button", { name: "Download the Suite", exact: true });
   const starter = unzipSync(await download(page.getByRole("button", { name: "Download Starter Pack" }), "bp-skill-starter-pack.zip"));
-  const archive = unzipSync(await download(suite, "bp-skill-suite-v0.3.zip"));
+  const archive = unzipSync(await download(suite, "bp-skill-suite-v0.4.zip"));
   for (const [, skill, file] of sheets) {
     const path = `skills/okhp3-${skill}/references/${file}`;
     expect(readFileSync(new URL(`../../${path}`, import.meta.url)).equals(archive[path])).toBe(true);
