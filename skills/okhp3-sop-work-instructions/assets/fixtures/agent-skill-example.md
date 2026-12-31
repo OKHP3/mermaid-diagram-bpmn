@@ -1,6 +1,6 @@
 ---
 name: purchase-order-approval
-description: "Follow the Purchase Order Approval process step by step, for one role at a time. Use when: Staff member submits a purchase request requiring approval before payment."
+description: "Follow the Purchase Order Approval process step by step, for one role at a time. For: Requester, Finance Manager, Procurement Officer, Director. Use when: Staff member submits a purchase request requiring approval before payment."
 metadata:
   process-id: "proc-purchase-approval"
   process-record-version: "1.0"
@@ -17,11 +17,18 @@ The organisation needs to prevent unauthorised spending while enabling timely pr
 ## How to work
 
 1. Find out which role you are helping and which step they are at. Ask if you can't tell.
-2. Do only the steps of that role. For a step that belongs to another role, prepare what they need and hand it over.
+2. Do only the steps of that role, and the exceptions it handles. For a step that belongs to another role, prepare what they need and hand it over.
 3. A decision belongs to the role named beside it. Show the facts and the rule that applies, and let that person decide.
-4. Get a yes before anything that approves, pays, sends, submits or deletes.
-5. Where the steps don't cover the case, stop and ask Finance Manager. Don't fill the gap with what companies usually do.
+4. Before anything that approves, pays, sends, submits or deletes, show exactly what will happen and get a yes to that.
+5. Where the steps don't cover the case, stop and ask the process owner (Finance Manager). If that is who you are helping, say that the record has no answer. Don't fill the gap with what is usual elsewhere.
 6. When you finish a step, name it by its id and say what came out of it.
+
+## Who does what
+
+- **Requester:** step 1
+- **Finance Manager:** step 2, 3, 5
+- **Procurement Officer:** step 4
+- **Director:** exception `exc-002`
 
 ## Steps
 
@@ -53,8 +60,8 @@ The organisation needs to prevent unauthorised spending while enabling timely pr
 - **Produces:** Approval Decision
 - **Where:** ERP Portal
 - **Decide** (`gw-001`): Is the purchase amount within Finance Manager approval limit? Finance Manager decides. Basis: Purchase amount compared against $10,000 threshold.
-  - Within limit: go to step 4.
-  - Exceeds limit: go to step 5.
+  - Within limit: go to step 4, Issue approved purchase order to vendor.
+  - Exceeds limit: go to step 5, Notify requester of approval or rejection outcome.
 - **Rule** (`rule-001`): Purchases under $1,000 may be approved by Finance Manager without Director sign-off.
 - **Rule** (`rule-002`): Purchases over $10,000 require Director approval.
 - **Check** (`ctrl-001`): Finance Manager approval required for all purchase requests before PO is issued.
@@ -71,7 +78,7 @@ The organisation needs to prevent unauthorised spending while enabling timely pr
 - **Produces:** Issued PO
 - **Where:** ERP Portal, Email
 - **Done when:** Vendor confirmation received.
-- **Then:** go to step 5.
+- **Then:** go to step 5, Notify requester of approval or rejection outcome.
 
 ### 5. Notify requester of approval or rejection outcome (`act-005`)
 

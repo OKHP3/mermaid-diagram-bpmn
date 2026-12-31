@@ -144,13 +144,33 @@ the usual order of work.
 | 9 | `okhp3-decision-model-authoring` | PNS at `modeled` or later | Decision tables with stable ids |
 | 10 | `okhp3-process-validation-scoring` | PNS at `modeled` or later | Scorecard, defect list, PNS at `validated` |
 | 11 | `okhp3-process-measures-controls` | PNS at `validated` | Metrics and controls |
-| 12 | `okhp3-sop-work-instructions` | PNS at `validated` | SOPs, role-level work instructions, and a page with the story behind each step |
+| 12 | `okhp3-sop-work-instructions` | PNS at `validated` | SOPs, role-level work instructions, a page with the story behind each step, and [an agent skill](#turn-the-record-into-an-agent-skill) |
 | 13 | `okhp3-raci-governance-matrix` | PNS at `modeled` | RACI matrix |
 | 14 | `okhp3-sipoc-generation` | PNS at `modeled` | SIPOC summary |
 | 15 | `okhp3-publication-handoff-packaging` | PNS at `validated` and all outputs | The publication bundle |
 
 You do not have to run all fifteen. With a validated narrative, you can start
 at skill 6 to check whether a BPMN diagram answers your reader's question.
+
+## Turn the record into an agent skill
+
+A finished record can also become a skill of its own, which an AI agent loads to help people carry out the process.
+With Node.js and a copy of this repository:
+
+```bash
+node skills/okhp3-sop-work-instructions/scripts/generate-agent-skill.mjs pns.yaml --out my-skills
+```
+
+This writes `my-skills/<process-name>/SKILL.md` and a copy of the record beside it.
+[This example](../../skills/okhp3-sop-work-instructions/assets/fixtures/agent-skill-example.md) comes from the purchase
+approval record. The agent works for one role at a time, leaves each decision to the role that owns it, and stops where
+the record has no answer. A record that is not validated, fails validation or has a blocking question open is refused.
+
+If all you have is a `process-map` diagram, `okhp3-bpmn-to-process-narrative` makes a draft record from it. Fill the gaps
+it lists and validate the record before you rely on the skill.
+
+Read the skill before you install it, and try it with a few real questions. An agent follows a mistake in the record as
+faithfully as the rest. A question that it can't answer from the skill usually shows a gap in the record.
 
 ## Get the skills
 
