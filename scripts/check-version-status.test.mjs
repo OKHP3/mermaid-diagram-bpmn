@@ -2,8 +2,9 @@
 /**
  * Regression tests for check-version-status.mjs.
  *
- * The fixtures are copied from the real checklist and edited in /tmp so each
- * test proves a specific release-state drift condition fails the validator.
+ * The fixtures are edits of the small checklist below, written to /tmp. Each
+ * test proves that one kind of release-state drift fails the validator. They
+ * don't use the real checklist, because its versions move on.
  */
 
 import { test } from 'node:test';
@@ -42,82 +43,82 @@ function runValidator(checklistPath, extraEnv = {}) {
   };
 }
 
-function realChecklist() {
-  return readFileSync(REAL_CHECKLIST, 'utf8');
+const CHECKLIST = `# Checklist
+
+### V0.1 — First \`[DONE]\`
+
+- [x] Parser
+- [x] Renderer
+
+### V0.2 — Second \`[CURRENT]\`
+
+- [x] Docs
+- [ ] Examples
+
+### V0.3 — Third \`[PLANNED]\`
+
+- [ ] Release
+`;
+
+/** The checklist with each [from, to] replaced. A replacement that finds nothing would test nothing. */
+function edited(...changes) {
+  return changes.reduce((text, [from, to]) => {
+    assert.ok(text.includes(from), `the fixture has no "${from}"`);
+    return text.replace(from, to);
+  }, CHECKLIST);
 }
 
-test('check-version-status exits 0 for the authoritative checklist', () => {
+test('the authoritative checklist passes', () => {
   const { exitCode, output } = runValidator();
   assert.equal(exitCode, 0, `expected exit 0; output:\n${output}`);
-  assert.match(output, /V0\.4 is the lowest incomplete \[CURRENT\]/);
+});
+
+test('the fixture passes before it is edited', () => {
+  const { exitCode, output } = runValidator(writeFixture(CHECKLIST));
+  assert.equal(exitCode, 0, `expected exit 0; output:\n${output}`);
+  assert.match(output, /V0\.2 is the lowest incomplete \[CURRENT\]/);
 });
 
 test('fails when a [DONE] section contains an unchecked criterion', () => {
-  const fixture = realChecklist().replace(
-    '### V0.3 — BP-SKILL suite — 15-skill pipeline scaffolded `[DONE]`',
-    '### V0.3 — BP-SKILL suite — 15-skill pipeline scaffolded `[DONE]`',
-  ).replace(
-    '- [x] 15-skill pipeline designed and documented (`skills/*/SKILL.md`)',
-    '- [ ] 15-skill pipeline designed and documented (`skills/*/SKILL.md`)',
-  );
-  const { exitCode, output } = runValidator(writeFixture(fixture));
+  const { exitCode, output } = runValidator(writeFixture(edited(['- [x] Renderer', '- [ ] Renderer'])));
   assert.equal(exitCode, 1, `expected exit 1; output:\n${output}`);
-  assert.match(output, /V0\.3 is marked \[DONE\].*unchecked criterion/s);
+  assert.match(output, /V0\.1 is marked \[DONE\].*unchecked criterion/s);
 });
 
 test('annotates the affected version and checklist line when enabled', () => {
-  const fixture = realChecklist().replace(
-    '- [x] 15-skill pipeline designed and documented (`skills/*/SKILL.md`)',
-    '- [ ] 15-skill pipeline designed and documented (`skills/*/SKILL.md`)',
-  );
-  const { exitCode, output } = runValidator(writeFixture(fixture), {
+  const { exitCode, output } = runValidator(writeFixture(edited(['- [x] Renderer', '- [ ] Renderer'])), {
     VERSION_STATUS_GITHUB_ANNOTATIONS: 'true',
   });
-
   assert.equal(exitCode, 1, `expected exit 1; output:\n${output}`);
   assert.match(
     output,
-    /::error file=VERSION_CHECKLIST_OVERRIDE \(bpmn-version-status-[^)]+\.md\),line=\d+::V0\.3: V0\.3 is marked \[DONE\]/,
+    /::error file=VERSION_CHECKLIST_OVERRIDE \(bpmn-version-status-[^)]+\.md\),line=\d+::V0\.1: V0\.1 is marked \[DONE\]/,
   );
   assert.match(
     output,
-    /✖ V0\.3 is marked \[DONE\].*unchecked criterion/s,
+    /✖ V0\.1 is marked \[DONE\].*unchecked criterion/s,
     'local remediation output must remain available',
   );
 });
 
 test('fails when completed criteria are left marked [CURRENT]', () => {
-  const fixture = realChecklist().replace(
-    '### V0.3 — BP-SKILL suite — 15-skill pipeline scaffolded `[DONE]`',
-    '### V0.3 — BP-SKILL suite — 15-skill pipeline scaffolded `[CURRENT]`',
-  );
-  const { exitCode, output } = runValidator(writeFixture(fixture));
+  const { exitCode, output } = runValidator(writeFixture(edited(['First `[DONE]`', 'First `[CURRENT]`'])));
   assert.equal(exitCode, 1, `expected exit 1; output:\n${output}`);
-  assert.match(output, /V0\.3 has only checked criteria but is marked \[CURRENT\]/);
-  assert.match(output, /V0\.3 is marked \[CURRENT\].*all of its criteria are checked/s);
+  assert.match(output, /V0\.1 has only checked criteria but is marked \[CURRENT\]/);
+  assert.match(output, /V0\.1 is marked \[CURRENT\].*all of its criteria are checked/s);
 });
 
 test('fails when a higher incomplete version is marked [CURRENT]', () => {
-  const fixture = realChecklist()
-    .replace(
-      '### V0.4 — Content and interactivity `[CURRENT]`',
-      '### V0.4 — Content and interactivity `[PLANNED]`',
-    )
-    .replace(
-      '### V0.5 — Validation tooling `[PLANNED]`',
-      '### V0.5 — Validation tooling `[CURRENT]`',
-    );
-  const { exitCode, output } = runValidator(writeFixture(fixture));
+  const { exitCode, output } = runValidator(writeFixture(edited(
+    ['Second `[CURRENT]`', 'Second `[PLANNED]`'],
+    ['Third `[PLANNED]`', 'Third `[CURRENT]`'],
+  )));
   assert.equal(exitCode, 1, `expected exit 1; output:\n${output}`);
-  assert.match(output, /V0\.5 is marked \[CURRENT\].*V0\.4 is the lowest incomplete/s);
+  assert.match(output, /V0\.3 is marked \[CURRENT\].*V0\.2 is the lowest incomplete/s);
 });
 
 test('fails when no incomplete version is marked [CURRENT]', () => {
-  const fixture = realChecklist().replace(
-    '### V0.4 — Content and interactivity `[CURRENT]`',
-    '### V0.4 — Content and interactivity `[PLANNED]`',
-  );
-  const { exitCode, output } = runValidator(writeFixture(fixture));
+  const { exitCode, output } = runValidator(writeFixture(edited(['Second `[CURRENT]`', 'Second `[PLANNED]`'])));
   assert.equal(exitCode, 1, `expected exit 1; output:\n${output}`);
-  assert.match(output, /Expected exactly one \[CURRENT\] version.*V0\.4/s);
+  assert.match(output, /Expected exactly one \[CURRENT\] version.*V0\.2/s);
 });

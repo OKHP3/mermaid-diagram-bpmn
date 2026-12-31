@@ -161,6 +161,9 @@ jobs:
           VERSION_STATUS_GITHUB_ANNOTATIONS: "true"
         run: pnpm run check:version-status
 
+      - name: Test release-status failure detection
+        run: pnpm run check:version-status:test
+
       - name: Check Mermaid DFKI #7699 source drift
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
