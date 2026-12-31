@@ -358,7 +358,7 @@ export default function Home() {
           <div className="flex flex-col lg:flex-row gap-8 items-start">
             {/* Left: copy */}
             <div className="flex-1 max-w-2xl">
-              <p className="forge-eyebrow mb-3">BP-SKILL v0.3 · Agent Skills</p>
+              <p className="forge-eyebrow mb-3">BP-SKILL v0.4 · Agent Skills</p>
               <h2 className="text-xl font-bold text-foreground mb-3 leading-snug">
                 15 portable agent skills for the full process lifecycle.
               </h2>

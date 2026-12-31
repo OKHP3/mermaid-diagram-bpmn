@@ -17,6 +17,12 @@ export interface BpmnThemeOptions {
   /** Outlines of pools and lanes. */
   clusterBorder: string;
   textColor: string;
+  /** Text and markers inside a shape. Defaults to `textColor`. */
+  nodeTextColor?: string;
+  /** The inner ring of an intermediate event. Defaults to `nodeBorder`. */
+  ringColor?: string;
+  /** The ground behind a label on a connector. Defaults to `mainBkg`. */
+  edgeLabelBackground?: string;
   primaryColor: string;
   fontFamily?: string;
   monoFontFamily?: string;
@@ -27,12 +33,13 @@ export function getStyles(options: BpmnThemeOptions): string {
   const monoFontFamily = options.monoFontFamily ?? "var(--app-font-mono, 'JetBrains Mono', monospace)";
   const inks: Record<Ink, string> = {
     none: 'none', node: options.mainBkg, border: options.nodeBorder, accent: options.primaryColor,
-    ink: options.textColor, line: options.lineColor, text: options.textColor, frame: options.clusterBorder,
-    header: options.clusterBkg, chip: options.mainBkg,
+    ink: options.nodeTextColor ?? options.textColor, line: options.lineColor, text: options.textColor, frame: options.clusterBorder,
+    header: options.clusterBkg, chip: options.edgeLabelBackground ?? options.mainBkg,
   };
   const rules = Object.entries(PAINT).map(([name, paint]) => {
     const declarations = [`fill: ${inks[paint.fill ?? 'none']}`];
-    if (paint.stroke) declarations.push(`stroke: ${inks[paint.stroke]}`, `stroke-width: ${paint.width ?? 1}`);
+    const ring = /^bpmn-event-(waiting-)?inner$/.test(name) && options.ringColor;
+    if (paint.stroke) declarations.push(`stroke: ${ring || inks[paint.stroke]}`, `stroke-width: ${paint.width ?? 1}`);
     if (paint.dash) declarations.push(`stroke-dasharray: ${paint.dash}`);
     if (paint.round) declarations.push('stroke-linecap: round', 'stroke-linejoin: round');
     if (paint.hit) declarations.push('pointer-events: all');
@@ -59,7 +66,7 @@ export const getFoldStyles = (options: BpmnThemeOptions) => `
   `;
 
 // The outlines carry the meaning of a BPMN diagram, so they need the contrast of text
-// (WCAG 2.2, 1.4.11 asks for 3:1). The site's own border color has 1.4:1.
+// (WCAG 2.2, 1.4.11 asks for 3:1). The site's own border color has less than 1.2:1.
 // Used by the playground (CSS custom properties are resolved by Tailwind in the browser DOM).
 export const LIGHT_THEME: BpmnThemeOptions = {
   lineColor: 'hsl(var(--foreground))',
@@ -77,8 +84,8 @@ export const EXPORT_THEME: BpmnThemeOptions = {
   lineColor: '#0f172a',
   mainBkg: '#f6f2ee',
   nodeBorder: '#0f172a',
-  clusterBkg: '#e9e4dd',
-  clusterBorder: '#84735b',
+  clusterBkg: '#eee9e2',
+  clusterBorder: '#515761',
   textColor: '#0f172a',
   primaryColor: '#c46a2c',
   // Exports must not depend on the app's bundled DM Sans / JetBrains Mono

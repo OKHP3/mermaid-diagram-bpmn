@@ -4,9 +4,9 @@ description: "Document a new business process from a conversation, notes, a phot
 license: "MIT"
 compatibility: "An image-capable agent can inspect a photo or sketch. Other hosts need a human transcription. The bundled scripts require Node.js with ES modules. If unavailable, use references/pir-schema.md and the scoring table below. Identify manual checks and disclose which scripts did not run."
 metadata:
-  bp_skill_version: 0.3.0
+  bp_skill_version: 0.4.0
   status: "core"
-  version: "0.5.1"
+  version: "0.5.2"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "First-pass process intake, boundary definition, business-rule capture, and Process Intake Record creation."
@@ -14,7 +14,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-analysis"
-  standards_refs: "BABOK v3 §4 (Elicitation and Collaboration); BABOK v3 §10.14 (Document Analysis); BABOK v3 §10.25 (Interviews); BPM CBOK v4 §4 (Process Modelling); ISO 9001:2015 §4.4 (Quality Management System and its processes)"
+  standards_refs: "BABOK v3 §4 (Elicitation and Collaboration); BABOK v3 §10.18 (Document Analysis); BABOK v3 §10.25 (Interviews); BPM CBOK v4 §4 (Process Modelling); ISO 9001:2015 §4.4 (Quality Management System and its processes)"
   consumes: request-brief.md, organization-profile.md, process-taxonomy.md (optional), photo or sketch or transcription (optional)
   produces: pir.yaml, scope-statement.md
   depends_on: ""
@@ -156,14 +156,14 @@ the scope statement and revisit unresolved questions at handoff.
 | `controls` (≥1 valid entry) | 5 |
 | **Total** | **100** |
 
-**Handoff threshold.** The scorer sets `ready_for_narrative: true` only when the PIR passes validation and scores at least 70. Resolve validation errors even if the score is high.
+**Handoff threshold.** The scorer prints `Ready` as YES only when the PIR passes validation and scores at least 70. Resolve validation errors even if the score is high.
 
 ---
 
 ## Output Format
 
 1. Produce pir.yaml using `assets/fixtures/intake-purchase-approval.yaml` as the schema reference
-2. Run `scripts/score-intake-completeness.mjs` to compute `completeness_score` and `ready_for_narrative`
+2. Run `scripts/score-intake-completeness.mjs` to compute the score and readiness. It prints them and changes no file: copy them into `validation` as `completeness_score` and `ready_for_narrative`
 3. Write scope-statement.md yourself (no script produces it), summarising process name, trigger, boundary, exclusions, and success criteria
 
 ---
@@ -224,6 +224,8 @@ Version 0.2.0 (this pass) added the `compatibility` declaration, per-script fall
 Version 0.2.1 corrects the description of the root-level eval categories. Classified patch per the versioning table.
 
 Version 0.3.0: the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. `generate-pir.mjs --out` writes the file, and the score explains which steps and fields earned no points. The scorer says why each point was lost and does not say ready while validate-pir.mjs fails; the schema lists input, output and control fields. Classified minor per the versioning table.
+
+Version 0.5.2 makes the schema, the validator and the example agree. A missing `elicitation_date` or `elicited_by` is now a warning, the text says that the scorer prints its result and does not write it, the example holds the score that the scorer gives, and its rules leave no amount without an approver. Classified patch per the versioning table.
 
 ---
 

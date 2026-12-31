@@ -118,7 +118,7 @@ describe('skill scripts', () => {
     expect(build().status).toBe(0);
     const manifest = readFileSync(join(bundle, 'MANIFEST.yaml'), 'utf8');
     expect(manifest).toContain('process_name: Purchase Order Approval\n');
-    expect(manifest).toContain('quality_band: A\ncomposite_score: 95\n');
+    expect(manifest).toContain('quality_band: A\ncomposite_score: 100\n');
     expect(manifest.match(/status: present\n\s+sha256: "?[0-9a-f]{64}"?/g)).toHaveLength(5);
 
     const signed = readFileSync(join(bundle, 'APPROVALS.yaml'), 'utf8').replace('status: pending', 'status: approved');

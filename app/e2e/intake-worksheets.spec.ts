@@ -1,7 +1,8 @@
 import axe from "axe-core";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { strFromU8, unzipSync } from "fflate";
+import { CONTEXT_PACK_FILENAME, SKILLS, SUITE_DOWNLOAD_FILENAME } from "../src/data/skills-registry";
 import type { ProcessBundle } from "../src/lib/process-bundle";
 
 const sheets = [
@@ -188,11 +189,29 @@ test("light and dark worksheet controls have accessible labels and contrast", as
   }
 });
 
+test("the suite and context ZIPs hold every canonical file, unchanged", async ({ page }) => {
+  const sources = (paths: string[]) => paths.map((path): [string, Buffer] => [path, readFileSync(new URL(`../../${path}`, import.meta.url))]);
+  const context = readdirSync(new URL("../../context", import.meta.url)).filter((file) => file.endsWith(".md")).map((file) => `context/${file}`);
+  const skills = SKILLS.map(({ id }) => `skills/${id}/SKILL.md`);
+  const references = sheets.map(([, skill, file]) => `skills/okhp3-${skill}/references/${file}`);
+  expect([skills.length, context.length]).toEqual([15, 9]);
+
+  await page.goto("skills");
+  const suite = unzipSync(await download(page.getByRole("button", { name: "Download the Suite", exact: true }), SUITE_DOWNLOAD_FILENAME));
+  expect(Object.keys(suite).sort()).toEqual(["README.md", "pns-template.yaml", ...skills, ...references, ...context].sort());
+  for (const [path, source] of sources([...skills, ...references, ...context])) expect(source.equals(suite[path]), path).toBe(true);
+  expect(strFromU8(suite["pns-template.yaml"])).toContain("process_id");
+
+  const pack = unzipSync(await download(page.getByRole("button", { name: "Download context/ Template Pack" }), CONTEXT_PACK_FILENAME));
+  expect(Object.keys(pack).sort()).toEqual(["README.md", ...context.map((path) => path.slice("context/".length))].sort());
+  for (const [path, source] of sources(context)) expect(source.equals(pack[path.slice("context/".length)]), path).toBe(true);
+});
+
 test("the skill suite includes real worksheet files and refuses a missing worksheet", async ({ page }) => {
   await page.goto("skills");
   const suite = page.getByRole("button", { name: "Download the Suite", exact: true });
   const starter = unzipSync(await download(page.getByRole("button", { name: "Download Starter Pack" }), "bp-skill-starter-pack.zip"));
-  const archive = unzipSync(await download(suite, "bp-skill-suite-v0.3.zip"));
+  const archive = unzipSync(await download(suite, "bp-skill-suite-v0.4.zip"));
   for (const [, skill, file] of sheets) {
     const path = `skills/okhp3-${skill}/references/${file}`;
     expect(readFileSync(new URL(`../../${path}`, import.meta.url)).equals(archive[path])).toBe(true);
@@ -331,11 +350,11 @@ test("individual worksheets match their sources and use the handoff installation
     const link = page.getByRole("region", { name: "Process worksheets" }).getByRole("link", {name:title+" (.md)"});
     const source = readFileSync(new URL(`../../skills/${id}/references/${file}`, import.meta.url));
     expect(source.equals(await download(link, file))).toBe(true);
+    // The command copies the whole skill folder, so the worksheet lands in dir/id/references/.
     for (const [label, dir] of [["OpenAI Codex",".agents/skills"],["Claude Code",".claude/skills"],["GitHub Copilot",".github/skills"]]) {
       await page.getByRole("button", { name: label, exact: true }).click();
       const code = page.locator("pre").filter({hasText:"curl -fsSL"});
-      await expect(code).toContainText(dir + "/" + id + "/SKILL.md");
-      await expect(code).toContainText(dir + "/" + id + "/references/" + file);
+      await expect(code).toContainText("tar -xz -C " + dir + " --strip-components=2 mermaid-diagram-bpmn-main/skills/" + id);
     }
   }
 });

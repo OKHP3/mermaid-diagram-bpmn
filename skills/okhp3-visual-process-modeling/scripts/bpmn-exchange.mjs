@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: a624dfc9c04beb6c23765757105e7309de2e084cdaf34a08dc958b686e0e3b39
- * code:    9850aa51dc2df444372a18a5d7014387eb6ebd80a176013f4c7a89c8c53da831
+ * sources: 6c9e15a788919480a240ba7cd68328ad10c0d9254422a013595635c21c4d7cf2
+ * code:    1193b56dccd47f93135772f415ab0ec989536fad4040abb2a97bc9ac4f786c7d
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -3426,13 +3426,14 @@ function lexLine(text, base, tokens) {
 		if (operator) {
 			const start = i;
 			i += operator.text.length;
-			const pipe = at(/\|([^|]*)\|/y, text, i);
+			const pipe = at(/\s*\|([^|]*)\|/y, text, i);
 			let label;
 			if (pipe) {
+				const from = base + i + pipe[0].indexOf("|") + 1;
 				const raw = unquote({
 					text: pipe[1].trim(),
-					start: base + i + 1,
-					end: base + i + 1 + pipe[1].length
+					start: from,
+					end: from + pipe[1].length
 				});
 				label = {
 					...raw,
@@ -5201,10 +5202,13 @@ function exportBpmn(source, options = {}) {
 			count("event");
 			const several = node.subtype === "multiple" || node.subtype === "parallel-multiple";
 			if (several) note("several-triggers", "The text does not say which triggers these events have, and BPMN needs at least two. A message and a signal stand in for them.", node.id);
-			const definitions = (several ? ["message", "signal"] : node.subtype ? [node.subtype] : []).map((trigger) => tag(DEFINITIONS[trigger], {
-				id: unique("".concat(id, "_", trigger)),
-				name: trigger === "link" ? name ?? id : void 0
-			}, trigger === "conditional" ? [tag("condition", {}, [], name ?? "")] : []));
+			const definitions = (several ? ["message", "signal"] : node.subtype ? [node.subtype] : []).map((trigger) => {
+				const own = unique("".concat(id, "_", trigger));
+				return tag(DEFINITIONS[trigger], {
+					id: own,
+					name: trigger === "link" ? name ?? own : void 0
+				}, trigger === "conditional" ? [tag("condition", {}, [], name ?? "")] : []);
+			});
 			return [tag(eventTag(node), {
 				...attrs,
 				default: void 0,
@@ -5295,7 +5299,10 @@ function exportBpmn(source, options = {}) {
 	function ports(scope) {
 		const mine = nodes.filter((node) => isPort(node) && processScope(scopeOf(node)) === scope);
 		if (!mine.length) return [];
-		mine.forEach(() => count("data"));
+		for (const node of mine) {
+			count("data");
+			if (scopeOf(node) !== scope) note("process-data", "BPMN gives inputs and outputs to a whole process. These stand in a sub-process and are written outside it.", node.id);
+		}
 		const list = (role) => mine.filter((node) => node.subtype === role);
 		return [tag("ioSpecification", {}, [
 			...list("input").map((node) => tag("dataInput", {
@@ -5369,6 +5376,7 @@ function exportBpmn(source, options = {}) {
 	const calledIds = new Map(nodes.filter((node) => node.kind === "call" && node.expanded).map((node) => [node.id, unique("".concat(ref(node), "_process"))]));
 	const title = named(db.getDiagramTitle()) ?? named(db.getAccTitle());
 	const description = named(db.getAccDescription());
+	if (db.getDiagramTitle() && db.getAccTitle() && db.getDiagramTitle() !== db.getAccTitle()) note("second-title", "BPMN has one name for a diagram. The title is kept, and accTitle is left out.", "accTitle");
 	const about = description ? [tag("documentation", {}, [], description)] : [];
 	const processes = [];
 	for (const pool of pools) {
@@ -5471,6 +5479,8 @@ function exportBpmn(source, options = {}) {
 				...open,
 				...mark
 			}, label));
+			const around = ({ x, y, width, height }) => placed.x >= x && placed.x <= x + width && placed.y >= y && placed.y <= y + height;
+			if (!isFlowNode(node) && (node.laneId === void 0 && layout.lanes.some((lane) => lane.parentId === node.parentId && around(lane)) || node.poolId === void 0 && node.parentId === void 0 && layout.pools.some(around))) note("drawn-in-lane", "Notes and data written outside a lane or pool are drawn in the one they are connected to. A tool can read them as part of it.", node.id);
 			if (node.expanded) items.push(...laneShapes(node.id));
 		}
 		for (const group of layout.groups) items.push(shape(groupRef(group.id), bounds(group.x, group.y, group.width, group.height)));
@@ -5847,6 +5857,10 @@ function importBpmn(source, options = {}) {
 			...detail ? { detail } : {}
 		});
 	};
+	const flat = (name) => name.replace(/\s+/g, " ").trim();
+	const checkBreak = (name, el) => {
+		if (/\\n|<br\s*\/?>/i.test(name)) lose("literal-break", "changed", "names hold the characters \\n or <br>, which the text reads as a line break", el);
+	};
 	const used = /* @__PURE__ */ new Set([root]);
 	const use = (el) => {
 		if (el) used.add(el);
@@ -5883,6 +5897,8 @@ function importBpmn(source, options = {}) {
 	}
 	const shapes = /* @__PURE__ */ new Map();
 	const edges = /* @__PURE__ */ new Set();
+	/** Every drawing that an element is in. */
+	const drawnIn = /* @__PURE__ */ new Map();
 	let planes = 0;
 	let colored = 0;
 	const number = (el, name) => {
@@ -5896,7 +5912,9 @@ function importBpmn(source, options = {}) {
 			const target = find(item.attrs.get("bpmnElement"))?.attrs.get("id");
 			if (target === void 0) continue;
 			if (item.name === "BPMNEdge") edges.add(target);
-			if (item.name !== "BPMNShape" || shapes.has(target)) continue;
+			if (item.name !== "BPMNShape") continue;
+			drawnIn.set(target, (drawnIn.get(target) ?? /* @__PURE__ */ new Set()).add(planes));
+			if (shapes.has(target)) continue;
 			const box = item.children.find((child) => child.name === "Bounds");
 			shapes.set(target, {
 				bounds: {
@@ -5914,6 +5932,11 @@ function importBpmn(source, options = {}) {
 	const drawing = shapes.size > 0;
 	const shapeOf = (el) => shapes.get(el.attrs.get("id") ?? "");
 	const hasEdge = (el) => edges.has(el.attrs.get("id") ?? "");
+	/** No drawing can hold a link between elements that never stand in one together, so a missing line there hides nothing. */
+	const apart = (from, to) => {
+		const [a, b] = [from, to].map((ref) => drawnIn.get(find(ref)?.attrs.get("id") ?? ""));
+		return !!a && !!b && ![...a].some((plane) => b.has(plane));
+	};
 	const nodes = /* @__PURE__ */ new Map();
 	const allNodes = [];
 	const remember = (node) => {
@@ -6006,6 +6029,8 @@ function importBpmn(source, options = {}) {
 				use(item);
 				const place = EVENTS[item.name];
 				const link = kid(item, "linkEventDefinition");
+				const target = link ? nameOf(link) : "";
+				if (label && target && flat(target) !== flat(label)) lose("link-name", "left-out", "link events have a name of their own and another one for the link", item, target);
 				const node = remember({
 					...base(item),
 					word: eventWord(item, place),
@@ -6016,7 +6041,7 @@ function importBpmn(source, options = {}) {
 						boundary: "b",
 						end: "e"
 					}[place],
-					label: label || (link ? nameOf(link) : "")
+					label: label || (target !== link?.attrs.get("id") ? target : "")
 				});
 				if (place === "boundary") {
 					node.hostRef = attr(item, "attachedToRef") ?? "";
@@ -6082,7 +6107,7 @@ function importBpmn(source, options = {}) {
 		if (!drawing) return;
 		const inside = node.shape && block.nodes.some((inner) => inner.shape && inner.shape.plane === node.shape.plane && holds(node.shape.bounds, inner.shape.bounds));
 		node.folded = !(node.shape?.expanded ?? inside);
-		if (!node.folded && !inside && block.nodes.every((inner) => !inner.shape)) node.folded = true;
+		if (!node.folded && !inside && block.nodes.length && block.nodes.every((inner) => !inner.shape)) node.folded = true;
 		if (node.folded && inside) node.folded = false;
 	}
 	function readData(block, item, base) {
@@ -6102,6 +6127,7 @@ function importBpmn(source, options = {}) {
 		const word = DATA[item.name] === "data" && collection ? "data:collection" : DATA[item.name];
 		if (collection && word !== "data:collection" && word !== "store") lose("collection-mark", "changed", "data inputs and outputs lose the mark for a collection", item);
 		const name = nameOf(item) || (object ? nameOf(object) : "");
+		if (object && nameOf(object) && flat(nameOf(object)) !== flat(name).replace(/ ?\[[^\]]*\]$/, "") && flat(nameOf(object)) !== flat(name)) lose("data-name", "left-out", "data objects have a name that differs from the one drawn", object, nameOf(object));
 		const mark = state && nameOf(state) ? "[".concat(nameOf(state).replace(/^\[|\]$/g, ""), "]") : "";
 		remember({
 			...base,
@@ -6126,7 +6152,7 @@ function importBpmn(source, options = {}) {
 			use(condition);
 			label = formula;
 			lose("formula-as-label", "changed", "branches have a formula and no name. The formula is written as the label", item);
-		} else if (condition && formula === label) use(condition);
+		} else if (condition && formula === label.replace(/\s+/g, " ")) use(condition);
 		block.flows.push({
 			el: item,
 			from,
@@ -6140,7 +6166,7 @@ function importBpmn(source, options = {}) {
 		const links = [...kids(item, "dataInputAssociation"), ...kids(item, "dataOutputAssociation")];
 		let drawn = false;
 		for (const link of links) {
-			if (drawing ? !hasEdge(link) : ![...kids(link, "sourceRef"), ...kids(link, "targetRef")].some((ref) => /^data(Object|Store)/.test(find(ref.text)?.name ?? ""))) continue;
+			if (drawing ? !hasEdge(link) && ![...kids(link, "sourceRef"), ...kids(link, "targetRef")].some((ref) => apart(item.attrs.get("id"), ref.text)) : ![...kids(link, "sourceRef"), ...kids(link, "targetRef")].some((ref) => /^data(Object|Store)/.test(find(ref.text)?.name ?? ""))) continue;
 			use(link);
 			drawn = true;
 			const own = item.attrs.get("id") ?? "";
@@ -6204,7 +6230,7 @@ function importBpmn(source, options = {}) {
 				});
 			} else if (item.name === "association") {
 				use(item);
-				if (drawing && !hasEdge(item)) {
+				if (drawing && !hasEdge(item) && !apart(attr(item, "sourceRef"), attr(item, "targetRef"))) {
 					lose("link-not-drawn", "left-out", "links between elements that the original does not draw", item);
 					continue;
 				}
@@ -6416,6 +6442,12 @@ function importBpmn(source, options = {}) {
 		shape: shapeOf(el)
 	})).sort((a, b) => (b.shape ? area(b.shape.bounds) : 0) - (a.shape ? area(a.shape.bounds) : 0));
 	const placedGroups = [];
+	/** The sub-processes and calls that an element is written in. They are never in a group of their own contents. */
+	const holders = (el) => {
+		const found = /* @__PURE__ */ new Set();
+		for (let at = parentOf.get(el); at; at = parentOf.get(at)) for (const node of allNodes) if (node.el === at || at.name === "process" && node.block && calledBy(node.el) === at) for (let outer = node; outer; outer = outer.parent) found.add(outer);
+		return found;
+	};
 	for (const { el, shape } of boxed) {
 		const value = find(attr(el, "categoryValueRef"));
 		if (value) {
@@ -6424,7 +6456,8 @@ function importBpmn(source, options = {}) {
 		}
 		const label = (value?.attrs.get("value") ?? "").trim() || nameOf(el);
 		const id = value?.attrs.get("id");
-		let members = shape ? allNodes.filter((node) => node.shape && node.shape.plane === shape.plane && mostly(shape.bounds, node.shape.bounds)) : id === void 0 ? [] : allNodes.filter((node) => kids(node.el, "categoryValueRef").some((ref) => find(ref.text)?.attrs.get("id") === id));
+		const around = holders(el);
+		let members = shape ? allNodes.filter((node) => node.shape && node.shape.plane === shape.plane && !around.has(node) && mostly(shape.bounds, node.shape.bounds)) : id === void 0 ? [] : allNodes.filter((node) => kids(node.el, "categoryValueRef").some((ref) => find(ref.text)?.attrs.get("id") === id));
 		const chosen = new Set(members);
 		const within = (node) => {
 			for (let at = node.parent; at; at = at.parent) if (chosen.has(at)) return true;
@@ -6450,6 +6483,10 @@ function importBpmn(source, options = {}) {
 		};
 		placedGroups.push(group);
 		for (const node of members) node.group = group;
+		const held = (node) => node.group === group || !!node.host && held(node.host) || !!node.parent && held(node.parent);
+		if (id !== void 0) {
+			for (const node of allNodes.filter(held)) for (const entry of kids(node.el, "categoryValueRef")) if (find(entry.text)?.attrs.get("id") === id) use(entry);
+		}
 	}
 	for (const node of allNodes) if (node.host) node.group = node.host.group;
 	const style = options.ids ?? "auto";
@@ -6551,6 +6588,7 @@ function importBpmn(source, options = {}) {
 			}
 			tally(arrow === "-->" ? "sequence flow" : arrow === "==>" ? "default flow" : "link");
 			const words = "".concat(source.id, " ", arrow, " ", target.id);
+			checkBreak(label, el);
 			lines.push({
 				el,
 				from: source,
@@ -6572,7 +6610,7 @@ function importBpmn(source, options = {}) {
 		node.markers.forEach((marker) => tally(marker));
 		const silent = /^(start|end|intermediate|throw|boundary)(:|$)/.test(node.word) || Object.values(GATEWAYS).includes(node.word);
 		const label = node.label.trim() || !silent ? " ".concat(quote(node.label)) : "";
-		if (/\\n|<br\s*\/?>/i.test(node.label)) lose("literal-break", "changed", "names hold the characters \\n or <br>, which the text reads as a line break", node.el);
+		checkBreak(node.label, node.el);
 		const host = node.host ? " on ".concat(node.host.id, node.loose ? " non-interrupting" : "") : "";
 		const head = "".concat(node.word, " ", node.id, label, host, node.markers.length ? " ".concat(node.markers.join(" ")) : "");
 		if (!node.block) {
@@ -6597,6 +6635,7 @@ function importBpmn(source, options = {}) {
 			if (done.has(node.group)) continue;
 			done.add(node.group);
 			tally("group");
+			checkBreak(node.group.label, node.group.el);
 			put(depth, "group ".concat(node.group.id, " ", quote(node.group.label), " {"));
 			members.filter((other) => other.group === node.group).forEach((other) => writeNode(other, depth + 1));
 			put(depth, "}");
@@ -6605,6 +6644,7 @@ function importBpmn(source, options = {}) {
 	function writeBlock(block, depth) {
 		for (const lane of block.lanes) {
 			tally("lane");
+			checkBreak(lane.label, lane.el);
 			put(depth, "lane ".concat(lane.id, " ", quote(lane.label), " {"));
 			writeNodes(block.nodes.filter((node) => node.lane === lane), depth + 1);
 			put(depth, "}");
@@ -6612,13 +6652,26 @@ function importBpmn(source, options = {}) {
 		writeNodes(block.nodes.filter((node) => !node.lane), depth);
 		flowLines(block).forEach((text) => put(depth, text));
 	}
-	const only = processes.length === 1 && !participants.length ? nameOf(processes[0]) : "";
+	/** The processes that no call opens. A called one is written inside its call. */
+	const main = loose.map(({ el }) => el);
+	const only = main.length === 1 && !participants.length ? nameOf(main[0]) : "";
 	const title = collaborations.length === 1 && nameOf(collaborations[0]) || only || nameOf(root);
-	if (only) keepName(processes[0], title);
+	if (only) keepName(main[0], title);
+	if (title) checkBreak(title, main[0]);
 	if (title) lines.push("accTitle: ".concat(quote(title).slice(1, -1).replace(/\\n/g, " ")));
+	const whole = collaborations.length === 1 ? collaborations[0] : !collaborations.length && main.length === 1 ? main[0] : void 0;
+	const about = whole && kids(whole, "documentation").length === 1 ? kids(whole, "documentation")[0] : void 0;
+	const words = about ? allText(about) : "";
+	if (about && !hasPicture(about) && !about.children.length && words.length <= 2e3 && !/<\/?[a-z][^>]*>|\\n/i.test(words)) {
+		const said = words.split("\n").map((line) => quote(line).slice(1, -1).replace(/\}/g, "#125;")).filter(Boolean);
+		if (said.length) use(about);
+		if (said.length === 1) lines.push("accDescr: ".concat(said[0]));
+		else if (said.length) lines.push("accDescr {", ...said.map((line) => "  ".concat(line)), "}");
+	}
 	for (const pool of pools) {
 		tally("pool");
 		put(0, "");
+		checkBreak(pool.label, pool.el);
 		put(0, "pool ".concat(pool.id, " ", quote(pool.label), pool.block ? " {" : ""));
 		if (!pool.block) continue;
 		writeBlock(pool.block, 1);
@@ -6659,6 +6712,7 @@ function importBpmn(source, options = {}) {
 		}
 		tally("message flow");
 		nameFlow(item, "".concat(from, " ~~> ", to));
+		checkBreak(label, item);
 		messages.push("".concat(from, " ~~> ", to, label ? ": ".concat(quote(label)) : ""));
 	}
 	if (messages.length) lines.push("", ...messages);

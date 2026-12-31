@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * validate-skills.mjs
- * Validates all skill packages in skills/ against 12 checks per skill,
+ * Validates all skill packages in skills/ against 13 checks per skill,
  * plus pipeline contract integrity across the three-skill BP suite.
  *
  * Usage: node scripts/validate-skills.mjs
@@ -44,6 +44,34 @@ const OVERCLAIM_PHRASES = [
   'bpmn process engine',
 ];
 const NEGATION_WORDS = ['not', 'never', 'do not', 'must not', 'cannot', 'should not', 'no ', 'excludes', 'avoid', 'claim'];
+
+// What a reader of a core skill can rely on finding. The core skills are the ones in the site's registry.
+// Extensions and repository tools keep their own outline.
+const REQUIRED_SECTIONS = [
+  'Purpose', 'When to use this skill', 'When NOT to use this skill',
+  'Handoff Instruction', 'Execution contract', 'References', 'Scripts',
+];
+const CORE_SKILLS = new Set(
+  readFileSync(join(repoRoot, 'app', 'src', 'data', 'skills-registry.ts'), 'utf8').match(/(?<=^    id: ")okhp3-[^"]+(?=",$)/gm),
+);
+
+/** The level-two headings outside code fences, each with whether anything stands under it. */
+function readSections(markdown) {
+  const sections = new Map();
+  let fence = '';
+  let current = '';
+  for (const line of markdown.split(/\r?\n/)) {
+    const mark = /^ {0,3}(`{3,}|~{3,})/.exec(line)?.[1];
+    if (mark && !fence) fence = mark;
+    else if (mark && mark[0] === fence[0] && mark.length >= fence.length && line.trim() === mark) fence = '';
+    const heading = !fence && !mark && /^## +(.+?) *#* *$/.exec(line)?.[1];
+    if (heading) {
+      current = heading;
+      sections.set(current, false);
+    } else if (current && line.trim()) sections.set(current, true);
+  }
+  return sections;
+}
 
 // Repository-local naming contract for distributable BP-SKILL directories.
 // The portable Agent Skills limit is 64 characters; the shorter directory
@@ -266,6 +294,16 @@ function validateSkill(skillDir) {
     }
   }
   if (noOverclaims) pass(`${p} C11: no overclaims`);
+
+  // C12: A core skill has every section that its readers rely on, with text in it
+  if (CORE_SKILLS.has(skillName)) {
+    const sections = readSections(content);
+    const absent = REQUIRED_SECTIONS.filter((name) => !sections.has(name));
+    const empty = REQUIRED_SECTIONS.filter((name) => sections.get(name) === false);
+    if (absent.length || empty.length) {
+      fail(`${p} C12: required sections`, [absent.length && `Missing: ${absent.join(', ')}`, empty.length && `Empty: ${empty.join(', ')}`].filter(Boolean).join('. '));
+    } else pass(`${p} C12: required sections (${REQUIRED_SECTIONS.length})`);
+  }
 }
 
 // ─── C13: Context file v0.2 schema validation ─────────────────────────────────

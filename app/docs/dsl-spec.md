@@ -224,7 +224,7 @@ b1 ..> t3
 | `..>` | Association with a direction, for data | Dotted line, open arrowhead |
 
 - Any flow can have a label. In a chain, the label belongs to the last flow. A label ends the line.
-- A label can also stand on the arrow, as in Mermaid flowcharts: `g1 -->|yes| t1` or `g1 -- yes --> t1`.
+- A label can also stand on the arrow, as in Mermaid flowcharts: `g1 -->|yes| t1` or `g1 -- yes --> t1`. A space before the first `|` is allowed.
 - Message flows connect participants, so they stand at the top level, outside every block with braces.
   Either end can be a whole pool.
 - Flows to and from a boundary event use its lower edge.

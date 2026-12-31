@@ -11,26 +11,33 @@ recognize the same studio hand without any visual discontinuity.
 
 ## 2. Authority Order
 
-Token decisions resolve in this order. A lower-level definition overrides only when
-a specific BPMN-product concern requires it, never for general divergence.
+The first item wins. A later item may set a token differently only when this app needs it,
+and section 3 lists every color where it does. Since 2026-12-31 there is none.
 
-1. **OverKill-Hill canonical stylesheet**
+1. **OverKill Hill stylesheet**
    `https://github.com/OKHP3/OverKill-Hill/blob/main/assets/css/theme.css`
-   Authoritative source for the raw OKH Forge palette and brand identity.
+   The only place where shared Forge tokens are edited. They sit between the lines
+   `@forge-tokens:start` and `@forge-tokens:end`.
 
-2. **Mermaid Theme Builder token file**
-   `https://github.com/OKHP3/mermaid-theme-builder/blob/main/src/styles/forge-tokens.css`
-   Shared Forge token layer consumed by both sibling Mermaid tools.
-
-3. **BPMN local copy**
+2. **Copy of that block**
    `app/src/styles/forge-tokens.css`
-   Path-adopted local copy of the sibling token file. Do not invent BPMN-specific
-   raw palette values here. Keep it in sync with the sibling.
+   A generated file. `.github/workflows/sync-forge-tokens.yml` copies the block here every Monday, or
+   on demand, and opens a pull request when it changed. Never edit it by hand. Mermaid Theme Builder keeps
+   the same copy at `src/styles/forge-tokens.css`.
 
-4. **Local component styles**
-   `app/src/index.css` and component CSS.
-   Maps Forge raw vars into Tailwind semantic tokens; contains BPMN-specific utility
-   classes such as `.forge-eyebrow`, `.forge-code-panel`, `.forge-grid`.
+3. **This app's own tokens and styles**
+   `app/src/index.css`
+   Only the tokens this app adds or sets differently, and utility classes such as `.forge-eyebrow`,
+   `.forge-code-panel` and `.forge-grid`. `pnpm run brand:check` fails when it repeats a shared value.
+
+To copy the block by hand, download `theme.css` and run:
+
+```bash
+node scripts/sync-forge-tokens.mjs --source path/to/theme.css \
+  --target app/src/styles/forge-tokens.css --write
+```
+
+Use `--check` in place of `--write` to compare only. The script fails when the block is missing, repeated or damaged.
 
 ---
 
@@ -64,57 +71,61 @@ https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=DM+Sans:wght@400;5
 
 ### Light Semantic Tokens
 
-"This site" is `app/src/index.css`. "Theme Builder" is its `src/styles/forge-tokens.css` at `3b1a819`,
-read on 2026-12-23. The two have drifted apart in several values. Bring them together in one
-change to both projects, and keep the contrast ratios below.
+These are the shared values in `app/src/styles/forge-tokens.css`. This site uses them unchanged. "Here only" marks a token
+for small colored text, set in `app/src/index.css`.
 
-| Token                  | This site     | Theme Builder |
-|------------------------|---------------|---------------|
-| `--background`         | `33 18% 94%`  | same          |
-| `--foreground`         | `222 47% 11%` | same          |
-| `--border`             | `38 28% 80%`  | `30 20% 88%`  |
-| `--card`               | `34 35% 95%`  | same          |
-| `--card-foreground`    | `222 47% 11%` | same          |
-| `--card-border`        | `38 28% 80%`  | `30 20% 88%`  |
-| `--popover`            | `34 35% 95%`  | `34 35% 97%`  |
-| `--primary`            | `25 62% 47%`  | `25 63% 47%`  |
-| `--primary-foreground` | `222 47% 11%` | same          |
-| `--secondary`          | `38 22% 88%`  | `33 28% 92%`  |
-| `--muted`              | `38 20% 89%`  | `33 25% 91%`  |
-| `--muted-foreground`   | `33 18% 35%`  | `220 9% 35%`  |
-| `--accent`             | `36 70% 91%`  | `25 40% 92%`  |
-| `--accent-foreground`  | `19 60% 22%`  | `25 63% 35%`  |
-| `--destructive`        | `0 78% 55%`   | `0 72% 51%`   |
-| `--input`              | `38 28% 80%`  | `30 20% 85%`  |
-| `--ring`               | `25 62% 47%`  | `25 63% 47%`  |
-| `--primary-text`       | `25 63% 35%`  | none          |
-| `--destructive-text`   | `0 72% 42%`   | none          |
-| `--radius`             | `0.75rem`     | same          |
+| Token                  | Value         | Shared         |
+|------------------------|---------------|----------------|
+| `--background`         | `33 18% 94%`  | yes            |
+| `--foreground`         | `222 47% 11%` | yes            |
+| `--border`             | `30 20% 88%`  | yes            |
+| `--card`               | `34 35% 95%`  | yes            |
+| `--card-foreground`    | `222 47% 11%` | yes            |
+| `--card-border`        | `30 20% 88%`  | yes            |
+| `--popover`            | `34 35% 97%`  | yes            |
+| `--primary`            | `25 63% 47%`  | yes            |
+| `--primary-foreground` | `222 47% 11%` | yes            |
+| `--secondary`          | `33 28% 92%`  | yes            |
+| `--secondary-foreground` | `222 30% 20%` | yes            |
+| `--muted`              | `33 25% 91%`  | yes            |
+| `--muted-foreground`   | `220 9% 35%`  | yes            |
+| `--accent`             | `25 40% 92%`  | yes            |
+| `--accent-foreground`  | `25 63% 35%`  | yes            |
+| `--accent-border`      | from `--accent` | yes            |
+| `--destructive`        | `0 72% 51%`   | yes            |
+| `--input`              | `30 20% 85%`  | yes            |
+| `--ring`               | `25 63% 47%`  | yes            |
+| `--primary-text`       | `25 63% 35%`  | no, here only  |
+| `--destructive-text`   | `0 72% 42%`   | no, here only  |
+| `--radius`             | `0.75rem`     | yes            |
+| `--forge-grid-size`    | `28px`        | yes            |
 
 ### Dark Semantic Tokens
 
-| Token                  | This site     | Theme Builder |
-|------------------------|---------------|---------------|
-| `--background`         | `224 30% 8%`  | same          |
-| `--foreground`         | `220 14% 92%` | same          |
-| `--border`             | `224 20% 18%` | same          |
-| `--card`               | `224 25% 11%` | same          |
-| `--card-foreground`    | `220 14% 92%` | same          |
-| `--card-border`        | `224 20% 18%` | same          |
-| `--popover`            | `224 25% 11%` | same          |
-| `--popover-foreground` | `220 14% 92%` | same          |
-| `--primary`            | `25 63% 58%`  | same          |
-| `--primary-foreground` | `222 47% 11%` | same          |
-| `--secondary`          | `224 20% 15%` | `224 20% 16%` |
-| `--muted`              | `224 20% 14%` | same          |
-| `--muted-foreground`   | `220 10% 56%` | `220 12% 56%` |
-| `--accent`             | `224 20% 18%` | `25 25% 18%`  |
-| `--accent-foreground`  | `25 63% 70%`  | `25 50% 75%`  |
-| `--destructive`        | `0 62% 45%`   | `0 72% 58%`   |
-| `--input`              | `224 20% 18%` | same          |
-| `--ring`               | `25 63% 58%`  | same          |
-| `--primary-text`       | `25 63% 58%`  | none          |
-| `--destructive-text`   | `0 80% 70%`   | none          |
+| Token                  | Value         | Shared         |
+|------------------------|---------------|----------------|
+| `--background`         | `224 30% 8%`  | yes            |
+| `--foreground`         | `220 14% 92%` | yes            |
+| `--border`             | `224 20% 18%` | yes            |
+| `--card`               | `224 25% 11%` | yes            |
+| `--card-foreground`    | `220 14% 92%` | yes            |
+| `--card-border`        | `224 20% 18%` | yes            |
+| `--popover`            | `224 25% 11%` | yes            |
+| `--popover-foreground` | `220 14% 92%` | yes            |
+| `--primary`            | `25 63% 58%`  | yes            |
+| `--primary-foreground` | `222 47% 11%` | yes            |
+| `--secondary`          | `224 20% 16%` | yes            |
+| `--secondary-foreground` | `220 14% 88%` | yes            |
+| `--muted`              | `224 20% 14%` | yes            |
+| `--muted-foreground`   | `220 12% 56%` | yes            |
+| `--accent`             | `25 25% 18%`  | yes            |
+| `--accent-foreground`  | `25 50% 75%`  | yes            |
+| `--accent-border`      | from `--accent` | yes            |
+| `--destructive`        | `0 72% 58%`   | yes            |
+| `--input`              | `224 20% 18%` | yes            |
+| `--ring`               | `25 63% 58%`  | yes            |
+| `--primary-text`       | `25 63% 58%`  | no, here only  |
+| `--destructive-text`   | `0 80% 70%`   | no, here only  |
 
 ### Contrast
 
@@ -132,6 +143,25 @@ and text on a rust button is navy (`--primary-foreground`), because white on rus
 | Muted text           | `rgba(229, 231, 235, 0.7)` |
 | Border               | `rgba(255, 255, 255, 0.07)`|
 | Active accent        | `#c46a2c` (forge rust)     |
+| App name             | Alfa Slab One, 17 px, `--forge-header-title` (`#e8dcc8`) |
+| Icon buttons         | 28 px square, 14 px icon, 6 px radius, 1 px border in `rgba(255, 255, 255, 0.15)` |
+
+The app name is smaller where it would crowd the header: 14 px below 360 px, and 15 px from 768 to 899 px.
+
+### Footer Surface
+
+| Role                 | Value                      |
+|----------------------|----------------------------|
+| Background           | `--forge-footer-bg` (`#0f1a17`), darker than the header |
+| Text                 | `--forge-footer-fg`, DM Sans, 11 px |
+| Border               | `--forge-footer-border`    |
+| OverKill Hill P³ link | `--okh-forge-amber`       |
+| Replit link          | `#ff3c00`, 5.0:1 on the footer |
+| Mermaid.ai link      | `#ff3670`, 5.1:1 on the footer |
+
+### Blueprint Grid
+
+Lines of 1 px every `--forge-grid-size` (28 px), in `--forge-grid-light` or `--forge-grid-dark`.
 
 ### Radius
 
@@ -183,7 +213,7 @@ BPMN for Mermaid may not differ from Mermaid Theme Builder in:
 The parent OverKill Hill website (`overkillhill.com`) cannot style this app through the
 iframe boundary. CSS variables, custom properties, and stylesheets do not cross iframe
 origins. The app must carry its own complete local token copy in
-`src/styles/forge-tokens.css` and apply all Forge styles independently. Do not rely on
+`app/src/styles/forge-tokens.css` and apply all Forge styles independently. Do not rely on
 the parent page for any visual contract item.
 
 ---

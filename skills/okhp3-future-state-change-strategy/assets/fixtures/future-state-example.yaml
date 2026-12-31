@@ -32,12 +32,12 @@ to_be_steps:
     systems: [ERP Portal]
     confidence: confirmed
 
-  - id: act-003b
-    description: Escalate purchase request to Director queue if amount exceeds $10,000
-    actor_role_id: role-finance-manager
+  - id: act-006
+    description: Approve or reject a purchase request over $10,000
+    actor_role_id: role-director
     systems: [ERP Portal]
     confidence: confirmed
-    notes: ERP Portal to auto-route; SLA of 2 business days applies from escalation timestamp
+    notes: ERP Portal to move the request to the Director queue; 2 business days from that moment
 
   - id: act-004
     description: Issue approved purchase order to vendor
@@ -61,6 +61,8 @@ open_assumptions:
 
 change_items:
   - change_item_id: ci-001
+    source_gap_id: gap-001
+    source_description: Escalation SLA to Director is not defined
     change_type: modify
     description: Add 2-business-day SLA to Director escalation path; enforce via ERP Portal workflow
     effort: medium
@@ -69,9 +71,33 @@ change_items:
     owner_role: role-finance-manager
 
   - change_item_id: ci-002
+    source_gap_id: gap-002
+    source_description: Requester notification is a manual email with no SLA or template
     change_type: automate
     description: Replace manual notification email with automated ERP Portal trigger on approval or rejection event
     effort: medium
     risk: low
     dependencies: [ci-001]
     owner_role: role-procurement
+
+  - change_item_id: ci-003
+    source_exception_id: exc-001
+    source_description: Vendor quote is missing or expired
+    change_type: modify
+    description: Return a request without a current vendor quote with a standard notice template
+    effort: low
+    risk: low
+    dependencies: []
+    owner_role: role-finance-manager
+
+  - change_item_id: ci-004
+    source_exception_id: exc-002
+    source_description: Purchase exceeds Finance Manager approval limit
+    change_type: automate
+    description: Move a request over $10,000 to the Director queue automatically in ERP Portal
+    effort: medium
+    risk: low
+    dependencies: []
+    owner_role: role-procurement
+
+open_items: []

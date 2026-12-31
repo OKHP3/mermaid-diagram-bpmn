@@ -5,10 +5,11 @@
  * The headings follow references/sop-structure-rules.md. Approval and compliance are for people to decide.
  *
  * Usage: node generate-sop.mjs <pns.yaml> [--work-instructions work-instructions.md]
- * Named exports: generateSop(pns) → { valid, errors, warnings, sop }
+ * Named exports: generateSop(pns) → { valid, errors, warnings, sop }, generateWorkInstructions(pns) → string
+ * check-work-instructions.mjs checks that the work instructions still lead back to the SOP and the record.
  */
 
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { loadDocument } from './parse-yaml-minimal.mjs';
 import { END, normalizePns, pnsFlow } from './pns-shape.mjs';
 
@@ -20,6 +21,9 @@ function table(headers, rows) {
   const cell = (value) => String(value ?? '').replace(/\|/g, '\\|').replace(/\s*[\r\n]+\s*/g, ' ').trim();
   return [headers, headers.map(() => '---'), ...rows].map(row => `| ${row.map(cell).join(' | ')} |`).join('\n');
 }
+
+/** The SOP's draft document ID, in the pattern of references/sop-structure-rules.md. The work instructions name it as their parent. */
+export const sopDocumentId = (pns) => `ORG-SOP-${pns.process_id ?? ''}-v0.1`;
 
 const listOf = (value) => (Array.isArray(value) ? value : []);
 
@@ -54,6 +58,9 @@ export function reader(pns) {
         `"${question(decision)}" is ${outcomes.map(o => `"${o.label ?? 'unlabeled'}"`).join(' or ')}`);
       return needs.length ? [`- **Only when:** ${needs.join(', and ')}`] : [];
     },
+    /** What a step takes, gives and uses. */
+    needs: (act) => [['Input', act.inputs], ['Output', act.outputs], ['System', act.systems]]
+      .filter(([, value]) => listOf(value).length).map(([name, value]) => `- **${name}:** ${value.join(', ')}`),
     /** What to do after a step, where the PNS says it is not simply the next one. */
     then: (act) => (act.next_activity && !decisions.some(d => d.activity_id === act.id)
       ? ['', `**After this step:** ${leadsTo(act)}`] : []),
@@ -64,14 +71,25 @@ export function reader(pns) {
 export function generateWorkInstructions(input) {
   const pns = normalizePns(input);
   const view = reader(pns);
-  const lines = [heading(1, `Work Instructions: ${pns.process_name || 'Unnamed Process'}`), ''];
+  const lines = [
+    heading(1, `Work Instructions: ${pns.process_name || 'Unnamed Process'}`), '',
+    table(['Field', 'Value'], [
+      ['Parent procedure', `[${sopDocumentId(pns)}](sop.md)`],
+      ['Process ID', String(pns.process_id ?? '') || 'Not recorded'],
+    ]), '',
+  ];
   for (const role of view.roles) {
-    const own = view.activities.filter(a => a.actor_role_id === role.role_id);
+    const responsible = new Set(listOf(pns.roles_and_raci?.raci_matrix)
+      .filter(entry => listOf(entry?.responsible).includes(role.role_id)).map(entry => entry.activity_id));
+    const own = view.activities.filter(a => a.actor_role_id === role.role_id || responsible.has(a.id));
     const owned = view.exceptions.filter(e => e.owner_role_id === role.role_id);
     if (!own.length && !owned.length) continue;
     lines.push(heading(2, role.role_name || role.role_id), '');
     for (const act of own) {
-      lines.push(heading(3, view.stepOf(act.id)), ...view.onlyWhen(act));
+      lines.push(heading(3, view.stepOf(act.id)), `- **Procedure step:** ${act.id}`, ...view.onlyWhen(act), ...view.needs(act));
+      for (const r of listOf(pns.business_rules).filter(r => [r.applies_to].flat().some(id => id === act.id || id === 'all'))) {
+        lines.push(`- **Rule:** ${r.description || r.id}`);
+      }
       for (const d of view.decisions.filter(d => d.activity_id === act.id)) {
         lines.push('', `**Then decide:** ${view.question(d)}`, ...view.outcomes(d));
       }
@@ -98,7 +116,7 @@ export function generateSop(input) {
     return { valid: false, errors, warnings, sop: '' };
   }
 
-  const processId = pns.process_id || '';
+  const processId = String(pns.process_id ?? '');
   const processName = pns.process_name || 'Unnamed Process';
   const processOwner = pns.process_owner || '';
   const department = pns.department || '';
@@ -106,6 +124,8 @@ export function generateSop(input) {
 
   if (!processId) warnings.push('pns.process_id is empty');
   if (!['validated', 'packaged', 'published'].includes(status)) warnings.push(`pns.status is "${status}": an SOP should be generated from a validated PNS`);
+
+  warnings.push('The document ID starts with the placeholder ORG and the version is a draft: set both by hand');
 
   const view = reader(pns);
   const lines = [];
@@ -116,8 +136,8 @@ export function generateSop(input) {
   lines.push(table(
     ['Field', 'Value'],
     [
-      ['Document ID', `SOP-${processId}-v1.0`],
-      ['Version', '1.0'],
+      ['Document ID', sopDocumentId(pns)],
+      ['Version', '0.1 (draft)'],
       ['Status', status],
       ['Process Owner', processOwner ? view.roleName(processOwner) : 'Not recorded'],
       ['Department', department],
@@ -150,7 +170,7 @@ export function generateSop(input) {
   // Each line repeats one process_box field. Inputs and outputs are not turned
   // into start or end conditions, because the PNS does not state them as such.
   const criteria = pns.process_box?.criteria || '';
-  const names = (list) => list.map(x => x.name).join(', ');
+  const names = (list) => list.map(x => (typeof x === 'string' ? x : x?.name)).filter(Boolean).join(', ');
   if (trigger) lines.push(`- **Trigger:** ${trigger}`);
   if (inputs.length > 0) lines.push(`- **Inputs:** ${names(inputs)}`);
   if (outputs.length > 0) lines.push(`- **Outputs:** ${names(outputs)}`);
@@ -205,15 +225,13 @@ export function generateSop(input) {
     for (let i = 0; i < activities.length; i++) {
       const act = activities[i];
       lines.push(heading(3, `Step ${i + 1}: ${act.description || act.id}`));
-      lines.push(...view.onlyWhen(act));
+      lines.push(`- **Step ID:** ${act.id}`, ...view.onlyWhen(act));
       lines.push(`- **Actor:** ${view.roleName(act.actor_role_id)}`);
-      if (Array.isArray(act.inputs) && act.inputs.length > 0) lines.push(`- **Input:** ${act.inputs.join(', ')}`);
-      if (Array.isArray(act.outputs) && act.outputs.length > 0) lines.push(`- **Output:** ${act.outputs.join(', ')}`);
-      if (Array.isArray(act.systems) && act.systems.length > 0) lines.push(`- **System:** ${act.systems.join(', ')}`);
+      lines.push(...view.needs(act));
       for (const d of view.decisions.filter(d => d.activity_id === act.id)) {
         lines.push('', `**Decision (${d.id}):** ${view.question(d)}`, ...view.outcomes(d));
       }
-      for (const e of view.exceptions.filter(e => e.activity_id === act.id)) lines.push('', `**Exception (${e.id}):** ${e.trigger || e.description || ''}`);
+      for (const e of view.exceptions.filter(e => e.activity_id === act.id)) lines.push('', `**Exception (${e.id}):** ${e.trigger || e.description || ''}`, `- **Do:** ${e.handling || 'not recorded'}`, '- **Who handles it:** see section 6');
       lines.push(...view.then(act), '');
     }
   }
@@ -257,6 +275,7 @@ export function generateSop(input) {
   lines.push(heading(2, '9. Revision History'));
   const history = Array.isArray(pns.revision_history) ? pns.revision_history : [];
   if (history.length > 0) {
+    lines.push('Versions of the process record that this procedure was written from:', '');
     lines.push(table(
       ['Version', 'Date', 'Author', 'Summary'],
       history.map(h => [h.version || '', h.date || '', h.author_role || '', h.summary || ''])
@@ -305,6 +324,13 @@ if (process.argv[1]?.endsWith('generate-sop.mjs')) {
     for (const e of result.errors) console.error('ERROR:', e);
     process.exit(1);
   }
+  if (instructionsPath) {
+    // People add their own steps to this file, so an edited one is never replaced.
+    const text = generateWorkInstructions(pns);
+    if (existsSync(instructionsPath) && readFileSync(instructionsPath, 'utf8') !== text) {
+      console.error(`ERROR: ${instructionsPath} is not what this script would write, so it was not replaced. The SOP was written. For new work instructions, give another file name and bring your own steps over`);
+      process.exitCode = 1;
+    } else writeFileSync(instructionsPath, text);
+  }
   console.log(result.sop);
-  if (instructionsPath) writeFileSync(instructionsPath, generateWorkInstructions(pns));
 }

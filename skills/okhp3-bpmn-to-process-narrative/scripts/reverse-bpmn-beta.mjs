@@ -88,7 +88,7 @@ function nearestUpstreamActivity(gatewayId, byId, flows) {
  * @returns {{ pns: object, warnings: string[], parseErrors: string[] }}
  */
 export function reverseBpmnBeta(source, opts = {}) {
-  const { nodes, flows, pools, lanes, groups, title, accTitle, accDescr, parseErrors, issues } = parseBpmnBeta(source);
+  const { nodes, flows, pools, lanes, groups, links: pages, strayTraces, title, accTitle, accDescr, parseErrors, issues } = parseBpmnBeta(source);
   const warnings = [];
   const date = opts.date || todayIso();
 
@@ -100,10 +100,29 @@ export function reverseBpmnBeta(source, opts = {}) {
   }
   warnings.push(...issues.filter((i) => i.severity === 'warning').map((i) => `Line ${i.line}: ${i.message}`));
 
+  for (const trace of strayTraces) warnings.push(`The trace "${trace}" stands above no step, event, gateway, note or data, so it is left out.`);
+  if (title && accTitle && title !== accTitle) warnings.push(`The accTitle "${accTitle}" differs from the title and is left out.`);
+
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const ordered = orderElements(nodes, flows);
   /** PNS id of a diagram element: the traced id when there is one. */
-  const ref = (id) => byId.get(id)?.trace || id;
+  const tracedBy = new Map();
+  const taken = new Set([...nodes, ...pools, ...groups].map((el) => el.id));
+  // An event or gateway can carry the trace of the activity beside it. The activity is the one the id belongs to.
+  const activitiesFirst = [...nodes].sort((a, b) => ACTIVITY_KINDS.includes(b.kind) - ACTIVITY_KINDS.includes(a.kind));
+  for (const n of activitiesFirst) if (n.trace && !tracedBy.has(n.trace) && (n.trace === n.id || !taken.has(n.trace))) tracedBy.set(n.trace, n.id);
+  const ref = (id) => {
+    const trace = byId.get(id)?.trace;
+    return trace && tracedBy.get(trace) === id ? trace : id;
+  };
+  for (const n of nodes) {
+    if (n.trace && tracedBy.get(n.trace) !== n.id) warnings.push(`Line ${n.line}: "${n.trace}" ${tracedBy.has(n.trace) ? `already traces "${tracedBy.get(n.trace)}"` : 'is the id of another element'}, so "${n.id}" keeps its own id.`);
+  }
+  /** The page behind an element, as the author linked it. */
+  const linkOf = (id) => {
+    const link = pages.findLast((l) => l.id === id && l.href);
+    return link ? { link: { href: link.href, ...(link.tip ? { about: link.tip } : {}) } } : {};
+  };
   const poolName = (id) => pools.find((p) => p.id === id)?.label;
   const nameOf = (id) => byId.get(id)?.label || poolName(id) || id;
 
@@ -124,22 +143,46 @@ export function reverseBpmnBeta(source, opts = {}) {
   // ── roles_and_raci (lane-derivable ownership only) ──────────────────────
   const roleName = (el) => lanes.find((l) => l.id === el.laneId && l.poolId === el.poolId && l.parentId === el.laneParentId)?.label
     || poolName(el.poolId);
-  const roleForElement = (el) => (roleName(el) ? `role-${slugify(roleName(el))}` : 'role-unassigned-lane');
+  // One name in two pools is two roles, and so are two names that only differ in signs, such as C++ and C#.
+  const roleIds = new Map();
+  const roleId = (name, poolId) => {
+    const key = `${poolId ?? ''}\0${name}`;
+    if (!roleIds.has(key)) {
+      const taken = new Set(roleIds.values());
+      const options = [`role-${slugify(name)}`, `role-${slugify(`${poolName(poolId) ?? ''} ${name}`)}`];
+      for (let n = 2; options.every((id) => taken.has(id)); n++) options.push(`role-${slugify(name)}-${n}`);
+      roleIds.set(key, options.find((id) => !taken.has(id)));
+    }
+    return roleIds.get(key);
+  };
+  const roleForElement = (el) => (roleName(el) ? roleId(roleName(el), el.poolId) : 'role-unassigned-lane');
 
   const rolesById = new Map();
-  const addRole = (name, extra = {}) => {
-    const role_id = `role-${slugify(name)}`;
-    if (!rolesById.has(role_id)) rolesById.set(role_id, { role_id, role_name: name, ...extra });
+  const addRole = (name, poolId, extra = {}) => {
+    const role_id = roleId(name, poolId);
+    const pool = poolName(poolId);
+    // Later skills find a role by its name too, so no two have the same.
+    if (rolesById.has(role_id)) return;
+    const twice = pool !== name && (pools.some((p) => p.label === name) || lanes.some((l) => l.label === name && (l.poolId ?? byId.get(l.parentId)?.poolId) !== poolId));
+    const names = new Set([...rolesById.values()].map((r) => r.role_name));
+    let role_name = twice && pool ? `${name} (${pool})` : name;
+    if (names.has(role_name) && poolId) role_name = twice ? `${name} (${pool}, ${poolId})` : `${name} (${poolId})`;
+    for (let n = 2; names.has(role_name); n++) role_name = `${name} (${n})`;
+    rolesById.set(role_id, { role_id, role_name, ...(pool && pool !== name ? { participant: pool } : {}), ...extra });
   };
   for (const pool of pools) {
     const own = nodes.filter((n) => n.poolId === pool.id);
     if (!own.length && !lanes.some((l) => l.poolId === pool.id)) {
-      addRole(pool.label, { external: true, note: 'Participant whose process is not shown.', source_element_id: pool.id });
+      addRole(pool.label, pool.id, { external: true, note: 'Participant whose process is not shown.', source_element_id: pool.id });
     } else if (own.some((n) => !n.laneId)) {
-      addRole(pool.label, { source_element_id: pool.id });
+      addRole(pool.label, pool.id, { source_element_id: pool.id });
     }
   }
-  for (const lane of lanes) addRole(lane.label);
+  for (const lane of lanes) {
+    const poolId = lane.poolId ?? byId.get(lane.parentId)?.poolId;
+    const name = lane.label || poolName(poolId);
+    if (name) addRole(name, poolId);
+  }
   if (activityNodes.some((n) => !roleName(n))) {
     rolesById.set('role-unassigned-lane', {
       role_id: 'role-unassigned-lane',
@@ -214,9 +257,9 @@ export function reverseBpmnBeta(source, opts = {}) {
       id: ref(t.id),
       description: t.label,
       activity_type: t.kind === 'call' ? 'call_activity' : t.kind,
-      task_type: t.kind === 'task' ? t.subtype ?? null : null,
+      task_type: t.subtype ?? null,
       part_of: t.parentId ? ref(t.parentId) : null,
-      note: t.kind === 'call' ? 'Runs a process that is defined elsewhere.'
+      note: t.kind === 'call' ? (t.subtype ? `Runs a reusable ${t.subtype === 'task' ? '' : `${t.subtype} `}task that is defined elsewhere.` : t.expanded ? 'Runs a process of its own; its steps are listed with part_of set to this id.' : 'Runs a process that is defined elsewhere.')
         : t.kind === 'subprocess' ? (t.expanded ? 'Sub-process; its steps are listed with part_of set to this id.' : 'Sub-process; its steps are in another diagram.')
           : null,
       ...(REPEATS[t.repeat] ? { repeats: REPEATS[t.repeat] } : {}),
@@ -229,6 +272,8 @@ export function reverseBpmnBeta(source, opts = {}) {
       unrecoverable_from_diagram: ['inputs', 'outputs', 'preconditions', 'postconditions']
         .filter((field) => !(field === 'inputs' && touching('used_by').length) && !(field === 'outputs' && touching('produced_by').length)),
       source_element_id: t.id,
+      ...(t.compensation ? { compensation: true, compensation_note: 'Only runs to undo another activity.' } : {}),
+      ...linkOf(t.id),
     };
   });
 
@@ -240,11 +285,13 @@ export function reverseBpmnBeta(source, opts = {}) {
     part_of: e.parentId ? ref(e.parentId) : null,
     actor_role_id: roleForElement(e),
     source_element_id: e.id,
+    ...linkOf(e.id),
   }));
   const flowEntries = flows.map((f) => ({
     from: ref(f.source),
     to: ref(f.target),
     kind: f.kind,
+    ...(f.kind === 'association' ? { directed: Boolean(f.directed) } : {}),
     label: f.label ?? null,
   }));
 
@@ -274,6 +321,7 @@ export function reverseBpmnBeta(source, opts = {}) {
         outcomes: outcomes.length ? outcomes : [{ label: '(no outgoing flows found)', next_activity: null }],
         gateway_type: { xor: 'exclusive', or: 'inclusive', event: 'event-based', complex: 'complex' }[g.subtype],
         unrecoverable_from_diagram: ['criteria'],
+        ...linkOf(g.id),
       };
     });
 
@@ -285,6 +333,7 @@ export function reverseBpmnBeta(source, opts = {}) {
       gateway_type: { and: 'parallel', xor: 'exclusive', or: 'inclusive', event: 'event-based', complex: 'complex' }[g.subtype],
       behavior: isJoin(g) ? 'join' : 'split',
       label: g.label || null,
+      ...linkOf(g.id),
     });
     warnings.push(`${g.subtype === 'and' ? 'A parallel ("and") gateway' : 'A joining gateway'} "${g.label || g.id}" splits or joins paths without choosing one, so it is not a decision point; it is in activity_sequence.structural_gateways and its flows in activity_sequence.flows.`);
   }
@@ -295,18 +344,22 @@ export function reverseBpmnBeta(source, opts = {}) {
     ...events.filter((e) => e.position === 'end' && FAILURE_ENDS.includes(e.subtype)),
   ].map((e) => {
     const after = sequenceFrom(e.id).map((f) => `${nameOf(f.target)}${f.label ? ` (${f.label})` : ''}`);
-    const handling = after.length ? `Continues with: ${after.join(', ')}` : null;
     const host = e.attachedTo;
+    const undoes = host && e.subtype === 'compensation';
+    const handlers = undoes ? flows.filter((f) => f.kind === 'association' && (f.source === e.id || f.target === e.id))
+      .map((f) => byId.get(f.source === e.id ? f.target : f.source)).filter((n) => n?.compensation).map((n) => nameOf(n.id)) : [];
+    const handling = handlers.length ? `Undone by: ${handlers.join(', ')}` : after.length ? `Continues with: ${after.join(', ')}` : null;
     return {
       id: ref(e.id),
       description: e.label || (host ? `${e.subtype ?? 'interrupting'} event on ${nameOf(host)}` : eventName(e)),
       trigger: e.subtype ?? null,
       attached_to: host ? ref(host) : null,
-      interrupting: host ? !e.nonInterrupting : null,
+      interrupting: host && !undoes ? !e.nonInterrupting : null,
       handling,
       owner_role_id: roleForElement(e),
       escalation_path: null,
       unrecoverable_from_diagram: [...(handling ? [] : ['handling']), 'escalation_path'],
+      ...linkOf(e.id),
     };
   });
 
@@ -495,7 +548,8 @@ function yamlScalar(v) {
   const s = String(v);
   // Text that starts with a digit or a dash can read as a number, a date or a list, so it keeps its quotes.
   if (/^[a-z_][\w.\-]*$/i.test(s) && !/^(true|false|null|~|yes|no|on|off|y|n)$/i.test(s)) return s;
-  return JSON.stringify(s); // a JSON string is a valid YAML double-quoted scalar
+  // A JSON string is a valid YAML double-quoted scalar, apart from these control characters.
+  return JSON.stringify(s).replace(/[\u007f-\u009f\u2028\u2029\ufeff]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
 }
 
 function toYamlNode(value, indent) {
@@ -593,6 +647,8 @@ export function toMarkdown(pns) {
     a.part_of ? ` [part of \`${a.part_of}\`]` : '',
     a.inputs.length ? ` [uses: ${a.inputs.join(', ')}]` : '',
     a.outputs.length ? ` [produces: ${a.outputs.join(', ')}]` : '',
+    a.repeats ? ` [repeats: ${a.repeats}]` : '',
+    a.compensation ? ' [only runs to undo another activity]' : '',
   ].join('')));
 
   section('events', seq.events.map((e) => `- \`${e.id}\`: ${e.behavior.replace('_', ' ')}: ${e.description}${e.trigger ? ` (${e.trigger})` : ''}${e.part_of ? ` [part of \`${e.part_of}\`]` : ''}`));
@@ -608,7 +664,7 @@ export function toMarkdown(pns) {
   // Outcomes are kept on their own lines.
   lines.splice(0, lines.length, ...lines.flatMap((l) => l.split('\u0000')));
 
-  section('exception_paths', pns.exception_paths.map((e) => `- \`${e.id}\`: ${e.description}${e.attached_to ? ` (on \`${e.attached_to}\`, ${e.interrupting ? 'stops the activity' : 'the activity continues'})` : ''}. ${e.handling ?? 'Handling not shown.'}`));
+  section('exception_paths', pns.exception_paths.map((e) => `- \`${e.id}\`: ${e.description}${e.attached_to ? ` (on \`${e.attached_to}\`, ${e.interrupting === null ? 'when it has to be undone' : e.interrupting ? 'stops the activity' : 'the activity continues'})` : ''}. ${e.handling ?? 'Handling not shown.'}`));
 
   section('data_and_annotations', [
     ...seq.data_objects.map((d) => `- \`${d.id}\`: ${d.type}: ${d.name}`),
@@ -616,7 +672,10 @@ export function toMarkdown(pns) {
     ...seq.groups.map((g) => `- group "${g.name}": ${g.members.join(', ')}`),
   ]);
 
-  section('roles_and_raci', pns.roles_and_raci.roles.map((r) => `- ${r.role_id}: ${r.role_name}${r.external ? ' (external; process not shown)' : ''}`));
+  section('roles_and_raci', pns.roles_and_raci.roles.map((r) => `- ${r.role_id}: ${r.role_name}${r.participant && !r.role_name.endsWith(`(${r.participant})`) ? ` (in ${r.participant})` : ''}${r.external ? ' (external; process not shown)' : ''}`));
+
+  const linked = [...seq.activities, ...seq.events, ...pns.decision_points, ...seq.structural_gateways, ...pns.exception_paths].filter((e, i, all) => e.link && all.findIndex((o) => o.id === e.id) === i);
+  if (linked.length) section('links', linked.map((e) => `- \`${e.id}\`: ${e.link.about ? `${e.link.about}: ` : ''}${e.link.href}`));
 
   if (pns.source_diagram.parse_errors.length) {
     section('Source problems (the narrative may be incomplete)', pns.source_diagram.parse_errors.map((e) => `- ${e}`));

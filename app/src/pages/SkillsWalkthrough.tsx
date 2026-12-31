@@ -28,7 +28,7 @@ const PIPELINE_EXTENSION_NODE_IDS: string[] = SKILLS
   .map((s) => `sk${String(s.pipelineOrder).padStart(2, "0")}`);
 
 const PIPELINE_BPMN = `process-map
-accTitle: BP-SKILL v0.3 — 15-Skill Pipeline
+accTitle: BP-SKILL v0.4 — 15-Skill Pipeline
 accDescr: Business process documentation lifecycle from intake to publication. Core skills have a dark border; extension skills have an orange border. Click any skill node to open its detail page.
 
 start s0 "Process Request"
@@ -149,7 +149,7 @@ export default function SkillsWalkthrough() {
 
       {/* ── Hero ─────────────────────────────────────────────── */}
       <section className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-14">
-        <p className="forge-eyebrow mb-4">BP-SKILL v0.3 · End-to-End Guide</p>
+        <p className="forge-eyebrow mb-4">BP-SKILL v0.4 · End-to-End Guide</p>
         <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-4 leading-tight">
           BP-SKILL Suite Walkthrough
         </h1>
@@ -209,7 +209,7 @@ export default function SkillsWalkthrough() {
           </div>
 
           <p className="mt-3 text-[10px] font-mono text-muted-foreground">
-            process-map · accTitle: BP-SKILL v0.3 — 15-Skill Pipeline
+            process-map · accTitle: BP-SKILL v0.4 — 15-Skill Pipeline
           </p>
 
           {/* Legend */}

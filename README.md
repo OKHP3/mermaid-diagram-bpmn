@@ -15,7 +15,7 @@ This repository contains three related assets:
 
 2. **A playground app**: a live workbench, the DSL reference, worked examples, and the Agent Skills browser. Deployed at [okhp3.github.io/mermaid-diagram-bpmn](https://okhp3.github.io/mermaid-diagram-bpmn/).
 
-3. **BP-SKILL v0.3**: a 15-skill Business Process Agent Skill Suite packaged in the Agent Skills open standard. The repository also carries five supplemental packages outside the 15-skill pipeline. `process-map` is the visual output layer of a broader business process documentation methodology.
+3. **BP-SKILL v0.4**: a 15-skill Business Process Agent Skill Suite packaged in the Agent Skills open standard. The repository also carries five supplemental packages outside the 15-skill pipeline. `process-map` is the visual output layer of a broader business process documentation methodology.
 
 ---
 
@@ -215,6 +215,7 @@ See [docs/strategy.md](./docs/strategy.md#okhp³-visual-language-stack) for wher
 |---|---|
 | BPMN standard home | https://www.bpmn.org/ |
 | Who governs the skill format, and how the process skills began | [Whose format is it now?](./docs/agent-skills-standard-ownership-how-bp-skill-process-skills-began.md) |
+| Where the process skills could be listed | [Skill catalogs and their rules](./docs/skill-catalog-listings.md) |
 | OMG BPMN 2.0.2 specification | https://www.omg.org/spec/BPMN/2.0.2/PDF |
 | Specification PDF in this repo | [app/standards/omg-bpmn-2.0.2-formal-specification.pdf](./app/standards/omg-bpmn-2.0.2-formal-specification.pdf) |
 | BPMN compliance reference | [app/standards/bpmn-spec-reference.md](./app/standards/bpmn-spec-reference.md) |

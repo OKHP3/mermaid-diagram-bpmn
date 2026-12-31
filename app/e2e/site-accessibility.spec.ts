@@ -16,8 +16,9 @@ const ROUTES = [
 test.skip(({ browserName }) => browserName !== 'chromium', 'The rules read the page, not the browser.');
 
 async function expectAccessible(page: Page) {
-  // Measure the colors of each theme, not those halfway between the two.
-  await page.addStyleTag({ content: '* { transition: none !important; animation: none !important; }' });
+  // Measure the colors of each theme, not those halfway between the two. axe can't judge text on
+  // a gradient, so take the grid lines away.
+  await page.addStyleTag({ content: '* { transition: none !important; animation: none !important; } .forge-grid { background-image: none !important; }' });
   await page.addScriptTag({ content: axe.source });
   for (const [width, dark] of [[1280, false], [1280, true], [390, false]] as const) {
     await page.setViewportSize({ width, height: 900 });
@@ -52,7 +53,7 @@ for (const [state, source, sign] of [
 }
 
 test('no page scrolls sideways on a phone', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 780 });
+  await page.setViewportSize({ width: 320, height: 780 });
   const wide: string[] = [];
   for (const route of ROUTES) {
     await page.goto(route);
@@ -61,4 +62,61 @@ test('no page scrolls sideways on a phone', async ({ page }) => {
     if (extra > 0) wide.push(`/${route}: ${extra} px`);
   }
   expect(wide).toEqual([]);
+});
+
+test('the header fits on one line from the narrowest phone to a tablet', async ({ page }) => {
+  await page.goto('playground');
+  await page.locator('.forge-brand-title').waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 375, 768, 900, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const { edge, items: boxes } = await page.locator('.forge-header').evaluate(header => {
+      const shown = [...header.querySelectorAll<HTMLElement>('.forge-brand-title, .forge-nav-link, .forge-icon-btn')]
+        .filter(element => element.offsetWidth > 0)
+        .map(element => element.getBoundingClientRect());
+      const row = getComputedStyle(header.firstElementChild!);
+      const edge = header.firstElementChild!.getBoundingClientRect().right - parseFloat(row.paddingRight);
+      return { edge, items: shown.map(({ left, right, height }) => ({ left, right, height })) };
+    });
+    expect(boxes[0].height, `the app name is one line high at ${width} px`).toBeLessThan(25);
+    for (let i = 1; i < boxes.length; i++) {
+      expect(boxes[i].left, `item ${i} starts after the one before it at ${width} px`).toBeGreaterThanOrEqual(boxes[i - 1].right);
+      expect(boxes[i].height, `item ${i} is one line high at ${width} px`).toBeLessThan(40);
+    }
+    expect(boxes.at(-1)!.right, `the last button is inside ${width} px`).toBeLessThanOrEqual(edge + 0.5);
+  }
+});
+
+// The same values are in Mermaid Theme Builder. See app/docs/okh-forge-ui-contract.md.
+test('the header, footer and grid look like Mermaid Theme Builder', async ({ page }) => {
+  await page.goto('privacy');
+  await expect(page.locator('main h1').first()).toBeVisible();
+  const title = page.locator('.forge-brand-title');
+  await expect(title).toHaveCSS('font-family', /^"Alfa Slab One"/);
+  await expect(title).toHaveCSS('font-size', '17px');
+  await expect(title).toHaveCSS('color', 'rgb(232, 220, 200)');
+  const footer = page.locator('.forge-footer');
+  await expect(footer).toHaveCSS('background-color', 'rgb(15, 26, 23)');
+  await expect(footer).toHaveCSS('font-size', '11px');
+  const grid = page.locator('.forge-grid');
+  await expect(grid).toHaveCSS('background-size', '28px 28px');
+  await expect(grid).toHaveCSS('background-image', /rgba\(0, 0, 0, 0\.02\d*\)/);
+  await page.evaluate(() => document.documentElement.classList.add('dark'));
+  await expect(grid).toHaveCSS('background-image', /rgba\(255, 255, 255, 0\.0[12]\d*\)/);
+});
+
+test('the open phone menu passes the automated accessibility rules', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('privacy');
+  await page.getByTestId('button-toggle-menu').click();
+  await page.locator('#mobile-nav a[href$="/playground"]').click();
+  await page.getByTestId('button-toggle-menu').click();
+  await expect(page.locator('.forge-mobile-nav-link--active')).toBeVisible();
+  await page.addScriptTag({ content: axe.source });
+  const violations = await page.evaluate(async () => {
+    const { axe: runner } = window as unknown as { axe: typeof axe };
+    const result = await runner.run('.forge-header', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } });
+    return result.violations.flatMap(({ id, nodes }) => nodes.map(node => `${id}: ${node.target.join(' ')}`));
+  });
+  expect(violations).toEqual([]);
 });

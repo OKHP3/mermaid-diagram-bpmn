@@ -102,23 +102,23 @@ Three models then answered the same research prompt. Their results were compared
 2. **The diagram doesn't replace the skill.** A pasted answer argued that one text file could serve as documentation, agent instructions and automation. The conversation kept the first idea and refused the merger: the diagram is something a skill refers to. The repository still makes no claim to run a process.
 3. **Fifteen skills: 12 core and three extensions.** Claude's draft had 14 and left out future-state work. ChatGPT's included it. The decision was to include it with a limit: process redesign, not organizational change management. **Built.**
 4. **Two ideas came from ChatGPT's draft whole:** the nine-state record lifecycle and a ninth context file for the business glossary and rules. **Built.** Its separate `artifacts/` tree was adopted in the chat but **not built**.
-5. **Three rules came from Perplexity:** build a SIPOC from outputs first with three to seven steps, allow exactly one Accountable per task, and link each work instruction to its parent procedure. The Accountable rule is **built** and stops the RACI script. The SIPOC skill doesn't set the outputs-first order and allows five to nine steps instead, and the work instruction link check was **not built**.
+5. **Three rules came from Perplexity:** build a SIPOC from outputs first with three to seven steps, allow exactly one Accountable per task, and link each work instruction to its parent procedure. The Accountable rule is **built** and stops the RACI script. The SIPOC skill doesn't set the outputs-first order and allows five to nine steps instead. The work instruction link check was **built** on December 31, 2026, as `check-work-instructions.mjs`.
 6. **Non-standard fields belong under `metadata`.** An attached plan said so on May 25: no top-level `version` or `triggers`. The skills followed it. The contributor guide written later didn't, until the pull request that adds this file.
-7. **Evaluations belong in the first phase.** Neither draft had them. The comparison called that the sharpest gap. **Built:** five suites under `evals/`.
+7. **Evaluations belong in the first phase.** Neither draft had them. The comparison called that the sharpest gap. **Built:** five suites (six since 2026-12-31) under `evals/`.
 8. **Rejected: calling `bpmn-beta` native Mermaid syntax.** One of the plans compared in the attachment said Mermaid 11.15 had shipped it. The plan was kept only for its script ideas.
 
 ## Actionable handoff
 
 - **Current state:** the skills, context files, record format and evaluations exist. The corrections in Findings 3, 5 and 6 ship with this file. [Pull request 195](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/195) corrects the install guide and records what became of the earlier single-skill plan.
-- **Resume point:** decide where BP-SKILL should be announced, now that a submission to the standard isn't possible.
+- **Resume point:** decide which catalogs to list BP-SKILL in, now that a submission to the standard isn't possible. [The options](skill-catalog-listings.md) are ready.
 - **Required context:** [strategy](strategy.md) and [skill ownership](skill-ownership.md).
 
 | Action | Owner | Status | Dependencies | Evidence or acceptance condition |
 |---|---|---|---|---|
 | Submit BP-SKILL to agentskills.io as a domain extension | project owner | closed, no such route | none | Finding 2 |
-| Pick public skill catalogs to list the suite in | project owner | proposed | none | Each catalog's own rules are read first |
-| Rewrite the evaluation fixture section of the contributor guide | unknown | proposed | none | It describes `evals/<category>/manifest.json`, which is what exists |
-| Build the standards licensing check the docs call "roadmap", or drop the mention | unknown | proposed | a decision | The docs and the scripts agree |
+| Pick public skill catalogs to list the suite in | project owner | researched, waiting for a decision | none | [Where to list the process skills](skill-catalog-listings.md) |
+| Rewrite the evaluation fixture section of the contributor guide | none | done, December 31, 2026 | none | [Contributor guide](bp-skill-contributing.md#how-to-write-tests-and-eval-fixtures) |
+| Build the standards licensing check the docs call "roadmap", or drop the mention | none | done, December 31, 2026 | none | `pnpm run check:standards-licensing`, with its limits in the [contributor guide](bp-skill-contributing.md#standards-licensing-constraint) |
 
 ## Reusable methods and assets
 

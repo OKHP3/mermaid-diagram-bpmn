@@ -78,16 +78,11 @@ test('SKILL.md is status recommended-extension', () => {
 });
 
 test('the example table in SKILL.md has exactly one rule for every input, as hit policy U asks', () => {
-  const rows = [...read('SKILL.md').matchAll(/^\| ([≤>][^|]*) \| (\w+) \| [^|]+ \| [^|]+ \|$/gm)].map(([, amount, level]) => ({ amount, level }));
-  assert.ok(rows.length >= 4);
-  const holds = (amount, value) => amount.split(' and ').every((part) => {
-    const [, sign, limit] = /^([≤>]) (\d+)$/.exec(part.trim());
-    return sign === '>' ? value > +limit : value <= +limit;
-  });
-  for (const value of [0, 1000, 1001, 10000, 10001, 15000]) {
-    for (const level of ['manager', 'staff']) {
-      assert.equal(rows.filter((r) => holds(r.amount, value) && (r.level === 'any' || r.level === level)).length, 1, value + ', ' + level);
-    }
+  const rows = [...read('SKILL.md').matchAll(/^\| (<=|>) (\d+) \| [^|]+ \| [^|]+ \|$/gm)];
+  assert.ok(rows.length >= 2);
+  for (const value of [0, 10000, 10001, 15000]) {
+    const matching = rows.filter(([, sign, limit]) => (sign === '>' ? value > +limit : value <= +limit));
+    assert.equal(matching.length, 1, String(value));
   }
 });
 

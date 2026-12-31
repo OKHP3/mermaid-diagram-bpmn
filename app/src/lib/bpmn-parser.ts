@@ -249,10 +249,11 @@ function lexLine(text: string, base: number, tokens: SourceToken[]): Lexeme[] {
     if (operator) {
       const start = i;
       i += operator.text.length;
-      const pipe = at(/\|([^|]*)\|/y, text, i);
+      const pipe = at(/\s*\|([^|]*)\|/y, text, i);
       let label: Piece | undefined;
       if (pipe) {
-        const raw = unquote({ text: pipe[1].trim(), start: base + i + 1, end: base + i + 1 + pipe[1].length });
+        const from = base + i + pipe[0].indexOf('|') + 1;
+        const raw = unquote({ text: pipe[1].trim(), start: from, end: from + pipe[1].length });
         label = { ...raw, text: decode(raw.text) };
         i += pipe[0].length;
       }

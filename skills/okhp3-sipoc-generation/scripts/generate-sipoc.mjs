@@ -35,12 +35,22 @@ export function generateSipoc(input) {
   const pb = sections.process_box || {};
   const acts = (sections.activity_sequence && sections.activity_sequence.activities) || [];
 
-  const rawInputs = Array.isArray(pb.inputs) ? pb.inputs : [];
-  const rawOutputs = Array.isArray(pb.outputs) ? pb.outputs : [];
+  // An entry written as plain text is its name.
+  const named = (list) => (Array.isArray(list) ? list : []).map((x) => (typeof x === 'string' ? { name: x } : x));
+  const rawInputs = named(pb.inputs);
+  const rawOutputs = named(pb.outputs);
 
   if (rawInputs.length === 0) warnings.push('process_box.inputs is empty — Suppliers and Inputs columns will be empty');
   if (rawOutputs.length === 0) warnings.push('process_box.outputs is empty — Outputs and Customers columns will be empty');
   if (acts.length === 0) warnings.push('activity_sequence.activities is empty — Process column will be empty');
+
+  const blank = (v) => !String(v ?? '').trim();
+  for (const [list, section, who] of [[rawInputs, 'inputs', 'source'], [rawOutputs, 'outputs', 'consumer']]) {
+    list.forEach((entry, i) => {
+      for (const field of ['name', who]) if (blank(entry?.[field])) warnings.push(`process_box.${section}[${i}] has no ${field}`);
+    });
+  }
+  if (acts.length > 0 && acts.length < 3) warnings.push(`activity_sequence.activities has ${acts.length} of the 3 activities a SIPOC needs`);
 
   const dedup = (arr) => [...new Set(arr.filter((x) => x && String(x).trim() !== ''))];
 

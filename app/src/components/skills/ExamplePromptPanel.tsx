@@ -118,7 +118,7 @@ export function ExamplePromptPanel({ steps, downloadFilename, storageKey }: Exam
       <button
         type="button"
         onClick={() => setIsOpen((o) => !o)}
-        className="w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-muted/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+        className="w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-muted/30 transition-colors"
         aria-expanded={isOpen}
       >
         <div className="flex items-center gap-2.5">
@@ -148,7 +148,7 @@ export function ExamplePromptPanel({ steps, downloadFilename, storageKey }: Exam
                 <button
                   type="button"
                   onClick={resetPhrases}
-                  className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg transition-colors"
                   style={{
                     background: "hsl(var(--muted))",
                     color: "hsl(var(--muted-foreground))",
@@ -162,7 +162,7 @@ export function ExamplePromptPanel({ steps, downloadFilename, storageKey }: Exam
                 <button
                   type="button"
                   onClick={downloadTxt}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"
                   style={{
                     background: "hsl(var(--muted))",
                     color: "hsl(var(--foreground))",
@@ -175,7 +175,7 @@ export function ExamplePromptPanel({ steps, downloadFilename, storageKey }: Exam
               <button
                 type="button"
                 onClick={copyAll}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors"
                 style={{
                   background: copied
                     ? "hsl(var(--primary) / 0.12)"
@@ -216,7 +216,7 @@ export function ExamplePromptPanel({ steps, downloadFilename, storageKey }: Exam
                       value={phrases[i]}
                       onChange={(e) => updatePhrase(i, e.target.value)}
                       rows={2}
-                      className="w-full text-xs font-mono text-foreground bg-muted/30 border border-border/60 rounded px-2.5 py-1.5 resize-none leading-relaxed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40 focus-visible:border-primary/40 transition-colors"
+                      className="w-full text-xs font-mono text-foreground bg-muted/30 border border-muted-foreground rounded px-2.5 py-1.5 resize-none leading-relaxed transition-colors"
                       aria-label={`Trigger phrase for skill ${i + 1}${skill ? `: ${skill.displayName}` : ""}`}
                     />
                   </div>

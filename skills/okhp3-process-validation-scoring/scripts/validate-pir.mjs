@@ -65,6 +65,11 @@ export function validatePir(pir) {
     errors.push(`Invalid elicitation_method "${pir.elicitation_method}". Must be one of: ${[...ELICITATION_METHODS].join(', ')}`);
   }
 
+  // Who asked, and when: a gap in the record's history, not in the process.
+  for (const field of ['elicitation_date', 'elicited_by']) {
+    if (!isNonEmptyString(pir[field])) warnings.push(`${field} is not recorded`);
+  }
+
   if (!isNonEmptyString(pir.status)) {
     errors.push('Missing required field: status');
   } else if (!STATUSES.has(pir.status)) {

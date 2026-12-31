@@ -36,6 +36,13 @@ matrix:
     consulted: [role-director]
     informed: [role-requester]
 
+  - activity_id: act-006
+    description: Approve or reject a purchase request over $10,000
+    responsible: [role-director]
+    accountable: role-finance-manager
+    consulted: []
+    informed: [role-requester]
+
   - activity_id: act-004
     description: Issue approved purchase order to vendor
     responsible: [role-procurement]
@@ -54,15 +61,15 @@ matrix:
 governance_extensions:
   - role_id: role-finance-manager
     escalation_path: role-director
-    delegation_rule: Finance Manager may delegate to Procurement Officer for purchases under $1,000 during planned absence
+    delegation_rule: Finance Manager may delegate to the Director during planned absence
     absence_cover: role-director
-    authority_limit: "$10,000 per transaction"
+    authority_limit: "$10,000 per transaction; not for their own requests"
 
   - role_id: role-director
     escalation_path: Board of Directors
     delegation_rule: Director may not delegate approval authority for purchases over $10,000
     absence_cover: Deputy Director (if designated)
-    authority_limit: "$100,000 per transaction"
+    authority_limit: No upper limit in the policy; not for their own requests
 
 validation:
   all_activities_have_accountable: true

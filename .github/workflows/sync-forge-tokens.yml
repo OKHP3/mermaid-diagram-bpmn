@@ -1,0 +1,84 @@
+# Keeps the shared design tokens in step with the OverKill Hill site stylesheet.
+#
+# theme.css in OKHP3/OverKill-Hill holds one block between the lines
+# "@forge-tokens:start" and "@forge-tokens:end". This workflow copies that block
+# into LOCAL_PATH and opens a pull request when it changed. It never writes to
+# main, and it fails when the block is missing or damaged.
+
+name: Sync Forge Tokens
+
+on:
+  schedule:
+    - cron: "0 13 * * 1" # Mondays 13:00 UTC
+  workflow_dispatch:
+
+permissions:
+  actions: write # starts the checks on the pull request
+  contents: write
+  pull-requests: write
+
+env:
+  UPSTREAM_REPO: OKHP3/OverKill-Hill
+  UPSTREAM_PATH: assets/css/theme.css
+  LOCAL_PATH: app/src/styles/forge-tokens.css
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out this repo
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Fetch the upstream stylesheet
+        run: |
+          curl -fsSL --retry 3 \
+            "https://raw.githubusercontent.com/${UPSTREAM_REPO}/main/${UPSTREAM_PATH}" \
+            -o "$RUNNER_TEMP/theme.css"
+
+      - name: Test the extraction
+        run: node --test scripts/sync-forge-tokens.test.mjs
+
+      # Exits 2 and fails this job when the marked block is missing or damaged.
+      - name: Copy the token block
+        run: |
+          node scripts/sync-forge-tokens.mjs \
+            --source "$RUNNER_TEMP/theme.css" --target "$LOCAL_PATH" --write
+          git diff --stat -- "$LOCAL_PATH"
+
+      # Does nothing when the copy already matches.
+      - name: Open a pull request when the copy changed
+        id: pr
+        uses: peter-evans/create-pull-request@v8.1.5
+        with:
+          branch: chore/sync-forge-tokens
+          base: main
+          commit-message: "chore: sync forge-tokens.css from ${{ env.UPSTREAM_REPO }}"
+          title: "Sync canonical Forge tokens"
+          body: |
+            Automated sync of the OKH Forge UI System token layer.
+
+            Source: the `@forge-tokens` block in `${{ env.UPSTREAM_REPO }}` / `${{ env.UPSTREAM_PATH }}`
+            Target: `${{ env.LOCAL_PATH }}`
+
+            Review the diff, run a visual check in light and dark mode, then merge.
+            Do not hand-edit the token file; edit it upstream and let this workflow re-sync.
+          labels: |
+            brand
+            automated
+          add-paths: ${{ env.LOCAL_PATH }}
+          delete-branch: true
+
+      # GitHub starts no checks for a pull request made with the built-in token.
+      - name: Start the checks on the pull request
+        if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for workflow in ci.yml; do
+            gh workflow run "$workflow" --ref chore/sync-forge-tokens
+          done

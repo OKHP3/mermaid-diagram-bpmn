@@ -1,164 +1,50 @@
 @import url('https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-@import "./styles/forge-tokens.css";
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./styles/forge-tokens.css";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 
-/* ------------------------------------------------------------------ *
-   Tailwind color bridge — maps semantic HSL vars into Tailwind tokens
- * ------------------------------------------------------------------ */
-@theme inline {
-  --color-background:         hsl(var(--background));
-  --color-foreground:         hsl(var(--foreground));
-  --color-border:             hsl(var(--border));
-  --color-input:              hsl(var(--input));
-  --color-ring:               hsl(var(--ring));
-
-  --color-card:               hsl(var(--card));
-  --color-card-foreground:    hsl(var(--card-foreground));
-  --color-card-border:        hsl(var(--card-border));
-
-  --color-popover:            hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
-
-  --color-primary:            hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-
-  --color-secondary:          hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-
-  --color-muted:              hsl(var(--muted));
-  --color-muted-foreground:   hsl(var(--muted-foreground));
-
-  --color-accent:             hsl(var(--accent));
-  --color-accent-foreground:  hsl(var(--accent-foreground));
-  --color-accent-border:      hsl(var(--accent-border));
-
-  --color-destructive:        hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
-
-  --font-sans:    var(--app-font-sans);
-  --font-mono:    var(--app-font-mono);
-  --font-display: var(--app-font-display);
-
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-}
-
 /* ================================================================== *
-   OKH FORGE UI SYSTEM v0.1.0
-   Canonical design tokens shared across all OverKill Hill P³ apps.
+   Tokens
    ------------------------------------------------------------------ *
-   Brand primitives:  --okh-forge-*        (raw hex, app-agnostic)
-   Header tokens:     --okh-header-*       (always-dark surface)
-   Semantic tokens:   --background et al.  (light / dark via HSL)
-   Shadow scale:      --forge-shadow-*
-   Typography:        --app-font-*
+   The shared Forge tokens, light and dark, and their Tailwind bridge
+   come from ./styles/forge-tokens.css. That file is a copy of the
+   @forge-tokens block in OverKill Hill's theme.css. Never edit it here.
+
+   Below are only the tokens this app adds or sets differently. Do not
+   repeat a shared value: app/docs/okh-forge-ui-contract.md lists each
+   difference, and scripts/check-forge-profile.mjs rejects repeats.
    ================================================================== */
 
 :root {
-  /* ---- Brand primitives ----------------------------------------- */
-  --okh-forge-bg:      #f0ebe5;   /* warm field — page background   */
-  --okh-forge-paper:   #f6f2ee;   /* warm paper — card surface      */
-  --okh-forge-ink:     #0f172a;   /* deep ink — body text           */
-  --okh-forge-teal:    #1c3a34;   /* forge teal — structural accent */
-  --okh-forge-rust:    #c46a2c;   /* rust-orange — primary action   */
-  --okh-forge-amber:   #e6a03c;   /* amber — secondary accent       */
-  --okh-forge-code-bg: #0f1f1c;   /* dark workbench — code panels   */
-  --okh-forge-code-fg: #d4c9b5;   /* warm parchment — code text     */
+  /* ---- Header: always dark, the same in both modes -------------- */
+  --okh-header-bg:     var(--forge-header-bg);
+  --okh-header-text:   var(--forge-header-fg);
+  --okh-header-muted:  rgba(229, 231, 235, 0.7);   /* 5:1 on the header and on badges */
+  --okh-header-border: var(--forge-header-border);
+  --okh-header-active: var(--okh-forge-rust);
+  --okh-header-hover:  rgba(255, 255, 255, 0.07);
 
-  /* ---- Typography ----------------------------------------------- */
-  --app-font-sans:    'DM Sans', system-ui, sans-serif;
-  --app-font-display: 'Alfa Slab One', system-ui, sans-serif;
-  --app-font-mono:    'JetBrains Mono', 'Menlo', monospace;
-
-  /* ---- Radius ---------------------------------------------------- */
-  --radius: 0.75rem;
+  /* ---- Grids ---------------------------------------------------- */
+  --diagram-grid-size: 24px;   /* dots behind a diagram preview */
 
   /* ---- Shadow scale --------------------------------------------- */
   --forge-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
   --forge-shadow-md: 0 2px 8px rgba(15, 23, 42, 0.10);
   --forge-shadow-lg: 0 4px 16px rgba(15, 23, 42, 0.14);
+}
 
-  /* ---- Header — always-dark, never theme-responsive ------------- */
-  --okh-header-bg:     #1c3a34;                    /* forge teal — was dark olive   */
-  --okh-header-text:   #e5e7eb;                    /* neutral near-white            */
-  --okh-header-muted:  rgba(229, 231, 235, 0.7);   /* 5:1 on the header and on badges */
-  --okh-header-border: rgba(255, 255, 255, 0.07);  /* was solid #2a3124             */
-  --okh-header-active: var(--okh-forge-rust);
-  --okh-header-hover:  rgba(255, 255, 255, 0.07);
-
-  /* ---- Semantic tokens — light mode ----------------------------- */
-  --background:              33 18% 94%;   /* warm field  #f0ebe5 */
-  --foreground:             222 47% 11%;   /* navy ink    #0f172a */
-
-  --card:                    34 35% 95%;   /* warm paper  #f6f2ee */
-  --card-foreground:        222 47% 11%;
-  --card-border:             38 28% 80%;
-
-  --popover:                 34 35% 95%;
-  --popover-foreground:     222 47% 11%;
-
-  --primary:                 25 62% 47%;   /* rust-orange #c46a2c */
-  --primary-foreground:     222 47% 11%;   /* as in Mermaid Theme Builder; white would only reach 3.9:1 */
+/* Small colored text. The shared file has no token for it. */
+:root:not(.dark) {
   --primary-text:            25 63% 35%;   /* rust for small text on paper, 5:1 */
-
-  --secondary:               38 22% 88%;
-  --secondary-foreground:   222 47% 11%;
-
-  --muted:                   38 20% 89%;
-  --muted-foreground:        33 18% 35%;   /* 5:1 on every light surface */
-
-  --accent:                  36 70% 91%;   /* amber tint  #f7ecce */
-  --accent-foreground:       19 60% 22%;   /* dark rust             */
-  --accent-border:           36 50% 78%;
-
-  --destructive:              0 78% 55%;
   --destructive-text:         0 72% 42%;
-  --destructive-foreground:   0  0% 100%;
-
-  --border:                  38 28% 80%;
-  --input:                   38 28% 80%;
-  --ring:                    25 62% 47%;
 }
 
 .dark {
-  /* ---- Semantic tokens — dark mode (slate-blue hue 224/220) ----- */
-  --background:             224 30%  8%;   /* #0c1120 deep navy      */
-  --foreground:             220 14% 92%;   /* #e5e7eb near-white     */
-
-  --card:                   224 25% 11%;   /* #131b2e dark navy card  */
-  --card-foreground:        220 14% 92%;
-  --card-border:            224 20% 18%;   /* #222f4a border          */
-
-  --popover:                224 25% 11%;
-  --popover-foreground:     220 14% 92%;
-
-  --primary:                 25 63% 58%;   /* #d4803a rust lightened  */
-  --primary-foreground:     222 47% 11%;
   --primary-text:            25 63% 58%;
-
-  --secondary:              224 20% 15%;
-  --secondary-foreground:   220 14% 92%;
-
-  --muted:                  224 20% 14%;
-  --muted-foreground:       220 10% 56%;
-
-  --accent:                 224 20% 18%;
-  --accent-foreground:       25 63% 70%;
-  --accent-border:          224 20% 24%;
-
-  --destructive:              0 62% 45%;
   --destructive-text:         0 80% 70%;
-  --destructive-foreground:   0  0% 100%;
-
-  --border:                 224 20% 18%;
-  --input:                  224 20% 18%;
-  --ring:                    25 63% 58%;
 }
 
 /* ================================================================== *
@@ -171,6 +57,9 @@
   code, pre, textarea.code-area { font-family: var(--app-font-mono); }
   /* The font would draw --> and ~~> as arrows. Readers have to see what to type. */
   code, pre, textarea, .font-mono { font-variant-ligatures: none; }
+  /* One keyboard focus mark for the whole site, 3:1 against what is around it (WCAG 2.2, 1.4.11). */
+  :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
+  :is(.forge-header, .forge-footer) :focus-visible { outline-color: var(--okh-forge-amber); }
 }
 
 /* ================================================================== *
@@ -197,7 +86,7 @@
    Buttons
      .forge-btn-primary   rust-orange filled pill button
      .forge-btn-outline   warm-paper bordered pill button
-     .forge-btn-accent    amber-tinted subtle button
+     .forge-btn-accent    rust-tinted subtle button
 
    Tab navigation
      .forge-tabs          horizontal tab row
@@ -228,9 +117,11 @@
   }
 
   .forge-footer {
-    @apply border-t;
-    background: var(--okh-header-bg);
-    border-color: var(--okh-header-border);
+    background: var(--forge-footer-bg);
+    border-top: 1px solid var(--forge-footer-border);
+    color: var(--forge-footer-fg);
+    font-size: 11px;
+    line-height: 1.4;
   }
 
   /* ---- Rust as text --------------------------------------------- */
@@ -241,6 +132,8 @@
   .group:hover .group-hover\:text-primary { color: hsl(var(--primary-text)); }
   .forge-code-panel .text-primary { color: hsl(25 63% 58%); }
   .text-destructive { color: hsl(var(--destructive-text)); }
+  /* A link inside a sentence needs more than its color to stand out. */
+  :is(p, li) .text-primary.hover\:underline { text-decoration-line: underline; text-underline-offset: 2px; }
 
   /* ---- Header nav links ----------------------------------------- */
 
@@ -253,6 +146,11 @@
     background: var(--okh-header-hover);
     color: var(--okh-header-text);
   }
+  /* Between a phone and a laptop the links share one line with the title and the buttons. */
+  @media (min-width: 768px) and (max-width: 899px) {
+    .forge-header .forge-nav-link { padding-inline: 5px; font-size: 13px; white-space: nowrap; }
+    .forge-header .forge-brand-title { font-size: 15px; }
+  }
   .forge-nav-link--active {
     color: var(--okh-header-text);
     background: var(--okh-header-hover);
@@ -261,6 +159,10 @@
   .forge-nav-link--active:hover {
     background: var(--okh-header-hover);
   }
+
+  /* ---- Keyboard focus inside a box that clips ------------------- */
+
+  .forge-focus-inset:focus-visible { outline-offset: -2px; }
 
   /* ---- Home logo keyboard focus ---------------------------------- */
 
@@ -273,11 +175,15 @@
   /* ---- Header icon buttons (GitHub, theme toggle, menu) --------- */
 
   .forge-icon-btn {
+    padding: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
     color: var(--okh-header-muted);
-    transition: background-color 150ms, color 150ms;
+    transition: background-color 150ms, border-color 150ms, color 150ms;
   }
   .forge-icon-btn:hover {
-    background: var(--okh-header-hover);
+    border-color: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.08);
     color: var(--okh-header-text);
   }
 
@@ -299,7 +205,7 @@
     background: transparent;
   }
   .forge-mobile-nav-link--active {
-    color: var(--okh-header-active);
+    color: var(--okh-forge-amber);
     font-weight: 600;
     background: rgba(196, 106, 44, 0.12);
   }
@@ -318,7 +224,15 @@
   /* ---- Header brand title & badge ------------------------------ */
 
   .forge-brand-title {
-    color: var(--okh-header-text);
+    font-family: var(--app-font-display);
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--forge-header-title);
+  }
+  /* On the narrowest phones the full size would push the menu button off the screen. */
+  @media (max-width: 359px) {
+    .forge-brand-title { font-size: 14px; }
   }
 
   .forge-brand-badge {
@@ -337,35 +251,28 @@
   /* ---- Footer identity slug ------------------------------------- */
 
   .forge-footer-slug {
-    color: var(--okh-header-muted);
+    color: var(--forge-footer-fg);
   }
 
-  .forge-footer-slug code {
-    color: var(--okh-header-text);
-  }
+  /* ---- Footer brand links: each brand's own color, 5:1 or more on the footer.
+          The same three rules are in Mermaid Theme Builder. -------- */
 
-  /* ---- Footer Replit brand link (Replit orange, lightened to 5:1) */
+  .forge-footer-brand {
+    color: var(--okh-forge-amber);
+    font-weight: 600;
+  }
 
   .forge-footer-replit {
-    color: #ff8a3d;
-    font-weight: 500;
-    transition: opacity 150ms;
+    color: #ff3c00;
   }
-
-  .forge-footer-replit:hover {
-    opacity: 0.8;
-  }
-
-  /* ---- Footer Mermaid brand link (Mermaid pink, lightened to 5:1)  */
 
   .forge-footer-mermaid {
-    color: #ff7ba1;
-    font-weight: 500;
-    transition: opacity 150ms;
+    color: #ff3670;
   }
 
-  .forge-footer-mermaid:hover {
-    opacity: 0.8;
+  :is(.forge-footer-brand, .forge-footer-replit, .forge-footer-mermaid):hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
   /* ---- Active-route underline indicator ------------------------- */
@@ -407,14 +314,14 @@
 
   .forge-grid {
     background-image:
-      linear-gradient(hsla(30, 30%, 38%, 0.055) 1px, transparent 1px),
-      linear-gradient(90deg, hsla(30, 30%, 38%, 0.055) 1px, transparent 1px);
+      linear-gradient(var(--forge-grid-light) 1px, transparent 1px),
+      linear-gradient(90deg, var(--forge-grid-light) 1px, transparent 1px);
     background-size: var(--forge-grid-size) var(--forge-grid-size);
   }
   .dark .forge-grid {
     background-image:
-      linear-gradient(hsla(90, 30%, 60%, 0.065) 1px, transparent 1px),
-      linear-gradient(90deg, hsla(90, 30%, 60%, 0.065) 1px, transparent 1px);
+      linear-gradient(var(--forge-grid-dark) 1px, transparent 1px),
+      linear-gradient(90deg, var(--forge-grid-dark) 1px, transparent 1px);
     background-size: var(--forge-grid-size) var(--forge-grid-size);
   }
 
@@ -520,7 +427,7 @@
   }
 
   .forge-section-tab--active {
-    color: hsl(var(--primary));
+    color: hsl(var(--primary-text));
     border-bottom: 2px solid hsl(var(--primary));
   }
 
@@ -659,7 +566,7 @@
 .workbench-eyebrow { font-size: 11px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: hsl(var(--muted-foreground)); }
 .workbench-subtitle { font-size: 14px; color: hsl(var(--muted-foreground)); }
 .workbench-example-label { display: grid; gap: 6px; font-size: 12px; color: hsl(var(--muted-foreground)); min-width: 230px; max-width: 100%; }
-.workbench-example-label select { color: hsl(var(--foreground)); background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 8px; min-height: 44px; padding: 8px 30px 8px 12px; width: 100%; max-width: 330px; font-size: 14px; }
+.workbench-example-label select { color: hsl(var(--foreground)); background: hsl(var(--card)); border: 1px solid hsl(var(--muted-foreground)); border-radius: 8px; min-height: 44px; padding: 8px 30px 8px 12px; width: 100%; max-width: 330px; font-size: 14px; }
 .workbench-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .workbench-view-tabs { display: flex; gap: 4px; padding: 4px; border: 1px solid hsl(var(--border)); border-radius: 10px; background: hsl(var(--card)); }
 .workbench-view-tabs button { min-height: 44px; padding: 8px 20px; font-size: 14px; border-radius: 7px; color: hsl(var(--muted-foreground)); }
@@ -691,7 +598,7 @@
 .workbench-preview > div:first-child button { min-width: 38px; min-height: 40px; }
 .workbench-levels { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: hsl(var(--muted-foreground)); }
 .workbench-levels label { display: inline-flex; align-items: center; gap: 6px; }
-.workbench-levels select { color: hsl(var(--foreground)); background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 7px; min-height: 40px; padding: 4px 8px; max-width: 220px; font-size: 13px; }
+.workbench-levels select { color: hsl(var(--foreground)); background: hsl(var(--card)); border: 1px solid hsl(var(--muted-foreground)); border-radius: 7px; min-height: 40px; padding: 4px 8px; max-width: 220px; font-size: 13px; }
 .workbench-steps-toggle { min-height: 40px; padding: 4px 12px; font-size: 13px; border: 1px solid hsl(var(--border)); border-radius: 7px; color: hsl(var(--foreground)); background: hsl(var(--card)); }
 .workbench-steps-toggle[aria-expanded="true"] { background: var(--okh-forge-teal); color: var(--okh-header-text); }
 .workbench-link-note { position: absolute; left: 12px; bottom: 28px; max-width: calc(100% - 24px); padding: 6px 10px; font-size: 13px; overflow-wrap: anywhere; border: 1px solid hsl(var(--border)); border-radius: 7px; color: hsl(var(--foreground)); background: hsl(var(--card)); }
@@ -798,7 +705,7 @@
 .intake-sheet-choices span { margin-right: 7px; font-size: 11px; color: hsl(var(--muted-foreground)); }
 .intake-sheet-choices button[aria-pressed="true"] { font-weight: 650; background: hsl(var(--muted)); box-shadow: inset 0 -2px var(--okh-forge-teal); }
 .intake-sheet-check { display: grid; grid-template-columns: minmax(0, 2fr) 110px minmax(0, 1fr); align-items: center; gap: 10px; margin-block: 12px; }
-.intake-sheet-check :is(input, select) { width: 100%; min-width: 0; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); color: hsl(var(--foreground)); padding: 8px; min-height: 44px; border-radius: 6px; }
+.intake-sheet-check :is(input, select) { width: 100%; min-width: 0; border: 1px solid hsl(var(--muted-foreground)); background: hsl(var(--card)); color: hsl(var(--foreground)); padding: 8px; min-height: 44px; border-radius: 6px; }
 .intake-sheet-outcome { background: hsl(var(--muted) / .55); padding: 14px; border-left: 3px solid var(--okh-forge-teal); margin-top: 14px; }
 .intake-sheets .intake-actions { margin-bottom: 0; }
 .intake-sheets [role="status"]:not(:empty) { margin-top: 12px; }
@@ -814,7 +721,7 @@
 .intake-field { display: flex; flex-direction: column; gap: 8px; margin: 20px 0; min-width: 0; font-size: 14px; }
 .intake-field > span { font-weight: 550; }
 .intake-field small { font-size: 12px; color: hsl(var(--muted-foreground)); line-height: 1.6; }
-.intake-field input, .intake-field textarea, .intake-field select, .intake-prompt { width: 100%; min-width: 0; border: 1px solid hsl(var(--border)); border-radius: 7px; background: hsl(var(--card)); color: hsl(var(--foreground)); padding: 11px 12px; min-height: 44px; }
+.intake-field input, .intake-field textarea, .intake-field select, .intake-prompt { width: 100%; min-width: 0; border: 1px solid hsl(var(--muted-foreground)); border-radius: 7px; background: hsl(var(--card)); color: hsl(var(--foreground)); padding: 11px 12px; min-height: 44px; }
 .intake-field textarea { resize: vertical; }
 .intake-field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 .intake-list { margin-block: 28px; }

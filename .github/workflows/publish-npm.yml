@@ -81,6 +81,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: publish
     if: ${{ github.event_name == 'release' || inputs.dry_run == false }}
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -90,5 +91,7 @@ jobs:
         with:
           node-version-file: .node-version
 
+      # npm took up to four minutes to show 0.3.0 and 0.4.0, and the CDN follows
+      # npm. 45 attempts wait for about 15 minutes.
       - name: Open the package, its archive and the CDN files
-        run: node scripts/check-public-downloads.mjs --only npm --attempts 15
+        run: node scripts/check-public-downloads.mjs --only npm,release --attempts 45

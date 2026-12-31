@@ -22,9 +22,9 @@ Version numbers follow `MAJOR.MINOR.PATCH`:
 
 A version is **complete** when every criterion in its checklist is checked.
 A version is **`[CURRENT]`** when it is the lowest in-progress version — the active focus of development.
-Versions may be completed out of sequence when independent workstreams converge on different timelines: for example, V0.6 (Mermaid plugin packaging) was completed 2026-08-04 before V0.4 (Content and interactivity) because the plugin path was on the critical upstream engagement track. V0.4 therefore remains `[CURRENT]` (lowest incomplete) while V0.6 is `[DONE]`.
+Versions may be completed out of sequence when independent workstreams converge on different timelines: for example, V0.6 (Mermaid plugin packaging) was completed 2026-08-04 before V0.4 (Content and interactivity) because the plugin path was on the critical upstream engagement track. V0.4 therefore stayed `[CURRENT]` (lowest incomplete) until 2026-12-31 while V0.6 was `[DONE]`.
 
-> **Note on `bp_skill_version` and UI labels.** The "BP-SKILL v0.3" label shown in `AgentSkills.tsx` and in each `SKILL.md` frontmatter (`bp_skill_version: "0.3.0"`) is the independently released BP-SKILL *suite* version — it records the published state of the skill files, not the overall project checklist status. These are separate tracks: the suite shipped its v0.3 release (V0.3 `[DONE]`) and will bump to `bp_skill_version: "0.4.0"` when V0.4 criteria are met. Do not conflate `bp_skill_version` with the checklist `[CURRENT]` label.
+> **Note on `bp_skill_version` and UI labels.** The "BP-SKILL v0.4" label shown in `AgentSkills.tsx` and in each `SKILL.md` frontmatter (`bp_skill_version: "0.4.0"`) is the independently released BP-SKILL *suite* version — it records the published state of the skill files, not the overall project checklist status. These are separate tracks: the suite moved to `bp_skill_version: "0.4.0"` on 2026-12-31, when the V0.4 criteria were met. Each skill also has a `version` of its own. Do not conflate `bp_skill_version` with the checklist `[CURRENT]` label.
 
 ---
 
@@ -87,7 +87,7 @@ The full lifecycle pipeline designed, documented, and surfaced in the app.
 
 ---
 
-### V0.4 — Content and interactivity `[CURRENT]`
+### V0.4 — Content and interactivity `[DONE]`
 
 Make the suite genuinely usable and the UI interactive.
 
@@ -97,26 +97,29 @@ Make the suite genuinely usable and the UI interactive.
   _(checked 2026-12-23 by reading the code: `app/src/pages/SkillsWalkthrough.tsx` has a "PNS.md" column built from `PNS_TRANSITIONS`)_
 - [x] Purchase-approval worked example tracing all 15 skills end-to-end
   _(checked 2026-12-23: `app/src/data/purchase-approval-steps.ts` has 15 distinct skill ids)_
-- [ ] Skill dependency flow diagram surfaced on the Architecture page
-  _(2026-12-23: a dependency flow view ships on `/skills`, not on `/architecture`)_
-- [ ] `bp_skill_version: "0.4.0"` bumped across all 15 source files
-  _(2026-12-23: they read `0.3.0`)_
-- [ ] All tests passing
-  _(2026-12-23: unit, skill and browser tests pass locally in Chromium, Firefox and WebKit. This stays open until CI has run them)_
+- [x] Skill dependency flow diagram surfaced on the Architecture page
+  _(2026-12-31: the diagram from `/skills` is on `/architecture` too, and its boxes open with the keyboard. `architecture-skill-dependencies.test.tsx`)_
+- [x] `bp_skill_version: "0.4.0"` bumped across all 15 source files
+  _(2026-12-31: `skills-registry-facts.test.ts` compares each file with the suite version. The five supplemental packages keep theirs)_
+- [x] All tests passing
+  _(2026-12-31: [CI on `main` at `ff02eeb`](https://github.com/OKHP3/mermaid-diagram-bpmn/actions/runs/52904513034) ran the unit, skill and browser tests in Chromium, Firefox and WebKit. All passed)_
 
 ---
 
-### V0.5 — Validation tooling `[PLANNED]`
+### V0.5 — Validation tooling `[DONE]`
 
 Machine-checkable quality gates for the skill suite.
 
-- [ ] `skill:validate` CLI — conformance checks for SKILL.md frontmatter and required sections
+- [x] `skill:validate` CLI — conformance checks for SKILL.md frontmatter and required sections
+  _(2026-12-31: check C12 asks for seven sections with text in each of the 15 core skills. A missing and an empty section are both tested)_
 - [x] `validate-pns.mjs`: schema-enforced PNS completeness check
   _(checked 2026-12-23: the script exists in the `okhp3-process-narrative-authoring` skill. Its results on the shipped examples were not re-verified)_
-- [ ] Eval suite with pass/fail fixtures for all 15 skills (runs via `pnpm eval:run`)
-  _(2026-12-23: `pnpm run eval:run` passes, but its fixtures do not cover all 15 skills)_
-- [ ] Completeness scoring scripts present and documented for all 15 skill output types
-- [ ] All existing tests still passing
+- [x] Eval suite with pass/fail fixtures for all 15 skills (runs via `pnpm eval:run`)
+  _(2026-12-31: `evals/skill-outputs` has a complete and a poor input for each skill, and the poor one has to be answered with the right finding. It runs the scripts of the skills, not an agent)_
+- [x] Completeness scoring scripts present and documented for all 15 skill output types
+  _(2026-12-31: `pnpm run score:outputs`, described in [output-completeness.md](output-completeness.md))_
+- [x] All existing tests still passing
+  _(2026-12-31: `pnpm run eval:test` in CI, next to the tests named under V0.4)_
 
 ---
 
@@ -140,7 +143,7 @@ Completed 2026-08-04 via PRD-04. See `docs/mermaid-compatibility.md` for the ful
 
 ---
 
-### V0.7 - Parser formalization `[PLANNED]`
+### V0.7 - Parser formalization `[CURRENT]`
 
 Keep the existing parser for the published external plugin. A new core parser
 is conditional on maintainer direction and a separately scoped implementation
@@ -150,6 +153,7 @@ the earlier Langium assumption in DEC-013. See the
 [October 22 audit](external-review/2026-10-22-mermaid-compliance-closeout.md).
 
 - [ ] Confirm the core-versus-external path and syntax with the existing #8160/#7699 effort before scheduling a parser migration
+  _(2026-12-31: #8160 is closed, and the effort is in #9252. Its author agrees that this plugin stays separate, with the keyword `process-map` (DEC-039). No Mermaid maintainer has answered yet, so this stays open, and so do the two parser items that depend on it)_
 - [ ] Formal parser covers all supported bpmn-beta syntax (nodes, flows, pools, lanes, directives), using current upstream guidance if a core contribution is agreed
 - [x] Error recovery: invalid lines produce a diagnostic, not a crash
   _(verified 2026-12-23: `bpmn-parser-language.test.ts`; DEC-028)_
@@ -158,8 +162,8 @@ the earlier Langium assumption in DEC-013. See the
 - [x] Visual regression tests for SVG renderer output
   _(verified 2026-12-23: `bpmn-renderer-snapshots.test.tsx` (markup) and `visual-regression.spec.ts` (23 pixel baselines, renewed that day))_
 - [ ] Parity branch established before replacing prototype parser
-- [ ] LSP support (hover, completion, diagnostics in VS Code)
-  _(2026-12-23: `bpmn-language.ts` works with Mermaid's language server 13.0.0, tested over the protocol. A VS Code setup was not verified, so this stays open)_
+- [x] LSP support (hover, completion, diagnostics in VS Code)
+  _(2026-12-31: shown by hand in VS Code 1.151.0, as code-server 4.151.0, with Mermaid's language server 13.0.0 and the packed plugin. [How to set it up](mermaid-compatibility.md#vs-code-december-31-2026). There is no ready-made extension)_
 
 ---
 
@@ -170,11 +174,13 @@ Hardening before community exposure.
 - [x] Coverage of the BPMN 2.0.2 Descriptive sub-class published element by element (`app/docs/conformance.md`)
   _(2026-12-23: `app/docs/conformance.md`. It is a coverage table, not a conformance claim)_
 - [ ] Accessibility audit — WCAG 2.1 AA on all rendered SVG output
+  _(2026-12-31: [the audit](diagram-accessibility-audit-2026-12-31.md) of the drawing found one fault, now fixed, and `diagram-accessibility.spec.ts` repeats it in CI. The automated part passes in Chromium: axe on the site and the host demo, and `app/e2e/keyboard-focus.spec.ts`. Across the 16 examples and both site themes, 482 of 486 labels could be measured, and all of those have at least 4.5:1. This stays open until someone runs the [manual session](experience-evaluation.md#manual-accessibility-session) with a screen reader)_
 - [x] Bundle size baseline documented (< 50 kB gzip target): the plugin build was under the target on 2026-12-23; `pnpm run plugin:build` prints the current sizes
   _(2026-12-29: `index.cjs` and the script-tag file are 45 kB. `index.mjs`, which ships with its spaces and line breaks, is 51.9 kB and over the target. 2026-12-31, for 0.4.1: `index.cjs` 48.9 kB, the script-tag file 50.2 kB and `index.mjs` 55.9 kB)_
 - [x] Dependency audit: no critical CVEs, license compatibility verified
   _(verified 2026-12-23: `pnpm audit` found no known vulnerabilities; the dependency and license gates in `pnpm run check:release-gates` passed)_
 - [ ] LLM benchmark prompts — identical prompts tested across ChatGPT, Claude, Gemini for bpmn-beta generation accuracy
+  _(2026-12-31: the prompts, the method and the scoring script are in [`benchmarks/process-map-generation`](../benchmarks/process-map-generation/README.md). No model has been run, so this stays open)_
 - [x] CONTRIBUTING.md, SECURITY.md, CODE_OF_CONDUCT.md added to repo root
   _(CONTRIBUTING.md and SECURITY.md were present; CODE_OF_CONDUCT.md added 2026-08-05 — Contributor Covenant 2.1)_
 - [x] Shared shape library extracted — geometry constants, `escapeXml`, `truncateLabel`, `taskMarkerSvg`, `gatewayMarkerSvg` live in `bpmn-shapes.ts`; both plugin and renderer import from it (TD-003, TD-012 resolved 2026-08-05)
@@ -202,11 +208,12 @@ Prepare for external contribution and Mermaid engagement.
 - [x] Mermaid issue **#7699** engaged with prototype link — comment posted 2026-08-05: https://github.com/mermaid-js/mermaid/issues/7699#issuecomment-5196155299
 - [x] Repeatable DFKI #7699 source check — `pnpm run check:dfki-7699` compares the live issue state, updated timestamp, labels, and a deterministic fingerprint of all author-authored fenced examples against `docs/dfki-7699-source-baseline.json`; drift fails with review/update instructions. Automated source recheck 2026-11-24 found only the 2026-11-17 `Triage: AI Classified` label/timestamp change; proposal text and author-example fingerprint were unchanged. No newer DOI or preprint link was found in the issue or project references checked, but publication status remains unverified and no human review is claimed. The check cannot prove that no DOI or preprint exists.
 - [x] Mermaid issues **#2623** and **#660** engaged with prototype link — comments posted 2026-08-05: https://github.com/mermaid-js/mermaid/issues/2623#issuecomment-5198000488 and https://github.com/mermaid-js/mermaid/issues/660#issuecomment-5198000626
-- [x] Reply state confirmed via GitHub API: checked 2026-08-07 and re-checked 2026-08-21: no maintainer replies to any OKHP3 comment on #7699, #2623, or #660 at either check date. Key intelligence: (1) #7699 was formally approved by @pbrolin47/COLLABORATOR per a 2026-06-12 comment on #2623; (2) competitor @derari has posted a working prototype and signalled PR intent (2026-07-31) but has not yet opened a Mermaid PR as of 2026-08-21; (3) recommended action is to wait until @derari's PR materialises before deciding on a second comment. Full analysis in `app/docs/competitive-landscape.md` Phase D sections. A later re-check of these replies is not recorded here.
+- [x] Reply state confirmed via GitHub API: checked 2026-08-07 and re-checked 2026-08-21: no maintainer replies to any OKHP3 comment on #7699, #2623, or #660 at either check date. Key intelligence: (1) #7699 was formally approved by @pbrolin47/COLLABORATOR per a 2026-06-12 comment on #2623; (2) competitor @derari has posted a working prototype and signalled PR intent (2026-07-31) but has not yet opened a Mermaid PR as of 2026-08-21; (3) recommended action is to wait until @derari's PR materialises before deciding on a second comment. Full analysis in `app/docs/competitive-landscape.md` Phase D sections. Re-read 2026-12-31: still no answer from @knsv on these three. The discussion moved to #9252, see `docs/promotion-strategy.md`.
 - [ ] BP-SKILL suite listed in public Agent Skills registries (agentskills.io is the spec site. It has no directory and takes no skill submissions)
 - [x] Comparison matrix published: bpmn-beta vs. DFKI #7699, PlantUML, Mermaid flowchart — live at `/comparison` (2026-08-05)
-- [~] Wider distribution push sequenced — 2026-08-07: LinkedIn and HN Show HN post drafts complete; npm prerequisite confirmed live (`@okhp3/mermaid-diagram-bpmn@0.1.1`). Channel selected: LinkedIn first, then HN Show HN 24–48 h later. Full drafts and sequencing rules in `app/docs/competitive-landscape.md` Phase E section. Posting is a pending human action; update this entry with post URLs and response summary when published.
-- [ ] Release notes drafted for v0.9 → v1.0
+- [~] Wider distribution push: LinkedIn first, then Show HN two days later. The current text, facts and dates are in `docs/promotion-strategy.md`. Posting is a human action; update this entry with post URLs and a response summary when published.
+- [x] Release notes drafted for v0.9 → v1.0
+  _(2026-12-31: [draft](release-notes-1.0-draft.md), with what must be true before it can be used)_
 
 ---
 
@@ -214,10 +221,15 @@ Prepare for external contribution and Mermaid engagement.
 
 The first stable, contribution-ready release.
 
+> **2026-12-31: the first item below no longer fits.** Somebody else has proposed `bpmn-beta` as a first-party diagram in
+> [#9252](https://github.com/mermaid-js/mermaid/issues/9252), and this project gave that keyword up (DEC-039). What 1.0 should mean
+> instead is for the owner to decide. Until then the items stand as they were written.
+
 - [ ] Formal PR open at `mermaid-js/mermaid` proposing `bpmn-beta` as a core diagram type
 - [ ] BP-SKILL v1.0 published as standalone npm package (`@okhp3/bp-skill`)
 - [ ] DSL spec v1.0 frozen — no breaking syntax changes without a new major version
-- [ ] Full plugin documentation written for Mermaid maintainers
+- [x] Full plugin documentation written for Mermaid maintainers
+  _(2026-12-31: [for-mermaid-maintainers.md](for-mermaid-maintainers.md))_
 - [ ] All v0.x completion criteria met
 
 ---
@@ -227,7 +239,7 @@ The first stable, contribution-ready release.
 When a criterion is met: change `[ ]` to `[x]`. When a version's last criterion is checked, update its status label from `[PLANNED]` to `[DONE]` and update the UI version string in:
 
 1. `app/src/pages/AgentSkills.tsx`: the `forge-eyebrow` paragraph in Section A
-2. `scripts/generate-skill-files.mjs` — the `bp_skill_version` field in the generated frontmatter template
+2. `app/src/data/skills-registry.ts`: `BP_SKILL_VERSION` and the names of the two downloads
 3. All 15 `skills/*/SKILL.md` source files — `bp_skill_version` in frontmatter (use `sed -i`)
 
 If this file and `docs/strategy.md` disagree, this file wins for version criteria. Strategy and engagement notes live in `docs/strategy.md`.

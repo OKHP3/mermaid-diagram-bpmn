@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "prompts": [
+    {
+      "id": "01-sequence",
+      "shape": "Steps in a row",
+      "text": "It starts with \"Report received\". Then \"Check figures\", then \"Publish report\". It ends with \"Report published\".",
+      "nodes": [["Report received", "start"], ["Check figures", "task"], ["Publish report", "task"], ["Report published", "end"]],
+      "flows": [["Report received", "Check figures"], ["Check figures", "Publish report"], ["Publish report", "Report published"]]
+    },
+    {
+      "id": "02-task-types",
+      "shape": "Kinds of task",
+      "text": "\"Order received\" is an incoming message that starts the process. A system does \"Reserve stock\" on its own. A person does \"Confirm delivery date\" in a system. Then a message goes out in the task \"Send confirmation\". The end is \"Order confirmed\".",
+      "nodes": [["Order received", "start:message"], ["Reserve stock", "task:service"], ["Confirm delivery date", "task:user"], ["Send confirmation", "task:send"], ["Order confirmed", "end"]],
+      "flows": [["Order received", "Reserve stock"], ["Reserve stock", "Confirm delivery date"], ["Confirm delivery date", "Send confirmation"], ["Send confirmation", "Order confirmed"]]
+    },
+    {
+      "id": "03-decision",
+      "shape": "One decision, two outcomes",
+      "text": "After \"Claim received\" comes \"Assess claim\". Then the question \"Covered?\" is decided. If \"yes\", \"Pay claim\" follows and the process ends with \"Claim paid\". If \"no\", it ends with \"Claim declined\".",
+      "nodes": [["Claim received", "start"], ["Assess claim", "task"], ["Covered?", "xor"], ["Pay claim", "task"], ["Claim paid", "end"], ["Claim declined", "end"]],
+      "flows": [["Claim received", "Assess claim"], ["Assess claim", "Covered?"], ["Covered?", "Pay claim", "yes"], ["Pay claim", "Claim paid"], ["Covered?", "Claim declined", "no"]]
+    },
+    {
+      "id": "04-loop",
+      "shape": "A loop back",
+      "text": "\"Draft requested\" starts the process. \"Write draft\" is followed by \"Review draft\" and the question \"Good enough?\". With \"no\", the work goes back to \"Write draft\". With \"yes\", the process ends with \"Draft approved\".",
+      "nodes": [["Draft requested", "start"], ["Write draft", "task"], ["Review draft", "task"], ["Good enough?", "xor"], ["Draft approved", "end"]],
+      "flows": [["Draft requested", "Write draft"], ["Write draft", "Review draft"], ["Review draft", "Good enough?"], ["Good enough?", "Write draft", "no"], ["Good enough?", "Draft approved", "yes"]]
+    },
+    {
+      "id": "05-parallel",
+      "shape": "Work at the same time",
+      "text": "After \"Offer accepted\", three things happen at the same time: \"Create account\", \"Order laptop\" and \"Assign mentor\". Only when all three are done does \"Welcome new colleague\" follow. The end is \"First day complete\".",
+      "nodes": [["Offer accepted", "start"], ["Create account", "task"], ["Order laptop", "task"], ["Assign mentor", "task"], ["Welcome new colleague", "task"], ["First day complete", "end"]],
+      "flows": [["Offer accepted", "Create account", null, "and or none"], ["Offer accepted", "Order laptop", null, "and or none"], ["Offer accepted", "Assign mentor", null, "and or none"], ["Create account", "Welcome new colleague", null, "and"], ["Order laptop", "Welcome new colleague", null, "and"], ["Assign mentor", "Welcome new colleague", null, "and"], ["Welcome new colleague", "First day complete"]]
+    },
+    {
+      "id": "06-lanes",
+      "shape": "Roles in one organization",
+      "text": "The participant is \"Travel requests\", with two roles, \"Employee\" and \"Manager\". The employee starts with \"Trip planned\" and does \"Submit request\". The manager does \"Review request\" and decides \"Approved?\". If \"yes\", the employee does \"Book trip\" and ends with \"Trip booked\". If \"no\", the manager ends the process with \"Request declined\".",
+      "pools": ["Travel requests"],
+      "nodes": [["Trip planned", "start", "Employee"], ["Submit request", "task", "Employee"], ["Review request", "task", "Manager"], ["Approved?", "xor", "Manager"], ["Book trip", "task", "Employee"], ["Trip booked", "end", "Employee"], ["Request declined", "end", "Manager"]],
+      "flows": [["Trip planned", "Submit request"], ["Submit request", "Review request"], ["Review request", "Approved?"], ["Approved?", "Book trip", "yes"], ["Book trip", "Trip booked"], ["Approved?", "Request declined", "no"]]
+    },
+    {
+      "id": "07-messages",
+      "shape": "Two organizations",
+      "text": "There are two participants, \"Clinic\" and \"Laboratory\". The clinic starts with \"Test needed\", does \"Take sample\", then \"Discuss result\", and ends with \"Patient informed\". The laboratory starts with the message \"Sample arrived\", does \"Analyze sample\" and ends with \"Analysis finished\". The clinic's \"Take sample\" sends the message \"Sample\" to \"Sample arrived\". The laboratory's \"Analyze sample\" sends the message \"Result\" to \"Discuss result\".",
+      "pools": ["Clinic", "Laboratory"],
+      "nodes": [["Test needed", "start", "Clinic"], ["Take sample", "task", "Clinic"], ["Discuss result", "task", "Clinic"], ["Patient informed", "end", "Clinic"], ["Sample arrived", "start:message", "Laboratory"], ["Analyze sample", "task", "Laboratory"], ["Analysis finished", "end", "Laboratory"]],
+      "flows": [["Test needed", "Take sample"], ["Take sample", "Discuss result"], ["Discuss result", "Patient informed"], ["Sample arrived", "Analyze sample"], ["Analyze sample", "Analysis finished"]],
+      "messages": [["Take sample", "Sample arrived", "Sample"], ["Analyze sample", "Discuss result", "Result"]]
+    },
+    {
+      "id": "08-deadline",
+      "shape": "A deadline on a step",
+      "text": "\"Invoice received\" starts the process and \"Approve invoice\" follows, then the end \"Invoice approved\". When \"Approve invoice\" takes longer than \"3 days\", it is stopped, and \"Escalate to director\" is done instead, which ends with \"Invoice escalated\".",
+      "nodes": [["Invoice received", "start"], ["Approve invoice", "task"], ["Invoice approved", "end"], ["3 days", "boundary:timer", null, "Approve invoice"], ["Escalate to director", "task"], ["Invoice escalated", "end"]],
+      "flows": [["Invoice received", "Approve invoice"], ["Approve invoice", "Invoice approved"], ["3 days", "Escalate to director"], ["Escalate to director", "Invoice escalated"]]
+    },
+    {
+      "id": "09-first-event",
+      "shape": "Waiting for what happens first",
+      "text": "After \"Quote needed\", \"Send quote\" is done. Then the process waits for whichever comes first: the message \"Customer replied\", or the time limit \"14 days passed\". After the reply, \"Prepare contract\" follows and the end is \"Contract ready\". After the time limit, the end is \"Quote expired\".",
+      "nodes": [["Quote needed", "start"], ["Send quote", "task"], ["Customer replied", "intermediate:message"], ["14 days passed", "intermediate:timer"], ["Prepare contract", "task"], ["Contract ready", "end"], ["Quote expired", "end"]],
+      "flows": [["Quote needed", "Send quote"], ["Send quote", "Customer replied", null, "event"], ["Send quote", "14 days passed", null, "event"], ["Customer replied", "Prepare contract"], ["Prepare contract", "Contract ready"], ["14 days passed", "Quote expired"]]
+    },
+    {
+      "id": "10-steps-in-a-step",
+      "shape": "A step with its own steps",
+      "text": "\"Return registered\" starts the process. The step \"Inspect item\" has steps of its own: it starts with \"Item unpacked\", then \"Test item\", and ends with \"Item graded\". After \"Inspect item\", \"Refund customer\" follows and the process ends with \"Return closed\".",
+      "nodes": [["Return registered", "start"], ["Inspect item", "subprocess"], ["Item unpacked", "start", "Inspect item"], ["Test item", "task", "Inspect item"], ["Item graded", "end", "Inspect item"], ["Refund customer", "task"], ["Return closed", "end"]],
+      "flows": [["Return registered", "Inspect item"], ["Item unpacked", "Test item"], ["Test item", "Item graded"], ["Inspect item", "Refund customer"], ["Refund customer", "Return closed"]]
+    }
+  ]
+}

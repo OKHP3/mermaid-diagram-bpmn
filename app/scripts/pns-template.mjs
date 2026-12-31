@@ -7,7 +7,7 @@
  */
 
 export const pnsTemplate = `---
-# BP-SKILL v0.3: Process Narrative Specification Template
+# BP-SKILL v0.4: Process Narrative Specification Template
 # Source: github.com/OKHP3/mermaid-diagram-bpmn
 # Built by OverKill Hill P³ (overkillhill.com)
 # Licensed: CC-BY-4.0

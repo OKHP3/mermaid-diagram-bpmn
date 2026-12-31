@@ -16,12 +16,12 @@ const NOT_RECORDED = 'not recorded';
 // ─── Engagement strategy derivation ──────────────────────────────────────────
 
 const ENGAGEMENT_STRATEGIES = {
-  initiator:  'Collaborate — include in process design sessions',
-  performer:  'Collaborate — include in process design sessions',
-  approver:   'Consult — involve in decision gates',
-  reviewer:   'Consult — include in review cycles',
-  notified:   'Inform — keep updated on outcomes',
-  system:     'Monitor — track integration points and error conditions',
+  initiator:  'Collaborate: include in process design sessions',
+  performer:  'Collaborate: include in process design sessions',
+  approver:   'Consult: involve in decision gates',
+  reviewer:   'Consult: include in review cycles',
+  notified:   'Inform: keep updated on outcomes',
+  system:     'Monitor: track integration points and error conditions',
 };
 
 const INFLUENCE_LEVELS = ['high', 'medium', 'low', NOT_RECORDED];
@@ -84,12 +84,19 @@ export function generateStakeholderRegister(pir) {
     });
   }
 
+  // The owner answers for the process, also when no step is theirs.
+  const plain = (value) => String(value ?? '').trim().toLowerCase();
+  const owner = plain(pir.process_owner);
+  if (owner && !stakeholders.some(s => [s.stakeholder_id, s.name].some(name => plain(name) === owner))) {
+    warnings.push('The process owner "' + pir.process_owner + '" is not in actors, so the register leaves this role out. Ask how the role takes part and add it to the PIR');
+  }
+
   // Warn if minimum composition is not met
   const hasInitiator = stakeholders.some(s => s.primary_role === 'initiator');
   const hasStrategy = (word) => stakeholders.some(s => s.engagement_strategy.startsWith(word));
 
   if (!hasInitiator) {
-    warnings.push('No initiator role in actors — stakeholder register may be incomplete');
+    warnings.push('No initiator role in actors: the stakeholder register may be incomplete');
   }
   if (!hasStrategy('Collaborate')) {
     warnings.push('No initiator or performer in actors, so nobody has the Collaborate strategy. Ask who does the work');

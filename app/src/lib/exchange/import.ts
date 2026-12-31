@@ -362,6 +362,11 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
       ...(detail ? { detail } : {}),
     });
   };
+  const flat = (name: string) => name.replace(/\s+/g, ' ').trim();
+  const checkBreak = (name: string, el?: XmlElement) => {
+    if (/\\n|<br\s*\/?>/i.test(name))
+      lose('literal-break', 'changed', 'names hold the characters \\n or <br>, which the text reads as a line break', el);
+  };
   const used = new Set<XmlElement>([root]);
   const use = <T extends XmlElement | undefined>(el: T): T => {
     if (el) used.add(el);
@@ -408,6 +413,8 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
 
   const shapes = new Map<string, Shape>();
   const edges = new Set<string>();
+  /** Every drawing that an element is in. */
+  const drawnIn = new Map<string, Set<number>>();
   let planes = 0;
   let colored = 0;
   const number = (el: XmlElement | undefined, name: string) => {
@@ -422,7 +429,9 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
         const target = find(item.attrs.get('bpmnElement'))?.attrs.get('id');
         if (target === undefined) continue;
         if (item.name === 'BPMNEdge') edges.add(target);
-        if (item.name !== 'BPMNShape' || shapes.has(target)) continue;
+        if (item.name !== 'BPMNShape') continue;
+        drawnIn.set(target, (drawnIn.get(target) ?? new Set()).add(planes));
+        if (shapes.has(target)) continue;
         const box = item.children.find(child => child.name === 'Bounds');
         shapes.set(target, {
           bounds: {
@@ -441,6 +450,11 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
   const drawing = shapes.size > 0;
   const shapeOf = (el: XmlElement) => shapes.get(el.attrs.get('id') ?? '');
   const hasEdge = (el: XmlElement) => edges.has(el.attrs.get('id') ?? '');
+  /** No drawing can hold a link between elements that never stand in one together, so a missing line there hides nothing. */
+  const apart = (from: string | undefined, to: string | undefined) => {
+    const [a, b] = [from, to].map(ref => drawnIn.get(find(ref)?.attrs.get('id') ?? ''));
+    return !!a && !!b && ![...a].some(plane => b.has(plane));
+  };
 
   // ── Reading a process ───────────────────────────────────────────────────────
 
@@ -554,11 +568,15 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
         use(item);
         const place = EVENTS[item.name];
         const link = kid(item, 'linkEventDefinition');
+        const target = link ? nameOf(link) : '';
+        if (label && target && flat(target) !== flat(label))
+          lose('link-name', 'left-out', 'link events have a name of their own and another one for the link', item, target);
         const node = remember({
           ...base(item),
           word: eventWord(item, place),
           prefix: { start: 's', intermediate: 'i', throw: 'i', boundary: 'b', end: 'e' }[place],
-          label: label || (link ? nameOf(link) : ''),
+          // A link needs a name in BPMN. The export writes the id of the link for one that nobody named.
+          label: label || (target !== link?.attrs.get('id') ? target : ''),
         });
         if (place === 'boundary') {
           node.hostRef = attr(item, 'attachedToRef') ?? '';
@@ -651,7 +669,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
       );
     node.folded = !(node.shape?.expanded ?? inside);
     // Some tools leave "expanded" off, or say it of a shape whose contents they never drew.
-    if (!node.folded && !inside && block.nodes.every(inner => !inner.shape)) node.folded = true;
+    if (!node.folded && !inside && block.nodes.length && block.nodes.every(inner => !inner.shape)) node.folded = true;
     if (node.folded && inside) node.folded = false;
   }
 
@@ -686,6 +704,8 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     if (collection && word !== 'data:collection' && word !== 'store')
       lose('collection-mark', 'changed', 'data inputs and outputs lose the mark for a collection', item);
     const name = nameOf(item) || (object ? nameOf(object) : '');
+    if (object && nameOf(object) && flat(nameOf(object)) !== flat(name).replace(/ ?\[[^\]]*\]$/, '') && flat(nameOf(object)) !== flat(name))
+      lose('data-name', 'left-out', 'data objects have a name that differs from the one drawn', object, nameOf(object));
     // BPMN draws the state under the name, in brackets. Some tools have put it in the name as well.
     const mark = state && nameOf(state) ? `[${nameOf(state).replace(/^\[|\]$/g, '')}]` : '';
     remember({
@@ -717,7 +737,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
         'branches have a formula and no name. The formula is written as the label',
         item,
       );
-    } else if (condition && formula === label) use(condition);
+    } else if (condition && formula === label.replace(/\s+/g, ' ')) use(condition);
     block.flows.push({ el: item, from, arrow: isDefault ? '==>' : '-->', to, label });
   }
 
@@ -728,7 +748,8 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     for (const link of links) {
       if (
         drawing
-          ? !hasEdge(link)
+          ? !hasEdge(link) &&
+            ![...kids(link, 'sourceRef'), ...kids(link, 'targetRef')].some(ref => apart(item.attrs.get('id'), ref.text))
           : ![...kids(link, 'sourceRef'), ...kids(link, 'targetRef')].some(ref =>
               /^data(Object|Store)/.test(find(ref.text)?.name ?? ''),
             )
@@ -790,7 +811,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
         });
       } else if (item.name === 'association') {
         use(item);
-        if (drawing && !hasEdge(item)) {
+        if (drawing && !hasEdge(item) && !apart(attr(item, 'sourceRef'), attr(item, 'targetRef'))) {
           lose('link-not-drawn', 'left-out', 'links between elements that the original does not draw', item);
           continue;
         }
@@ -1093,6 +1114,15 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     .map(({ el }) => ({ el, shape: shapeOf(el) }))
     .sort((a, b) => (b.shape ? area(b.shape.bounds) : 0) - (a.shape ? area(a.shape.bounds) : 0));
   const placedGroups: Group[] = [];
+  /** The sub-processes and calls that an element is written in. They are never in a group of their own contents. */
+  const holders = (el: XmlElement) => {
+    const found = new Set<Node>();
+    for (let at = parentOf.get(el); at; at = parentOf.get(at))
+      for (const node of allNodes)
+        if (node.el === at || (at.name === 'process' && node.block && calledBy(node.el) === at))
+          for (let outer: Node | undefined = node; outer; outer = outer.parent) found.add(outer);
+    return found;
+  };
   for (const { el, shape } of boxed) {
     const value = find(attr(el, 'categoryValueRef'));
     if (value) {
@@ -1101,9 +1131,14 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     }
     const label = (value?.attrs.get('value') ?? '').trim() || nameOf(el);
     const id = value?.attrs.get('id');
+    const around = holders(el);
     let members = shape
       ? allNodes.filter(
-          node => node.shape && node.shape.plane === shape.plane && mostly(shape.bounds, node.shape.bounds),
+          node =>
+            node.shape &&
+            node.shape.plane === shape.plane &&
+            !around.has(node) &&
+            mostly(shape.bounds, node.shape.bounds),
         )
       : id === undefined
         ? []
@@ -1131,6 +1166,12 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     const group: Group = { el, id: '', label };
     placedGroups.push(group);
     for (const node of members) node.group = group;
+    const held = (node: Node): boolean =>
+      node.group === group || (!!node.host && held(node.host)) || (!!node.parent && held(node.parent));
+    if (id !== undefined)
+      for (const node of allNodes.filter(held))
+        for (const entry of kids(node.el, 'categoryValueRef'))
+          if (find(entry.text)?.attrs.get('id') === id) use(entry);
   }
   for (const node of allNodes) if (node.host) node.group = node.host.group;
 
@@ -1270,6 +1311,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
       }
       tally(arrow === '-->' ? 'sequence flow' : arrow === '==>' ? 'default flow' : 'link');
       const words = `${source.id} ${arrow} ${target.id}`;
+      checkBreak(label, el);
       lines.push({ el, from: source, to: target, words, text: `${words}${label ? `: ${quote(label)}` : ''}` });
     }
     const at = (node: Node) => position.get(node)!;
@@ -1290,13 +1332,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     const silent =
       /^(start|end|intermediate|throw|boundary)(:|$)/.test(node.word) || Object.values(GATEWAYS).includes(node.word);
     const label = node.label.trim() || !silent ? ` ${quote(node.label)}` : '';
-    if (/\\n|<br\s*\/?>/i.test(node.label))
-      lose(
-        'literal-break',
-        'changed',
-        'names hold the characters \\n or <br>, which the text reads as a line break',
-        node.el,
-      );
+    checkBreak(node.label, node.el);
     const host = node.host ? ` on ${node.host.id}${node.loose ? ' non-interrupting' : ''}` : '';
     const head = `${node.word} ${node.id}${label}${host}${node.markers.length ? ` ${node.markers.join(' ')}` : ''}`;
     if (!node.block) {
@@ -1321,6 +1357,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
       if (done.has(node.group)) continue;
       done.add(node.group);
       tally('group');
+      checkBreak(node.group.label, node.group.el);
       put(depth, `group ${node.group.id} ${quote(node.group.label)} {`);
       members.filter(other => other.group === node.group).forEach(other => writeNode(other, depth + 1));
       put(depth, '}');
@@ -1329,6 +1366,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
   function writeBlock(block: Block, depth: number) {
     for (const lane of block.lanes) {
       tally('lane');
+      checkBreak(lane.label, lane.el);
       put(depth, `lane ${lane.id} ${quote(lane.label)} {`);
       writeNodes(
         block.nodes.filter(node => node.lane === lane),
@@ -1343,13 +1381,31 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     flowLines(block).forEach(text => put(depth, text));
   }
 
-  const only = processes.length === 1 && !participants.length ? nameOf(processes[0]) : '';
+  /** The processes that no call opens. A called one is written inside its call. */
+  const main = loose.map(({ el }) => el);
+  const only = main.length === 1 && !participants.length ? nameOf(main[0]) : '';
   const title = (collaborations.length === 1 && nameOf(collaborations[0])) || only || nameOf(root);
-  if (only) keepName(processes[0], title);
+  if (only) keepName(main[0], title);
+  if (title) checkBreak(title, main[0]);
   if (title) lines.push(`accTitle: ${quote(title).slice(1, -1).replace(/\\n/g, ' ')}`);
+  // What the file says of the whole diagram. Every other description is in the report.
+  const whole = collaborations.length === 1 ? collaborations[0] : !collaborations.length && main.length === 1 ? main[0] : undefined;
+  const about = whole && kids(whole, 'documentation').length === 1 ? kids(whole, 'documentation')[0] : undefined;
+  const words = about ? allText(about) : '';
+  // Tags written as text would be read out, and Mermaid draws no text of more than 50,000 characters.
+  if (about && !hasPicture(about) && !about.children.length && words.length <= 2000 && !/<\/?[a-z][^>]*>|\\n/i.test(words)) {
+    const said = words
+      .split('\n')
+      .map(line => quote(line).slice(1, -1).replace(/\}/g, '#125;'))
+      .filter(Boolean);
+    if (said.length) use(about);
+    if (said.length === 1) lines.push(`accDescr: ${said[0]}`);
+    else if (said.length) lines.push('accDescr {', ...said.map(line => `  ${line}`), '}');
+  }
   for (const pool of pools) {
     tally('pool');
     put(0, '');
+    checkBreak(pool.label, pool.el);
     put(0, `pool ${pool.id} ${quote(pool.label)}${pool.block ? ' {' : ''}`);
     if (!pool.block) continue;
     writeBlock(pool.block, 1);
@@ -1397,6 +1453,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     }
     tally('message flow');
     nameFlow(item, `${from} ~~> ${to}`);
+    checkBreak(label, item);
     messages.push(`${from} ~~> ${to}${label ? `: ${quote(label)}` : ''}`);
   }
   if (messages.length) lines.push('', ...messages);

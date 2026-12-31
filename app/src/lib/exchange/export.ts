@@ -348,16 +348,15 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
           node.id,
         );
       const triggers = several ? ['message', 'signal'] : node.subtype ? [node.subtype] : [];
-      const definitions = triggers.map(trigger =>
-        tag(
+      const definitions = triggers.map(trigger => {
+        const own = unique(`${id}_${trigger}`);
+        // A link needs a name. Its own id stands in, so that it pairs with no other link.
+        return tag(
           DEFINITIONS[trigger],
-          {
-            id: unique(`${id}_${trigger}`),
-            name: trigger === 'link' ? (name ?? id) : undefined,
-          },
+          { id: own, name: trigger === 'link' ? (name ?? own) : undefined },
           trigger === 'conditional' ? [tag('condition', {}, [], name ?? '')] : [],
-        ),
-      );
+        );
+      });
       return [
         tag(
           eventTag(node),
@@ -434,7 +433,15 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
   function ports(scope: string): Tag[] {
     const mine = nodes.filter(node => isPort(node) && processScope(scopeOf(node)) === scope);
     if (!mine.length) return [];
-    mine.forEach(() => count('data'));
+    for (const node of mine) {
+      count('data');
+      if (scopeOf(node) !== scope)
+        note(
+          'process-data',
+          'BPMN gives inputs and outputs to a whole process. These stand in a sub-process and are written outside it.',
+          node.id,
+        );
+    }
     const list = (role: string) => mine.filter(node => node.subtype === role);
     return [
       tag('ioSpecification', {}, [
@@ -547,6 +554,8 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
   );
   const title = named(db.getDiagramTitle()) ?? named(db.getAccTitle());
   const description = named(db.getAccDescription());
+  if (db.getDiagramTitle() && db.getAccTitle() && db.getDiagramTitle() !== db.getAccTitle())
+    note('second-title', 'BPMN has one name for a diagram. The title is kept, and accTitle is left out.', 'accTitle');
   const about = description ? [tag('documentation', {}, [], description)] : [];
 
   const processes: Tag[] = [];
@@ -665,6 +674,18 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
       const mark = node.kind === 'gateway' && node.subtype === 'xor' ? { isMarkerVisible: true } : {};
       const label = (node.kind === 'event' || node.kind === 'gateway' || isData(node)) && outside(placed.label);
       items.push(shape(ref(nodeById.get(node.id)!), box, { ...open, ...mark }, label));
+      const around = ({ x, y, width, height }: { x: number; y: number; width: number; height: number }) =>
+        placed.x >= x && placed.x <= x + width && placed.y >= y && placed.y <= y + height;
+      if (
+        !isFlowNode(node) &&
+        ((node.laneId === undefined && layout.lanes.some(lane => lane.parentId === node.parentId && around(lane))) ||
+          (node.poolId === undefined && node.parentId === undefined && layout.pools.some(around)))
+      )
+        note(
+          'drawn-in-lane',
+          'Notes and data written outside a lane or pool are drawn in the one they are connected to. A tool can read them as part of it.',
+          node.id,
+        );
       if (node.expanded) items.push(...laneShapes(node.id));
     }
     for (const group of layout.groups)

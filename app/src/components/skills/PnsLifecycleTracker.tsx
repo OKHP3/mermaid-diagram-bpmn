@@ -96,7 +96,7 @@ export function PnsLifecycleTracker({ withAnchors = false, activeStatus, compact
                 {isLinked ? (
                   <button
                     type="button"
-                    className="block w-full hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded-full"
+                    className="block w-full hover:opacity-80 transition-opacity rounded-full"
                     aria-label={`${state.status}: jump to ${skill.displayName} in the table`}
                     aria-current={isActive ? "step" : undefined}
                     onClick={() => scrollToSkillRow(state.setBy)}
@@ -171,7 +171,7 @@ export function PnsLifecycleTracker({ withAnchors = false, activeStatus, compact
                 {isLinked ? (
                   <button
                     type="button"
-                    className="hover:opacity-80 transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded"
+                    className="hover:opacity-80 transition-opacity rounded"
                     aria-label={`${state.status}: jump to ${skill.displayName} in the table`}
                     aria-current={isActive ? "step" : undefined}
                     onClick={() => scrollToSkillRow(state.setBy)}

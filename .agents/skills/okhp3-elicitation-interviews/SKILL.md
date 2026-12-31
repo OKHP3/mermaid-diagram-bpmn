@@ -4,9 +4,9 @@ description: "Use an existing Process Intake Record (PIR) to plan interviews and
 license: "MIT"
 metadata:
   compatibility: "Facilitation and note-taking need no special runtime. scripts/generate-question-plan.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, build the question plan by hand from the PIR gaps using the technique tables in references/babok-elicitation-techniques.md and say so in your output rather than presenting the result as machine-generated."
-  bp_skill_version: 0.3.0
+  bp_skill_version: 0.4.0
   status: "core"
-  version: "0.7.0"
+  version: "0.8.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Interview and workshop plans for checking role responsibilities and filling gaps in an existing process intake."
@@ -14,7 +14,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-analysis"
-  standards_refs: "BABOK v3 §4 (Elicitation and Collaboration); BABOK v3 §10.25 (Interviews); BABOK v3 §10.50 (Workshops); BABOK v3 §10.14 (Document Analysis); BPM CBOK v4 §4.3 (Process Discovery Techniques)"
+  standards_refs: "BABOK v3 §4 (Elicitation and Collaboration); BABOK v3 §10.25 (Interviews); BABOK v3 §10.50 (Workshops); BABOK v3 §10.18 (Document Analysis); BPM CBOK v4 §4.3 (Process Discovery Techniques)"
   produces: question-plan.yaml, elicitation-notes.md
   consumes: pir.yaml, scope-statement.md
   depends_on: "okhp3-process-intake-and-scope"
@@ -53,7 +53,7 @@ Generate a structured elicitation question plan and facilitate evidence-based pr
 
 ## Question Plan Generation
 
-`node scripts/generate-question-plan.mjs pir.yaml > question-plan.yaml` reads the PIR and writes targeted questions for each incomplete section and each open question, whether it is written as a string or with a `question` field.
+`node scripts/generate-question-plan.mjs pir.yaml > question-plan.yaml` reads the PIR and writes questions for a missing trigger, actors, inputs, outputs, steps, exceptions or business rules, and for each open question, whether it is written as a string or with a `question` field. It does not ask about missing systems or controls. Take those questions from the table below.
 
 ### Interview one role
 
@@ -120,7 +120,9 @@ keep the field reference and ask for the ID instead of assigning one.
 
 ### Branching logic
 
-- If `trigger.event_type` is absent: lead with Stage 1 trigger questions
+The script asks a general question for each gap. Use these probes yourself in the session:
+
+- If `trigger.event_type` is absent: start with what sets the process off, a person, a schedule, a message or a system
 - If `actors` has no `approver`: probe approval chain: *"Who has the authority to stop or reject this?"*
 - If `exceptions` is empty: probe with historical incident: *"What was the hardest version of this you've dealt with?"*
 - If `business_rules` is empty: probe obligation: *"Are there any rules you must follow that an outsider wouldn't know?"*
@@ -140,10 +142,10 @@ keep the field reference and ask for the ID instead of assigning one.
 ## Facilitation Guidelines
 
 1. **Open with context**: read back the process name and one-sentence scope; confirm it is correct
-2. **Use the question plan in order**: complete highest-gap sections first
+2. **Cover the biggest gaps first**: the plan follows the order of the PIR, so pick the sections with the most missing if time is short
 3. **Probe with "tell me more"**: do not accept one-word answers for steps or rules
 4. **Record permitted evidence.** Distinguish direct observations, accounts, rules and proposed changes. Quote only with permission.
-5. **Flag uncertainty**: mark any answer prefaced with "I think" or "usually" as `confidence: low`
+5. **Flag uncertainty**: mark any answer prefaced with "I think" or "usually" as uncertain in the notes, and keep it as an open question in the PIR, which has no confidence field
 6. **Close with open invitation**: *"Is there anything else you think I should know to document this correctly?"*
 7. **Write up within 24 hours**: update the PIR before memory fades
 
@@ -191,7 +193,7 @@ If the script cannot run, use the interview table above and `references/babok-el
 ## References
 
 Load on demand:
-- `references/babok-elicitation-techniques.md`: BABOK v3 §4, §10.14, §10.25, §10.50 technique summaries and question frameworks
+- `references/babok-elicitation-techniques.md`: BABOK v3 §4, §10.18, §10.25, §10.50 technique summaries and question frameworks
 
 ## Scripts
 
@@ -218,6 +220,8 @@ Version 0.2.0 (this pass) added the `compatibility` declaration, the script fall
 Version 0.3.0: the command line reads the whole PIR. Before, it kept only the process ID and asked for everything again. The command line prints YAML and reads open questions written as plain strings. Classified minor per the versioning table.
 
 Version 0.7.0 adds how to ask for the story behind a step and for permission to share it. The question plan and its format are unchanged.
+
+Version 0.8.0 asks about missing outputs, which it skipped although a PIR without them fails validation. The text says which gaps the script asks about, and quoting follows one rule everywhere. Three BABOK section numbers are corrected. Classified minor per the versioning table.
 
 ---
 

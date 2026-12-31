@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } fr
 import { BpmnRenderer } from "@/lib/bpmn-renderer";
 import { BPMN_EXAMPLES, DEFAULT_EXAMPLE_ID } from "@/lib/bpmn-examples";
 import { EXPORT_THEME, getStyles } from "@/lib/bpmn-styles";
+import { themeOf } from "@/lib/bpmn-source-theme";
 import {
   AlertCircle,
   TriangleAlert,
@@ -621,7 +622,7 @@ export default function Playground({ processSession }: { processSession?: { sour
 
     // Export a copy so the live renderer remains bound to its CSS-variable theme.
     // Vector editors do not resolve those variables, so replace all SVG styles
-    // with a concrete light-palette theme before serializing.
+    // with the diagram's own colors or a concrete light palette before serializing.
     const exportSvg = svgEl.cloneNode(true) as SVGSVGElement;
     exportSvg.querySelectorAll("style, .bpmn-fold-control, .bpmn-fold-ring").forEach(element => element.remove());
     // Nothing opens in a file, so nothing in it is a button.
@@ -636,8 +637,16 @@ export default function Playground({ processSession }: { processSession?: { sour
       exportSvg.insertBefore(defs, exportSvg.firstChild);
     }
     const style = document.createElementNS(svgNamespace, "style");
-    style.textContent = getStyles(EXPORT_THEME);
+    const theme = themeOf(drawn ?? source);
+    style.textContent = getStyles({ ...EXPORT_THEME, ...theme });
     defs.insertBefore(style, defs.firstChild);
+    if (theme) {
+      // Not every viewer paints the root's CSS background, and light text needs its dark page.
+      const paper = document.createElementNS(svgNamespace, "rect");
+      const [x, y, width, height] = (exportSvg.getAttribute("viewBox") ?? "0 0 100% 100%").split(" ");
+      Object.entries({ x, y, width, height, fill: theme.background }).forEach(([name, value]) => paper.setAttribute(name, value));
+      defs.after(paper);
+    }
 
     const serializer = new XMLSerializer();
     const svgStr = serializer.serializeToString(exportSvg);
@@ -1008,7 +1017,7 @@ export default function Playground({ processSession }: { processSession?: { sour
                           setActiveLintWarningLine(w.line!);
                           goTo(w);
                         }}
-                        className="shrink-0 rounded px-1 py-0.5 font-mono text-[10px] font-semibold text-amber-800 underline decoration-amber-500/70 underline-offset-2 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-amber-300 dark:hover:bg-amber-900/40"
+                        className="shrink-0 rounded px-1 py-0.5 font-mono text-[10px] font-semibold text-amber-800 underline decoration-amber-500/70 underline-offset-2 hover:bg-amber-100 dark:text-amber-300 dark:hover:bg-amber-900/40"
                         aria-label={`Go to line ${w.line} for ${w.code}`}
                         data-testid={`button-lint-warning-line-${w.code}-${w.nodeId ?? i}`}
                       >
@@ -1072,7 +1081,7 @@ export default function Playground({ processSession }: { processSession?: { sour
             <textarea
               id="workbench-source"
               ref={sourceEditorRef}
-              className="absolute inset-0 w-full h-full p-4 text-sm resize-none focus-visible:outline-none leading-relaxed code-area bg-transparent"
+              className="absolute inset-0 w-full h-full p-4 text-sm resize-none forge-focus-inset leading-relaxed code-area bg-transparent"
               value={source}
               onChange={e => handleSourceChange(e.target.value)}
               onScroll={e => setEditorScrollTop(e.currentTarget.scrollTop)}
@@ -1198,7 +1207,7 @@ export default function Playground({ processSession }: { processSession?: { sour
             role="application"
             aria-label="Diagram canvas. Keyboard controls: arrow keys pan, plus or minus zoom, and 0 resets the view. Scroll to zoom; drag or touch to pan."
             onKeyDown={handleCanvasKeyDown}
-            className="flex-1 diagram-grid overflow-hidden relative select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-inset"
+            className="flex-1 diagram-grid overflow-hidden relative select-none forge-focus-inset"
             style={{ cursor: isDragging ? "grabbing" : "grab" }}
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
@@ -1244,7 +1253,7 @@ export default function Playground({ processSession }: { processSession?: { sour
 
             {/* Affordance hint — always visible; closes TD-016 */}
             <div
-              className="absolute bottom-2 right-3 text-xs text-muted-foreground font-mono pointer-events-none select-none"
+              className="absolute bottom-2 right-3 text-xs text-muted-foreground font-mono pointer-events-none select-none rounded bg-card/90 px-1.5"
               data-testid="canvas-hint"
             >
               {pages.length > 0 && "+ and − boxes open and close · "}scroll to zoom · drag or touch to pan · +/− keys

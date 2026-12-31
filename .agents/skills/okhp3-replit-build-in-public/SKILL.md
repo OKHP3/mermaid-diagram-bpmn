@@ -26,7 +26,7 @@ metadata:
     - The distinction between "canvas for building" and "canvas for judging"
   out_of_scope:
     - Canvas callback mechanics — read the canvas skill
-    - GitHub Pages deployment mechanics — read the okhp3-vite-github-pages skill
+    - GitHub Pages deployment mechanics — read the repository's Pages workflow and AGENTS.md
     - Replit deployment mechanics — read the deployment skill
     - Multi-artifact monorepo rules — read the okhp3-replit-multi-artifact skill
     - Individual artifact build instructions (slides, video, web, etc.)
@@ -45,7 +45,7 @@ Building in public on Replit is not just about shipping code — it is about mak
 | In scope | Out of scope |
 |---|---|
 | Canvas as a judge showcase board | Canvas callback mechanics — read the canvas skill |
-| Artifact selection for judges | GitHub Pages mechanics — read okhp3-vite-github-pages |
+| Artifact selection for judges | GitHub Pages mechanics — read the repository's Pages workflow |
 | Dual deployment setup | Replit deployment mechanics — read the deployment skill |
 | Session handoff conventions | Multi-artifact monorepo rules — read okhp3-replit-multi-artifact |
 | Commit-message discipline | Individual artifact build instructions |
@@ -144,7 +144,7 @@ Maintain two live public URLs — one Replit-hosted, one GitHub Pages. This demo
 
 For a Vite-based web artifact:
 
-1. Read the `okhp3-vite-github-pages` skill for the full runbook.
+1. Read the repository's Pages workflow in `.github/workflows/` and its `AGENTS.md`.
 2. The GitHub Actions deploy workflow triggers on every push to `main`.
 3. Set `base` in `vite.config.ts` to `/<repo-name>/` for the Pages subdirectory.
 4. The Pages URL is `https://<github-username>.github.io/<repo-name>/`.

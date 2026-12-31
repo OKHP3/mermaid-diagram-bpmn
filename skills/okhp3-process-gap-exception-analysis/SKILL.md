@@ -4,9 +4,9 @@ description: "Identify deviations, gaps, and exception paths between an as-is pr
 license: "MIT"
 compatibility: "Reading the as-is capture and classifying gaps needs no special runtime. scripts/analyze-gaps.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, classify gaps by hand against the four gap-type patterns in references/gap-analysis-framework.md and say so in your output rather than presenting the result as machine-detected."
 metadata:
-  bp_skill_version: 0.3.0
+  bp_skill_version: 0.4.0
   status: "core"
-  version: "0.3.0"
+  version: "0.3.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Evidence-based identification of process gaps, deviations, and undefined exception paths."
@@ -14,7 +14,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-analysis"
-  standards_refs: "BPM CBOK v4 §5.2 (Process Analysis Techniques); BABOK v3 §10.11 (Business Rules Analysis); ISO 9001:2015 §10.2 (Nonconformity and corrective action); Six Sigma DMAIC — Analyse phase"
+  standards_refs: "BPM CBOK v4 §5.2 (Process Analysis Techniques); BABOK v3 §10.9 (Business Rules Analysis); ISO 9001:2015 §10.2 (Nonconformity and corrective action); Six Sigma DMAIC — Analyse phase"
   produces: gap-analysis.yaml, exception-catalog.yaml
   consumes: as-is-process.yaml
   depends_on: "okhp3-as-is-process-capture"
@@ -52,7 +52,7 @@ Systematically identify gaps, deviations, and exception paths in a captured as-i
 
 - No as-is capture exists: run `okhp3-as-is-process-capture` first
 - User wants to design the future state immediately: note the gap analysis is needed first, then run `okhp3-future-state-change-strategy`
-- Do not propose solutions here: record gaps only; solutions belong in the future-state skill
+- Do not design solutions here. `recommended_action` is one line that says what has to be settled; the design belongs in the future-state skill
 
 ---
 
@@ -91,7 +91,7 @@ Look for the patterns below. `scripts/analyze-gaps.mjs` checks the ones marked "
 | Pattern | Gap description | Checked by |
 |---|---|---|
 | `capture_quality: low` on step | Poorly understood activity | script |
-| Step with `notes` containing "usually" or "sometimes" | Inconsistent execution | you |
+| Step with `notes` containing "usually", "sometimes" or "depends on" | Inconsistent execution | you |
 | Single role as sole performer across >50% of steps | Key-person dependency | script (as a warning) |
 
 ### Type 3: Exception gaps
@@ -125,7 +125,7 @@ Look for the patterns below. `scripts/analyze-gaps.mjs` checks the ones marked "
 
 ## Exception Catalog
 
-For each exception found, record:
+The script lists only exceptions with no `handling`, because those are gaps. Add the others by hand when the catalog has to hold every exception. For each one, record:
 - `exception_id`: stable identifier
 - `description`: what goes wrong
 - `trigger_condition`: what causes this exception
@@ -176,6 +176,8 @@ This package has no evaluation file yet, and none of the five root-level `evals/
 Version 0.2.0 (this pass) added the `compatibility` declaration and the script fallback instruction; the description already stated the solutions-vs-gaps boundary, so this pass moved that sentence earlier for discovery-time visibility rather than adding a new one. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
 Version 0.3.0: the command line reads the whole as-is file. Before, it kept only the process ID and reported on an empty process. The pattern tables say which checks the script makes. The command line writes YAML, carries the as-is file's recorded gaps and open questions into the result, and writes the exception catalog with `--exception-catalog`. The advice on controls names the types the intake accepts. Classified minor per the versioning table.
+
+Version 0.3.1 keeps the step of a recorded gap that is written as `affected_step`; it was dropped before. The text says which exceptions the script lists and what a recommended action is. The BABOK section number is corrected. Classified patch per the versioning table.
 
 ---
 

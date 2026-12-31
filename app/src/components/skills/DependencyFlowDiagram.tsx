@@ -158,6 +158,8 @@ export function DependencyFlowDiagram() {
           viewBox={`0 0 ${SVG_W} ${SVG_H}`}
           className="block"
           style={{ minWidth: SVG_W }}
+          role="group"
+          aria-label="Skill dependency flow, from intake to publication"
         >
           <defs>
             <marker
@@ -202,9 +204,14 @@ export function DependencyFlowDiagram() {
                 style={{ cursor: "pointer" }}
                 onMouseEnter={() => setHovered(skill.id)}
                 onMouseLeave={() => setHovered(null)}
+                onFocus={() => setHovered(skill.id)}
+                onBlur={() => setHovered(null)}
                 onClick={() => navigate(`/skills/${skill.id}`)}
+                onKeyDown={(event) => { if (event.key === "Enter") navigate(`/skills/${skill.id}`); }}
+                tabIndex={0}
                 role="link"
-                aria-label={`${skill.displayName} — ${skill.status === "core" ? "Core" : "Extension"}, ${skill.layerLabel}`}
+                // Starts with the words on the box, so that a person who speaks them reaches it.
+                aria-label={`${order} ${label}: ${skill.displayName}. ${skill.status === "core" ? "Core" : "Extension"}, ${skill.layerLabel}`}
               >
                 <rect
                   x={x}
@@ -227,7 +234,7 @@ export function DependencyFlowDiagram() {
                   fontWeight="bold"
                   style={{ fill: `color-mix(in srgb, ${color} 50%, hsl(var(--foreground)))` }}
                 >
-                  {order}
+                  {`${order} `}
                 </text>
                 <text
                   x={x + 8}

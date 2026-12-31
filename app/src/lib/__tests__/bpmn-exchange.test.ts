@@ -19,6 +19,7 @@ import { importBpmn, quote } from '../exchange/import';
 import { findDiagrams } from '../exchange/markdown';
 import { decodeXml, parseXml } from '../exchange/xml';
 import type { XmlElement } from '../exchange/xml';
+import { randomDiagram, randomLevels } from './support/random-diagram';
 // @ts-expect-error plain JavaScript shipped inside a portable skill
 import { validateBpmnBeta } from '../../../../skills/okhp3-visual-process-modeling/scripts/validate-bpmn-beta.mjs';
 
@@ -226,6 +227,117 @@ describe('a file for another BPMN tool', () => {
     const { xml, report } = exportBpmn('process-map\nxor g "Which?"\ntask a "A"\ntask b "B"\ng ==> a\ng ==> b\n');
     expect(report.notes.find(({ code }) => code === 'second-default')?.ids).toHaveLength(1);
     expect(everyTag(parseXml(xml)).filter(({ attrs }) => attrs.has('default'))).toHaveLength(1);
+  });
+
+  const back = (text: string) => importBpmn(exportBpmn(text).xml, { ids: 'keep' });
+  const inGroup = (text: string) => parseSource(text).db.getNodes().filter(({ groupId }) => groupId !== undefined).map(({ id }) => id);
+
+  it('keeps a group in a sub-process or call apart from what is around it', () => {
+    for (const block of ['subprocess', 'call']) {
+      const text = `process-map\n${block} a "A" {\n  group g "G" {\n    task b "B"\n    task c "C"\n    task d "D"\n    b --> c\n    c --> d\n  }\n}\ntask e "E"\na --> e\n`;
+      expect(inGroup(back(text).text)).toEqual(['b', 'c', 'd']);
+    }
+  });
+
+  it('keeps a group that is drawn as large as the one step in it', () => {
+    const box = '<b:Bounds x="100" y="100" width="100" height="80"/>';
+    const { text, report } = importBpmn(wrap(`<process id="P"><task id="a" name="A"/><group id="g" categoryValueRef="v"/></process><category id="k"><categoryValue id="v" value="G"/></category>
+      <d:BPMNDiagram xmlns:d="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:b="http://www.omg.org/spec/DD/20100524/DC"><d:BPMNPlane bpmnElement="P"><d:BPMNShape bpmnElement="a">${box}</d:BPMNShape><d:BPMNShape bpmnElement="g">${box}</d:BPMNShape></d:BPMNPlane></d:BPMNDiagram>`), { ids: 'keep' });
+    expect(inGroup(text)).toEqual(['a']);
+    expect(report.losses.map(({ code }) => code)).toEqual(['positions']);
+  });
+
+  it('keeps every link of a note or data to the steps of one folded sub-process', () => {
+    const { text, report } = back('process-map\nsubprocess a "A" {\n  task b "B"\n  task c "C"\n}\nnote n "Applies here"\ndata d "D"\nn --- b\nn --- c\nd ..> b\nd ..> c\na@{ view: collapsed }\n');
+    for (const link of ['n --- b', 'n --- c', 'd ..> b', 'd ..> c']) expect(text).toContain(link);
+    expect(report.losses.map(({ code }) => code).sort()).toEqual(['positions', 'several-diagrams']);
+  });
+
+  it('keeps the description of a diagram, and an open sub-process with empty lanes', () => {
+    for (const said of ['accDescr: One line', 'accDescr {\n  Two lines, one with #125; in it\n  the other without\n}']) {
+      const text = `process-map\naccTitle: T\n${said}\n\nsubprocess t "T" {\n  lane l "L" {\n  }\n}\n`;
+      expect(back(text).text).toBe(text);
+    }
+  });
+
+  it('gives a link event without a name none', () => {
+    const { db } = parseSource(back('process-map\nstart s\nthrow:link i\ns --> i\n').text);
+    expect(db.getNodes().find(({ id }) => id === 'i')?.label).toBeFalsy();
+  });
+
+  it('pairs no link events that the text does not pair, and reports a second name', () => {
+    const labels = (text: string) => parseSource(text).db.getNodes().filter(({ kind }) => kind === 'event').map(({ id, label }) => [id, label ?? '']).sort();
+    const pair = 'process-map\ntask t "T"\nt --> i\nthrow:link i\nintermediate:link j "i"\nj --> u\ntask u "U"\n';
+    expect(labels(back(pair).text)).toEqual([['i', ''], ['j', 'i']]);
+    const from = (name: string, link: string) => importBpmn(wrap(`<process id="P"><task id="t" name="T"/><intermediateThrowEvent id="Billing" ${name}><linkEventDefinition id="x" name="${link}"/></intermediateThrowEvent></process>`), { ids: 'keep' });
+    expect(from('', 'Billing').text).toContain('throw:link Billing "Billing"');
+    expect(from('name="Go to billing"', 'A').report.losses.map(({ code }) => code)).toContain('link-name');
+  });
+
+  it('reports a category that a step names outside its group, names on data that are not drawn, and markup', () => {
+    const box = (id: string, x: number, w = 100) => `<d:BPMNShape bpmnElement="${id}"><b:Bounds x="${x}" y="0" width="${w}" height="80"/></d:BPMNShape>`;
+    const codes = (body: string) => importBpmn(wrap(body), { ids: 'keep' }).report.losses.map(({ code, count }) => `${code.split('.')[0]} ${count}`);
+    const ref = '<categoryValueRef>v</categoryValueRef>';
+    const outside = codes(`<process id="P"><task id="a" name="A">${ref}</task><task id="b" name="B">${ref}</task><group id="g" categoryValueRef="v"/></process><category id="k"><categoryValue id="v" value="G"/></category>
+      <d:BPMNDiagram xmlns:d="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:b="http://www.omg.org/spec/DD/20100524/DC"><d:BPMNPlane bpmnElement="P">${box('a', 10)}${box('b', 500)}${box('g', 0, 120)}</d:BPMNPlane></d:BPMNDiagram>`);
+    expect(outside).toContain('left-out-categories 1');
+    expect(codes('<process id="P"><task id="a" name="A"/><dataObject id="o" name="Order"/><dataObjectReference id="r" name="Ref" dataObjectRef="o"/></process>')).toEqual(['data-name 1']);
+    for (const drawn of ['Order [Paid]', 'Order&#10;'])
+      expect(codes(`<process id="P"><task id="a" name="A"/><dataObject id="o" name="Order"/><dataObjectReference id="r" name="${drawn}" dataObjectRef="o"/></process>`)).toEqual([]);
+    expect(codes('<process id="P"><task id="a" name="A"/><task id="b" name="B"/><sequenceFlow id="f" name="To C:\\new" sourceRef="a" targetRef="b"/></process>')).toEqual(['literal-break 1']);
+    expect(codes('<process id="P"><documentation>See <p xmlns="http://www.w3.org/1999/xhtml">it</p></documentation><task id="a" name="A"/></process>')).toEqual(['left-out-descriptions 1']);
+    expect(codes('<process id="P" name="C:\\new"><documentation>C:\\new</documentation><task id="a" name="A"/></process>').sort()).toEqual(['left-out-descriptions 1', 'literal-break 1']);
+  });
+
+  it('keeps the title and description beside a called process, and only a description that Mermaid can read out', () => {
+    const said = (words: string, called = '') => importBpmn(wrap(`<process id="P" name="Sales"><documentation>${words}</documentation><task id="a" name="A"/>${called}</process>
+      ${called && '<process id="Q" name="Pay"><task id="b" name="B"/></process>'}`), { ids: 'keep' });
+    const call = said('How we sell', '<callActivity id="c" name="Pay" calledElement="Q"/>');
+    expect(call.text).toContain('accTitle: Sales\naccDescr: How we sell\n');
+    expect(call.report.losses.map(({ code }) => code)).toEqual([]);
+    for (const words of ['&lt;b&gt;How&lt;/b&gt; we sell', 'word '.repeat(500)]) {
+      const { text, report } = said(words);
+      expect(text).not.toContain('accDescr');
+      expect(report.documentation).toHaveLength(1);
+    }
+    expect(said('for x &lt; 5 and y &gt; 3').text).toContain('accDescr: for x');
+  });
+
+  it('reports a link that no drawing shows when both ends are drawn together', () => {
+    const shape = (id: string, x: number) => `<d:BPMNShape bpmnElement="${id}"><b:Bounds x="${x}" y="0" width="80" height="60"/></d:BPMNShape>`;
+    const plane = (id: string, shapes: string) => `<d:BPMNDiagram xmlns:d="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:b="http://www.omg.org/spec/DD/20100524/DC"><d:BPMNPlane bpmnElement="${id}">${shapes}</d:BPMNPlane></d:BPMNDiagram>`;
+    const file = (inner: string) => importBpmn(wrap(`<process id="P"><subProcess id="s" name="S"><task id="b" name="B"/></subProcess><textAnnotation id="n"><text>Note</text></textAnnotation>
+      <association id="x" sourceRef="n" targetRef="b"/></process>${plane('P', shape('s', 0) + shape('n', 200))}${plane('s', inner)}`), { ids: 'keep' });
+    expect(file(shape('b', 0)).text).toContain('n --- b');
+    const together = file(shape('b', 0) + shape('n', 200));
+    expect(together.text).not.toContain('n --- b');
+    expect(together.report.losses.map(({ code }) => code)).not.toEqual(['positions']);
+  });
+
+  it('says that a second title is left out, and that data of a sub-process moves', () => {
+    const { report } = exportBpmn('process-map\ntitle One\naccTitle: Two\nsubprocess a "A" {\n  data:input d "D"\n  task b "B"\n  d ..> b\n}\n');
+    expect(report.notes.map(({ code, ids }) => [code, ids])).toEqual([['second-title', ['accTitle']], ['process-data', ['d']]]);
+  });
+
+  it('loses no step, group or link of random diagrams, and reports what moves into a lane', () => {
+    for (let seed = 0; seed < 60; seed++) for (const make of [randomDiagram, randomLevels]) {
+      const text = make(seed);
+      const { xml, report } = exportBpmn(text);
+      const [before, after] = [text, importBpmn(xml, { ids: 'keep' }).text].map(source => parseSource(source).db);
+      const inside = (db: BpmnDb) => {
+        const groups = new Map(db.getGroups().map(({ id, label }) => [id, label.trim()]));
+        return db.getNodes().map(node => [node.id, node.kind, node.parentId, node.attachedTo, groups.get(node.groupId ?? '')].join(' ')).sort();
+      };
+      const links = (db: BpmnDb) => db.getFlows().map(({ source, target, kind, label }) =>
+        [source, target, /message|association/.test(kind) ? kind : 'sequence', label?.trim()].join(' ')).sort();
+      expect(inside(after), `seed ${seed}`).toEqual(inside(before));
+      expect(links(after), `seed ${seed}`).toEqual(links(before));
+      const place = new Map(after.getNodes().map(node => [node.id, node]));
+      const moved = before.getNodes().filter(({ id, laneId, poolId }) =>
+        (laneId === undefined && place.get(id)!.laneId !== undefined) || (poolId === undefined && place.get(id)!.poolId !== undefined));
+      const reported = report.notes.find(({ code }) => code === 'drawn-in-lane')?.ids ?? [];
+      expect(moved.map(({ id }) => id).filter(id => !reported.includes(id)), `seed ${seed}`).toEqual([]);
+    }
   });
 
   it('writes nothing for a text with an error', () => {

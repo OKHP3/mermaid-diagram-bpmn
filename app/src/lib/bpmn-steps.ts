@@ -355,7 +355,9 @@ export function writeSteps(full: BpmnDb, options: FoldOptions = {}): WrittenStep
       const tail = closed(label ? `: ${label}` : '');
       if (type === 'compensation') {
         const undo = undoing(node);
-        return [say`If ${host} has to be undone${undo === undefined ? tail : [label ? ` (${label}), do ` : ', do ', ...step(undo), '.']}`];
+        const link = besides(node.id).find(flow => flow.kind === 'association' && (flow.source === undo || flow.target === undo));
+        const when = flat(link?.label);
+        return [say`If ${host} has to be undone${undo === undefined ? tail : [label ? ` (${label}), do ` : ', do ', ...step(undo), closed(when ? ` (${when})` : '')]}`];
       }
       return [say`If ${happens} during ${host}${tail}`, sentence(say`${host} ${node.nonInterrupting ? 'goes on' : 'stops'}`)];
     }
@@ -413,7 +415,7 @@ export function writeSteps(full: BpmnDb, options: FoldOptions = {}): WrittenStep
     return say`${lead} ${who}${closed(label ? `: ${label}` : '')}`;
   }
   /** Messages to and from a step, and the notes and data beside it. */
-  const beside = (node: BpmnNode): StepPart[][] => besides(node.id).map(flow => {
+  const beside = (node: BpmnNode): StepPart[][] => besides(node.id).map((flow, i, all) => {
     const sends = flow.source === node.id;
     const id = sends ? flow.target : flow.source;
     const other = nodes.get(id);
@@ -421,23 +423,34 @@ export function writeSteps(full: BpmnDb, options: FoldOptions = {}): WrittenStep
     if (flow.kind === 'message') {
       return message(node, flow);
     }
-    if (!other || !isThing(other)) return [];
+    if (!other) return [];
+    const said = label ? ` (${label})` : '';
+    // What undoes a step is said at the step and at its event.
+    const same = ({ source, target, kind, label: text }: BpmnFlow) => kind === flow.kind && flat(text) === label && [source, target].includes(id) && [source, target].includes(node.id);
+    const undoes = undoing(node) === id || undoing(other) === node.id;
+    const first = all.find(({ kind, source, target }) => kind === 'association' && [source, target].includes(id));
+    if (!isThing(other)) return (undoes && flow === first) || all.findIndex(same) < i ? [] : say`Goes with ${step(id)}${closed(said)}`;
     attached.add(id);
     const name = flat(other.label) || id;
-    if (other.kind === 'note') return [named('Note', name)];
-    return [closed(`${!flow.directed ? 'Goes with' : !sends ? 'Uses' : other.kind === 'store' ? 'Saves to' : 'Produces'} ${name}`)];
+    if (other.kind === 'note') return [named('Note', `${name}${said}`)];
+    return [closed(`${!flow.directed ? 'Goes with' : !sends ? 'Uses' : other.kind === 'store' ? 'Saves to' : 'Produces'} ${name}${said}`)];
   });
 
   let heading: string | undefined;
+  let inPool = false;
   const write = (parent: string | undefined): Step[] => listOf(parent).map((node, i, list) => {
     const role = roleOf(node);
-    const changed = role !== undefined && role !== heading;
-    heading = role;
+    // Without a heading of its own, a step outside every role would read as work of the one before it.
+    const pool = pools.get(node.poolId ?? '');
+    const under = role ?? (heading !== undefined || (!pool && inPool) ? pool ?? 'No role' : undefined);
+    inPool ||= pool !== undefined;
+    const changed = under !== undefined && under !== heading;
+    heading = under;
     const next = list[i + 1];
     const said = node.kind === 'gateway' ? [...gateway(node, next), ...beside(node)]
       : [...(node.kind === 'event' ? event(node) : activity(node)), ...beside(node), ...onward(node, next)];
     return {
-      id: node.id, number: numbers.get(node.id)!, ...(changed ? { role } : {}),
+      id: node.id, number: numbers.get(node.id)!, ...(changed ? { role: under } : {}),
       parts: joined(said), ...(node.link ? { link: node.link } : {}), steps: node.expanded ? write(node.id) : [],
     };
   });
@@ -449,6 +462,12 @@ export function writeSteps(full: BpmnDb, options: FoldOptions = {}): WrittenStep
     if (flow.kind === 'message' && !nodes.has(flow.source) && !nodes.has(flow.target)) {
       notes.push(named(`Message from ${pools.get(flow.source) ?? flow.source} to ${pools.get(flow.target) ?? flow.target}`, flat(flow.label)));
     }
+  }
+  const thing = (id: string) => flat(nodes.get(id)?.label) || id;
+  for (const { source, target, kind, label } of db.getFlows()) {
+    if (kind !== 'association' || ![source, target].every(id => nodes.has(id) && isThing(nodes.get(id)!))) continue;
+    const said = flat(label);
+    notes.push(closed(`${thing(source)} goes with ${thing(target)}${said ? ` (${said})` : ''}`));
   }
   for (const node of nodes.values()) {
     if (isThing(node) && !attached.has(node.id)) notes.push(named(node.kind === 'note' ? 'Note' : 'Data', flat(node.label) || node.id));

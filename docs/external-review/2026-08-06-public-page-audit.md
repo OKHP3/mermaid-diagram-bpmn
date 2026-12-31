@@ -1,5 +1,7 @@
 # Public Page Accuracy Audit — overkillhill.com/projects/bpmn-for-mermaid/
 
+> **Followed up on December 31, 2026.** Most of what this review found is fixed. See the [status of every finding](2026-12-31-evaluation-follow-up.md). The text below is unchanged and describes August 6.
+
 Checked against the actual `mermaid-diagram-bpmn` repo state from the prior audit. Method: fetched the live page and its GitHub source, drove the live embed and every advertised link in-browser, and cross-checked the `OverKill-Hill` Replit workspace — where I found an agent session from ~3 days ago that already flagged one of these same issues. Verdict up front: the page is mostly honest, better-hedged than the repo's own README in one place, and has exactly one broken control and one stale-progress claim worth fixing.
 
 ---

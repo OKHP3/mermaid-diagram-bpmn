@@ -86,7 +86,7 @@ function checkV9(bpmn, pns) {
     : compareAnswers(pns, { nodes, flows });
   errors.push(...answers.errors.map((text) => `V9: ${text}`));
   warnings.push(...answers.warnings.map((text) => `V9: ${text}`));
-  return Object.assign(outcome('V9', errors, warnings, errors.length ? 'error' : 'warning'), { answers: answers.checks });
+  return Object.assign(outcome('V9', errors, warnings), { answers: answers.checks });
 }
 
 // ─── Main export ──────────────────────────────────────────────────────────────

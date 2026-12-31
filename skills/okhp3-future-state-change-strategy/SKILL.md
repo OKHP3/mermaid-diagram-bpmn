@@ -4,9 +4,9 @@ description: "Design a target-state process and a structured change strategy fro
 license: "MIT"
 compatibility: "Prioritising gaps and drafting the change strategy need no special runtime. scripts/generate-future-state.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, scaffold the future-state YAML by hand from the gap analysis using references/change-strategy-framework.md and say so in your output rather than presenting the result as machine-generated."
 metadata:
-  bp_skill_version: 0.3.0
+  bp_skill_version: 0.4.0
   status: "recommended-extension"
-  version: "0.3.0"
+  version: "0.4.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Future-state process design and change strategy grounded in an as-is process and documented gap analysis."
@@ -14,7 +14,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-improvement"
-  standards_refs: "BPM CBOK v4 §7 (Process Transformation); BABOK v3 §7.5 (Recommend Actions to Increase Solution Value); Kotter 8-Step Change Model; ADKAR Change Management Model"
+  standards_refs: "BPM CBOK v4 §7 (Process Transformation); BABOK v3 §8.5 (Recommend Actions to Increase Solution Value); Kotter 8-Step Change Model; ADKAR Change Management Model"
   produces: future-state.yaml, change-strategy.md
   consumes: gap-analysis.yaml
   depends_on: "okhp3-process-gap-exception-analysis"
@@ -38,7 +38,7 @@ Design the target-state (to-be) process and a structured change strategy based o
 
 ## When to use this skill
 
-- gap-analysis.yaml exists with at least one `critical` or `major` gap
+- gap-analysis.yaml exists with at least one `critical` or `major` gap or exception
 - User wants to redesign a process based on identified gaps
 - User needs a change management plan to accompany process redesign
 - Preparing the target-state PNS input for `okhp3-process-narrative-authoring`
@@ -107,11 +107,11 @@ Structure the change strategy document with:
 
 ## Output Schema
 
-`node scripts/generate-future-state.mjs gap-analysis.yaml > future-state.yaml` makes a scaffold: one change item for each critical or major gap and exception, and an `open_items[]` list of everything it did not turn into one. `resolved_gaps[]`, `to_be_steps[]` and `open_assumptions[]` come out empty, and `effort`, `risk`, `dependencies` and `owner_role` are placeholders. Complete them by hand. No script writes change-strategy.md; write it from Step 5.
+`node scripts/generate-future-state.mjs gap-analysis.yaml > future-state.yaml` makes a scaffold: one change item for each critical or major gap and exception, and an `open_items[]` list of everything it did not turn into one. `resolved_gaps[]`, `to_be_steps[]` and `open_assumptions[]` come out empty, `effort`, `risk` and `owner_role` are `not recorded`, and `dependencies` is empty. Complete them by hand. No script writes change-strategy.md; write it from Step 5.
 
 future-state.yaml contains:
 - `process_id`: matches PIR `process_id`
-- `future_state_version`: "0.1-draft" initially
+- `future_state_version`: "0.1" initially
 - `design_date`, `designed_by_role`
 - `resolved_gaps[]`: each gap from gap-analysis.yaml with its resolution
 - `to_be_steps[]`: `id`, `description`, `actor_role_id`, `systems[]`, `confidence`
@@ -159,6 +159,8 @@ This package has no evaluation file yet, and none of the five root-level `evals/
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a sharper discovery-time boundary against `okhp3-as-is-process-capture`. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
 Version 0.3.0: the command line reads the whole gap analysis. Before, it kept only the process ID and returned no change items. Exceptions become change items, and whatever is left out is listed in `open_items[]`. The command line writes YAML. Classified minor per the versioning table.
+
+Version 0.4.0 leaves effort, risk and owner as `not recorded` in the scaffold. Before, it derived effort and risk from the severity of the gap, which nobody had said. The BABOK section number is corrected. Classified minor per the versioning table.
 
 ---
 

@@ -101,7 +101,19 @@ jobs:
       - name: Skill tests
         run: pnpm run skill:test
 
-      - name: Run the five evaluation suites
+      - name: Check for copied standards text
+        run: pnpm run check:standards-licensing
+
+      - name: Test the standards text check
+        run: pnpm run check:standards-licensing:test
+
+      - name: Check that the skills can be packed as one plugin
+        run: pnpm run skill:plugin:check
+
+      - name: Test the skill plugin builder
+        run: pnpm run skill:plugin:test
+
+      - name: Run the six evaluation suites
         run: pnpm run eval:run
 
       - name: Test the process folder scaffold
@@ -119,6 +131,9 @@ jobs:
       - name: Test skill:validate failure-mode detection (exits 1 on bad frontmatter)
         run: pnpm run skill:validate:test
 
+      - name: Skill evaluations, output completeness and generation benchmark
+        run: pnpm run eval:test
+
       - name: Check that no restricted name, abbreviation or color is in the repository
         run: pnpm run check:scope
 
@@ -133,6 +148,9 @@ jobs:
 
       - name: Test brand:check drift detection (exits 1 on injected mismatch)
         run: pnpm run brand:check:test
+
+      - name: Test the shared token sync (exits 2 on a missing or damaged block)
+        run: pnpm run forge-tokens:test
 
       - name: Build plugin package
         run: pnpm --filter @okhp3/mermaid-diagram-bpmn run build
@@ -164,6 +182,9 @@ jobs:
           VERSION_STATUS_GITHUB_ANNOTATIONS: "true"
         run: pnpm run check:version-status
 
+      - name: Test release-status failure detection
+        run: pnpm run check:version-status:test
+
       - name: Check Mermaid DFKI #7699 source drift
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -186,6 +207,10 @@ jobs:
 
       - name: Release manifest check (version + compat range must match canonical sources)
         run: pnpm run manifest:check
+
+      # Stops a page from naming a version before that version is on npm.
+      - name: Check that npm has every version the pages name
+        run: node scripts/check-public-downloads.mjs --only npm --attempts 3
 
       - name: Browser CDN contract check
         run: pnpm run check:browser-cdn

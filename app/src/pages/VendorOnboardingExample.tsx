@@ -108,7 +108,7 @@ export default function VendorOnboardingExample() {
         >
           <ArrowLeft size={12} /> Back to Walkthrough
         </Link>
-        <p className="forge-eyebrow mb-4">BP-SKILL v0.3 · Worked Example</p>
+        <p className="forge-eyebrow mb-4">BP-SKILL v0.4 · Worked Example</p>
         <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-4 leading-tight">
           Vendor Onboarding
         </h1>

@@ -41,7 +41,7 @@ Completeness check: for each input column with finite `values[]`, verify every v
 ## Annotation Rules
 
 Every rule must include an `annotation` field explaining the business rationale:
-- Good: `"Purchases under $1,000 are auto-approved per Finance Policy FP-003"`
+- Good: `"Purchases over $10,000 escalated to Director per Finance Policy FP-003 §3.3"`
 - Bad: `"auto-approve"` (no policy reference)
 - No source given: `"not recorded"`. Ask for it; do not make up a policy
 

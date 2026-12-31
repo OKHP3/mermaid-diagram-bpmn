@@ -4,9 +4,9 @@ description: "Capture and normalise a current-state process description into a s
 license: "MIT"
 compatibility: "Interviewing and drafting need no special runtime. scripts/assign-step-ids.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, assign act-NNN/gw-NNN/evt-NNN identifiers by hand following references/as-is-capture-rules.md and say so in your output rather than presenting the result as machine-validated."
 metadata:
-  bp_skill_version: 0.3.0
+  bp_skill_version: 0.4.0
   status: "core"
-  version: "0.3.0"
+  version: "0.3.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Current-state process capture and normalization into the documented as-is process artifact."
@@ -14,7 +14,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-analysis"
-  standards_refs: "BPM CBOK v4 §4.2 (As-Is Process Modelling); BABOK v3 §10.14 (Document Analysis); ISO 9001:2015 §4.4 (Quality Management System and its processes)"
+  standards_refs: "BPM CBOK v4 §4.2 (As-Is Process Modelling); BABOK v3 §10.18 (Document Analysis); ISO 9001:2015 §4.4 (Quality Management System and its processes)"
   produces: as-is-process.yaml
   consumes: pir.yaml
   depends_on: "okhp3-process-intake-and-scope"
@@ -78,7 +78,7 @@ Flag steps that are:
 - Undocumented ("we just know to do it")
 - Person-dependent ("only Alice knows this part")
 - Inconsistently executed ("sometimes we skip this")
-- Missing a named actor
+- Missing a role. A person's name in its place is a sign of key-person dependency
 
 Tag these with `capture_quality: low | medium | high`.
 
@@ -97,10 +97,11 @@ Document:
 The as-is-process.yaml contains:
 - `process_id`: matches PIR `process_id`
 - `baseline_status`: draft | reviewed | approved
-- `captured_date`, `capture_method`, `process_version`
+- `as_is_version`: version of this format, `"0.1"`
+- `captured_date`, `captured_by_role`, `capture_method`, `process_version`
 - `steps[]`: each with `id`, `description`, `actor_role_id`, `entry_criteria`, `exit_criteria`, `capture_quality`, `systems[]`, `notes`
 - `controls[]`, `exceptions[]`: as recorded in the PIR, so that gap analysis sees them
-- `identified_gaps[]`: steps or sections with low capture quality or person-dependency
+- `identified_gaps[]`: steps or sections with low capture quality or person-dependency, each with `gap_id`, `gap_type`, `affected_steps[]`, `description` and `severity`
 - `open_questions[]`: unresolved items from the capture session
 
 ---
@@ -147,6 +148,8 @@ Version 0.2.0 (this pass) added the `compatibility` declaration, the script fall
 Version 0.2.1: the script starts on Windows and in folders with a space in the name, and the example has one gap entry corrected. Classified patch per the versioning table.
 
 Version 0.3.0: the command line reads and writes YAML, types a step by whole words and keeps valid IDs. `--pir` carries the intake's controls and exceptions into the as-is file. Classified minor per the versioning table.
+
+Version 0.3.1 names the step of a recorded gap `affected_steps`, the field that gap analysis reads, and lists the fields that the example already had. The example uses the step IDs of the example process record. The BABOK section number is corrected. The script is unchanged. Classified patch per the versioning table.
 
 ---
 

@@ -4,9 +4,9 @@ description: "Assemble all validated BP-SKILL process artifacts into a publicati
 license: "MIT"
 compatibility: "Reviewing and distributing the bundle needs no special runtime. scripts/build-publication-bundle.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, assemble MANIFEST.yaml and APPROVALS.yaml by hand following references/publication-checklist.md, and say so in your output rather than presenting the bundle as machine-assembled and hash-verified."
 metadata:
-  bp_skill_version: 0.3.0
+  bp_skill_version: 0.4.0
   status: "core"
-  version: "0.3.0"
+  version: "0.3.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Packaging validated process artifacts with manifests, approvals records, and completeness checks."
@@ -63,10 +63,14 @@ The following artifacts must be present and validated before bundling:
 | stakeholder-register.yaml | okhp3-stakeholder-and-role-mapping | recommended |
 | raci.md | okhp3-raci-governance-matrix | recommended |
 | sipoc.md | okhp3-sipoc-generation | recommended |
-| decision-model.yaml | okhp3-decision-model-authoring | if ≥3 gateways |
+| decision-model.yaml, dmn-table.md | okhp3-decision-model-authoring | if ≥3 gateways |
 | work-instructions.md | okhp3-sop-work-instructions | recommended |
-| gap-analysis.yaml | okhp3-process-gap-exception-analysis | if redesign |
-| measures-register.yaml | okhp3-process-measures-controls | if governance extended |
+| pns.md | okhp3-process-narrative-authoring | recommended |
+| gap-analysis.yaml, exception-catalog.yaml | okhp3-process-gap-exception-analysis | if redesign |
+| measures-register.yaml, controls-register.yaml | okhp3-process-measures-controls | if governance extended |
+| process-story.md | okhp3-sop-work-instructions | when there is one |
+
+The script stops for a missing required file and warns about a missing recommended one. It does not check the "if" rows: check those yourself.
 
 ---
 
@@ -78,17 +82,18 @@ process-artifacts/<process-id>/
 ├── APPROVALS.yaml
 ├── pir.yaml
 ├── pns.yaml
-├── pns.md
+├── pns.md                        (recommended)
 ├── bpmn-beta.mmd
 ├── sop.md
-├── work-instructions.md          (optional)
+├── work-instructions.md          (recommended)
 ├── stakeholder-register.yaml     (recommended)
 ├── raci.md                       (recommended)
 ├── sipoc.md                      (recommended)
 ├── validation-report.yaml
-├── decision-model.yaml           (if ≥3 gateways)
-├── gap-analysis.yaml             (if redesign)
-└── measures-register.yaml        (if governance extended)
+├── decision-model.yaml           (if ≥3 gateways, with dmn-table.md)
+├── gap-analysis.yaml             (if redesign, with exception-catalog.yaml)
+├── measures-register.yaml        (if governance extended, with controls-register.yaml)
+└── process-story.md              (when there is one)
 ```
 
 ---
@@ -146,7 +151,7 @@ Release is blocked if:
 
 ## Handoff Instruction
 
-Once the bundle is assembled and all approvals collected, archive the `process-artifacts/<process-id>/` directory and distribute per APPROVALS.yaml `distribution[]`. Tag the version in your document management system.
+A file edited after the manifest was written, such as an SOP that gets its approved version number, no longer matches its hash. Run the script again after such an edit; it keeps APPROVALS.yaml. Once the bundle is assembled and all approvals collected, archive the `process-artifacts/<process-id>/` directory and distribute per APPROVALS.yaml `distribution[]`. Tag the version in your document management system.
 
 ---
 
@@ -182,6 +187,8 @@ This package has no evaluation file yet, and none of the five root-level `evals/
 Version 0.2.0 (this pass) added the `compatibility` declaration and the script fallback instruction, with an explicit warning against reporting fabricated hash values when the script cannot run. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
 Version 0.3.0: the command line writes MANIFEST.yaml and the APPROVALS.yaml stub. Before, it only printed a count. A release needs a report that says `ready_for_publication: true`, no empty files and matching process IDs. A changed PIR, PNS or diagram is refused. The report does not cover the SOP or the other documents: generate them from the validated PNS. A PIR, PNS or diagram that changed after validation is refused. Classified minor per the versioning table.
+
+Version 0.3.1 lists the same files in the text, the checklist and the script, names V8 and V9 among the rules that block publication, and says which conditions the script leaves to you. The example manifest is now what the script wrote. Before, every file in it had the hash of an empty file. Classified patch per the versioning table.
 
 ---
 

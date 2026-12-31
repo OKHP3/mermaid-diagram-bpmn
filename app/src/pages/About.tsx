@@ -22,7 +22,7 @@ const RISKS: Risk[] = [
 const SEVERITY_COLORS: Record<string, string> = {
   High: "text-destructive bg-destructive/10 border-destructive/30",
   Medium: "text-yellow-700 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800",
-  Low: "text-muted-foreground bg-muted border-muted-border",
+  Low: "text-muted-foreground bg-muted border-border",
 };
 
 const CONTRIBUTE_LINKS = [
@@ -268,7 +268,7 @@ export default function About() {
         </h2>
         <div className="flex flex-col gap-3 max-w-2xl mb-6">
           <div className="forge-card" data-testid="card-bp-skill-suite">
-            <p className="text-sm font-semibold text-foreground mb-1">BP-SKILL v0.3 Suite</p>
+            <p className="text-sm font-semibold text-foreground mb-1">BP-SKILL v0.4 Suite</p>
             <p className="text-xs text-muted-foreground leading-relaxed">
               A companion suite of 15 agent skills covering the full process-map authoring lifecycle —
               from process discovery through publication. Designed for LLM-assisted documentation

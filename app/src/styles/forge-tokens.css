@@ -1,74 +1,342 @@
-/* ═══════════════════════════════════════════════════════════════════════════
-   OKH FORGE UI SYSTEM  ·  forge-tokens.css  ·  v0.1.0
-   RAW PALETTE LAYER — local copy for BPMN for Mermaid
+/* OKH FORGE UI SYSTEM: forge-tokens.css v0.2.0
+   Shared design tokens for the OverKill Hill P3 companion apps.
 
-   Source of truth: github.com/OKHP3/mermaid-theme-builder/src/styles/forge-tokens.css
-   Mirrors the upstream raw palette section only. Semantic token mapping
-   (--background, --foreground, etc.) and Tailwind @theme bridge remain in
-   src/index.css so this file stays portable.
+   SOURCE: the @forge-tokens block in assets/css/theme.css of
+   https://github.com/OKHP3/OverKill-Hill. Edit it there and nowhere else.
+   In an app, src/styles/forge-tokens.css is a derived copy of that block,
+   written by scripts/sync-forge-tokens.mjs. Never hand-edit the copy.
 
-   Authority order:
-     1. OverKill-Hill assets/css/theme.css
-     2. Mermaid Theme Builder src/styles/forge-tokens.css  ← upstream
-     3. THIS FILE (local copy)
-     4. src/index.css (semantic mapping + component utilities)
+   Default mode is LIGHT. Dark mode activates only through the .dark class on
+   the document root. Do not apply .dark on load and do not follow the system
+   color scheme by default.
 
-   EMBEDDED SURFACES: CSS does not cross iframe boundaries. The host page
-   cannot style this app; this file must be shipped with the app.
-   ═══════════════════════════════════════════════════════════════════════════ */
+   Apps embedded in an iframe need their own copy, because CSS does not cross
+   the iframe boundary.
 
+   The @theme inline block at the end is for Tailwind v4. Browsers skip it on
+   the static sites, which load this block inside theme.css. */
 
 /* ─────────────────────────────────────────────────────────────────────────
-   RAW FORGE PALETTE
-   Canonical brand hex values. Fixed across light and dark. Do not override
-   in component scope — map through semantic tokens in index.css instead.
+   SECTION A: RAW PALETTE TOKENS
+   Canonical brand hex values. Fixed across light and dark. Read, do not
+   override in component scope.
    ───────────────────────────────────────────────────────────────────────── */
 
 :root {
   /* Core forge palette */
-  --okh-forge-bg:      #f0ebe5;   /* warm paper page background      */
-  --okh-forge-paper:   #f6f2ee;   /* lighter card surface            */
-  --okh-forge-ink:     #0f172a;   /* primary text / deep navy        */
-  --okh-forge-teal:    #1c3a34;   /* header + always-dark surfaces   */
-  --okh-forge-rust:    #c46a2c;   /* primary action / brand accent   */
-  --okh-forge-amber:   #e6a03c;   /* secondary accent / warm highlight */
-  --okh-forge-code-bg: #0f1f1c;   /* code / workbench panel background */
-  --okh-forge-code-fg: #d4c9b5;   /* code / workbench panel text     */
+  --okh-forge-bg: #f0ebe5; /* warm paper page background      */
+  --okh-forge-paper: #f6f2ee; /* lighter card surface            */
+  --okh-forge-ink: #0f172a; /* primary text / deep navy        */
+  --okh-forge-teal: #1c3a34; /* header + always-dark surfaces   */
+  --okh-forge-rust: #c46a2c; /* primary action / brand accent   */
+  --okh-forge-amber: #e6a03c; /* secondary accent / warm highlight */
+  --okh-forge-code-bg: #0f1f1c; /* code / workbench panel background */
+  --okh-forge-code-fg: #d4c9b5; /* code / workbench panel text     */
 
-  /* Header surface (always-dark — identical in light and dark mode) */
-  --forge-header-bg:     var(--okh-forge-teal);    /* #1c3a34 */
-  --forge-header-fg:     #e5e7eb;
-  --forge-header-muted:  rgba(229, 231, 235, 0.55);
+  /* Header surface (always-dark, identical in light and dark mode) */
+  --forge-header-bg: var(--okh-forge-teal); /* #1c3a34 */
+  --forge-header-fg: #e5e7eb;
+  --forge-header-muted: rgba(229, 231, 235, 0.62);
   --forge-header-border: rgba(255, 255, 255, 0.07);
 
-  /* Footer rail (always-dark) */
-  --forge-footer-bg:     #0f1a17;
-  --forge-footer-fg:     rgba(229, 231, 235, 0.45);
+  /* Footer rail (always-dark, darker than header) */
+  --forge-footer-bg: #0f1a17;
+  --forge-footer-fg: rgba(229, 231, 235, 0.65);
   --forge-footer-border: rgba(255, 255, 255, 0.08);
 
+  /* Mobile nav (always-dark, matches header tone) */
+  --forge-mobile-nav-bg: rgba(28, 58, 52, 0.97);
+  --forge-mobile-nav-border: rgba(255, 255, 255, 0.1);
+
   /* Blueprint grid texture */
-  --forge-grid-size:    32px;
-  --forge-grid-light:   rgba(0, 0, 0, 0.028);
-  --forge-grid-dark:    rgba(255, 255, 255, 0.018);
+  --forge-grid-size: 28px;
+  --forge-grid-light: rgba(0, 0, 0, 0.028);
+  --forge-grid-dark: rgba(255, 255, 255, 0.018);
 
-  /* Diagram preview dot-grid */
-  --diagram-grid-size:  24px;
+  /* Elevation overlays (used by hover/active utilities) */
+  --elevate-1: rgba(0, 0, 0, 0.03);
+  --elevate-2: rgba(0, 0, 0, 0.08);
 
-  /* Canonical Mermaid render tokens */
-  --mermaid-primary-color:        #111827;
+  /* Button / badge outline helpers */
+  --button-outline: rgba(0, 0, 0, 0.1);
+  --badge-outline: rgba(0, 0, 0, 0.05);
+  --opaque-button-border-intensity: -8;
+
+  /* Canonical Mermaid render tokens (match theme.css and the OverKill Hill P3
+     palette emitted by the Mermaid Theme Builder). Used for diagram output. */
+  --mermaid-primary-color: #111827;
+  --mermaid-primary-text-color: #e5e7eb;
+  --mermaid-text-color: #e5e7eb; /* alias: matches okhp3-forge.yaml naming */
   --mermaid-primary-border-color: #c46a2c;
-  --mermaid-line-color:           #c46a2c;
-  --mermaid-cluster-bg:           #0d1117;
-  --mermaid-text-color:           #e5e7eb;
+  --mermaid-line-color: #c46a2c;
+  --mermaid-secondary-color: #181f26;
+  --mermaid-tertiary-color: #1c3a34;
+  --mermaid-cluster-bg: #0d1117;
+  --mermaid-edge-label-bg: #181f26;
 
-  /* Font families */
-  --app-font-display: 'Alfa Slab One', Georgia, serif;
-  --app-font-sans:    'DM Sans', system-ui, -apple-system, sans-serif;
-  --app-font-mono:    'JetBrains Mono', 'Fira Code', monospace;
+  /* Header-specific text tones (warm cream family for always-dark header) */
+  --forge-header-title: #e8dcc8; /* warm cream app title: warmer than header-fg */
+  --forge-header-slug: #b8aa96; /* muted warm cream for slug/code badge */
 
-  /* Legacy shorthand aliases */
-  --okh-teal:   #1c3a34;
+  /* Legacy shorthand aliases (backward compat; prefer --okh-forge-*) */
+  --okh-teal: #1c3a34;
   --okh-orange: #c46a2c;
-  --okh-amber:  #e6a03c;
-  --okh-paper:  #f6f2ee;
+  --okh-amber: #e6a03c;
+  --okh-paper: #f6f2ee;
+}
+
+.dark {
+  --elevate-1: rgba(255, 255, 255, 0.04);
+  --elevate-2: rgba(255, 255, 255, 0.09);
+  --button-outline: rgba(255, 255, 255, 0.1);
+  --badge-outline: rgba(255, 255, 255, 0.05);
+  --opaque-button-border-intensity: 9;
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   SECTION B: SEMANTIC DESIGN TOKENS (LIGHT MODE, default)
+   All HSL channel values. Derived from the raw forge palette above.
+   ───────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* Page */
+  --background: 33 18% 94%; /* #f0ebe5  warm paper page bg */
+  --foreground: 222 47% 11%; /* #0f172a  deep navy ink */
+  --border: 30 20% 88%; /* warm subtle border */
+
+  /* Card / Popover */
+  --card: 34 35% 95%; /* #f6f2ee warm paper */
+  --card-foreground: 222 47% 11%;
+  --card-border: 30 20% 88%;
+  --popover: 34 35% 97%;
+  --popover-foreground: 222 47% 11%;
+  --popover-border: 30 20% 88%;
+
+  /* Primary: rust-orange #c46a2c */
+  --primary: 25 63% 47%;
+  --primary-foreground: 222 47% 11%;
+
+  /* Secondary / Muted / Accent */
+  --secondary: 33 28% 92%;
+  --secondary-foreground: 222 30% 20%;
+  --muted: 33 25% 91%;
+  --muted-foreground: 220 9% 35%; /* #4b5563 */
+  --accent: 25 40% 92%; /* light rust tint */
+  --accent-foreground: 25 63% 35%;
+
+  /* Sidebar */
+  --sidebar: 33 28% 93%;
+  --sidebar-foreground: 222 47% 11%;
+  --sidebar-border: 30 18% 86%;
+  --sidebar-primary: 25 63% 47%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 25 40% 92%;
+  --sidebar-accent-foreground: 25 63% 35%;
+  --sidebar-ring: 25 63% 47%;
+
+  /* System */
+  --destructive: 0 72% 51%;
+  --destructive-foreground: 0 0% 100%;
+  --input: 30 20% 85%;
+  --ring: 25 63% 47%; /* rust-orange focus ring */
+
+  /* Chart palette */
+  --chart-1: 25 63% 47%;
+  --chart-2: 196 90% 45%;
+  --chart-3: 38 92% 52%;
+  --chart-4: 142 72% 42%;
+  --chart-5: 330 80% 54%;
+
+  /* Typography */
+  --app-font-sans: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --app-font-display: "Alfa Slab One", Georgia, serif;
+  --app-font-serif: Georgia, serif;
+  --app-font-mono: "JetBrains Mono", "Fira Code", monospace;
+
+  /* Shape / spacing */
+  --radius: 0.75rem;
+  --spacing: 0.25rem;
+  --tracking-normal: 0em;
+
+  /* Shadow scale (light) */
+  --shadow-2xs: 0 1px 2px 0 rgba(0, 0, 0, 0.04);
+  --shadow-xs: 0 1px 3px 0 rgba(0, 0, 0, 0.06);
+  --shadow-sm: 0 2px 4px 0 rgba(0, 0, 0, 0.06), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+  --shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 6px 16px 0 rgba(0, 0, 0, 0.1), 0 3px 6px -3px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 24px 0 rgba(0, 0, 0, 0.12), 0 4px 8px -4px rgba(0, 0, 0, 0.07);
+  --shadow-xl: 0 16px 40px 0 rgba(0, 0, 0, 0.14), 0 8px 16px -8px rgba(0, 0, 0, 0.08);
+  --shadow-2xl: 0 24px 60px 0 rgba(0, 0, 0, 0.18);
+
+  /* Opaque border helpers */
+  --sidebar-primary-border: hsl(
+    from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+  --sidebar-accent-border: hsl(
+    from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+  --primary-border: hsl(
+    from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+  --secondary-border: hsl(
+    from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+  --muted-border: hsl(
+    from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+  --accent-border: hsl(
+    from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+  --destructive-border: hsl(
+    from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   SECTION C: SEMANTIC DESIGN TOKENS (DARK MODE)
+   Espresso / blueprint palette (slate-blue family, hue ~224).
+   Header and footer surfaces stay always-dark via Section A.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.dark {
+  --background: 224 30% 8%;
+  --foreground: 220 14% 92%;
+  --border: 224 20% 18%;
+
+  --card: 224 25% 11%;
+  --card-foreground: 220 14% 92%;
+  --card-border: 224 20% 18%;
+  --popover: 224 25% 11%;
+  --popover-foreground: 220 14% 92%;
+  --popover-border: 224 20% 18%;
+
+  --primary: 25 63% 58%; /* rust-orange, lifted for dark bg */
+  --primary-foreground: 222 47% 11%;
+
+  --secondary: 224 20% 16%;
+  --secondary-foreground: 220 14% 88%;
+  --muted: 224 20% 14%;
+  --muted-foreground: 220 12% 56%;
+  --accent: 25 25% 18%;
+  --accent-foreground: 25 50% 75%;
+
+  --sidebar: 224 28% 10%;
+  --sidebar-foreground: 220 14% 90%;
+  --sidebar-border: 224 20% 16%;
+  --sidebar-primary: 25 63% 58%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 25 25% 18%;
+  --sidebar-accent-foreground: 25 50% 75%;
+  --sidebar-ring: 25 63% 58%;
+
+  --destructive: 0 72% 58%;
+  --destructive-foreground: 0 0% 100%;
+  --input: 224 20% 18%;
+  --ring: 25 63% 58%;
+
+  --chart-1: 25 63% 58%;
+  --chart-2: 196 90% 52%;
+  --chart-3: 38 92% 58%;
+  --chart-4: 142 72% 48%;
+  --chart-5: 330 80% 60%;
+
+  /* Shadow scale (dark) */
+  --shadow-2xs: 0 1px 2px 0 rgba(0, 0, 0, 0.2);
+  --shadow-xs: 0 1px 3px 0 rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 2px 4px 0 rgba(0, 0, 0, 0.25), 0 1px 2px -1px rgba(0, 0, 0, 0.2);
+  --shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.3), 0 2px 4px -2px rgba(0, 0, 0, 0.22);
+  --shadow-md: 0 6px 16px 0 rgba(0, 0, 0, 0.35), 0 3px 6px -3px rgba(0, 0, 0, 0.28);
+  --shadow-lg: 0 10px 24px 0 rgba(0, 0, 0, 0.4), 0 4px 8px -4px rgba(0, 0, 0, 0.32);
+  --shadow-xl: 0 16px 40px 0 rgba(0, 0, 0, 0.45), 0 8px 16px -8px rgba(0, 0, 0, 0.36);
+  --shadow-2xl: 0 24px 60px 0 rgba(0, 0, 0, 0.5);
+
+  --sidebar-primary-border: hsl(
+    from hsl(var(--sidebar-primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+  --sidebar-accent-border: hsl(
+    from hsl(var(--sidebar-accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+  --primary-border: hsl(
+    from hsl(var(--primary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+  --secondary-border: hsl(
+    from hsl(var(--secondary)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+  --muted-border: hsl(
+    from hsl(var(--muted)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+  --accent-border: hsl(
+    from hsl(var(--accent)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+  --destructive-border: hsl(
+    from hsl(var(--destructive)) h s calc(l + var(--opaque-button-border-intensity)) / alpha
+  );
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   SECTION D: TAILWIND @THEME BRIDGE
+   Maps the CSS variables above into Tailwind's color/font/radius utilities.
+   ───────────────────────────────────────────────────────────────────────── */
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-card-border: hsl(var(--card-border));
+
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-popover-border: hsl(var(--popover-border));
+
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-primary-border: var(--primary-border);
+
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-secondary-border: var(--secondary-border);
+
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted-border: var(--muted-border);
+
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-accent-border: var(--accent-border);
+
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-destructive-border: var(--destructive-border);
+
+  --color-chart-1: hsl(var(--chart-1));
+  --color-chart-2: hsl(var(--chart-2));
+  --color-chart-3: hsl(var(--chart-3));
+  --color-chart-4: hsl(var(--chart-4));
+  --color-chart-5: hsl(var(--chart-5));
+
+  --color-sidebar: hsl(var(--sidebar));
+  --color-sidebar-foreground: hsl(var(--sidebar-foreground));
+  --color-sidebar-border: hsl(var(--sidebar-border));
+  --color-sidebar-primary: hsl(var(--sidebar-primary));
+  --color-sidebar-primary-foreground: hsl(var(--sidebar-primary-foreground));
+  --color-sidebar-primary-border: var(--sidebar-primary-border);
+  --color-sidebar-accent: hsl(var(--sidebar-accent));
+  --color-sidebar-accent-foreground: hsl(var(--sidebar-accent-foreground));
+  --color-sidebar-accent-border: var(--sidebar-accent-border);
+  --color-sidebar-ring: hsl(var(--sidebar-ring));
+
+  --font-sans: var(--app-font-sans);
+  --font-display: var(--app-font-display);
+  --font-serif: var(--app-font-serif);
+  --font-mono: var(--app-font-mono);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }

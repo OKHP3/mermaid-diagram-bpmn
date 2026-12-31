@@ -46,7 +46,7 @@ questions:
   - id: q-005
     section: business_rules
     type: constraint
-    question: "Is there a written policy that defines the approval thresholds — the $1,000 and $10,000 limits? Where is it documented?"
+    question: "Is there a written policy that defines the $10,000 approval limit? Where is it documented?"
     probe: "Is it in the Finance Policy manual? Is it referenced in the ERP system?"
     expected_output: rule-001 and rule-002 source citation
 

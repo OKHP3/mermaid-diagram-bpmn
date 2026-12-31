@@ -6,7 +6,7 @@ compatibility: "The worksheets and manual review need no special runtime. Run th
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.7.5"
+  version: "0.7.6"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Diagram readiness, view selection and Mermaid-native process-map models derived from a Process Narrative Specification. Conversion between process-map text and BPMN 2.0 XML files, with a report of what was left out."
@@ -276,6 +276,7 @@ Load on demand:
 ## Assets
 
 - `assets/fixtures/process-model-example.yaml`: metadata fixture for a purchase-approval process-map diagram
+- `assets/fixtures/purchase-approval.mmd`: that diagram, drawn from the example process record
 
 ## Evaluation and release status
 
@@ -295,9 +296,13 @@ Version 0.5.0 adds the diagram readiness checklist and diagram type picker. The 
 
 Version 0.4.0 adds the markers for repeated work and compensation, calls with contents, and the map of an agent skill with its check. Version 0.3.0 rewrote the syntax guidance and the scripts to match the current `process-map` language. Both are minor per the versioning table. Script behavior is covered by tests; task quality has not been re-benchmarked. Its reader follows the current app parser, and the normalize, lint and repair scripts refuse a diagram with no elements.
 
+Version 0.7.4 changes no meaning in silence. Opening a BPMN file keeps groups in sub-processes, the description of the diagram, and links into folded sub-processes. An export reports data and notes that it moves. The repair script leaves a line alone when it can be read in two ways, and the normalize script indents `call` blocks. Classified patch per the versioning table.
+
 Version 0.7.3 says how a gateway refers to its decision table: by the decision's name and ID, not by rule IDs. Classified patch per the versioning table.
 
 Version 0.7.5 leaves a comment after `accTitle:` or `accDescr:` out of the text, and warns about a second `process-map LR` instead of refusing the diagram. Classified patch per the versioning table.
+
+Version 0.7.6 brings the example in line with the example process record, which now has three decisions. The scripts are unchanged. Classified patch per the versioning table.
 
 ---
 

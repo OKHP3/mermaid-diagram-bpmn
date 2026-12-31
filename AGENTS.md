@@ -5,6 +5,12 @@ editing files. `CLAUDE.md` and `.github/copilot-instructions.md` point here.
 `replit.md` contains Replit-specific notes and is useful context, but this file
 is authoritative when the two disagree.
 
+When this guide is silent on language, file naming, stray files, `.gitignore` or
+general guardrails, follow Sections 0, 1, 2.1, 3, 4 and 7 of
+[OverKill Hill's `AGENTS.md`](https://github.com/OKHP3/OverKill-Hill/blob/main/AGENTS.md).
+This guide wins where the two differ. When you add a deliberate difference, call it
+an override and give the reason.
+
 ## Project identity
 
 **Confirmed:** This is the `OKHP3/mermaid-diagram-bpmn` Git repository. It is a
@@ -67,7 +73,7 @@ Mermaid 13. Version 0.1.1 uses the earlier Mermaid API and fails on Mermaid 13.
   a pinned CDN host with the locally built module. Version 0.1.1 uses the
   legacy API. Check `docs/mermaid-compatibility.md` before making
   compatibility or publication claims.
-- The 15 source skills and five evaluation suites are present. Generated skill
+- The 15 source skills and six evaluation suites are present. Generated skill
   and context copies are present under `app/public/`.
 - The application is intended to be static and browser-only. GitHub Pages is
   deployed by `.github/workflows/deploy-gh-pages.yml`.
@@ -129,14 +135,15 @@ scripts/                     root validation and packaging scripts package
   src/parse-yaml-minimal.mjs shared YAML helper used by root scripts
 skills/                      15 core BP-SKILL packages plus supplemental ones
 context/                     nine source variable-layer templates
-evals/                       five evaluation suites
+evals/                       six evaluation suites; skill-outputs covers all 15 core skills
+benchmarks/                  prompts and method for language models that write process-map
 docs/                        repository-level documentation
 lib/bpmn-plugin/             the npm package, built from app/src/lib/
 fixtures/plugin-smoke/       clean-install consumer of the packed plugin
 standards/                   pointer page to app/standards/
 brand-styles/                Forge style profiles that brand:check reads
 artifacts/mockup-sandbox/    design mockups; not built, tested or deployed
-.agents/skills/              48 skills for agents working in this repository
+.agents/skills/              47 skills for agents working in this repository
 .agents/memory/              dated lessons from earlier agent sessions
 .agents/prompts/             reusable audit prompts, run only when asked
 .github/workflows/           GitHub Pages deployment workflow
@@ -248,12 +255,23 @@ pnpm run skill:test
 pnpm run check:generated
 pnpm run check:scope
 pnpm run eval:run
+pnpm run skill:plugin
+pnpm run skill:plugin:check
+pnpm run skill:plugin:test
+pnpm run check:standards-licensing
+pnpm run check:standards-licensing:test
+pnpm run eval:test
+pnpm run score:outputs <file or folder>
+pnpm run benchmark:score <answers folder>
 pnpm run technology:check
 pnpm run technology:test
 pnpm run vendor:update
 pnpm run vendor:check
 pnpm run vendor:test
 pnpm run vendor:watch
+pnpm run brand:check
+pnpm run brand:check:test
+pnpm run forge-tokens:test
 pnpm run plugin:smoke
 pnpm run session:bridge:test
 pnpm run check:roadmap-live-evidence:test
@@ -299,10 +317,21 @@ errors, unresolved redirects, and network failures remain `UNVERIFIED` with
 exit code 2; definitive HTTP 404/410 responses remain `UNAVAILABLE` with exit
 code 1. A live probe is separate from these mocked regression tests.
 
+Each fixed route has its own HTML file in the build, so that direct links answer 200 and link previews work.
+A new fixed route in `App.tsx` needs an entry in `app/scripts/page-previews.mjs`; a test compares the two.
+The check after each deployment opens every one of them.
+
 `check:public-downloads` opens every file the site, the install commands and npm offer
 (PRD-06). Its list comes from the skill registry and the linked pages. A new file in
 `app/public/` outside `skills/` and `context/` must be added to `OTHER_SITE_FILES` in the
 script, or the build check in CI fails. Use `--only site,github` until a new version is on npm.
+
+`skill:plugin` packs 18 of the skills as one plugin folder in `dist/bp-skill`, for the Claude and Copilot directories.
+It is build output, so never commit it to main. Its name, version, README and left-out skills are in `scripts/skill-plugin/`.
+Submitting it is the owner's step. See `docs/skill-catalog-listings.md`.
+
+`check:standards-licensing` looks for signs that text from a paid standard was copied: long quotations,
+lettered clauses and named APQC PCF elements. It can't see a paraphrase. See `docs/bp-skill-contributing.md`.
 
 `scripts/session-bridge.mjs` uses Node 24+ and no dependencies to prepare one
 Notion snapshot from a complete connector fetch result, or record a reported
@@ -310,6 +339,11 @@ external-agent execution against a session result. It never invokes providers
 or agents. Require an explicit absolute artifact output and preserve existing
 files. Use observed fetch time, not conversion time. The UI and saved-session
 reader share `app/src/lib/session-bridge.ts` validation with this helper.
+
+CI also runs `check:public-downloads --only npm`. It fails when an install command, package link
+or CDN address on a public page needs a version that npm does not have, or when any document
+outside `archive/` says such a version "is on npm". Only
+`lib/bpmn-plugin/README.md` may name the next version early, because it ships inside the package.
 
 `check:scope` looks for restricted names, abbreviations and colors in text files and
 file names, except in `node_modules`, `dist`, `coverage` and `.local`. The terms are
@@ -339,8 +373,11 @@ The deployment workflow uses this sequence:
 - Do not add dependencies unless the user explicitly requests them.
 - Use US English in new user-facing copy, documentation, comments, and
   identifiers. Do not use em dashes in new content.
-- Use existing Forge theme tokens and utility classes for new UI. Do not hand
-  edit `app/src/styles/forge-tokens.css` as part of an unrelated change.
+- Use existing Forge theme tokens and utility classes for new UI. Never edit
+  `app/src/styles/forge-tokens.css` by hand. It is a copy of the `@forge-tokens`
+  block in OverKill Hill's `assets/css/theme.css`, brought in by
+  `.github/workflows/sync-forge-tokens.yml`. Put tokens that only this app needs
+  in `app/src/index.css`, and do not repeat a shared value there.
 - Use PascalCase filenames for React components, camelCase filenames for React
   hooks, and kebab-case for other authored files unless a tool requires another
   name.
@@ -365,6 +402,7 @@ Canonical sources that may be edited intentionally:
 
 Generated or derived files that must not be hand-edited:
 
+- `app/src/styles/forge-tokens.css`
 - `app/public/skills/`
 - `app/public/context/`
 - `app/src/data/pns-transitions-auto.ts`
@@ -398,17 +436,14 @@ Check missing packages separately against the intended distribution list.
 
 ### Agent skills, memory and prompts in `.agents/`
 
-This guide wins over anything in `.agents/`. Two things to know before using it:
+This guide wins over anything in `.agents/`.
 
-- Seven packages there are copies of the BP-SKILL packages in `skills/`:
-  as-is capture, decision models, elicitation, future state, gap analysis,
-  intake and publication handoff. Edit `skills/`, copy the package over, then
-  run `pnpm run check:agent-skill-copies`. CI runs it and fails when a copy
-  differs. `okhp3-recurring-task-capture` and `okhp3-skill-promotion` belong
-  to Skillz, so the check leaves them out.
-- `okhp3-vite-github-pages` describes a different application (npm,
-  `HashRouter`, `static.yml` and another base path). Do not follow it here.
-  This site uses pnpm, wouter and `deploy-gh-pages.yml`.
+Seven packages there are copies of the BP-SKILL packages in `skills/`: as-is
+capture, decision models, elicitation, future state, gap analysis, intake and
+publication handoff. Edit `skills/`, copy the package over, then run
+`pnpm run check:agent-skill-copies`. CI runs it and fails when a copy differs.
+`okhp3-recurring-task-capture` and `okhp3-skill-promotion` belong to Skillz, so
+the check leaves them out.
 
 After adding or changing a package there, refresh its catalog with
 `python3 .agents/skills/okhp3-skill-cataloger/scripts/gen-skills-readme.py --skills-dir .agents/skills --mode project`.
