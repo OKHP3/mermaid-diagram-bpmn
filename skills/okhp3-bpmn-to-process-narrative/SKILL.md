@@ -154,7 +154,7 @@ Version 0.2.2: `standards_refs` no longer names a BPMN conformance class. Classi
 
 Version 0.2.5 keeps labels such as `001`, `-` and `2026-12-30` as text in the YAML it writes. Classified patch per the versioning table.
 
-Version 0.2.6 keeps the repeat marker of an activity (`loop`, `sequential`, `parallel`) as `repeats`. It was dropped without a warning. Classified patch per the versioning table.
+Version 0.2.6 keeps the repeat marker of an activity (`loop`, `sequential`, `parallel`) as `repeats`, and the lane of a gateway as `owner_role_id` when the step before it is in another lane. Both were dropped without a warning. Classified patch per the versioning table.
 
 ---
 

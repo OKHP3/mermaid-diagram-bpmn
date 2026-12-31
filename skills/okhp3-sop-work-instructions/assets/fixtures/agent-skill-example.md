@@ -1,6 +1,6 @@
 ---
 name: purchase-order-approval
-description: "Follow the Purchase Order Approval process step by step, for one role at a time. For: Requester, Finance Manager, Procurement Officer, Director. Use when: Staff member submits a purchase request requiring approval before payment."
+description: "Follow the Purchase Order Approval process step by step, for one role at a time. Use when: Staff member submits a purchase request requiring approval before payment. For: Requester, Finance Manager, Procurement Officer, Director."
 metadata:
   process-id: "proc-purchase-approval"
   process-record-version: "1.0"
@@ -19,14 +19,16 @@ The organisation needs to prevent unauthorised spending while enabling timely pr
 1. Find out which role you are helping and which step they are at. Ask if you can't tell.
 2. Do only the steps of that role, and the exceptions it handles. For a step that belongs to another role, prepare what they need and hand it over.
 3. A decision belongs to the role named beside it. Show the facts and the rule that applies, and let that person decide.
-4. Before anything that approves, pays, sends, submits or deletes, show exactly what will happen and get a yes to that.
-5. Where the steps don't cover the case, stop and ask the process owner (Finance Manager). If that is who you are helping, say that the record has no answer. Don't fill the gap with what is usual elsewhere.
-6. When you finish a step, name it by its id and say what came out of it.
+4. Before anything that approves, pays, sends, submits or deletes, show exactly what will happen and get a yes to that from the person whose step it is.
+5. Where the steps don't cover the case, stop and ask the process owner (Finance Manager). If that is who you are helping, say that the record has no answer. Don't fill the gap with what is usual elsewhere. You can still warn about a danger, if you say that the warning isn't from the record.
+6. Go through every check of a step before you finish it. If one fails, or you can't tell, stop and ask.
+7. When you finish a step, name it by its id and say what came out of it.
+8. Take the steps in order, unless a line says where to go. After the last step, the process ends.
 
 ## Who does what
 
 - **Requester:** step 1
-- **Finance Manager:** step 2, 3, 5
+- **Finance Manager:** steps 2, 3, 5
 - **Procurement Officer:** step 4
 - **Director:** exception `exc-002`
 
@@ -91,4 +93,4 @@ The organisation needs to prevent unauthorised spending while enabling timely pr
 
 ## Where this comes from
 
-This skill was written from `references/process-record.yaml`. When the process changes, compare that file with the new record and write the skill again. Don't edit the steps here.
+This skill was written from `references/process-record.yaml`. When the process changes, write the skill again from the new record. Don't edit the steps here.

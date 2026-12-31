@@ -112,15 +112,15 @@ test('in a record made from a diagram, a step leads where its flow does, not to 
     },
     decision_points: [{ id: 'd', activity_id: 'b', description: 'Within the limit?', outcomes: [{ label: 'yes', next_step: 'd2' }, { label: 'no', next_step: 'e' }] },
       { id: 'd2', activity_id: null, description: 'In stock?', gateway_type: 'inclusive', outcomes: [{ label: 'yes', next_activity: 'c' }] }],
-    exception_paths: [{ id: 'late', description: 'Too late', trigger: 'timer', attached_to: 'a', handling: 'Continues with: Ship order' }],
+    exception_paths: [{ id: 'late', description: 'Too late', trigger: 'timer', attached_to: 'a', interrupting: true, handling: 'Continues with: Ship order' }],
   });
   assert.deepEqual(warnings, []);
   assert.match(skill, /## Steps\n\n\*\*Begin:\*\* go to step 1, Check order\./);
-  assert.match(steps(skill)[1], /\*\*If\*\* \(`late`\): Too late\. Go to step 3, Ship order\./);
+  assert.match(steps(skill)[1], /\*\*If\*\* \(`late`\): Too late\. Stop this step\. Go to step 3, Ship order\./);
   assert.match(steps(skill)[1], /\*\*Then:\*\* do all of these, side by side: go to step 3, Ship order; go to step 2, Approve order\./);
-  assert.match(steps(skill)[2], /yes: answer "In stock\?" \(`d2`, at step 2\)\.\n {2}- no: the process ends \(Shipped\)\./);
+  assert.match(steps(skill)[2], /yes: answer "In stock\?" \(`d2`, at step 2\)\.\n {2}- no: this path ends \(Shipped\)\. When the other work side by side is done too, this side of the process ends\./);
   assert.match(steps(skill)[3], /\*\*Begin:\*\* go to step 3\.1, Pack it\./);
-  assert.match(steps(skill)[3], /\*\*Then:\*\* wait until the work side by side is done, then wait for this: Two days pass\. Then the process ends \(Shipped\)\./);
+  assert.match(steps(skill)[3], /\*\*Then:\*\* wait until the work side by side is done, then wait for this: Two days pass\. Then this side of the process ends \(Shipped\)\./);
   assert.match(steps(skill)[4], /\*\*Then:\*\* step 3 is done once\. Repeat it, or go on from there\./);
   assert.match(steps(skill)[3], /\*\*Repeat:\*\* Once for each item\./);
   assert.match(skill, /In stock\? Team lead decides\. More than one answer can apply\./);
@@ -153,12 +153,12 @@ test('a waiver is shown with its check, and steps inside a step are tied to it',
   assert.match(skill, /Two people sign\. A waiver is recorded: Single operator site\. Ask whether it covers this case\./);
   assert.match(skill, /Keep a log\.\n/);
   assert.match(skill, /Made up of:\*\* step 1\.1\. This is done when they are\./);
-  assert.match(skill, /Step 2\.1 is inside step 2/);
+  assert.match(skill, /9\. Step 2\.1 is inside step 2/);
 });
 
 test('every role that acts or handles an exception is listed', () => {
   const { skill } = make({ exception_paths: [{ id: 'e1', trigger: 'No receipt', handling: 'Ask', activity_id: 'a', owner_role_id: 'boss' }] });
-  assert.match(skill, /- \*\*Clerk:\*\* step 1, 3\n- \*\*Team lead:\*\* step 2\n- \*\*boss:\*\* exception `e1`\n/);
+  assert.match(skill, /- \*\*Clerk:\*\* steps 1, 3\n- \*\*Team lead:\*\* step 2\n- \*\*boss:\*\* exception `e1`\n/);
   assert.match(header(skill).description, /For: Clerk, Team lead, boss\./);
 });
 
@@ -179,4 +179,100 @@ test('a question that no step claims goes to the step where it comes up, and tha
   assert.match(first, /\*\*Begin:\*\* answer "Big order\?" \(`q`, at step 1\)\.\n- \*\*Decide\*\* \(`q`\): Big order\? Clerk decides\./);
   assert.match(first, /\*\*Then:\*\* the process ends\./);
   assert.doesNotMatch(skill, /Decisions without a step/);
+});
+
+// A small record in the shape that okhp3-bpmn-to-process-narrative writes. Flows are 'from to' or 'from to kind label'.
+const drawn = ({ steps, flows, events = [], gates = [], decisions = [], exceptions = [], ...over }) => {
+  const { skill, warnings } = make({
+    activity_sequence: {
+      activities: steps.map((x) => ({ description: x.id, actor_role_id: 'clerk', ...x })),
+      flows: flows.map((f) => { const [from, to, kind = 'sequence', ...label] = f.split(' '); return { from, to, kind, label: label.join(' ') || null }; }),
+      events: events.map(([id, behavior, description, more]) => ({ id, behavior, description, ...more })),
+      structural_gateways: gates.map(([id, gateway_type]) => ({ id, gateway_type })),
+      ...over.sequence,
+    },
+    decision_points: decisions, exception_paths: exceptions, business_rules: [],
+  });
+  return { skill, warnings, step: (id) => skill.split(/^### /m).find((part) => part.split('\n')[0].endsWith('(`' + id + '`)')) };
+};
+
+test('an error end inside a step goes where the error is caught, not on as if the step were done', () => {
+  const parts = {
+    steps: [{ id: 'sp' }, { id: 'pay', part_of: 'sp' }, { id: 'ship' }, { id: 'ask' }],
+    flows: ['s sp', 'sp ship', 's2 pay', 'pay bad', 'catch ask'],
+    events: [['s', 'starts'], ['s2', 'starts', '', { part_of: 'sp' }], ['bad', 'ends', 'Declined', { part_of: 'sp', trigger: 'error' }]],
+  };
+  const end = { id: 'bad', trigger: 'error', attached_to: null };
+  const { step, skill } = drawn({ ...parts, exceptions: [end, { id: 'catch', description: 'Declined', trigger: 'error', attached_to: 'sp', interrupting: true }] });
+  assert.match(step('pay'), /Then:\*\* step 1 stops \(Declined\), then go to step 3, ask\./);
+  assert.doesNotMatch(skill, /For the whole process/);
+  assert.match(drawn({ ...parts, exceptions: [end] }).step('pay'), /step 1 stops \(Declined\)\. What to do then is not recorded\. Stop and ask\./);
+});
+
+test('a reminder does not stop the step it belongs to, and does not end the process', () => {
+  const { step } = drawn({
+    steps: [{ id: 'approve' }, { id: 'remind' }], flows: ['s approve', 'approve e', 'late remind', 'remind e2'],
+    events: [['s', 'starts'], ['e', 'ends', 'Paid'], ['e2', 'ends', 'Reminded']],
+    exceptions: [{ id: 'late', description: '1 day', attached_to: 'approve', interrupting: false, handling: 'Continues with: remind' }],
+  });
+  assert.match(step('approve'), /1 day\. Keep going with this step\. At the same time: go to step 2, remind\./);
+  assert.match(step('approve'), /Then:\*\* the process ends \(Paid\)\./);
+  assert.match(step('remind'), /this path ends \(Reminded\)\. When the other work side by side is done too, the process ends\./);
+});
+
+test('one of several paths at once does not finish the whole, and after a join it does', () => {
+  const base = { steps: [{ id: 'a' }, { id: 'b' }], gates: [['p', 'parallel'], ['j', 'parallel']], events: [['s', 'starts'], ['e', 'ends'], ['e2', 'ends']] };
+  assert.match(drawn({ ...base, flows: ['s p', 'p a', 'p b', 'a e', 'b e2'] }).step('a'), /this path ends\. When the other work side by side is done too, the process ends\./);
+  assert.match(drawn({ ...base, flows: ['s p', 'p a', 'p b', 'a j', 'b j', 'j e'] }).step('a'), /wait until the work side by side is done, then the process ends\./);
+  const either = { id: 'o', gateway_type: 'inclusive', description: 'Which?', outcomes: [{ label: 'x', next_activity: 'a' }, { label: 'y', next_activity: 'b' }] };
+  assert.match(drawn({ ...base, gates: [['j', 'inclusive']], decisions: [either], flows: ['s o', 'o a', 'o b', 'a j', 'b j', 'j e'] }).step('b'), /wait until every path that was started is done, then the process ends\./);
+});
+
+test('labels on the arrows that leave a step are conditions, and a path beside a decision is kept', () => {
+  const steps = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+  assert.match(drawn({ steps, flows: ['a b conditional ok', 'a c default not ok'] }).step('a'), /Then:\*\* if "ok": go to step 2, b; otherwise \("not ok"\): go to step 3, c\./);
+  const g = { id: 'g', activity_id: 'a', description: 'Ok?', outcomes: [{ label: 'yes', next_activity: 'b' }] };
+  assert.match(drawn({ steps, decisions: [g], flows: ['a g', 'g b', 'a c'] }).step('a'), /Then:\*\* besides the decision, go to step 3, c\./);
+});
+
+test('what a person wrote about an exception, a note and a step kept elsewhere are all in the skill', () => {
+  const { step } = drawn({
+    steps: [{ id: 'pay', inputs: [{ name: 'Invoice' }], note: 'Runs a process that is defined elsewhere.', activity_type: 'call_activity' }, { id: 'ask' }], flows: ['pay e', 'x ask', 'pay ask message order'],
+    events: [['e', 'ends']], exceptions: [{ id: 'x', description: 'Declined', attached_to: 'pay', interrupting: true, handling: 'Never retry the same card' }],
+    sequence: { annotations: [{ id: 'n', text: 'Above 25,000 two people sign', about: ['pay'] }] },
+  });
+  assert.match(step('pay'), /Declined\. Stop this step\. Never retry the same card\. Go to step 2, ask\./);
+  assert.match(step('pay'), /Note:\*\* Above 25,000 two people sign\./);
+  assert.match(step('pay'), /defined elsewhere\. Ask for those steps\. They are not in this skill\./);
+  assert.match(step('pay'), /Sends:\*\* "order" to step 2, ask\./);
+  assert.match(step('pay'), /Needs:\*\* Invoice\n/);
+});
+
+test('every start is named, the lane of a decision decides, and a choice between events is not waited for twice', () => {
+  const { skill, step } = drawn({
+    steps: [{ id: 'a' }, { id: 'b' }], flows: ['s1 a', 's2 b', 'a g', 'g t', 't b'],
+    events: [['s1', 'starts', 'Phone order'], ['s2', 'starts', 'Web order'], ['t', 'waits_for', '2 days pass']],
+    decisions: [{ id: 'g', activity_id: 'a', owner_role_id: 'lead', description: 'First?', outcomes: [{ label: '2 days pass', next_step: 't' }] }],
+  });
+  assert.match(skill, /\*\*Begin:\*\* when "Phone order": go to step 1, a\. Or when "Web order": go to step 2, b\./);
+  assert.match(step('a'), /First\? Team lead decides\./);
+  const race = drawn({ steps: [{ id: 'a' }, { id: 'b' }], flows: ['a g', 'g t', 't b'], events: [['t', 'waits_for', '2 days pass']], decisions: [{ id: 'g', activity_id: 'a', gateway_type: 'event-based', description: 'First?', outcomes: [{ label: '2 days pass', next_step: 't' }] }] });
+  assert.match(race.step('a'), /What happens first decides\.\n {2}- 2 days pass: go to step 2, b\./);
+});
+
+test('the draft mark survives a long trigger, and the description has no angle brackets', () => {
+  const { skill } = make({ status: 'modeled', process_name: 'Order '.repeat(200), process_box: { trigger: `Amount > $500 ${'x '.repeat(900)}` } }, { draft: true, name: 'long' });
+  const { description } = header(skill);
+  assert.match(description, /^Draft: do not rely on it yet\. Follow the /);
+  assert.match(description, /Use when: Amount more than \$500|Use when: Amount\s+more than/);
+  assert.match(description, /For: Clerk, Team lead\.$/);
+  assert.ok(description.length <= 1024);
+});
+
+test('a tangle of gateways ends in a stop, quickly', () => {
+  const gates = Array.from({ length: 40 }, (_, i) => [`g${i}`, 'parallel']);
+  const flows = ['a g0', ...gates.flatMap((_, i) => [`g${i} g${i + 1}`, `g${i} g${Math.min(i + 2, 40)}`]), 'g40 b'];
+  const { step } = drawn({ steps: [{ id: 'a' }, { id: 'b' }], gates, flows });
+  assert.ok(step('a').length < 20000);
+  assert.match(step('a'), /Stop and ask/);
 });

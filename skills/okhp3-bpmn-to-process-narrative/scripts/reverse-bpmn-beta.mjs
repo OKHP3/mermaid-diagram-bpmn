@@ -268,6 +268,8 @@ export function reverseBpmnBeta(source, opts = {}) {
         id: ref(g.id),
         description: g.label || (g.subtype === 'event' ? 'Whichever event happens first' : g.id),
         activity_id: upstream ? ref(upstream) : null,
+        // Only where the gateway sits in another lane than the step before it.
+        ...(upstream && roleName(g) && roleForElement(g) !== roleForElement(byId.get(upstream)) ? { owner_role_id: roleForElement(g) } : {}),
         criteria: null,
         outcomes: outcomes.length ? outcomes : [{ label: '(no outgoing flows found)', next_activity: null }],
         gateway_type: { xor: 'exclusive', or: 'inclusive', event: 'event-based', complex: 'complex' }[g.subtype],

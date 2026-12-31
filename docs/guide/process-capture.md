@@ -161,16 +161,18 @@ With Node.js and a copy of this repository:
 node skills/okhp3-sop-work-instructions/scripts/generate-agent-skill.mjs pns.yaml --out my-skills
 ```
 
-This writes `my-skills/<process-name>/SKILL.md` and a copy of the record beside it.
-[This example](../../skills/okhp3-sop-work-instructions/assets/fixtures/agent-skill-example.md) comes from the purchase
-approval record. The agent works for one role at a time, leaves each decision to the role that owns it, and stops where
-the record has no answer. A record that is not validated, fails validation or has a blocking question open is refused.
+This writes `my-skills/<process-name>/SKILL.md` and a copy of the record beside it, without the
+stories people told. [This example](../../skills/okhp3-sop-work-instructions/assets/fixtures/agent-skill-example.md) comes from the purchase
+approval record. The agent works for one role at a time, leaves each decision to the role that owns it, and is
+told to stop where the record has no answer. A record that is not validated, breaks one of rules V1 to V7 or has a
+blocking question open is refused.
 
 If all you have is a `process-map` diagram, `okhp3-bpmn-to-process-narrative` makes a draft record from it. Fill the gaps
 it lists and validate the record before you rely on the skill.
 
 Read the skill before you install it, and try it with a few real questions. An agent follows a mistake in the record as
-faithfully as the rest. A question that it can't answer from the skill usually shows a gap in the record.
+faithfully as the rest. A question that it can't answer from the skill usually shows a gap in the record. The skill can't
+check who somebody is, so keep approvals in the system that can.
 
 ## Get the skills
 
