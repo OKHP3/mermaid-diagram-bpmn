@@ -27,7 +27,7 @@ artifacts:
   - filename: validation-report.yaml
     source_skill: okhp3-process-validation-scoring
     status: present
-    sha256: "672721816588c290e9adbd0c6ca04983fcda9ac08f5b22f65b3b19bd12c1993c"
+    sha256: "360221764450b1f709877bb883cd7825a627ebb32efba62e1589354233a5f6d1"
   - filename: stakeholder-register.yaml
     source_skill: okhp3-stakeholder-and-role-mapping
     status: present

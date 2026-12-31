@@ -21,6 +21,7 @@ import { scorePnsQuality } from './score-pns-quality.mjs';
 import { toYaml } from './write-yaml-minimal.mjs';
 import { parseYaml } from './parse-yaml-minimal.mjs';
 import { fileHash } from './file-hash.mjs';
+import { compareAnswers, nameKey } from './compare-answers.mjs';
 
 const BLOCKING_RULES = new Set(['V1', 'V2', 'V3', 'V5', 'V6', 'V8', 'V9']);
 const PNS_WARNING_RULES = new Set(['V4', 'V7']);
@@ -54,11 +55,6 @@ function checkV8(pir, pns, score) {
 }
 
 // ─── V9: BPMN structural soundness ───────────────────────────────────────────
-const SMALL_WORDS = new Set(['a', 'an', 'the', 'of', 'to', 'for', 'and', 'or', 'with', 'on', 'in', 'at', 'by', 'from', 'its', 'their']);
-/** A name with case, punctuation and small words set aside. */
-const nameKey = (text) => String(text ?? '').normalize('NFKC').toLowerCase().split(/[^\p{L}\p{M}\p{N}]+/u)
-  .filter((word) => word && !SMALL_WORDS.has(word)).join(' ');
-
 /** PNS activities that no task, sub-process or call in the diagram is named after. */
 function compareNames(pns, nodes) {
   const activities = (pns?.activity_sequence?.activities ?? []).filter((a) => nameKey(a?.description));
@@ -84,7 +80,13 @@ function checkV9(bpmn, pns) {
   const names = compareNames(pns, nodes);
   if (names.none) errors.push('V9: no PNS activity has a task of the same name in the diagram, so it draws another process');
   warnings.push(...names.findings);
-  return outcome('V9', errors, warnings);
+  // A line that can't be read may be the one that says where an answer goes.
+  const answers = errors.length
+    ? { errors: [], warnings: [], checks: [pns?.decision_points ?? []].flat().map((d) => ({ decision_id: d?.id ?? '(no id)', compared: false, reason: 'the diagram has other V9 errors to correct first' })) }
+    : compareAnswers(pns, { nodes, flows });
+  errors.push(...answers.errors.map((text) => `V9: ${text}`));
+  warnings.push(...answers.warnings.map((text) => `V9: ${text}`));
+  return Object.assign(outcome('V9', errors, warnings), { answers: answers.checks });
 }
 
 // ─── Main export ──────────────────────────────────────────────────────────────
@@ -136,6 +138,8 @@ export function runValidationSuite(opts = {}) {
       pns: { quality_score: pns ? pnsScore : null, ready_for_bpmn_modeling: quality.ready_for_bpmn_modeling, ...statuses(pnsRules) },
       bpmn: { validated: !!bpmn, ...statuses([v9]) },
     },
+    // Which decisions V9 compared with the diagram, answer by answer, and why it left out the others.
+    answers_compared: v9.answers ?? [],
     composite_score: composite,
     band,
     ready_for_publication: readyForPublication,
@@ -224,6 +228,7 @@ async function main(argv) {
   else if (result.report.ready_for_publication && !['validated', 'packaged', 'published'].includes(opts.pns.status)) {
     console.log(`PNS status is still "${opts.pns.status}". Run again with --mark-validated to record this result in the PNS.`);
   }
+  for (const c of result.report.answers_compared) if (c.reason) console.log(`NOTE: decision ${c.decision_id} is not fully compared with the diagram: ${c.reason}`);
   for (const w of result.warnings) console.log('WARN:', w);
   for (const e of result.errors) console.error('ERROR:', e);
   if (result.errors.length > 0) process.exitCode = 1;

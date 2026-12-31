@@ -81,3 +81,19 @@ test('references/backlog-format.md and skeleton-conventions.md cross-reference e
   assert.ok(backlog.includes('../SKILL.md') || backlog.includes('SKILL.md'));
   assert.ok(skeleton.length > 200);
 });
+
+test('the example skeleton carries every metadata field the repository validator requires', () => {
+  const example = read('assets/skill-skeleton-example.md');
+  const start = example.indexOf('```markdown\n') + '```markdown\n'.length;
+  const fm = parseFrontmatter(example.slice(start));
+  assert.ok(fm, 'the example has no frontmatter block');
+  for (const field of ['name', 'description', 'license', 'version', 'in_scope', 'out_of_scope',
+                       'produces', 'bp_skill_version']) {
+    assert.ok(fm[field], 'the example skeleton has no ' + field);
+  }
+});
+
+test('versions agree between SKILL.md and evals.json', () => {
+  const evals = JSON.parse(read('evals/evals.json'));
+  assert.equal(evals.skill_version, parseFrontmatter(read('SKILL.md')).version);
+});

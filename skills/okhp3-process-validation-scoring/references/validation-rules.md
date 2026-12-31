@@ -113,9 +113,23 @@
 **Checks:**
 - A diagram is given with `--bpmn` (error if not)
 - Every line reads without errors, and the diagram has elements and flows (`validate-bpmn-beta.mjs` in `okhp3-visual-process-modeling` reports the same line errors)
-- Connection warnings, and a diagram with no pool or lane, are warnings
+- An answer that leads where the PNS sends another answer of the same decision is an error, if the gateway has the decision's name or none
+- Connection warnings, a diagram with no pool or lane, and an answer that leads to some other step than in the PNS are warnings
 
-**Remediation:** Run `okhp3-visual-process-modeling` to generate the diagram.
+**How answers are compared:** `compare-answers.mjs` takes the gateway with a `%% pns:<decision id>` line above it, or
+else the nearest one between the step of the decision's `activity_id` and the next steps that has the decision's name.
+A single choice on that stretch is used too, with or without a name. If the gateway asks the question in other words,
+a swap is only a warning, because "Approved?" and "Refused?" turn yes and no around. From each answer the
+script passes gateways, events, messages and the ends of a stage until it reaches the next step. An answer with no
+label in the diagram is matched when it is the only one left.
+
+A decision, or one of its answers, is left out with the reason when:
+- its gateway, its answers or the step they lead to can't be told apart or found in the diagram
+- the way leads to a step that the PNS doesn't have
+- two answers come together before the next step, as they do when a stage has two ends and the next gateway asks again
+
+**Remediation:** Run `okhp3-visual-process-modeling` to generate the diagram. For a swapped answer, ask the process
+owner which side is right before you correct one.
 
 ---
 

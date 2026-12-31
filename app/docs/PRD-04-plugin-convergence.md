@@ -9,7 +9,7 @@
 >
 > **[ARCHIVED]** This document records work executed under the [PRD-03](PRD-03-plugin-convergence-directive.md)
 > mandate. The successor forward directive is [PRD-05](PRD-05-upstream-readiness-directive.md).
-> The current active cycle is [PRD-06](PRD-06-product-convergence-and-distribution-experience.md).
+> [PRD-06](PRD-06-product-convergence-and-distribution-experience.md) followed it, and its build directive is complete.
 > For release completion status, `docs/version-checklist.md` is the authoritative source.
 
 ---

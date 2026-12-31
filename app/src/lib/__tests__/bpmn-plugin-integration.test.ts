@@ -275,66 +275,210 @@ describe('Mermaid external host theme variables', () => {
   });
 
   describe('outlines', () => {
-    const LANE = 'process-map\npool p "Shop" {\n  lane a "Sales" {\n    task t "Check"\n    end e "Done"\n  }\n}\nt --> e';
-    const luminance = (hex: string) => {
-      const [r, g, b] = [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255)
-        .map(value => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
+    const LANE = 'process-map\npool p "Shop" {\n  lane a "Sales" {\n    task t "Check"\n    intermediate i "Wait"\n    end e "Done"\n  }\n}\nt --> i --> e';
+    const THEMES = ['default', 'dark', 'redux', 'redux-color', 'redux-dark', 'redux-dark-color', 'classic', 'classic-dark',
+      'forest', 'neutral', 'base', 'neo', 'neo-dark'] as const;
+    type Rgba = readonly number[];
+    const parseHex = (hex: string): Rgba => [1, 3, 5, 7].map(at => (at < hex.length ? parseInt(hex.slice(at, at + 2), 16) / 255 : 1));
+    const over = (top: Rgba, under: Rgba): Rgba => [0, 1, 2].map(i => top[i] * top[3] + under[i] * (1 - top[3])).concat(1);
+    const luminance = (color: Rgba) => {
+      const [r, g, b] = color.map(value => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     };
-    const contrast = (a: string, b: string) => {
-      const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    /** The contrast of a line with what it is drawn on. */
+    const contrast = (line: string, under: Rgba) => {
+      const [light, dark] = [luminance(over(parseHex(line), under)), luminance(under)].sort((x, y) => y - x);
       return (light + 0.05) / (dark + 0.05);
+    };
+    const hostWith = async (output: object) => {
+      const host = createMermaid();
+      host.initialize({ output });
+      const seen = { page: [] as Rgba };
+      await host.registerPlugins([{ ...bpmnPlugin, render: (model, layout, ctx, w) => {
+        const open = ctx.theme.dark ? [0, 0, 0, 1] : [1, 1, 1, 1];
+        seen.page = over(ctx.theme.rgba('background')!.map((value, i) => (i < 3 ? value / 255 : value)), open);
+        bpmnPlugin.render(model, layout, ctx, w);
+      } }]);
+      return { host, seen };
     };
     /** The outlines as written without CSS variables, and the page color of the same theme. */
     const outlines = async (config: object) => {
-      let page = '';
-      const host = createMermaid();
-      host.initialize({ output: { cssVariables: false } });
-      await host.registerPlugins([{ ...bpmnPlugin, render: (model, layout, ctx, w) => {
-        page = ctx.theme.value('background');
-        bpmnPlugin.render(model, layout, ctx, w);
-      } }]);
+      const { host, seen } = await hostWith({ cssVariables: false });
       const { svg } = await host.render('outlines', LANE, { config });
       const root = new DOMParser().parseFromString(svg, 'image/svg+xml');
-      const strokesOf = (shapes: string[]) => shapes.map(shape => root.querySelector(shape)!.getAttribute('stroke')!);
-      const [frames, steps] = [strokesOf(['.bpmn-pool', '.bpmn-pool-header', '.bpmn-lane']), strokesOf(['.bpmn-task', '.bpmn-event-end'])];
-      return { page, frames, steps };
+      const read = (shape: string, name = 'stroke') => root.querySelector(shape)!.getAttribute(name)!;
+      return {
+        page: seen.page, frames: ['.bpmn-pool', '.bpmn-pool-header', '.bpmn-lane'].map(shape => read(shape)),
+        steps: ['.bpmn-task', '.bpmn-event', '.bpmn-event-end'].map(shape => read(shape)), ring: read('.bpmn-event-inner'), fill: read('.bpmn-event', 'fill'),
+      };
+    };
+    const expectClear = ({ page, frames, steps, ring, fill }: Awaited<ReturnType<typeof outlines>>, about: string) => {
+      for (const stroke of [...frames, ...steps]) expect(contrast(stroke, page), `${about}: ${stroke}`).toBeGreaterThanOrEqual(3);
+      expect(contrast(ring, over(parseHex(fill), page)), `${about}: ring ${ring} on ${fill}`).toBeGreaterThanOrEqual(3);
     };
 
-    it.each(['default', 'dark', 'redux', 'redux-color', 'redux-dark', 'redux-dark-color', 'classic', 'classic-dark',
-      'forest', 'neutral', 'base', 'neo', 'neo-dark'] as const)('are easy to see (3:1) in the theme %s', async theme => {
-      const { page, frames, steps } = await outlines({ theme });
-      for (const stroke of [...frames, ...steps]) {
-        expect(stroke).toMatch(/^#[\da-f]{6}$/i);
-        expect(contrast(stroke, page), `${stroke} on ${page}`).toBeGreaterThanOrEqual(3);
+    it.each(THEMES)('and every other line of every example are easy to see (3:1) in the theme %s', async theme => {
+      const { host, seen } = await hostWith({ cssVariables: false });
+      let lines = 0;
+      for (const file of corpusFiles) {
+        const { svg } = await host.render('lines', readFileSync(resolve(EXAMPLES_DIR, file), 'utf-8'), { config: { theme } });
+        for (const [, shape, stroke] of svg.matchAll(/ class="(bpmn-[\w-]+)"[^>]* stroke="(#[^"]+)"/g)) {
+          // Cut out of a filled mark, in the color of the box.
+          if (shape === 'bpmn-marker-cut') continue;
+          expect(contrast(stroke, seen.page), `${shape} ${stroke} in ${file}`).toBeGreaterThanOrEqual(3);
+          lines++;
+        }
+      }
+      expect(lines).toBeGreaterThan(500);
+      expectClear(await outlines({ theme }), theme);
+    });
+
+    it.each(THEMES)('are easy to see in the theme %s on a transparent page', async theme => {
+      expectClear(await outlines({ theme, themeVariables: { background: 'transparent' } }), theme);
+    });
+
+    it.each([
+      // Mermaid Theme Builder leaves the outline of pools to Mermaid here.
+      ['a light palette', { background: '#f0f9ff', tertiaryColor: '#e0f2fe' }],
+      ['a dark palette', { background: '#111827', tertiaryColor: '#374151', primaryTextColor: '#f9fafb', textColor: '#f9fafb' }],
+      ['white text on dark boxes', { background: '#ffffff', primaryColor: '#0f766e', primaryTextColor: '#ffffff', tertiaryColor: '#f0fdfa' }],
+      ['a border as dark as its box', { background: '#ffffff', primaryColor: '#1e3a8a', primaryTextColor: '#ffffff', textColor: '#111111' }],
+    ])('are easy to see in %s on the base theme', async (name, themeVariables) => {
+      expectClear(await outlines({ theme: 'base', themeVariables }), name);
+    });
+
+    it('are easy to see in any palette that sets no border', async () => {
+      let seed = 7;
+      const color = () => `#${[0, 1, 2].map(() => ((seed = (seed * 48271) % 2147483647) % 256).toString(16).padStart(2, '0')).join('')}`;
+      for (let i = 0; i < 60; i++) {
+        const themeVariables = { background: color(), primaryColor: color(), primaryTextColor: color(), tertiaryColor: color() };
+        expectClear(await outlines({ theme: 'base', themeVariables }), JSON.stringify(themeVariables));
       }
     });
 
-    // Palettes of Mermaid Theme Builder that leave the outline to Mermaid.
-    it.each([
-      ['a light palette', { background: '#f0f9ff', tertiaryColor: '#e0f2fe' }],
-      ['a dark palette', { background: '#111827', tertiaryColor: '#374151', primaryTextColor: '#f9fafb', textColor: '#f9fafb' }],
-    ])('are easy to see in %s on the base theme', async (_name, themeVariables) => {
-      const { page, frames, steps } = await outlines({ theme: 'base', themeVariables });
-      for (const stroke of [...frames, ...steps]) expect(contrast(stroke, page), `${stroke} on ${page}`).toBeGreaterThanOrEqual(3);
-    });
-
-    it('keep a color that is easy to see', async () => {
+    it('keep a color of the theme that is easy to see', async () => {
       expect((await outlines({ theme: 'neutral' })).frames).toEqual(['#707070', '#707070', '#707070']);
-      expect((await outlines({ theme: 'default' })).steps).toEqual(['#6a6fdc', '#6a6fdc']);
-      expect((await outlines({ theme: 'classic' })).steps).toEqual(['#9370db', '#9370db']);
-      // A border of 3.8:1, which is under the 4.5:1 that the theme rules ask for.
-      const coral = await outlines({ theme: 'base', themeVariables: { background: '#fff7f1', tertiaryBorderColor: '#d94f63' } });
-      expect(coral.frames).toEqual(['#d94f63', '#d94f63', '#d94f63']);
+      expect((await outlines({ theme: 'default' })).steps).toEqual(['#6a6fdc', '#6a6fdc', '#6a6fdc']);
+      expect((await outlines({ theme: 'classic', themeVariables: { background: 'transparent' } })).steps[0]).toBe('#9370db');
     });
 
     it('keep a color that the author chose, for all diagrams or for this one', async () => {
       const shared = await outlines({ theme: 'default', themeVariables: { clusterBorder: '#dddddd', nodeBorder: '#eeeeee' } });
       expect([shared.frames[0], shared.steps[0]]).toEqual(['#dddddd', '#eeeeee']);
-      const own = await outlines({ theme: 'default', themeVariables: { poolBorder: '#112233', stepBorder: '#223344' } });
+      const borders = await outlines({ theme: 'base', themeVariables: { tertiaryBorderColor: '#dddddd', primaryBorderColor: 'oklch(0.4 0.2 260)' } });
+      expect([borders.frames[0], borders.steps[0]]).toEqual(['#dddddd', 'oklch(0.4 0.2 260)']);
+      const own = await outlines({ theme: 'default', themeVariables: { clusterBorder: '#dddddd', poolBorder: '#112233', stepBorder: '#223344' } });
       expect([own.frames[0], own.steps[0]]).toEqual(['#112233', '#223344']);
-      // The theme's own color is easy to see here, and still gives way.
       expect((await outlines({ theme: 'dark', themeVariables: { poolBorder: '#aabbcc' } })).frames[0]).toBe('#aabbcc');
+      // The host drops what is not a color, and warns.
+      expect((await outlines({ theme: 'default', themeVariables: { stepBorder: 'zzz' } })).steps[0]).toBe('#6a6fdc');
+    });
+
+    it('are the first clear one of the mix, the text color, and black or white', async () => {
+      const lane = async (themeVariables: object, theme = 'base') => (await outlines({ theme, themeVariables })).frames[0];
+      const mixed = await lane({ background: '#ffffff', clusterBkg: '#ffffff', tertiaryColor: '#ffffff', textColor: '#000000' });
+      expect(mixed).toBe('#6c6c6c');
+      expect(await lane({ background: '#ffffff', tertiaryColor: '#ffffff', textColor: '#767676' })).toBe('#767676');
+      expect(await lane({ background: '#ffffff', tertiaryColor: '#ffffff', textColor: '#eeeeee' })).toBe('#000000');
+      expect(await lane({ background: 'transparent', tertiaryColor: '#ffffff', textColor: '#eeeeee' })).toBe('#000000');
+    });
+
+    it('replace a border that the author set where the theme does not use it, or the host dropped it', async () => {
+      expect((await outlines({ theme: 'neutral', themeVariables: { primaryBorderColor: '#eeeeee' } })).steps[0]).toBe('#4d4d4d');
+      for (const name of ['primaryBorderColor', 'tertiaryBorderColor']) expectClear(await outlines({ theme: 'base', themeVariables: { [name]: 'zzz' } }), name);
+    });
+
+    it('leave a page that only a browser can measure to the browser', async () => {
+      const config = { theme: 'base', themeVariables: { background: 'oklch(0.2 0.02 260)', primaryTextColor: '#ffffff' } } as const;
+      const { frames } = await outlines(config);
+      expect(frames[0]).toBe('#d2d4d9');
+      const { host } = await hostWith({});
+      expect((await host.render('oklch', LANE, { config })).svg).toMatch(/class="bpmn-lane"[^>]* stroke="var\(--_pmpb\)"/);
+      expect((await host.render('oklch', LANE, { config })).svg).toMatch(/class="bpmn-event-inner"[^>]* stroke="var\(--_pmr\)"/);
+      for (const themeVariables of [{ background: '#111827', primaryColor: 'oklch(0.3 0.03 260)', tertiaryColor: 'oklch(0.3 0.03 260)' }, { background: '#ffffff', textColor: 'oklch(0.95 0 0)' }]) {
+        const { svg } = await host.render('oklch-colors', LANE, { config: { theme: 'base', themeVariables } });
+        expect(svg).toMatch(/class="bpmn-lane"[^>]* stroke="var\(--_pmpb\)"/);
+        expect(svg).toMatch(/class="bpmn-task"[^>]* stroke="var\(--_pmsb\)"/);
+      }
+      // The rule cannot measure a page that shows through.
+      for (const theme of ['base', 'neo', 'redux', 'forest']) {
+        const themeVariables = { background: 'transparent', textColor: 'oklch(0.25 0.03 260)', primaryTextColor: 'oklch(0.25 0.03 260)' };
+        const { svg } = await host.render('oklch-open', LANE, { config: { theme, themeVariables } });
+        // Neither the rule nor a color mixed with the text, which was not measured.
+        expect(svg).toMatch(/class="bpmn-lane"[^>]* stroke="var\(--_pmpb[14]\)"/);
+        expect(svg).toMatch(/class="bpmn-task"[^>]* stroke="var\(--_pmsb[14]\)"/);
+      }
+      // Nor a box that shows the page.
+      const ringOn = async (theme: string, themeVariables: object) => /class="bpmn-event-inner"[^>]* stroke="var\((--_\w+)\)"/.exec((await host.render('clear-box', LANE, { config: { theme, themeVariables } })).svg)![1];
+      expect(await ringOn('default', { mainBkg: 'transparent', stepBorder: 'oklch(0.35 0.1 260)' })).toMatch(/^--_pmsb/);
+      expect(await ringOn('base', { mainBkg: 'transparent', background: '#808080', nodeBorder: '#7f7f7f', textColor: '#818181' })).not.toBe('--_pmr');
+      expect(await ringOn('auto', { mainBkg: 'transparent' })).toBe('--_pmsb1');
+      for (const [theme, border] of [['default', 'oklch(0.9 0.05 260)'], ['forest', 'oklch(0.75 0.12 130)']]) {
+        const { svg } = await host.render('oklch-border', LANE, { config: { theme, themeVariables: { stepBorder: border } } });
+        expect(svg).toMatch(/class="bpmn-event-inner"[^>]* stroke="var\(--_pmr\)"/);
+      }
+      for (const border of [{}, { primaryBorderColor: '#1e293b' }]) {
+        const box = { theme: 'base', themeVariables: { primaryColor: 'oklch(0.3 0.1 260)', primaryTextColor: '#ffffff', ...border } } as const;
+        expect((await host.render('oklch-box', LANE, { config: box })).svg).toMatch(/class="bpmn-event-inner"[^>]* stroke="var\(--_pmr\)"/);
+      }
+    });
+
+    it('show the ring of a non-interrupting event on a dark box', async () => {
+      const { host } = await hostWith({ cssVariables: false });
+      const source = 'process-map\nstart s\ntask t "Check"\nboundary:timer b "Late" on t non-interrupting\nend e\ns --> t --> e\nb --> e';
+      const { svg } = await host.render('waiting', source, { config: { theme: 'base', themeVariables: { background: '#ffffff', primaryColor: '#1e3a8a', primaryTextColor: '#ffffff' } } });
+      expect(svg).toMatch(/class="bpmn-event-waiting-inner"[^>]* stroke="#ffffff"/);
+      // Where the border and the text are both faint on the box, black or white is left.
+      for (const [background, box, faint, ring] of [['#000000', '#eeeeee', '#dddddd', '#000000'], ['#ffffff', '#333333', '#222222', '#ffffff']]) {
+        const { svg } = await host.render('faint', source, { config: { theme: 'base', themeVariables: { background, mainBkg: box, nodeBorder: faint, nodeTextColor: faint } } });
+        expect(svg).toMatch(new RegExp(`class="bpmn-event-waiting-inner"[^>]* stroke="${ring}"`));
+      }
+    });
+
+    describe('with the theme auto', () => {
+      /** The variable that a shape is drawn with, and its value in the light and in the dark palette. */
+      const palettes = async (shape: string, themeVariables?: object) => {
+        const { host } = await hostWith({});
+        const { svg } = await host.render('auto', LANE, { config: { theme: 'auto', ...(themeVariables && { themeVariables }) } });
+        const alias = new RegExp(`class="${shape}"[^>]* stroke="var\\((--_\\w+)\\)"`).exec(svg)![1];
+        return { alias, values: [...svg.matchAll(new RegExp(`${alias}:([^;}]+)`, 'g'))].map(match => match[1]) };
+      };
+
+      it('measures pools in each palette, and keeps the clear steps', async () => {
+        const lane = await palettes('bpmn-lane');
+        expect(lane.alias).toBe('--_pmpb');
+        expect(lane.values).toHaveLength(2);
+        for (const value of lane.values) expect(value).toContain('var(--mermaid-clusterBorder,color(from');
+        for (const shape of ['bpmn-task', 'bpmn-event-inner']) expect((await palettes(shape)).alias).toBe('--_pmsb1');
+      });
+
+      it('takes the mix on an open page, which has nothing to measure', async () => {
+        const open = { background: 'transparent' };
+        expect((await palettes('bpmn-lane', open)).alias).toBe('--_pmpb2');
+        expect((await palettes('bpmn-task', open)).alias).toBe('--_pmsb1');
+      });
+
+      it('measures steps and rings where the author changed what is behind them', async () => {
+        expect((await palettes('bpmn-task', { background: '#111827' })).alias).toBe('--_pmsb');
+        expect((await palettes('bpmn-event-inner', { background: '#111827' })).alias).toBe('--_pmr');
+        expect((await palettes('bpmn-event-inner', { mainBkg: '#1e3a8a' })).alias).toBe('--_pmr');
+        expect((await palettes('bpmn-task', { primaryBorderColor: '#eeeeee' })).alias).toBe('--_pmsb1');
+        expect((await palettes('bpmn-event-inner', { primaryBorderColor: '#eeeeee' })).alias).toBe('--_pmr');
+        // Three limits choose between four colors: the border, the text in the box, black and white.
+        const ring = await palettes('bpmn-event-inner', { mainBkg: '#374151' });
+        for (const value of ring.values) expect(value.match(/\*1e9/g)).toHaveLength(3);
+      });
+    });
+
+    it.each(['default', 'dark', 'base', 'auto'] as const)('follow the CSS of the page in the theme %s', async theme => {
+      const { host } = await hostWith({});
+      const { svg } = await host.render('live', LANE, { config: { theme } });
+      for (const [shape, names] of [['bpmn-lane', ['poolBorder', 'clusterBorder']], ['bpmn-task', ['stepBorder', 'nodeBorder']]] as const) {
+        const alias = new RegExp(`class="${shape}"[^>]* stroke="var\\((--_\\w+)\\)"`).exec(svg)![1];
+        const declared = svg.split(`${alias}:`)[1].split(';')[0];
+        for (const name of names) expect(svg, `${shape}: ${declared}`).toContain(`--mermaid-${name},`);
+        expect(declared).toContain(`var(--mermaid-${names[0]},`);
+      }
     });
   });
 });

@@ -60,6 +60,13 @@ artifact_scores:
   bpmn:
     validated: true
     v9_status: pass
+answers_compared:
+  - decision_id: gw-001
+    compared: true
+  - decision_id: gw-002
+    compared: true
+  - decision_id: gw-003
+    compared: true
 composite_score: 100
 band: A
 ready_for_publication: true

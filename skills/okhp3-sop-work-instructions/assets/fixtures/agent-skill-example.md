@@ -19,8 +19,8 @@ The organisation needs to prevent unauthorised spending while enabling timely pr
 1. Find out which role you are helping and which step they are at. Ask if you can't tell.
 2. Do only the steps of that role, and the exceptions it handles. For a step that belongs to another role, prepare what they need and hand it over.
 3. A decision belongs to the role named beside it. Show the facts and the rule that applies, and let that person decide.
-4. Before anything that approves, pays, sends, submits or deletes, show exactly what will happen and get a yes to that from the person whose step it is. If the step belongs to an agent or a system, get the yes from the person you work for.
-5. Where the steps don't cover the case, stop and ask the process owner (Finance Manager). If that is who you are helping, say that the record has no answer. Don't fill the gap with what is usual elsewhere. You can still warn about a danger, if you say that the warning isn't from the record.
+4. Before anything that approves, pays, sends, submits or deletes, show exactly what will happen and get a yes to that from the person whose step it is. If the step belongs to an agent or a system, get the yes from the person you work for. Handing work to one of the roles below is not sending, unless that role is outside the organization, such as a customer or a supplier.
+5. Where the steps don't cover the case, or an exception doesn't say whether the work goes on, stop and ask the process owner (Finance Manager). If that is who you are helping, say that the record has no answer. Don't fill the gap with what is usual elsewhere. You can still warn about a danger, if you say that the warning isn't from the record.
 6. Go through every check of a step before you finish it. If one fails, or you can't tell, stop and ask.
 7. When you finish a step, name it by its id and say what came out of it.
 8. Take the steps in order, unless a line says where to go. After the last step, the process ends.
@@ -29,7 +29,7 @@ The organisation needs to prevent unauthorised spending while enabling timely pr
 
 - **Requester:** step 1
 - **Finance Manager:** steps 2, 3, 6
-- **Director:** step 4
+- **Director:** step 4; exception `exc-002`
 - **Procurement Officer:** step 5
 
 ## Steps
@@ -52,13 +52,13 @@ The organisation needs to prevent unauthorised spending while enabling timely pr
 - **Needs:** Submitted Request
 - **Produces:** Reviewed Request
 - **Where:** ERP Portal
-- **Decide** (`gw-001`): Is the purchase amount within Finance Manager approval limit? Finance Manager decides. Basis: Purchase amount compared against $10,000 threshold.
+- **Decide** (`gw-001`): Is the purchase amount within Finance Manager approval limit? Finance Manager decides. Basis: Purchase amount compared against \$10,000 threshold.
   - Within limit: go to step 3, Approve or reject the purchase request.
-  - Exceeds limit: go to step 4, Approve or reject a purchase request over $10,000.
+  - Exceeds limit: go to step 4, Approve or reject a purchase request over \$10,000.
 - **Check** (`ctrl-002`): Requester cannot approve their own purchase request.
 - **If** (`exc-001`): Purchase request submitted without a current vendor quote. Vendor quote is missing or expired. Return request to requester with instruction to obtain a vendor quote dated within 30 days. Handled by: Finance Manager. Escalation: None; requester must resubmit.
-- **If** (`exc-002`): Purchase amount exceeds $10,000. Purchase exceeds Finance Manager approval limit. Escalate request to Director queue in ERP Portal; Director approves or rejects within 2 business days. Handled by: Director. Escalation: None; the Director's decision is final.
-- **If** (`exc-003`): The Finance Manager submitted a request of $10,000 or less, or the Director submitted one over $10,000. The person who would approve the request also submitted it. Do not follow the usual route. The Director decides on the Finance Manager's own request, and the Board of Directors on the Director's own. If approved, continue with issuing the order; if rejected, with notifying the requester. Handled by: Finance Manager. Escalation: Board of Directors.
+- **If** (`exc-002`): Purchase amount exceeds \$10,000. Purchase exceeds Finance Manager approval limit. Escalate request to Director queue in ERP Portal; Director approves or rejects within 2 business days. Handled by: Director. Escalation: None; the Director's decision is final.
+- **If** (`exc-003`): The Finance Manager submitted a request of \$10,000 or less, or the Director submitted one over \$10,000. The person who would approve the request also submitted it. Do not follow the usual route. The Director decides on the Finance Manager's own request, and the Board of Directors on the Director's own. If approved, continue with issuing the order; if rejected, with notifying the requester. Handled by: Finance Manager. Escalation: Board of Directors.
 - **Done when:** Compliance status recorded.
 
 ### 3. Approve or reject the purchase request (`act-003`)
@@ -74,12 +74,12 @@ The organisation needs to prevent unauthorised spending while enabling timely pr
 - **Decide** (`gw-002`): Does the Finance Manager approve the purchase request? Finance Manager decides. Basis: Policy compliance recorded in the review.
   - Approved: go to step 5, Issue approved purchase order to vendor.
   - Rejected: go to step 6, Notify requester of approval or rejection outcome.
-- **Rule** (`rule-001`): Purchases of $10,000 or less may be approved by Finance Manager without Director sign-off.
-- **Check** (`ctrl-001`): Every purchase request needs a recorded approval before the PO is issued, by the Finance Manager up to $10,000 and by the Director above that, except when that person is the requester (exc-003).
+- **Rule** (`rule-001`): Purchases of \$10,000 or less may be approved by Finance Manager without Director sign-off.
+- **Check** (`ctrl-001`): Every purchase request needs a recorded approval before the PO is issued, by the Finance Manager up to \$10,000 and by the Director above that, except when that person is the requester (exc-003).
 - **Check** (`ctrl-002`): Requester cannot approve their own purchase request.
 - **Done when:** Decision recorded; PO generated if approved.
 
-### 4. Approve or reject a purchase request over $10,000 (`act-006`)
+### 4. Approve or reject a purchase request over \$10,000 (`act-006`)
 
 - **Who:** Director
 - **Only when:** "Is the purchase amount within Finance Manager approval limit?" is "Exceeds limit"
@@ -92,8 +92,8 @@ The organisation needs to prevent unauthorised spending while enabling timely pr
 - **Decide** (`gw-003`): Does the Director approve the purchase request? Director decides. Basis: Policy compliance recorded in the review.
   - Approved: go to step 5, Issue approved purchase order to vendor.
   - Rejected: go to step 6, Notify requester of approval or rejection outcome.
-- **Rule** (`rule-002`): Purchases over $10,000 require Director approval, except when the Director is the requester (exc-003).
-- **Check** (`ctrl-001`): Every purchase request needs a recorded approval before the PO is issued, by the Finance Manager up to $10,000 and by the Director above that, except when that person is the requester (exc-003).
+- **Rule** (`rule-002`): Purchases over \$10,000 require Director approval, except when the Director is the requester (exc-003).
+- **Check** (`ctrl-001`): Every purchase request needs a recorded approval before the PO is issued, by the Finance Manager up to \$10,000 and by the Director above that, except when that person is the requester (exc-003).
 - **Check** (`ctrl-002`): Requester cannot approve their own purchase request.
 - **Done when:** Decision recorded within 2 business days; PO generated if approved.
 
