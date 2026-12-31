@@ -43,7 +43,7 @@ export function flowWords(pns, { byId, number, code, role }) {
   const other = (event) => (plain(event.actor_role_id) && event.actor_role_id !== NOBODY && event.actor_role_id !== current ? ` (${role(event.actor_role_id)})` : '');
   const name = (event) => {
     const s = plain(event.description || event.name);
-    return ['end event', 'start event', 'intermediate event'].includes(s) ? '' : text(s);
+    return /^(?:[a-z]+ )?(?:start|intermediate|end) event$/.test(s) ? '' : text(s);
   };
 
   // ── Decisions: a question that no step claims goes to the step where it comes up ──
@@ -104,6 +104,8 @@ export function flowWords(pns, { byId, number, code, role }) {
     if (known(id)) return `step ${number(id)}, ${text(byId.get(id).description || id)}`;
     const event = events.get(id);
     if (event) return `${name(event) ? `"${name(event)}"` : code(id)}${other(event)}`;
+    const boundary = exceptions.find((e) => e.id === id && known(e.attached_to));
+    if (boundary) return `"${name(boundary) || code(id)}" on step ${number(boundary.attached_to)}`;
     return pool(id) ? text(pool(id).role_name || id) : code(id);
   };
   /** Who gets a message from here, or nothing. */
@@ -117,7 +119,7 @@ export function flowWords(pns, { byId, number, code, role }) {
   /** One arrow. A label on an arrow that leaves a step is a condition. On a parallel gateway it is only a name. */
   const along = (f, seen) => {
     const way = follow(f.to, seen);
-    if (gates.has(f.from) || f.kind === 'sequence') return way;
+    if (gates.has(f.from) || f.kind === 'sequence' || (!known(f.from) && from(f.from).length === 1)) return way;
     return f.kind === 'default' ? `otherwise${plain(f.label) ? ` ("${text(f.label)}")` : ''}: ${way}` : plain(f.label) ? `if "${text(f.label)}": ${way}` : way;
   };
   const out = (id, seen) => {
@@ -144,25 +146,43 @@ export function flowWords(pns, { byId, number, code, role }) {
     return next && `step ${number(whole.id)} is done${next}`;
   };
 
+  /** The exception that catches a problem, and the step it is on. A catcher without a name catches every one. */
+  const catches = (event) => {
+    const called = (e) => (/ event on /.test(plain(e.description)) ? '' : name(e).toLowerCase());
+    const tried = new Set();
+    for (let at = event.part_of; known(at) && !tried.has(at); at = byId.get(at).part_of) {
+      tried.add(at);
+      const here = exceptions.filter((e) => e.attached_to === at && e.trigger === event.trigger);
+      const same = here.filter((e) => name(event) && called(e) === name(event).toLowerCase());
+      const fits = same.length ? same : here.filter((e) => !name(event) || !called(e));
+      if (fits.length) return { at, by: fits.length === 1 && fits[0] };
+    }
+    return undefined;
+  };
+  const leaves = (e, seen) => (from(e.id).length ? out(e.id, seen) : plain(e.handling) ? text(e.handling) : UNKNOWN);
+
   /** A problem leaves the step by the exception that catches it, there or further out. */
   const caught = (event, label, seen) => {
     const own = exceptions.find((e) => e.id === event.id);
     if (plain(own?.handling)) return `step ${number(event.part_of)} stops${label}: ${text(own.handling)}`;
-    const tried = new Set();
-    for (let at = event.part_of; known(at) && !tried.has(at); at = byId.get(at).part_of) {
-      tried.add(at);
-      const fits = exceptions.filter((e) => e.attached_to === at && e.trigger === event.trigger);
-      const same = fits.filter((e) => plain(e.description).toLowerCase() === plain(event.description).toLowerCase());
-      const catcher = fits.length > 1 ? same.length === 1 && same[0] : fits[0];
-      if (catcher === false) return `step ${number(at)} stops${label}. Which of its exceptions applies is ${UNKNOWN}`;
-      if (catcher?.interrupting === false) return `this path ends${label}. The rest of step ${number(at)} goes on. At the same time: ${from(catcher.id).length ? out(catcher.id, seen) : text(catcher.handling) || UNKNOWN}`;
-      if (catcher) return `step ${number(at)} stops${label}, then ${from(catcher.id).length ? out(catcher.id, seen) : plain(catcher.handling) ? text(catcher.handling) : UNKNOWN}`;
-    }
-    return `step ${number(event.part_of)} stops${label}. What to do then is ${UNKNOWN}`;
+    const { at, by } = catches(event) ?? {};
+    if (!at) return `step ${number(event.part_of)} stops${label}. What to do then is ${UNKNOWN}`;
+    if (!by) return `step ${number(at)} stops${label}. Which of its exceptions applies is ${UNKNOWN}`;
+    return by.interrupting === false
+      ? `this path ends${label}. The rest of step ${number(at)} goes on. At the same time: ${leaves(by, seen)}`
+      : `step ${number(at)} stops${label}, then ${leaves(by, seen)}`;
   };
+
+  /** The steps that undo others in the same part of the process. */
+  const inside = (id, whole, tried = []) => !plain(whole) || (known(id) && !tried.includes(id) && (byId.get(id).part_of === whole || inside(byId.get(id).part_of, whole, [...tried, id])));
+  const undoing = (event) => exceptions.filter((e) => e.trigger === 'compensation' && inside(e.attached_to, event.part_of)).flatMap((e) => {
+    const undo = (all ?? []).find((f) => f.kind === 'association' && f.from === e.id && known(f.to));
+    return undo ? [`if step ${number(e.attached_to)} was done, do step ${number(undo.to)}, ${text(byId.get(undo.to).description || undo.to)}`] : [];
+  }).join('; ');
 
   const finish = (event, seen) => {
     const label = `${name(event) ? ` (${name(event)})` : ''}`;
+    if (event.trigger === 'compensation' && undoing(event)) return `undo what was done: ${undoing(event)}. Then ${finish({ ...event, trigger: null }, seen)}`;
     const whole = byId.get(event.part_of);
     if (whole && PROBLEMS.includes(event.trigger)) return caught(event, label, seen) + sent(event.id);
     const at = messages.length ? 'this side of the process ends' : 'the process ends';
@@ -179,6 +199,13 @@ export function flowWords(pns, { byId, number, code, role }) {
     const past = [...seen, id];
     const event = events.get(id);
     if (event?.behavior === 'ends' || event?.type === 'end') return finish(event, past);
+    if (event?.behavior === 'emits' && PROBLEMS.includes(event.trigger)) {
+      const { at, by } = catches(event) ?? {};
+      if (at && by?.interrupting !== false) return caught(event, name(event) ? ` (${name(event)})` : '', past);
+      if (by) return `do all of these, side by side: ${leaves(by, past)}; ${out(id, past)}`;
+    }
+    const undo = event?.trigger === 'compensation' && undoing(event);
+    if (undo) return `undo what was done${name(event) ? ` (${name(event)})` : ''}${other(event)}: ${undo}. Then ${out(id, past)}`;
     if (event) return `${event.behavior === 'emits' ? 'do this' : 'wait for this'}: ${name(event) || code(id)}${other(event)}${sent(id)}. Then ${out(id, past)}`;
     const wait = !joins(id) ? '' : `wait until ${typeOf(id) === 'inclusive' ? 'every path that was started' : 'the work side by side'} is done, then `;
     if (gates.has(id)) return typeOf(id) === 'complex' ? UNKNOWN : wait + out(id, past);
@@ -205,7 +232,7 @@ export function flowWords(pns, { byId, number, code, role }) {
       && plain(o.label) === plain(events.get(o.next_step).description) ? out(o.next_step, [o.next_step]) : leadsTo(o)), byId.get(d.activity_id)?.actor_role_id),
     /** What comes after a step, apart from its own decisions. Empty where the next step listed is meant. */
     then: (act) => fresh(() => {
-      const own = decisions.filter((d) => d.activity_id === act.id && !d.extra);
+      const own = decisions.filter((d) => d.activity_id === act.id && !d.extra && list(d.outcomes).length);
       if (own.length) {
         const rest = from(act.id).filter((f) => !own.some((d) => d.id === f.to));
         return own.some((d) => into(d.id).some((f) => f.from === act.id)) && rest.length

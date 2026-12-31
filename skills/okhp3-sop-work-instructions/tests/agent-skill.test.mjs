@@ -292,7 +292,7 @@ test('an error goes to the exception with its name, and one that lets the step g
   const parts = { steps: [{ id: 'sp' }, { id: 'pay', part_of: 'sp' }, { id: 'x' }, { id: 'y' }], flows: ['pay bad', 'c1 x', 'c2 y'], events: [['bad', 'ends', 'Refused', { part_of: 'sp', trigger: 'error' }]] };
   const on = (id, description, interrupting = true) => ({ id, description, trigger: 'error', attached_to: 'sp', interrupting });
   assert.match(drawn({ ...parts, exceptions: [on('c1', 'Out of stock'), on('c2', 'Refused')] }).step('pay'), /step 1 stops \(Refused\), then go to step 3, y\./);
-  assert.match(drawn({ ...parts, exceptions: [on('c1', 'One'), on('c2', 'Two')] }).step('pay'), /Which of its exceptions applies is not recorded\. Stop and ask\./);
+  assert.match(drawn({ ...parts, exceptions: [on('c1', ''), on('c2', '')] }).step('pay'), /Which of its exceptions applies is not recorded\. Stop and ask\./);
   assert.match(drawn({ ...parts, exceptions: [on('c1', 'Refused', false)] }).step('pay'), /this path ends \(Refused\)\. The rest of step 1 goes on\. At the same time: go to step 2, x\./);
 });
 
@@ -329,4 +329,27 @@ test('a step to undo another one is named, and says to go back', () => {
     exceptions: [{ id: 'undo', description: 'Take it back', trigger: 'compensation', attached_to: 'pay', interrupting: true }] });
   assert.match(step('pay'), /Take it back\. To undo this step, go to step 2, refund\./);
   assert.match(step('refund'), /the undoing is done\. Go on from where it was asked for\./);
+});
+
+test('an error with another name is not caught, and an escalation on the way stops the step that catches it', () => {
+  const parts = { steps: [{ id: 'sp' }, { id: 'in', part_of: 'sp' }, { id: 'pay', part_of: 'in' }, { id: 'x' }, { id: 'y' }] };
+  const on = (id, attached_to, description, trigger = 'error') => ({ id, description, trigger, attached_to, interrupting: true });
+  const bad = (behavior, trigger) => [['bad', behavior, 'Expired', { part_of: 'in', trigger }]];
+  const missing = on('c1', 'in', 'Papers missing');
+  assert.match(drawn({ ...parts, flows: ['pay bad', 'c1 x', 'c2 y'], events: bad('ends', 'error'), exceptions: [missing, on('c2', 'sp', 'Expired')] }).step('pay'), /step 1 stops \(Expired\), then go to step 3, y\./);
+  assert.match(drawn({ ...parts, flows: ['pay bad', 'c1 x'], events: bad('ends', 'error'), exceptions: [missing] }).step('pay'), /What to do then is not recorded\. Stop and ask\./);
+  assert.match(drawn({ ...parts, flows: ['pay bad', 'c1 x'], events: bad('ends', 'error'), exceptions: [on('c1', 'in', 'error event on in')] }).step('pay'), /step 1\.1 stops \(Expired\), then go to step 2, x\./);
+  assert.match(drawn({ ...parts, flows: ['pay bad', 'bad y', 'c1 x'], events: bad('emits', 'escalation'), exceptions: [on('c1', 'sp', 'Expired', 'escalation')] }).step('pay'), /Then:\*\* step 1 stops \(Expired\), then go to step 2, x\./);
+});
+
+test('an end that undoes the work names the steps that undo it', () => {
+  const { step } = drawn({ steps: [{ id: 'book' }, { id: 'pay' }, { id: 'cancel' }], flows: ['book pay', 'pay e', 'undo cancel association'],
+    events: [['e', 'ends', 'Trip cancelled', { trigger: 'compensation' }]], exceptions: [{ id: 'undo', trigger: 'compensation', attached_to: 'book', interrupting: true }] });
+  assert.match(step('pay'), /undo what was done: if step 1 was done, do step 3, cancel\. Then the process ends \(Trip cancelled\)\./);
+});
+
+test('a wait stands before the decision that comes after it', () => {
+  const g = { id: 'g', activity_id: null, description: 'Paid?', outcomes: [{ label: 'no', next_activity: 'b' }] };
+  const { step } = drawn({ steps: [{ id: 'a' }, { id: 'b' }], decisions: [g], flows: ['a t', 't g', 'g b'], events: [['t', 'waits_for', '14 days']] });
+  assert.match(step('a'), /Then:\*\* wait for this: 14 days\. Then answer "Paid\?"[^]*\*\*Decide\*\* \(`g`\)/);
 });

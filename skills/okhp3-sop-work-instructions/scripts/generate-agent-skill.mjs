@@ -217,10 +217,13 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
     if (flow.sends(act.id)) lines.push(`- **Sends:** ${flow.sends(act.id)}.`);
     // Questions that come up inside a step are answered before the one that follows it.
     const own = decisions.of(act.id).sort((a, b) => Number(!!b.inside) - Number(!!a.inside));
-    lines.push(...own.flatMap((d) => decide(act, d)), ...rules.of(act.id).map(rule), ...checks.of(act.id).map(check), ...exceptions.of(act.id).map(exception));
+    // One that comes after a wait or another event stands after the line that says so.
+    const later = own.filter((d) => d.extra && !d.inside);
+    lines.push(...own.filter((d) => !later.includes(d)).flatMap((d) => decide(act, d)), ...rules.of(act.id).map(rule), ...checks.of(act.id).map(check), ...exceptions.of(act.id).map(exception));
     if (plain(act.postconditions)) lines.push(`- **Done when:** ${sentence(act.postconditions)}`);
     const next = then(act);
     if (next) lines.push(`- **Then:** ${next}`);
+    lines.push(...later.flatMap((d) => decide(act, d)));
   }
   const targets = list(pns.kpis).filter((k) => plain(k?.target)).map((k) => `- **Target${plain(k.id) ? `** (${code(k.id)})` : '**'}: ${text(k.name || k.id)}: ${sentence(k.target)}`);
   const risks = [pns.process_box?.risks].flat().map((x) => plain(typeof x === 'object' ? x?.description ?? x?.name : x)).filter(Boolean).map((x) => `- **Risk:** ${sentence(x)}`);
