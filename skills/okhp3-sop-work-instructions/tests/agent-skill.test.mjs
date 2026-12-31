@@ -293,7 +293,7 @@ test('an error goes to the exception with its name, and one that lets the step g
   const on = (id, description, interrupting = true) => ({ id, description, trigger: 'error', attached_to: 'sp', interrupting });
   assert.match(drawn({ ...parts, exceptions: [on('c1', 'Out of stock'), on('c2', 'Refused')] }).step('pay'), /step 1 stops \(Refused\), then go to step 3, y\./);
   assert.match(drawn({ ...parts, exceptions: [on('c1', ''), on('c2', '')] }).step('pay'), /Which of its exceptions applies is not recorded\. Stop and ask\./);
-  assert.match(drawn({ ...parts, exceptions: [on('c1', 'Refused', false)] }).step('pay'), /this path ends \(Refused\)\. The rest of step 1 goes on\. At the same time: go to step 2, x\./);
+  assert.match(drawn({ ...parts, exceptions: [on('c1', 'Refused', false)] }).step('pay'), /this path ends \(Refused\)\. Step 1 is not stopped\. At the same time: go to step 2, x\. When any other work in step 1 is done too, step 1 is done\./);
 });
 
 test('conditions, awaited events and the role of an event are never dropped', () => {
@@ -352,4 +352,12 @@ test('a wait stands before the decision that comes after it', () => {
   const g = { id: 'g', activity_id: null, description: 'Paid?', outcomes: [{ label: 'no', next_activity: 'b' }] };
   const { step } = drawn({ steps: [{ id: 'a' }, { id: 'b' }], decisions: [g], flows: ['a t', 't g', 'g b'], events: [['t', 'waits_for', '14 days']] });
   assert.match(step('a'), /Then:\*\* wait for this: 14 days\. Then answer "Paid\?"[^]*\*\*Decide\*\* \(`g`\)/);
+});
+
+test('an escalation that does not stop the step still lets the process go on, and a cancel end undoes the work', () => {
+  const steps = [{ id: 'sp' }, { id: 'do', part_of: 'sp' }, { id: 'take back', part_of: 'sp' }, { id: 'pay' }, { id: 'log' }].map((x) => ({ ...x, id: x.id.replace(' ', '-') }));
+  const at = (trigger, interrupting) => ({ steps, flows: ['do out', 'c log', 'sp pay', 'undo take-back association'], events: [['out', 'ends', 'Large', { part_of: 'sp', trigger }]],
+    exceptions: [{ id: 'c', description: 'Large', trigger, attached_to: 'sp', interrupting }, { id: 'undo', trigger: 'compensation', attached_to: 'do', interrupting: true }] });
+  assert.match(drawn(at('escalation', false)).step('do'), /At the same time: go to step 3, log\. When any other work in step 1 is done too, step 1 is done, then go to step 2, pay\./);
+  assert.match(drawn(at('cancel', true)).step('do'), /step 1 stops \(Large\)\. Undo what was done: if step 1\.1 was done, do step 1\.2, take-back\. Then go to step 3, log\./);
 });

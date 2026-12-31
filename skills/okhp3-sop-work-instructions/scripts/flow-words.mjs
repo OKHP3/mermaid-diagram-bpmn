@@ -159,6 +159,8 @@ export function flowWords(pns, { byId, number, code, role }) {
     }
     return undefined;
   };
+  /** The words for a step that is made up of others, when all of it is done. */
+  const complete = (whole, seen) => (plain(whole.repeats) ? `step ${number(whole.id)} is done once. Repeat it, or go on from there` : `step ${number(whole.id)} is done${after(whole, seen)}`);
   const leaves = (e, seen) => (from(e.id).length ? out(e.id, seen) : plain(e.handling) ? text(e.handling) : UNKNOWN);
 
   /** A problem leaves the step by the exception that catches it, there or further out. */
@@ -168,9 +170,14 @@ export function flowWords(pns, { byId, number, code, role }) {
     const { at, by } = catches(event) ?? {};
     if (!at) return `step ${number(event.part_of)} stops${label}. What to do then is ${UNKNOWN}`;
     if (!by) return `step ${number(at)} stops${label}. Which of its exceptions applies is ${UNKNOWN}`;
-    return by.interrupting === false
-      ? `this path ends${label}. The rest of step ${number(at)} goes on. At the same time: ${leaves(by, seen)}`
-      : `step ${number(at)} stops${label}, then ${leaves(by, seen)}`;
+    if (by.interrupting === false) {
+      // The end is still an end: when nothing else is left inside, the step is done as usual.
+      const whole = byId.get(event.part_of);
+      return `this path ends${label}. Step ${number(at)} is not stopped. At the same time: ${leaves(by, seen)}. When any other work in step ${number(whole.id)} is done too, ${complete(whole, seen)}`;
+    }
+    // A cancel end also takes back what was finished inside the step.
+    const undo = event.trigger === 'cancel' ? undoing({ part_of: at }) : '';
+    return `step ${number(at)} stops${label}${undo ? `. Undo what was done: ${undo}. Then` : ', then'} ${leaves(by, seen)}`;
   };
 
   /** The steps that undo others in the same part of the process. */
@@ -202,7 +209,7 @@ export function flowWords(pns, { byId, number, code, role }) {
     if (event?.behavior === 'emits' && PROBLEMS.includes(event.trigger)) {
       const { at, by } = catches(event) ?? {};
       if (at && by?.interrupting !== false) return caught(event, name(event) ? ` (${name(event)})` : '', past);
-      if (by) return `do all of these, side by side: ${leaves(by, past)}; ${out(id, past)}`;
+      if (by) return `do all of these, side by side${name(event) ? ` (${name(event)})` : ''}: ${leaves(by, past)}; ${out(id, past)}`;
     }
     const undo = event?.trigger === 'compensation' && undoing(event);
     if (undo) return `undo what was done${name(event) ? ` (${name(event)})` : ''}${other(event)}: ${undo}. Then ${out(id, past)}`;
