@@ -347,7 +347,9 @@ export function writeSteps(full: BpmnDb, options: FoldOptions = {}): WrittenStep
       const tail = closed(label ? `: ${label}` : '');
       if (type === 'compensation') {
         const undo = undoing(node);
-        return [say`If ${host} has to be undone${undo === undefined ? tail : [label ? ` (${label}), do ` : ', do ', ...step(undo), '.']}`];
+        const link = besides(node.id).find(flow => flow.kind === 'association' && (flow.source === undo || flow.target === undo));
+        const when = flat(link?.label);
+        return [say`If ${host} has to be undone${undo === undefined ? tail : [label ? ` (${label}), do ` : ', do ', ...step(undo), closed(when ? ` (${when})` : '')]}`];
       }
       return [say`If ${happens} during ${host}${tail}`, sentence(say`${host} ${node.nonInterrupting ? 'goes on' : 'stops'}`)];
     }
@@ -383,7 +385,7 @@ export function writeSteps(full: BpmnDb, options: FoldOptions = {}): WrittenStep
 
   const attached = new Set<string>();
   /** Messages to and from a step, and the notes and data beside it. */
-  const beside = (node: BpmnNode): StepPart[][] => besides(node.id).map(flow => {
+  const beside = (node: BpmnNode): StepPart[][] => besides(node.id).map((flow, i, all) => {
     const sends = flow.source === node.id;
     const id = sends ? flow.target : flow.source;
     const other = nodes.get(id);
@@ -396,7 +398,8 @@ export function writeSteps(full: BpmnDb, options: FoldOptions = {}): WrittenStep
     if (!other) return [];
     const said = label ? ` (${label})` : '';
     // What undoes a step is said at the step and at its event.
-    if (!isThing(other)) return undoing(node) === id || undoing(other) === node.id ? [] : say`Goes with ${step(id)}${closed(said)}`;
+    const same = ({ source, target, kind, label: text }: BpmnFlow) => kind === flow.kind && flat(text) === label && [source, target].includes(id) && [source, target].includes(node.id);
+    if (!isThing(other)) return undoing(node) === id || undoing(other) === node.id || all.findIndex(same) < i ? [] : say`Goes with ${step(id)}${closed(said)}`;
     attached.add(id);
     const name = flat(other.label) || id;
     if (other.kind === 'note') return [named('Note', `${name}${said}`)];
@@ -404,10 +407,13 @@ export function writeSteps(full: BpmnDb, options: FoldOptions = {}): WrittenStep
   });
 
   let heading: string | undefined;
+  let inPool = false;
   const write = (parent: string | undefined): Step[] => listOf(parent).map((node, i, list) => {
     const role = roleOf(node);
     // Without a heading of its own, a step outside every role would read as work of the one before it.
-    const under = role ?? (heading === undefined ? undefined : pools.get(node.poolId ?? '') ?? 'No role');
+    const pool = pools.get(node.poolId ?? '');
+    const under = role ?? (heading !== undefined || (!pool && inPool) ? pool ?? 'No role' : undefined);
+    inPool ||= pool !== undefined;
     const changed = under !== undefined && under !== heading;
     heading = under;
     const next = list[i + 1];

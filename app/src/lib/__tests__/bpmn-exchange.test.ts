@@ -265,6 +265,36 @@ describe('a file for another BPMN tool', () => {
     expect(db.getNodes().find(({ id }) => id === 'i')?.label).toBeFalsy();
   });
 
+  it('keeps the name of a link event that another one shares, also when it is the id of one', () => {
+    const { db } = parseSource(back('process-map\nstart s\nthrow:link i\ns --> i\nintermediate:link j "i"\nend e\nj --> e\n').text);
+    expect(['i', 'j'].map(own => db.getNodes().find(({ id }) => id === own)?.label)).toEqual(['i', 'i']);
+  });
+
+  it('keeps the title and description beside a called process, and only a description that Mermaid can read out', () => {
+    const said = (words: string, called = '') => importBpmn(wrap(`<process id="P" name="Sales"><documentation>${words}</documentation><task id="a" name="A"/>${called}</process>
+      ${called && '<process id="Q" name="Pay"><task id="b" name="B"/></process>'}`), { ids: 'keep' });
+    const call = said('How we sell', '<callActivity id="c" name="Pay" calledElement="Q"/>');
+    expect(call.text).toContain('accTitle: Sales\naccDescr: How we sell\n');
+    expect(call.report.losses.map(({ code }) => code)).toEqual([]);
+    for (const words of ['&lt;b&gt;How&lt;/b&gt; we sell', 'word '.repeat(500)]) {
+      const { text, report } = said(words);
+      expect(text).not.toContain('accDescr');
+      expect(report.documentation).toHaveLength(1);
+    }
+    expect(said('for x &lt; 5 and y &gt; 3').text).toContain('accDescr: for x');
+  });
+
+  it('reports a link that no drawing shows when both ends are drawn together', () => {
+    const shape = (id: string, x: number) => `<d:BPMNShape bpmnElement="${id}"><b:Bounds x="${x}" y="0" width="80" height="60"/></d:BPMNShape>`;
+    const plane = (id: string, shapes: string) => `<d:BPMNDiagram xmlns:d="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:b="http://www.omg.org/spec/DD/20100524/DC"><d:BPMNPlane bpmnElement="${id}">${shapes}</d:BPMNPlane></d:BPMNDiagram>`;
+    const file = (inner: string) => importBpmn(wrap(`<process id="P"><subProcess id="s" name="S"><task id="b" name="B"/></subProcess><textAnnotation id="n"><text>Note</text></textAnnotation>
+      <association id="x" sourceRef="n" targetRef="b"/></process>${plane('P', shape('s', 0) + shape('n', 200))}${plane('s', inner)}`), { ids: 'keep' });
+    expect(file(shape('b', 0)).text).toContain('n --- b');
+    const together = file(shape('b', 0) + shape('n', 200));
+    expect(together.text).not.toContain('n --- b');
+    expect(together.report.losses.map(({ code }) => code)).not.toEqual(['positions']);
+  });
+
   it('says that a second title is left out, and that data of a sub-process moves', () => {
     const { report } = exportBpmn('process-map\ntitle One\naccTitle: Two\nsubprocess a "A" {\n  data:input d "D"\n  task b "B"\n  d ..> b\n}\n');
     expect(report.notes.map(({ code, ids }) => [code, ids])).toEqual([['second-title', ['accTitle']], ['process-data', ['d']]]);

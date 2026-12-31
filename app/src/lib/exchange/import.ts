@@ -451,6 +451,10 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     return !!a && !!b && ![...a].some(plane => b.has(plane));
   };
 
+  const linkNames = new Map<string, number>();
+  for (const el of parentOf.keys())
+    if (el.name === 'linkEventDefinition') linkNames.set(nameOf(el), (linkNames.get(nameOf(el)) ?? 0) + 1);
+
   // ── Reading a process ───────────────────────────────────────────────────────
 
   const nodes = new Map<string, Node>();
@@ -567,8 +571,8 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
           ...base(item),
           word: eventWord(item, place),
           prefix: { start: 's', intermediate: 'i', throw: 'i', boundary: 'b', end: 'e' }[place],
-          // A link needs a name in BPMN. Its own id stands in for one that nobody wrote.
-          label: label || (link && nameOf(link) !== item.attrs.get('id') ? nameOf(link) : ''),
+          // A link needs a name in BPMN. Its own id stands in for one that nobody wrote, and pairs it with nothing.
+          label: label || (link && (nameOf(link) !== item.attrs.get('id') || linkNames.get(nameOf(link))! > 1) ? nameOf(link) : ''),
         });
         if (place === 'boundary') {
           node.hostRef = attr(item, 'attachedToRef') ?? '';
@@ -1372,19 +1376,27 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     flowLines(block).forEach(text => put(depth, text));
   }
 
-  const only = processes.length === 1 && !participants.length ? nameOf(processes[0]) : '';
+  /** The processes that no call opens. A called one is written inside its call. */
+  const main = loose.map(({ el }) => el);
+  const only = main.length === 1 && !participants.length ? nameOf(main[0]) : '';
   const title = (collaborations.length === 1 && nameOf(collaborations[0])) || only || nameOf(root);
-  if (only) keepName(processes[0], title);
+  if (only) keepName(main[0], title);
   if (title) lines.push(`accTitle: ${quote(title).slice(1, -1).replace(/\\n/g, ' ')}`);
   // What the file says of the whole diagram. Every other description is in the report.
-  const whole = collaborations.length === 1 ? collaborations[0] : !collaborations.length && processes.length === 1 ? processes[0] : undefined;
+  const whole = collaborations.length === 1 ? collaborations[0] : !collaborations.length && main.length === 1 ? main[0] : undefined;
   const about = whole && kids(whole, 'documentation').length === 1 ? kids(whole, 'documentation')[0] : undefined;
-  if (about && !hasPicture(about)) {
-    const said = allText(about)
+  const words = about ? allText(about) : '';
+  // Tags written as text would be read out, and Mermaid draws no text of more than 50,000 characters.
+  if (about && !hasPicture(about) && words.length <= 2000 && !/<\/?[a-z][^>]*>/i.test(words)) {
+    const said = words
       .split('\n')
       .map(line => quote(line).slice(1, -1).replace(/\}/g, '#125;'))
       .filter(Boolean);
-    if (said.length) use(about);
+    const read = (el: XmlElement) => {
+      use(el);
+      el.children.forEach(read);
+    };
+    if (said.length) read(about);
     if (said.length === 1) lines.push(`accDescr: ${said[0]}`);
     else if (said.length) lines.push('accDescr {', ...said.map(line => `  ${line}`), '}');
   }

@@ -209,6 +209,17 @@ describe('wording', () => {
     expect(lanes.match(/^\s*(Clerk|No role):$/gm)?.map(line => line.trim())).toEqual(['Clerk:', 'No role:']);
   });
 
+  it('names work outside a pool also when the pool has the name of the title, and says a repeated link once', () => {
+    const pool = stepsText(bpmnSteps('process-map\naccTitle: Shop\npool shop "Shop" {\n  start s "Go"\n  task t "Take order"\n  s --> t\n}\ntask u "Audit"'));
+    expect(pool).toContain('No role:\n3. Audit.');
+    const twice = stepsText(bpmnSteps('process-map\ntask a "A"\ntask b "B"\na --- b\nb --- a\na --- b: "x"'));
+    expect(twice.match(/Goes with step 2\./g)).toHaveLength(1);
+    expect(twice).toContain('Goes with step 2 (x).');
+    const undo = stepsText(bpmnSteps('process-map\ntask a "Pay"\nboundary:compensation c on a\ntask b "Refund" compensation\nc ..> b: "if paid"'));
+    expect(undo).toContain('do step 3 (if paid).');
+    expect(undo).not.toContain('Goes with');
+  });
+
   it('keeps the label of a link to a note, to data or to another step', () => {
     const said = stepsText(bpmnSteps('process-map\ntask t "Sign"\ntask u "Send"\ndata d "Contract"\nnote n "Two managers"\nt --> u\nt ..> d: "two copies"\nn --- u: "only in the EU"\nt --- u: "same room"'));
     for (const part of ['Produces Contract (two copies).', 'Note: Two managers (only in the EU).', 'Goes with step 2 (same room).', 'Goes with step 1 (same room).']) expect(said).toContain(part);

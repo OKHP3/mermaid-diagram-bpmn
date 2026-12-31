@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: 4673b8f1d1badecec585787c48255aba536ec42781a316c61c960bb90979c2c8
- * code:    c0b4a148d826447fb8248a2d0a6a2f99d99756db35dde2885fd21f7b6b15ae70
+ * sources: 0cd96fabb141cb390b3c3a18d944083a4752af892cd6ddc6eba53caa22456f5e
+ * code:    3796191596a93c3e81b4bab931b9b89f93212d5dd377d76119a2266843dda840
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -5925,6 +5925,8 @@ function importBpmn(source, options = {}) {
 		const [a, b] = [from, to].map((ref) => drawnIn.get(find(ref)?.attrs.get("id") ?? ""));
 		return !!a && !!b && ![...a].some((plane) => b.has(plane));
 	};
+	const linkNames = /* @__PURE__ */ new Map();
+	for (const el of parentOf.keys()) if (el.name === "linkEventDefinition") linkNames.set(nameOf(el), (linkNames.get(nameOf(el)) ?? 0) + 1);
 	const nodes = /* @__PURE__ */ new Map();
 	const allNodes = [];
 	const remember = (node) => {
@@ -6027,7 +6029,7 @@ function importBpmn(source, options = {}) {
 						boundary: "b",
 						end: "e"
 					}[place],
-					label: label || (link && nameOf(link) !== item.attrs.get("id") ? nameOf(link) : "")
+					label: label || (link && (nameOf(link) !== item.attrs.get("id") || linkNames.get(nameOf(link)) > 1) ? nameOf(link) : "")
 				});
 				if (place === "boundary") {
 					node.hostRef = attr(item, "attachedToRef") ?? "";
@@ -6633,15 +6635,22 @@ function importBpmn(source, options = {}) {
 		writeNodes(block.nodes.filter((node) => !node.lane), depth);
 		flowLines(block).forEach((text) => put(depth, text));
 	}
-	const only = processes.length === 1 && !participants.length ? nameOf(processes[0]) : "";
+	/** The processes that no call opens. A called one is written inside its call. */
+	const main = loose.map(({ el }) => el);
+	const only = main.length === 1 && !participants.length ? nameOf(main[0]) : "";
 	const title = collaborations.length === 1 && nameOf(collaborations[0]) || only || nameOf(root);
-	if (only) keepName(processes[0], title);
+	if (only) keepName(main[0], title);
 	if (title) lines.push("accTitle: ".concat(quote(title).slice(1, -1).replace(/\\n/g, " ")));
-	const whole = collaborations.length === 1 ? collaborations[0] : !collaborations.length && processes.length === 1 ? processes[0] : void 0;
+	const whole = collaborations.length === 1 ? collaborations[0] : !collaborations.length && main.length === 1 ? main[0] : void 0;
 	const about = whole && kids(whole, "documentation").length === 1 ? kids(whole, "documentation")[0] : void 0;
-	if (about && !hasPicture(about)) {
-		const said = allText(about).split("\n").map((line) => quote(line).slice(1, -1).replace(/\}/g, "#125;")).filter(Boolean);
-		if (said.length) use(about);
+	const words = about ? allText(about) : "";
+	if (about && !hasPicture(about) && words.length <= 2e3 && !/<\/?[a-z][^>]*>/i.test(words)) {
+		const said = words.split("\n").map((line) => quote(line).slice(1, -1).replace(/\}/g, "#125;")).filter(Boolean);
+		const read = (el) => {
+			use(el);
+			el.children.forEach(read);
+		};
+		if (said.length) read(about);
 		if (said.length === 1) lines.push("accDescr: ".concat(said[0]));
 		else if (said.length) lines.push("accDescr {", ...said.map((line) => "  ".concat(line)), "}");
 	}

@@ -29,16 +29,19 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **Opening and saving BPMN 2.0 files loses less, and reports the rest.**
   - A group in a sub-process no longer takes in the sub-process and the steps beside it.
   - Every link of a note or data to the steps of one folded sub-process is kept. Only one of them was.
-  - The description of the whole diagram becomes `accDescr`.
+  - The description of the whole diagram becomes `accDescr`. One with HTML tags in its text, or with more than 2,000
+    characters, stays in the report.
   - An open sub-process with only empty lanes stays open, and a link event without a name gets none.
   - An export names notes and data that it draws in a lane or pool the text puts them outside, inputs and outputs that
     move out of a sub-process, and an `accTitle` that differs from the title.
   - The report no longer lists the categories of groups that were kept.
 - **The repair script no longer guesses.** `lane Credit Manager {` became a lane named "Manager", and a data link `...>`
-  could become a flow. It now quotes a name only when the word before it is clearly the id. It also finds the place of
+  could become a flow. It now quotes a name only when the word before it is used as an id elsewhere or looks
+  like `t1`. It also finds the place of
   the header after a byte order mark.
 - **The normalize script indents the contents of a `call` block.** The lines after it stood one level too far left.
-- **A drafted process record keeps apart what the diagram keeps apart.** Lanes with one name in two pools are two roles.
+- **A drafted process record keeps apart what the diagram keeps apart.** Lanes with one name in two pools are two roles,
+  such as "Manager (Shop)" and "Manager (Supplier)".
   A compensation event says what undoes the step. The type of a call and the link of an element are recorded.
 - **The numbered steps give work outside every role a heading of its own.** It read as work of the role before it. The label
   of a link to a note, to data or to another step is written too.

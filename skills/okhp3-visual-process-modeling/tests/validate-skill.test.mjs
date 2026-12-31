@@ -163,6 +163,15 @@ test('repair leaves a line alone when it can be read in two ways', async () => {
   for (const [line, expected] of quoted) assert.equal(repairBpmnBeta('process-map\n' + line).repaired, 'process-map\n' + expected);
 });
 
+test('repair quotes a name only behind an id, and a host only when it is there', async () => {
+  const { repairBpmnBeta } = await import('../scripts/repair-bpmn-beta.mjs');
+  const same = (source) => assert.equal(repairBpmnBeta(source).repaired, source);
+  same('process-map\ntask 3rd party review');
+  same('process-map\ntask t1\nboundary:timer b1 Two days on hold');
+  const link = 'process-map\ntask pay "Pay it"\nclick pay href "a.md"';
+  assert.equal(repairBpmnBeta(link.replace('"Pay it"', 'Pay it')).repaired, link);
+});
+
 test('repair keeps a data link that has three dots, and finds the place of the header', async () => {
   const { repairBpmnBeta } = await import('../scripts/repair-bpmn-beta.mjs');
   const flow = 'start s1\nintermediate:message m1 "Order arrives"\ndata d1 "Order"\nend e1\ns1 --> m1 --> e1\nm1 ...> d1';

@@ -102,13 +102,13 @@ export function reverseBpmnBeta(source, opts = {}) {
   const ordered = orderElements(nodes, flows);
   /** PNS id of a diagram element: the traced id when there is one. */
   const tracedBy = new Map();
-  for (const n of nodes) if (n.trace && !tracedBy.has(n.trace)) tracedBy.set(n.trace, n.id);
+  for (const n of nodes) if (n.trace && !tracedBy.has(n.trace) && (n.trace === n.id || !byId.has(n.trace))) tracedBy.set(n.trace, n.id);
   const ref = (id) => {
     const trace = byId.get(id)?.trace;
     return trace && tracedBy.get(trace) === id ? trace : id;
   };
   for (const n of nodes) {
-    if (n.trace && tracedBy.get(n.trace) !== n.id) warnings.push(`Line ${n.line}: "${n.trace}" already traces "${tracedBy.get(n.trace)}", so "${n.id}" keeps its own id.`);
+    if (n.trace && tracedBy.get(n.trace) !== n.id) warnings.push(`Line ${n.line}: "${n.trace}" ${tracedBy.has(n.trace) ? `already traces "${tracedBy.get(n.trace)}"` : 'is the id of another element'}, so "${n.id}" keeps its own id.`);
   }
   /** The page behind an element, as the author linked it. */
   const linkOf = (id) => {
@@ -153,7 +153,10 @@ export function reverseBpmnBeta(source, opts = {}) {
   const addRole = (name, poolId, extra = {}) => {
     const role_id = roleId(name, poolId);
     const pool = poolName(poolId);
-    if (!rolesById.has(role_id)) rolesById.set(role_id, { role_id, role_name: name, ...(pool && pool !== name ? { participant: pool } : {}), ...extra });
+    // Later skills find a role by its name too, so no two have the same.
+    const twice = lanes.some((l) => l.label === name && (l.poolId ?? byId.get(l.parentId)?.poolId) !== poolId);
+    const role_name = twice && pool ? `${name} (${pool})` : name;
+    if (!rolesById.has(role_id)) rolesById.set(role_id, { role_id, role_name, ...(pool && pool !== name ? { participant: pool } : {}), ...extra });
   };
   for (const pool of pools) {
     const own = nodes.filter((n) => n.poolId === pool.id);
@@ -324,7 +327,7 @@ export function reverseBpmnBeta(source, opts = {}) {
     const host = e.attachedTo;
     const undoes = host && e.subtype === 'compensation';
     const handlers = undoes ? flows.filter((f) => f.kind === 'association' && (f.source === e.id || f.target === e.id))
-      .map((f) => byId.get(f.source === e.id ? f.target : f.source)).filter((n) => n && ACTIVITY_KINDS.includes(n.kind)).map((n) => nameOf(n.id)) : [];
+      .map((f) => byId.get(f.source === e.id ? f.target : f.source)).filter((n) => n?.compensation).map((n) => nameOf(n.id)) : [];
     const handling = handlers.length ? `Undone by: ${handlers.join(', ')}` : after.length ? `Continues with: ${after.join(', ')}` : null;
     return {
       id: ref(e.id),
@@ -648,7 +651,7 @@ export function toMarkdown(pns) {
     ...seq.groups.map((g) => `- group "${g.name}": ${g.members.join(', ')}`),
   ]);
 
-  section('roles_and_raci', pns.roles_and_raci.roles.map((r) => `- ${r.role_id}: ${r.role_name}${r.participant ? ` (in ${r.participant})` : ''}${r.external ? ' (external; process not shown)' : ''}`));
+  section('roles_and_raci', pns.roles_and_raci.roles.map((r) => `- ${r.role_id}: ${r.role_name}${r.participant && !r.role_name.endsWith(`(${r.participant})`) ? ` (in ${r.participant})` : ''}${r.external ? ' (external; process not shown)' : ''}`));
 
   const linked = [...seq.activities, ...seq.events, ...pns.decision_points, ...seq.structural_gateways, ...pns.exception_paths].filter((e, i, all) => e.link && all.findIndex((o) => o.id === e.id) === i);
   if (linked.length) section('links', linked.map((e) => `- \`${e.id}\`: ${e.link.about ? `${e.link.about}: ` : ''}${e.link.href}`));

@@ -184,7 +184,7 @@ test('roles, compensation, call types, links and traces come through as drawn', 
     '%% pns:act-lost', 't1 --> t3 --> t4', 'b1 ..> t2', 'end e1 "Bell#127;"', 'click t3 href "pack.md" "How to pack"'].join('\n');
   const { pns, warnings } = reverseBpmnBeta(source, { date: '2026-01-01' });
   assert.deepEqual(pns.roles_and_raci.roles.map((r) => [r.role_id, r.role_name, r.participant]), [['role-team-c', 'Team C++', 'Shop'], ['role-shop-team-c', 'Team C#', 'Shop'],
-    ['role-manager', 'Manager', 'Shop'], ['role-supplier-manager', 'Manager', 'Supplier']]);
+    ['role-manager', 'Manager (Shop)', 'Shop'], ['role-supplier-manager', 'Manager (Supplier)', 'Supplier']]);
   const byName = Object.fromEntries(pns.activity_sequence.activities.map((a) => [a.description, a]));
   assert.deepEqual([byName.Charge.id, byName.Pack.id, byName.Pack.actor_role_id, byName.Approve.actor_role_id], ['act-9', 't3', 'role-shop-team-c', 'role-supplier-manager']);
   assert.equal(warnings.filter((w) => w.includes('already traces')).length, 1);
@@ -194,6 +194,14 @@ test('roles, compensation, call types, links and traces come through as drawn', 
   assert.ok(!JSON.stringify(pns).includes('act-lost'));
   assert.ok(toYaml(pns).includes('"Bell\\u007f"'));
   assert.match(toMarkdown(pns), /How to pack: pack\.md/);
+});
+
+test('a trace that is the id of another element is refused, and only a compensation step undoes', async () => {
+  const { reverseBpmnBeta } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/reverse-bpmn-beta.mjs')).href);
+  const { pns, warnings } = reverseBpmnBeta(['process-map', '%% pns:t2', 'task t1 "Pay"', 'task t2 "Ship"', 'boundary:compensation b1 "Undo" on t1', 'b1 ..> t2', 't1 --> t2'].join('\n'), { date: '2026-01-01' });
+  assert.deepEqual(pns.activity_sequence.activities.map((a) => a.id), ['t1', 't2']);
+  assert.equal(warnings.filter((w) => w.includes('is the id of another element')).length, 1);
+  assert.ok(!JSON.stringify(pns).includes('Undone by'));
 });
 
 test('package.json test script correct', () => {

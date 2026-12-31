@@ -29,10 +29,10 @@ have not already — this document assumes it.
 | Every flow (`-->`, `==>`, `~~>`, `---`, `..>`) | `activity_sequence.flows[]` with `kind` and `label` | Yes |
 | `data[:input\|output\|collection]`, `store` | `activity_sequence.data_objects[]`; `..>` fills activity `inputs`/`outputs`; `data:input`/`data:output` also appear in `process_box`; stores also in `systems_and_integrations[]` | Only what the author drew. |
 | `note`, `group` | `activity_sequence.annotations[]`, `activity_sequence.groups[]` | Yes |
-| `lane` | `roles_and_raci.roles[]`, `actor_role_id`, `raci_matrix[].responsible` | Who performs the task. Lanes with one name in two pools are two roles, and `participant` names the pool. |
+| `lane` | `roles_and_raci.roles[]`, `actor_role_id`, `raci_matrix[].responsible` | Who performs the task. Lanes with one name in two pools are two roles, such as "Manager (Shop)", and `participant` names the pool. |
 | `pool` | a role when activities sit in it without a lane, or an external role when it has no contents | |
 | (derived, not encoded) | `raci_matrix[].accountable` | **Inferred placeholder only**, flagged `accountable_confidence: "inferred_from_lane_placeholder"`. |
-| `%% pns:<id>` trace comment | that element's PNS `id` | Recovered when present; otherwise the diagram's own id is used. A second element with the same trace keeps its own id, with a warning. |
+| `%% pns:<id>` trace comment | that element's PNS `id` | Recovered when present; otherwise the diagram's own id is used. A second element with the same trace keeps its own id, with a warning, and so does one whose trace is the id of another element. |
 | `compensation` marker | `compensation: true` on the activity | Yes |
 | `click <id> href ...` | `link` with `href` and `about` on the element | Yes |
 
