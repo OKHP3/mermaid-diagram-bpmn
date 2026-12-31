@@ -69,7 +69,7 @@
       "query": "Deploy a regular Vite app to GitHub Pages only",
       "should_trigger": false,
       "triggered": false,
-      "rationale": "GitHub Pages appears, but the request is single-surface deployment with no competition/judging/Replit-Publish context. Description scopes GitHub Pages only as the dual-deploy half; mechanics belong to the vite-github-pages skill."
+      "rationale": "GitHub Pages appears, but the request is single-surface deployment with no competition/judging/Replit-Publish context. Description scopes GitHub Pages only as the dual-deploy half; mechanics belong to the repository's Pages workflow and AGENTS.md."
     },
     {
       "query": "Publish this internal app on Replit",

@@ -21,7 +21,7 @@
         { "id": 1, "text": "Response says to set base in vite.config.ts to /<repo-name>/ for GitHub Pages subdirectory routing." },
         { "id": 2, "text": "Response says to get the exact published Replit URL from the deployment skill rather than constructing or guessing it from the project name." },
         { "id": 3, "text": "Response gives the exact three-step sync discipline after a feature is merged: verify the GitHub Actions deployment completed successfully, publish on Replit when the change is significant, and update README.md when measured figures such as RTP, test count, or decision count changed." },
-        { "id": 4, "text": "Response explains the GitHub Actions deploy workflow triggers on every push to main, and references the okhp3-vite-github-pages skill for the full runbook." }
+        { "id": 4, "text": "Response explains the GitHub Actions deploy workflow triggers on every push to main, and points to the repository's Pages workflow and AGENTS.md." }
       ]
     },
     {
