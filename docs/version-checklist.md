@@ -171,7 +171,7 @@ Hardening before community exposure.
   _(2026-12-23: `app/docs/conformance.md`. It is a coverage table, not a conformance claim)_
 - [ ] Accessibility audit — WCAG 2.1 AA on all rendered SVG output
 - [x] Bundle size baseline documented (< 50 kB gzip target): the plugin build was under the target on 2026-12-23; `pnpm run plugin:build` prints the current sizes
-  _(2026-12-29: `index.cjs` and the script-tag file are 45 kB. `index.mjs`, which ships with its spaces and line breaks, is 51.9 kB and over the target)_
+  _(2026-12-29: `index.cjs` and the script-tag file are 45 kB. `index.mjs`, which ships with its spaces and line breaks, is 51.9 kB and over the target. 2026-12-31, for 0.4.1: `index.cjs` 48.9 kB, the script-tag file 50.2 kB and `index.mjs` 55.9 kB)_
 - [x] Dependency audit: no critical CVEs, license compatibility verified
   _(verified 2026-12-23: `pnpm audit` found no known vulnerabilities; the dependency and license gates in `pnpm run check:release-gates` passed)_
 - [ ] LLM benchmark prompts — identical prompts tested across ChatGPT, Claude, Gemini for bpmn-beta generation accuracy

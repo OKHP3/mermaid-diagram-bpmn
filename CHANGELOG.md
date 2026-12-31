@@ -13,9 +13,9 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [0.4.1] - 2026-12-31
 
-Needs Mermaid 13, like 0.4.0. The package has one change: outlines are drawn stronger where a theme keeps them faint.
-Diagrams read the same and keep their layout. The other entries are about the process skills, the site and this
-repository. Those are not in the npm package.
+Needs Mermaid 13, like 0.4.0. In the package, outlines are drawn stronger where a theme keeps them faint, the numbered
+steps are easier to follow, and the lazy entry writes text from the start. Diagrams keep their layout. The entries about
+the process skills, the site and this repository are not in the npm package.
 
 ### Fixed
 
@@ -31,9 +31,22 @@ repository. Those are not in the npm package.
 - **The inner ring of an intermediate event is easy to see on its fill.** Where the border is faint there, also one you
   set, the ring takes the color of the text in the box, or black or white where that is faint too. Without the ring the
   event would read as a start.
+- **The lazy entry writes text from the start.** `mermaid.render(id, text, { format: 'ascii' })` was refused until the page
+  had drawn a process map once.
+
+### Changed
+
+- **The numbered steps say how to read them.** A step that is silent about where to go leads to the next one, and the text
+  now says so at the top (`about` in the result of `bpmnSteps`). Messages are whole sentences: "Sends a message to
+  Supplier (step 8)", "Can get messages from Vendor (step 11 and step 12)". Work that undoes a step says that its path
+  ends, a jump without a landing says so, and a start named "Start" is told once.
+  A script that compares the text word for word has to be updated.
 
 ### Added to the process skills
 
+- **A swapped yes and no is caught.** The validation suite follows each answer of a decision in the process record
+  through the diagram. An answer that leads where another one should fails V9 and names the line. A set that passed
+  before can fail now. Whatever can't be compared is listed with the reason. `compare-answers.mjs` runs the check alone.
 - **An agent skill from a process record.** `generate-agent-skill.mjs` in `okhp3-sop-work-instructions` 0.5.0 writes a
   `SKILL.md` that an AI agent follows, for one role at a time, with a copy of the record beside it. It also reads a
   record made from a diagram. It refuses a record that is not validated, has a validation error or has a question open
@@ -42,6 +55,8 @@ repository. Those are not in the npm package.
 
 ### Fixed in the process skills
 
+- **The publication bundle sees every rejected approval.** An approval written on one line was missed, and a note that
+  only mentioned a rejection stopped the bundle. An approvals file that can't be read now stops it too.
 - **A record made from a diagram keeps repeat markers.** `loop`, `sequential` and `parallel` on an activity were dropped
   without a warning. `okhp3-bpmn-to-process-narrative` 0.2.6 writes them as `repeats`. It also names the role when a
   gateway sits in another lane than the step before it.

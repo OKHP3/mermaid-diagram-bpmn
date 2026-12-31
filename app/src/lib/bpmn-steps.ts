@@ -36,12 +36,16 @@ export interface Step {
 export interface WrittenSteps {
   title: string;
   description?: string;
+  /** How to read the steps, where one of them leads to the next without saying so. */
+  about?: string;
   steps: Step[];
   /** Notes, data and participants that belong to no step. */
   notes: string[];
 }
 
 // ── Phrases ───────────────────────────────────────────────────────────────────
+
+const HOW_TO_READ = "Read from top to bottom. When a step doesn't say where to go, go on to the next one.";
 
 /** After "If" and "Start, when". */
 const HAPPENS: Readonly<Record<string, string>> = {
@@ -72,7 +76,8 @@ const flat = (text: string | undefined) => printable((text ?? '').replace(/\\n|<
 const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 /** A sentence of its own. A label can end in a question mark. */
 const closed = (text: string) => (/[.?!:\u2026]$/.test(text) ? text : `${text}.`);
-const named = (lead: string, label: string) => closed(label ? `${lead}: ${label}` : lead);
+/** "End: Order paid." A start named "Start" says so once. */
+const named = (lead: string, label: string) => closed(!label ? lead : lead.toLowerCase() === label.toLowerCase() ? lead : `${lead}: ${label}`);
 
 type Said = StepPart | StepPart[];
 const say = (words: TemplateStringsArray, ...said: Said[]): StepPart[] => words
@@ -284,20 +289,23 @@ export function writeSteps(full: BpmnDb, options: FoldOptions = {}): WrittenStep
   /** The steps inside a step come below it, so what follows them is said to come later. */
   const afterInside = (node: BpmnNode, then: StepPart[]): StepPart[] => (node.expanded && listOf(node.id).length ? say`after that, ${then}` : then);
 
+  let silent = false;
   /** Where the work goes after a step. Nothing is said when it is the next line. */
   function onward(node: BpmnNode, next: BpmnNode | undefined): StepPart[][] {
     const flows = outs(node.id);
     if (!flows.length) {
       const land = landing(node);
       if (land !== undefined) return [sentence(goTo(land, node))];
-      if (node.position === 'end' || node.compensation || undoing(node) !== undefined || (node.subtype === 'link' && node.throwing)) return [];
+      if (node.compensation) return [sentence(afterInside(node, ['this path ends']))];
+      if (node.position === 'end' || undoing(node) !== undefined) return [];
+      if (node.subtype === 'link' && node.throwing) return [['Where it lands is not in this diagram.']];
       return [!ins(node.id).length && !node.attachedTo && !besides(node.id).length && node.position !== 'start' ? ['Not connected to any other step.'] : sentence(afterInside(node, over(node)))];
     }
     if (flows.length === 1) {
       const [flow] = flows;
       const label = flat(flow.label);
       const to = reach(flow.target);
-      if (to !== undefined && to === next?.id && !label) return [];
+      if (to !== undefined && to === next?.id && !label) { silent = true; return []; }
       const go = goOn(node, flow);
       return [sentence(afterInside(node, label ? say`${go} (${label})` : go))];
     }
@@ -353,6 +361,7 @@ export function writeSteps(full: BpmnDb, options: FoldOptions = {}): WrittenStep
     }
     if (node.position === 'start') return [[named(HAPPENS[type] ? `Start, when ${happens}` : 'Start', label)]];
     if (node.position === 'end') {
+      if (!type && node.parentId === undefined && label.toLowerCase() === 'end') return [['End.']];
       const parent = node.parentId === undefined ? undefined : step(node.parentId);
       const lead = type === 'terminate' ? (parent ? say`Stop all of ${parent}` : ['Stop everything']) : [...(parent ? say`End of ${parent}` : ['End']), END[type] ?? ''];
       return [[...lead.filter(part => part !== ''), closed(label ? `: ${label}` : '')]];
@@ -382,6 +391,27 @@ export function writeSteps(full: BpmnDb, options: FoldOptions = {}): WrittenStep
   }
 
   const attached = new Set<string>();
+  /** "Sends a message to Insurer (step 5): claim." Messages that differ only in the step at the other end are one sentence. */
+  function message(node: BpmnNode, flow: BpmnFlow): StepPart[] {
+    const sends = flow.source === node.id;
+    const label = flat(flow.label);
+    const farEnd = (one: BpmnFlow) => (one.source === node.id ? one.target : one.source);
+    const home = (id: string) => (nodes.has(id) ? nodes.get(id)!.poolId ?? '' : id);
+    const known = nodes.has(farEnd(flow));
+    const alike = besides(node.id).filter(one => one.kind === 'message' && (one.source === node.id) === sends && flat(one.label) === label
+      && nodes.has(farEnd(one)) === known && home(farEnd(one)) === home(farEnd(flow)));
+    if (alike[0] !== flow) return [];
+    const pool = pools.get(home(farEnd(flow)));
+    const ends = [...new Set(alike.map(farEnd))];
+    const others = listed(ends.map(step), 'and');
+    const who = !known ? [pool ?? farEnd(flow)] : pool ? say`${pool} (${others})` : others;
+    // An event that is about a message has just named it.
+    const named = node.kind === 'event' && node.subtype === 'message';
+    // The drawing doesn't say whether all of several messages arrive.
+    const lead = ends.length > 1 ? (named ? (sends ? 'Messages go to' : 'Messages can come from') : sends ? 'Sends messages to' : 'Can get messages from')
+      : named ? (sends ? 'The message goes to' : 'The message comes from') : sends ? 'Sends a message to' : 'Gets a message from';
+    return say`${lead} ${who}${closed(label ? `: ${label}` : '')}`;
+  }
   /** Messages to and from a step, and the notes and data beside it. */
   const beside = (node: BpmnNode): StepPart[][] => besides(node.id).map(flow => {
     const sends = flow.source === node.id;
@@ -389,9 +419,7 @@ export function writeSteps(full: BpmnDb, options: FoldOptions = {}): WrittenStep
     const other = nodes.get(id);
     const label = flat(flow.label);
     if (flow.kind === 'message') {
-      const pool = pools.get(other ? other.poolId ?? '' : id);
-      const who: StepPart[] = !other ? [pool ?? id] : pool ? say`${pool} (${step(id)})` : step(id);
-      return say`Message ${sends ? 'to' : 'from'} ${who}${closed(label ? `: ${label}` : '')}`;
+      return message(node, flow);
     }
     if (!other || !isThing(other)) return [];
     attached.add(id);
@@ -426,17 +454,17 @@ export function writeSteps(full: BpmnDb, options: FoldOptions = {}): WrittenStep
     if (isThing(node) && !attached.has(node.id)) notes.push(named(node.kind === 'note' ? 'Note' : 'Data', flat(node.label) || node.id));
   }
   const description = flat(db.getAccDescription());
-  return { title, ...(description ? { description } : {}), steps, notes };
+  return { title, ...(description ? { description } : {}), ...(silent ? { about: HOW_TO_READ } : {}), steps, notes };
 }
 
 export const textOf = (parts: readonly StepPart[]): string => parts.map(part => (typeof part === 'string' ? part : part.text)).join('');
 
 /** The steps as plain text, one line for each with its link, and what is inside a step set in. */
-export function stepsText({ title, description, steps, notes }: WrittenSteps): string {
+export function stepsText({ title, description, about, steps, notes }: WrittenSteps): string {
   const lines = (list: Step[], indent: string): string[] => list.flatMap(step => [
     ...(step.role ? [`${indent}${step.role}:`] : []), `${indent}${step.number}. ${textOf(step.parts)}${step.link ? ` (${flat(linkText(step.link))}: ${step.link.href})` : ''}`, ...lines(step.steps, `${indent}  `),
   ]);
-  return [[title, ...(description ? [description] : [])], lines(steps, ''), notes].filter(block => block.length).map(block => block.join('\n')).join('\n\n');
+  return [[title, ...(description ? [description] : []), ...(about ? [about] : [])], lines(steps, ''), notes].filter(block => block.length).map(block => block.join('\n')).join('\n\n');
 }
 
 /** For a page or a script that has only the text of a diagram. Throws on an error in it, with the line. */
