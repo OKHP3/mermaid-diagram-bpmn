@@ -24,7 +24,8 @@ South cannot be equated to two business days without calendar evidence.
 Records by separate authors need two more inputs: `--scope`, which says why
 their boundaries are the same, and `--review`, a file that pairs the steps,
 roles and controls each author named differently. [Comparison rules](references/comparison.md#optional-decisions-from-the-analyst)
-has the format. Without them, most rows show one record at a time.
+has the format. Without `--scope` the command stops, and without `--review` most
+rows show one record at a time.
 
 The outputs describe the records. They do not establish what actually happens
 at a site, choose a preferred version or update a source. The fixtures test

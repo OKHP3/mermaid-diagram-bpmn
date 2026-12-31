@@ -25,6 +25,7 @@ const text = (value) => value && typeof value === 'object'
 // there is a gap to ask about, never a fact that two sources can share.
 const gap = /^(?:not (?:recorded|stated|documented|specified|known)|undocumented|unknown|tbd|to be (?:confirmed|decided|determined))\.?$/i;
 const given = (value) => gap.test(text(value)) ? '' : text(value);
+const gapsIn = (parts) => Object.keys(parts).filter((key) => gap.test(text(parts[key])));
 const list = (value) => value == null ? [] : Array.isArray(value) ? value : [value];
 const sorted = (values) => [...values].sort();
 const names = (values) => sorted(list(values).map((v) => text(v?.name ?? v))).join(', ');
@@ -103,7 +104,8 @@ function prepare({ label, pns }) {
 function applyMatches(records, matches) {
   if (!Array.isArray(matches)) throw new Error('Expected a list of confirmed matches.');
   const used = new Set();
-  return matches.map(({ name, ...groups }) => {
+  return matches.map((match) => {
+    const { name, ...groups } = match ?? {};
     const kinds = Object.keys(groups);
     const [kind] = kinds;
     if (kinds.length !== 1 || !Object.hasOwn(matchable, kind)) {
@@ -133,17 +135,22 @@ function applyMatches(records, matches) {
 const stepName = ({ aliases }, activity) => aliases.steps.get(text(activity.id)) ?? text(activity.description);
 
 // Every separate record starts at act-001, so a shared ID means nothing by itself.
-// It hints at a rename only where most of the IDs two records share name the same step,
-// as in two revisions of one record.
+// It hints at a rename only where most of the IDs two records share name the same thing,
+// as in two revisions of one record. All kinds of items count, so that a revision which
+// rewords most of its steps is still known by its roles, rules and controls. Each source's
+// own words decide, because a pair that an analyst confirms says nothing about numbering.
+const numbered = { ...matchable, rules: { items: (record) => cited(record.business_rules, 'description') } };
 function sharesNumbering(a, b) {
-  const names = new Map(b.flow.activities.map((step) => [step.id, stepName(b, step)]));
-  const common = a.flow.activities.filter((step) => names.has(step.id));
-  const same = common.filter((step) => names.get(step.id) === stepName(a, step));
+  const [ours, theirs] = [a, b].map(({ record }) => new Map(Object.entries(numbered).flatMap(([kind, { items }]) =>
+    items(record).filter(([, wording]) => given(wording)).map(([id, wording]) => [`${kind} ${text(id)}`, text(wording)]))));
+  const common = [...ours.keys()].filter((key) => theirs.has(key));
+  const same = common.filter((key) => ours.get(key) === theirs.get(key));
   return same.length > 0 && same.length * 2 >= common.length;
 }
 
-// Matching text can still describe different inputs. Recycled IDs alone
-// cannot justify a rename, and a duplicate description can conceal a split.
+// Matching text can still describe different inputs. A source that records none is
+// silent, which is no mismatch. Recycled IDs alone cannot justify a rename, and a
+// duplicate description can conceal a split.
 function uncertainSteps(peers) {
   const issues = new Set();
   const seen = new Map();
@@ -154,9 +161,12 @@ function uncertainSteps(peers) {
       if (local.has(name)) issues.add(name);
       local.add(name);
       if (peer.aliases.steps.has(text(activity.id))) continue;
-      const signature = JSON.stringify([names(activity.inputs), names(activity.outputs)]);
-      if (seen.has(name) && seen.get(name) !== signature) issues.add(name);
-      seen.set(name, signature);
+      for (const field of ['inputs', 'outputs']) {
+        const recorded = given(names(activity[field]));
+        const key = JSON.stringify([field, name]);
+        if (recorded && seen.has(key) && seen.get(key) !== recorded) issues.add(name);
+        if (recorded) seen.set(key, recorded);
+      }
     }
   }
   for (const [index, one] of peers.entries()) {
@@ -229,21 +239,24 @@ function observations({ record, source, flow, aliases }, issues, reviewed, owner
     const topic = task(a.id);
     const following = task(a.next_activity || flow.activities[i + 1]?.id || END);
     const route = decisionSteps.has(a.id) ? 'See decisions' : `Next: ${following}`;
-    const stated = (label, value) => given(value) && `${label}: ${given(value)}`;
+    const stated = (label, value) => text(value) && `${label}: ${text(value)}`;
+    const { preconditions, postconditions } = a;
+    const [inputs, systems, outputs] = [a.inputs, a.systems, a.outputs].map(names);
     const parts = {
       position: i === 0 && 'Start',
       wording: text(a.description),
-      preconditions: stated('Preconditions', a.preconditions),
-      inputs: stated('Inputs', names(a.inputs)),
-      systems: stated('Systems', names(a.systems)),
-      outputs: stated('Outputs', names(a.outputs)),
-      postconditions: stated('Postconditions', a.postconditions),
+      preconditions: stated('Preconditions', preconditions),
+      inputs: stated('Inputs', inputs),
+      systems: stated('Systems', systems),
+      outputs: stated('Outputs', outputs),
+      postconditions: stated('Postconditions', postconditions),
       'next step': ordered ? route : 'Check source routing',
     };
     const evidence = `${sections.Steps} [${a.id}]`;
     const unresolved = uncertain.has(topic);
     const nextUnclear = !decisionSteps.has(a.id) && uncertain.has(following);
-    add('Steps', topic, parts, evidence, ordered && !unresolved && !nextUnclear ? 'documented' : 'unresolved');
+    add('Steps', topic, parts, evidence, ordered && !unresolved && !nextUnclear ? 'documented' : 'unresolved',
+      gapsIn({ preconditions, inputs, systems, outputs, postconditions }));
     const r = raci.get(a.id);
     const fields = ['responsible', 'accountable', 'consulted', 'informed'].filter((k) => list(r[k]).length);
     const assignments = [['actor', a.actor_role_id], ...fields.map((k) => [k, r[k]])];
@@ -278,7 +291,7 @@ function observations({ record, source, flow, aliases }, issues, reviewed, owner
       || list(rule.applies_to).some((id) => uncertain.has(task(id)));
     add('Decisions', `Rule / ${destinations(rule.applies_to) || 'Scope unspecified'}`,
       { wording: text(rule.description), 'cited source': text(rule.source) },
-      `business_rules [${citationId(rule, index)}]`, unclear ? 'unresolved' : 'documented');
+      `business_rules [${citationId(rule, index)}]`, unclear ? 'unresolved' : 'documented', gapsIn({ 'cited source': rule.source }));
   }
   for (const [index, ex] of record.exception_paths.entries()) {
     const id = citationId(ex, index);
@@ -288,12 +301,12 @@ function observations({ record, source, flow, aliases }, issues, reviewed, owner
     add('Exceptions', topic, {
       trigger: alias && text(ex.trigger),
       wording: text(ex.description),
-      handling: given(ex.handling),
-      owner: handler && !unnamed(handler) && roles(handler),
-      escalation: given(ex.escalation_path),
+      handling: text(ex.handling),
+      owner: handler ? (unnamed(handler) ? roleNames.get(handler) : roles(handler)) : '',
+      escalation: text(ex.escalation_path),
     }, `exception_paths [${id}]`,
     !text(ex.trigger) || (handler && !unnamed(handler) && unclearRole(handler)) || unconfirmed('exceptions', id, topic)
-      ? 'unresolved' : 'documented');
+      ? 'unresolved' : 'documented', gapsIn({ handling: ex.handling, owner: roleNames.get(handler), escalation: ex.escalation_path }));
   }
   for (const [index, control] of record.controls_and_compliance.entries()) {
     const id = citationId(control, index);
@@ -307,12 +320,12 @@ function observations({ record, source, flow, aliases }, issues, reviewed, owner
       type: text(control.type),
       wording: text(control.description),
       coverage: coverage && `Covers: ${coverage}`,
-      standard: given(control.standard_ref),
+      standard: text(control.standard_ref),
       waiver: waiver && `Waiver: ${waiver}`,
     }, `controls_and_compliance [${id}]`,
     !text(control.description) || (!noWaiver && !waived) || unconfirmed('controls', id, topic)
       || list(control.activities_covered).some((step) => uncertain.has(task(step)))
-      ? 'unresolved' : waived ? 'waiver recorded' : 'documented');
+      ? 'unresolved' : waived ? 'waiver recorded' : 'documented', gapsIn({ type: control.type, standard: control.standard_ref }));
   }
   const otherMeasures = [];
   for (const [index, kpi] of record.kpis.entries()) {
@@ -339,8 +352,9 @@ function observations({ record, source, flow, aliases }, issues, reviewed, owner
         amount: text(kpi[field]),
         unit: text(kpi.unit),
         formula: text(kpi.formula),
-        'data source': given(kpi.data_source) && `Data source: ${text(kpi.data_source)}`,
-      } : {}, `kpis [${id}].${field}`, unconfirmed('measures', id, topic) ? 'unresolved' : 'documented');
+        'data source': text(kpi.data_source) && `Data source: ${text(kpi.data_source)}`,
+      } : {}, `kpis [${id}].${field}`, unconfirmed('measures', id, topic) ? 'unresolved' : 'documented',
+      gapsIn({ unit: kpi.unit, formula: kpi.formula, 'data source': kpi.data_source }));
     }
   }
   return { facts, notCompared: notCompared(record, otherMeasures) };

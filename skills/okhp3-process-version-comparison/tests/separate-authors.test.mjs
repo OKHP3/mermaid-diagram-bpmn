@@ -59,6 +59,52 @@ test('a reused ID still needs review where two records share a numbering', () =>
   assert.equal(row(report, 'Steps', 'Archive the request').cells[1].state, 'unresolved');
 });
 
+test('a revision that rewords most of its steps still has them checked for renames', () => {
+  const peer = parseYaml(source);
+  for (const [i, step] of peer.activity_sequence.activities.entries()) if (i) step.description = `Newly worded step ${i}`;
+  const report = compareVersions([{ label: 'v1', pns: parseYaml(source) }, { label: 'v2', pns: peer }]);
+  for (const i of [1, 2]) assert.equal(row(report, 'Steps', `Newly worded step ${i}`).cells[1].state, 'unresolved');
+});
+
+test('pairs with equal IDs do not make the other IDs of separate records a clue', () => {
+  const matches = [1, 2].map((n) => ({ name: `Step ${n}`, steps: { One: `act-00${n}`, Two: `act-00${n}` } }));
+  const report = compareVersions(authors(), { scope, matches });
+  assert.deepEqual(row(report, 'Steps', 'Tell the buyer the result').findings, ['undocumented']);
+});
+
+test('a step that names its inputs in one record only is the same step with a gap', () => {
+  const peer = parseYaml(source);
+  delete peer.activity_sequence.activities[1].inputs;
+  const report = compareVersions([{ label: 'v1', pns: parseYaml(source) }, { label: 'v2', pns: peer }]);
+  const step = row(report, 'Steps', 'Review the purchase request');
+  assert.deepEqual([step.findings, step.cells[1].not_recorded], [['undocumented'], ['inputs']]);
+  assert.ok(!report.questions.some((q) => q.includes('renamed, split')));
+});
+
+test('a marked gap in an exception, rule, control or measure is asked about, in one record or both', () => {
+  const change = (pns) => {
+    pns.roles_and_raci.roles.push({ role_id: 'nobody', role_name: 'Not recorded', external: true });
+    pns.exception_paths[0].owner_role_id = 'nobody';
+    pns.business_rules[0].source = 'Not recorded';
+    pns.controls_and_compliance[0].type = 'TBD';
+    pns.kpis[0].formula = 'Unknown';
+    return pns;
+  };
+  const base = () => {
+    const pns = parseYaml(source);
+    pns.business_rules = [{ id: 'rule-001', description: 'Two quotes above the limit', source: 'Policy 7', applies_to: 'act-003' }];
+    return pns;
+  };
+  for (const first of [base(), change(base())]) {
+    const report = compareVersions([{ label: 'v1', pns: first }, { label: 'v2', pns: change(base()) }]);
+    for (const [dimension, topic, part] of [['Exceptions', 'Quote missing', 'owner'], ['Decisions', 'Rule / Review the purchase request', 'cited source'],
+      ['Controls', 'Second sign-off', 'type'], ['Timing', 'Review time / target', 'formula']]) {
+      const { findings, cells } = row(report, dimension, topic);
+      assert.deepEqual([findings, cells[1].not_recorded], [['undocumented'], [part]], topic);
+    }
+  }
+});
+
 test('a gap that both records mark is an open question, never a shared fact', () => {
   const records = authors();
   for (const { pns } of records) {
@@ -174,6 +220,10 @@ test('a match for other items follows the same rules as a match for steps', () =
     { name: 'Signature', controls: { One: 'ctrl-003', Two: 'ctrl-003' } },
   ] });
   assert.deepEqual(row(report, 'Controls', 'Signature').cells.map((c) => c.state), ['documented', 'unresolved', 'documented']);
+});
+
+test('an empty entry in a review file is refused with the format, not a crash', () => {
+  assert.throws(() => compareVersions(authors(), { scope, matches: [null] }), /Give each match a name and one of these/);
 });
 
 test('one outcome with no known destination leaves the other steps comparable', () => {

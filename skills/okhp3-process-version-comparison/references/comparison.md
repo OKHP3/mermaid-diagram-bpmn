@@ -14,8 +14,8 @@ confirm an equivalent boundary, include their explanation with `--scope`.
 The report retains the original fields and which ones needed confirmation.
 Two people who describe the same process rarely use the same sentence for its
 trigger or completion, so expect to need `--scope` whenever the records have
-separate authors. A trigger, input, output, resource, responsibility or risk
-that differs also gets a row of its own under Process.
+separate authors. Any of these fields that differs also gets a row of its own
+under Process, and so do the resources, responsibilities and risks.
 A scope note never filters out extra steps. If only a subset is comparable,
 request records scoped to that subset before comparing.
 
@@ -25,7 +25,8 @@ Validation requires a value in some fields that a source may never mention,
 such as the process owner or the accountable role of each step. Write
 `Not recorded` there, or give a role that name. The helper also reads
 `Not stated`, `Not documented`, `Not specified`, `Not known`, `Undocumented`,
-`Unknown`, `TBD` and `To be confirmed` this way. A marked gap is undocumented,
+`Unknown`, `TBD`, `To be confirmed`, `To be decided` and `To be determined`
+this way. A marked gap is undocumented,
 even when every source has it. It is never a shared fact or a difference.
 In a waiver, these words leave the control unresolved.
 
@@ -35,13 +36,18 @@ The helper sorts labels so the order of the arguments cannot select a
 baseline. It groups steps by exact descriptions with whitespace trimmed.
 It compares recorded inputs, systems, outputs and destinations, including the
 next listed activity when the PNS implies it. The helper flags mismatched
-inputs, reused IDs with different descriptions and repeated labels for review.
+inputs or outputs, reused IDs with different descriptions and repeated labels
+for review. A source that records no inputs or outputs is silent, which is a gap
+and no mismatch.
 A diagram-derived flow with unstated routes requires a manual check.
 
 A reused ID is a clue only between records that share a numbering, as two
 revisions of one record do. The helper takes that to be so when at least half
-of the step IDs two records have in common name the same step. Separate
-records all start at `act-001`, so there the ID says nothing.
+of the IDs two records have in common name the same thing, counting steps, roles,
+decisions, rules, exceptions, controls and measures. Separate records all start
+at `act-001`, so there the ID says nothing. A revision that rewords more than
+that shows each changed step as recorded in one version only. Pair those steps
+in a review file.
 
 Review actions in context. A matching description alone can hide different
 purposes. For a changed name, check the predecessor, inputs, outputs and
