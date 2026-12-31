@@ -4,7 +4,7 @@ description: Capture a recurring task as either a backlog entry or a new skill s
 license: MIT
 metadata:
   author: Jamie Hill (OverKill Hill P³)
-  version: "1.1.0"
+  version: "1.1.1"
   category: meta-tooling
   origin: okhp3/skillz
   homepage: https://overkillhill.com

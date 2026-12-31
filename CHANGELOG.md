@@ -9,23 +9,83 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
-### Added
+### Changed on the site
 
-- **A check that opens every public download.** After each deployment it fetches the skills, templates, worksheets and
-  plugin files from the site and compares them with the build. After each npm publication it fetches the package and the
-  CDN files. A download that is missing from the build stops the deployment.
+- **Keyboard focus is easy to see on every page.** Links and buttons used the browser's own mark, and the source editor
+  showed none. All now share one outline with at least 3:1 contrast. Text fields and menus got a darker border, and
+  template file names wrap where they used to be cut off. A browser test tabs through eight page views in both themes.
 
+---
+
+## [0.4.1] - 2026-12-31
+
+Needs Mermaid 13, like 0.4.0. In the package, outlines are drawn stronger where a theme keeps them faint, the numbered
+steps are easier to follow, and the lazy entry writes text from the start. Diagrams keep their layout. The entries about
+the process skills, the site and this repository are not in the npm package.
+
+### Fixed
+
+- **Outlines are easy to see in every Mermaid theme.** Pools and lanes took `clusterBorder`, which many themes keep faint:
+  nine of the 13 themes were under 3:1 against the page. Step borders were under it in `base` and `neutral`. Now a faint
+  outline gets the first color that has 3:1: its own mixed with the text color, the text color, or black or white. This
+  also covers your own palettes and a transparent background. An outline that was easy to see keeps its color,
+  except under `auto` when you set a background, and next to colors that Mermaid cannot compute, such as `oklch()`.
+  There the limit is 4.5:1.
+- **A border color you set is drawn as written**: `clusterBorder`, `nodeBorder`, or the `primaryBorderColor` and
+  `tertiaryBorderColor` they come from in themes such as `base`. The new `poolBorder` and `stepBorder` change process
+  maps alone.
+- **The inner ring of an intermediate event is easy to see on its fill.** Where the border is faint there, also one you
+  set, the ring takes the color of the text in the box, or black or white where that is faint too. Without the ring the
+  event would read as a start.
+- **The lazy entry writes text from the start.** `mermaid.render(id, text, { format: 'ascii' })` was refused until the page
+  had drawn a process map once.
+
+### Changed
+
+- **The numbered steps say how to read them.** A step that is silent about where to go leads to the next one, and the text
+  now says so at the top (`about` in the result of `bpmnSteps`). Messages are whole sentences: "Sends a message to
+  Supplier (step 8)", "Can get messages from Vendor (step 11 and step 12)". Work that undoes a step says that its path
+  ends, a jump without a landing says so, and a start named "Start" is told once.
+  A script that compares the text word for word has to be updated.
+
+### Added to the process skills
+
+- **A swapped yes and no is caught.** The validation suite follows each answer of a decision in the process record
+  through the diagram. An answer that leads where another one should fails V9 and names the line. A set that passed
+  before can fail now. Whatever can't be compared is listed with the reason. `compare-answers.mjs` runs the check alone.
 - **An agent skill from a process record.** `generate-agent-skill.mjs` in `okhp3-sop-work-instructions` 0.5.0 writes a
   `SKILL.md` that an AI agent follows, for one role at a time, with a copy of the record beside it. It also reads a
   record made from a diagram. It refuses a record that is not validated, has a validation error or has a question open
   that blocks publication. Where the record doesn't say where a path leads, the agent is told to
   stop and ask.
 
-### Fixed
+### Fixed in the process skills
 
+- **The publication bundle sees every rejected approval.** An approval written on one line was missed, and a note that
+  only mentioned a rejection stopped the bundle. An approvals file that can't be read now stops it too.
 - **A record made from a diagram keeps repeat markers.** `loop`, `sequential` and `parallel` on an activity were dropped
   without a warning. `okhp3-bpmn-to-process-narrative` 0.2.6 writes them as `repeats`. It also names the role when a
   gateway sits in another lane than the step before it.
+- **Skill scripts:** the diagram normalizer indents `call` blocks, and the SOP and story page leave out open questions
+  that are marked as resolved.
+- **The context templates name the current skills**, and `docs/variable-layer-guide.md` describes what they really do.
+- **The repair script leaves front matter and `%%{init}%%` blocks alone.** A line there such as `Wait... for review` was
+  rewritten as a flow. It now changes only lines that it reports as a problem, which also covers `accDescr { }`.
+- **The report on a `.bpmn` file names every process name that is lost.** It stayed silent when another pool or call had
+  the same words. This is in `bpmn-exchange.mjs`, in `okhp3-visual-process-modeling`.
+
+### Changed in the process skills
+
+- **The security scan of Skillz can read every skill script to the end.** Scripts and tests are written so that both
+  scanners finish: no test starts a program, and the generated file converter has no template strings. What the scripts do
+  is the same. The old and new converter gave the same files for all 1,010 models of the BPMN interchange test suite.
+- **The decision, RACI and stakeholder skills agree with their own rules.** The RACI script warns when a role that doesn't
+  own the process is both Responsible and Accountable, and the example process record no longer does that. The stakeholder
+  script gives no strategy to an actor type it doesn't know, and warns when nobody is consulted. The reference pages and
+  READMEs now describe what the scripts write.
+
+### Changed on the site
+
 - **Links on the site land where they point.** A link to a section, such as the variables on the Skills page, opened the
   page at the top, and a link to a new page could open it halfway down. Both now open at the right place, below the header.
   Back and Forward still return to where you were. The links on the not-found and comparison pages also work on the
@@ -36,46 +96,19 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   made one. Sessions saved earlier still open.
 - **The employee offboarding example shows IT waiting for the leaver to be confirmed**, and its two pools exchange
   messages that match the text.
-- **The publication bundle sees every rejected approval.** An approval written on one line was missed, and a note that
-  only mentioned a rejection stopped the bundle. An approvals file that can't be read now stops it too.
-- **Skill scripts:** the diagram normalizer indents `call` blocks, and the SOP and story page leave out open questions
-  that are marked as resolved.
 - **The Skills page describes the real files.** Its list of process record sections, and the fields it named for the nine
   context templates, matched neither the skills nor the downloads. A test now compares the page with the templates. The
   three walkthroughs score against the real sections and rules, and use only real lifecycle states.
-- **Keyboard focus is easy to see on every page.** Links and buttons used the browser's own mark, and the source editor
-  showed none. All now share one outline with at least 3:1 contrast. Text fields and menus got a darker border, and
-  template file names wrap where they used to be cut off. A browser test tabs through eight page views in both themes.
-- **The context templates name the current skills**, and `docs/variable-layer-guide.md` describes what they really do.
-- **Three repository checks report honestly.** An evaluation category that can't be read now fails instead of passing, a
-  finished version list no longer fails, and the skill header formatter keeps `allowed-tools`.
-- **The repair script leaves front matter and `%%{init}%%` blocks alone.** A line there such as `Wait... for review` was
-  rewritten as a flow. It now changes only lines that it reports as a problem, which also covers `accDescr { }`.
-- **Pool and lane outlines are easy to see in every Mermaid theme.** They took `clusterBorder`, which many themes keep
-  faint. Nine of the 13 themes were under 3:1 against the page, and now none is. The same goes for palettes on
-  `base` that leave this color to Mermaid. A `clusterBorder` in `themeVariables` is still drawn as written, and the new
-  `poolBorder` changes pools and lanes alone.
-- **Step borders are easy to see in the themes `base` and `neutral`**, where they had 1.4:1 and 2.9:1. The other built-in
-  themes keep their step borders. `nodeBorder` in `themeVariables` is still drawn as written, and the new `stepBorder`
-  changes events, activities, gateways and data in process maps alone.
-- **The lazy entry writes text from the start.** `mermaid.render(id, text, { format: 'ascii' })` was refused until the page
-  had drawn a process map once.
-
-### Changed
-
 - **The site no longer loads Google Analytics.** The privacy page says that it uses no cookies and no tracking, and now that
   is true of every page.
-- **The security scan of Skillz can read every skill script to the end.** Scripts and tests are written so that both
-  scanners finish: no test starts a program, and the generated file converter has no template strings. What the scripts do
-  is the same. The old and new converter gave the same files for all 1,010 models of the BPMN interchange test suite.
-- **The decision, RACI and stakeholder skills agree with their own rules.** The RACI script warns when a role that doesn't
-  own the process is both Responsible and Accountable, and the example process record no longer does that. The stakeholder
-  script gives no strategy to an actor type it doesn't know, and warns when nobody is consulted. The reference pages and
-  READMEs now describe what the scripts write.
-- **The numbered steps say how to read them.** A step that is silent about where to go leads to the next one, and the text
-  now says so at the top (`about` in the result of `bpmnSteps`). Messages are whole sentences: "Sends a message to
-  Supplier (step 8)", "Can get messages from Vendor (step 11 and step 12)". Work that undoes a step says that its path
-  ends, a jump without a landing says so, and a start named "Start" is told once.
+
+### Added to this repository
+
+- **A check that opens every public download.** After each deployment it fetches the skills, templates, worksheets and
+  plugin files from the site and compares them with the build. After each npm publication it fetches the package and the
+  CDN files. A download that is missing from the build stops the deployment.
+- **Three repository checks report honestly.** An evaluation category that can't be read now fails instead of passing, a
+  finished version list no longer fails, and the skill header formatter keeps `allowed-tools`.
 
 ---
 

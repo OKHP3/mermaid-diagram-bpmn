@@ -154,6 +154,8 @@ An agent skill is a folder that an AI agent loads to help somebody carry out the
 - A waiver is shown with its check. The agent asks whether it covers the case.
 - A record that is not validated is refused, and so is one with an open question marked `must_resolve_before_publish`. The script checks rules V1 to V7 again, whatever the status says. An error is refused. V4 (wording of a step), V7 (missing controls) and some V6 findings (a step that nothing leads to) only warn. It can't check the intake record (V8) or the diagram (V9). `--draft` writes the skill anyway, marked as a draft in its description and at the top.
 - Stories (`step_stories[]`) are left out of the skill and of the copy. Their tellers agreed to share them with readers of the process.
+- Text that a reader can't see is refused, even with `--draft`: control characters, characters that reverse the direction of a line, tag characters, and three or more zero-width or blank characters in a row. One or two in a row pass, because emoji and scripts such as Persian need them.
+- A section such as `business_rules` that is not a list of maps counts as an error, because its entries could be missing from the skill. `--draft` turns the error into a warning. Write `[]` or `none` when there is nothing to list.
 - A folder with files in it is never overwritten. `--name` sets another name.
 - The skill goes out of date when the record changes. Write it again to a new folder and compare the two `SKILL.md` files. `okhp3-process-version-comparison` helps to discuss a change, but it doesn't compare every field that the skill uses. Don't edit the steps by hand.
 

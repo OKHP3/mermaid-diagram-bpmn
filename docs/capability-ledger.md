@@ -5,7 +5,7 @@
 **Verified by:** PRD-04 Phase 0 baseline run (Task #178)  
 **Environment:** Linux (Replit), pnpm 10.26.1, Node.js 24
 
-**Current source build** · `@okhp3/mermaid-diagram-bpmn@0.4.0` targets the Mermaid 13 plugin API.
+**Current source build** · `@okhp3/mermaid-diagram-bpmn@0.4.1` targets the Mermaid 13 plugin API.
 The [published 0.4.0 package](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn/v/0.4.0)
 is the release for Mermaid 13. The [compatibility record](mermaid-compatibility.md) documents the tested host
 and distribution paths. See the [release checklist](../app/docs/release-checklist.md) for the current

@@ -28,7 +28,7 @@ const code = (id) => '`' + plain(id).replace(/`/g, "'") + '`';
 /** Cut at a word, so that a header field stays inside its limit. */
 const cut = (value, max) => {
   const s = plain(value);
-  return s.length <= max ? s : `${s.slice(0, max - 1).replace(/\s+\S*$/, '')}…`;
+  return s.length <= max ? s : `${s.slice(0, max - 1).replace(/\s+\S*$|[\ud800-\udbff]$/, '')}…`;
 };
 const word = (value) => plain(value).toLowerCase();
 /** An open question that has to be answered before anyone relies on the process. validate-pns.mjs reads the marks the same way. */
@@ -39,6 +39,43 @@ const thing = (item) => plain(typeof item === 'object' ? item?.name ?? item?.sys
 const several = (label, items) => `${label}${items.length > 1 ? 's' : ''} ${items.join(', ')}`;
 /** An id in brackets, or nothing where the record has none. */
 const tag = (id) => (plain(id) ? ` (${code(id)})` : '');
+/** Some hosts put a word that the user typed in place of $1, also in "$1,000". With a backslash it stays an amount. */
+const literal = (lines) => lines.map((line, i) => (i > lines.indexOf('---', 1) ? line.replace(/\$(?=\d|ARGUMENTS)/g, '\\$&') : line));
+/**
+ * Characters that change or hide what a reader sees, and three or more zero-width or blank ones in a row, which can
+ * spell a message. One or two in a row stay: emoji, Persian and many other scripts are written with them.
+ */
+const HIDDEN = /[\x00-\x08\x0e-\x1f\x7f-\x9f\u202d\u202e\u{e0000}-\u{e007f}]|[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u2060-\u2064\u206a-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff9-\ufffb\u{e0100}-\u{e01ef}]{3,}/gu;
+/** The flags of England, Scotland and Wales are a black flag and letters that nobody sees. */
+const FLAG = /\u{1f3f4}\u{e0067}\u{e0062}(?:\u{e0065}\u{e006e}\u{e0067}|\u{e0073}\u{e0063}\u{e0074}|\u{e0077}\u{e006c}\u{e0073})\u{e007f}/gu;
+/** Every text in the record with the place where it stands. The name of a field is text too. */
+const texts = (value, at = '') => (typeof value === 'string' ? [[at, value]] : value && typeof value === 'object'
+  ? Object.entries(value).flatMap(([key, entry]) => {
+    const place = Array.isArray(value) ? `${at}[${key}]` : at ? `${at}.${key}` : key;
+    return [...(Array.isArray(value) ? [] : [[place, key]]), ...texts(entry, place)];
+  }) : []);
+const hiddenIn = (pns) => {
+  for (const [place, value] of texts(pns)) {
+    const found = value.replace(FLAG, '').match(HIDDEN);
+    if (!found) continue;
+    const codes = [...new Set(found.join(''))].map((c) => `U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`);
+    return `"${cut(value.replace(HIDDEN, ''), 80)}" holds characters that a reader can't see but an agent can: ${codes.slice(0, 5).join(', ')}${codes.length > 5 ? ' and more' : ''} in ${place.replace(HIDDEN, '')}. Remove them from the record`;
+  }
+  return '';
+};
+/** Words that a person writes where a source says nothing. */
+const NOTHING = /^(?:none|n\/a|not applicable|(?:none|not) recorded)\.?$/;
+/** Entries of a section that no step could show, because they are not written as a list of maps. */
+const SECTIONS = ['business_rules', 'decision_points', 'exception_paths', 'controls_and_compliance', 'kpis', 'open_questions'];
+const misshapen = (pns) => SECTIONS.flatMap((section) => {
+  const value = pns[section];
+  const isMap = (entry) => typeof entry === 'object' && !Array.isArray(entry);
+  if (!plain(value) || (isMap(value) && !Object.keys(value).length) || NOTHING.test(word(value))) return [];
+  if (!Array.isArray(value)) return [`${section} has to be a list of entries with fields, or [] when there are none. As it is, nothing checks it and the skill can leave it out`];
+  // An open question can be a line of text. The skill shows it as it is.
+  const lost = value.filter((entry) => plain(entry) && !isMap(entry) && section !== 'open_questions');
+  return lost.map((entry) => `${section} has an entry without fields, which would be left out of the skill: "${cut(entry, 80)}"`);
+});
 const slug = (value) => plain(value).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, '-').slice(0, 64).replace(/^-+|-+$/g, '');
 
@@ -64,6 +101,11 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
   const pns = normalizePns(input);
   const fail = (...errors) => ({ valid: false, errors, warnings: [], name: '', skill: '', record: '' });
   if (!pns || typeof pns !== 'object' || Array.isArray(pns)) return fail('pns must be a non-null object');
+  // Stories were told for a purpose their teller agreed to. An agent's instructions are not that purpose.
+  const { step_stories: stories, ...rest } = pns;
+  const hidden = hiddenIn(rest);
+  if (hidden) return fail(hidden);
+  problems = [...problems, ...misshapen(pns)];
   const view = reader(pns);
   const steps = nested(view.activities.filter((a) => a?.id));
   if (!steps.length) return fail('activity_sequence.activities is empty, so there are no steps to follow');
@@ -75,6 +117,8 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
   if (CONFIRMED.includes(pns.status) && problems.length && !draft) {
     return fail(...problems, `The record says "${plain(pns.status)}" but doesn't pass validation. Correct it, or pass --draft to get a skill that says so`);
   }
+  const retired = pns.status === 'deprecated';
+  if (retired && !draft) return fail('pns.status is "deprecated": this process is retired. Use the record that replaced it');
   if (!confirmed && !draft) {
     return fail(`pns.status is "${plain(pns.status) || 'draft'}". An agent would act on steps that nobody has confirmed. Validate the record first, or pass --draft to get a skill that says so`);
   }
@@ -123,12 +167,12 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
     const type = word(d.gateway_type);
     const decides = type === 'event-based' ? 'What happens first decides.' : by && by !== NOBODY ? `${role(by)} decides.` : 'The record doesn\'t say who decides.';
     return [`- **Decide**${tag(d.id)}: ${flow.waits(d) ? 'Wait until the work side by side is done. ' : ''}${sentence(view.question(d))} ${decides}${type === 'inclusive' ? ' More than one answer can apply.' : ''}${plain(d.criteria) ? ` Basis: ${sentence(d.criteria)}` : ''}`,
-      ...ways.map(([o, way]) => `  - ${plain(o?.label) === '(default)' ? 'otherwise' : text(o?.label ?? 'unlabeled')}${o?.default === true && plain(o.label) !== '(default)' ? ' (when nothing else applies)' : ''}: ${way}.`)];
+      ...ways.map(([o, way]) => `  - ${plain(o?.label) === '(default)' ? 'otherwise' : text(plain(o?.label) || 'unlabeled')}${o?.default === true && plain(o.label) !== '(default)' ? ' (when nothing else applies)' : ''}: ${way}.`)];
   };
   const note = (n) => `- **Note:** ${sentence(n.text || n.description)}`;
   const rule = (r) => `- **Rule**${tag(r.id)}: ${sentence(r.description || r.id)}`;
   const check = (c) => {
-    const waiver = /^(?:|none|false|no|no waiver|n\/a)$/.test(word(c.waiver)) ? '' : ` A waiver is recorded: ${sentence(c.waiver)} Ask whether it covers this case.`;
+    const waiver = /^(?:|none|false|no|no waiver|n\/a)$/.test(word(c.waiver)) ? '' : ` A waiver is recorded: ${sentence(c.waiver)} Ask ${owner} whether it covers this case.`;
     return `- **Check**${tag(c.id)}: ${sentence(c.description || c.id)}${waiver}`;
   };
   const exception = (e) => {
@@ -145,13 +189,20 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
 
   const title = plain(pns.process_name) || 'Unnamed process';
   const trigger = plain(pns.process_box?.trigger);
-  const owner = pns.process_owner ? role(pns.process_owner) : 'the process owner';
+  // "Ask not recorded" would send nobody anywhere.
+  const named = pns.process_owner ? role(pns.process_owner) : '';
+  const owner = !named || NOTHING.test(named.toLowerCase()) ? 'the process owner' : named;
   if (!trigger) warnings.push('process_box.trigger is empty, so the description names no moment to use the skill');
-  const handles = (id) => list(pns.exception_paths).filter((e) => e?.owner_role_id === id && !steps.some((a) => a.actor_role_id === id)).map((e) => code(e.id));
+  /** Does a role have the step, or one of the steps, that this belongs to? Then its step number says enough. */
+  const at = (id, ids) => list(ids).some((step) => byId.get(step)?.actor_role_id === id);
+  const paths = list(pns.exception_paths).filter((e) => e && !flow.told(e));
+  const handles = (id) => paths.filter((e) => e.owner_role_id === id && !at(id, e.activity_id || e.attached_to)).map((e) => code(e.id));
+  const decided = flow.decisions.filter((d) => word(d.gateway_type) !== 'event-based');
+  const settles = (id) => decided.filter((d) => d.owner_role_id === id && !at(id, d.activity_id)).map((d) => code(d.id));
   const does = (id) => steps.filter((a) => a.actor_role_id === id && !(byId.get(a.part_of)?.actor_role_id === id)).map((a) => number(a.id));
   /** Things that a role does without a step of its own. */
-  const emits = (id) => list(pns.activity_sequence.events).filter((e) => e?.behavior === 'emits' && e.actor_role_id === id && plain(e.description)).map((e) => `"${text(e.description)}"`);
-  const who = [...new Set([...steps.map((a) => a.actor_role_id), ...list(pns.exception_paths).map((e) => e?.owner_role_id),
+  const emits = (id) => list(pns.activity_sequence.events).filter((e) => e?.behavior === 'emits' && e.actor_role_id === id).map((e) => (plain(e.description) ? `"${text(e.description)}"` : code(e.id)));
+  const who = [...new Set([...steps.map((a) => a.actor_role_id), ...paths.map((e) => e.owner_role_id), ...decided.map((d) => d.owner_role_id),
     ...list(pns.activity_sequence.events).filter((e) => e?.behavior === 'emits').map((e) => e.actor_role_id)])].filter((id) => plain(id));
   const people = who.filter((id) => id !== NOBODY);
   const nests = steps.some((a) => known.has(a.part_of));
@@ -161,11 +212,11 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
     trigger && `Use when: ${cut(sentence(trigger).replace(/\\(.)/g, '$1'), 450)}`, people.length && `For: ${cut(people.map((r) => view.roleName(r)).join(', '), 300)}.`]
     .filter(Boolean).join(' ').replace(/\s*<\s*/g, ' less than ').replace(/\s*>\s*/g, ' more than '), 1024);
 
-  const lines = ['---', `name: ${skillName}`, `description: ${JSON.stringify(description)}`, 'metadata:',
+  const lines = ['---', toYaml({ name: skillName }).trimEnd(), `description: ${JSON.stringify(description)}`, 'metadata:',
     `  process-id: ${JSON.stringify(plain(pns.process_id))}`, `  process-record-version: ${JSON.stringify(plain(pns.version))}`,
     `  process-record-status: ${JSON.stringify(plain(pns.status) || 'draft')}`, '---', '', `# ${text(title)}`, ''];
   if (!confirmed) {
-    lines.push(`**Draft.** ${blocking.length ? 'A question that has to be answered first is still open.' : problems.length && CONFIRMED.includes(pns.status) ? 'The record behind this skill has errors.' : 'Nobody has confirmed the record behind this skill.'} Use it to try the wording, not to do the work.`, '');
+    lines.push(`**Draft.** ${retired ? 'This process is retired. Ask what replaced it.' : blocking.length ? 'A question that has to be answered first is still open.' : problems.length && CONFIRMED.includes(pns.status) ? 'The record behind this skill has errors.' : 'Nobody has confirmed the record behind this skill.'} Use it to try the wording, not to do the work.`, '');
     if (problems.length) warnings.push(...problems);
     warnings.push(blocking.length ? `${blocking.length} question(s) that block publication are open: the skill says that it is a draft`
       : problems.length ? `The record has ${problems.length} validation error(s): the skill says that it is a draft` : `pns.status is "${plain(pns.status) || 'draft'}": the skill says that it is a draft`);
@@ -181,27 +232,29 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
     '1. Find out which role you are helping and which step they are at. Ask if you can\'t tell.',
     '2. Do only the steps of that role, and the exceptions it handles. For a step that belongs to another role, prepare what they need and hand it over.',
     '3. A decision belongs to the role named beside it. Show the facts and the rule that applies, and let that person decide.',
-    '4. Before anything that approves, pays, sends, submits or deletes, show exactly what will happen and get a yes to that from the person whose step it is. If the step belongs to an agent or a system, get the yes from the person you work for.',
-    `5. Where the steps don't cover the case, stop and ask ${pns.process_owner ? `the process owner (${owner})` : owner}. If that is who you are helping, say that the record has no answer. Don't fill the gap with what is usual elsewhere. You can still warn about a danger, if you say that the warning isn't from the record.`,
+    '4. Before anything that approves, pays, sends, submits or deletes, show exactly what will happen and get a yes to that from the person whose step it is. If the step belongs to an agent or a system, get the yes from the person you work for. Handing work to one of the roles below is not sending, unless that role is outside the organization, such as a customer or a supplier.',
+    `5. Where the steps don't cover the case, or an exception doesn't say whether the work goes on, stop and ask ${owner === named ? `the process owner (${owner})` : owner}. If that is who you are helping, say that the record has no answer. Don't fill the gap with what is usual elsewhere. You can still warn about a danger, if you say that the warning isn't from the record.`,
     '6. Go through every check of a step before you finish it. If one fails, or you can\'t tell, stop and ask.',
     '7. When you finish a step, name it by its id and say what came out of it.',
     ...(flow.drawn ? [] : ['8. Take the steps in order, unless a line says where to go. After the last step, the process ends.']),
     ...(nests ? [`${flow.drawn ? 8 : 9}. Step 2.1 is inside step 2. The rules and checks of a step also hold for the steps inside it.`] : []), '',
-    '## Who does what', '', ...who.map((id) => `- **${id === NOBODY ? 'Role not recorded' : role(id)}:** ${[does(id).length && several('step', does(id)), handles(id).length && several('exception', handles(id)), emits(id).length && emits(id).join(', ')].filter(Boolean).join('; ')}`), '', '## Steps');
+    '## Who does what', '', ...who.map((id) => `- **${id === NOBODY ? 'Role not recorded' : role(id)}:** ${[does(id).length && several('step', does(id)), settles(id).length && several('decision', settles(id)), handles(id).length && several('exception', handles(id)), emits(id).length && emits(id).join(', ')].filter(Boolean).join('; ')}`), '', '## Steps');
   if (starts()) lines.push('', `**Begin:** ${starts()}.`);
   for (const act of steps) {
     lines.push('', `### ${number(act.id)}. ${text(act.description || act.id)} (${code(act.id)})`, '', `- **Who:** ${role(act.actor_role_id)}`, ...view.onlyWhen(act).map((l) => `- **Only when:** ${text(l.replace(/^- \*\*Only when:\*\* /, ''))}`));
     const parts = steps.filter((a) => a.part_of === act.id);
     const begin = starts(act.id);
     if (parts.length && !begin) lines.push(`- **Made up of:** ${several('step', parts.map((a) => number(a.id)))}. This is done when those that apply are.`);
-    if (!parts.length && !begin && plain(act.note)) {
-      lines.push(`- **Note:** ${sentence(act.note)}${['call_activity', 'subprocess'].includes(act.activity_type) ? ' Ask for those steps. They are not in this skill.' : ''}`);
+    // This note only says that the steps are listed, which the skill does itself.
+    if (plain(act.note) && !/^Sub-process; its steps are listed/.test(act.note)) {
+      lines.push(`- **Note:** ${sentence(act.note)}${!parts.length && ['call_activity', 'subprocess'].includes(act.activity_type) ? ' Ask for those steps. They are not in this skill.' : ''}`);
     }
     lines.push(...notes.of(act.id).map(note));
     for (const g of list(pns.activity_sequence.groups)) if (list(g?.members).includes(act.id) && plain(g.name)) lines.push(`- **Part of:** ${text(g.name)}`);
     const raci = matrix.of(act.id);
-    for (const [label, key] of [['Accountable', 'accountable'], ['Consult', 'consulted'], ['Inform', 'informed']]) {
-      const ids = [...new Set(raci.filter((m) => key !== 'accountable' || !m.accountable_confidence).flatMap((m) => [m[key]].flat()))].filter((id) => plain(id) && (key !== 'accountable' || id !== act.actor_role_id));
+    for (const [label, key] of [['Also responsible', 'responsible'], ['Accountable', 'accountable'], ['Consult', 'consulted'], ['Inform', 'informed']]) {
+      const ids = [...new Set(raci.filter((m) => key !== 'accountable' || !m.accountable_confidence).flatMap((m) => [m[key]].flat()).flatMap((id) => plain(id).split(/\s*[,;]\s*/)))]
+        .filter((id) => id && (!['responsible', 'accountable'].includes(key) || id !== act.actor_role_id));
       if (ids.length) lines.push(`- **${label}:** ${ids.map(role).join(', ')}`);
     }
     if (begin) lines.push(`- **Begin:** ${begin}.`);
@@ -217,6 +270,10 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
     if (flow.sends(act.id)) lines.push(`- **Sends:** ${flow.sends(act.id)}.`);
     // Questions that come up inside a step are answered before the one that follows it.
     const own = decisions.of(act.id).sort((a, b) => Number(!!b.inside) - Number(!!a.inside));
+    if (!flow.drawn && own.length > 1) {
+      lines.push(`- **${own.length} decisions:** The record doesn't say which one comes first. Get an answer to each before you go on. If they lead to different places, stop and ask.`);
+      warnings.push(`Step "${plain(act.id)}" has ${own.length} decisions, and the record doesn't say which one comes first`);
+    }
     // One that comes after a wait or another event stands after the line that says so.
     const later = own.filter((d) => d.extra && !d.inside);
     lines.push(...own.filter((d) => !later.includes(d)).flatMap((d) => decide(act, d)), ...rules.of(act.id).map(rule), ...checks.of(act.id).map(check), ...exceptions.of(act.id).map(exception));
@@ -233,18 +290,16 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
   const open = list(pns.open_questions).filter((q) => !settled(q));
   if (open.length) {
     lines.push('', '## Not settled yet', '', `Ask ${owner} before relying on a step that one of these touches.`, '',
-      ...open.map((q) => `- ${sentence(typeof q === 'object' ? q?.question || q?.description || q?.id : q)}`));
+      ...open.filter((q) => q !== null).map((q) => `- ${sentence(typeof q === 'object' ? q?.question || q?.description || q?.id : q)}`));
     warnings.push(`${open.length} open question(s) are listed in the skill`);
   }
   lines.push('', '## Where this comes from', '',
     'This skill was written from `references/process-record.yaml`. When the process changes, write the skill again from the new record. Don\'t edit the steps here.');
 
-  // Stories were told for a purpose their teller agreed to. An agent's instructions are not that purpose.
-  const { step_stories: stories, ...rest } = pns;
   if (list(stories).length) warnings.push(`${list(stories).length} step stories are left out of the skill and its copy of the record`);
   const length = lines.join('\n').split('\n').length;
   if (length > 500) warnings.push(`The skill has ${length} lines. An agent works better with 500 at most, so consider a record for each phase`);
-  return { valid: true, errors: [], warnings: [...new Set(warnings)], name: skillName, skill: `${lines.join('\n')}\n`, record: toYaml(rest) };
+  return { valid: true, errors: [], warnings: [...new Set(warnings)], name: skillName, skill: `${literal(lines).join('\n')}\n`, record: toYaml(rest) };
 }
 
 // ─── CLI entrypoint ──────────────────────────────────────────────────────────
@@ -289,8 +344,8 @@ if (process.argv[1]?.endsWith('generate-agent-skill.mjs')) {
   const fs = await import('node:fs');
   const { join } = await import('node:path');
   const folder = join(options.out, result.name);
-  if (fs.existsSync(folder) && fs.readdirSync(folder).length) {
-    console.error(`ERROR: ${folder} already has files in it. Choose another --out or --name, so that nothing is overwritten`);
+  if (fs.existsSync(folder) && (!fs.statSync(folder).isDirectory() || fs.readdirSync(folder).length)) {
+    console.error(`ERROR: ${folder} is already there. Choose another --out or --name, so that nothing is overwritten`);
     process.exit(1);
   }
   try {

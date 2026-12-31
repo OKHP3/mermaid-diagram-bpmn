@@ -6,7 +6,7 @@ compatibility: "Interpreting the result needs no special runtime. scripts/run-va
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.3.1"
+  version: "0.5.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "V1 to V9 validation and quality scoring across a complete process documentation set."
@@ -62,7 +62,7 @@ Orchestrate the full validation suite across all BP-SKILL process artifacts and 
 | V6 | error | pns.yaml | Every decision_point must have ≥2 outcomes; every exception_path must have non-empty handling |
 | V7 | warning | pns.yaml | controls_and_compliance is empty; activities not covered by any control |
 | V8 | error | pir.yaml | The PIR passes validate-pir.mjs, its computed completeness score is ≥ 70, and its `process_id` is the PNS's. A score stored in the file is not read |
-| V9 | error | bpmn-beta.mmd | A diagram is given, reads without errors and has elements and flows. Connection warnings and a missing pool or lane are warnings |
+| V9 | error | bpmn-beta.mmd | A diagram is given, reads without errors and has elements and flows. No answer of a decision leads where the record sends another of its answers. Connection warnings, a missing pool or lane and an answer that leads to some other step are warnings |
 
 ---
 
@@ -90,6 +90,7 @@ validation-report.yaml contains:
 - `validation_date`, `validated_by_role`
 - `rules_run[]`: each rule: `rule_id`, `severity`, `status` (pass|fail|warn), `findings[]`
 - `artifact_scores{}`: per-artifact weighted scores: `pir`, `pns`, `bpmn`
+- `answers_compared[]`: each decision in the PNS: `decision_id`, `compared` (true|false) and the `reason` for whatever was left out
 - `composite_score`: 0–100 weighted composite
 - `band`: A | B | C | D
 - `ready_for_publication`: true | false
@@ -117,7 +118,9 @@ Add `--by <role>` to record the reviewer role. The suite performs these checks.
 7. Classify band: assign A/B/C/D based on composite score
 8. Set `ready_for_publication`: true only if band A or B and no V1/V2/V3/V5/V6/V8/V9 errors
 
-The suite compares PNS activity names with the task, sub-process and call labels in the diagram, setting aside case, punctuation and small words. It lists activities with no task of the same name as V9 warnings, and fails V9 when none has one. It does not compare the order of the flows. Check that by hand.
+The suite compares PNS activity names with the task, sub-process and call labels in the diagram, setting aside case, punctuation and small words. It lists activities with no task of the same name as V9 warnings, and fails V9 when none has one.
+
+The suite also follows each answer of a decision in the PNS through the diagram. A swapped yes and no fails V9 and names the line. To be compared, a decision needs at least two outcomes with a `label` and a `next_activity`, and its gateway needs the same answers as labels. The gateway is the one with a `%% pns:<decision id>` line above it, or else the one after the decision's activity with the same name. A swap is an error, or a warning if the gateway asks the question in other words, because "Approved?" and "Refused?" turn yes and no around. Steps are matched by a `%% pns:<activity id>` line above the shape, or else by name. The suite prints a NOTE for every decision, or part of one, that it could not compare. Check those by hand, and check the order of the other flows by hand too.
 
 Use `--mark-validated` only when authorized to record the verdict in the PNS. This option updates the `validation` block. A passing run sets `status: validated` unless the PNS is already packaged, published or deprecated. A failing run returns a validated PNS to `modeled`. Review the saved result before generating the SOP.
 
@@ -161,6 +164,7 @@ Load on demand:
 
 - `scripts/run-validation-suite.mjs`: orchestrates V1–V9 checks and returns composite score, band, and publication gate verdict
 - `scripts/bpmn-beta-reader.mjs`: the dependency-free diagram reader V9 uses
+- `scripts/compare-answers.mjs`: the check of the answers in V9. Run it alone with `--pns pns.yaml --bpmn bpmn-beta.mmd` while you draw
 
 ## Assets
 
@@ -168,11 +172,13 @@ Load on demand:
 
 ## Evaluation and release status
 
-The repository evaluation suites exercise the PIR and PNS validators. The bundled `tests/validate-skill.test.mjs` covers report structure, V4 and V9 findings, recalculated intake scores, publication blocking and command-line failures. These tests do not establish task quality or skill uplift. Those evaluations remain `not-run`.
+The repository evaluation suites exercise the PIR and PNS validators. The bundled `tests/validate-skill.test.mjs` covers report structure, V4 and V9 findings, recalculated intake scores, publication blocking and command-line failures, and `tests/compare-answers.test.mjs` covers the check of the answers. These tests do not establish task quality or skill uplift. Those evaluations remain `not-run`.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the orchestrator fallback instruction, and a sharper discovery-time boundary against single-artifact validation. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
 Version 0.3.0 changes V9 to read the diagram with the same reader as `okhp3-visual-process-modeling`, so unreadable lines are reported. The suite runs the PIR and PNS checks itself, needs a diagram without errors before it says ready, and writes the report with `--out`. The report records which files were checked, V9 compares activity names with the diagram, and `--mark-validated` records the result in the PNS. Classified minor per the versioning table.
+
+Version 0.5.0 makes V9 compare the answers of each decision with the PNS. A set that passed before can fail now, if an answer in its diagram leads where another one should. Classified minor per the versioning table.
 
 ---
 
