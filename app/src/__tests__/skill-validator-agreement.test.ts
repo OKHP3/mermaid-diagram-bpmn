@@ -141,6 +141,7 @@ const awkward: [string, string][] = [
   ['repeated lines', d('process-map', 'title One', 'title Two', 'accTitle: a', 'accTitle: b', 'accDescr: c', 'accDescr { d }', 'task a', 'task b', 'a --> b')],
   ['second header with a direction or a comment', d('task a', 'process-map LR', 'bpmn-beta TB', 'process-map %% again')],
   ['comments after the names of the diagram', d('title One %% note', 'accTitle: Two %% note', 'accDescr: 100%% sure %% note', 'task a')],
+  ['a comment in place of each name', d('title:%% note', 'accTitle:%% note', 'accDescr :%% note', 'task a')],
   ['boundary events misused', d('task a', 'end e', 'boundary b1 on a', 'boundary:cancel b2 on a', 'boundary:compensation b3 on a', 'a --> e', 'b1 --> e', 'b2 --> e', 'b3 --> e')],
   ['messages outside every pool', d('task a', 'task b', 'a ~~> b')],
   ['sequence flow out of a pool', d('pool p {', 'task a', '}', 'task b', 'a --> b', 'b --> a')],

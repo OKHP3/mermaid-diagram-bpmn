@@ -44,8 +44,8 @@ const ARTIFACTS = ['data', 'store', 'note'];
 /** A word: letters of any script with their combining marks and joiners, digits, `_` and inner hyphens. */
 const PART = '[\\p{L}\\p{N}_][\\p{L}\\p{M}\\p{N}_\\u200c\\u200d]*';
 const WORD = new RegExp(`${PART}(?:-${PART})*`, 'uy');
-/** `id@{ view: collapsed }` draws a sub-process folded. An id, its `@{ }`, and the rest of the line. */
 const HEADER = /^(process-map|bpmn-beta)(?:\s+(LR|RL|TB|TD|BT))?\s*(?:%%.*)?$/;
+/** `id@{ view: collapsed }` draws a sub-process folded. An id, its `@{ }`, and the rest of the line. */
 const VIEW = new RegExp(`^(${PART}(?:-${PART})*)(@\\{[^}]*\\}?)(.*)$`, 'su');
 /** An arrow in a label that has no quotes is the next flow, not text. */
 const ARROW = /--+>|==+>|~~+>|\.\.+>|-\.+->|---/;

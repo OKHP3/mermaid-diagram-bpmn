@@ -117,7 +117,10 @@ export default function Playground({ processSession }: { processSession?: { sour
   const [activeLintWarningLine, setActiveLintWarningLine] = useState<number | null>(null);
 
   const { errors, warnings, labels, pages, levels } = useMemo(() => diagnose(source), [source]);
-  const heading = useMemo(() => source.match(/^accTitle:\s*(.+)$/m)?.[1] || parseSource(source).db.getDiagramTitle() || "Your process diagram", [source]);
+  const heading = useMemo(() => {
+    const { db } = parseSource(source);
+    return db.getAccTitle() || db.getDiagramTitle() || "Your process diagram";
+  }, [source]);
   const hasErrors = errors.length > 0;
   // The last source without errors stays on the canvas while the author is typing.
   const [drawn, setDrawn] = useState<string | null>(null);

@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: 4c5c9b239798d4dc22cb0b8b94b6ae452a330657b886612bdbdf76377a285e5b
- * code:    1eb312de7d7838f7b95b261c68c3a2aac5ffa103c2166b438680448b80503bb5
+ * sources: f8e3bbea7aa94db8fa18cf113166820d99edc4123e47dc6baf9c1c766765965d
+ * code:    767dcc2e722d96e5ab119febb1ebc9cd0fe8fdf576ada92a4a21a5d70577b961
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -3648,6 +3648,21 @@ function parseSource(source) {
 		if (wrong?.type === "word") return "Write one flow per arrow: source --> target.";
 		return "Write a flow as: source --> target, with an optional label: source --> target: \"label\".";
 	}
+	/** The words of a title or description line from 'start', without a comment at its end. */
+	const nameOf = (body, start, span) => {
+		const value = body.slice(start);
+		const comment = value.search(/(?<!\S)%%/);
+		const words = (comment < 0 ? value : value.slice(0, comment)).trimEnd();
+		if (words) paint("text", {
+			start: span.start + start,
+			end: span.start + start + words.length
+		});
+		if (comment >= 0) paint("comment", {
+			start: span.start + start + comment,
+			end: span.end
+		});
+		return words;
+	};
 	/** A second title or description replaces the first, which the author should know. */
 	function once(name, at) {
 		const first = declared.get("line\u0000".concat(name));
@@ -4203,26 +4218,17 @@ function parseSource(source) {
 			report("REPEATED_LINE", "The diagram has already started, so this line is ignored. Put a second diagram in a file of its own.", span, "warning");
 			continue;
 		}
-		const directive = /^((accTitle|accDescr)\s*:\s*)(.*?)((?<=\s)%%.*)?$/s.exec(body);
+		const directive = /^(accTitle|accDescr)\s*:\s*/.exec(body);
 		if (directive) {
-			const [, prefix, name, value, comment] = directive;
-			const words = value.trimEnd();
-			const start = span.start + prefix.length;
+			const [prefix, name] = directive;
 			paint("keyword", {
 				start: span.start,
 				end: span.start + name.length
 			});
 			once(name, span);
-			if (words) paint("text", {
-				start,
-				end: start + words.length
-			});
-			if (comment) paint("comment", {
-				start: span.end - comment.length,
-				end: span.end
-			});
-			if (name === "accTitle") db.setAccTitle(decode(words));
-			else db.setAccDescription(decode(words));
+			const words = decode(nameOf(body, prefix.length, span));
+			if (name === "accTitle") db.setAccTitle(words);
+			else db.setAccDescription(words);
 			continue;
 		}
 		const block = /^accDescr\s*\{\s*(.*)$/s.exec(body);
@@ -4251,25 +4257,14 @@ function parseSource(source) {
 		}
 		const title = /^title(?:\s*:\s*|\s+|$)/.exec(body);
 		if (title && !OPERATORS.some(([pattern]) => at(pattern, body, title[0].length)) && !at(LABELED_FLOW, body, title[0].length)) {
-			const start = title[0].length;
-			const comment = body.slice(start - 1).search(/\s%%/);
-			const words = (comment < 0 ? body.slice(start) : body.slice(start, start + comment)).trimEnd();
 			paint("keyword", {
 				start: span.start,
 				end: span.start + 5
 			});
 			once("title", span);
-			if (words) paint("text", {
-				start: span.start + start,
-				end: span.start + start + words.length
-			});
-			if (comment >= 0) paint("comment", {
-				start: span.start + start + comment,
-				end: span.end
-			});
 			db.setDiagramTitle(decode(unquote({
 				...span,
-				text: words
+				text: nameOf(body, title[0].length, span)
 			}).text));
 			continue;
 		}

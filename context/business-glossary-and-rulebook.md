@@ -110,6 +110,6 @@ rules:
 
 ### Usage Contract
 
-Skills read this file at session initialization. If a term in a PIR or PNS matches an entry here, the skill uses the canonical definition without prompting the user. If a rule's `scope` matches the process under documentation, the skill includes it in `business_rules[]` with `source` and `source_ref` pre-populated.
+Tell your agent to read this file. If a term in a PIR or PNS matches an entry here, the skill uses the canonical definition without prompting the user. If a rule's `scope` matches the process under documentation, the skill includes it in `business_rules[]` with `source` and `source_ref` pre-populated.
 
 Skills must not invent terms or rules not present in this file. If the glossary is absent, proceed without term substitution and note the absence in `open_questions`.

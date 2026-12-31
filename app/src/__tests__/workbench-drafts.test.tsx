@@ -5,7 +5,7 @@ import { DRAFT_PREFIX, MAX_DRAFT_LENGTH, useWorkbenchDrafts } from "@/hooks/useW
 vi.mock("@/lib/bpmn-renderer", () => ({ BpmnRenderer: () => <svg /> }));
 vi.mock("@/components/StatusRibbon", () => ({ StatusRibbon: () => null }));
 import Playground from "@/pages/Playground";
-const custom = 'process-map\naccTitle: My process\nstart s "Begin"\nend e "Finish"\ns --> e';
+const custom = 'process-map\naccTitle: My process %% draft\nstart s "Begin"\nend e "Finish"\ns --> e';
 beforeEach(() => { localStorage.clear(); window.history.replaceState(null, "", "/playground"); });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 function denyWrites() {
@@ -72,6 +72,7 @@ describe("Workbench recovery", () => {
     expect((screen.getByTestId("textarea-bpmn-source") as HTMLTextAreaElement).value).not.toBe(custom);
     expect(localStorage.length).toBe(1);
     expect(screen.getByTestId("draft-recovery").textContent).toContain("My process");
+    expect(screen.getByTestId("draft-recovery").textContent).not.toContain("%%");
   });
   it("restores a copy and preserves the original recovery record", () => {
     localStorage.setItem(DRAFT_PREFIX + "kept", JSON.stringify({ version: 1, id: "kept", source: custom, savedAt: 1 }));
