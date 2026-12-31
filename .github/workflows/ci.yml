@@ -39,8 +39,8 @@ jobs:
       - name: Test release gate command failure detection
         run: node --test scripts/check-release-gates.test.mjs
 
-      - name: Upload release gate report on failure
-        if: failure()
+      - name: Keep the release gate report
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7.0.2
         with:
           name: release-gate-report
@@ -101,6 +101,9 @@ jobs:
       - name: Skill tests
         run: pnpm run skill:test
 
+      - name: Run the five evaluation suites
+        run: pnpm run eval:run
+
       - name: Test the process folder scaffold
         run: pnpm run process:init:test
 
@@ -115,6 +118,9 @@ jobs:
 
       - name: Test skill:validate failure-mode detection (exits 1 on bad frontmatter)
         run: pnpm run skill:validate:test
+
+      - name: Check that no restricted name, abbreviation or color is in the repository
+        run: pnpm run check:scope
 
       - name: Validate agent skill frontmatter
         run: pnpm run skill:validate:agents
@@ -171,6 +177,9 @@ jobs:
 
       - name: Test the score of the syntax proposed for Mermaid
         run: pnpm run score:proposed-syntax:test
+
+      - name: Test the count of public skills
+        run: pnpm run count:public-skills:test
 
       - name: Test Roadmap response classification
         run: pnpm run check:roadmap-live-evidence:test
