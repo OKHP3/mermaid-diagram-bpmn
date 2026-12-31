@@ -15,10 +15,17 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   plugin files from the site and compares them with the build. After each npm publication it fetches the package and the
   CDN files. A download that is missing from the build stops the deployment.
 
+- **An agent skill from a process record.** `generate-agent-skill.mjs` in `okhp3-sop-work-instructions` 0.5.0 writes a
+  `SKILL.md` that an AI agent follows, for one role at a time, with a copy of the record beside it. It also reads a
+  record made from a diagram. It refuses a record that is not validated, has a validation error or has a question open
+  that blocks publication. Where the record doesn't say where a path leads, the agent is told to
+  stop and ask.
+
 ### Fixed
 
-- **The lazy entry writes text from the start.** `mermaid.render(id, text, { format: 'ascii' })` was refused until the page
-  had drawn a process map once.
+- **A record made from a diagram keeps repeat markers.** `loop`, `sequential` and `parallel` on an activity were dropped
+  without a warning. `okhp3-bpmn-to-process-narrative` 0.2.6 writes them as `repeats`. It also names the role when a
+  gateway sits in another lane than the step before it.
 - **Links on the site land where they point.** A link to a section, such as the variables on the Skills page, opened the
   page at the top, and a link to a new page could open it halfway down. Both now open at the right place, below the header.
   Back and Forward still return to where you were. The links on the not-found and comparison pages also work on the
@@ -46,13 +53,11 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **Step borders are easy to see in the themes `base` and `neutral`**, where they had 1.4:1 and 2.9:1. The other built-in
   themes keep their step borders. `nodeBorder` in `themeVariables` is still drawn as written, and the new `stepBorder`
   changes events, activities, gateways and data in process maps alone.
+- **The lazy entry writes text from the start.** `mermaid.render(id, text, { format: 'ascii' })` was refused until the page
+  had drawn a process map once.
 
 ### Changed
 
-- **The numbered steps say how to read them.** A step that is silent about where to go leads to the next one, and the text
-  now says so at the top (`about` in the result of `bpmnSteps`). Messages are whole sentences: "Sends a message to
-  Supplier (step 8)", "Can get messages from Vendor (step 11 and step 12)". Work that undoes a step says that its path
-  ends, a jump without a landing says so, and a start named "Start" is told once.
 - **The site no longer loads Google Analytics.** The privacy page says that it uses no cookies and no tracking, and now that
   is true of every page.
 - **The security scan of Skillz can read every skill script to the end.** Scripts and tests are written so that both
@@ -62,6 +67,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   own the process is both Responsible and Accountable, and the example process record no longer does that. The stakeholder
   script gives no strategy to an actor type it doesn't know, and warns when nobody is consulted. The reference pages and
   READMEs now describe what the scripts write.
+- **The numbered steps say how to read them.** A step that is silent about where to go leads to the next one, and the text
+  now says so at the top (`about` in the result of `bpmnSteps`). Messages are whole sentences: "Sends a message to
+  Supplier (step 8)", "Can get messages from Vendor (step 11 and step 12)". Work that undoes a step says that its path
+  ends, a jump without a landing says so, and a start named "Start" is told once.
 
 ---
 

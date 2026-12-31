@@ -246,6 +246,7 @@ pnpm --filter @workspace/mermaid-diagram-bpmn run skill:generate
 pnpm run skill:validate
 pnpm run skill:test
 pnpm run check:generated
+pnpm run check:scope
 pnpm run eval:run
 pnpm run technology:check
 pnpm run technology:test
@@ -258,6 +259,8 @@ pnpm run session:bridge:test
 pnpm run check:roadmap-live-evidence:test
 pnpm run check:public-downloads
 pnpm run check:public-downloads:test
+pnpm run count:public-skills
+pnpm run count:public-skills:test
 node scripts/test-delegation-controller.mjs
 node --test scripts/check-release-gates.test.mjs
 ```
@@ -307,6 +310,13 @@ external-agent execution against a session result. It never invokes providers
 or agents. Require an explicit absolute artifact output and preserve existing
 files. Use observed fetch time, not conversion time. The UI and saved-session
 reader share `app/src/lib/session-bridge.ts` validation with this helper.
+
+`check:scope` looks for restricted names, abbreviations and colors in text files and
+file names, except in `node_modules`, `dist`, `coverage` and `.local`. The terms are
+stored as hashes in `scripts/restricted-terms.mjs`. If it fails, reword the line in
+general terms. If the match is random text, such as a checksum, teach the script to
+skip that format and add a test. If ordinary code happens to use the same letters, give the
+identifier a longer name.
 
 The optional delegation program is documented in `docs/delegation/README.md`.
 Its controller and regression checks use Node built-ins. Runtime registries,
