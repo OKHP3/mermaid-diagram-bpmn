@@ -39,6 +39,8 @@ const thing = (item) => plain(typeof item === 'object' ? item?.name ?? item?.sys
 const several = (label, items) => `${label}${items.length > 1 ? 's' : ''} ${items.join(', ')}`;
 /** An id in brackets, or nothing where the record has none. */
 const tag = (id) => (plain(id) ? ` (${code(id)})` : '');
+/** Some hosts put a word that the user typed in place of $1, also in "$1,000". With a backslash it stays an amount. */
+const literal = (lines) => lines.map((line, i) => (i > lines.indexOf('---', 1) ? line.replace(/\$(?=\d|ARGUMENTS)/g, '\\$&') : line));
 const slug = (value) => plain(value).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, '-').slice(0, 64).replace(/^-+|-+$/g, '');
 
@@ -244,7 +246,7 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
   if (list(stories).length) warnings.push(`${list(stories).length} step stories are left out of the skill and its copy of the record`);
   const length = lines.join('\n').split('\n').length;
   if (length > 500) warnings.push(`The skill has ${length} lines. An agent works better with 500 at most, so consider a record for each phase`);
-  return { valid: true, errors: [], warnings: [...new Set(warnings)], name: skillName, skill: `${lines.join('\n')}\n`, record: toYaml(rest) };
+  return { valid: true, errors: [], warnings: [...new Set(warnings)], name: skillName, skill: `${literal(lines).join('\n')}\n`, record: toYaml(rest) };
 }
 
 // ─── CLI entrypoint ──────────────────────────────────────────────────────────

@@ -366,3 +366,9 @@ test('an end that sends a message says so, also without an arrow to anybody', ()
   const { step } = drawn({ steps: [{ id: 'pay' }], flows: ['pay e'], events: [['e', 'ends', 'Refund confirmation', { trigger: 'message' }]] });
   assert.match(step('pay'), /Then:\*\* send this: Refund confirmation\. Then the process ends\./);
 });
+
+test('an amount in dollars is not taken for an argument of the skill', () => {
+  const { skill } = make({ business_rules: [{ id: 'r1', description: 'Over $1,000 or $ARGUMENTS the lead signs, in US$ only', applies_to: 'b' }], process_box: { trigger: 'An order over $500 arrives' } });
+  assert.match(skill, /Over \\\$1,000 or \\\$ARGUMENTS the lead signs, in US\$ only\./);
+  assert.match(header(skill).description, /An order over \$500 arrives/);
+});

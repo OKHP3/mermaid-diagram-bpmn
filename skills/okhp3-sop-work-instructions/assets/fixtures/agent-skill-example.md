@@ -65,14 +65,14 @@ The organisation needs to prevent unauthorised spending while enabling timely pr
 - **Needs:** Reviewed Request
 - **Produces:** Approval Decision
 - **Where:** ERP Portal
-- **Decide** (`gw-001`): Is the purchase amount within Finance Manager approval limit? Finance Manager decides. Basis: Purchase amount compared against $10,000 threshold.
+- **Decide** (`gw-001`): Is the purchase amount within Finance Manager approval limit? Finance Manager decides. Basis: Purchase amount compared against \$10,000 threshold.
   - Within limit: go to step 4, Issue approved purchase order to vendor.
   - Exceeds limit: go to step 5, Notify requester of approval or rejection outcome.
-- **Rule** (`rule-001`): Purchases under $1,000 may be approved by Finance Manager without Director sign-off.
-- **Rule** (`rule-002`): Purchases over $10,000 require Director approval.
+- **Rule** (`rule-001`): Purchases under \$1,000 may be approved by Finance Manager without Director sign-off.
+- **Rule** (`rule-002`): Purchases over \$10,000 require Director approval.
 - **Check** (`ctrl-001`): Finance Manager approval required for all purchase requests before PO is issued.
 - **Check** (`ctrl-002`): Requester cannot approve their own purchase request.
-- **If** (`exc-002`): Purchase amount exceeds $10,000. Purchase exceeds Finance Manager approval limit. Escalate request to Director queue in ERP Portal; Director approves or rejects within 2 business days. Handled by: Director. Escalation: Board approval for purchases over $100,000.
+- **If** (`exc-002`): Purchase amount exceeds \$10,000. Purchase exceeds Finance Manager approval limit. Escalate request to Director queue in ERP Portal; Director approves or rejects within 2 business days. Handled by: Director. Escalation: Board approval for purchases over \$100,000.
 - **Done when:** Decision recorded; PO generated if approved.
 
 ### 4. Issue approved purchase order to vendor (`act-004`)
