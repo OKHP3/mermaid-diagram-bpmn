@@ -201,6 +201,19 @@ describe('wording', () => {
     ]);
   });
 
+  it('gives work outside every role a heading of its own', () => {
+    const outside = stepsText(bpmnSteps('process-map\npool shop "Shop" {\n  start s "Go"\n  task t "Take order"\n}\ntask u "Audit"\ntask v "File"\ns --> t\nu --> v'));
+    expect(outside).toContain('No role:\n3. Audit.');
+    expect(outside.match(/No role:/g)).toHaveLength(1);
+    const lanes = stepsText(bpmnSteps('process-map\nsubprocess a "A" {\n  lane l "Clerk" {\n    task t "Take"\n  }\n  task u "Free"\n  t --> u\n}\ntask v "After"\na --> v'));
+    expect(lanes.match(/^\s*(Clerk|No role):$/gm)?.map(line => line.trim())).toEqual(['Clerk:', 'No role:']);
+  });
+
+  it('keeps the label of a link to a note, to data or to another step', () => {
+    const said = stepsText(bpmnSteps('process-map\ntask t "Sign"\ntask u "Send"\ndata d "Contract"\nnote n "Two managers"\nt --> u\nt ..> d: "two copies"\nn --- u: "only in the EU"\nt --- u: "same room"'));
+    for (const part of ['Produces Contract (two copies).', 'Note: Two managers (only in the EU).', 'Goes with step 2 (same room).', 'Goes with step 1 (same room).']) expect(said).toContain(part);
+  });
+
   it('keeps notes and data with their step, and lists the rest', () => {
     const { steps, notes } = bpmnSteps('process-map\nstart s "Go"\ntask t "Check"\nend e "Done"\ndata d "Form"\nstore l "Ledger"\nnote n "Twice a year"\nnote m "Draft"\ns --> t --> e\nd ..> t\nt ..> l\nt --- n');
     expect(textOf(steps[1].parts)).toBe('Check. Uses Form. Saves to Ledger. Note: Twice a year.');

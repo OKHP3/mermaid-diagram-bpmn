@@ -150,6 +150,28 @@ test('repair leaves front matter and directives that span lines alone', async ()
   }
 });
 
+test('repair leaves a line alone when it can be read in two ways', async () => {
+  const { repairBpmnBeta } = await import('../scripts/repair-bpmn-beta.mjs');
+  const kept = ['task Review the order', 'task user t1 Review', 'pool p "P" {\n  lane Credit Manager {\n  }\n}', 'task t1 Check each line parallel'];
+  for (const line of kept) {
+    const { repaired, valid } = repairBpmnBeta('process-map\n' + line);
+    assert.equal(repaired, 'process-map\n' + line);
+    assert.equal(valid, false);
+  }
+  const quoted = [['task t1 Put hold on order', 'task t1 "Put hold on order"'], ['task pay Pay it\nstart s\ns --> pay', 'task pay "Pay it"\nstart s\ns --> pay'],
+    ['task t1\nboundary:timer b1 Two days on t1 non-interrupting', 'task t1\nboundary:timer b1 "Two days" on t1 non-interrupting']];
+  for (const [line, expected] of quoted) assert.equal(repairBpmnBeta('process-map\n' + line).repaired, 'process-map\n' + expected);
+});
+
+test('repair keeps a data link that has three dots, and finds the place of the header', async () => {
+  const { repairBpmnBeta } = await import('../scripts/repair-bpmn-beta.mjs');
+  const flow = 'start s1\nintermediate:message m1 "Order arrives"\ndata d1 "Order"\nend e1\ns1 --> m1 --> e1\nm1 ...> d1';
+  assert.equal(repairBpmnBeta('process-map\n' + flow.replace('intermediate', 'event')).repaired, 'process-map\n' + flow);
+  assert.equal(repairBpmnBeta('\uFEFFstart s').repaired, '\uFEFFprocess-map\nstart s');
+  const front = '--- \ntitle: T\n--- \n';
+  for (const bom of ['', '\uFEFF']) assert.equal(repairBpmnBeta(bom + front + 'start s').repaired, bom + front + 'process-map\nstart s');
+});
+
 test('normalize indents what stands in a call', async () => {
   const { normalizeBpmnBeta } = await import('../scripts/normalize-bpmn-beta.mjs');
   const source = 'process-map\npool p "P" {\n  start s\n  call c "Pay" {\n    task t "T"\n  }\n  s --> c\n}\n';

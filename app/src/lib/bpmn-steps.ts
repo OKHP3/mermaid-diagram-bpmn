@@ -393,23 +393,28 @@ export function writeSteps(full: BpmnDb, options: FoldOptions = {}): WrittenStep
       const who: StepPart[] = !other ? [pool ?? id] : pool ? say`${pool} (${step(id)})` : step(id);
       return say`Message ${sends ? 'to' : 'from'} ${who}${closed(label ? `: ${label}` : '')}`;
     }
-    if (!other || !isThing(other)) return [];
+    if (!other) return [];
+    const said = label ? ` (${label})` : '';
+    // What undoes a step is said at the step and at its event.
+    if (!isThing(other)) return undoing(node) === id || undoing(other) === node.id ? [] : say`Goes with ${step(id)}${closed(said)}`;
     attached.add(id);
     const name = flat(other.label) || id;
-    if (other.kind === 'note') return [named('Note', name)];
-    return [closed(`${!flow.directed ? 'Goes with' : !sends ? 'Uses' : other.kind === 'store' ? 'Saves to' : 'Produces'} ${name}`)];
+    if (other.kind === 'note') return [named('Note', `${name}${said}`)];
+    return [closed(`${!flow.directed ? 'Goes with' : !sends ? 'Uses' : other.kind === 'store' ? 'Saves to' : 'Produces'} ${name}${said}`)];
   });
 
   let heading: string | undefined;
   const write = (parent: string | undefined): Step[] => listOf(parent).map((node, i, list) => {
     const role = roleOf(node);
-    const changed = role !== undefined && role !== heading;
-    heading = role;
+    // Without a heading of its own, a step outside every role would read as work of the one before it.
+    const under = role ?? (heading === undefined ? undefined : pools.get(node.poolId ?? '') ?? 'No role');
+    const changed = under !== undefined && under !== heading;
+    heading = under;
     const next = list[i + 1];
     const said = node.kind === 'gateway' ? [...gateway(node, next), ...beside(node)]
       : [...(node.kind === 'event' ? event(node) : activity(node)), ...beside(node), ...onward(node, next)];
     return {
-      id: node.id, number: numbers.get(node.id)!, ...(changed ? { role } : {}),
+      id: node.id, number: numbers.get(node.id)!, ...(changed ? { role: under } : {}),
       parts: joined(said), ...(node.link ? { link: node.link } : {}), steps: node.expanded ? write(node.id) : [],
     };
   });

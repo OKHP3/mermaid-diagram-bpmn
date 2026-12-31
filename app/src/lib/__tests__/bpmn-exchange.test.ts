@@ -229,17 +229,45 @@ describe('a file for another BPMN tool', () => {
     expect(everyTag(parseXml(xml)).filter(({ attrs }) => attrs.has('default'))).toHaveLength(1);
   });
 
-  it('keeps a group in a sub-process apart from the sub-process around it', () => {
-    const text = 'process-map\nsubprocess a "A" {\n  group g "G" {\n    task b "B"\n    task c "C"\n    b --> c\n  }\n}\ntask d "D"\na --> d\n';
-    const { db } = parseSource(importBpmn(exportBpmn(text).xml, { ids: 'keep' }).text);
-    expect(db.getNodes().filter(({ groupId }) => groupId === 'g').map(({ id }) => id)).toEqual(['b', 'c']);
+  const back = (text: string) => importBpmn(exportBpmn(text).xml, { ids: 'keep' });
+  const inGroup = (text: string) => parseSource(text).db.getNodes().filter(({ groupId }) => groupId !== undefined).map(({ id }) => id);
+
+  it('keeps a group in a sub-process or call apart from what is around it', () => {
+    for (const block of ['subprocess', 'call']) {
+      const text = `process-map\n${block} a "A" {\n  group g "G" {\n    task b "B"\n    task c "C"\n    task d "D"\n    b --> c\n    c --> d\n  }\n}\ntask e "E"\na --> e\n`;
+      expect(inGroup(back(text).text)).toEqual(['b', 'c', 'd']);
+    }
   });
 
-  it('keeps the link of a note to a step in a folded sub-process', () => {
-    const text = 'process-map\nsubprocess a "A" {\n  task b "B"\n}\nnote n "Applies here"\nn --- b\na@{ view: collapsed }\n';
-    const { text: back, report } = importBpmn(exportBpmn(text).xml, { ids: 'keep' });
-    expect(back).toContain('n --- b');
-    expect(report.losses.map(({ code }) => code)).not.toContain('link-not-drawn');
+  it('keeps a group that is drawn as large as the one step in it', () => {
+    const box = '<b:Bounds x="100" y="100" width="100" height="80"/>';
+    const { text, report } = importBpmn(wrap(`<process id="P"><task id="a" name="A"/><group id="g" categoryValueRef="v"/></process><category id="k"><categoryValue id="v" value="G"/></category>
+      <d:BPMNDiagram xmlns:d="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:b="http://www.omg.org/spec/DD/20100524/DC"><d:BPMNPlane bpmnElement="P"><d:BPMNShape bpmnElement="a">${box}</d:BPMNShape><d:BPMNShape bpmnElement="g">${box}</d:BPMNShape></d:BPMNPlane></d:BPMNDiagram>`), { ids: 'keep' });
+    expect(inGroup(text)).toEqual(['a']);
+    expect(report.losses.map(({ code }) => code)).toEqual(['positions']);
+  });
+
+  it('keeps every link of a note or data to the steps of one folded sub-process', () => {
+    const { text, report } = back('process-map\nsubprocess a "A" {\n  task b "B"\n  task c "C"\n}\nnote n "Applies here"\ndata d "D"\nn --- b\nn --- c\nd ..> b\nd ..> c\na@{ view: collapsed }\n');
+    for (const link of ['n --- b', 'n --- c', 'd ..> b', 'd ..> c']) expect(text).toContain(link);
+    expect(report.losses.map(({ code }) => code).sort()).toEqual(['positions', 'several-diagrams']);
+  });
+
+  it('keeps the description of a diagram, and an open sub-process with empty lanes', () => {
+    for (const said of ['accDescr: One line', 'accDescr {\n  Two lines, one with #125; in it\n  the other without\n}']) {
+      const text = `process-map\naccTitle: T\n${said}\n\nsubprocess t "T" {\n  lane l "L" {\n  }\n}\n`;
+      expect(back(text).text).toBe(text);
+    }
+  });
+
+  it('gives a link event without a name none', () => {
+    const { db } = parseSource(back('process-map\nstart s\nthrow:link i\ns --> i\n').text);
+    expect(db.getNodes().find(({ id }) => id === 'i')?.label).toBeFalsy();
+  });
+
+  it('says that a second title is left out, and that data of a sub-process moves', () => {
+    const { report } = exportBpmn('process-map\ntitle One\naccTitle: Two\nsubprocess a "A" {\n  data:input d "D"\n  task b "B"\n  d ..> b\n}\n');
+    expect(report.notes.map(({ code, ids }) => [code, ids])).toEqual([['second-title', ['accTitle']], ['process-data', ['d']]]);
   });
 
   it('loses no step, group or link of random diagrams, and reports what moves into a lane', () => {

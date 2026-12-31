@@ -375,6 +375,7 @@ describe('the spelling proposed for Mermaid core gives the same model', () => {
       ['data-input a "A"', 'data-output b "B"', 'data-collection c "C"', 'data-store d "D"']],
     ['flows', ['task a', 'task b', 'a ~~> b', 'a --> b: "yes"', 'a ..> b', 'a --- b'], ['task a', 'task b', 'a -.-> b', 'a -- yes --> b', 'a ...> b', 'a ... b']],
     ['a pipe label', ['task a', 'task b', 'a --> b: "yes"'], ['task a', 'task b', 'a -->|yes| b']],
+    ['a pipe label after a space', ['task a', 'task b', 'a --> b: "yes"'], ['task a', 'task b', 'a --> |yes| b']],
     ['blocks', ['pool p "P" {', '  lane l "L" {', '    task a "A"', '    group g "G" {', '      task b "B"', '    }', '  }', '}', 'task c "C"'],
       ['pool p "P"', '  lane l "L"', '    task a "A"', '    group g "G"', '      task b "B"', 'task c "C"']],
     ['an expanded sub-process', ['subprocess s "S" {', '  start a', '  end b', '}', 'end c'], ['subprocess s "S"', '  start a', '  end b', 'end c']],

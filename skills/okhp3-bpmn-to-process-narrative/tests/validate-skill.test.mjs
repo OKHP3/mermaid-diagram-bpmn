@@ -177,6 +177,25 @@ test('labels that look like numbers, dates or lists stay text in the YAML', asyn
   assert.deepEqual(written, labels.map((label) => (['Review', 'a-1_b.c'].includes(label) ? label : JSON.stringify(label))));
 });
 
+test('roles, compensation, call types, links and traces come through as drawn', async () => {
+  const { reverseBpmnBeta, toMarkdown, toYaml } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/reverse-bpmn-beta.mjs')).href);
+  const source = ['process-map', 'pool shop "Shop" {', 'lane a "Team C++" {', '%% pns:act-9', 'task t1 "Charge"', 'boundary:compensation b1 "Undo" on t1', 'task t2 "Refund" compensation', '}',
+    'lane b "Team C#" {', '%% pns:act-9', 'task t3 "Pack"', '}', 'lane m "Manager" {', 'call:user t4 "Sign"', '}', '}', 'pool sup "Supplier" {', 'lane m "Manager" {', 'task t5 "Approve"', '}', '}',
+    '%% pns:act-lost', 't1 --> t3 --> t4', 'b1 ..> t2', 'end e1 "Bell#127;"', 'click t3 href "pack.md" "How to pack"'].join('\n');
+  const { pns, warnings } = reverseBpmnBeta(source, { date: '2026-01-01' });
+  assert.deepEqual(pns.roles_and_raci.roles.map((r) => [r.role_id, r.role_name, r.participant]), [['role-team-c', 'Team C++', 'Shop'], ['role-shop-team-c', 'Team C#', 'Shop'],
+    ['role-manager', 'Manager', 'Shop'], ['role-supplier-manager', 'Manager', 'Supplier']]);
+  const byName = Object.fromEntries(pns.activity_sequence.activities.map((a) => [a.description, a]));
+  assert.deepEqual([byName.Charge.id, byName.Pack.id, byName.Pack.actor_role_id, byName.Approve.actor_role_id], ['act-9', 't3', 'role-shop-team-c', 'role-supplier-manager']);
+  assert.equal(warnings.filter((w) => w.includes('already traces')).length, 1);
+  assert.deepEqual([byName.Refund.compensation, byName.Sign.task_type, byName.Sign.note], [true, 'user', 'Runs a reusable user task that is defined elsewhere.']);
+  assert.deepEqual([pns.exception_paths[0].handling, pns.exception_paths[0].interrupting], ['Undone by: Refund', null]);
+  assert.deepEqual(byName.Pack.link, { href: 'pack.md', about: 'How to pack' });
+  assert.ok(!JSON.stringify(pns).includes('act-lost'));
+  assert.ok(toYaml(pns).includes('"Bell\\u007f"'));
+  assert.match(toMarkdown(pns), /How to pack: pack\.md/);
+});
+
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
 });

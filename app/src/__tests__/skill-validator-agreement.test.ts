@@ -102,7 +102,7 @@ const broken: [string, string][] = [
 /** Constructs that are valid but easy to get wrong in a second reader. */
 const awkward: [string, string][] = [
   ['front matter, directive and title', '---\ntitle: T\n---\n%%{init: {}}%%\nprocess-map LR\ntitle Other\naccDescr {\n  two\n  lines\n}\ntask a "A #quot;b#quot;"'],
-  ['chain and label forms', d('task a', 'task b', 'task c', 'a --> b --> c: "x"', 'a -->|y| c', 'a -- z --> b', 'a --> c: unquoted text %% note')],
+  ['chain and label forms', d('task a', 'task b', 'task c', 'a --> b --> c: "x"', 'a -->|y| c', 'a --> |v| b', 'a -- z --> b', 'a --> c: unquoted text %% note')],
   ['no ids or labels', d('start', 'xor', 'end')],
   ['boundary label after host', d('task a', 'boundary:timer b on a "2 days" non-interrupting')],
   ['one-line blocks', d('pool p "P" { }', 'subprocess s { }', 'group g {', '}')],

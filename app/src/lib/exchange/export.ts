@@ -434,7 +434,15 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
   function ports(scope: string): Tag[] {
     const mine = nodes.filter(node => isPort(node) && processScope(scopeOf(node)) === scope);
     if (!mine.length) return [];
-    mine.forEach(() => count('data'));
+    for (const node of mine) {
+      count('data');
+      if (scopeOf(node) !== scope)
+        note(
+          'process-data',
+          'BPMN gives inputs and outputs to a whole process. These stand in a sub-process and are written outside it.',
+          node.id,
+        );
+    }
     const list = (role: string) => mine.filter(node => node.subtype === role);
     return [
       tag('ioSpecification', {}, [
@@ -547,6 +555,8 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
   );
   const title = named(db.getDiagramTitle()) ?? named(db.getAccTitle());
   const description = named(db.getAccDescription());
+  if (db.getDiagramTitle() && db.getAccTitle() && db.getDiagramTitle() !== db.getAccTitle())
+    note('second-title', 'BPMN has one name for a diagram. The title is kept, and accTitle is left out.', 'accTitle');
   const about = description ? [tag('documentation', {}, [], description)] : [];
 
   const processes: Tag[] = [];

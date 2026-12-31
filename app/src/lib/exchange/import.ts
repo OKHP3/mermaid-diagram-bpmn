@@ -408,6 +408,8 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
 
   const shapes = new Map<string, Shape>();
   const edges = new Set<string>();
+  /** Every drawing that an element is in. */
+  const drawnIn = new Map<string, Set<number>>();
   let planes = 0;
   let colored = 0;
   const number = (el: XmlElement | undefined, name: string) => {
@@ -422,7 +424,9 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
         const target = find(item.attrs.get('bpmnElement'))?.attrs.get('id');
         if (target === undefined) continue;
         if (item.name === 'BPMNEdge') edges.add(target);
-        if (item.name !== 'BPMNShape' || shapes.has(target)) continue;
+        if (item.name !== 'BPMNShape') continue;
+        drawnIn.set(target, (drawnIn.get(target) ?? new Set()).add(planes));
+        if (shapes.has(target)) continue;
         const box = item.children.find(child => child.name === 'Bounds');
         shapes.set(target, {
           bounds: {
@@ -441,11 +445,10 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
   const drawing = shapes.size > 0;
   const shapeOf = (el: XmlElement) => shapes.get(el.attrs.get('id') ?? '');
   const hasEdge = (el: XmlElement) => edges.has(el.attrs.get('id') ?? '');
-  /** No single drawing can hold a link between two drawings, so a missing line there does not mean that it was hidden. */
-  const spansDrawings = (el: XmlElement) => {
-    const ends = ['sourceRef', 'targetRef'].flatMap(ref => [attr(el, ref), ...kids(el, ref).map(({ text }) => text)]);
-    const planes = ends.flatMap(ref => shapes.get(find(ref)?.attrs.get('id') ?? '')?.plane ?? []);
-    return new Set(planes).size > 1;
+  /** No drawing can hold a link between elements that never stand in one together, so a missing line there hides nothing. */
+  const apart = (from: string | undefined, to: string | undefined) => {
+    const [a, b] = [from, to].map(ref => drawnIn.get(find(ref)?.attrs.get('id') ?? ''));
+    return !!a && !!b && ![...a].some(plane => b.has(plane));
   };
 
   // ── Reading a process ───────────────────────────────────────────────────────
@@ -564,7 +567,8 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
           ...base(item),
           word: eventWord(item, place),
           prefix: { start: 's', intermediate: 'i', throw: 'i', boundary: 'b', end: 'e' }[place],
-          label: label || (link ? nameOf(link) : ''),
+          // A link needs a name in BPMN. Its own id stands in for one that nobody wrote.
+          label: label || (link && nameOf(link) !== item.attrs.get('id') ? nameOf(link) : ''),
         });
         if (place === 'boundary') {
           node.hostRef = attr(item, 'attachedToRef') ?? '';
@@ -657,7 +661,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
       );
     node.folded = !(node.shape?.expanded ?? inside);
     // Some tools leave "expanded" off, or say it of a shape whose contents they never drew.
-    if (!node.folded && !inside && block.nodes.every(inner => !inner.shape)) node.folded = true;
+    if (!node.folded && !inside && block.nodes.length && block.nodes.every(inner => !inner.shape)) node.folded = true;
     if (node.folded && inside) node.folded = false;
   }
 
@@ -723,7 +727,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
         'branches have a formula and no name. The formula is written as the label',
         item,
       );
-    } else if (condition && formula === label) use(condition);
+    } else if (condition && formula === label.replace(/\s+/g, ' ')) use(condition);
     block.flows.push({ el: item, from, arrow: isDefault ? '==>' : '-->', to, label });
   }
 
@@ -734,7 +738,8 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     for (const link of links) {
       if (
         drawing
-          ? !hasEdge(link)
+          ? !hasEdge(link) &&
+            ![...kids(link, 'sourceRef'), ...kids(link, 'targetRef')].some(ref => apart(item.attrs.get('id'), ref.text))
           : ![...kids(link, 'sourceRef'), ...kids(link, 'targetRef')].some(ref =>
               /^data(Object|Store)/.test(find(ref.text)?.name ?? ''),
             )
@@ -796,7 +801,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
         });
       } else if (item.name === 'association') {
         use(item);
-        if (drawing && !hasEdge(item) && !spansDrawings(item)) {
+        if (drawing && !hasEdge(item) && !apart(attr(item, 'sourceRef'), attr(item, 'targetRef'))) {
           lose('link-not-drawn', 'left-out', 'links between elements that the original does not draw', item);
           continue;
         }
@@ -1099,6 +1104,15 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     .map(({ el }) => ({ el, shape: shapeOf(el) }))
     .sort((a, b) => (b.shape ? area(b.shape.bounds) : 0) - (a.shape ? area(a.shape.bounds) : 0));
   const placedGroups: Group[] = [];
+  /** The sub-processes and calls that an element is written in. They are never in a group of their own contents. */
+  const holders = (el: XmlElement) => {
+    const found = new Set<Node>();
+    for (let at = parentOf.get(el); at; at = parentOf.get(at))
+      for (const node of allNodes)
+        if (node.el === at || (at.name === 'process' && node.block && calledBy(node.el) === at))
+          for (let outer: Node | undefined = node; outer; outer = outer.parent) found.add(outer);
+    return found;
+  };
   for (const { el, shape } of boxed) {
     const value = find(attr(el, 'categoryValueRef'));
     if (value) {
@@ -1107,14 +1121,14 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     }
     const label = (value?.attrs.get('value') ?? '').trim() || nameOf(el);
     const id = value?.attrs.get('id');
+    const around = holders(el);
     let members = shape
       ? allNodes.filter(
-          // A step as large as the group is the sub-process around it, not something in it.
           node =>
             node.shape &&
             node.shape.plane === shape.plane &&
-            mostly(shape.bounds, node.shape.bounds) &&
-            area(node.shape.bounds) < area(shape.bounds),
+            !around.has(node) &&
+            mostly(shape.bounds, node.shape.bounds),
         )
       : id === undefined
         ? []
@@ -1142,6 +1156,10 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     const group: Group = { el, id: '', label };
     placedGroups.push(group);
     for (const node of members) node.group = group;
+    if (id !== undefined)
+      for (const node of allNodes)
+        for (const entry of kids(node.el, 'categoryValueRef'))
+          if (find(entry.text)?.attrs.get('id') === id) use(entry);
   }
   for (const node of allNodes) if (node.host) node.group = node.host.group;
 
@@ -1358,6 +1376,18 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
   const title = (collaborations.length === 1 && nameOf(collaborations[0])) || only || nameOf(root);
   if (only) keepName(processes[0], title);
   if (title) lines.push(`accTitle: ${quote(title).slice(1, -1).replace(/\\n/g, ' ')}`);
+  // What the file says of the whole diagram. Every other description is in the report.
+  const whole = collaborations.length === 1 ? collaborations[0] : !collaborations.length && processes.length === 1 ? processes[0] : undefined;
+  const about = whole && kids(whole, 'documentation').length === 1 ? kids(whole, 'documentation')[0] : undefined;
+  if (about && !hasPicture(about)) {
+    const said = allText(about)
+      .split('\n')
+      .map(line => quote(line).slice(1, -1).replace(/\}/g, '#125;'))
+      .filter(Boolean);
+    if (said.length) use(about);
+    if (said.length === 1) lines.push(`accDescr: ${said[0]}`);
+    else if (said.length) lines.push('accDescr {', ...said.map(line => `  ${line}`), '}');
+  }
   for (const pool of pools) {
     tally('pool');
     put(0, '');

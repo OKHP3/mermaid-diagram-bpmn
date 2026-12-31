@@ -19,20 +19,22 @@ have not already — this document assumes it.
 | `start` (first top-level one) | `process_box.trigger` | Yes. Other starts are listed in `activity_sequence.events[]` and `open_questions`. |
 | `end` (top level, not error, escalation or cancel) | `process_box.outputs[]` | Name yes. `consumer` only when a message flow leaves the end event. |
 | `end:error`, `end:escalation`, `end:cancel` | `exception_paths[]` | Partial: it is an exception; handling is not shown. |
-| `boundary[:<trigger>] ... on <id>` | `exception_paths[]` with `trigger`, `attached_to`, `interrupting`, `handling` | `handling` lists the steps that follow. `escalation_path` no. |
+| `boundary[:<trigger>] ... on <id>` | `exception_paths[]` with `trigger`, `attached_to`, `interrupting`, `handling` | `handling` lists the steps that follow, or what undoes the activity for a `compensation` event. `escalation_path` no. |
 | `start`, `intermediate`, `throw`, `end` | `activity_sequence.events[]` with `behavior` `starts`, `waits_for`, `emits` or `ends` | Yes |
 | `task[:<type>]` | `activity_sequence.activities[]` | `id`, `description`, `actor_role_id`, `task_type`. A task type is also carried into `systems` as a labeled hint, never as a system name. |
 | `subprocess` | an activity with `activity_type: subprocess`; steps inside braces carry `part_of` | Collapsed sub-process steps are in another diagram and are not recovered. |
-| `call` | an activity with `activity_type: call_activity` | The called process is not recovered. |
+| `call` | an activity with `activity_type: call_activity` | `task_type` for a call such as `call:user`. A process defined elsewhere is not recovered. |
 | `xor`, `or`, `complex`, `event-gateway` | `decision_points[]` | `outcomes[]` yes (`next_activity` names an activity; an outcome that leads to an event or another gateway has `next_activity: null` and a `next_step`; a default flow is marked `default: true`; event gateway outcomes are named by the events). `criteria` no. |
 | `and`, and any joining gateway | not a decision point | A warning names each one; its flows are kept. |
 | Every flow (`-->`, `==>`, `~~>`, `---`, `..>`) | `activity_sequence.flows[]` with `kind` and `label` | Yes |
 | `data[:input\|output\|collection]`, `store` | `activity_sequence.data_objects[]`; `..>` fills activity `inputs`/`outputs`; `data:input`/`data:output` also appear in `process_box`; stores also in `systems_and_integrations[]` | Only what the author drew. |
 | `note`, `group` | `activity_sequence.annotations[]`, `activity_sequence.groups[]` | Yes |
-| `lane` | `roles_and_raci.roles[]`, `actor_role_id`, `raci_matrix[].responsible` | Who performs the task. |
+| `lane` | `roles_and_raci.roles[]`, `actor_role_id`, `raci_matrix[].responsible` | Who performs the task. Lanes with one name in two pools are two roles, and `participant` names the pool. |
 | `pool` | a role when activities sit in it without a lane, or an external role when it has no contents | |
 | (derived, not encoded) | `raci_matrix[].accountable` | **Inferred placeholder only**, flagged `accountable_confidence: "inferred_from_lane_placeholder"`. |
-| `%% pns:<id>` trace comment | that element's PNS `id` | Recovered when present; otherwise the diagram's own id is used. |
+| `%% pns:<id>` trace comment | that element's PNS `id` | Recovered when present; otherwise the diagram's own id is used. A second element with the same trace keeps its own id, with a warning. |
+| `compensation` marker | `compensation: true` on the activity | Yes |
+| `click <id> href ...` | `link` with `href` and `about` on the element | Yes |
 
 The keys under `activity_sequence` other than `activities` are optional additions. No new required PNS section or lifecycle value is introduced.
 

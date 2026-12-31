@@ -555,7 +555,10 @@ export function readBpmnBeta(source) {
     } else if (items.some((item) => item.type === 'flow')) {
       if (first.type === 'word' && KEYWORDS.has(first.text) && items[1]?.type !== 'flow') {
         report('INVALID_FLOW', 'Declare elements on their own lines, then connect their ids.');
-      } else flowStatement(items);
+      } else {
+        trace = null; // it names an element, and this line declares none
+        flowStatement(items);
+      }
     } else if (first.type === 'word' && KEYWORDS.has(first.text)) {
       if (bare && indent > bare.indent && first.text !== 'boundary') {
         report('OTHER_SPELLING', `This line is indented under a ${bare.keyword} that has no braces. Write the ${bare.keyword} as a block: { on its line and } after its contents.`);
