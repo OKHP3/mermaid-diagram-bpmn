@@ -36,6 +36,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   made one. Sessions saved earlier still open.
 - **The employee offboarding example shows IT waiting for the leaver to be confirmed**, and its two pools exchange
   messages that match the text.
+- **The publication bundle sees every rejected approval.** An approval written on one line was missed, and a note that
+  only mentioned a rejection stopped the bundle. An approvals file that can't be read now stops it too.
 - **Skill scripts:** the diagram normalizer indents `call` blocks, and the SOP and story page leave out open questions
   that are marked as resolved.
 - **The Skills page describes the real files.** Its list of process record sections, and the fields it named for the nine
@@ -53,6 +55,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **Step borders are easy to see in the themes `base` and `neutral`**, where they had 1.4:1 and 2.9:1. The other built-in
   themes keep their step borders. `nodeBorder` in `themeVariables` is still drawn as written, and the new `stepBorder`
   changes events, activities, gateways and data in process maps alone.
+- **The lazy entry writes text from the start.** `mermaid.render(id, text, { format: 'ascii' })` was refused until the page
+  had drawn a process map once.
 
 ### Changed
 
@@ -65,12 +69,17 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   own the process is both Responsible and Accountable, and the example process record no longer does that. The stakeholder
   script gives no strategy to an actor type it doesn't know, and warns when nobody is consulted. The reference pages and
   READMEs now describe what the scripts write.
-- **The other process skills agree with their own scripts and examples.** The purchase approval example now runs through
-  every skill: the Director has a step, a rejected request no longer leads to an order, the example report and manifest
-  are what the scripts write, and the diagram passes their checks. Scripts no longer fill in what nobody said: the change plan derived effort and
-  risk from severity, and the controls register put process record words where a COSO type belongs. `waiver: none` no
-  longer switches off the check for uncovered activities, "Not recorded" no longer earns points as an answer, a draft SOP no longer calls itself version 1.0, and BABOK
-  section numbers match the BABOK Guide.
+- **The other process skills agree with their own scripts and examples.** The purchase approval example now runs
+  through every skill: the Director has a step, a rejected request no longer leads to an order, the example report and
+  manifest are what the scripts write, and the diagram passes their checks. Scripts no longer fill in what nobody
+  said: the change plan derived effort and risk from severity, and the controls register put process record words
+  where a COSO type belongs. `waiver: none` no longer switches off the check for uncovered activities, "Not recorded"
+  no longer earns points as an answer, a draft SOP no longer calls itself version 1.0, and BABOK section numbers match
+  the BABOK Guide.
+- **The numbered steps say how to read them.** A step that is silent about where to go leads to the next one, and the text
+  now says so at the top (`about` in the result of `bpmnSteps`). Messages are whole sentences: "Sends a message to
+  Supplier (step 8)", "Can get messages from Vendor (step 11 and step 12)". Work that undoes a step says that its path
+  ends, a jump without a landing says so, and a start named "Start" is told once.
 
 ---
 

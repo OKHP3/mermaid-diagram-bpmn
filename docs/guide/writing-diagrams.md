@@ -361,6 +361,8 @@ sub-process is one step, and an open one has its steps inside. Each "go to step 
 3. Decide: Approved? Yes: go to step 4. Otherwise (no): go to step 6.
 ```
 
+A step that doesn't say where to go leads to the next one. The steps say so at the top.
+
 The steps are in English, whatever language your labels are in. They leave out groups and the type of a task,
 such as user or service. In a page or a script of your own, the plugin writes the same text. This needs
 plugin 0.3.0 or later:
