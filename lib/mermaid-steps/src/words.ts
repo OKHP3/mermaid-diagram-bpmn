@@ -41,7 +41,7 @@ export function plain(label: string | undefined, markdown = false): string {
 
 export const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 /** A sentence of its own. A label can end in a question mark. */
-export const closed = (text: string) => (/[.?!:\u2026]$/.test(text) ? text : `${text}.`);
+export const closed = (text: string) => (/[.?!:\u2026。．？！：؟।]$/.test(text) ? text : `${text}.`);
 export const named = (lead: string, label: string) => closed(label ? `${lead}: ${label}` : lead);
 /** What is said before a colon, for a label that may already end in one. */
 export const before = (label: string) => capital(label).replace(/[:.]$/, '');

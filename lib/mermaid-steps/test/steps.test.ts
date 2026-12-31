@@ -129,6 +129,7 @@ test('shapes say what they stand for, and wordless ones say nothing of their id'
 });
 
 test('labels lose their markup and keep their words', async () => {
+  assert.equal((await lines('flowchart TD\n A["説明。"]'))[0], '1. 説明。');
   const [line] = await lines('flowchart TD\n A["`**Bold** and _it_<br/>two #quot;x#quot; #9829; snake_case_name`"]\n B[fa:fa-car Drive] --> C[fa:fa-shopping-cart]');
   assert.equal(line, '1. Bold and it two "x" \u2665 snake_case_name. Not connected to anything.');
   assert.match(textOf((await written('flowchart TD\n B[fa:fa-car Drive] --> C[fa:fa-shopping-cart]')).steps[1].parts), /^shopping cart\. /);
@@ -212,6 +213,48 @@ test('state diagrams: a state inside one that leads on is no dead end', async ()
     state B {
       a --> b
     }`), ['1. A.', '2. B. When this is done, go to step 3 or step 4.', '  2.1. a.', '  2.2. b. The way on is at step 2.', '3. C. Nothing leads on from here.', '4. D. Nothing leads on from here.']);
+});
+
+test('a heading with arrows of its own is no dead end and no second start', async () => {
+  const told = await lines(`flowchart TD
+    subgraph Store
+      s1[Take order] --> s2[Check stock]
+      s3[Hand over]
+    end
+    subgraph Depot
+      d1[Pick] --> d2[Deliver]
+    end
+    s2 --> d1
+    d2 --> s3
+    Store --> Report`);
+  assert.ok(told.includes('5. Hand over. Store is done: go to step 6.'), told.join('\n'));
+  const entered = await lines(`flowchart TB
+    c1 --> a2
+    subgraph one
+      a1 --> a2
+    end
+    subgraph two
+      b1 --> b2
+    end
+    subgraph three
+      c1 --> c2
+    end
+    one --> two
+    three --> two
+    two --> c2`);
+  assert.ok(!entered.some(line => /b1.*also start/.test(line)), entered.join('\n'));
+});
+
+test('state diagrams: an event can end a state before its work is done', async () => {
+  const told = await lines(`stateDiagram-v2
+    [*] --> Processing
+    state Processing {
+      [*] --> Pick
+      Pick --> [*]
+    }
+    Processing --> Shipped
+    Processing --> Cancelled : customer cancels`);
+  assert.equal(told[0], '1. Processing. Customer cancels: go to step 3. When this is done, go to step 2.');
 });
 
 test('state diagrams: parts that run side by side say so', async () => {
@@ -362,7 +405,7 @@ test('random flowcharts without labels: silence means the next line, and a way b
     for (const [i, step] of all.entries()) {
       const ways = new Set(plain.filter(({ from }) => from === step.id).map(({ to }) => to));
       // What is said of the step that holds this one is not a way out of this one.
-      const words = textOf(step.parts).replace(/[Ss]tep [\d.]+ is done(: go to step [\d.]+)?/g, '');
+      const words = textOf(step.parts).replace(/(?:[Ss]tep [\d.]+|Group g\d+) is done(: go to (Group g\d+, which starts at )?step [\d.]+)?/g, '');
       if (!ways.size) { assert.doesNotMatch(words, /[Gg]o (back )?to /, at); continue; }
       if (/[Gg]o (back )?to |repeat this step|start at step|at the same time/i.test(words)) continue;
       assert.deepEqual([...ways], [order[i + 1]], `${step.number} ${at}`);

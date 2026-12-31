@@ -85,7 +85,7 @@ A new type takes one function that turns its model into steps. State diagrams to
 
 Four rules carry most of it:
 
-1. **Order follows the arrows.** A step comes after what leads to it. Only a loop goes back, and it says so.
+1. **Order follows the arrows.** A step comes after what leads to it. Only a loop goes back, and it says so. In a state diagram a jump into the middle of a composite state can go back too.
 2. **A subgraph is a step with steps in it.** If work leaves it and comes in again further on, its name becomes a heading instead, as with a lane. Otherwise the reader would jump back and forth.
 3. **A step is silent only when it leads to the next line** and there is nothing else to say about its arrows.
 4. **Very little is inferred.** A shape gets a word only where Mermaid's own list of shapes has one, and a dotted line is mentioned only where the author mixes line styles. The one exception is a dotted message in a sequence diagram: it reads as "replies to" when the other side asked something before it.
@@ -101,7 +101,7 @@ Four rules carry most of it:
 
 ## What was tested
 
-- **1,500 random flowcharts**, once with labels and once without, with lanes, groups in groups, arrows to groups and every kind of line. Each arrow has to be told where it starts, with its label and the step it leads to. A step may be silent only when the next line is where it leads, and no step may say "go back" without a loop.
+- **1,500 random flowcharts**, once with labels and once without, with lanes, groups in groups, arrows to groups and every kind of line. Each arrow has to be told where it starts, with its label and the step it leads to, and one that starts at a heading has to be told in the notes. A step may be silent only when the next line is where it leads, and no step may say "go back" without a loop.
 - **Mermaid's own examples:** the 1,178 flowcharts, swimlanes, state and sequence diagrams under `e2e/diagrams` at commit [8816152](https://github.com/mermaid-js/mermaid/tree/88161523). Every word that Mermaid draws is looked for in the steps. In 1,172 of them all were there. The other six lack parts of an icon's name, a link's tooltip or an animation number, which are left out on purpose. `test/examples.mjs` repeats this with a copy of that repository.
 - **Hostile labels and addresses**, and a page where the drawing changes while its steps are being written. That page is simulated, not a browser.
 

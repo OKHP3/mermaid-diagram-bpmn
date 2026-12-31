@@ -39,8 +39,14 @@ export function stepsBelow(mermaid: Parser, { label = 'Read as steps', onError, 
         clear.get(element)?.();
         details.open = opened.get(element) ?? false;
         element.after(details);
-        // The steps go with the drawing they were made from.
-        const watch = new page.MutationObserver(() => { if (!svg.isConnected) clear.get(element)?.(); });
+        // The steps go with the drawing they were made from, and with its element when that is moved.
+        const watch = new page.MutationObserver(changes => {
+          if (!svg.isConnected) clear.get(element)?.();
+          else if (element.parentNode && changes.some(({ addedNodes, removedNodes }) => [...addedNodes, ...removedNodes].includes(element))) {
+            element.after(details);
+            watch.observe(element.parentNode, { childList: true });
+          }
+        });
         watch.observe(element, { childList: true, subtree: true });
         watch.observe(element.parentNode, { childList: true });
         clear.set(element, () => {

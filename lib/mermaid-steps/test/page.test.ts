@@ -75,3 +75,20 @@ test('a type without a writer adds nothing, and a text that fails is reported', 
   await settled();
   assert.deepEqual([panels().length, errors.length], [0, 1]);
 });
+
+test('steps move with their element, and go when it goes from its new place', async () => {
+  const { document, element, draw, settled, panels } = await page();
+  draw('flowchart TD\n A --> B');
+  await settled();
+  const other = document.createElement('section');
+  document.body.append(other);
+  other.append(element);
+  await settled();
+  assert.equal(element.nextElementSibling, panels()[0]);
+  other.prepend(element);
+  await settled();
+  assert.equal(element.nextElementSibling, panels()[0]);
+  element.remove();
+  await settled();
+  assert.equal(panels().length, 0);
+});

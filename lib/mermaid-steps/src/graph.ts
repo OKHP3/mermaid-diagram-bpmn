@@ -302,13 +302,15 @@ export function writeGraph(boxes: Box[], arrows: Arrow[], options: GraphOptions 
       const holder = above(id).find(up => isOpen(up) && onwards(up).length);
       return holder === undefined ? ['nothing leads on from here'] : say`the way on is at ${step(holder)}`;
     }
-    const holder = above(id).find(up => nodes.get(up)?.part || (isOpen(up) && onwards(up).length));
+    const holder = above(id).find(up => nodes.get(up)?.part || (isGroup(up) && onwards(up).length));
     if (holder === undefined) return [options.nested ? 'the path in here ends' : 'this path ends here'];
     if (nodes.get(holder)!.part) return ['this part ends here'];
-    if (!single(holder)) return say`this path inside ${step(holder)} ends here`;
+    // A heading has a name, but no line to go to.
+    const it = heading.has(holder) ? [all.get(holder)!.label || holder] : step(holder);
+    if (!single(holder)) return say`this path inside ${it} ends here`;
     const [only, more] = onwards(holder);
-    const on = !more && !note(only) && plainWay(only) && numbers.has(only.to) ? say`: go to ${step(only.to)}` : [];
-    return [...say`${step(holder)} is done`, ...on];
+    const on = !more && !note(only) && plainWay(only) && (numbers.has(only.to) || heading.has(only.to)) ? say`: go to ${step(only.to)}` : [];
+    return [...say`${it} is done`, ...on];
   };
   const note = (arrow: Arrow) => [arrow.label, arrow.mark].filter(Boolean).join(', ');
   const noted = (arrow: Arrow) => (note(arrow) ? [` (${note(arrow)})`] : []);
@@ -352,12 +354,15 @@ export function writeGraph(boxes: Box[], arrows: Arrow[], options: GraphOptions 
     else if (only && !more && !others.length && !later && !note(only) && box.kind !== 'decision' && only.to === reading[places.get(id)! + 1] && !isIn(only.to, id)) silent = true;
     else if (later && byWords.size === 1) said.push(say`When this is done, ${whither(id, ways, either)}${noted(only)}.`);
     else {
-      if (later) said.push(['When this is done:']);
+      // An event can end a state before the work in it is done.
+      const cut = !!options.states && later;
+      if (later && !cut) said.push(['When this is done:']);
       const unnamed = byWords.get('');
       for (const same of [...[...byWords.values()].filter(ways => ways !== unnamed), ...(unnamed ? [unnamed] : [])]) {
         const [{ label, mark }] = same;
         const where = whither(id, same, either);
         const lead = label ? before(label) : byWords.size > 1 ? 'Another way' : '';
+        if (cut && !label) { said.push(say`When this is done, ${where}.`); continue; }
         said.push(lead ? say`${lead}${mark ? ` (${mark})` : ''}: ${where}.` : sentence([...where, ...(mark ? [` (${mark})`] : [])]));
       }
     }
@@ -377,6 +382,8 @@ export function writeGraph(boxes: Box[], arrows: Arrow[], options: GraphOptions 
   const entered = new Set<string>();
   for (const [id, arrows] of ins) for (const { from } of arrows) for (const at of [id, ...above(id)]) if (at !== from && !isIn(from, at)) entered.add(at);
   /** What nothing leads to, besides the one that the list starts with. */
+  // An arrow to a heading leads to the first box in it.
+  for (const id of heading) if (into(id).some(({ from }) => from !== id && !isIn(from, id))) { const first = reading.find(other => isIn(other, id)); if (first !== undefined) entered.add(first); }
   const starts = new Set([...lists.values()].flatMap(list => list.filter((id, i) => i > 0 && !entered.has(id) && out(id).some(arrow => arrow.kind === 'to' && arrow.to !== id) && nodes.get(id)!.kind !== 'start')));
 
   function first(id: string): StepPart[][] {
