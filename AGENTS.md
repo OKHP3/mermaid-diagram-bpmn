@@ -288,6 +288,9 @@ errors, unresolved redirects, and network failures remain `UNVERIFIED` with
 exit code 2; definitive HTTP 404/410 responses remain `UNAVAILABLE` with exit
 code 1. A live probe is separate from these mocked regression tests.
 
+Each fixed route has its own HTML file in the build, so that direct links answer 200 and link previews work.
+A new fixed route in `App.tsx` needs an entry in `app/scripts/page-previews.mjs`; a test compares the two.
+
 `check:public-downloads` opens every file the site, the install commands and npm offer
 (PRD-06). Its list comes from the skill registry and the linked pages. A new file in
 `app/public/` outside `skills/` and `context/` must be added to `OTHER_SITE_FILES` in the

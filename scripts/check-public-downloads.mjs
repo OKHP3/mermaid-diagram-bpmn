@@ -26,6 +26,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { PAGES, pageFile } from "../app/scripts/page-previews.mjs";
 import { GITHUB_RAW_BASE, SKILLS, VARIABLE_FILES } from "../app/src/data/skills-registry.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -199,7 +200,8 @@ export function inspectBuild(folder) {
   const expected = siteFiles();
   // The agent reference on /guide is a build asset with a hash in its name.
   const documents = files.filter((file) => /^assets\/.+\.(md|pdf|ya?ml|zip|txt)$/.test(file));
-  const others = files.filter((file) => !/^assets\/|^(index|404)\.html$|\.(svg|png|jpg|ico)$|^\.vite\/|^\.nojekyll$/.test(file));
+  const pages = PAGES.map(({ route }) => pageFile(route));
+  const others = files.filter((file) => !pages.includes(file) && !/^assets\/|^(index|404)\.html$|\.(svg|png|jpg|ico)$|^\.vite\/|^\.nojekyll$/.test(file));
   const problems = [
     ...expected.filter((file) => !files.includes(file)).map((file) => `${file}: missing from the build`),
     ...others.filter((file) => !expected.includes(file)).map((file) => `${file}: published, but not on the list in scripts/check-public-downloads.mjs`),

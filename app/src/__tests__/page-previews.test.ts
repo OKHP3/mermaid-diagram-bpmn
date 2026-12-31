@@ -1,0 +1,40 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import { PAGES, pageFile, pageHtml, SITE_URL } from "../../scripts/page-previews.mjs";
+
+const app = resolve(import.meta.dirname, "../..");
+const indexHtml = readFileSync(resolve(app, "index.html"), "utf8");
+const source = readFileSync(resolve(app, "src/App.tsx"), "utf8");
+
+describe("page previews", () => {
+  it("covers every fixed route in App.tsx, and no other", () => {
+    const routes = [...source.matchAll(/<Route path="\/([^":]+)"/g)].map(([, route]) => route);
+    expect(PAGES.map(({ route }) => route).sort()).toEqual(routes.sort());
+  });
+
+  it("writes the page's own title, description and address", () => {
+    const page = PAGES.find(({ route }) => route === "comparison")!;
+    const html = pageHtml(indexHtml, page);
+    expect(html).toContain(`<title>${page.title}</title>`);
+    expect(html).toContain(`<meta property="og:title" content="${page.title}" />`);
+    expect(html).toContain(`<meta name="description" content="${page.description}" />`);
+    expect(html).toContain(`<meta property="og:url" content="${SITE_URL}comparison" />`);
+  });
+
+  it("escapes text that would break the tag", () => {
+    expect(pageHtml(indexHtml, { route: "x", title: 'A "b" <c>', description: "d & e $1" }))
+      .toContain('<meta property="og:title" content="A &quot;b&quot; &lt;c>" />');
+  });
+
+  it("fails when index.html loses a tag it fills in", () => {
+    expect(() => pageHtml("<title>x</title>", PAGES[0])).toThrow(/Expected one match/);
+  });
+
+  it("puts a page inside its folder when the build has a folder of that name", () => {
+    expect(pageFile("comparison")).toBe("comparison.html");
+    expect(pageFile("skills")).toBe("skills/index.html");
+    expect(pageFile("walkthrough")).toBe("walkthrough/index.html");
+    expect(pageFile("walkthrough/vendor-onboarding")).toBe("walkthrough/vendor-onboarding.html");
+  });
+});

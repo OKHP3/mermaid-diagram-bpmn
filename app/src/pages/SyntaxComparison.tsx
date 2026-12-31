@@ -561,7 +561,12 @@ export default function SyntaxComparison() {
               <a href="https://github.com/mermaid-js/mermaid/issues/9252" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">
                 issue #9252
               </a>, which proposes a first-party Mermaid 13 BPMN diagram with the <code>bpmn-beta</code> keyword. It
-              was open and undecided on December 23, 2026. This project's parser also reads that spelling.
+              was open and undecided on December 31, 2026. This project moved to <code>process-map</code> in
+              version 0.4.0 to leave that keyword free. Another contributor, @akdkara, has shared a{" "}
+              <a href="https://github.com/akdkara/mermaid-bpmn/tree/feature/7699_bpmn-diagram" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-2">
+                working branch
+              </a>{" "}
+              there that follows the proposed syntax. It is not a Mermaid release, and this page does not test it. This project's parser also reads that spelling.
             </p>
           </div>
           <div className="p-4 rounded-lg border border-border bg-card">
