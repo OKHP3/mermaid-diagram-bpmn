@@ -76,6 +76,6 @@ test('only a waiver with a reason switches the V7 coverage check off', async () 
     activity_sequence: { activities: [{ id: 'act-001', description: 'Ship' }] },
     controls_and_compliance: [{ id: 'c1', activities_covered: [], waiver }],
   }).warnings.some((w) => w.includes('not covered by any control'));
-  for (const none of [undefined, null, '', 'none', 'None.', 'N/A', 'TBD', 'None needed', 'pending', 'not recorded', false, true]) assert.equal(uncovered(none), true, String(none));
+  for (const none of [undefined, null, '', 'none', 'None.', 'N/A', 'TBD', 'None needed', 'pending', 'not required', 'TBC', '-', 'not recorded', false, true]) assert.equal(uncovered(none), true, String(none));
   for (const reason of ['One person runs this process', 'Not applicable: one person runs it', 'Pending orders are checked daily']) assert.equal(uncovered(reason), false, reason);
 });

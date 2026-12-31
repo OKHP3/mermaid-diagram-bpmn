@@ -23,6 +23,7 @@ gaps:
     impact: Inconsistent requester communication; requesters may chase status unnecessarily
     recommended_action: Create an email template and set a 1-business-day notification SLA
 
+# exc-003 has agreed handling and needs no change, so it is not listed here.
 exception_catalog:
   - exception_id: exc-001
     description: Vendor quote is missing or expired

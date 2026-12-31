@@ -37,6 +37,6 @@ This eval treats any V7 warning as a failure to enforce strict control coverage:
 
 ## Script
 
-`skills/okhp3-process-narrative/scripts/validate-pns.mjs` → `validatePns(pns)`
+`skills/okhp3-process-narrative-authoring/scripts/validate-pns.mjs` → `validatePns(pns)`
 
 > **Note:** This eval uses `fail_on_warnings_matching: "[V7]"` — V7 warnings are treated as eval failures.

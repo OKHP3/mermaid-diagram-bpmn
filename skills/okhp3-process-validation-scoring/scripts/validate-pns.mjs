@@ -390,7 +390,7 @@ export function validatePns(input) {
     for (const ctrl of controls) {
       const covered = Array.isArray(ctrl.activities_covered) ? ctrl.activities_covered : [];
       for (const id of covered) coveredActivities.add(id);
-      if (!/^(?:(?:none|nothing)(?: needed| required)?|nil|false|true|yes|no|no waiver|n\/?a|n\.a|not applicable|not recorded|not known|to be (?:decided|determined)|pending|tbd|unknown)?\.?$/i.test(String(ctrl.waiver ?? '').trim())) hasGlobalWaiver = true;
+      if (!/^(?:(?:none|nothing|not|no waiver)(?: needed| required| recorded)|none|nothing|[^a-z0-9]+|waived|nil|false|true|yes|no|no waiver|n\/?a|n\.a|not applicable|not known|to be (?:decided|determined|confirmed)|not yet decided|pending(?: approval)?|tbd|tbc|unknown)?\.?$/i.test(String(ctrl.waiver ?? '').trim())) hasGlobalWaiver = true;
     }
     if (!hasGlobalWaiver) {
       for (const id of activityIds) {
