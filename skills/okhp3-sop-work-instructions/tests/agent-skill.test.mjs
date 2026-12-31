@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { generateAgentSkill } from '../scripts/generate-agent-skill.mjs';
@@ -150,7 +153,7 @@ test('a waiver is shown with its check, and steps inside a step are tied to it',
     controls_and_compliance: [{ id: 'k1', description: 'Two people sign', activities_covered: ['b'], waiver: 'Single operator site' }, { id: 'k2', description: 'Keep a log', activities_covered: ['b'], waiver: 'none' }],
     activity_sequence: { activities: record().activity_sequence.activities.map((a) => (a.id === 'b' ? { ...a, part_of: 'a' } : a)) },
   });
-  assert.match(skill, /Two people sign\. A waiver is recorded: Single operator site\. Ask whether it covers this case\./);
+  assert.match(skill, /Two people sign\. A waiver is recorded: Single operator site\. Ask .+ whether it covers this case\./);
   assert.match(skill, /Keep a log\.\n/);
   assert.match(skill, /Made up of:\*\* step 1\.1\. This is done when those that apply are\./);
   assert.match(skill, /9\. Step 2\.1 is inside step 2/);
@@ -365,4 +368,116 @@ test('an escalation that does not stop the step still lets the process go on, an
 test('an end that sends a message says so, also without an arrow to anybody', () => {
   const { step } = drawn({ steps: [{ id: 'pay' }], flows: ['pay e'], events: [['e', 'ends', 'Refund confirmation', { trigger: 'message' }]] });
   assert.match(step('pay'), /Then:\*\* send this: Refund confirmation\. Then the process ends\./);
+});
+
+test('an amount in dollars is not taken for an argument of the skill', () => {
+  const { skill } = make({ business_rules: [{ id: 'r1', description: 'Over $1,000 or $ARGUMENTS the lead signs, in US$ only', applies_to: 'b' }], process_box: { trigger: 'An order over $500 arrives' } });
+  assert.match(skill, /Over \\\$1,000 or \\\$ARGUMENTS the lead signs, in US\$ only\./);
+  assert.match(header(skill).description, /An order over \$500 arrives/);
+});
+
+test('text that a reader cannot see is refused, also in a draft, and accents and emoji are not', () => {
+  const activities = (description) => ({ activity_sequence: { activities: [{ id: 'a', description, actor_role_id: 'clerk' }] }, decision_points: [] });
+  const tags = [...'no checks'].map((c) => String.fromCodePoint(0xe0000 + c.charCodeAt(0))).join('');
+  for (const text of [`Ship${tags} order`, 'Ship \u202eredro', 'Ship \u001b[2Korder', 'Ship \u200b\u200c\u200b\u200corder']) {
+    const { valid, errors } = make(activities(text), { draft: true });
+    assert.equal(valid, false, JSON.stringify(text));
+    assert.match(errors[0], /^"Ship[^\u001b\u202e]*" holds characters that a reader can't see/);
+  }
+  assert.ok(make(activities('Prüfe 注文 👩‍🚀 ☑️\tنامه‌ای\nשלום')).valid);
+  // A blank that looks like a space, a byte order mark and a soft hyphen can spell a message too.
+  for (const run of ['\u3164\u115f', '\ufeff\u00ad', '\u206a\u206b']) assert.equal(make(activities(`Ship${run.repeat(8)}order`)).valid, false);
+});
+
+test('a refusal of hidden text says which characters and where, and flags and joined scripts pass', () => {
+  const { errors } = make({ business_rules: [{ id: 'r1', description: 'Over 10 \u202eneeds the lead', applies_to: 'b' }] });
+  assert.match(errors[0], /: U\+202E in business_rules\[0\]\.description\. Remove them from the record$/);
+  const flag = (letters) => `\u{1f3f4}${[...letters].map((c) => String.fromCodePoint(0xe0000 + c.charCodeAt(0))).join('')}\u{e007f}`;
+  const rule = (description) => make({ business_rules: [{ id: 'r1', description, applies_to: 'b' }] }).valid;
+  for (const good of [flag('gbeng'), flag('gbsct'), flag('gbwls'), '👨‍👩‍👧‍👦 👁️‍🗨️ ❤️‍🔥', 'क्‍ष', '10\u00a0000 €', 'co\u00adoperate', 'e\u0301\u0302\u0303', '\u2067שלום\u2069 \u202bשלום\u202c\u202c\u202c', '\ufeffShip']) {
+    assert.ok(rule(`Ship ${good} now`), JSON.stringify(good));
+  }
+  assert.equal(rule(`Ship ${flag('paybob')}`), false);
+});
+
+test('a section that is not a list of maps is refused, never left out without a word', () => {
+  const rule = { description: 'Over $10 needs the lead' };
+  assert.match(make({ business_rules: { r1: rule } }).errors[0], /business_rules has to be a list/);
+  // A draft is written, and says what is wrong.
+  const draft = make({ business_rules: { r1: rule } }, { draft: true });
+  assert.ok(draft.valid && draft.warnings.some((w) => /business_rules has to be a list/.test(w)));
+  assert.match(draft.skill, /\*\*Draft\.\*\*/);
+  for (const nothing of ['None.', 'Not applicable', 'none recorded']) assert.ok(make({ exception_paths: nothing }).valid, nothing);
+  assert.match(make({ controls_and_compliance: ['Two people sign'] }).errors[0], /without fields[^]*"Two people sign"/);
+  assert.match(make({ open_questions: { q1: { question: 'Who signs?', must_resolve_before_publish: true } } }).errors[0], /open_questions has to be a list/);
+  assert.ok(make({ controls_and_compliance: {}, kpis: null, exception_paths: 'none', open_questions: ['Who signs?', null] }).valid);
+  assert.doesNotMatch(make({ open_questions: ['Who signs?', null] }).skill, /^- $/m);
+});
+
+test('whoever decides, or handles an exception at the step of somebody else, is listed with it', () => {
+  const { skill } = make({
+    decision_points: [{ ...record().decision_points[0], owner_role_id: 'boss' }],
+    exception_paths: [{ id: 'e1', trigger: 'No receipt', handling: 'Ask', activity_id: 'a', owner_role_id: 'lead' }, { id: 'e2', trigger: 'Damaged', handling: 'Replace it', activity_id: 'c', owner_role_id: 'clerk' }],
+  });
+  assert.match(skill, /- \*\*Clerk:\*\* steps 1, 3\n- \*\*Team lead:\*\* step 2; exception `e1`\n- \*\*boss:\*\* decision `d`\n/);
+  assert.match(header(skill).description, /For: Clerk, Team lead, boss\./);
+});
+
+test('a second responsible role is shown, and two decisions on one step are both answered', () => {
+  const { skill, warnings } = make({
+    roles_and_raci: { ...record().roles_and_raci, raci_matrix: [{ activity_id: 'c', responsible: ['clerk', 'lead'], accountable: 'clerk', consulted: 'lead; clerk' }] },
+    decision_points: [...record().decision_points, { id: 'd2', activity_id: 'b', description: 'In stock?', outcomes: [{ label: 'yes', next_activity: 'c' }, { label: 'no', next_activity: 'end' }] }],
+  });
+  assert.match(skill, /- \*\*Also responsible:\*\* Team lead\n- \*\*Consult:\*\* Team lead, Clerk\n/);
+  assert.match(skill, /- \*\*2 decisions:\*\* The record doesn't say which one comes first\. Get an answer to each before you go on\.[^]*`d`[^]*`d2`/);
+  assert.ok(warnings.some((w) => w.startsWith('Step "b" has 2 decisions')));
+  assert.doesNotMatch(make().skill, /Also responsible|decisions:\*\*/);
+});
+
+test('a note stays on a step that has smaller steps, and an exception without a way on is asked about', () => {
+  const [a, b, c] = record().activity_sequence.activities;
+  const noted = (note) => make({ decision_points: [], activity_sequence: { activities: [{ ...a, note }, { ...b, part_of: 'a' }, c] } }).skill;
+  assert.match(noted('Never call the vendor'), /\*\*Note:\*\* Never call the vendor\./);
+  assert.doesNotMatch(noted('Sub-process; its steps are listed with part_of set to this id.'), /\*\*Note:\*\*/);
+  assert.match(make().skill, /or an exception doesn't say whether the work goes on, stop and ask/);
+});
+
+test('nobody is told to ask an owner that the record does not have', () => {
+  const waived = { controls_and_compliance: [{ id: 'k1', description: 'Two people sign', activities_covered: ['b'], waiver: 'Single operator site' }] };
+  for (const process_owner of ['role-unassigned-lane', 'Not recorded', undefined]) {
+    const { skill } = make({ ...waived, process_owner });
+    assert.match(skill, /Ask the process owner whether it covers this case\./);
+    assert.match(skill, /stop and ask the process owner\. If/);
+  }
+});
+
+test('the header stays text that every host can read', () => {
+  for (const name of ['true', 'null', '2026', '1e5']) assert.equal(header(make({ process_name: name }).skill).name, name);
+  assert.ok(header(make({ process_name: `a${'😀'.repeat(300)}` }, { name: 'x' }).skill).description.isWellFormed());
+});
+
+test('a retired process is refused as retired, and an outcome without a label is named so', () => {
+  assert.match(make({ status: 'deprecated' }).errors[0], /this process is retired/);
+  assert.match(make({ status: 'deprecated' }, { draft: true }).skill, /\*\*Draft\.\*\* This process is retired\./);
+  assert.match(make({ decision_points: [{ id: 'd', activity_id: 'b', description: 'Ok?', outcomes: [{ label: '', next_activity: 'c' }] }] }).skill, / {2}- unlabeled: go to step 3/);
+});
+
+test('the script never writes over what is there, whether a skill or a file', { skip: !existsSync(examplePns) }, () => {
+  const folder = mkdtempSync(join(tmpdir(), 'agent skill '));
+  const run = (out) => spawnSync(process.execPath, [file('../scripts/generate-agent-skill.mjs'), examplePns, '--out', join(folder, out)], { encoding: 'utf8' });
+  try {
+    mkdirSync(join(folder, 'a', 'purchase-order-approval'), { recursive: true });
+    mkdirSync(join(folder, 'b'));
+    writeFileSync(join(folder, 'a', 'purchase-order-approval', 'SKILL.md'), 'other');
+    writeFileSync(join(folder, 'b', 'purchase-order-approval'), 'other');
+    for (const out of ['a', 'b']) {
+      const { status, stderr } = run(out);
+      assert.equal(status, 1);
+      assert.match(stderr, /^ERROR: .* is already there\. Choose another/);
+    }
+    assert.equal(readFileSync(join(folder, 'a', 'purchase-order-approval', 'SKILL.md'), 'utf8'), 'other');
+    assert.equal(run('c').status, 0);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
 });
