@@ -11,11 +11,11 @@ artifacts:
   - filename: pir.yaml
     source_skill: okhp3-process-intake-and-scope
     status: present
-    sha256: c409937ceb879d57894e2a05c157d1a0a52349a199a3cdbee2ef08cfa5542173
+    sha256: "13d53bec5110f22c198ce096521f18b20d4d3db472d1aa520af8ee70aefd3e34"
   - filename: pns.yaml
     source_skill: okhp3-process-narrative-authoring
     status: present
-    sha256: d6b23a419c2b3ea448e3671704118551831eea2fa30b64af602793cf87cb759f
+    sha256: b0bb72495562d8bdc7037102857f1caa61212a7ac83b9a796aa417f8e9631d66
   - filename: bpmn-beta.mmd
     source_skill: okhp3-visual-process-modeling
     status: present
@@ -23,11 +23,11 @@ artifacts:
   - filename: sop.md
     source_skill: okhp3-sop-work-instructions
     status: present
-    sha256: "6144f5d61fcfea9f2f46c691cf63958c89307023a88ddf550d139d14afa63176"
+    sha256: b300fe321d69de4b8099f0c67c4b1ee7bc8f054ddd4c01aa36c775d8f3d5fdb0
   - filename: validation-report.yaml
     source_skill: okhp3-process-validation-scoring
     status: present
-    sha256: c9be3a9152288c0a0036709200656c2c909de80b3639f36b3e8f037061ee4963
+    sha256: "672721816588c290e9adbd0c6ca04983fcda9ac08f5b22f65b3b19bd12c1993c"
   - filename: stakeholder-register.yaml
     source_skill: okhp3-stakeholder-and-role-mapping
     status: present
@@ -43,7 +43,7 @@ artifacts:
   - filename: work-instructions.md
     source_skill: okhp3-sop-work-instructions
     status: present
-    sha256: "5fb08ec8ddafd8cd7b5ba09396a5ceaeee2cc76caf35bf2462cd5431f7758537"
+    sha256: "808b0efe5f5cb8aa798967e627a2077fc4eaeb35984932a6b415a1c681e64647"
   - filename: pns.md
     source_skill: okhp3-process-narrative-authoring
     status: optional

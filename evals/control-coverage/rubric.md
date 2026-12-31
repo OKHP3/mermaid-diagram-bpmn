@@ -10,7 +10,7 @@ Whether all process activities are covered by at least one documented control, o
 
 ## Score contribution
 
-V7 is a warning-severity rule. A warning does not set `valid` to `false`, lower the quality score or change the band. It appears in the validation report for a person to settle.
+V7 is a warning-severity rule. A warning does not set `valid` to `false`. An uncovered activity does not lower the quality score; an empty `controls_and_compliance` section loses its points. The warning appears in the validation report for a person to settle.
 
 ## Pass criteria
 

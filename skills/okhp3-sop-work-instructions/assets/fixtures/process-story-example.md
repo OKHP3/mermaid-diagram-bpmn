@@ -36,7 +36,7 @@ Nobody has told this story yet.
 - **Check:** Requester cannot approve their own purchase request. Basis: Finance Policy FP-003 §3.4.
 - **If it goes wrong:** Purchase request submitted without a current vendor quote. Return request to requester with instruction to obtain a vendor quote dated within 30 days. Handled by: Finance Manager. Escalation: None; requester must resubmit.
 - **If it goes wrong:** Purchase amount exceeds $10,000. Escalate request to Director queue in ERP Portal; Director approves or rejects within 2 business days. Handled by: Director. Escalation: None; the Director's decision is final.
-- **If it goes wrong:** The Finance Manager submitted a request of $10,000 or less, or the Director submitted one over $10,000. Do not follow the usual route. The Director decides on the Finance Manager's own request, and the Board of Directors on the Director's own. Handled by: Finance Manager. Escalation: Board of Directors.
+- **If it goes wrong:** The Finance Manager submitted a request of $10,000 or less, or the Director submitted one over $10,000. Do not follow the usual route. The Director decides on the Finance Manager's own request, and the Board of Directors on the Director's own. If approved, continue with issuing the order; if rejected, with notifying the requester. Handled by: Finance Manager. Escalation: Board of Directors.
 
 **Why it is done this way**
 
@@ -68,7 +68,7 @@ Nobody has told this story yet.
 - **Where:** ERP Portal
 - **Before you start:** Review complete; request in the Director queue.
 - **Decide:** Does the Director approve the purchase request? Approved: go to [step 5](#act-004). Rejected: go to [step 6](#act-005).
-- **Rule:** Purchases over $10,000 require Director approval. Basis: Finance Policy FP-003 §3.3, escalated approval threshold. Source: policy.
+- **Rule:** Purchases over $10,000 require Director approval, except when the Director is the requester (exc-003). Basis: Finance Policy FP-003 §3.3, escalated approval threshold. Source: policy.
 - **Check:** Every purchase request needs a recorded approval before the PO is issued, by the Finance Manager up to $10,000 and by the Director above that, except when that person is the requester (exc-003). Basis: Finance Policy FP-003 §3.1.
 - **Check:** Requester cannot approve their own purchase request. Basis: Finance Policy FP-003 §3.4.
 

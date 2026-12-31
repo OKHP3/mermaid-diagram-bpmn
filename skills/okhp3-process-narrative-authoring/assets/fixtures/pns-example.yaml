@@ -180,7 +180,7 @@ business_rules:
     rationale: "Finance Policy FP-003 §3.2, delegated approval authority"
 
   - id: rule-002
-    description: Purchases over $10,000 require Director approval
+    description: Purchases over $10,000 require Director approval, except when the Director is the requester (exc-003)
     source: policy
     applies_to: act-006
     rationale: "Finance Policy FP-003 §3.3, escalated approval threshold"
@@ -236,7 +236,7 @@ exception_paths:
   - id: exc-003
     description: The person who would approve the request also submitted it
     trigger: The Finance Manager submitted a request of $10,000 or less, or the Director submitted one over $10,000
-    handling: Do not follow the usual route. The Director decides on the Finance Manager's own request, and the Board of Directors on the Director's own
+    handling: Do not follow the usual route. The Director decides on the Finance Manager's own request, and the Board of Directors on the Director's own. If approved, continue with issuing the order; if rejected, with notifying the requester
     activity_id: act-002
     owner_role_id: role-finance-manager
     escalation_path: Board of Directors

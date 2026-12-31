@@ -62,6 +62,7 @@ open_assumptions:
 change_items:
   - change_item_id: ci-001
     source_gap_id: gap-001
+    source_description: Escalation SLA to Director is not defined
     change_type: modify
     description: Add 2-business-day SLA to Director escalation path; enforce via ERP Portal workflow
     effort: medium
@@ -71,6 +72,7 @@ change_items:
 
   - change_item_id: ci-002
     source_gap_id: gap-002
+    source_description: Requester notification is a manual email with no SLA or template
     change_type: automate
     description: Replace manual notification email with automated ERP Portal trigger on approval or rejection event
     effort: medium
@@ -80,6 +82,7 @@ change_items:
 
   - change_item_id: ci-003
     source_exception_id: exc-001
+    source_description: Vendor quote is missing or expired
     change_type: modify
     description: Return a request without a current vendor quote with a standard notice template
     effort: low
@@ -89,6 +92,7 @@ change_items:
 
   - change_item_id: ci-004
     source_exception_id: exc-002
+    source_description: Purchase exceeds Finance Manager approval limit
     change_type: automate
     description: Move a request over $10,000 to the Director queue automatically in ERP Portal
     effort: medium
@@ -96,7 +100,4 @@ change_items:
     dependencies: []
     owner_role: role-procurement
 
-open_items:
-  - source_gap_id: gap-003
-    severity: minor
-    description: Input has no `source` field; the source of the vendor quote is implied but not explicit
+open_items: []

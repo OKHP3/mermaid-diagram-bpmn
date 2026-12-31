@@ -61,7 +61,7 @@ matrix:
 governance_extensions:
   - role_id: role-finance-manager
     escalation_path: role-director
-    delegation_rule: Finance Manager may delegate to Procurement Officer for purchases under $1,000 during planned absence
+    delegation_rule: Finance Manager may delegate to the Director during planned absence
     absence_cover: role-director
     authority_limit: "$10,000 per transaction; not for their own requests"
 

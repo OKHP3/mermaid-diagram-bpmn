@@ -30,7 +30,7 @@ steps:
   - id: gw-001
     description: Is the purchase amount within Finance Manager approval limit?
     actor_role_id: role-finance-manager
-    entry_criteria: Request reviewed and compliant
+    entry_criteria: Request reviewed
     exit_criteria: Routing decision recorded
     capture_quality: high
     systems:
@@ -40,7 +40,7 @@ steps:
   - id: act-003
     description: Approve or reject the purchase request
     actor_role_id: role-finance-manager
-    entry_criteria: Request within approval limit and policy compliant
+    entry_criteria: Request reviewed and within approval limit
     exit_criteria: Decision recorded; PO generated if approved
     capture_quality: high
     systems:
@@ -51,7 +51,7 @@ steps:
     description: Approve or reject a purchase request over $10,000
     actor_role_id: role-director
     entry_criteria: Purchase exceeds $10,000 threshold; Finance Manager moved the request to the Director queue
-    exit_criteria: Decision recorded in ERP Portal
+    exit_criteria: Decision recorded in ERP Portal; PO generated if approved
     capture_quality: medium
     systems:
       - ERP Portal
