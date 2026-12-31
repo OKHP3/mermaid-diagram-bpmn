@@ -18,8 +18,10 @@
  *
  * Exit 0: the copy matches the source, or --write updated it.
  * Exit 1: --check found a difference.
- * Exit 2: the source block is missing, damaged or suspiciously small, or the
- *         arguments are wrong. Nothing is written.
+ * Exit 2: the source block is missing, damaged or suspiciously small, it has
+ *         lost a token that the copy still has, or the arguments are wrong.
+ *         Nothing is written. Add --allow-removed when a token was removed
+ *         on purpose and nothing in this app uses it.
  *
  * This file is the same in every companion app. Change all copies together.
  */
@@ -115,6 +117,19 @@ export function extractForgeTokens(source) {
   return block;
 }
 
+/** List every token as "selector --name". */
+function tokenNames(css) {
+  const names = new Set();
+  for (const [, selector, body] of css
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    for (const [, token] of body.matchAll(/(?:^|;)\s*(--[\w-]+)\s*:/g)) {
+      names.add(`${selector.trim().replace(/\s+/g, " ")} ${token}`);
+    }
+  }
+  return names;
+}
+
 export function run(args, log = console) {
   const value = (name) => {
     const i = args.indexOf(name);
@@ -137,6 +152,15 @@ export function run(args, log = console) {
   }
 
   const current = existsSync(target) ? readFileSync(target, "utf8").replace(/\r\n/g, "\n") : null;
+  if (current !== null && !args.includes("--allow-removed")) {
+    const names = tokenNames(block);
+    const removed = [...tokenNames(current)].filter((name) => !names.has(name));
+    if (removed.length) {
+      log.error(`The source has lost ${removed.join(", ")}. Nothing was written.`);
+      log.error("If that is on purpose, run this by hand with --allow-removed.");
+      return 2;
+    }
+  }
   if (current === block) {
     log.log(`${target} matches the source.`);
     return 0;
