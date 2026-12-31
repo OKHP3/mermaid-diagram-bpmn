@@ -111,6 +111,14 @@ function offOutline(p: Point, outline: Point[]): number {
   return Math.min(...outline.map((q, i) => distance(p, q, outline[(i + 1) % outline.length])));
 }
 
+/** The line without the points that hardly matter, such as samples rounded to whole pixels. */
+function plain(points: Point[]): Point[] {
+  const [a, b] = [points[0], points[points.length - 1]];
+  const off = points.map(p => distance(p, a, b));
+  const most = off.reduce((far, value, i) => (value > off[far] ? i : far), 0);
+  return off[most] <= 1 ? [a, b] : [...plain(points.slice(0, most + 1)).slice(0, -1), ...plain(points.slice(most))];
+}
+
 /** For how long two lines run in one: nearly parallel, and closer than 1.5 pixels. */
 function together(a: Point, b: Point, c: Point, d: Point): number {
   const [ux, uy, vx, vy] = [b.x - a.x, b.y - a.y, d.x - c.x, d.y - c.y];
@@ -155,6 +163,12 @@ export function checkDrawing({ nodes, groups, edges }: Drawing, { expected = {},
     for (let at = group.get(id); at; at = group.get(at.parent ?? '')) if (at.id === other) return true;
     return false;
   };
+  /** The lane or pool a node is in, whatever BPMN groups are around it. */
+  const laneOf = (n: DrawnNode): string | undefined => {
+    let at = group.get(n.parent ?? '');
+    while (at?.role === 'group') at = group.get(at.parent ?? '');
+    return at?.id;
+  };
   const poolOf = (id: string): string | undefined => {
     let at = group.get(id) ?? group.get(node.get(id)?.parent ?? '');
     while (at && at.role !== 'pool') at = group.get(at.parent ?? '');
@@ -184,7 +198,7 @@ export function checkDrawing({ nodes, groups, edges }: Drawing, { expected = {},
       const reach = gap ? (upright ? n.height : n.width) / 2 : 0;
       const beside = upright ? n.y + reach < r.y1 - slack || n.y - reach > r.y2 + slack : n.x + reach < r.x1 - slack || n.x - reach > r.x2 + slack;
       if (off > slack || beside) add('attach', `${n.id} is not at the ${side} of ${host.id}`);
-      if (n.parent !== host.parent) add('attach-lane', `${n.id} is in another lane than ${host.id}`);
+      if (laneOf(n) !== laneOf(host)) add('attach-lane', `${n.id} is in another lane than ${host.id}`);
     }
     // An event on the border of its activity may stand out of the lane with half its size.
     const frame = group.get(n.parent ?? '');
@@ -195,6 +209,7 @@ export function checkDrawing({ nodes, groups, edges }: Drawing, { expected = {},
   groups.forEach((a, i) => {
     const frame = group.get(a.parent ?? '');
     if (a.role === 'lane' && frame && !contains(groupRect(frame), groupRect(a), slack)) add('lane-in-pool', `lane ${a.id} leaves ${frame.id}`);
+    if (a.role === 'group' && frame && !contains(groupRect(frame), groupRect(a), slack)) add('node-in-group', `group ${a.id} leaves ${frame.id}`);
     for (const b of groups.slice(i + 1)) {
       if (a.role === b.role && a.role !== 'group' && !around(a.id, b.id) && !around(b.id, a.id) && overlaps(groupRect(a), groupRect(b), slack)) add(a.role === 'pool' ? 'pools-overlap' : 'lanes-overlap', `${a.id} overlaps ${b.id}`);
     }
@@ -227,15 +242,15 @@ export function checkDrawing({ nodes, groups, edges }: Drawing, { expected = {},
 
   // Edges of one kind may run together where they leave or reach the same end. Others may not.
   // The length is added up over all pieces, so that a curve counts like the line it follows.
+  const course = edges.map(edge => plain(edge.points));
   edges.forEach((one, i) => {
-    for (const two of edges.slice(i + 1)) {
-      if (one.kind === two.kind && (one.from === two.from || one.to === two.to)) continue;
+    edges.slice(i + 1).forEach((two, j) => {
+      if (one.kind === two.kind && (one.from === two.from || one.to === two.to)) return;
+      const [p, q] = [course[i], course[i + 1 + j]];
       let length = 0;
-      for (let k = 1; k < one.points.length; k++) {
-        for (let m = 1; m < two.points.length; m++) length += together(one.points[k - 1], one.points[k], two.points[m - 1], two.points[m]);
-      }
+      for (let k = 1; k < p.length; k++) for (let m = 1; m < q.length; m++) length += together(p[k - 1], p[k], q[m - 1], q[m]);
       if (length >= 3) add('shared-line', `${one.id} and ${two.id} share a line`);
-    }
+    });
   });
   return findings;
 }

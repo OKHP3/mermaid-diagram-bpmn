@@ -8,8 +8,8 @@
  * layout should draw. `processMap` is the same model in the spelling of
  * @okhp3/mermaid-diagram-bpmn, for a comparison of the two.
  *
- * Every process is finished: it has a start and an end, every step is reached and leads on, and every
- * gateway splits or joins. An event-based gateway leads to two or three events of its own.
+ * Every process is finished: it has a start and an end, every step can be reached from a start and gets
+ * to an end, and every gateway splits or joins. An event-based gateway leads to two or three events of its own.
  *
  * Left out: link, cancel and compensation events, and the contents of sub-processes.
  */
@@ -178,9 +178,18 @@ export function randomBpmn(seed: number): RandomBpmn {
     const own = nodes.filter(node => node.pool === pool);
     const starts = own.filter(node => node.role === 'start');
     const ends = own.filter(node => node.role === 'end');
+    // Every step after `first`, or before it. A boundary event follows its activity.
+    const spread = (first: RandomNode[], next: 'from' | 'to') => {
+      const found = new Set(first.map(node => node.id));
+      for (const id of found) {
+        for (const edge of edges) if (edge.kind === 'flow' && edge[next] === id) found.add(edge[next === 'from' ? 'to' : 'from']);
+        if (next === 'from') for (const node of own) if (node.host === id) found.add(node.id);
+      }
+      return found;
+    };
     for (const node of own) {
-      if (leaves(node) && !ways('from', node.id)) connect(node.id, pick(ends).id, 'flow');
-      if (enters(node) && !ways('to', node.id)) connect(pick(starts).id, node.id, 'flow');
+      if (enters(node) && !owned.has(node) && !spread(starts, 'from').has(node.id)) connect(pick(starts).id, node.id, 'flow');
+      if (leaves(node) && !waits.has(node.id) && !spread(ends, 'to').has(node.id)) connect(node.id, pick(ends).id, 'flow');
     }
     for (const gateway of own.filter(node => node.role === 'gateway')) {
       if (ways('from', gateway.id) > 1 || ways('to', gateway.id) > 1) continue;
@@ -203,9 +212,12 @@ export function randomBpmn(seed: number): RandomBpmn {
     const near = steps.filter(node => node.pool === artifact.pool);
     for (let i = near.length ? 1 + int(2) : 0; i > 0; i--) {
       const step = pick(near);
-      // An arrow says where data goes: out of an input, into an output, and never to a gateway.
-      const directed = artifact.words !== 'note' && step.role !== 'gateway' && random() < 0.5;
-      const read = directed && artifact.words === 'data-input' ? true : directed && artifact.words === 'data-output' ? false : random() < 0.5;
+      // An arrow says where data goes: out of an input and into an output, out of an event that happens
+      // and into one that is thrown, and never to a gateway.
+      const reads = artifact.words !== 'data-output' && ['activity', 'throw', 'end'].includes(step.role);
+      const writes = artifact.words !== 'data-input' && ['activity', 'start', 'catch', 'boundary'].includes(step.role);
+      const directed = artifact.words !== 'note' && (reads || writes) && random() < 0.5;
+      const read = directed && reads !== writes ? reads : random() < 0.5;
       connect(read ? artifact.id : step.id, read ? step.id : artifact.id, 'association', directed ? { directed } : {});
     }
   }

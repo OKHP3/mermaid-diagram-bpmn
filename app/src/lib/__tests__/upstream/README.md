@@ -26,7 +26,7 @@ A failing seed gives the same diagram every time.
 |---|---|---|
 | `overlap` | Nodes do not overlap, apart from an event on the border of its activity | yes |
 | `attach` | An attached node is centered on its side of the host, or beside it at its gap | yes |
-| `attach-lane` | An attached node is in its host's lane | yes |
+| `attach-lane` | An attached node is in its host's lane, whatever BPMN groups are around them | yes |
 | `lane-in-pool` | A lane lies inside its pool | yes |
 | `pools-overlap` | Pools do not overlap | yes |
 | `edge-through-node` | A flow or message passes through no node other than its ends | yes |
@@ -34,7 +34,7 @@ A failing seed gives the same diagram every time.
 | `finite` | Every coordinate is a number, and every edge has a line | no |
 | `missing` | Everything expected is drawn, and so is every `parent` a node or group names | no |
 | `lanes-overlap` | Lanes do not overlap | no |
-| `node-in-group` | A node lies inside its lane, pool or group. An event on the border of its activity may stand out | no |
+| `node-in-group` | A node or BPMN group lies inside what is around it. An event on the border of its activity may stand out | no |
 | `edge-end` | An edge starts and stops on the outline of its ends | no |
 | `shared-line` | Two edges do not run on one line, unless they are of one kind and leave the same node or reach the same node | no |
 
@@ -43,14 +43,18 @@ A `parent` is a pool, a lane or a BPMN group in `groups`.
 
 ## What was run
 
-On 2026-12-31, over seeds 0 to 399 (6,484 nodes, 1,699 pools and lanes, and 8,796 flows, messages and associations):
+On 2026-12-31, over seeds 0 to 399 (6,482 nodes, 1,551 pools and lanes, 148 groups, and
+9,579 flows, messages and associations):
 
 - Every text keeps the grammar table and the clean rules of the spec, by a reader in the test that was written from
   the issue. No first-party parser has read them.
-- Every process has a start and an end, every step is reached and leads on, and every gateway splits or joins.
+- Every process has a start and an end, every step can be reached from a start and gets to an end, and every gateway
+  splits or joins.
 - This project's parser finds the same model in its own spelling, with no error or warning.
-- This project's layout breaks none of the rules, with one exception. In 90 of the 130 drawings with three or more
+- This project's layout breaks none of the rules, with one exception. In 87 of the 130 drawings with three or more
   pools, a message runs through a pool between its ends. This project has never promised that rule, and the spec does.
+
+Over seeds 0 to 2,999, 7 drawings of this project also have two edges on one line. The first is seed 924.
 
 ## Limits
 

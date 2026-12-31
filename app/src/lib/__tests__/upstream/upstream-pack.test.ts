@@ -83,8 +83,28 @@ function problems(text: string): { problems: string[]; elements: Map<string, Rea
     if (word === 'event-gateway' && (out.length < 2 || out.some(to => elements.get(to)!.word !== 'intermediate' || sequence.filter(flow => flow[2] === to).length > 1))) wrong.push(`${id} does not wait for events of its own`);
     for (const other of ['start', 'end']) if (![...elements.values()].some(element => element.word === other && element.pool === pool)) wrong.push(`the process of ${id} has no ${other}`);
   }
+  const spread = (first: string, next: 0 | 2) => {
+    const found = new Set([...elements].filter(([, element]) => element.word === first).map(([id]) => id));
+    for (const id of found) {
+      for (const flow of sequence) if (flow[next] === id) found.add(flow[2 - next]);
+      if (next === 0) lines.forEach((line, i) => {
+        const [, indent, rider] = /^( *)boundary \w+ (\w+)/.exec(line) ?? [];
+        if (!rider) return;
+        const host = lines.slice(0, i).reverse().find(other => other.search(/\S/) < indent.length)!;
+        if (new RegExp(` ${id}(?: "|$)`).test(host)) found.add(rider);
+      });
+    }
+    return found;
+  };
+  const [reached, ending] = [spread('start', 0), spread('end', 2)];
+  for (const [id, { type }] of elements) {
+    if (type === 'container' || type === 'artifact') continue;
+    if (!reached.has(id)) wrong.push(`no start leads to ${id}`);
+    if (!ending.has(id)) wrong.push(`${id} gets to no end`);
+  }
   for (const [from, arrow, to] of flows) {
     if (arrow !== '..>') continue;
+    if (['end', 'throw'].includes(elements.get(from)!.word) || ['start', 'intermediate', 'boundary'].includes(elements.get(to)!.word)) wrong.push(`data ${from} ${to} goes the wrong way`);
     const [a, b] = [from, to].map(id => /^(\S+)/.exec(lines.find(line => new RegExp(`(?:^| )${id}(?: "|$)`).test(line))!.trim())![1]);
     if (a === 'data-output' || b === 'data-input') wrong.push(`data ${from} ${to} goes the wrong way`);
   }
@@ -245,6 +265,12 @@ describe('checks on plain geometry', () => {
     drawing.groups.push({ id: 'G', role: 'group', parent: 'M', x: 340, y: 120, width: 120, height: 60 }, { id: 'K', role: 'lane', parent: 'M', x: 40, y: 100, width: 460, height: 100 });
     at(drawing.nodes, 'd').parent = 'G';
     expect(checkDrawing(drawing)).toEqual([]);
+    // A note beside a task in a group is still in the lane of the task.
+    Object.assign(at(drawing.nodes, 'n'), { attach: { host: 'd', side: 'left', gap: 10 }, x: 335, y: 150, width: 30, height: 20, parent: 'M' });
+    drawing.edges = drawing.edges.filter(edge => edge.from !== 'n' && edge.to !== 'n');
+    expect(checkDrawing(drawing).filter(finding => finding.rule.startsWith('attach'))).toEqual([]);
+    drawing.groups.find(group => group.id === 'G')!.y = 170;
+    expect(checkDrawing(drawing).map(finding => finding.message)).toContain('group G leaves M');
   });
 
   it('see lines that run together, however finely they are cut, and not lines that cross', () => {
@@ -260,6 +286,12 @@ describe('checks on plain geometry', () => {
       expect(shared(line(0, 200), line(0, step)), `one line, ${step}`).toEqual([true, true]);
       expect(shared(line(0, 200), line(0, step, 3)), `beside, ${step}`).toEqual([false, false]);
       for (const degrees of [20, 30, 40, 90]) expect(shared(line(0, 200), line((degrees * Math.PI) / 180, step)), `${degrees} degrees, ${step}`).toEqual([false, false]);
+    }
+    const rounded = (points: Point[]) => points.map(({ x, y }) => ({ x: Math.round(x), y: Math.round(y) }));
+    for (const step of [2, 3, 8]) for (const degrees of [10, 30, 45, 80]) {
+      const angle = (degrees * Math.PI) / 180;
+      expect(shared(line(angle, 200), rounded(line(angle, step))), `rounded, ${degrees} degrees, ${step}`).toEqual([true, true]);
+      expect(shared(line(0, 200), rounded(line(angle, step))), `rounded crossing, ${degrees} degrees, ${step}`).toEqual([false, false]);
     }
     for (const step of [2, 2.9, 4]) expect(shared(arc(step), arc(step))).toEqual([true, true]);
     expect(shared(arc(2), arc(3))).toEqual([true, true]);

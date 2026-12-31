@@ -17,6 +17,9 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ### Fixed
 
+- **A message and its answer no longer hang the drawing.** When both used the same step, following the other's line lowered
+  the price of a route, so in rare diagrams the search never ended. One of 6,000 random diagrams did this. About 1 in 100
+  random diagrams is drawn slightly differently now.
 - **The repair script leaves front matter and `%%{init}%%` blocks alone.** A line there such as `Wait... for review` was
   rewritten as a flow. It now changes only lines that it reports as a problem, which also covers `accDescr { }`.
 - **Pool and lane outlines are easy to see in every Mermaid theme.** They took `clusterBorder`, which many themes keep
