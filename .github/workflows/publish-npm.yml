@@ -74,3 +74,21 @@ jobs:
       - name: Publish to npm
         if: ${{ github.event_name == 'release' || inputs.dry_run == false }}
         run: pnpm --filter @okhp3/mermaid-diagram-bpmn publish --access public --no-git-checks
+
+  # A separate job, so it can run again without publishing again.
+  verify-downloads:
+    name: Open the published package
+    runs-on: ubuntu-latest
+    needs: publish
+    if: ${{ github.event_name == 'release' || inputs.dry_run == false }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Open the package, its archive and the CDN files
+        run: node scripts/check-public-downloads.mjs --only npm --attempts 15

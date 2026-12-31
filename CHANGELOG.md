@@ -9,6 +9,12 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
+### Added
+
+- **A check that opens every public download.** After each deployment it fetches the skills, templates, worksheets and
+  plugin files from the site and compares them with the build. After each npm publication it fetches the package and the
+  CDN files. A download that is missing from the build stops the deployment.
+
 ### Fixed
 
 - **Pool and lane outlines are easy to see in every Mermaid theme.** They took `clusterBorder`, which many themes keep
