@@ -78,7 +78,7 @@ contents, pull-request, and Actions write permissions and does not approve PRs.
 | Component | Selection | Follow-through |
 | --- | --- | --- |
 | pnpm | 12.30.1 | GitHub now reads the application document of pnpm 12 lockfiles. The inventory validates both the package manager and application documents. Use the declared native pnpm or a recent Corepack with pnpm 12 support. Corepack 0.34.2 looks for an obsolete pnpm.cjs entry. |
-| Node and Python | 26.15.1 LTS and 3.15.3 in CI | Replit declares Node 24, Python 3.11 and stable-25_05. Confirm available modules and test the provider environment before changing them. Python is maintenance-only. |
+| Node and Python | 26.15.1 LTS and 3.15.3 in CI | Replit declares Node 24, Python 3.11 and stable-25_05. Confirm available modules and test the provider environment before changing them. See [Replit's Nix channel](#replits-nix-channel). Python is maintenance-only. |
 | Maturity | 24 hours | At review, plugin-react 6.4.0 and lucide-react 1.95.0 were too new. Select newly eligible versions on the next coordinated run. |
 | Browsers and system dependencies | Playwright and provider managed | Install the revisions selected by Playwright. Keep native platform and manual accessibility evidence separate. |
 
@@ -87,6 +87,27 @@ Sources: [Mermaid releases](https://github.com/mermaid-js/mermaid/releases),
 [Python support](https://devguide.python.org/versions/),
 [GitHub pnpm support](https://docs.github.com/en/code-security/reference/supply-chain-security/supported-ecosystems-and-repositories),
 [GitHub workflow triggers](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow).
+
+## Replit's Nix channel
+
+`.replit` names `stable-25_05`. NixOS stopped security updates for it after
+[December 31, 2025](https://nixos.org/blog/announcements/2025/nixos-2511/). Checked on December 31, 2026:
+
+| Channel | Security updates end | On Replit |
+| --- | --- | --- |
+| 25.05 | December 31, 2025 | Yes, in use |
+| 25.11 | [June 30, 2026](https://nixos.org/blog/announcements/2025/nixos-2511/) | Named in public Replit projects, not confirmed |
+| 26.05 | [December 31, 2026](https://nixos.org/blog/announcements/2026/nixos-2611/) | [Reported missing on October 1, 2026](https://github.com/Esteve32/GreenElephantorg/pull/40) |
+| 26.11 | [June 30, 2027](https://nixos.org/blog/announcements/2026/nixos-2611/) | Not seen yet |
+
+The last column comes from other projects on GitHub, not from Replit. Before a change, check the list in Replit itself.
+
+Moving to 25.11 would swap one unsupported channel for another, so the setting stays until Replit offers 26.11.
+The channel supplies only the system libraries that Chromium needs for local browser checks. Node and Python come from
+Replit's modules, and the public site is built on GitHub.
+
+When 26.11 appears: change `channel` in `.replit`, start the app and the local browser check once in Replit, then run
+`pnpm run technology:check`.
 
 ## Local maintenance
 
