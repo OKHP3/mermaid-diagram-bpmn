@@ -15,7 +15,9 @@ Never inject SVG content with `<defs>` before `<g>` elements using HTML-mode inn
 - Fix: `DOMParser('image/svg+xml') + document.importNode(child, true)` (XML parser, no drop)
 
 ## Test Environment Fix
-When testing Mermaid-rendered SVGs in vitest/happy-dom, use `securityLevel: 'loose'` in `mermaid.initialize()`. DOMPurify runs its own innerHTML parse on the SVG string, which triggers the same happy-dom bug and strips all `<g>` elements. With `securityLevel: 'loose'`, mermaid skips DOMPurify and returns the correctly-injected content from `draw()`. This is a test-only accommodation; real browsers are unaffected.
+Keep `securityLevel: 'strict'` in `mermaid.initialize()`. Read the SVG string that `mermaid.render()` returns with `DOMParser('image/svg+xml')` instead of injecting it with `innerHTML`. `app/src/lib/__tests__/bpmn-plugin-integration.test.ts` does this and passes on Mermaid 13.
+
+An earlier version of this note said to use `securityLevel: 'loose'`. That applied to the Mermaid 11 adapter, which drew into the DOM. Do not bring it back.
 
 ## Diagnostic evidence
 - `div.innerHTML = '<svg><defs>...</defs><g class="bpmn-task"/></svg>'` → g NOT present
