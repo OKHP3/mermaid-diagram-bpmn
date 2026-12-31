@@ -9,16 +9,16 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
-### Added
+---
 
-- **A check that opens every public download.** After each deployment it fetches the skills, templates, worksheets and
-  plugin files from the site and compares them with the build. After each npm publication it fetches the package and the
-  CDN files. A download that is missing from the build stops the deployment.
+## [0.4.1] - 2026-12-31
+
+Needs Mermaid 13, like 0.4.0. The package has one change: outlines that were hard to see are drawn stronger. Diagrams read
+the same and keep their layout. The other entries are about the process skills and this repository. Those are not in the
+npm package.
 
 ### Fixed
 
-- **The repair script leaves front matter and `%%{init}%%` blocks alone.** A line there such as `Wait... for review` was
-  rewritten as a flow. It now changes only lines that it reports as a problem, which also covers `accDescr { }`.
 - **Pool and lane outlines are easy to see in every Mermaid theme.** They took `clusterBorder`, which many themes keep
   faint. Nine of the 13 themes were under 3:1 against the page, and now none is. The same goes for palettes on
   `base` that leave this color to Mermaid. A `clusterBorder` in `themeVariables` is still drawn as written, and the new
@@ -27,7 +27,14 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   themes keep their step borders. `nodeBorder` in `themeVariables` is still drawn as written, and the new `stepBorder`
   changes events, activities, gateways and data in process maps alone.
 
-### Changed
+### Fixed in the process skills
+
+- **The repair script leaves front matter and `%%{init}%%` blocks alone.** A line there such as `Wait... for review` was
+  rewritten as a flow. It now changes only lines that it reports as a problem, which also covers `accDescr { }`.
+- **The report on a `.bpmn` file names every process name that is lost.** It stayed silent when another pool or call had
+  the same words. This is in `bpmn-exchange.mjs`, in `okhp3-visual-process-modeling`.
+
+### Changed in the process skills
 
 - **The security scan of Skillz can read every skill script to the end.** Scripts and tests are written so that both
   scanners finish: no test starts a program, and the generated file converter has no template strings. What the scripts do
@@ -36,6 +43,12 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   own the process is both Responsible and Accountable, and the example process record no longer does that. The stakeholder
   script gives no strategy to an actor type it doesn't know, and warns when nobody is consulted. The reference pages and
   READMEs now describe what the scripts write.
+
+### Added to this repository
+
+- **A check that opens every public download.** After each deployment it fetches the skills, templates, worksheets and
+  plugin files from the site and compares them with the build. After each npm publication it fetches the package and the
+  CDN files. A download that is missing from the build stops the deployment.
 
 ---
 
