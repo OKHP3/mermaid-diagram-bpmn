@@ -54,7 +54,7 @@ function lost(db: BpmnDb, options: FoldOptions, written: WrittenSteps): string[]
     if (flow.label && !textOf(from.step.parts).toLowerCase().includes(flow.label.replace(/\s+/g, ' ').trim().toLowerCase().replace(/:$/, ''))) missing.push(`label of ${flow.source} to ${flow.target}`);
   }
   for (const flow of shown.getFlows().filter(({ kind }) => kind === 'message')) {
-    for (const [id, word] of [[flow.source, /message (goes )?to /i], [flow.target, /message (comes )?from /i]] as const) {
+    for (const [id, word] of [[flow.source, /messages? (go(es)? )?to /i], [flow.target, /messages? ((can )?comes? )?from /i]] as const) {
       const step = found.get(id)?.step;
       if (nodes.has(id) && !(step && word.test(textOf(step.parts)))) missing.push(`message ${flow.source} to ${flow.target}`);
     }
@@ -186,8 +186,11 @@ describe('wording', () => {
     ]) expect(text).toContain(line);
     expect(stepsText(bpmnSteps(example('03-pool-lane')))).toContain('5. Send PO. Sends a message to Supplier (step 8).');
     // Messages that differ only in the step at the other end are one sentence, and a start named "Start" is told once.
-    expect(lines(example('06-vendor-collaboration'))).toContain('4. Receive Vendor Response. Gets a message from Vendor (step 11 or step 12).');
+    expect(lines(example('06-vendor-collaboration'))).toContain('4. Receive Vendor Response. Can get messages from Vendor (step 11 and step 12).');
     expect(lines(example('01-linear'))[0]).toBe('1. Start.');
+    // The reading rule sends nobody from a jump or from undoing to a line that has nothing to do with it.
+    expect(lines('start s "Go"\nthrow:link l "Page 2"\ntask b "B"\ntask c "C"\ns --> l\nb --> c')[1]).toBe('2. Jump: Page 2. Where it lands is not in this diagram.');
+    expect(lines('task a "Pay"\nboundary:compensation u on a\nsubprocess r "Refund" compensation {\n  task b "Call bank"\n}\nu ..> r', { views: false }).find(line => line.includes('Refund'))).toBe('3. Refund. Only to undo step 1. After that, this path ends.');
     expect(lines('task a "A"\nend e "End"\na --> e')).toEqual(['1. A.', '2. End.']);
   });
 

@@ -33,8 +33,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 - **The numbered steps say how to read them.** A step that is silent about where to go leads to the next one, and the text
   now says so at the top (`about` in the result of `bpmnSteps`). Messages are whole sentences: "Sends a message to
-  Supplier (step 8)", "Gets a message from Vendor (step 11 or step 12)". Work that undoes a step says that its path
-  ends, and a start named "Start" is told once.
+  Supplier (step 8)", "Can get messages from Vendor (step 11 and step 12)". Work that undoes a step says that its path
+  ends, a jump without a landing says so, and a start named "Start" is told once.
 - **The security scan of Skillz can read every skill script to the end.** Scripts and tests are written so that both
   scanners finish: no test starts a program, and the generated file converter has no template strings. What the scripts do
   is the same. The old and new converter gave the same files for all 1,010 models of the BPMN interchange test suite.

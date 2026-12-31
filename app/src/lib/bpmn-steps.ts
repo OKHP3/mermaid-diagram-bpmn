@@ -77,7 +77,7 @@ const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 /** A sentence of its own. A label can end in a question mark. */
 const closed = (text: string) => (/[.?!:\u2026]$/.test(text) ? text : `${text}.`);
 /** "End: Order paid." A start named "Start" says so once. */
-const named = (lead: string, label: string) => closed(!label ? lead : lead.toLowerCase() === label.toLowerCase() ? label : `${lead}: ${label}`);
+const named = (lead: string, label: string) => closed(!label ? lead : lead.toLowerCase() === label.toLowerCase() ? lead : `${lead}: ${label}`);
 
 type Said = StepPart | StepPart[];
 const say = (words: TemplateStringsArray, ...said: Said[]): StepPart[] => words
@@ -296,8 +296,9 @@ export function writeSteps(full: BpmnDb, options: FoldOptions = {}): WrittenStep
     if (!flows.length) {
       const land = landing(node);
       if (land !== undefined) return [sentence(goTo(land, node))];
-      if (node.compensation) return [['This path ends.']];
-      if (node.position === 'end' || undoing(node) !== undefined || (node.subtype === 'link' && node.throwing)) return [];
+      if (node.compensation) return [sentence(afterInside(node, ['this path ends']))];
+      if (node.position === 'end' || undoing(node) !== undefined) return [];
+      if (node.subtype === 'link' && node.throwing) return [['Where it lands is not in this diagram.']];
       return [!ins(node.id).length && !node.attachedTo && !besides(node.id).length && node.position !== 'start' ? ['Not connected to any other step.'] : sentence(afterInside(node, over(node)))];
     }
     if (flows.length === 1) {
@@ -360,7 +361,7 @@ export function writeSteps(full: BpmnDb, options: FoldOptions = {}): WrittenStep
     }
     if (node.position === 'start') return [[named(HAPPENS[type] ? `Start, when ${happens}` : 'Start', label)]];
     if (node.position === 'end') {
-      if (!type && node.parentId === undefined && label.toLowerCase() === 'end') return [[closed(label)]];
+      if (!type && node.parentId === undefined && label.toLowerCase() === 'end') return [['End.']];
       const parent = node.parentId === undefined ? undefined : step(node.parentId);
       const lead = type === 'terminate' ? (parent ? say`Stop all of ${parent}` : ['Stop everything']) : [...(parent ? say`End of ${parent}` : ['End']), END[type] ?? ''];
       return [[...lead.filter(part => part !== ''), closed(label ? `: ${label}` : '')]];
@@ -401,11 +402,14 @@ export function writeSteps(full: BpmnDb, options: FoldOptions = {}): WrittenStep
       && nodes.has(farEnd(one)) === known && home(farEnd(one)) === home(farEnd(flow)));
     if (alike[0] !== flow) return [];
     const pool = pools.get(home(farEnd(flow)));
-    const others = listed([...new Set(alike.map(farEnd))].map(step), sends ? 'and' : 'or');
+    const ends = [...new Set(alike.map(farEnd))];
+    const others = listed(ends.map(step), 'and');
     const who = !known ? [pool ?? farEnd(flow)] : pool ? say`${pool} (${others})` : others;
     // An event that is about a message has just named it.
     const named = node.kind === 'event' && node.subtype === 'message';
-    const lead = named ? (sends ? 'The message goes to' : 'The message comes from') : sends ? 'Sends a message to' : 'Gets a message from';
+    // The drawing doesn't say whether all of several messages arrive.
+    const lead = ends.length > 1 ? (named ? (sends ? 'Messages go to' : 'Messages can come from') : sends ? 'Sends messages to' : 'Can get messages from')
+      : named ? (sends ? 'The message goes to' : 'The message comes from') : sends ? 'Sends a message to' : 'Gets a message from';
     return say`${lead} ${who}${closed(label ? `: ${label}` : '')}`;
   }
   /** Messages to and from a step, and the notes and data beside it. */
