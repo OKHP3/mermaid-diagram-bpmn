@@ -19,6 +19,9 @@ the process skills, the site and this repository are not in the npm package.
 
 ### Fixed
 
+- **A message and its answer no longer hang the drawing.** When both used the same step, following the other's line lowered
+  the price of a route, so in rare diagrams the search never ended. One of 6,000 random diagrams did this. About 1 in 100
+  random diagrams is drawn slightly differently now.
 - **Outlines are easy to see in every Mermaid theme.** Pools and lanes took `clusterBorder`, which many themes keep faint:
   nine of the 13 themes were under 3:1 against the page. Step borders were under it in `base` and `neutral`. Now a faint
   outline gets the first color that has 3:1: its own mixed with the text color, the text color, or black or white. This
