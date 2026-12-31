@@ -49,14 +49,14 @@ BPMN has a sign for the seam between the first two: the plus on an activity mean
 
 - It is not a full BPMN 2.0 implementation. Execution semantics and BPMN choreography are out of scope. The plugin has no XML, and a skill converts `.bpmn` files.
 - It is not a replacement for bpmn.io. It targets plain-text workflow documentation, not graphical modeling.
-- It is not a fork of or competitor to Mermaid. It is a proposed extension to Mermaid.
+- It is not a fork of or competitor to Mermaid. It is a plugin that extends Mermaid.
 
 ### What this project is
 
 - A Mermaid-native DSL (`process-map`) that is readable as plain text and renderable as SVG
 - A reference implementation (parser + renderer + layout) built as a Mermaid external diagram plugin
 - A 15-skill BP-SKILL agent suite (with five supplemental skills) that packages the full business process documentation lifecycle as portable SKILL.md files
-- A contributor prototype designed to support a formal upstream Mermaid PR at V1.0
+- A plugin of its own, which reaches 1.0 with a frozen syntax and a stable npm release, whatever Mermaid decides about a core diagram (DEC-041)
 
 ---
 
@@ -188,4 +188,4 @@ See the Roadmap page and `docs/version-checklist.md` for the full progression. T
 3. Add content quality, interactivity, and validation tooling (V0.4–V0.5)
 4. Wire the Mermaid external diagram API (V0.6)
 5. Harden with a formal grammar and quality gates (V0.7–V0.8)
-6. Engage community and prepare upstream PR (V0.9–V1.0)
+6. Engage the community (V0.9), then freeze the syntax and publish a stable 1.0 plugin (V1.0, DEC-041)

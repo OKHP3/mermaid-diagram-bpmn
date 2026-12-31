@@ -91,7 +91,7 @@ const PRINCIPLES = [
   { icon: FileCode2, title: "Text-First", body: "Write BPMN as code. Version-control it, diff it, review it in pull requests. No proprietary file formats." },
   { icon: GitBranch, title: "Mermaid-Native", body: "Follows Mermaid DSL conventions. Renders in Mermaid hosts that let you register an external plugin." },
   { icon: Layers, title: "Scoped Subset", body: "A documented BPMN 2.0 descriptive subset — not a full implementation. Clarity and usability over exhaustive compliance." },
-  { icon: CheckCircle2, title: "Plugin-First Path", body: "Starts as an external plugin for fast iteration. Community discussion and upstream proposal come after validation." },
+  { icon: CheckCircle2, title: "Plugin-First Path", body: "Ships as an external plugin and stays one. Version 1.0 will freeze the syntax, without waiting for Mermaid's core." },
 ];
 
 const RELATED_ISSUES = [
@@ -260,7 +260,7 @@ export default function Home() {
                 <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">flowchart</code>,
                 but to create a dedicated{" "}
                 <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">process-map</code> plugin
-                implementing a documented descriptive subset — and later propose upstream inclusion once the syntax stabilizes.
+                implementing a documented descriptive subset, as a project of its own with a frozen syntax from version 1.0.
               </p>
             </div>
 

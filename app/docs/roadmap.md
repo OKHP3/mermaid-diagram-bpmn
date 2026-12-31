@@ -109,9 +109,9 @@ See `docs/version-checklist.md` V0.9 for the full criterion list.
 
 ---
 
-## V1.0 — Upstream Mermaid PR (Planned)
+## V1.0: A stable plugin of its own (Planned)
 
-The first stable, contribution-ready release.
+The first stable release: a frozen syntax and plugin 1.0.0 on npm. It does not wait for a place in Mermaid's core (DEC-041).
 See `docs/version-checklist.md` V1.0 for the full criterion list.
 
 ---

@@ -74,6 +74,8 @@ Worth restating precisely, because it's easy to declare victory at R1–R4 and s
 - Full plugin documentation written for Mermaid maintainers.
 - All v0.x completion criteria met.
 
+**Changed 2026-12-31 (DEC-041):** 1.0 is now a stable plugin of its own, with a frozen syntax and a stable npm release. The first point above no longer applies. The rest of this section is kept as it was written.
+
 R1–R4 got the project to "the plugin is real and provably works." That's V0.6. The original goal is V1.0: a live upstream PR, reviewed by Mermaid's own maintainers, with a realistic shot at landing. Those are different bars. Everything in Section 4 is about closing that remaining distance, not re-litigating what's already done.
 
 ---
@@ -125,9 +127,9 @@ Recommended order:
 
 ### Phase E — V1.0: the actual PR
 
-**Status 2026-12-31:** not started, by its own first rule. Prepared ahead of it: [documentation for maintainers](../../docs/for-mermaid-maintainers.md)
-and a [draft of the release notes](../../docs/release-notes-1.0-draft.md). A pull request for `bpmn-beta` from this project would now compete with
-#9252, so what 1.0 means needs a decision first.
+**Status 2026-12-31:** replaced by DEC-041. The owner decided that 1.0 is a stable plugin of its own, so this project opens no pull request for a core diagram. Written for it, and still in use: [documentation for maintainers](../../docs/for-mermaid-maintainers.md)
+and a [draft of the release notes](../../docs/release-notes-1.0-draft.md). A pull request for `bpmn-beta` from this project would have competed
+with #9252. The current criteria are under V1.0 in the [version checklist](../../docs/version-checklist.md).
 
 - Only after Phase D produces a maintainer signal: formalize the grammar (Langium per DEC-013, or whatever the maintainer conversation indicates), freeze the DSL spec, write the plugin documentation Mermaid maintainers actually need to review a PR, and open it.
 - BP-SKILL v1.0 as its own published npm package (`@okhp3/bp-skill`) can proceed on its own timeline; it doesn't block the Mermaid PR and shouldn't wait for it.
