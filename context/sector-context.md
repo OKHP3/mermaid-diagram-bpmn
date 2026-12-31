@@ -16,7 +16,7 @@ Provides the industry sector context that skills use to select appropriate APQC 
 | Field | Type | Description |
 |---|---|---|
 | `sector` | string | Primary industry sector (e.g. `manufacturing`, `financial-services`, `healthcare`, `retail`, `logistics`) |
-| `apqc_pcf_category` | string | Top-level APQC PCF category number and name (e.g. `1.0 Develop Vision and Strategy`) |
+| `apqc_pcf_category` | string | Top-level APQC PCF category number and name, copied from your own licensed copy |
 
 ### Optional Fields
 
@@ -56,7 +56,7 @@ applies_to: "okhp3-process-discovery, okhp3-process-narrative, okhp3-bpmn-for-me
 sector: manufacturing
 sub_sector: industrial-distribution
 naics_code: "423840"
-apqc_pcf_category: "4.0 Deliver Products and Services"
+apqc_pcf_category: "4.0 <category name from your PCF copy>"
 typical_process_archetypes: "procure-to-pay, order-to-cash, plan-to-produce"
 regulatory_bodies: "OSHA, EPA"
 ```

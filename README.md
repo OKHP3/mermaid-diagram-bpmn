@@ -215,6 +215,7 @@ See [docs/strategy.md](./docs/strategy.md#okhp³-visual-language-stack) for wher
 |---|---|
 | BPMN standard home | https://www.bpmn.org/ |
 | Who governs the skill format, and how the process skills began | [Whose format is it now?](./docs/agent-skills-standard-ownership-how-bp-skill-process-skills-began.md) |
+| Where the process skills could be listed | [Skill catalogs and their rules](./docs/skill-catalog-listings.md) |
 | OMG BPMN 2.0.2 specification | https://www.omg.org/spec/BPMN/2.0.2/PDF |
 | Specification PDF in this repo | [app/standards/omg-bpmn-2.0.2-formal-specification.pdf](./app/standards/omg-bpmn-2.0.2-formal-specification.pdf) |
 | BPMN compliance reference | [app/standards/bpmn-spec-reference.md](./app/standards/bpmn-spec-reference.md) |

@@ -239,6 +239,8 @@ pnpm run skill:validate
 pnpm run skill:test
 pnpm run check:generated
 pnpm run eval:run
+pnpm run check:standards-licensing
+pnpm run check:standards-licensing:test
 pnpm run technology:check
 pnpm run technology:test
 pnpm run vendor:update
@@ -292,6 +294,9 @@ code 1. A live probe is separate from these mocked regression tests.
 (PRD-06). Its list comes from the skill registry and the linked pages. A new file in
 `app/public/` outside `skills/` and `context/` must be added to `OTHER_SITE_FILES` in the
 script, or the build check in CI fails. Use `--only site,github` until a new version is on npm.
+
+`check:standards-licensing` looks for signs that text from a paid standard was copied: long quotations,
+lettered clauses and named APQC PCF elements. It can't see a paraphrase. See `docs/bp-skill-contributing.md`.
 
 `scripts/session-bridge.mjs` uses Node 24+ and no dependencies to prepare one
 Notion snapshot from a complete connector fetch result, or record a reported

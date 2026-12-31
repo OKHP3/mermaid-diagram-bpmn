@@ -11,7 +11,7 @@ A frank account of what makes BP-SKILL harder to adopt than a simple prompt temp
 
 **Problem:** BABOK (IIBA), BPM CBOK (ABPMP), and APQC PCF are paywalled standards. Effective use of BP-SKILL at full depth requires access to these standards. BP-SKILL cannot reproduce their content.
 
-**BP-SKILL's response:** All references to BABOK, BPM CBOK, and APQC are by section number and standard name only. No copyrighted text is embedded in any SKILL.md file or documentation. A build-time check (`check-standards-licensing.mjs`, roadmap) will enforce this constraint before any commit.
+**BP-SKILL's response:** All references to BABOK, BPM CBOK, and APQC are by section number and standard name only. No copyrighted text is embedded in any SKILL.md file or documentation. CI runs `pnpm run check:standards-licensing`, which finds long quotations beside a standard's name, clauses cited to the letter, and named APQC PCF elements. It holds no standards text to compare with, so it can't see a paraphrase or an unattributed copy. Reviewers still read for those.
 
 **What you need:** Practitioner access to the source standards. IIBA, ABPMP, and APQC all offer membership tiers that include standard access. The skills name the sections that apply; you bring the content.
 

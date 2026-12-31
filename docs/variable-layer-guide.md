@@ -108,7 +108,7 @@ Complete the variable files in this order. Each file you complete unlocks more c
 
 | Field | Type | Description | Example |
 |---|---|---|---|
-| `apqc_name` | string | APQC's name for this process | `"Process purchase orders"` |
+| `apqc_name` | string | APQC's name for this process | `"<name from your PCF copy>"` |
 | `parent_process_id` | string | Internal ID of the parent process | `"PROC-000"` |
 | `lifecycle_phase` | string | Where in the business lifecycle | `"Acquire"` |
 

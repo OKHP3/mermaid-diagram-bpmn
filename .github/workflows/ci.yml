@@ -101,6 +101,15 @@ jobs:
       - name: Skill tests
         run: pnpm run skill:test
 
+      - name: Eval suites
+        run: pnpm run eval:run
+
+      - name: Check for copied standards text
+        run: pnpm run check:standards-licensing
+
+      - name: Test the standards text check
+        run: pnpm run check:standards-licensing:test
+
       - name: Test the process folder scaffold
         run: pnpm run process:init:test
 

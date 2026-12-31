@@ -5,7 +5,8 @@
  * The headings follow references/sop-structure-rules.md. Approval and compliance are for people to decide.
  *
  * Usage: node generate-sop.mjs <pns.yaml> [--work-instructions work-instructions.md]
- * Named exports: generateSop(pns) → { valid, errors, warnings, sop }
+ * Named exports: generateSop(pns) → { valid, errors, warnings, sop }, generateWorkInstructions(pns) → string
+ * check-work-instructions.mjs checks that the work instructions still lead back to the SOP and the record.
  */
 
 import { writeFileSync } from 'node:fs';
@@ -20,6 +21,9 @@ function table(headers, rows) {
   const cell = (value) => String(value ?? '').replace(/\|/g, '\\|').replace(/\s*[\r\n]+\s*/g, ' ').trim();
   return [headers, headers.map(() => '---'), ...rows].map(row => `| ${row.map(cell).join(' | ')} |`).join('\n');
 }
+
+/** The SOP's document ID. The work instructions name it as their parent. */
+export const sopDocumentId = (pns) => `SOP-${pns.process_id || ''}-v1.0`;
 
 const listOf = (value) => (Array.isArray(value) ? value : []);
 
@@ -64,14 +68,20 @@ export function reader(pns) {
 export function generateWorkInstructions(input) {
   const pns = normalizePns(input);
   const view = reader(pns);
-  const lines = [heading(1, `Work Instructions: ${pns.process_name || 'Unnamed Process'}`), ''];
+  const lines = [
+    heading(1, `Work Instructions: ${pns.process_name || 'Unnamed Process'}`), '',
+    table(['Field', 'Value'], [
+      ['Parent procedure', `[${sopDocumentId(pns)}](sop.md)`],
+      ['Process ID', pns.process_id || 'Not recorded'],
+    ]), '',
+  ];
   for (const role of view.roles) {
     const own = view.activities.filter(a => a.actor_role_id === role.role_id);
     const owned = view.exceptions.filter(e => e.owner_role_id === role.role_id);
     if (!own.length && !owned.length) continue;
     lines.push(heading(2, role.role_name || role.role_id), '');
     for (const act of own) {
-      lines.push(heading(3, view.stepOf(act.id)), ...view.onlyWhen(act));
+      lines.push(heading(3, view.stepOf(act.id)), `- **Procedure step:** ${act.id}`, ...view.onlyWhen(act));
       for (const d of view.decisions.filter(d => d.activity_id === act.id)) {
         lines.push('', `**Then decide:** ${view.question(d)}`, ...view.outcomes(d));
       }
@@ -116,7 +126,7 @@ export function generateSop(input) {
   lines.push(table(
     ['Field', 'Value'],
     [
-      ['Document ID', `SOP-${processId}-v1.0`],
+      ['Document ID', sopDocumentId(pns)],
       ['Version', '1.0'],
       ['Status', status],
       ['Process Owner', processOwner ? view.roleName(processOwner) : 'Not recorded'],

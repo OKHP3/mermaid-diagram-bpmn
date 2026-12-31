@@ -6,7 +6,7 @@ compatibility: "Drafting and reviewing the SOP needs no special runtime. scripts
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.4.1"
+  version: "0.5.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "SOPs and role-specific work instructions derived from a validated process narrative."
@@ -116,11 +116,15 @@ Table of document changes. From `pns.revision_history[]`.
 
 ## Work Instructions (Role-Specific)
 
-When work-instructions.md is requested, pass `--work-instructions work-instructions.md`. It has one section per role:
+When work-instructions.md is requested, pass `--work-instructions work-instructions.md`. It opens with its parent procedure, as a link to `sop.md`, and the process ID. Then it has one section per role:
 - Header: role name, activities they own
 - Numbered steps scoped to that role only
 - Decision points where their judgement is required
 - Exception paths they own
+
+Each step names the step of the procedure that it details, such as `act-003`. Keep those lines when you edit the file. They let a reader go from an instruction to the rule behind it, and show which instructions to review when the procedure changes.
+
+After generating or editing, run `node scripts/check-work-instructions.mjs work-instructions.md pns.yaml`. It fails when the link to the SOP, the process ID or a step's link is missing or wrong, and warns about a step that has no instructions.
 
 ---
 
@@ -180,6 +184,7 @@ Load on demand:
 ## Scripts
 
 - `scripts/generate-sop.mjs`: generates sop.md and work-instructions.md from PNS YAML
+- `scripts/check-work-instructions.mjs`: checks that work-instructions.md leads back to the SOP and the PNS
 - `scripts/generate-story-page.mjs`: generates process-story.md from PNS YAML
 
 ## Assets
@@ -189,7 +194,7 @@ Load on demand:
 
 ## Evaluation and release status
 
-This package has no evaluation file yet, and none of the five root-level `evals/` categories cover SOP output directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/sop-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
+This package has no evaluation file yet, and none of the five root-level `evals/` categories cover SOP output directly. The only current checks are the maintainer-facing files in `tests/`. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a discovery-time boundary clarifying the relationship between this skill's embedded RACI summary and the standalone `okhp3-raci-governance-matrix` document. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
@@ -198,6 +203,8 @@ Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spelli
 Version 0.4.0 adds the story page (`generate-story-page.mjs`). `tests/story-page.test.mjs` checks it. The SOP and work instructions of an existing record do not change. Classified minor per the versioning table.
 
 Version 0.4.1 says which level of detail an SOP and work instructions describe. The scripts are unchanged. Classified patch per the versioning table.
+
+Version 0.5.0 links work instructions to their parent SOP, the process ID and the step they detail, and adds `check-work-instructions.mjs`. `tests/work-instructions.test.mjs` checks both. Work instructions made by an earlier version fail the check until they are generated again. The SOP does not change. Two lines on ISO 9001 §7.5 in the reference file are now in our own words. Classified minor per the versioning table.
 
 ---
 

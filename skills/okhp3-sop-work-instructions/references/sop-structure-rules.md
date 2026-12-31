@@ -2,10 +2,10 @@
 
 ## ISO 9001 §7.5 Requirements
 
-Under ISO 9001:2015 §7.5 (Documented information), SOPs must:
-- Be available and suitable for use, where and when needed (§7.5.3a)
-- Be adequately protected from loss of confidentiality, improper use, or loss of integrity (§7.5.3b)
-- Have a controlled version identity: document ID, version number, date, and approval status
+ISO 9001:2015 §7.5 covers documented information. Read the standard for its wording. For an SOP made with this skill, the working rules are:
+- Keep the current version where the people who do the work can open it (§7.5.3)
+- Decide who may read it and who may change it (§7.5.3)
+- Give it a controlled version identity: document ID, version number, date, and approval status
 
 ## Mandatory SOP Sections
 
@@ -41,6 +41,8 @@ Work instructions are scoped to a single role. For each role in `roles_and_raci.
 - Extract only the activities where that role has R (Responsible) in the RACI matrix
 - Include decision points where the role must make a judgement call
 - Include exception paths owned by the role (`owner_role_id` matches)
+- Name the parent SOP, as a link with its document ID, and the process ID at the top of the file
+- Name the procedure step, by its activity ID, under each instruction
 - Do not include activities where the role is only C (Consulted) or I (Informed)
 
 ## Document Numbering Convention

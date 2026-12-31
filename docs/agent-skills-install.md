@@ -27,6 +27,18 @@ cp -R /tmp/bpmn-for-mermaid/skills/okhp3-visual-process-modeling .claude/skills/
 
 Change `.claude/skills` to your agent's folder from the table below, and the skill name to any folder in [`skills/`](../skills).
 
+### With the skills installer
+
+The [`skills` command line tool](https://github.com/vercel-labs/skills) copies a skill for you. It needs Node.js 22.20 or later. Point it at the `skills` folder of this repository:
+
+```bash
+npx skills add https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/skills --skill okhp3-sipoc-generation -a claude-code
+```
+
+Leave out `--skill` to choose from the 20 packages. Use the address above and not the short `OKHP3/mermaid-diagram-bpmn`. The short form also lists the skills in `.agents/skills`, which the maintainers use to work on this repository. Checked with version 1.13.1 on December 31, 2026.
+
+The tool belongs to Vercel, and it sends anonymous usage data to them. Set `DISABLE_TELEMETRY=1` to stop that. Copying the folder by hand, as above, sends nothing.
+
 ### Where each agent looks
 
 These folders come from each vendor's documentation, read on December 30, 2026.

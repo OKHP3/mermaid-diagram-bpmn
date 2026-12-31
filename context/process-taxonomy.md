@@ -69,7 +69,7 @@ next_id_sequence: 4
 families:
   - family_id: procure-to-pay
     family_name: "Procure to Pay"
-    apqc_category: "9.0 Manage Financial Resources"
+    apqc_category: "9.0"
     processes:
       - process_id: proc-001
         process_name: Purchase Approval
@@ -77,7 +77,7 @@ families:
 
   - family_id: order-to-cash
     family_name: "Order to Cash"
-    apqc_category: "4.0 Deliver Products and Services"
+    apqc_category: "4.0"
     processes:
       - process_id: proc-003
         process_name: Quote to Order

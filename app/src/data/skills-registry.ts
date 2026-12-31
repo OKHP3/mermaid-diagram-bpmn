@@ -79,7 +79,7 @@ const SKILL_VERSIONS: Record<string, string> = {
   "okhp3-decision-model-authoring": "0.3.2",
   "okhp3-process-validation-scoring": "0.3.1",
   "okhp3-process-measures-controls": "0.3.0",
-  "okhp3-sop-work-instructions": "0.4.1",
+  "okhp3-sop-work-instructions": "0.5.0",
   "okhp3-raci-governance-matrix": "0.4.0",
   "okhp3-sipoc-generation": "0.4.0",
   "okhp3-publication-handoff-packaging": "0.3.0",
