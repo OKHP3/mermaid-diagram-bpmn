@@ -24,8 +24,10 @@ const ENGAGEMENT_STRATEGIES = {
   system:     'Monitor — track integration points and error conditions',
 };
 
+const INFLUENCE_LEVELS = ['high', 'medium', 'low', NOT_RECORDED];
+
 function deriveEngagement(type) {
-  return ENGAGEMENT_STRATEGIES[type] || 'Inform — keep updated on outcomes';
+  return Object.hasOwn(ENGAGEMENT_STRATEGIES, type) ? ENGAGEMENT_STRATEGIES[type] : 'Not determined: set the actor type in the PIR';
 }
 
 // ─── Generator ────────────────────────────────────────────────────────────────
@@ -67,6 +69,8 @@ export function generateStakeholderRegister(pir) {
     }
 
     if (!actor.type) warnings.push(`actors[${i}] "${actor.role_name}" has no type, so no engagement strategy was derived`);
+    else if (!Object.hasOwn(ENGAGEMENT_STRATEGIES, actor.type)) warnings.push(`actors[${i}] "${actor.role_name}" has the unknown type "${actor.type}", so no engagement strategy was derived`);
+    if (actor.influence && !INFLUENCE_LEVELS.includes(actor.influence)) warnings.push(`actors[${i}] "${actor.role_name}" has influence "${actor.influence}", which is not high, medium or low`);
 
     stakeholders.push({
       stakeholder_id: actor.role_id,
@@ -75,20 +79,23 @@ export function generateStakeholderRegister(pir) {
       primary_role: actor.type || 'unspecified',
       interest: actor.interest || NOT_RECORDED,
       influence: actor.influence || NOT_RECORDED,
-      engagement_strategy: actor.type ? deriveEngagement(actor.type) : 'Not determined: set the actor type in the PIR',
+      engagement_strategy: deriveEngagement(actor.type),
       notes: '',
     });
   }
 
   // Warn if minimum composition is not met
   const hasInitiator = stakeholders.some(s => s.primary_role === 'initiator');
-  const hasDecider = stakeholders.some(s => s.primary_role === 'approver' || s.primary_role === 'performer');
+  const hasStrategy = (word) => stakeholders.some(s => s.engagement_strategy.startsWith(word));
 
   if (!hasInitiator) {
     warnings.push('No initiator role in actors — stakeholder register may be incomplete');
   }
-  if (!hasDecider) {
-    warnings.push('No approver or performer in actors — stakeholder register may be incomplete');
+  if (!hasStrategy('Collaborate')) {
+    warnings.push('No initiator or performer in actors, so nobody has the Collaborate strategy. Ask who does the work');
+  }
+  if (!hasStrategy('Consult')) {
+    warnings.push('No approver or reviewer in actors, so nobody has the Consult strategy. Ask whether anyone approves or checks the work');
   }
 
   if (errors.length > 0) {

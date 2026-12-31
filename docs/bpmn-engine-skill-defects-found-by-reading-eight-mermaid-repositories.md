@@ -228,7 +228,7 @@ The First Diagram handoff export says no analytics are involved. The same app ca
 | Warn on a second default flow and report it on export | unknown | proposed | none | A test with two defaults gets one warning and one export note |
 | Leave `accDescr` text alone in repair, and indent `call` blocks in normalize | unknown | proposed | none | The two samples above come out right |
 | Choose a frame color that reaches 3:1 | unknown | proposed | a design decision | Every row of the table passes |
-| Correct the decision, stakeholder and RACI skills | unknown | proposed | none | The examples follow their own rules |
+| Correct the decision, stakeholder and RACI skills | unknown | done | none | The examples follow their own rules |
 
 ## Reusable methods and assets
 

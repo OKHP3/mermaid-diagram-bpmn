@@ -25,13 +25,15 @@ The governance matrix extends the RACI with:
 | Extension field | Description |
 |---|---|
 | `escalation_path` | Which role a decision escalates to when outside the primary role's authority |
-| `delegation_rule` | Conditions under which the Accountable role can delegate to another |
-| `absence_cover` | The backup role when the primary Accountable is unavailable |
+| `delegation_rule` | Conditions under which the Accountable role can delegate to another. Not in the PNS |
+| `absence_cover` | The backup role when the primary Accountable is unavailable. Not in the PNS |
 | `authority_limit` | Financial or operational ceiling on the Accountable role's authority |
 
 Derive `escalation_path` from `pns.exception_paths[].escalation_path` where `owner_role_id` matches.
 
-Derive `authority_limit` from `pns.business_rules[]` where the rule describes a threshold or ceiling.
+Derive `authority_limit` from `pns.business_rules[]` where the rule describes a threshold or ceiling. The script lists every rule on the activities the role is Accountable for, under "Rules that may limit authority". Keep the ones that are real limits.
+
+The PNS holds no `delegation_rule` or `absence_cover`. Write "Not recorded" until the user gives one.
 
 ## RACI Table Formatting
 
@@ -41,8 +43,8 @@ Derive `authority_limit` from `pns.business_rules[]` where the rule describes a 
 | Act description | **R** | **A** | I |
 ```
 
-- Bold the primary cell designation (**R**, **A**, **C**, **I**)
-- Use `—` (em dash) for cells with no assignment
+- Bold a cell that holds R or A (**R**, **A**, **R/A**). Leave C and I plain
+- Use `-` for cells with no assignment
 - Activities appear in sequence order from `activity_sequence[]`
 - Roles appear as columns in the order they first appear in `roles[]`
 

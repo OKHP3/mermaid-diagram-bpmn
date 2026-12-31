@@ -14,6 +14,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **The security scan of Skillz can read every skill script to the end.** Scripts and tests are written so that both
   scanners finish: no test starts a program, and the generated file converter has no template strings. What the scripts do
   is the same. The old and new converter gave the same files for all 1,010 models of the BPMN interchange test suite.
+- **The decision, RACI and stakeholder skills agree with their own rules.** The RACI script warns when a role that doesn't
+  own the process is both Responsible and Accountable, and the example process record no longer does that. The stakeholder
+  script gives no strategy to an actor type it doesn't know, and warns when nobody is consulted. The reference pages and
+  READMEs now describe what the scripts write.
 
 ---
 
