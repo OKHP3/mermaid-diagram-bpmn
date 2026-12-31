@@ -98,32 +98,32 @@
 
   --card:                    34 35% 95%;   /* warm paper  #f6f2ee */
   --card-foreground:        222 47% 11%;
-  --card-border:             30 20% 88%;
+  --card-border:             38 28% 80%;
 
-  --popover:                 34 35% 97%;
+  --popover:                 34 35% 95%;
   --popover-foreground:     222 47% 11%;
 
-  --primary:                 25 63% 47%;   /* rust-orange #c46a2c */
+  --primary:                 25 62% 47%;   /* rust-orange #c46a2c */
   --primary-foreground:     222 47% 11%;   /* as in Mermaid Theme Builder; white would only reach 3.9:1 */
   --primary-text:            25 63% 35%;   /* rust for small text on paper, 5:1 */
 
-  --secondary:               33 28% 92%;
-  --secondary-foreground:   222 30% 20%;
+  --secondary:               38 22% 88%;
+  --secondary-foreground:   222 47% 11%;
 
-  --muted:                   33 25% 91%;
-  --muted-foreground:        220 9% 35%;   /* slate gray  #515761 */
+  --muted:                   38 20% 89%;
+  --muted-foreground:        33 18% 35%;   /* 5:1 on every light surface */
 
-  --accent:                  25 40% 92%;   /* light rust tint */
-  --accent-foreground:       25 63% 35%;
-  --accent-border:           25 40% 80%;
+  --accent:                  36 70% 91%;   /* amber tint  #f7ecce */
+  --accent-foreground:       19 60% 22%;   /* dark rust             */
+  --accent-border:           36 50% 78%;
 
-  --destructive:              0 72% 51%;
+  --destructive:              0 78% 55%;
   --destructive-text:         0 72% 42%;
   --destructive-foreground:   0  0% 100%;
 
-  --border:                  30 20% 88%;
-  --input:                   30 20% 85%;
-  --ring:                    25 63% 47%;
+  --border:                  38 28% 80%;
+  --input:                   38 28% 80%;
+  --ring:                    25 62% 47%;
 }
 
 .dark {
@@ -142,17 +142,17 @@
   --primary-foreground:     222 47% 11%;
   --primary-text:            25 63% 58%;
 
-  --secondary:              224 20% 16%;
-  --secondary-foreground:   220 14% 88%;
+  --secondary:              224 20% 15%;
+  --secondary-foreground:   220 14% 92%;
 
   --muted:                  224 20% 14%;
-  --muted-foreground:       220 12% 56%;
+  --muted-foreground:       220 10% 56%;
 
-  --accent:                 25 25% 18%;
-  --accent-foreground:       25 50% 75%;
-  --accent-border:          25 25% 26%;
+  --accent:                 224 20% 18%;
+  --accent-foreground:       25 63% 70%;
+  --accent-border:          224 20% 24%;
 
-  --destructive:              0 72% 58%;
+  --destructive:              0 62% 45%;
   --destructive-text:         0 80% 70%;
   --destructive-foreground:   0  0% 100%;
 

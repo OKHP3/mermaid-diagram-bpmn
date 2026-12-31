@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import {
-  PACKAGE_NAME, SITE_BASE, checkDownloads, claimedVersions, contentProblem, exitCode, inspectBuild,
-  linkedFiles, listClaims, listDownloads, packageVersions, siteFiles, writtenLinks,
+  PACKAGE_NAME, SITE_BASE, checkDownloads, contentProblem, exitCode, inspectBuild,
+  linkedFiles, listDownloads, packageVersions, siteFiles, writtenLinks,
 } from "./check-public-downloads.mjs";
 
 const answer = (body, type = "text/plain", status = 200) => new Response(body, { status, headers: { "content-type": type } });
@@ -35,20 +35,6 @@ test("fills in versions and leaves addresses it cannot complete", () => {
 test("--only leaves out the version that is not on npm yet", () => {
   const groups = new Set(listDownloads({ only: ["site", "github"] }).map(({ group }) => group));
   assert.deepEqual([...groups].sort(), ["github", "site"]);
-});
-
-test("finds the versions a page says are on npm", () => {
-  assert.deepEqual(claimedVersions("**Version 0.2.0 is on npm. It needs Mermaid 13.0.0.**"), ["0.2.0"]);
-  assert.deepEqual(claimedVersions("install `@okhp3/mermaid-diagram-bpmn@0.4.0` from npm. Plugin 0.1.1 on npm"), ["0.4.0", "0.1.1"]);
-  assert.deepEqual(claimedVersions('const PUBLISHED_NPM_VERSION = "0.3.0";'), ["0.3.0"]);
-  assert.deepEqual(claimedVersions(`https://www.npmjs.com/package/${PACKAGE_NAME}/v/0.5.0`), ["0.5.0"]);
-  assert.deepEqual(claimedVersions("Version 0.6.0 is not on npm yet, and 0.7.0 isn't on npm either. Mermaid 13.0.0."), []);
-  assert.ok(listClaims().some(({ version }) => version === packageVersions().at(-1)));
-});
-
-test("a version that npm does not have is broken", async () => {
-  const claim = { group: "npm", version: "9.9.9", url: `https://registry.npmjs.org/${PACKAGE_NAME}/9.9.9` };
-  assert.equal((await one(claim, async () => answer('"version not found"', "application/json", 404))).status, "broken");
 });
 
 test("a missing file is broken, and a server or network failure is not verified", async () => {

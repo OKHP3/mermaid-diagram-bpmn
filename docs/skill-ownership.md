@@ -11,7 +11,7 @@ The [ReFolDec family map](https://github.com/OKHP3/refoldec/blob/main/ECOSYSTEM.
 | Skills | Edited in | Mirrored to | Notes |
 |---|---|---|---|
 | The 15 core BP-SKILL packages | This repository, `skills/` | `OKHP3/skillz`, `process-capture/` | The tests, validators and evaluation suites for these packages live here. |
-| `okhp3-recurring-task-capture` | `OKHP3/skillz`, `process-capture/` | This repository, `skills/` | Change it in `skillz`. Both copies matched file for file on 2026-12-31. |
+| `okhp3-recurring-task-capture` | `OKHP3/skillz` per registry | This repository, `skills/` | Reconcile the extra files here before replacing either copy. |
 | `okhp3-bpmn-recoverability-audit`, `okhp3-bpmn-to-process-narrative` | This repository, `skills/` | `OKHP3/skillz`, `process-capture/`, from the first copy after 2026-12-23 | Recommended reverse-direction extensions. |
 | `okhp3-process-version-comparison` | This repository, `skills/` | No mirror is required for the initial review. | The comparison extension uses the shared PNS reader and validator. |
 | `okhp3-skill-promotion` | `OKHP3/skillz`, `universal/` | This repository, `skills/` | A supplemental package. Change it in `skillz`. |
@@ -27,10 +27,14 @@ of both repositories. Matching version numbers can hide missing files.
 
 ### Recurring task capture
 
-This guide once assigned `okhp3-recurring-task-capture` to BPMN. The package's `origin` field and the
-[Skillz registry](https://github.com/OKHP3/skillz/blob/461fe764b8c9116d8c6c7ac6cf7037f5a8b0b144/docs/skill-surfaces.baseline.json)
-name Skillz as the owner. For a while only the copy here had assets, references, evaluations and a
-[test](../skills/okhp3-recurring-task-capture/tests/validate-skill.test.mjs). Skillz has them too now.
+This guide previously assigned `okhp3-recurring-task-capture` to BPMN.
+The [local package](../skills/okhp3-recurring-task-capture/SKILL.md),
+the [Skillz package](https://github.com/OKHP3/skillz/blob/461fe764b8c9116d8c6c7ac6cf7037f5a8b0b144/process-capture/okhp3-recurring-task-capture/SKILL.md)
+and the [Skillz registry](https://github.com/OKHP3/skillz/blob/461fe764b8c9116d8c6c7ac6cf7037f5a8b0b144/docs/skill-surfaces.baseline.json)
+all identify Skillz as the owner. Both packages reported 1.1.0 at review.
+Only the BPMN copy included assets, references, evaluations and a
+[test](../skills/okhp3-recurring-task-capture/tests/validate-skill.test.mjs).
+Review these additions with the owning project before syncing either way.
 
 ## Rules
 

@@ -14,8 +14,6 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **A check that opens every public download.** After each deployment it fetches the skills, templates, worksheets and
   plugin files from the site and compares them with the build. After each npm publication it fetches the package and the
   CDN files. A download that is missing from the build stops the deployment.
-- **A check on "on npm".** Each pull request asks npm for every version that a page calls published.
-- **A count of public agent skills that anyone can repeat:** `pnpm run count:public-skills`. See `docs/public-skill-count.md`.
 
 ### Fixed
 
@@ -31,8 +29,6 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ### Changed
 
-- **The site takes its colors from Mermaid Theme Builder again.** Borders, muted surfaces and accents had drifted apart.
-  Downloaded SVG files use the same new grays for pools and lanes.
 - **The security scan of Skillz can read every skill script to the end.** Scripts and tests are written so that both
   scanners finish: no test starts a program, and the generated file converter has no template strings. What the scripts do
   is the same. The old and new converter gave the same files for all 1,010 models of the BPMN interchange test suite.

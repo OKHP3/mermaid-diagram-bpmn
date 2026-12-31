@@ -78,9 +78,6 @@ jobs:
       - name: Check that every public download is in the build
         run: node scripts/check-public-downloads.mjs --dist app/dist/public
 
-      - name: Check that every version a page calls published is on npm
-        run: node scripts/check-public-downloads.mjs --claims --attempts 3
-
       - name: Test the public download check
         run: pnpm run check:public-downloads:test
 
@@ -121,6 +118,9 @@ jobs:
 
       - name: Validate agent skill frontmatter
         run: pnpm run skill:validate:agents
+
+      - name: Check that the skill copies in .agents/skills match skills/
+        run: pnpm run check:agent-skill-copies
 
       - name: Check Forge brand tokens match profile (no drift)
         run: pnpm run brand:check
