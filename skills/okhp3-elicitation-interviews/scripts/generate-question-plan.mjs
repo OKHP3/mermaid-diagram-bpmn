@@ -73,7 +73,7 @@ export function generateQuestionPlan(pir, options = {}) {
     addQ(
       'trigger',
       'context',
-      'What causes this process to start — a person doing something, a scheduled date, an incoming message, or a system event?',
+      'What causes this process to start: a person doing something, a scheduled date, an incoming message, or a system event?',
       "What is the observable event that makes you say 'the process has started'?",
       'trigger.description and trigger.event_type'
     );
@@ -88,7 +88,7 @@ export function generateQuestionPlan(pir, options = {}) {
     addQ(
       'actors',
       'role',
-      'Who is involved — who does work, makes decisions, or needs to know the outcome?',
+      'Who is involved: who does work, makes decisions, or needs to know the outcome?',
       'For each person: what do they do, what decisions do they make, and do they need to approve anything?',
       'actors[] entries'
     );
@@ -100,9 +100,20 @@ export function generateQuestionPlan(pir, options = {}) {
     addQ(
       'inputs',
       'artefact',
-      'What does this process need to begin — what document, data, or signal must be in hand before the first step?',
+      'What does this process need to begin: what document, data, or signal must be in hand before the first step?',
       'What happens if that input arrives late or incomplete?',
       'inputs[] entries'
+    );
+  }
+
+  // Outputs
+  if (!Array.isArray(pir.outputs) || pir.outputs.length === 0) {
+    addQ(
+      'outputs',
+      'artefact',
+      'What does this process produce, and who receives it?',
+      'What does the person receiving it actually do with it?',
+      'outputs[] entries'
     );
   }
 
@@ -156,7 +167,7 @@ export function generateQuestionPlan(pir, options = {}) {
   }
 
   if (questions.length === 0) {
-    warnings.push('No gap-targeted questions generated — PIR appears complete');
+    warnings.push('No gap-targeted questions generated: PIR appears complete');
   }
 
   const plan = {

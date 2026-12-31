@@ -30,7 +30,7 @@ steps:
   - id: gw-001
     description: Is the purchase amount within Finance Manager approval limit?
     actor_role_id: role-finance-manager
-    entry_criteria: Request reviewed and compliant
+    entry_criteria: Request reviewed
     exit_criteria: Routing decision recorded
     capture_quality: high
     systems:
@@ -38,26 +38,26 @@ steps:
     notes: "Threshold: $10,000"
 
   - id: act-003
-    description: Approve purchase request and generate purchase order
+    description: Approve or reject the purchase request
     actor_role_id: role-finance-manager
-    entry_criteria: Request within approval limit and policy compliant
-    exit_criteria: PO generated and status set to Approved
+    entry_criteria: Request reviewed and within approval limit
+    exit_criteria: Decision recorded; PO generated if approved
     capture_quality: high
     systems:
       - ERP Portal
     notes: ""
 
-  - id: act-004
-    description: Escalate purchase request to Director for approval
-    actor_role_id: role-finance-manager
-    entry_criteria: Purchase exceeds $10,000 threshold
-    exit_criteria: Request transferred to Director queue in ERP Portal
+  - id: act-006
+    description: Approve or reject a purchase request over $10,000
+    actor_role_id: role-director
+    entry_criteria: Purchase exceeds $10,000 threshold; Finance Manager moved the request to the Director queue
+    exit_criteria: Decision recorded in ERP Portal; PO generated if approved
     capture_quality: medium
     systems:
       - ERP Portal
-    notes: "Exact escalation SLA unclear — varies in practice"
+    notes: "No agreed time limit for the decision; it varies in practice"
 
-  - id: act-005
+  - id: act-004
     description: Issue approved purchase order to vendor
     actor_role_id: role-procurement
     entry_criteria: PO in Approved status
@@ -68,7 +68,7 @@ steps:
       - Email
     notes: ""
 
-  - id: act-006
+  - id: act-005
     description: Notify requester of approval or rejection outcome
     actor_role_id: role-finance-manager
     entry_criteria: Approval or rejection decision recorded
@@ -78,17 +78,44 @@ steps:
       - Email
     notes: "Notification is manual email; no automated trigger"
 
+# Copied from the PIR.
+exceptions:
+  - id: exc-001
+    description: Vendor quote is missing or expired
+    trigger: Purchase request submitted without a current vendor quote
+    handling: Return request to requester with instruction to obtain current quote
+
+  - id: exc-002
+    description: Purchase exceeds Finance Manager approval limit
+    trigger: Purchase amount exceeds $10,000
+    handling: Escalate to Director for approval
+
+  - id: exc-003
+    description: The person who would approve the request also submitted it
+    trigger: The Finance Manager submitted a request of $10,000 or less, or the Director submitted one over $10,000
+    handling: Do not follow the usual route. The Director decides on the Finance Manager's own request, and the Board of Directors on the Director's own. If approved, continue with issuing the order; if rejected, with notifying the requester
+
+controls:
+  - id: ctrl-001
+    type: approval
+    description: Every purchase needs a recorded approval, by the Finance Manager up to $10,000 and by the Director above that, except when that person is the requester (exc-003)
+    enforced_by: ERP Portal workflow
+  - id: ctrl-002
+    type: segregation
+    description: Requester cannot approve their own purchase request
+    enforced_by: ERP Portal role configuration
+
 identified_gaps:
   - gap_id: gap-001
     gap_type: execution
-    affected_step: act-004
-    description: Escalation SLA to Director is not defined — varies by individual
+    affected_steps: [act-006]
+    description: Escalation SLA to Director is not defined; it varies by individual
     severity: major
     capture_quality_flag: medium
 
   - gap_id: gap-002
     gap_type: execution
-    affected_step: act-006
+    affected_steps: [act-005]
     description: Requester notification is a manual email with no SLA or template
     severity: minor
     capture_quality_flag: medium
@@ -96,4 +123,4 @@ identified_gaps:
 open_questions:
   - id: oq-001
     question: What is the defined SLA for Director approval of purchases over $10,000?
-    owner: role-director
+    owner_role_id: role-director

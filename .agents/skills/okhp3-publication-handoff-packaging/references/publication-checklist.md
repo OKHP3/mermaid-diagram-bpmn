@@ -9,7 +9,7 @@ Before running `build-publication-bundle.mjs`, confirm all gates are met:
 | Validation report exists | `validation-report.yaml` present | yes |
 | Publication ready | `validation-report.ready_for_publication: true` | yes |
 | Quality band | Band A (90–100) or Band B (75–89) | yes |
-| No V1/V2/V3/V5/V6 errors | All error-severity rules pass | yes |
+| No V1/V2/V3/V5/V6/V8/V9 errors | All error-severity rules pass | yes |
 | PIR present | `pir.yaml` present | yes |
 | PNS present | `pns.yaml` present | yes |
 | BPMN diagram present | `bpmn-beta.mmd` present | yes |
@@ -34,6 +34,7 @@ Before running `build-publication-bundle.mjs`, confirm all gates are met:
 | `sipoc.md` | okhp3-sipoc-generation |
 | `work-instructions.md` | okhp3-sop-work-instructions |
 | `pns.md` | okhp3-process-narrative-authoring |
+| `process-story.md` | okhp3-sop-work-instructions, when there is one |
 
 ## Conditional Artifacts
 
@@ -42,6 +43,8 @@ Before running `build-publication-bundle.mjs`, confirm all gates are met:
 | `decision-model.yaml` + `dmn-table.md` | ≥3 gateway decision points in BPMN diagram |
 | `gap-analysis.yaml` + `exception-catalog.yaml` | Process was redesigned from an as-is baseline |
 | `measures-register.yaml` + `controls-register.yaml` | Governance extension was applied |
+
+The script does not check these conditions. It lists the files that are in the folder. Check the conditions yourself.
 
 ## ISO 9001 §7.5.3 Document Control Requirements
 
@@ -57,8 +60,8 @@ For a publication bundle to satisfy ISO 9001 §7.5.3 (Control of documented info
 
 ## MANIFEST.yaml Requirements
 
-The MANIFEST must be the first file in the bundle directory. It must contain:
-- SHA256 hash for every artifact
+The MANIFEST stands at the top level of the bundle directory. It must contain:
+- SHA256 hash for every artifact that is present
 - Empty `missing_required[]` array (no required artifacts absent)
 - `quality_band` and `composite_score` from validation report
 - `bundle_date` in ISO 8601 format

@@ -69,3 +69,25 @@ test('scorePnsQuality exports named function', async () => {
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
 });
+
+test('only a waiver with a reason switches the V7 coverage check off', async () => {
+  const { validatePns } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/validate-pns.mjs')).href);
+  const uncovered = (waiver) => validatePns({
+    activity_sequence: { activities: [{ id: 'act-001', description: 'Ship' }] },
+    controls_and_compliance: [{ id: 'c1', activities_covered: [], waiver }],
+  }).warnings.some((w) => w.includes('not covered by any control'));
+  for (const none of [undefined, null, '', 'none', 'None.', 'N/A', 'TBD', 'None needed', 'pending', 'not required', 'TBC', '-', 'not recorded', false, true]) assert.equal(uncovered(none), true, String(none));
+  for (const reason of ['One person runs this process', 'Not applicable: one person runs it', 'Pending orders are checked daily']) assert.equal(uncovered(reason), false, reason);
+});
+
+test('text that only says a fact is missing is not an answer', async () => {
+  const { isPlaceholder, validatePns } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/validate-pns.mjs')).href);
+  for (const gap of ['Not recorded in the notes', 'Unknown', 'TBD', 'Not yet decided: ask finance', 'To be confirmed by the owner', 'Not specified during the interview', 'Not documented for this process.']) assert.equal(isPlaceholder(gap), true, gap);
+  for (const fact of ['Unknown vendors are paid without a check', 'Not available rooms are booked twice', 'Unknown: suppliers can be paid twice, because no check exists', 'Not available in the evening, so orders wait until morning', 'Unknown-vendor payments', 'Staff wait for an answer', undefined]) assert.equal(isPlaceholder(fact), false, String(fact));
+  const concepts = Object.fromEntries(['change', 'need', 'solution', 'stakeholders', 'value', 'context'].map((f) => [f, 'Not recorded in the notes']));
+  const has = (pns, text) => { const { errors, warnings } = validatePns(pns); return [...errors, ...warnings].some((m) => m.includes(text)); };
+  assert.ok(has({ babok_core_concepts: concepts }, 'found 0'));
+  const question = (more) => ({ open_questions: [{ id: 'q1', must_resolve_before_publish: true, resolved: true, ...more }] });
+  assert.ok(has(question(), 'resolved without an answer'));
+  assert.ok(!has(question({ answer: 'The deputy approves (Finance Manager)' }), 'resolved without an answer'));
+});

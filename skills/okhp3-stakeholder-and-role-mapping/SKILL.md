@@ -6,7 +6,7 @@ compatibility: "Interpreting and presenting the register needs no special runtim
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.5.0"
+  version: "0.5.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Stakeholder identification, role classification, influence and interest assessment, and engagement planning from a completed intake."
@@ -14,7 +14,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-analysis"
-  standards_refs: "BABOK v3 §3.2 (Stakeholder Analysis); BABOK v3 §10.41 (Stakeholder List, Map, or Personas); PMI PMBOK v7 §2.2 (Stakeholder Performance Domain); BPM CBOK v4 §4 (Process Modelling)"
+  standards_refs: "BABOK v3 §3.2 (Stakeholder Analysis); BABOK v3 §10.43 (Stakeholder List, Map, or Personas); PMI PMBOK v7 §2.2 (Stakeholder Performance Domain); BPM CBOK v4 §4 (Process Modelling)"
   produces: stakeholder-register.yaml
   consumes: pir.yaml
   depends_on: "okhp3-process-intake-and-scope"
@@ -98,7 +98,7 @@ Every register must pass:
 - No stakeholder with empty `stakeholder_id`
 - `influence` values are one of: `high | medium | low`, or `not recorded`. Ask the user for a missing one; do not guess it. The script warns about any other value
 
-The script also warns when a register has no initiator, no `Collaborate` entry or no `Consult` entry. That is a question for the user, not a reason to add a role: some processes have no approver or reviewer.
+The script also warns when the PIR's `process_owner` is not among its actors, and when a register has no initiator, no `Collaborate` entry or no `Consult` entry. That is a question for the user, not a reason to add a role: some processes have no approver or reviewer.
 
 ---
 
@@ -144,6 +144,8 @@ Version 0.3.0: the bundled YAML reader reads inline lists and block text and sto
 Version 0.4.0 writes an interest or influence that the PIR does not hold as `not recorded`. Before, the register said `outcome quality` and `medium`. Classified minor per the versioning table.
 
 Version 0.5.0: an actor type or influence that is not in the tables gets a warning, and an unknown type is no longer given the Inform strategy. The script warns when no one is consulted, as the rules here ask, even if there is a performer. Grid positions come from recorded influence and interest, not from the actor type. Classified minor per the versioning table.
+
+Version 0.5.1 writes the engagement strategies without a dash, as in `Consult: involve in decision gates`, warns when the process owner is missing from the register, and corrects a BABOK section number. Classified patch per the versioning table.
 
 ---
 

@@ -21,6 +21,8 @@ consumes the PIR directly or transitively.
 | `trigger.description` | string | Human-readable trigger description |
 | `trigger.event_type` | enum | `manual \| scheduled \| message \| system` |
 
+`validate-pir.mjs` reports a missing `elicitation_date` or `elicited_by` as a warning, because the record can still be used. Every other missing field above is an error.
+
 ## Actor Fields
 
 Each entry in `actors[]`:
@@ -102,7 +104,7 @@ Each entry in `controls[]`:
 
 ## Validation Section
 
-The `validation` block is computed — do not author manually:
+`score-intake-completeness.mjs` computes these two values and prints them. Copy them here as printed. Never estimate them:
 
 ```yaml
 validation:
@@ -112,6 +114,6 @@ validation:
 
 ## Handoff Readiness Threshold
 
-The scorer sets `ready_for_narrative: true` when the PIR passes validation and scores at least 70. Pass the record to `okhp3-stakeholder-and-role-mapping` and then `okhp3-process-narrative-authoring`.
+The record is ready (`ready_for_narrative: true`) when the PIR passes validation and scores at least 70. Pass the record to `okhp3-stakeholder-and-role-mapping` and then `okhp3-process-narrative-authoring`.
 
 If validation fails or the score is below 70, address the errors, record missing information and ask targeted follow-up questions. Run the scorer again before handoff.

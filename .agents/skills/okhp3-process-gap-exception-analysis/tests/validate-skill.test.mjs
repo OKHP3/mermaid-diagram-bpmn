@@ -70,3 +70,11 @@ test('gap-analysis-framework.md documents 4 gap types', () => {
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
 });
+
+test('a gap recorded during capture keeps its step in either spelling', async () => {
+  const { analyzeGaps } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/analyze-gaps.mjs')).href);
+  for (const key of ['affected_step', 'affected_steps']) {
+    const { gaps } = analyzeGaps({ steps: [{ id: 'act-001', description: 'Do it', actor_role_id: 'r' }], identified_gaps: [{ gap_id: 'g', [key]: 'act-001' }] });
+    assert.deepEqual(gaps.at(-1).affected_steps, ['act-001'], key);
+  }
+});

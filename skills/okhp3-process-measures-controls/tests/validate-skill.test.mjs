@@ -73,3 +73,12 @@ test('SKILL.md is status recommended-extension', () => {
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
 });
+
+test('a PNS control type is kept, and never passed off as a COSO type', async () => {
+  const { generateMeasuresRegister } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/generate-measures-register.mjs')).href);
+  const { controlsRegister, warnings } = generateMeasuresRegister({ controls_and_compliance: [{ id: 'c1', type: 'approval' }, { id: 'c2', type: 'Detective' }] });
+  const [approval, detective] = controlsRegister.controls;
+  assert.deepEqual([approval.type, approval.pns_type, approval.evidence_required], ['not recorded', 'approval', 'not recorded']);
+  assert.deepEqual([detective.type, detective.pns_type], ['detective', undefined]);
+  assert.ok(warnings.some((w) => w.includes('COSO type') && w.includes('c1') && !w.includes('c2')));
+});

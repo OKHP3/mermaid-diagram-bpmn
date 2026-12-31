@@ -6,7 +6,7 @@ compatibility: "Drafting and reviewing the SOP needs no special runtime. scripts
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.6.0"
+  version: "0.7.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "SOPs and role-specific work instructions derived from a validated process narrative."
@@ -14,7 +14,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-documentation"
-  standards_refs: "ISO 9001:2015 §4.4.2 (Documented information); ISO 9001:2015 §7.5 (Documented information); BABOK v3 §10.45 (Use Cases and Scenarios); BPM CBOK v4 §9 (Process Documentation)"
+  standards_refs: "ISO 9001:2015 §4.4.2 (Documented information); ISO 9001:2015 §7.5 (Documented information); BABOK v3 §10.47 (Use Cases and Scenarios); BPM CBOK v4 §9 (Process Documentation)"
   produces: sop.md, work-instructions.md, process-story.md, agent skill folder
   consumes: pns.yaml
   depends_on: "okhp3-process-narrative-authoring"
@@ -63,7 +63,7 @@ An SOP follows the workflow, L3: who does which step, and what happens at each d
 
 ### 1. Header
 
-- Document ID, version, date, owner role
+- Document ID, version, date, owner role. The script writes `ORG-SOP-<process_id>-v0.1`, a draft: replace `ORG` with the organization's prefix, and set version 1.0 at approval. Work instructions name the same ID, so change it in both files. If the SOP is already in a publication bundle, build the bundle again after that, because its manifest holds the hash of the file
 - Process name and scope
 - Effective date and review date
 - Approved by (role, not person name)
@@ -118,8 +118,8 @@ Table of document changes. From `pns.revision_history[]`.
 ## Work Instructions (Role-Specific)
 
 When work-instructions.md is requested, pass `--work-instructions work-instructions.md`. It opens with its parent procedure, as a link to `sop.md`, and the process ID. Then it has one section per role:
-- Header: role name, activities they own
-- Numbered steps scoped to that role only, with their inputs, outputs, systems and business rules
+- Header: role name
+- The steps that the role performs or is Responsible for, with their numbers from the SOP and their inputs, outputs, systems and business rules
 - Decision points where their judgement is required
 - Exception paths they own
 
@@ -182,7 +182,7 @@ Run the scripts from the folder that holds the process files, and give the full 
 
 `node scripts/generate-sop.mjs pns.yaml --work-instructions work-instructions.md > sop.md` reads the PNS and:
 1. Extracts header metadata from PNS frontmatter
-2. Generates Purpose from `babok_core_concepts.need` + `process_box.trigger`
+2. Generates Purpose from `babok_core_concepts.need`, or from `process_box.trigger` when there is none
 3. Generates Scope from `process_box.trigger`, `inputs[]`, `outputs[]` and `criteria`
 4. Builds definitions from all `role_name` and `system_name` entries
 5. Renders RACI table from `raci_matrix[]`
@@ -244,6 +244,8 @@ Version 0.4.1 says which level of detail an SOP and work instructions describe. 
 Version 0.5.0 adds the agent skill (`generate-agent-skill.mjs`). `tests/agent-skill.test.mjs` checks it. In two informal rounds, fresh agents answered questions from two generated example skills, and what misled them was fixed. That is not a benchmark, and no real process has been tried. The other documents do not change. Classified minor per the versioning table.
 
 Version 0.6.0 links work instructions to their parent SOP, the process ID and the step they detail, and adds `check-work-instructions.mjs`. `tests/work-instructions.test.mjs` checks both. Work instructions also carry the inputs, outputs, systems and business rules of each step. The SOP shows each step's ID, says what to do in an exception at the step itself, and leaves out questions marked `resolved: true`. Documents made by an earlier version fail the check until both are generated again. Two lines on ISO 9001 §7.5 in the reference file are now in our own words. Classified minor per the versioning table.
+
+Version 0.7.0 writes the draft document ID and version that `references/sop-structure-rules.md` asks for; before, an unapproved SOP called itself version 1.0. Work instructions also list a step where the role is Responsible in the RACI matrix but is not the recorded actor. The text says where the purpose comes from, and the BABOK section number is corrected. Classified minor per the versioning table.
 
 ---
 

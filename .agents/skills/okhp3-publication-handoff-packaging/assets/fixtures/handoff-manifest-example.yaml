@@ -1,56 +1,61 @@
+# What build-publication-bundle.mjs wrote for the purchase approval example. The hashes belong to the files of that run.
+# The gap analysis and measures files were left out of it.
 manifest_version: "0.1"
 process_id: proc-purchase-approval
 process_name: Purchase Order Approval
-bundle_date: "2026-05-15"
+bundle_date: "2026-12-31"
 bundle_version: v1.0
 quality_band: A
-composite_score: 95
-
+composite_score: 100
 artifacts:
   - filename: pir.yaml
     source_skill: okhp3-process-intake-and-scope
     status: present
-    sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-
+    sha256: "13d53bec5110f22c198ce096521f18b20d4d3db472d1aa520af8ee70aefd3e34"
   - filename: pns.yaml
     source_skill: okhp3-process-narrative-authoring
     status: present
-    sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-
+    sha256: b0bb72495562d8bdc7037102857f1caa61212a7ac83b9a796aa417f8e9631d66
   - filename: bpmn-beta.mmd
     source_skill: okhp3-visual-process-modeling
     status: present
-    sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-
+    sha256: af67de161fd526ebb0771b662a214c8139f19ad9a0223f148171825d66ad6dcc
   - filename: sop.md
     source_skill: okhp3-sop-work-instructions
     status: present
-    sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-
+    sha256: b300fe321d69de4b8099f0c67c4b1ee7bc8f054ddd4c01aa36c775d8f3d5fdb0
   - filename: validation-report.yaml
     source_skill: okhp3-process-validation-scoring
     status: present
-    sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-
+    sha256: "360221764450b1f709877bb883cd7825a627ebb32efba62e1589354233a5f6d1"
   - filename: stakeholder-register.yaml
     source_skill: okhp3-stakeholder-and-role-mapping
     status: present
-    sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-
+    sha256: e1fc8eacc7ce8a3f7894284c6307bc35841252cba76dc473cea226e6e641fe9c
   - filename: raci.md
     source_skill: okhp3-raci-governance-matrix
     status: present
-    sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-
+    sha256: "84a45b885d068b25845fdbd40610066e74e453ea1f68434ef8f2da2f1ee9a966"
   - filename: sipoc.md
     source_skill: okhp3-sipoc-generation
     status: present
-    sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-
-  - filename: decision-model.yaml
-    source_skill: okhp3-decision-model-authoring
+    sha256: "0934f1f5f4006d40e3d7edc8ea21a96fb8078f5fabc690e0fc2ab120ec4e387d"
+  - filename: work-instructions.md
+    source_skill: okhp3-sop-work-instructions
+    status: present
+    sha256: "808b0efe5f5cb8aa798967e627a2077fc4eaeb35984932a6b415a1c681e64647"
+  - filename: pns.md
+    source_skill: okhp3-process-narrative-authoring
     status: optional
     sha256: ""
-
+  - filename: decision-model.yaml
+    source_skill: okhp3-decision-model-authoring
+    status: present
+    sha256: "3df99fbb5bd3caaedc5317cf0c7a1e2581cc24017b07fd8de338c7107a05dda5"
+  - filename: dmn-table.md
+    source_skill: okhp3-decision-model-authoring
+    status: present
+    sha256: c1a20fd4e89f1f89f2b74b0fcc228a430fd070f8d73b87f04e056265a0dc2d4c
 missing_required: []
-missing_recommended: []
+missing_recommended:
+  - pns.md

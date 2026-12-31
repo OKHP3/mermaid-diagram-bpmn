@@ -2,8 +2,8 @@
 /**
  * generate-future-state.mjs
  * Scaffolds a future-state YAML from a gap-analysis input.
- * Converts each gap into a stub change_item and generates to_be_steps
- * from any resolved_gaps provided.
+ * Turns each critical or major gap and exception into a change item to complete by hand.
+ * The to-be steps, resolved gaps and assumptions are left empty: they are design decisions.
  *
  * Usage: node generate-future-state.mjs <gap-analysis.yaml>
  * Named exports: generateFutureState(gapAnalysis) → { valid, errors, warnings, futureState }
@@ -42,19 +42,20 @@ export function generateFutureState(gapAnalysis) {
 
   const exceptions = Array.isArray(gapAnalysis.exception_catalog) ? gapAnalysis.exception_catalog : [];
   const urgent = (entry) => entry.severity === 'critical' || entry.severity === 'major';
-  const item = (entry, type, description, source) => ({
+  const item = (type, description, source) => ({
     change_type: type,
     description,
-    effort: entry.severity === 'critical' ? 'high' : 'medium',
-    risk: entry.severity === 'critical' ? 'medium' : 'low',
+    // How severe a gap is does not say how hard or risky it is to close.
+    effort: 'not recorded',
+    risk: 'not recorded',
     dependencies: [],
-    owner_role: '',
+    owner_role: 'not recorded',
     ...source,
   });
   const changeItems = [
-    ...gaps.filter(urgent).map((g) => item(g, CHANGE_TYPE_MAP[g.gap_type] || 'modify',
+    ...gaps.filter(urgent).map((g) => item(CHANGE_TYPE_MAP[g.gap_type] || 'modify',
       g.recommended_action || `Resolve gap: ${g.description}`, { source_gap_id: g.gap_id, source_description: g.description || '' })),
-    ...exceptions.filter(urgent).map((e) => item(e, 'add',
+    ...exceptions.filter(urgent).map((e) => item('add',
       e.recommended_action || `Define handling: ${e.description}`, { source_exception_id: e.exception_id, source_description: e.description || '' })),
   ].map((entry, i) => ({ change_item_id: `ci-${String(i + 1).padStart(3, '0')}`, ...entry }));
 

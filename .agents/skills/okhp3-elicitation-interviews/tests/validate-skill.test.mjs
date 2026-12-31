@@ -89,3 +89,10 @@ test('generateQuestionPlan returns { valid, errors, warnings, plan }', async () 
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
 });
+
+test('missing outputs are asked about', async () => {
+  const { generateQuestionPlan } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/generate-question-plan.mjs')).href);
+  const asked = (pir) => generateQuestionPlan(pir).plan.questions.some((q) => q.section === 'outputs');
+  assert.equal(asked({ process_id: 'p' }), true);
+  assert.equal(asked({ process_id: 'p', outputs: [{ id: 'o', name: 'Parcel' }] }), false);
+});

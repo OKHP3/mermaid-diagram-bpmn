@@ -22,8 +22,8 @@ function table(headers, rows) {
   return [headers, headers.map(() => '---'), ...rows].map(row => `| ${row.map(cell).join(' | ')} |`).join('\n');
 }
 
-/** The SOP's document ID. The work instructions name it as their parent. */
-export const sopDocumentId = (pns) => `SOP-${pns.process_id ?? ''}-v1.0`;
+/** The SOP's draft document ID, in the pattern of references/sop-structure-rules.md. The work instructions name it as their parent. */
+export const sopDocumentId = (pns) => `ORG-SOP-${pns.process_id ?? ''}-v0.1`;
 
 const listOf = (value) => (Array.isArray(value) ? value : []);
 
@@ -79,7 +79,9 @@ export function generateWorkInstructions(input) {
     ]), '',
   ];
   for (const role of view.roles) {
-    const own = view.activities.filter(a => a.actor_role_id === role.role_id);
+    const responsible = new Set(listOf(pns.roles_and_raci?.raci_matrix)
+      .filter(entry => listOf(entry?.responsible).includes(role.role_id)).map(entry => entry.activity_id));
+    const own = view.activities.filter(a => a.actor_role_id === role.role_id || responsible.has(a.id));
     const owned = view.exceptions.filter(e => e.owner_role_id === role.role_id);
     if (!own.length && !owned.length) continue;
     lines.push(heading(2, role.role_name || role.role_id), '');
@@ -123,6 +125,8 @@ export function generateSop(input) {
   if (!processId) warnings.push('pns.process_id is empty');
   if (!['validated', 'packaged', 'published'].includes(status)) warnings.push(`pns.status is "${status}": an SOP should be generated from a validated PNS`);
 
+  warnings.push('The document ID starts with the placeholder ORG and the version is a draft: set both by hand');
+
   const view = reader(pns);
   const lines = [];
 
@@ -133,7 +137,7 @@ export function generateSop(input) {
     ['Field', 'Value'],
     [
       ['Document ID', sopDocumentId(pns)],
-      ['Version', '1.0'],
+      ['Version', '0.1 (draft)'],
       ['Status', status],
       ['Process Owner', processOwner ? view.roleName(processOwner) : 'Not recorded'],
       ['Department', department],
@@ -166,7 +170,7 @@ export function generateSop(input) {
   // Each line repeats one process_box field. Inputs and outputs are not turned
   // into start or end conditions, because the PNS does not state them as such.
   const criteria = pns.process_box?.criteria || '';
-  const names = (list) => list.map(x => x.name).join(', ');
+  const names = (list) => list.map(x => (typeof x === 'string' ? x : x?.name)).filter(Boolean).join(', ');
   if (trigger) lines.push(`- **Trigger:** ${trigger}`);
   if (inputs.length > 0) lines.push(`- **Inputs:** ${names(inputs)}`);
   if (outputs.length > 0) lines.push(`- **Outputs:** ${names(outputs)}`);
@@ -271,6 +275,7 @@ export function generateSop(input) {
   lines.push(heading(2, '9. Revision History'));
   const history = Array.isArray(pns.revision_history) ? pns.revision_history : [];
   if (history.length > 0) {
+    lines.push('Versions of the process record that this procedure was written from:', '');
     lines.push(table(
       ['Version', 'Date', 'Author', 'Summary'],
       history.map(h => [h.version || '', h.date || '', h.author_role || '', h.summary || ''])

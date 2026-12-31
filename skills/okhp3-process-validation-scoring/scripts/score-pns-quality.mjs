@@ -10,7 +10,7 @@
 
 import { loadDocument } from './parse-yaml-minimal.mjs';
 import { normalizePns } from './pns-shape.mjs';
-import { publicationBlockers, validatePns } from './validate-pns.mjs';
+import { isPlaceholder, publicationBlockers, validatePns } from './validate-pns.mjs';
 
 const BABOK_FIELDS = ['change', 'need', 'solution', 'stakeholders', 'value', 'context'];
 const PUBLICATION_THRESHOLD = 75;
@@ -52,14 +52,14 @@ export function scorePnsQuality(input) {
   {
     const pb = sections.process_box || {};
     let pts = 0;
-    if (pb.trigger && String(pb.trigger).trim().length > 10) pts += 3;
+    if (pb.trigger && String(pb.trigger).trim().length > 10 && !isPlaceholder(pb.trigger)) pts += 3;
     const inputs = Array.isArray(pb.inputs) ? pb.inputs : [];
     if (inputs.length > 0 && inputs.some((i) => i && i.source && String(i.source).trim() !== '')) pts += 3;
     const outputs = Array.isArray(pb.outputs) ? pb.outputs : [];
     if (outputs.length > 0 && outputs.some((o) => o && o.consumer && String(o.consumer).trim() !== '')) pts += 3;
-    if (pb.criteria && String(pb.criteria).trim().length > 20) pts += 2;
-    if (pb.responsibilities && String(pb.responsibilities).trim().length > 10) pts += 2;
-    if (pb.risks && String(pb.risks).trim().length > 10) pts += 2;
+    if (pb.criteria && String(pb.criteria).trim().length > 20 && !isPlaceholder(pb.criteria)) pts += 2;
+    if (pb.responsibilities && String(pb.responsibilities).trim().length > 10 && !isPlaceholder(pb.responsibilities)) pts += 2;
+    if (pb.risks && String(pb.risks).trim().length > 10 && !isPlaceholder(pb.risks)) pts += 2;
     breakdown.process_box = `${pts}/15`;
     total += pts;
   }
@@ -158,7 +158,7 @@ export function scorePnsQuality(input) {
   // ─── babok_core_concepts (5 pts) ──────────────────────────────────────────
   {
     const babok = pns.babok_core_concepts || {};
-    const populated = BABOK_FIELDS.filter((f) => babok[f] && String(babok[f]).trim().length >= 20).length;
+    const populated = BABOK_FIELDS.filter((f) => babok[f] && String(babok[f]).trim().length >= 20 && !isPlaceholder(babok[f])).length;
     let pts = 0;
     if (populated >= 6) pts = 5;
     else if (populated === 5) pts = 4;

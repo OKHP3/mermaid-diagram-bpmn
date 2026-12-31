@@ -41,7 +41,7 @@ test('a header written by hand as lines is read too, with an organization prefix
 test('each lost or wrong link is an error', () => {
   assert.match(errorsOf(good.replace(/\| Parent procedure.*\n/, '')), /no "Parent procedure"/);
   assert.match(errorsOf(good.replace('](sop.md)', ']')), /no "Parent procedure"/);
-  assert.match(errorsOf(good.replace('[SOP-proc-badge-', '[SOP-proc-other-')), /not an SOP of proc-badge/);
+  assert.match(errorsOf(good.replace('SOP-proc-badge-', 'SOP-proc-other-')), /not an SOP of proc-badge/);
   assert.match(errorsOf(good.replace(/\| Process ID.*\n/, '')), /no "Process ID"/);
   assert.match(errorsOf(good.replace('| proc-badge |', '| proc-other |')), /names process "proc-other"/);
   assert.match(errorsOf(good.replace('- **Procedure step:** act-002\n', '')), /does not say which step/);
@@ -65,7 +65,7 @@ test('an edit that hides a lost link does not pass', () => {
   }
   assert.match(errorsOf(good.replace(/### Step 2[\s\S]*/, '')), /act-002 has no instructions/, 'a step deleted');
   assert.match(errorsOf(good.replace('step:** act-002', 'step:** act-001')), /which is step 1/);
-  assert.match(errorsOf(good.replace('[SOP-proc-badge-v', '[SOP-proc-badge-returns-v')), /not an SOP of proc-badge/);
+  assert.match(errorsOf(good.replace('SOP-proc-badge-v', 'SOP-proc-badge-returns-v')), /not an SOP of proc-badge/);
   assert.match(errorsOf(good.replace('(sop.md)', '(#top)')), /inside this file/);
   const longer = structuredClone(pns);
   longer.activity_sequence.activities.splice(1, 0, { id: 'act-003', description: 'Call the host', actor_role_id: 'host' });

@@ -9,7 +9,7 @@
 **Key rules:**
 - Open-ended questions before closed questions
 - Probe ambiguous answers with "tell me more" or "what happens when that doesn't work?"
-- Record verbatim for business rules and exception descriptions
+- Take down business rules and exceptions word for word only when the person allows notes, and quote them only with permission
 - Confirm understanding by reading back key points
 
 **Session structure:**
@@ -36,7 +36,7 @@
 
 ---
 
-## §10.14 Document Analysis
+## §10.18 Document Analysis
 
 **Purpose:** Extract information from existing documents — SOPs, policies, system screenshots, training materials.
 
@@ -65,7 +65,7 @@
 |---|---|
 | Step-by-step happy path | Interview (§10.25) |
 | Cross-functional handoffs | Workshop (§10.50) |
-| Business rules and policies | Document analysis (§10.14) + Interview |
+| Business rules and policies | Document analysis (§10.18) + Interview |
 | Exceptions and failure modes | Interview with historical incident probe |
-| System interactions | Observation (§10.30) or screen walkthrough |
-| Stakeholder priorities | Survey (§10.49) or prioritisation workshop |
+| System interactions | Observation (§10.31) or screen walkthrough |
+| Stakeholder priorities | Survey (§10.45) or prioritisation workshop |

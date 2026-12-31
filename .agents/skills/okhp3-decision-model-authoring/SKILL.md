@@ -6,7 +6,7 @@ compatibility: "Extracting decision points and drafting the table needs no speci
 metadata:
   bp_skill_version: 0.3.0
   status: "recommended-extension"
-  version: "0.3.2"
+  version: "0.3.3"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "DMN-aligned decision tables and explicit business rules for process decision points."
@@ -14,7 +14,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-documentation"
-  standards_refs: "OMG DMN 1.4 (Decision Model and Notation); BABOK v3 §10.11 (Business Rules Analysis); BPM CBOK v4 §5.4 (Decision Modelling)"
+  standards_refs: "OMG DMN 1.4 (Decision Model and Notation); BABOK v3 §10.9 (Business Rules Analysis); BPM CBOK v4 §5.4 (Decision Modelling)"
   produces: decision-model.yaml, dmn-table.md
   consumes: pns.yaml
   depends_on: "okhp3-process-narrative-authoring"
@@ -105,16 +105,14 @@ Run `node scripts/validate-decision-model.mjs decision-model.yaml pns.yaml`. Wit
 ## DMN Table Markdown Format
 
 ```markdown
-## Decision: Approve PO Request (gw-001)
+## Decision: Purchase Amount Approval Routing (gw-001)
 
 Hit policy: **U** (Unique)
 
-| Amount | Requester Level | → Outcome | Annotation |
-|---|---|---|---|
-| ≤ 1000 | any | Auto-approve | Purchasing policy, small purchases |
-| > 1000 and ≤ 10000 | manager | Manual review | Purchasing policy, manager requests |
-| > 1000 and ≤ 10000 | staff | Escalate to Director | Purchasing policy, staff requests |
-| > 10000 | any | Board approval required | Purchasing policy, board limit |
+| Purchase Amount | → Routing Outcome | Annotation |
+|---|---|---|
+| <= 10000 | Within limit | Purchases up to $10,000 approved by Finance Manager per Finance Policy FP-003 §3.2 |
+| > 10000 | Exceeds limit | Purchases over $10,000 escalated to Director per Finance Policy FP-003 §3.3 |
 ```
 
 The annotation names the source of the rule. Use the source the PNS or the user gives; if there is none, write `not recorded`.
@@ -165,6 +163,8 @@ Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spelli
 Version 0.3.1 corrects the example table, in which an amount over 10,000 matched two rules under hit policy U. The script is unchanged. Classified patch per the versioning table.
 
 Version 0.3.2 makes this file agree with its reference and script: all six hit policies and five input types are listed, a rule's identifier is `rule_id`, the example table has the annotation that every rule needs, and a gateway is labeled with the `decision_name`, not the `decision_id`. The script is unchanged. Classified patch per the versioning table.
+
+Version 0.3.3 brings the example in line with the example process record: the limit is checked after the review, and the table has only the input its rules use. The sample table in the text is now that example. The BABOK section number is corrected. The script is unchanged. Classified patch per the versioning table.
 
 ---
 

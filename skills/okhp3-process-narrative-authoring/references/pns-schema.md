@@ -45,14 +45,14 @@ apqc_pcf_mapping: ""       # APQC PCF category code (e.g. "4.1.1")
 | `process_box` | ISO 9001 §4.4.1 | trigger, inputs[], outputs[], criteria, resources, responsibilities, risks |
 | `activity_sequence` | IEEE 29148 | activities[] (≥3, each with id, description, actor_role_id; `next_activity` and `part_of` optional) |
 | `roles_and_raci` | PMI PMBOK | roles[], raci_matrix[] (each with accountable exactly once) |
-| `business_rules` | BABOK §10.11 | id, description, source, applies_to (each entry) |
+| `business_rules` | BABOK §10.9 | id, description, source, applies_to (each entry) |
 | `decision_points` | OMG DMN | id, description, activity_id, criteria, outcomes[] (≥2 per entry) |
 | `exception_paths` | ISO 9001 §10.2 | id, description, trigger, handling (non-empty), owner_role_id |
 | `kpis` | ISO 9001 §9.1 | id, name, formula (non-empty), data_source (non-empty), target, frequency |
 | `systems_and_integrations` | BPM CBOK §4 | system_name, role, integration_type, activities_supported[] |
 | `controls_and_compliance` | COSO | id, type, description, standard_ref, activities_covered[] |
-| `open_questions` | BABOK §4 | id, question, owner_role_id, target_resolution_date; `must_resolve_before_publish` and `resolved` optional |
-| `babok_core_concepts` | BABOK v3 CCM | change, need, solution, stakeholders, value, context (≥4 populated, ≥20 chars each) |
+| `open_questions` | BABOK §4 | id, question, owner_role_id, target_resolution_date; `must_resolve_before_publish`, `resolved` and `answer` optional |
+| `babok_core_concepts` | BABOK v3 CCM | change, need, solution, stakeholders, value, context (≥4 populated, ≥20 chars each; a placeholder such as "Not recorded" counts as blank) |
 | `revision_history` | ISO 9001 §7.5.3 | version, date, author_role, summary |
 | `validation` | BP-SKILL computed, `{}` until validated | pns_quality_score, ready_for_publication, ready_for_bpmn_modeling |
 
@@ -96,7 +96,7 @@ A larger step needs a RACI entry like any other. Its accountable role answers fo
 ```yaml
 step_stories:
   - id: story-001
-    activity_id: act-003
+    activity_id: act-006
     story: "Two orders over the limit went out on a verbal yes, and later nobody could say who had agreed."
     told_by_role_id: role-finance-manager
     told_on: "2026-05-08"
@@ -128,7 +128,7 @@ open_questions:
     must_resolve_before_publish: true
 ```
 
-`ready_for_publication` stays `false` until the question has `resolved: true` or is removed. Write the answer into the section it changes before you mark it resolved. Until then `validate-pns.mjs` lists the question as a V1 warning, and the validation suite reports a V1 error. The record can still be drawn and compared with other versions. A question without the mark never blocks publication.
+`ready_for_publication` stays `false` until the question has `resolved: true` or is removed. Write the answer into the section it changes before you mark it resolved, and put it in the question's `answer` field with the role that gave it. Without an `answer` the validator warns. Until then `validate-pns.mjs` lists the question as a V1 warning, and the validation suite reports a V1 error. The record can still be drawn and compared with other versions. A question without the mark never blocks publication.
 
 ## Order of Steps
 

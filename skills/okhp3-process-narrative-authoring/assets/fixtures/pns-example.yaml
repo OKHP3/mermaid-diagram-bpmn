@@ -1,4 +1,4 @@
-pns_version: "0.1"
+pns_version: "0.3.0"
 process_id: proc-purchase-approval
 process_name: Purchase Order Approval
 process_owner: role-finance-manager
@@ -32,7 +32,7 @@ process_box:
       consumer: Requester
   criteria: Purchase Order issued to vendor or rejection notice sent to requester
   resources: ERP Portal, Finance Policy FP-003
-  responsibilities: Finance Manager accountable for all approval decisions
+  responsibilities: Finance Manager accountable for the process and approves up to $10,000; Director approves above that
   risks: Budget overrun if approval controls are bypassed; vendor delay if SLA is breached
 
 activity_sequence:
@@ -73,6 +73,18 @@ activity_sequence:
         - ERP Portal
       preconditions: Review complete
       postconditions: Decision recorded; PO generated if approved
+
+    - id: act-006
+      description: Approve or reject a purchase request over $10,000
+      actor_role_id: role-director
+      inputs:
+        - Reviewed Request
+      outputs:
+        - Approval Decision
+      systems:
+        - ERP Portal
+      preconditions: Review complete; request in the Director queue
+      postconditions: Decision recorded within 2 business days; PO generated if approved
 
     - id: act-004
       description: Issue approved purchase order to vendor
@@ -136,6 +148,14 @@ roles_and_raci:
       informed:
         - role-requester
 
+    - activity_id: act-006
+      responsible:
+        - role-director
+      accountable: role-finance-manager
+      consulted: []
+      informed:
+        - role-requester
+
     - activity_id: act-004
       responsible:
         - role-procurement
@@ -154,26 +174,46 @@ roles_and_raci:
 
 business_rules:
   - id: rule-001
-    description: Purchases under $1,000 may be approved by Finance Manager without Director sign-off
+    description: Purchases of $10,000 or less may be approved by Finance Manager without Director sign-off
     source: policy
     applies_to: act-003
     rationale: "Finance Policy FP-003 §3.2, delegated approval authority"
 
   - id: rule-002
-    description: Purchases over $10,000 require Director approval
+    description: Purchases over $10,000 require Director approval, except when the Director is the requester (exc-003)
     source: policy
-    applies_to: act-003
+    applies_to: act-006
     rationale: "Finance Policy FP-003 §3.3, escalated approval threshold"
 
 decision_points:
   - id: gw-001
     description: Is the purchase amount within Finance Manager approval limit?
-    activity_id: act-003
+    activity_id: act-002
     criteria: Purchase amount compared against $10,000 threshold
     outcomes:
       - label: Within limit
-        next_activity: act-004
+        next_activity: act-003
       - label: Exceeds limit
+        next_activity: act-006
+
+  - id: gw-002
+    description: Does the Finance Manager approve the purchase request?
+    activity_id: act-003
+    criteria: Policy compliance recorded in the review
+    outcomes:
+      - label: Approved
+        next_activity: act-004
+      - label: Rejected
+        next_activity: act-005
+
+  - id: gw-003
+    description: Does the Director approve the purchase request?
+    activity_id: act-006
+    criteria: Policy compliance recorded in the review
+    outcomes:
+      - label: Approved
+        next_activity: act-004
+      - label: Rejected
         next_activity: act-005
 
 exception_paths:
@@ -189,9 +229,17 @@ exception_paths:
     description: Purchase exceeds Finance Manager approval limit
     trigger: Purchase amount exceeds $10,000
     handling: Escalate request to Director queue in ERP Portal; Director approves or rejects within 2 business days
-    activity_id: act-003
+    activity_id: act-002
     owner_role_id: role-director
-    escalation_path: Board approval for purchases over $100,000
+    escalation_path: None; the Director's decision is final
+
+  - id: exc-003
+    description: The person who would approve the request also submitted it
+    trigger: The Finance Manager submitted a request of $10,000 or less, or the Director submitted one over $10,000
+    handling: Do not follow the usual route. The Director decides on the Finance Manager's own request, and the Board of Directors on the Director's own. If approved, continue with issuing the order; if rejected, with notifying the requester
+    activity_id: act-002
+    owner_role_id: role-finance-manager
+    escalation_path: Board of Directors
 
 kpis:
   - id: kpi-001
@@ -216,6 +264,7 @@ systems_and_integrations:
       - act-001
       - act-002
       - act-003
+      - act-006
       - act-004
 
   - system_name: Email
@@ -228,10 +277,11 @@ systems_and_integrations:
 controls_and_compliance:
   - id: ctrl-001
     type: approval
-    description: Finance Manager approval required for all purchase requests before PO is issued
+    description: Every purchase request needs a recorded approval before the PO is issued, by the Finance Manager up to $10,000 and by the Director above that, except when that person is the requester (exc-003)
     standard_ref: Finance Policy FP-003 §3.1
     activities_covered:
       - act-003
+      - act-006
     waiver: none
 
   - id: ctrl-002
@@ -241,12 +291,13 @@ controls_and_compliance:
     activities_covered:
       - act-002
       - act-003
+      - act-006
     waiver: none
 
 # Invented, like the rest of this example.
 step_stories:
   - id: story-001
-    activity_id: act-003
+    activity_id: act-006
     story: >-
       Two orders over the limit went out on a verbal yes, and later nobody could say who had agreed.
       Since then the Director approves them in the portal, where we can look it up.
@@ -272,6 +323,6 @@ revision_history:
     summary: Initial validated version following elicitation and SME review
 
 validation:
-  pns_quality_score: 95
+  pns_quality_score: 100
   ready_for_publication: true
   ready_for_bpmn_modeling: true

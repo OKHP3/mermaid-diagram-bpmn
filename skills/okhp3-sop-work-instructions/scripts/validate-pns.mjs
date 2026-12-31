@@ -6,6 +6,7 @@
  * Usage: node scripts/validate-pns.mjs <pns.yaml>
  * Export: validatePns(pns: object) => { valid, errors[], warnings[], rules_fired[] }
  * Export: publicationBlockers(pns: object) => string[]
+ * Export: isPlaceholder(value) => boolean
  */
 
 import { loadDocument } from './parse-yaml-minimal.mjs';
@@ -32,6 +33,15 @@ const REQUIRED_SECTIONS = [
 ];
 const BABOK_FIELDS = ['change', 'need', 'solution', 'stakeholders', 'value', 'context'];
 const SUBORDINATE_CONJUNCTIONS = ['When ', 'If ', 'After ', 'Before ', 'Once ', 'While '];
+
+/**
+ * True for text that only says the fact is missing, such as "Not recorded in the notes".
+ * It keeps a gap visible, but it is not an answer.
+ */
+export function isPlaceholder(value) {
+  // Only a short tail may follow, such as "in the notes" or ": ask finance". A longer text states a fact.
+  return /^(?:not (?:yet )?(?:recorded|stated|known|given|provided|specified|mentioned|available|decided|captured|documented|confirmed|defined)|none recorded|unknown|tbd|tbc|n\/a|to be (?:decided|determined|confirmed|defined))(?: yet)?(?: (?:in|by|at|from|during|for|on)(?: [\w-]+){1,3})?(?:\W+ask\b[^.]*)?\W*$/i.test(String(value ?? '').trim());
+}
 
 /**
  * Open questions that must be answered before the process is published. A record that
@@ -142,9 +152,9 @@ export function validatePns(input) {
   }
 
   const babok = pns.babok_core_concepts || {};
-  const populatedBabok = BABOK_FIELDS.filter((f) => babok[f] && String(babok[f]).trim().length >= 20);
+  const populatedBabok = BABOK_FIELDS.filter((f) => babok[f] && String(babok[f]).trim().length >= 20 && !isPlaceholder(babok[f]));
   if (populatedBabok.length < 4) {
-    errors.push(`[V1] babok_core_concepts requires at least 4 of 6 fields populated (≥20 chars each), found ${populatedBabok.length}`);
+    errors.push(`[V1] babok_core_concepts requires at least 4 of 6 fields populated (≥20 chars each, and a placeholder such as "Not recorded" counts as blank), found ${populatedBabok.length}`);
   }
 
   const sections = pns;
@@ -155,6 +165,17 @@ export function validatePns(input) {
   }
 
   warnings.push(...publicationBlockers(pns));
+  for (const [section, fields] of [['process_box', ['trigger', 'criteria', 'resources', 'responsibilities', 'risks']], ['babok_core_concepts', BABOK_FIELDS]]) {
+    for (const field of fields) {
+      if (isPlaceholder(pns[section]?.[field])) warnings.push(`[V1] ${section}.${field} only says that the fact is missing: ask for it, and keep an open question until it is answered`);
+    }
+  }
+  for (const item of Array.isArray(pns.open_questions) ? pns.open_questions : []) {
+    const yes = (value) => ['true', 'yes'].includes(String(value ?? '').trim().toLowerCase());
+    if (yes(item?.must_resolve_before_publish) && yes(item.resolved) && (!String(item.answer ?? '').trim() || isPlaceholder(item.answer))) {
+      warnings.push(`[V1] Open question "${item.id || item.question || '(no id)'}" is marked resolved without an answer: add the answer and the role that gave it`);
+    }
+  }
 
   // ─── V2: Traceability ─────────────────────────────────────────────────────
   rules_fired.push('V2');
@@ -390,7 +411,7 @@ export function validatePns(input) {
     for (const ctrl of controls) {
       const covered = Array.isArray(ctrl.activities_covered) ? ctrl.activities_covered : [];
       for (const id of covered) coveredActivities.add(id);
-      if (ctrl.waiver && String(ctrl.waiver).trim() !== '') hasGlobalWaiver = true;
+      if (!/^(?:(?:none|nothing|not|no waiver)(?: needed| required| recorded)|none|nothing|[^a-z0-9]+|waived|nil|false|true|yes|no|no waiver|n\/?a|n\.a|not applicable|not known|to be (?:decided|determined|confirmed)|not yet decided|pending(?: approval)?|tbd|tbc|unknown)?\.?$/i.test(String(ctrl.waiver ?? '').trim())) hasGlobalWaiver = true;
     }
     if (!hasGlobalWaiver) {
       for (const id of activityIds) {

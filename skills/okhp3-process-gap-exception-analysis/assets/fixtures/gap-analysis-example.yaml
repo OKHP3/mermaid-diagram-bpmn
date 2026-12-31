@@ -8,7 +8,7 @@ gaps:
   - gap_id: gap-001
     gap_type: execution
     severity: major
-    affected_steps: [act-004]
+    affected_steps: [act-006]
     description: Escalation SLA to Director is not defined
     root_cause: No formal SLA was ever set; approval timeline depends on Director availability
     impact: POs requiring Director approval can be delayed indefinitely, blocking procurement
@@ -17,21 +17,13 @@ gaps:
   - gap_id: gap-002
     gap_type: execution
     severity: minor
-    affected_steps: [act-006]
+    affected_steps: [act-005]
     description: Requester notification is a manual email with no SLA or template
     root_cause: Notification step was added informally without a standard template
     impact: Inconsistent requester communication; requesters may chase status unnecessarily
     recommended_action: Create an email template and set a 1-business-day notification SLA
 
-  - gap_id: gap-003
-    gap_type: structural
-    severity: minor
-    affected_steps: [act-001]
-    description: Input has no `source` field — vendor quote source is implied but not explicit
-    root_cause: Capture quality was high but field was left blank during PIR authoring
-    impact: Traceability gap in the as-is record
-    recommended_action: Add source field to inp-002 in the PIR
-
+# exc-003 has agreed handling and needs no change, so it is not listed here.
 exception_catalog:
   - exception_id: exc-001
     description: Vendor quote is missing or expired
@@ -44,7 +36,7 @@ exception_catalog:
   - exception_id: exc-002
     description: Purchase exceeds Finance Manager approval limit
     trigger_condition: Purchase amount exceeds $10,000
-    affected_steps: [act-003]
+    affected_steps: [act-002]
     current_handling: Finance Manager manually escalates to Director via ERP Portal
     severity: major
     recommended_action: Add automated escalation trigger in ERP Portal when amount threshold is breached
@@ -52,6 +44,6 @@ exception_catalog:
 summary:
   critical_count: 0
   major_count: 3
-  minor_count: 2
+  minor_count: 1
   observation_count: 0
   ready_for_future_state: true
