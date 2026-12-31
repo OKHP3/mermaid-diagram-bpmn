@@ -114,7 +114,7 @@ export function generateStoryPage(input, { picture } = {}) {
   if (whole.length) lines.push('', '## For the whole process', '', ...whole);
   const loose = decisions.rest;
   if (loose.length) lines.push('', '## Decisions without a step', '', ...loose.map((d) => `- ${sentence(view.question(d))} ${ways(d)}.`));
-  const open = list(pns.open_questions).filter((q) => plain(q?.resolved).toLowerCase() !== 'true');
+  const open = list(pns.open_questions).filter((q) => !['true', 'yes'].includes(plain(q?.resolved).toLowerCase()));
   if (open.length) lines.push('', '## Still open', '', ...open.map((q) => `- ${sentence(typeof q === 'object' ? q?.question || q?.description || q?.id : q)}`));
 
   const missing = steps.filter((a) => !told(a.id).length).length;

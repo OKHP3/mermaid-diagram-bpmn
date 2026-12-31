@@ -184,7 +184,7 @@ R5   | any            | manager-absent  | delegate-to-backup`,
     triggerUsed: "Validate and score the purchase-approval PNS.",
     inputLabel: "PNS.md [modeled] + compliance-controls-registry",
     inputSnippet:
-`PNS version: 0.1.0-draft. All 8 sections present.
+`PNS version: 0.1.0-draft. All required sections present.
 Known open items: GAP-03 (verbal approvals) not yet resolved in narrative.
 Delegation rule not yet reflected in §5 activity sequence (future-state only).`,
     outputLabel: "Quality scorecard (excerpt)",
