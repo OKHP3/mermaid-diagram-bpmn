@@ -38,16 +38,16 @@
   /* Header surface (always-dark — identical in light and dark mode) */
   --forge-header-bg:     var(--okh-forge-teal);    /* #1c3a34 */
   --forge-header-fg:     #e5e7eb;
-  --forge-header-muted:  rgba(229, 231, 235, 0.55);
+  --forge-header-muted:  rgba(229, 231, 235, 0.62);
   --forge-header-border: rgba(255, 255, 255, 0.07);
 
   /* Footer rail (always-dark) */
   --forge-footer-bg:     #0f1a17;
-  --forge-footer-fg:     rgba(229, 231, 235, 0.45);
+  --forge-footer-fg:     rgba(229, 231, 235, 0.65);
   --forge-footer-border: rgba(255, 255, 255, 0.08);
 
   /* Blueprint grid texture */
-  --forge-grid-size:    32px;
+  --forge-grid-size:    28px;
   --forge-grid-light:   rgba(0, 0, 0, 0.028);
   --forge-grid-dark:    rgba(255, 255, 255, 0.018);
 

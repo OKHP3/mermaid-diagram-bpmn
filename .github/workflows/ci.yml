@@ -78,6 +78,9 @@ jobs:
       - name: Check that every public download is in the build
         run: node scripts/check-public-downloads.mjs --dist app/dist/public
 
+      - name: Check that every version a page calls published is on npm
+        run: node scripts/check-public-downloads.mjs --claims --attempts 3
+
       - name: Test the public download check
         run: pnpm run check:public-downloads:test
 
@@ -168,6 +171,9 @@ jobs:
 
       - name: Test the score of the syntax proposed for Mermaid
         run: pnpm run score:proposed-syntax:test
+
+      - name: Test the count of public skills
+        run: pnpm run count:public-skills:test
 
       - name: Test Roadmap response classification
         run: pnpm run check:roadmap-live-evidence:test

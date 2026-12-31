@@ -38,6 +38,8 @@
     "check:roadmap-live-evidence:test": "node --test scripts/check-roadmap-live-evidence.test.mjs",
     "check:public-downloads": "node scripts/check-public-downloads.mjs",
     "check:public-downloads:test": "node --test scripts/check-public-downloads.test.mjs",
+    "count:public-skills": "node scripts/count-public-skills.mjs",
+    "count:public-skills:test": "node --test scripts/count-public-skills.test.mjs",
     "score:proposed-syntax:test": "node --test scripts/score-proposed-syntax.test.mjs",
     "check:comparison-evidence": "node scripts/check-comparison-evidence.mjs",
     "check:comparison-evidence:test": "node --test scripts/check-comparison-evidence.test.mjs",

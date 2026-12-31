@@ -16,11 +16,14 @@
  *       Offline. Compares the list with a build, and can record its files and hashes.
  *   node scripts/check-public-downloads.mjs --built FILE
  *       Live. The site must serve exactly the files recorded with --write.
+ *   node scripts/check-public-downloads.mjs --claims
+ *       Live. Every version that a page says is on npm must be there.
  *   --attempts N   try again after a failure, for a site or registry that is still updating
  *
  * Exit codes: 0 all good, 1 a download is missing or wrong, 2 one could not be
  * verified (network failure, rate limit, server error). 2 is not a pass.
  */
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
@@ -94,6 +97,31 @@ export function packageVersions() {
   const named = read(INSTALL_PAGE).match(/PUBLISHED_NPM_VERSION = "([^"]+)"/)?.[1];
   if (!named) throw new Error(`PUBLISHED_NPM_VERSION not found in ${INSTALL_PAGE}`);
   return [...new Set([JSON.parse(read("lib/bpmn-plugin/package.json")).version, named])];
+}
+
+/** Versions a text says are on npm: "0.4.0 is on npm", a link to the version's npm page, or the constant of the install page. */
+export function claimedVersions(text) {
+  const version = String.raw`(\d+\.\d+\.\d+)(?![\d.]*\d)`;
+  const said = new RegExp(String.raw`\b${version}((?:(?!\d+\.\d+\.\d+)[^\n|]){0,40}?)\b(?:on|from) npm\b`, "g");
+  const linked = new RegExp(String.raw`npmjs\.com/package/${PACKAGE_NAME}/v/${version}`, "g");
+  const named = new RegExp(String.raw`PUBLISHED_NPM_VERSION = "${version}"`, "g");
+  return [...new Set([
+    ...[...text.matchAll(said)].filter(([, , between]) => !/\b(?:not|never|until|before)\b|n't\b/i.test(between)),
+    ...text.matchAll(linked), ...text.matchAll(named),
+  ].map(([, found]) => found))];
+}
+
+/** One registry address per claimed version, with the first page that makes the claim. */
+export function listClaims() {
+  const pages = execFileSync("git", ["ls-files", "-z", "--", "*.md", "*.tsx", "*.html", "*.txt"], { cwd: ROOT, encoding: "utf8" })
+    .split("\0").filter((page) => page && !/\.test\.tsx$/.test(page));
+  const first = new Map();
+  for (const page of pages) {
+    for (const version of claimedVersions(read(page))) if (!first.has(version)) first.set(version, page);
+  }
+  return [...first].map(([version, page]) => ({
+    group: "npm", version, page, url: `https://registry.npmjs.org/${PACKAGE_NAME}/${version}`,
+  }));
 }
 
 /** `built` is a record written with --write. Without it the site list has no hashes. */
@@ -221,7 +249,7 @@ async function main() {
     args: process.argv.slice(2).filter((arg) => arg !== "--"),
     options: {
       only: { type: "string" }, dist: { type: "string" }, write: { type: "string" },
-      built: { type: "string" }, attempts: { type: "string", default: "1" },
+      claims: { type: "boolean" }, built: { type: "string" }, attempts: { type: "string", default: "1" },
     },
   });
   if (values.write && !values.dist) throw new Error("--write needs --dist");
@@ -234,7 +262,8 @@ async function main() {
     process.exitCode = problems.length ? 1 : 0;
     return;
   }
-  const only = values.only?.split(",") ?? GROUPS;
+  if (values.claims && (values.only || values.built)) throw new Error("--claims takes only --attempts");
+  const only = values.claims ? ["npm"] : values.only?.split(",") ?? GROUPS;
   const unknown = only.filter((group) => !GROUPS.includes(group));
   if (unknown.length) throw new Error(`Unknown group: ${unknown.join(", ")}. Use ${GROUPS.join(", ")}.`);
   const attempts = Number(values.attempts);
@@ -242,9 +271,9 @@ async function main() {
   const built = values.built ? JSON.parse(readFileSync(values.built, "utf8")) : undefined;
   if (built && !built.length) throw new Error("The build record is empty");
 
-  const results = await checkDownloads(listDownloads({ only, built }), { attempts });
-  for (const { status, url, reason } of results) {
-    log(`${status.toUpperCase()}: ${url}${reason ? `: ${reason}` : ""}`);
+  const results = await checkDownloads(values.claims ? listClaims() : listDownloads({ only, built }), { attempts });
+  for (const { status, url, page, reason } of results) {
+    log(`${status.toUpperCase()}: ${url}${page ? ` (${page})` : ""}${reason ? `: ${reason}` : ""}`);
   }
   const count = (wanted) => results.filter(({ status }) => status === wanted).length;
   log(`${count("ok")} ok, ${count("broken")} broken, ${count("unverified")} not verified (${only.join(", ")}).`);

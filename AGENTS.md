@@ -250,6 +250,8 @@ pnpm run session:bridge:test
 pnpm run check:roadmap-live-evidence:test
 pnpm run check:public-downloads
 pnpm run check:public-downloads:test
+pnpm run count:public-skills
+pnpm run count:public-skills:test
 node scripts/test-delegation-controller.mjs
 node --test scripts/check-release-gates.test.mjs
 ```
@@ -292,6 +294,8 @@ code 1. A live probe is separate from these mocked regression tests.
 (PRD-06). Its list comes from the skill registry and the linked pages. A new file in
 `app/public/` outside `skills/` and `context/` must be added to `OTHER_SITE_FILES` in the
 script, or the build check in CI fails. Use `--only site,github` until a new version is on npm.
+With `--claims` it asks npm for every version that a page says is published. CI runs that on each
+pull request, so say "on npm" only after the release.
 
 `scripts/session-bridge.mjs` uses Node 24+ and no dependencies to prepare one
 Notion snapshot from a complete connector fetch result, or record a reported
@@ -372,7 +376,7 @@ This repository owns the 15 core BP-SKILL packages, the two reverse-direction
 extensions, and `okhp3-process-version-comparison`. The comparison extension
 uses the shared PNS helpers and lives outside the 15-skill application catalog.
 Check ownership before editing supplemental packages. In particular,
-reconcile the extra files in `okhp3-recurring-task-capture` before syncing it.
+Skillz owns `okhp3-recurring-task-capture`, so change it there.
 `docs/skill-ownership.md` lists which repository owns which skills and how to
 compare the two with `pnpm run check:skill-mirror`. Add `--strict` to fail
 on differences in any existing copy, including changes confined to `SKILL.md`.

@@ -77,8 +77,8 @@ export const EXPORT_THEME: BpmnThemeOptions = {
   lineColor: '#0f172a',
   mainBkg: '#f6f2ee',
   nodeBorder: '#0f172a',
-  clusterBkg: '#e9e4dd',
-  clusterBorder: '#84735b',
+  clusterBkg: '#eee9e2',
+  clusterBorder: '#515761',
   textColor: '#0f172a',
   primaryColor: '#c46a2c',
   // Exports must not depend on the app's bundled DM Sans / JetBrains Mono

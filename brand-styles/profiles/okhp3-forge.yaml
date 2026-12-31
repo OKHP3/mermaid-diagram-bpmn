@@ -2,7 +2,7 @@ schema_version: "1.0"
 style:
   id: okhp3-forge
   display_name: OKH Forge UI System
-  version: "1.0.1"
+  version: "1.0.2"
   status: active
   purpose: >
     A warm-industrial design language for OverKill Hill P³ tools — structured
@@ -11,7 +11,7 @@ style:
   owner_context: owned
   tags: [industrial, warm, technical, forge, okhp3, dark-header, dual-mode]
   created_on: "2026-08-03"
-  updated_on: "2026-08-04"
+  updated_on: "2026-12-31"
 
   sources:
     - type: css
@@ -111,7 +111,7 @@ style:
       authority: declared
       confidence: high
       notes: Components derive --radius-sm/md/lg/xl offsets from this value.
-    - claim: Blueprint grid texture is a subtle 32px grid overlay
+    - claim: Blueprint grid texture is a subtle 28px grid overlay
       source: app/src/index.css — .forge-grid
       authority: declared
       confidence: high
@@ -138,11 +138,11 @@ style:
         background:         "hsl(33 18% 94%)"   # forge-bg in light mode
         foreground:         "hsl(222 47% 11%)"  # forge-ink
         card:               "hsl(34 35% 95%)"   # forge-paper
-        card-border:        "hsl(38 28% 80%)"
-        primary:            "hsl(25 62% 47%)"   # forge-rust (light mode)
+        card-border:        "hsl(30 20% 88%)"
+        primary:            "hsl(25 63% 47%)"   # forge-rust (light mode)
         primary-dark:       "hsl(25 63% 58%)"   # forge-rust lightened (dark mode)
-        accent:             "hsl(36 70% 91%)"   # amber tint
-        accent-foreground:  "hsl(19 60% 22%)"   # dark rust
+        accent:             "hsl(25 40% 92%)"   # light rust tint
+        accent-foreground:  "hsl(25 63% 35%)"   # dark rust
         header-bg:          "#1c3a34"           # always-dark, not theme-responsive
         header-text:        "#e5e7eb"
         header-muted:       "rgba(229, 231, 235, 0.52)"
@@ -176,12 +176,12 @@ style:
         md: "0 2px 8px rgba(15, 23, 42, 0.10)"
         lg: "0 4px 16px rgba(15, 23, 42, 0.14)"
       grid:
-        size: "32px"
+        size: "28px"
         pattern: "blueprint crosshatch"
         notes: >
           Light mode — warm brown tint (hsla 30 30% 38% 0.055).
           Dark mode — green tint (hsla 90 30% 60% 0.065).
-          --forge-grid-size (32px in forge-tokens.css) is consumed by
+          --forge-grid-size (28px in forge-tokens.css) is consumed by
           .forge-grid via background-size: var(--forge-grid-size) var(--forge-grid-size)
           in index.css. Variable and rendered size are in agreement.
 

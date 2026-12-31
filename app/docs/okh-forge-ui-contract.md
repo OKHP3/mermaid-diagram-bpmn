@@ -64,57 +64,65 @@ https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=DM+Sans:wght@400;5
 
 ### Light Semantic Tokens
 
-"This site" is `app/src/index.css`. "Theme Builder" is its `src/styles/forge-tokens.css` at `3b1a819`,
-read on 2026-12-23. The two have drifted apart in several values. Bring them together in one
-change to both projects, and keep the contrast ratios below.
+These are the values of Mermaid Theme Builder, `src/styles/forge-tokens.css` at `2725b24`, read on
+2026-12-31. This site copies them in `app/src/index.css`. Change a value there first, then here.
 
-| Token                  | This site     | Theme Builder |
-|------------------------|---------------|---------------|
-| `--background`         | `33 18% 94%`  | same          |
-| `--foreground`         | `222 47% 11%` | same          |
-| `--border`             | `38 28% 80%`  | `30 20% 88%`  |
-| `--card`               | `34 35% 95%`  | same          |
-| `--card-foreground`    | `222 47% 11%` | same          |
-| `--card-border`        | `38 28% 80%`  | `30 20% 88%`  |
-| `--popover`            | `34 35% 95%`  | `34 35% 97%`  |
-| `--primary`            | `25 62% 47%`  | `25 63% 47%`  |
-| `--primary-foreground` | `222 47% 11%` | same          |
-| `--secondary`          | `38 22% 88%`  | `33 28% 92%`  |
-| `--muted`              | `38 20% 89%`  | `33 25% 91%`  |
-| `--muted-foreground`   | `33 18% 35%`  | `220 9% 35%`  |
-| `--accent`             | `36 70% 91%`  | `25 40% 92%`  |
-| `--accent-foreground`  | `19 60% 22%`  | `25 63% 35%`  |
-| `--destructive`        | `0 78% 55%`   | `0 72% 51%`   |
-| `--input`              | `38 28% 80%`  | `30 20% 85%`  |
-| `--ring`               | `25 62% 47%`  | `25 63% 47%`  |
-| `--primary-text`       | `25 63% 35%`  | none          |
-| `--destructive-text`   | `0 72% 42%`   | none          |
-| `--radius`             | `0.75rem`     | same          |
+| Token                      | Value         |
+|----------------------------|---------------|
+| `--background`             | `33 18% 94%`  |
+| `--foreground`             | `222 47% 11%` |
+| `--border`                 | `30 20% 88%`  |
+| `--card`                   | `34 35% 95%`  |
+| `--card-foreground`        | `222 47% 11%` |
+| `--card-border`            | `30 20% 88%`  |
+| `--popover`                | `34 35% 97%`  |
+| `--popover-foreground`     | `222 47% 11%` |
+| `--primary`                | `25 63% 47%`  |
+| `--primary-foreground`     | `222 47% 11%` |
+| `--secondary`              | `33 28% 92%`  |
+| `--secondary-foreground`   | `222 30% 20%` |
+| `--muted`                  | `33 25% 91%`  |
+| `--muted-foreground`       | `220 9% 35%`  |
+| `--accent`                 | `25 40% 92%`  |
+| `--accent-foreground`      | `25 63% 35%`  |
+| `--destructive`            | `0 72% 51%`   |
+| `--destructive-foreground` | `0 0% 100%`   |
+| `--input`                  | `30 20% 85%`  |
+| `--ring`                   | `25 63% 47%`  |
+| `--radius`                 | `0.75rem`     |
 
 ### Dark Semantic Tokens
 
-| Token                  | This site     | Theme Builder |
-|------------------------|---------------|---------------|
-| `--background`         | `224 30% 8%`  | same          |
-| `--foreground`         | `220 14% 92%` | same          |
-| `--border`             | `224 20% 18%` | same          |
-| `--card`               | `224 25% 11%` | same          |
-| `--card-foreground`    | `220 14% 92%` | same          |
-| `--card-border`        | `224 20% 18%` | same          |
-| `--popover`            | `224 25% 11%` | same          |
-| `--popover-foreground` | `220 14% 92%` | same          |
-| `--primary`            | `25 63% 58%`  | same          |
-| `--primary-foreground` | `222 47% 11%` | same          |
-| `--secondary`          | `224 20% 15%` | `224 20% 16%` |
-| `--muted`              | `224 20% 14%` | same          |
-| `--muted-foreground`   | `220 10% 56%` | `220 12% 56%` |
-| `--accent`             | `224 20% 18%` | `25 25% 18%`  |
-| `--accent-foreground`  | `25 63% 70%`  | `25 50% 75%`  |
-| `--destructive`        | `0 62% 45%`   | `0 72% 58%`   |
-| `--input`              | `224 20% 18%` | same          |
-| `--ring`               | `25 63% 58%`  | same          |
-| `--primary-text`       | `25 63% 58%`  | none          |
-| `--destructive-text`   | `0 80% 70%`   | none          |
+| Token                      | Value         |
+|----------------------------|---------------|
+| `--background`             | `224 30% 8%`  |
+| `--foreground`             | `220 14% 92%` |
+| `--border`                 | `224 20% 18%` |
+| `--card`                   | `224 25% 11%` |
+| `--card-foreground`        | `220 14% 92%` |
+| `--card-border`            | `224 20% 18%` |
+| `--popover`                | `224 25% 11%` |
+| `--popover-foreground`     | `220 14% 92%` |
+| `--primary`                | `25 63% 58%`  |
+| `--primary-foreground`     | `222 47% 11%` |
+| `--secondary`              | `224 20% 16%` |
+| `--secondary-foreground`   | `220 14% 88%` |
+| `--muted`                  | `224 20% 14%` |
+| `--muted-foreground`       | `220 12% 56%` |
+| `--accent`                 | `25 25% 18%`  |
+| `--accent-foreground`      | `25 50% 75%`  |
+| `--destructive`            | `0 72% 58%`   |
+| `--destructive-foreground` | `0 0% 100%`   |
+| `--input`                  | `224 20% 18%` |
+| `--ring`                   | `25 63% 58%`  |
+
+### Tokens only this site has
+
+| Token                | Light        | Dark         | For                         |
+|----------------------|--------------|--------------|-----------------------------|
+| `--primary-text`     | `25 63% 35%` | `25 63% 58%` | Small rust text             |
+| `--destructive-text` | `0 72% 42%`  | `0 80% 70%`  | Small error text            |
+| `--accent-border`    | `25 40% 80%` | `25 25% 26%` | Outlines of accent surfaces |
 
 ### Contrast
 
