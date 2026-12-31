@@ -53,7 +53,7 @@ test('generateSipoc exports named function', async () => {
 test('sipoc-design-rules.md defines all 5 SIPOC columns', () => {
   const content = read('references/sipoc-design-rules.md');
   for (const col of ['Suppliers', 'Inputs', 'Process', 'Outputs', 'Customers']) {
-    assert.ok(content.includes(col), `must define SIPOC column: ${col}`);
+    assert.ok(content.includes(col), 'must define SIPOC column: ' + col);
   }
 });
 

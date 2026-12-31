@@ -9,11 +9,11 @@
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
  * sources: f28eaf636a482b1c925eb6b34c99c2c7ef076bdb3f49d4bd798cf5eb6317c2f6
- * code:    431211967bff495a52b13937b6aa6ae6e920afc09fb43b95f2960b30a85e121f
+ * code:    b5826b237659ac3d223e610e21c932b448c765cca3212adfcdc9974348b2b531
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
-// app/src/lib/bpmn-db.ts
+// src/lib/bpmn-db.ts
 /** A task, a sub-process or a call: what repeats, and what a boundary event sits on. */
 var isActivity = ({ kind }) => kind === "task" || kind === "subprocess" || kind === "call";
 /** An event, an activity or a gateway: what a flow runs through, and what can have a link. */
@@ -135,18 +135,18 @@ var BpmnDb = class {
 		this._diagramId = void 0;
 	}
 };
-// app/src/lib/bpmn-fold.ts
+// src/lib/bpmn-fold.ts
 /**
 * bpmn-fold.ts
 *
 * One process text, drawn at the level of detail a reader asks for.
 *
-* The text holds every level and is always checked as a whole. `fold` makes the
+* The text holds every level and is always checked as a whole. 'fold' makes the
 * smaller store that the layout and the drawing use: what is inside a folded
 * sub-process or call is left out, and a connector that reached into it ends on
 * its border. The full store does not change, so opening it again loses nothing.
 */
-/** Whether `id` is a sub-process or call with contents, which can be folded or drawn on its own. */
+/** Whether 'id' is a sub-process or call with contents, which can be folded or drawn on its own. */
 var canFold = (db, id) => db.getNodes().some((node) => node.id === id && node.expanded);
 function fold(db, { depth, focus, views: heeded = true, reader } = {}) {
 	const views = new Map([...heeded ? db.getViews() : [], ...reader ?? []]);
@@ -254,7 +254,7 @@ function fold(db, { depth, focus, views: heeded = true, reader } = {}) {
 	}
 	return out;
 }
-// app/src/lib/bpmn-router.ts
+// src/lib/bpmn-router.ts
 var DIRECTIONS = [
 	"E",
 	"W",
@@ -287,7 +287,7 @@ var SHARED_CHANNEL = .3;
 var FACING_CORNER = 1.5;
 /** Just enough to choose the partner's way among equals. */
 var BESIDE = .04;
-/** The arms of a corner entered in direction `d` and left in direction `next`: 0 to 3. */
+/** The arms of a corner entered in direction 'd' and left in direction 'next': 0 to 3. */
 var cornerKind = (d, next) => d < 2 ? OPPOSITE[d] * 2 + next - 2 : next * 2 + OPPOSITE[d] - 2;
 var directionOf = (a, b) => b.x > a.x ? 0 : b.x < a.x ? 1 : b.y < a.y ? 2 : 3;
 var Heap = class {
@@ -367,7 +367,7 @@ var Router = class {
 	/** Connectors on each unit of line, by the unit's first point. */
 	across = /* @__PURE__ */ new Map();
 	down = /* @__PURE__ */ new Map();
-	/** Corners at each point, counted by the two sides they join: `horizontal * 2 + vertical`. */
+	/** Corners at each point, counted by the two sides they join: 'horizontal * 2 + vertical'. */
 	turns;
 	/** Connectors that pass straight through a point. */
 	passAcross;
@@ -375,13 +375,13 @@ var Router = class {
 	/** The least it costs to get from row line 0 to each other one. */
 	depth;
 	constructor(width, height,
-	/** Cells that hold a shape, as `y * width + x`. */
+	/** Cells that hold a shape, as 'y * width + x'. */
 	blocked,
 	/** Whether a line runs through cells rather than between them. */
 	centerX, centerY,
 	/** Whether a line runs in the open between two pools, the best place for a message. */
 	openY,
-	/** Relative length of the step from row line `y` to `y + 1`. */
+	/** Relative length of the step from row line 'y' to 'y + 1'. */
 	stepY,
 	/** Steps the search may take, over all connectors. After that they get plain paths. */
 	budget = 1e400) {
@@ -692,11 +692,11 @@ function corners(points) {
 var overlaps = (p, q) => p.a <= q.b && q.a <= p.b;
 /** Whether the end of one run lies strictly inside another. On the same line, their ports decide. */
 var within = (value, exact, run) => (value > run.a || value === run.a && exact !== void 0 && run.exactA !== void 0 && exact > run.exactA + 1) && (value < run.b || value === run.b && exact !== void 0 && run.exactB !== void 0 && exact < run.exactB - 1);
-/** Crossings when `p` is on a lower track than `q`. */
+/** Crossings when 'p' is on a lower track than 'q'. */
 var crossings = (p, q) => Number(p.turnA > 0 && within(p.a, p.exactA, q)) + Number(p.turnB > 0 && within(p.b, p.exactB, q)) + Number(q.turnA < 0 && within(q.a, q.exactA, p)) + Number(q.turnB < 0 && within(q.b, q.exactB, p)) + 4 * collisions(p, q);
 /**
-* Corners at the same spot that turn into each other when `p` is on a lower track
-* than `q`, so the two would lie on top of each other.
+* Corners at the same spot that turn into each other when 'p' is on a lower track
+* than 'q', so the two would lie on top of each other.
 */
 function collisions(p, q) {
 	let count = 0;
@@ -749,7 +749,7 @@ var TASK_WIDTHS = [
 ];
 /** Line height as a multiple of the font size. */
 var LINE_HEIGHT = 1.25;
-// app/src/lib/bpmn-text.ts
+// src/lib/bpmn-text.ts
 /** Advance widths for ASCII 32 to 126, in thousandths of an em. */
 var ADVANCE = "278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584".split(" ").map(Number);
 /** Slack for fonts a little wider than the table, such as the workbench's DM Sans. */
@@ -762,7 +762,7 @@ var approximateWidth = (text, size, bold) => {
 	}
 	return units / 1e3 * size * SLACK * (bold ? 1.07 : 1);
 };
-/** Splits at written breaks: a newline, `\n`, or `<br>`. */
+/** Splits at written breaks: a newline, '\n', or '<br>'. */
 var hardLines = (text) => text.split(/\\n|<br\s*\/?>|\n/i);
 /** Breaks a word that is too long for a line: after a hyphen or a slash if that helps, else anywhere. */
 function breakWord(word, limit, width) {
@@ -785,7 +785,7 @@ function greedy(text, limit, width) {
 	for (const hard of hardLines(text)) {
 		let line = "";
 		for (const word of hard.trim().split(/\s+/)) {
-			const joined = line ? `${line} ${word}` : word;
+			const joined = line ? "".concat(line, " ", word) : word;
 			if (width(joined) <= limit) {
 				line = joined;
 				continue;
@@ -804,7 +804,7 @@ function longestWord(text, size, measure, bold = false) {
 	return Math.max(0, ...hardLines(text).flatMap((line) => line.trim().split(/\s+/)).map((word) => measure(word, size, bold)));
 }
 /**
-* Wraps `text` at `limit` pixels, then narrows the limit while the line count
+* Wraps 'text' at 'limit' pixels, then narrows the limit while the line count
 * stays the same, so centered labels come out balanced. Nothing is truncated.
 */
 function wrapText(text, limit, size, measure, bold = false) {
@@ -838,18 +838,18 @@ function wrapText(text, limit, size, measure, bold = false) {
 		width: widest(best)
 	};
 }
-// app/src/lib/bpmn-layout.ts
+// src/lib/bpmn-layout.ts
 /**
 * bpmn-layout.ts
 *
-* Places a `BpmnDb` on a grid and routes its connectors.
+* Places a 'BpmnDb' on a grid and routes its connectors.
 *
 * 1. Columns. Every element gets a column from the flow, across all lanes and
 *    pools at once, so time reads left to right in the whole diagram and a
 *    message arrives no earlier than it was sent. Rework loops do not count.
 * 2. Rows. Inside its lane, an element stays on the row of the step before it.
 *    Branches take the rows below. Artifacts sit beside what they belong to.
-* 3. Routes. `bpmn-router.ts` finds orthogonal paths that never enter a cell
+* 3. Routes. 'bpmn-router.ts' finds orthogonal paths that never enter a cell
 *    with a shape in it.
 * 4. Pixels. Column widths, row heights and channels grow to fit their labels
 *    and connectors. No label is ever cut off.
@@ -1423,7 +1423,7 @@ function placePorts(lists, flowLabels, k) {
 }
 /**
 * Moves the connectors of a shape along its side where they would lie on those of a shape that
-* faces it. `open` has the runs that end at a pool, with the line of that end: such a run crosses
+* faces it. 'open' has the runs that end at a pool, with the line of that end: such a run crosses
 * the whole gap in front of the pool.
 */
 function partPorts(groups, open, k) {
@@ -1433,7 +1433,7 @@ function partPorts(groups, open, k) {
 	const lines = /* @__PURE__ */ new Map();
 	for (const group of groups) {
 		const segments = [...new Set(group.flat().map((entry) => entry.segment))];
-		const met = segments.flatMap((segment) => (lines.get(`${segment.vertical} ${segment.line}`) ?? []).filter((other) => pass(segment, other)).map((other) => ({
+		const met = segments.flatMap((segment) => (lines.get("".concat(segment.vertical, " ", segment.line)) ?? []).filter((other) => pass(segment, other)).map((other) => ({
 			segment,
 			offset: other.offset
 		})));
@@ -1456,7 +1456,7 @@ function partPorts(groups, open, k) {
 			}
 		}
 		for (const segment of segments) {
-			const key = `${segment.vertical} ${segment.line}`;
+			const key = "".concat(segment.vertical, " ", segment.line);
 			const line = lines.get(key);
 			if (line) line.push(segment);
 			else lines.set(key, [segment]);
@@ -1742,8 +1742,8 @@ function arrange(db, scopes, id, style, depth) {
 				} : terminal(to, link, "in"),
 				minY: limits.from,
 				maxY: limits.to,
-				fromKey: `${(link.rider ?? from).node.id}>`,
-				toKey: `>${(link.into ?? to).node.id}`,
+				fromKey: "".concat((link.rider ?? from).node.id, ">"),
+				toKey: ">".concat((link.into ?? to).node.id),
 				pair: link.pair
 			};
 			const pair = request.fromKey + request.toKey;
@@ -1787,8 +1787,8 @@ function arrange(db, scopes, id, style, depth) {
 				},
 				minY: 0,
 				maxY: rowLines.length - 1,
-				fromKey: `${box.node.id}>`,
-				toKey: `>${"id" in pool ? pool.id : pool.border}:${index}`,
+				fromKey: "".concat(box.node.id, ">"),
+				toKey: ">".concat("id" in pool ? pool.id : pool.border, ":", index),
 				pair
 			});
 			if (!route) continue;
@@ -1910,7 +1910,7 @@ function arrange(db, scopes, id, style, depth) {
 	const ports = /* @__PURE__ */ new Map();
 	const attach = (box, side, segment, turn, kind) => {
 		segment.port = true;
-		const key = `${box.node.id}\0${side}`;
+		const key = "".concat(box.node.id, "\u0000", side);
 		const door = box.doors.get(segment.link);
 		const port = {
 			segment,
@@ -1934,9 +1934,9 @@ function arrange(db, scopes, id, style, depth) {
 			return (segment.vertical ? forward.y === segment.b : forward.x === segment.b) ? segment.turnB : segment.turnA;
 		};
 		const family = link?.family ?? "message";
-		const kind = family === "message" ? `message ${index}` : family;
-		attach(link?.rider ?? link?.from ?? boxAt(index), route.exit, first, turnOf(first, true), `out ${kind}`);
-		if (link) attach(link.into ?? link.to, route.entry, last, turnOf(last, false), `in ${kind}`);
+		const kind = family === "message" ? "message ".concat(index) : family;
+		attach(link?.rider ?? link?.from ?? boxAt(index), route.exit, first, turnOf(first, true), "out ".concat(kind));
+		if (link) attach(link.into ?? link.to, route.entry, last, turnOf(last, false), "in ".concat(kind));
 	}
 	function boxAt(index) {
 		const link = poolLinks.find((candidate) => candidate.index === index);
@@ -2055,7 +2055,7 @@ function arrange(db, scopes, id, style, depth) {
 			turn: portsOf.get(run)[0].entry.turn
 		}];
 	}));
-	for (const meeting of groupBy(corners, ({ run, line }) => `${run.vertical} ${run.line} ${line}`).values()) for (const p of meeting) for (const q of meeting) if (p.first && !q.first && Math.abs(p.run.offset - q.run.offset) < 4 * k && p.offset > q.offset + .5) nudge(q.run, q.turn) || nudge(p.run, p.turn);
+	for (const meeting of groupBy(corners, ({ run, line }) => "".concat(run.vertical, " ", run.line, " ", line)).values()) for (const p of meeting) for (const q of meeting) if (p.first && !q.first && Math.abs(p.run.offset - q.run.offset) < 4 * k && p.offset > q.offset + .5) nudge(q.run, q.turn) || nudge(p.run, p.turn);
 	const selfLoops = new Set(links.filter((link) => link.from === link.to).flatMap((link) => [2 * link.from.col, 2 * (link.from.col + 1)]));
 	const extent = (count, pick, slot) => {
 		const sizes = new Array(count).fill(0);
@@ -2620,7 +2620,7 @@ function comparePaths(a, b) {
 	}
 	return a.length - b.length;
 }
-/** Where path `a` stops being one line with `b`, which starts at the same point. */
+/** Where path 'a' stops being one line with 'b', which starts at the same point. */
 function parting(a, b) {
 	const last = a.length - 1;
 	for (let i = 0; i <= last; i++) {
@@ -2668,7 +2668,7 @@ function findOwnParts(links, paths, ways) {
 	for (const back of [false, true]) {
 		const point = ({ index, from, rider, to, into }) => {
 			const { segments, route } = paths.get(index);
-			return back ? `${(into ?? to).node.id} ${route.entry} ${segments[segments.length - 1].offset.toFixed(1)}` : `${(rider ?? from).node.id} ${route.exit} ${segments[0].offset.toFixed(1)}`;
+			return back ? "".concat((into ?? to).node.id, " ", route.entry, " ", segments[segments.length - 1].offset.toFixed(1)) : "".concat((rider ?? from).node.id, " ", route.exit, " ", segments[0].offset.toFixed(1));
 		};
 		for (const group of groupBy(drawn, point).values()) {
 			if (group.length < 2) continue;
@@ -2970,14 +2970,14 @@ function placeFlowLabels(layout, depth, labels, links, style) {
 		});
 	}
 }
-// app/src/lib/bpmn-detector.ts
-/** The diagram id that `mermaid.detectType()` returns, and the first word of a diagram. */
+// src/lib/bpmn-detector.ts
+/** The diagram id that 'mermaid.detectType()' returns, and the first word of a diagram. */
 var DETECTOR_KEY = "process-map";
 /** The header statement: either word, a direction, a comment. Group 1 is the word, group 2 the direction. */
 var HEADER = /^(process-map|bpmn-beta)(?:\s+(LR|RL|TB|TD|BT))?\s*(?:%%.*)?$/s;
 /** A line that starts with either word, anywhere in a text. */
 var HEADER_LINE = /^[ \t]*(?:process-map|bpmn-beta)(?![\w-])/m;
-// app/src/lib/bpmn-links.ts
+// src/lib/bpmn-links.ts
 var LINK_TARGETS = [
 	"_self",
 	"_blank",
@@ -2990,11 +2990,11 @@ var LINK_SCHEMES = [
 	"https",
 	"mailto"
 ];
-/** Characters that no address needs and that can hide what it is: controls, invisible ones, `<` and `>`. */
+/** Characters that no address needs and that can hide what it is: controls, invisible ones, '<' and '>'. */
 var HIDING = /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}<>]/u;
 /** The two joiners are letters' business in some scripts, and ids can hold them. */
 var JOINERS = /[\u200c\u200d]/g;
-/** `//host` and its spelling with backslashes, which leave the site without a scheme. */
+/** '//host' and its spelling with backslashes, which leave the site without a scheme. */
 var NETWORK = /^[\\/]{2}/;
 var NAMED$1 = {
 	colon: ":",
@@ -3008,7 +3008,7 @@ var NAMED$1 = {
 	lt: "<",
 	gt: ">"
 };
-/** One layer of percent escapes, HTML entities and Mermaid's own `#58;` taken off, without what does not show. */
+/** One layer of percent escapes, HTML entities and Mermaid's own '#58;' taken off, without what does not show. */
 function unwrapped(text) {
 	const plain = text.replace(/&#(?:x([\da-f]{1,6})|(\d{1,7}));?|#(\d{1,7});/gi, (whole, hex, html, mermaid) => {
 		const code = hex ? parseInt(hex, 16) : Number(html ?? mermaid);
@@ -3024,7 +3024,7 @@ function unwrapped(text) {
 var schemeOf = (href) => SCHEME.exec(href)?.[1].toLowerCase();
 /**
 * The address when it is safe to follow, as it was written. Undefined when it is not.
-* `schemes` narrows the list for a place that allows less.
+* 'schemes' narrows the list for a place that allows less.
 */
 function safeHref(written, schemes = LINK_SCHEMES) {
 	const href = written.trim();
@@ -3038,11 +3038,11 @@ function safeHref(written, schemes = LINK_SCHEMES) {
 		form = next;
 	}
 }
-// app/src/lib/bpmn-parser.ts
+// src/lib/bpmn-parser.ts
 /**
 * bpmn-parser.ts
 *
-* Reads process-map text into a `BpmnDb`.
+* Reads process-map text into a 'BpmnDb'.
 *
 * The rule that shapes this file: every line is either understood or reported.
 * A process diagram that silently loses a step is worse than one that does not
@@ -3050,9 +3050,9 @@ function safeHref(written, schemes = LINK_SCHEMES) {
 * likely, the correction. Parsing continues after an error, so an author sees
 * every problem at once.
 *
-* Two spellings of the same keyword are in use: this project's (`task:user t1`,
-* braces, `~~>`) and the one proposed for Mermaid core in issue #8160
-* (`user task t1`, indentation, `-.->`). Both are read. See DEC-027.
+* Two spellings of the same keyword are in use: this project's ('task:user t1',
+* braces, '~~>') and the one proposed for Mermaid core in issue #8160
+* ('user task t1', indentation, '-.->'). Both are read. See DEC-027.
 */
 /** Which positions draw each trigger (BPMN 2.0.2, table 10.93). */
 var EVENT_TRIGGERS = {
@@ -3242,13 +3242,13 @@ var HINTS = {
 	href: "click",
 	url: "click"
 };
-/** Letters of any script with their combining marks and joiners, digits and `_`. */
+/** Letters of any script with their combining marks and joiners, digits and '_'. */
 var PART = "[\\p{L}\\p{N}_][\\p{L}\\p{M}\\p{N}_\\u200c\\u200d]*";
 /** Pattern of an id or keyword: such parts, with a hyphen only between them. */
-var WORD_PATTERN = `${PART}(?:-${PART})*`;
+var WORD_PATTERN = "".concat(PART, "(?:-", PART, ")*");
 var WORD$1 = new RegExp(WORD_PATTERN, "uy");
-/** An id, its `@{ ... }`, and the rest of the line. */
-var VIEW = new RegExp(`^(${WORD_PATTERN})(@\\{[^}]*\\}?)(.*)$`, "su");
+/** An id, its '@{ ... }', and the rest of the line. */
+var VIEW = new RegExp("^(".concat(WORD_PATTERN, ")(@\\{[^}]*\\}?)(.*)$"), "su");
 var OPERATORS = [
 	[/-\.+->/y, "message"],
 	[/~~+>/y, "message"],
@@ -3282,7 +3282,7 @@ var unquote = (piece) => {
 		text: quoted[2]
 	} : piece;
 };
-/** Mermaid's `#quot;` style entities, so a label can hold a double quote. */
+/** Mermaid's '#quot;' style entities, so a label can hold a double quote. */
 var decode = (text) => text.replace(/\\(["'])/g, "$1").replace(/[#&](quot|amp|lt|gt|apos|\d{1,6});/g, (whole, name) => {
 	const named = {
 		quot: "\"",
@@ -3294,7 +3294,7 @@ var decode = (text) => text.replace(/\\(["'])/g, "$1").replace(/[#&](quot|amp|lt
 	const code = Number(name);
 	return named[name] ?? (code > 31 && code <= 1114111 ? String.fromCodePoint(code) : whole);
 });
-/** The quoted label that starts at `i`. An apostrophe inside a word does not end it. */
+/** The quoted label that starts at 'i'. An apostrophe inside a word does not end it. */
 function quotedLabel(text, i, base) {
 	const closing = QUOTES[text[i]];
 	let end = i + 1;
@@ -3471,7 +3471,7 @@ function distance(a, b) {
 	}
 	return rows[a.length][b.length];
 }
-/** The candidate closest to `word`, when it is close enough to be a typo. */
+/** The candidate closest to 'word', when it is close enough to be a typo. */
 function closest(word, candidates) {
 	const typed = word.toLowerCase();
 	let best;
@@ -3485,12 +3485,12 @@ function closest(word, candidates) {
 	}
 	return best;
 }
-var withArticle = (word) => `${/^[aeiou]/.test(word) ? "an" : "a"} ${word}`;
-var oneOf = (words) => words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} or ${words[words.length - 1]}`;
+var withArticle = (word) => "".concat(/^[aeiou]/.test(word) ? "an" : "a", " ", word);
+var oneOf = (words) => words.length < 2 ? words.join("") : "".concat(words.slice(0, -1).join(", "), " or ", words[words.length - 1]);
 /** The spaces in this and in generated ids keep them apart from anything an author can write. */
 var IMPLICIT_POOL = "no pool";
 var MAX_NESTING = 20;
-/** Reads the whole text. Never throws: every problem is in `issues`. */
+/** Reads the whole text. Never throws: every problem is in 'issues'. */
 function parseSource(source) {
 	const db = new BpmnDb();
 	const issues = [];
@@ -3507,15 +3507,15 @@ function parseSource(source) {
 	const boundaries = [];
 	/** Groups to look into at the end, when it is clear what they hold. */
 	let groupLines = [];
-	/** `id@{ view: ... }` lines, to look into at the end, when it is clear what has contents. */
+	/** 'id@{ view: ... }' lines, to look into at the end, when it is clear what has contents. */
 	const viewLines = [];
-	/** `click id href "..."` lines, to look into at the end, when every id is known. */
+	/** 'click id href "..."' lines, to look into at the end, when every id is known. */
 	const linkLines = [];
 	let flows = 0;
 	let headerSeen = false;
 	let headerMissing = false;
 	let line = 0;
-	/** `indent` of the current line with a tab as eight columns. */
+	/** 'indent' of the current line with a tab as eight columns. */
 	let wide = 0;
 	const unclear = /* @__PURE__ */ new Set();
 	const report = (code, message, span, severity = "error", on = line) => issues.push({
@@ -3539,7 +3539,7 @@ function parseSource(source) {
 	};
 	/** Records an id, or reports the clash and returns false. */
 	function claim(space, piece, kind) {
-		const key = `${space}\0${piece.text}`;
+		const key = "".concat(space, "\u0000", piece.text);
 		const first = declared.get(key);
 		symbols.push({
 			name: piece.text,
@@ -3550,7 +3550,7 @@ function parseSource(source) {
 		});
 		paint("id", piece);
 		if (first !== void 0) {
-			report("DUPLICATE_ID", `The id "${piece.text}" is already used on line ${first}. Ids must be unique.`, piece);
+			report("DUPLICATE_ID", "The id \"".concat(piece.text, "\" is already used on line ", first, ". Ids must be unique."), piece);
 			return false;
 		}
 		declared.set(key, line);
@@ -3559,7 +3559,7 @@ function parseSource(source) {
 	function generatedId(keyword) {
 		const n = (counters.get(keyword) ?? 0) + 1;
 		counters.set(keyword, n);
-		return `${keyword} ${n}`;
+		return "".concat(keyword, " ", n);
 	}
 	function flowStatement(items, span) {
 		const colon = items.findIndex((item) => item.type === "colon");
@@ -3574,13 +3574,13 @@ function parseSource(source) {
 		if (suffix?.type === "label") {
 			const rest = items.slice(colon + 2);
 			if (!suffix.closed) report("UNTERMINATED_LABEL", "This label has no closing quote.", suffix);
-			else if (suffix.bare && ARROW.test(suffix.text) || rest.some((item) => item.type === "flow")) report("INVALID_FLOW", `A label ends its flow. Write the next flow on a new line.${suffix.bare ? " If the arrow is part of the label, put the label in double quotes." : ""}`, rest[0] ?? suffix);
+			else if (suffix.bare && ARROW.test(suffix.text) || rest.some((item) => item.type === "flow")) report("INVALID_FLOW", "A label ends its flow. Write the next flow on a new line.".concat(suffix.bare ? " If the arrow is part of the label, put the label in double quotes." : ""), rest[0] ?? suffix);
 			else if (rest.length) {
 				const extra = {
 					start: rest[0].start,
 					end: rest[rest.length - 1].end
 				};
-				report("UNEXPECTED_TEXT", `Unexpected text after this label: ${source.slice(extra.start, extra.end)}`, extra);
+				report("UNEXPECTED_TEXT", "Unexpected text after this label: ".concat(source.slice(extra.start, extra.end)), extra);
 			}
 		}
 		const hops = [];
@@ -3622,7 +3622,7 @@ function parseSource(source) {
 				return;
 			}
 			const flow = {
-				id: `f${++flows}`,
+				id: "f".concat(++flows),
 				source: from.text,
 				target: to.text,
 				kind,
@@ -3641,27 +3641,27 @@ function parseSource(source) {
 	}
 	function flowAdvice(chain, wrong) {
 		const before = wrong && chain[chain.indexOf(wrong) - 1];
-		if (before?.type === "word" && /^[[({]/.test(wrong.text)) return `Declare ${before.text} on its own line, for example: task ${before.text} "Label". Then connect the ids.`;
+		if (before?.type === "word" && /^[[({]/.test(wrong.text)) return "Declare ".concat(before.text, " on its own line, for example: task ", before.text, " \"Label\". Then connect the ids.");
 		if (wrong?.type === "label") return "Flows connect ids, not labels. Declare the element first, then use its id here.";
-		if (wrong?.type === "junk") return `"${wrong.text}" is not a flow operator. Use --> for sequence, ==> for default, ~~> for message or --- for association.`;
-		if (wrong?.type === "flow") return `This flow has no ${chain[0] === wrong ? "source" : "target"}. Write: source --> target.`;
+		if (wrong?.type === "junk") return "\"".concat(wrong.text, "\" is not a flow operator. Use --> for sequence, ==> for default, ~~> for message or --- for association.");
+		if (wrong?.type === "flow") return "This flow has no ".concat(chain[0] === wrong ? "source" : "target", ". Write: source --> target.");
 		if (wrong?.type === "word") return "Write one flow per arrow: source --> target.";
 		return "Write a flow as: source --> target, with an optional label: source --> target: \"label\".";
 	}
 	/** A second title or description replaces the first, which the author should know. */
 	function once(name, at) {
-		const first = declared.get(`line\0${name}`);
-		if (first !== void 0) report("REPEATED_LINE", `This replaces the ${name} on line ${first}.`, at, "warning");
-		declared.set(`line\0${name}`, line);
+		const first = declared.get("line\u0000".concat(name));
+		if (first !== void 0) report("REPEATED_LINE", "This replaces the ".concat(name, " on line ", first, "."), at, "warning");
+		declared.set("line\u0000".concat(name), line);
 	}
 	/** Says so when tabs and spaces are mixed in a way that leaves open what a line belongs to. */
 	function checkDepth(indent, outer, what, at) {
 		if (!outer || outer.indent < indent === outer.wide < wide || unclear.has(outer.line)) return;
 		unclear.add(outer.line);
-		report("MIXED_INDENT", `Tabs and spaces are mixed, so it is not clear whether this belongs to the ${what} on line ${outer.line}. Indent both lines the same way.`, at);
+		report("MIXED_INDENT", "Tabs and spaces are mixed, so it is not clear whether this belongs to the ".concat(what, " on line ", outer.line, ". Indent both lines the same way."), at);
 	}
 	function openBlock(type, id, indent, braces, span, open, word = type) {
-		if (stack.length === MAX_NESTING) report("NESTED_TOO_DEEP", `Blocks are nested more than ${MAX_NESTING} deep. Give the inner process a diagram of its own.`, open);
+		if (stack.length === MAX_NESTING) report("NESTED_TOO_DEEP", "Blocks are nested more than ".concat(MAX_NESTING, " deep. Give the inner process a diagram of its own."), open);
 		stack.push({
 			type,
 			word,
@@ -3686,7 +3686,7 @@ function parseSource(source) {
 			rest = rest.slice(1);
 			if (rest[0]?.type === "colon") {
 				if (rest[1]?.type !== "word") {
-					report("UNKNOWN_SUBTYPE", `Write a type after the colon, for example: ${keyword.text === "task" ? "task:user" : "start:timer"}.`, rest[0]);
+					report("UNKNOWN_SUBTYPE", "Write a type after the colon, for example: ".concat(keyword.text === "task" ? "task:user" : "start:timer", "."), rest[0]);
 					return;
 				}
 				subtype = rest[1];
@@ -3703,7 +3703,7 @@ function parseSource(source) {
 					paint("type", rest[0]);
 					subtype = rest[0];
 					rest = rest.slice(1);
-				} else if (rest[1]?.type === "label") report("TRIGGER_READ_AS_ID", `"${word}" is read as this event's id. To give it a ${word} trigger, write ${keyword.text}:${word} followed by an id.`, rest[0], "warning");
+				} else if (rest[1]?.type === "label") report("TRIGGER_READ_AS_ID", "\"".concat(word, "\" is read as this event's id. To give it a ", word, " trigger, write ", keyword.text, ":", word, " followed by an id."), rest[0], "warning");
 			}
 		}
 		let id;
@@ -3768,10 +3768,10 @@ function parseSource(source) {
 			const words = source.slice(extra.start, extra.end);
 			paint("invalid", extra);
 			const spaced = !label && id ? rest.findIndex((item) => item.type !== "word") : -1;
-			report("UNEXPECTED_TEXT", boundary && /^non\W?interrupting$/i.test(words) ? "Write it as one word: non-interrupting." : spaced > 0 && rest[spaced].type === "label" ? `An id is one word: ${keyword.text} ${[id, ...rest.slice(0, spaced)].map((word) => word.text).join("_")} ${source.slice(rest[spaced].start, extra.end)}` : !label && rest[0].type === "word" ? `Put the label in double quotes: ${keyword.text}${id ? ` ${id.text}` : ""} "${words}".` : `Unexpected text after this statement: ${words}`, extra);
+			report("UNEXPECTED_TEXT", boundary && /^non\W?interrupting$/i.test(words) ? "Write it as one word: non-interrupting." : spaced > 0 && rest[spaced].type === "label" ? "An id is one word: ".concat(keyword.text, " ", [id, ...rest.slice(0, spaced)].map((word) => word.text).join("_"), " ", source.slice(rest[spaced].start, extra.end)) : !label && rest[0].type === "word" ? "Put the label in double quotes: ".concat(keyword.text, id ? " ".concat(id.text) : "", " \"", words, "\".") : "Unexpected text after this statement: ".concat(words), extra);
 		}
 		if ("block" in declares) {
-			if (subtype) report("UNKNOWN_SUBTYPE", `A ${keyword.text} has no types.`, subtype);
+			if (subtype) report("UNKNOWN_SUBTYPE", "A ".concat(keyword.text, " has no types."), subtype);
 			container(declares.block, id, label, indent, brace, closed, keyword, span);
 			return;
 		}
@@ -3804,7 +3804,7 @@ function parseSource(source) {
 				line
 			});
 		}
-		if (id) claim(type === "lane" ? `lane:${parent ? `inside ${parent.id}` : pool?.id ?? IMPLICIT_POOL}` : type === "pool" ? "pool" : "node", id, type);
+		if (id) claim(type === "lane" ? "lane:".concat(parent ? "inside ".concat(parent.id) : pool?.id ?? IMPLICIT_POOL) : type === "pool" ? "pool" : "node", id, type);
 		const block = {
 			id: name,
 			type,
@@ -3853,8 +3853,8 @@ function parseSource(source) {
 	function element(declares, keyword, subtype, id, label, host, nonInterrupting, markers, indent, brace, closed, span) {
 		const name = id?.text ?? generatedId(keyword.text);
 		if (id && !claim("node", id, "node")) return;
-		if (id && lookup(id.text)) report("KEYWORD_AS_ID", `"${id.text}" is a keyword, and here it is read as this element's id. Give the element an id of its own, for example ${id.text}1.`, id, "warning");
-		if (!id) declared.set(`node\0${name}`, line);
+		if (id && lookup(id.text)) report("KEYWORD_AS_ID", "\"".concat(id.text, "\" is a keyword, and here it is read as this element's id. Give the element an id of its own, for example ", id.text, "1."), id, "warning");
+		if (!id) declared.set("node\u0000".concat(name), line);
 		const pool = inside("pool");
 		const lane = inside("lane");
 		const laneParent = lane && stack.slice(0, stack.indexOf(lane)).findLast((context) => context.type !== "group");
@@ -3881,7 +3881,7 @@ function parseSource(source) {
 			if (subtype && subtype.text !== "none") node.subtype = trigger(subtype, declares.at);
 			if (declares.at === "boundary") {
 				if (nonInterrupting) node.nonInterrupting = true;
-				if (nonInterrupting && ALWAYS_SOLID.has(node.subtype ?? "")) report("TRIGGER_NOT_ALLOWED", `BPMN has no non-interrupting ${node.subtype} event. Remove non-interrupting.`, subtype);
+				if (nonInterrupting && ALWAYS_SOLID.has(node.subtype ?? "")) report("TRIGGER_NOT_ALLOWED", "BPMN has no non-interrupting ".concat(node.subtype, " event. Remove non-interrupting."), subtype);
 				boundaries.push({
 					node,
 					host,
@@ -3906,25 +3906,25 @@ function parseSource(source) {
 				node.subtype = taskType(subtype.text);
 				if (!node.subtype) {
 					const guess = closest(subtype.text, TASK_TYPES);
-					report("UNKNOWN_SUBTYPE", `There is no "${subtype.text}" task. ${guess ? `Did you mean task:${guess}?` : `Use ${oneOf(TASK_TYPES)}.`}`, subtype);
+					report("UNKNOWN_SUBTYPE", "There is no \"".concat(subtype.text, "\" task. ", guess ? "Did you mean task:".concat(guess, "?") : "Use ".concat(oneOf(TASK_TYPES), ".")), subtype);
 				}
 			}
 		} else if (declares.kind === "call") {
 			if (subtype) {
 				const type = subtype.text === "task" ? "task" : taskType(subtype.text);
 				if (GLOBAL_TASK_TYPES.includes(type ?? "")) node.subtype = type;
-				else report("UNKNOWN_SUBTYPE", `A call runs a process, or one of these tasks: ${oneOf(GLOBAL_TASK_TYPES)}. BPMN has no global "${subtype.text}" task.`, subtype);
+				else report("UNKNOWN_SUBTYPE", "A call runs a process, or one of these tasks: ".concat(oneOf(GLOBAL_TASK_TYPES), ". BPMN has no global \"", subtype.text, "\" task."), subtype);
 			}
 		} else {
 			node.subtype = declares.subtype;
 			if (subtype) {
 				if (declares.kind === "data" && DATA_ROLES.includes(subtype.text)) node.subtype = subtype.text;
-				else report("UNKNOWN_SUBTYPE", declares.kind === "data" ? `There is no "${subtype.text}" data object. Use ${oneOf(DATA_ROLES)}.` : `"${keyword.text}" has no "${subtype.text}" type.`, subtype);
+				else report("UNKNOWN_SUBTYPE", declares.kind === "data" ? "There is no \"".concat(subtype.text, "\" data object. Use ", oneOf(DATA_ROLES), ".") : "\"".concat(keyword.text, "\" has no \"", subtype.text, "\" type."), subtype);
 			}
 		}
 		for (const marker of markers) if (marker.text === "compensation") node.compensation = true;
 		else if (!node.repeat) node.repeat = marker.text;
-		else report("UNEXPECTED_TEXT", `An activity repeats in one way. Keep ${node.repeat} or ${marker.text}.`, marker);
+		else report("UNEXPECTED_TEXT", "An activity repeats in one way. Keep ".concat(node.repeat, " or ", marker.text, "."), marker);
 		db.addNode(node);
 		const block = {
 			id: name,
@@ -3942,24 +3942,24 @@ function parseSource(source) {
 		if (node.kind === "subprocess" || node.kind === "call" && !node.subtype) {
 			if (!closed) openBlock("subprocess", name, indent, !!brace, block, brace ?? keyword, keyword.text);
 		} else if (brace) {
-			report("UNEXPECTED_TEXT", node.kind === "call" ? `A task has no contents. Remove { after this call, or write call without :${node.subtype}.` : `Only pool, lane, group, subprocess and call can open a block. Remove { after this ${keyword.text}.`, brace);
+			report("UNEXPECTED_TEXT", node.kind === "call" ? "A task has no contents. Remove { after this call, or write call without :".concat(node.subtype, ".") : "Only pool, lane, group, subprocess and call can open a block. Remove { after this ".concat(keyword.text, "."), brace);
 			if (!closed) openBlock("group", name, indent, true, block, brace);
 		}
 	}
 	function trigger(word, position) {
 		if (!Object.hasOwn(EVENT_TRIGGERS, word.text)) {
 			const guess = closest(word.text, Object.keys(EVENT_TRIGGERS));
-			report("UNKNOWN_SUBTYPE", `There is no "${word.text}" event. ${guess ? `Did you mean ${guess}?` : `Use ${oneOf(Object.keys(EVENT_TRIGGERS).filter((name) => EVENT_TRIGGERS[name].includes(position)))}.`}`, word);
+			report("UNKNOWN_SUBTYPE", "There is no \"".concat(word.text, "\" event. ", guess ? "Did you mean ".concat(guess, "?") : "Use ".concat(oneOf(Object.keys(EVENT_TRIGGERS).filter((name) => EVENT_TRIGGERS[name].includes(position))), ".")), word);
 			return;
 		}
 		const allowed = EVENT_TRIGGERS[word.text];
 		if (!allowed.includes(position)) {
-			report("TRIGGER_NOT_ALLOWED", `BPMN does not draw ${withArticle(word.text)} trigger on ${withArticle(position)} event. It belongs on: ${allowed.join(", ")}.`, word);
+			report("TRIGGER_NOT_ALLOWED", "BPMN does not draw ".concat(withArticle(word.text), " trigger on ", withArticle(position), " event. It belongs on: ", allowed.join(", "), "."), word);
 			return;
 		}
 		return word.text;
 	}
-	/** `id@{ view: collapsed }`, the statement that folds a subgraph in Mermaid's flowcharts. True when the line was one. */
+	/** 'id@{ view: collapsed }', the statement that folds a subgraph in Mermaid's flowcharts. True when the line was one. */
 	function viewStatement(body, span) {
 		const found = VIEW.exec(body);
 		if (!found) return false;
@@ -3978,7 +3978,7 @@ function parseSource(source) {
 		const view = /^@\{\s*(["']?)view\1\s*:\s*(["']?)(collapsed|expanded)\2\s*\}$/.exec(data)?.[3];
 		if (!view || rest.trim() && !comment) {
 			paint("invalid", span);
-			report("INVALID_VIEW", `Write one of these on a line of its own: ${id}@{ view: collapsed } or ${id}@{ view: expanded }.`, span);
+			report("INVALID_VIEW", "Write one of these on a line of its own: ".concat(id, "@{ view: collapsed } or ", id, "@{ view: expanded }."), span);
 			return true;
 		}
 		paint("id", at);
@@ -3994,7 +3994,7 @@ function parseSource(source) {
 			end: at.end
 		});
 		spans.push({
-			id: `${id}@${line}`,
+			id: "".concat(id, "@", line),
 			type: "view",
 			start: span.start,
 			end
@@ -4007,13 +4007,13 @@ function parseSource(source) {
 		});
 		return true;
 	}
-	/** `click id href "address" "what is there" _blank`, as in Mermaid's flowcharts. `click --> x` is a flow. */
+	/** 'click id href "address" "what is there" _blank', as in Mermaid's flowcharts. 'click --> x' is a flow. */
 	function clickStatement(body, span) {
 		const lead = /^click(?:\s+|$)/.exec(body);
 		if (!lead || OPERATORS.some(([pattern]) => at(pattern, body, lead[0].length)) || at(LABELED_FLOW, body, lead[0].length)) return false;
 		const marks = [];
 		let i = lead[0].length;
-		/** Goes on behind `length` characters and the spaces after them, and says where they were. */
+		/** Goes on behind 'length' characters and the spaces after them, and says where they were. */
 		const take = (length, kind) => {
 			const piece = {
 				text: body.slice(i, i + length),
@@ -4041,11 +4041,11 @@ function parseSource(source) {
 		const address = id && quoted();
 		const said = address && QUOTES[body[i]];
 		const tip = said ? quoted() : void 0;
-		const target = address && LINK_TARGETS.find((name) => at(new RegExp(`${name}(?=\\s|%%|$)`, "y"), body, i));
+		const target = address && LINK_TARGETS.find((name) => at(new RegExp("".concat(name, "(?=\\s|%%|$)"), "y"), body, i));
 		if (target) take(target.length, "keyword");
 		if (!address || said && !tip || i < body.length && !body.startsWith("%%", i)) {
 			paint("invalid", span);
-			report("INVALID_LINK", `Write the address and what is there in double quotes, on a line of its own: click ${id?.text ?? "t1"} href "stories.md#${id?.text ?? "t1"}" "Why this step".`, span);
+			report("INVALID_LINK", "Write the address and what is there in double quotes, on a line of its own: click ".concat(id?.text ?? "t1", " href \"stories.md#", id?.text ?? "t1", "\" \"Why this step\"."), span);
 			return true;
 		}
 		tokens.push({
@@ -4065,7 +4065,7 @@ function parseSource(source) {
 			end: id.end
 		});
 		spans.push({
-			id: `${id.text}@${line}`,
+			id: "".concat(id.text, "@", line),
 			type: "click",
 			start: span.start,
 			end: marks[marks.length - 1].end
@@ -4092,16 +4092,16 @@ function parseSource(source) {
 		const first = items[0];
 		const second = items[1];
 		if (first.type === "word" && /^[[({]/.test(second?.text ?? "")) {
-			report("UNKNOWN_STATEMENT", `Declare the element with a keyword and a quoted label, for example: task ${first.text} "Label".`, span);
+			report("UNKNOWN_STATEMENT", "Declare the element with a keyword and a quoted label, for example: task ".concat(first.text, " \"Label\"."), span);
 			return;
 		}
 		if (first.type === "word" && second?.type === "junk" && items[2]) {
-			report("INVALID_FLOW", `"${second.text}" is not a flow operator. Use --> for sequence, ==> for default, ~~> for message or --- for association.`, second);
+			report("INVALID_FLOW", "\"".concat(second.text, "\" is not a flow operator. Use --> for sequence, ==> for default, ~~> for message or --- for association."), second);
 			return;
 		}
 		const lower = first.text.toLowerCase();
 		const guess = lookup(lower) ? lower : HINTS[lower] ?? closest(first.text, [...Object.keys(KEYWORDS), "click"]);
-		report("UNKNOWN_STATEMENT", first.type === "word" ? `"${first.text}" is not a process-map keyword.${guess ? ` Did you mean ${guess}?` : ""}` : `This line is not a process-map statement: ${span.text}`, first.type === "word" ? first : span);
+		report("UNKNOWN_STATEMENT", first.type === "word" ? "\"".concat(first.text, "\" is not a process-map keyword.", guess ? " Did you mean ".concat(guess, "?") : "") : "This line is not a process-map statement: ".concat(span.text), first.type === "word" ? first : span);
 	}
 	let skipTo;
 	let frontTitle = "";
@@ -4193,7 +4193,7 @@ function parseSource(source) {
 					start: span.start,
 					end: span.start + 9
 				}, "warning");
-				if (header[2] && header[2] !== "LR") report("DIRECTION_IGNORED", `Only left to right is drawn. ${header[2]} is ignored.`, span, "warning");
+				if (header[2] && header[2] !== "LR") report("DIRECTION_IGNORED", "Only left to right is drawn. ".concat(header[2], " is ignored."), span, "warning");
 				continue;
 			}
 			headerMissing = true;
@@ -4236,7 +4236,7 @@ function parseSource(source) {
 			}
 			db.setAccDescription(decode(block[1].slice(0, end).trim()));
 			const rest = block[1].slice(end + 1).trim();
-			if (rest && !rest.startsWith("%%")) report("UNEXPECTED_TEXT", `Unexpected text after this statement: ${rest}`, {
+			if (rest && !rest.startsWith("%%")) report("UNEXPECTED_TEXT", "Unexpected text after this statement: ".concat(rest), {
 				start: span.end - rest.length,
 				end: span.end
 			});
@@ -4313,7 +4313,7 @@ function parseSource(source) {
 		if (!headerMissing || line > 1) unknown(items, span);
 	}
 	if (frontTitle) db.setDiagramTitle(frontTitle);
-	for (const context of stack) if (context.braces) report("UNCLOSED_BLOCK", `This ${context.word} is never closed. Add } on its own line after its last element.`, context.open, "error", context.line);
+	for (const context of stack) if (context.braces) report("UNCLOSED_BLOCK", "This ".concat(context.word, " is never closed. Add } on its own line after its last element."), context.open, "error", context.line);
 	if (description) report("UNCLOSED_BLOCK", "accDescr { is never closed. Add } after the description.", {
 		start: description.start,
 		end: description.start + 8
@@ -4335,7 +4335,7 @@ function parseSource(source) {
 			if (node.groupId !== target.groupId) node.groupId = target.groupId;
 			continue;
 		}
-		report("BOUNDARY_WITHOUT_HOST", host ? `"${host.text}" is not a task, subprocess or call. A boundary event attaches to an activity.` : `A boundary event needs an activity to sit on: boundary:timer ${node.id} on t1 "2 days".`, host ?? where, "error", on);
+		report("BOUNDARY_WITHOUT_HOST", host ? "\"".concat(host.text, "\" is not a task, subprocess or call. A boundary event attaches to an activity.") : "A boundary event needs an activity to sit on: boundary:timer ".concat(node.id, " on t1 \"2 days\"."), host ?? where, "error", on);
 		node.attachedTo = void 0;
 	}
 	for (const { id, at, line: on } of groupLines) if (!db.getNodes().some((node) => node.groupId === id)) report("EMPTY_GROUP", "This group has no elements, so nothing is drawn for it.", at, "warning", on);
@@ -4346,10 +4346,10 @@ function parseSource(source) {
 	for (const { id, view, at, line: on } of viewLines) {
 		const node = activities.get(id);
 		if (node?.expanded) db.setView(id, view);
-		else if (node && isActivity(node)) report("NOTHING_TO_FOLD", `"${id}" has no contents, so there is nothing to ${view === "collapsed" ? "fold" : "open"}. Only a subprocess or call with a { } block has.`, at, "warning", on);
+		else if (node && isActivity(node)) report("NOTHING_TO_FOLD", "\"".concat(id, "\" has no contents, so there is nothing to ", view === "collapsed" ? "fold" : "open", ". Only a subprocess or call with a { } block has."), at, "warning", on);
 		else {
 			const guess = closest(id, db.getNodes().filter((entry) => entry.expanded).map((entry) => entry.id));
-			report("INVALID_VIEW", `"${id}" is not the id of a subprocess or call.${guess ? ` Did you mean ${guess}?` : ""}`, at, "error", on);
+			report("INVALID_VIEW", "\"".concat(id, "\" is not the id of a subprocess or call.", guess ? " Did you mean ".concat(guess, "?") : ""), at, "error", on);
 		}
 	}
 	const linked = /* @__PURE__ */ new Map();
@@ -4357,11 +4357,11 @@ function parseSource(source) {
 		const node = activities.get(id);
 		if (!node || !isStep(node)) {
 			const guess = closest(id, db.getNodes().filter(isStep).map((entry) => entry.id));
-			report("INVALID_LINK", `"${id}" is not the id of an event, an activity or a gateway, so it cannot have a link.${!node && guess ? ` Did you mean ${guess}?` : ""}`, at, "error", on);
+			report("INVALID_LINK", "\"".concat(id, "\" is not the id of an event, an activity or a gateway, so it cannot have a link.", !node && guess ? " Did you mean ".concat(guess, "?") : ""), at, "error", on);
 			continue;
 		}
 		const first = linked.get(id);
-		if (first !== void 0) report("REPEATED_LINE", `This replaces the link of ${id} on line ${first}.`, at, "warning", on);
+		if (first !== void 0) report("REPEATED_LINE", "This replaces the link of ".concat(id, " on line ", first, "."), at, "warning", on);
 		linked.set(id, on);
 		if (link) node.link = link;
 		else delete node.link;
@@ -4380,7 +4380,7 @@ function taskType(word) {
 	const name = TASK_ALIASES[word.toLowerCase()] ?? word;
 	return TASK_TYPES.includes(name) ? name : void 0;
 }
-// app/src/lib/bpmn-validate.ts
+// src/lib/bpmn-validate.ts
 /** Codes that are advice on style. The diagram is correct BPMN without following them. */
 var STYLE_ADVICE = /* @__PURE__ */ new Set(["ORPHAN_NODE", "UNBALANCED_GATEWAY"]);
 /** The flow kinds that form the primary process sequence. Message flows cross
@@ -4408,7 +4408,7 @@ var ruleUndefinedNodeRef = (db) => {
 			if (known(id)) continue;
 			errors.push({
 				code: "UNDEFINED_NODE_REF",
-				message: `Flow references undefined ${role} node "${id}". Check that every node ID in a flow line is declared before use.`,
+				message: "Flow references undefined ".concat(role, " node \"", id, "\". Check that every node ID in a flow line is declared before use."),
 				flowId: flow.id,
 				missingId: id,
 				line: flow.sourceLine
@@ -4433,7 +4433,7 @@ var ruleOrphanNode = (db) => {
 	const connected = new Set(db.getFlows().flatMap((f) => [f.source, f.target]));
 	return db.getNodes().filter((n) => n.kind !== "note" && n.attachedTo === void 0 && !connected.has(n.id)).map((n) => ({
 		code: "ORPHAN_NODE",
-		message: `Node "${n.label || n.id}" (${n.kind}) has no incoming or outgoing flows and is disconnected from the process. Connect it to the flow or remove it.`,
+		message: "Node \"".concat(n.label || n.id, "\" (", n.kind, ") has no incoming or outgoing flows and is disconnected from the process. Connect it to the flow or remove it."),
 		nodeId: n.id,
 		line: n.sourceLine
 	}));
@@ -4457,10 +4457,10 @@ var ruleCrossPoolSequenceFlow = (db) => {
 		const src = nodeById.get(flow.source);
 		const tgt = nodeById.get(flow.target);
 		if (!src || !tgt || src.poolId === tgt.poolId) continue;
-		const place = ({ poolId }) => poolId === void 0 ? "outside every pool" : `pool "${poolId}"`;
+		const place = ({ poolId }) => poolId === void 0 ? "outside every pool" : "pool \"".concat(poolId, "\"");
 		errors.push({
 			code: "CROSS_POOL_SEQUENCE_FLOW",
-			message: `Sequence flow from "${src.label || src.id}" (${place(src)}) to "${tgt.label || tgt.id}" (${place(tgt)}) crosses pool boundaries. Use a message flow (~~>) for cross-pool communication.`,
+			message: "Sequence flow from \"".concat(src.label || src.id, "\" (", place(src), ") to \"", tgt.label || tgt.id, "\" (", place(tgt), ") crosses pool boundaries. Use a message flow (~~>) for cross-pool communication."),
 			flowId: flow.id,
 			line: flow.sourceLine
 		});
@@ -4489,7 +4489,7 @@ var ruleUnbalancedGateway = (db) => {
 		const outCount = processFlows.filter((f) => f.source === node.id).length;
 		if (inCount > 1 && outCount > 1) errors.push({
 			code: "UNBALANCED_GATEWAY",
-			message: `Gateway "${node.label || node.id}" has ${inCount} incoming and ${outCount} outgoing flows, acting as both a join and a split. Separate this into a join gateway followed by a distinct split gateway.`,
+			message: "Gateway \"".concat(node.label || node.id, "\" has ", inCount, " incoming and ", outCount, " outgoing flows, acting as both a join and a split. Separate this into a join gateway followed by a distinct split gateway."),
 			nodeId: node.id,
 			line: node.sourceLine
 		});
@@ -4509,7 +4509,7 @@ function carriesMessage({ position, throwing, subtype }, way) {
 * Where BPMN allows connectors to start and end.
 *
 * Each of these draws, but a BPMN reader or tool would reject it, so the author
-* should know. Section numbers refer to the OMG specification in `standards/`.
+* should know. Section numbers refer to the OMG specification in 'standards/'.
 */
 var ruleConnections = (db) => {
 	const byId = new Map(db.getNodes().map((n) => [n.id, n]));
@@ -4526,27 +4526,27 @@ var ruleConnections = (db) => {
 		});
 		const artifact = [src, tgt].find((n) => n && ARTIFACTS.has(n.kind));
 		if (artifact && flow.kind !== "association") {
-			add("FLOW_ON_ARTIFACT", artifact.kind === "note" ? `Note "${name(artifact.id)}" is not a step of the process. Connect it with ---.` : `Data "${name(artifact.id)}" is not a step of the process. Connect it with ..> in the direction it moves.`);
+			add("FLOW_ON_ARTIFACT", artifact.kind === "note" ? "Note \"".concat(name(artifact.id), "\" is not a step of the process. Connect it with ---.") : "Data \"".concat(name(artifact.id), "\" is not a step of the process. Connect it with ..> in the direction it moves."));
 			continue;
 		}
 		if (flow.kind === "message") {
 			const from = src ? src.poolId : flow.source;
-			if (from === (tgt ? tgt.poolId : flow.target)) add("MESSAGE_FLOW_SAME_POOL", `Message flow from "${name(flow.source)}" to "${name(flow.target)}" stays inside one ${from === void 0 ? "process. A message goes from one pool to another" : "pool"}. Use a sequence flow (-->) within a participant.`);
+			if (from === (tgt ? tgt.poolId : flow.target)) add("MESSAGE_FLOW_SAME_POOL", "Message flow from \"".concat(name(flow.source), "\" to \"", name(flow.target), "\" stays inside one ", from === void 0 ? "process. A message goes from one pool to another" : "pool", ". Use a sequence flow (-->) within a participant."));
 			const gateway = [src, tgt].find((n) => n?.kind === "gateway");
-			if (gateway) add("MESSAGE_FLOW_ON_GATEWAY", `Message flows cannot connect to gateway "${name(gateway.id)}". Send or receive the message with a task or an event.`);
-			if (src?.kind === "event" && !carriesMessage(src, "out")) add("MESSAGE_FLOW_ON_EVENT", `Event "${name(flow.source)}" cannot send a message. Only throw:message and end:message can.`);
-			if (tgt?.kind === "event" && !carriesMessage(tgt, "in")) add("MESSAGE_FLOW_ON_EVENT", `Event "${name(flow.target)}" cannot receive a message. Only start:message, intermediate:message and boundary:message can.`);
+			if (gateway) add("MESSAGE_FLOW_ON_GATEWAY", "Message flows cannot connect to gateway \"".concat(name(gateway.id), "\". Send or receive the message with a task or an event."));
+			if (src?.kind === "event" && !carriesMessage(src, "out")) add("MESSAGE_FLOW_ON_EVENT", "Event \"".concat(name(flow.source), "\" cannot send a message. Only throw:message and end:message can."));
+			if (tgt?.kind === "event" && !carriesMessage(tgt, "in")) add("MESSAGE_FLOW_ON_EVENT", "Event \"".concat(name(flow.target), "\" cannot receive a message. Only start:message, intermediate:message and boundary:message can."));
 			continue;
 		}
 		if (!SEQUENCE_KINDS.has(flow.kind) || !src || !tgt) continue;
 		if (src.parentId !== tgt.parentId) {
 			const border = byId.get(src.parentId ?? tgt.parentId)?.kind === "call" ? "call" : "sub-process";
-			add("FLOW_CROSSES_SUBPROCESS", `Sequence flow from "${name(flow.source)}" to "${name(flow.target)}" crosses a ${border} border. Connect the ${border} itself.`);
+			add("FLOW_CROSSES_SUBPROCESS", "Sequence flow from \"".concat(name(flow.source), "\" to \"", name(flow.target), "\" crosses a ", border, " border. Connect the ", border, " itself."));
 		}
 		const handler = [src, tgt].find((n) => n.compensation);
-		if (handler) add("COMPENSATION_IN_FLOW", `"${name(handler.id)}" undoes another activity, so it stands outside the flow. Lead to it from a boundary:compensation event with ..>.`);
-		if (tgt.kind === "event" && (tgt.position === "start" || tgt.attachedTo !== void 0)) add("START_EVENT_INFLOW", `${tgt.position === "start" ? "Start" : "Boundary"} event "${name(flow.target)}" has an incoming sequence flow. Nothing can flow into it.`);
-		if (src.kind === "event" && src.position === "end") add("END_EVENT_OUTFLOW", `End event "${name(flow.source)}" has an outgoing sequence flow. Use an intermediate event if the process continues.`);
+		if (handler) add("COMPENSATION_IN_FLOW", "\"".concat(name(handler.id), "\" undoes another activity, so it stands outside the flow. Lead to it from a boundary:compensation event with ..>."));
+		if (tgt.kind === "event" && (tgt.position === "start" || tgt.attachedTo !== void 0)) add("START_EVENT_INFLOW", "".concat(tgt.position === "start" ? "Start" : "Boundary", " event \"", name(flow.target), "\" has an incoming sequence flow. Nothing can flow into it."));
+		if (src.kind === "event" && src.position === "end") add("END_EVENT_OUTFLOW", "End event \"".concat(name(flow.source), "\" has an outgoing sequence flow. Use an intermediate event if the process continues."));
 	}
 	return errors;
 };
@@ -4562,14 +4562,14 @@ var ruleWaiting = (db) => {
 			const wrong = !node.subtype ? "needs a trigger, such as boundary:timer. Without one nothing sets it off." : node.subtype === "cancel" && host?.kind !== "subprocess" ? "can only sit on a sub-process." : node.subtype === "compensation" && out.some((f) => SEQUENCE_KINDS.has(f.kind)) ? "leads to its handler with ---, not with a sequence flow." : void 0;
 			if (wrong) return [{
 				code: "BOUNDARY_EVENT_MISUSED",
-				message: `${node.subtype ? `The ${node.subtype} boundary event` : "Boundary event"} "${name}" ${wrong}`,
+				message: "".concat(node.subtype ? "The ".concat(node.subtype, " boundary event") : "Boundary event", " \"", name, "\" ", wrong),
 				nodeId: node.id,
 				line: node.sourceLine
 			}];
 		}
 		if (node.attachedTo !== void 0 && node.subtype !== "compensation" && out.length === 0) return [{
 			code: "BOUNDARY_EVENT_NO_OUTFLOW",
-			message: `Nothing follows boundary event "${name}". Add the flow for what happens then.`,
+			message: "Nothing follows boundary event \"".concat(name, "\". Add the flow for what happens then."),
 			nodeId: node.id,
 			line: node.sourceLine
 		}];
@@ -4579,7 +4579,7 @@ var ruleWaiting = (db) => {
 			if (!target || target.kind === "event" && target.position === "intermediate" && !target.throwing || target.kind === "task" && target.subtype === "receive") return [];
 			return [{
 				code: "EVENT_GATEWAY_TARGET",
-				message: `Event-based gateway "${name}" waits for an event, and "${target.label || target.id}" is not one. Put an intermediate event or a task:receive between them.`,
+				message: "Event-based gateway \"".concat(name, "\" waits for an event, and \"", target.label || target.id, "\" is not one. Put an intermediate event or a task:receive between them."),
 				flowId: flow.id,
 				line: flow.sourceLine
 			}];
@@ -4601,19 +4601,19 @@ var ruleDefaultFlow = (db) => {
 		if (source.kind === "event" || source.kind === "gateway" && (source.subtype === "and" || source.subtype === "event")) return [{
 			...at,
 			code: "DEFAULT_FLOW_NOT_ALLOWED",
-			message: `"${name}" cannot have a default flow, because it does not choose a path by condition. Use -->.`
+			message: "\"".concat(name, "\" cannot have a default flow, because it does not choose a path by condition. Use -->.")
 		}];
 		const first = flows.find((other) => other.kind === "default" && other.source === flow.source);
 		if (first !== flow) return [{
 			...at,
 			code: "DEFAULT_FLOW_TWICE",
-			message: `"${name}" already has a default flow, to "${byId.get(first.target)?.label || first.target}". Keep ==> on one of them, and write the others as --> with a label.`
+			message: "\"".concat(name, "\" already has a default flow, to \"", byId.get(first.target)?.label || first.target, "\". Keep ==> on one of them, and write the others as --> with a label.")
 		}];
 		if (flows.some((other) => other !== flow && other.source === flow.source)) return [];
 		return [{
 			...at,
 			code: "DEFAULT_FLOW_ALONE",
-			message: `The default flow is the only way out of "${name}", so there is nothing to choose. Use --> or add the other paths.`
+			message: "The default flow is the only way out of \"".concat(name, "\", so there is nothing to choose. Use --> or add the other paths.")
 		}];
 	});
 };
@@ -4671,7 +4671,7 @@ var ruleJoinAfterChoice = (db) => {
 		if (!choice) return [];
 		return [{
 			code: "JOIN_NEVER_COMPLETES",
-			message: `Gateway "${join.label || join.id}" waits for every path into it, but "${choice.node.label || choice.node.id}" takes only one of them, so it waits forever. Join the paths with xor.`,
+			message: "Gateway \"".concat(join.label || join.id, "\" waits for every path into it, but \"", choice.node.label || choice.node.id, "\" takes only one of them, so it waits forever. Join the paths with xor."),
 			nodeId: join.id,
 			line: join.sourceLine
 		}];
@@ -4688,12 +4688,12 @@ var RULES = [
 	ruleJoinAfterChoice
 ];
 /**
-* Run all semantic validation rules against `db` and return combined errors.
+* Run all semantic validation rules against 'db' and return combined errors.
 *
-* Call after a successful `parse()`. If the parse threw, skip this — parse
+* Call after a successful 'parse()'. If the parse threw, skip this — parse
 * errors already surface in the Playground error panel and the db is incomplete.
 *
-* @returns An array of `ValidationError` objects. Empty array when the diagram
+* @returns An array of 'ValidationError' objects. Empty array when the diagram
 *   is structurally valid. Never throws — a misbehaving rule is caught and
 *   skipped so one bad rule cannot crash the Playground.
 */
@@ -4704,11 +4704,11 @@ function validate(db) {
 	} catch {}
 	return errors;
 }
-// app/src/lib/exchange/xml.ts
+// src/lib/exchange/xml.ts
 var XmlError = class extends Error {
 	line;
 	constructor(message, line) {
-		super(`Line ${line}: ${message}`);
+		super("Line ".concat(line, ": ", message));
 		this.line = line;
 		this.name = "XmlError";
 	}
@@ -4736,12 +4736,12 @@ function decodeXml(bytes) {
 	try {
 		decoder = new TextDecoder(name, { fatal: true });
 	} catch {
-		throw new XmlError(`This file uses the encoding "${name}", which cannot be read here.`, 1);
+		throw new XmlError("This file uses the encoding \"".concat(name, "\", which cannot be read here."), 1);
 	}
 	try {
 		return decoder.decode(bytes);
 	} catch {
-		throw new XmlError(`This file says it is ${name}, but some of its bytes are not.`, 1);
+		throw new XmlError("This file says it is ".concat(name, ", but some of its bytes are not."), 1);
 	}
 }
 function parseXml(source) {
@@ -4758,7 +4758,7 @@ function parseXml(source) {
 	};
 	const until = (end, what) => {
 		const stop = text.indexOf(end, at);
-		if (stop < 0) fail(`${what} is never closed.`);
+		if (stop < 0) fail("".concat(what, " is never closed."));
 		const found = text.slice(at, stop);
 		at = stop + end.length;
 		return found;
@@ -4784,7 +4784,7 @@ function parseXml(source) {
 			if (inner !== void 0 && Object.hasOwn(NAMED, inner)) return NAMED[inner];
 			const number = inner === void 0 ? null : /^#(?:x([0-9a-f]{1,6})|(\d{1,7}))$/i.exec(inner);
 			const code = number ? parseInt(number[1] ?? number[2], number[1] ? 16 : 10) : -1;
-			if (!legal(code)) fail(`"${whole}" is not a character reference that XML allows.`, start + offset);
+			if (!legal(code)) fail("\"".concat(whole, "\" is not a character reference that XML allows."), start + offset);
 			return String.fromCodePoint(code);
 		});
 	};
@@ -4832,10 +4832,10 @@ function parseXml(source) {
 			at += 2;
 			const tag = name();
 			space();
-			if (text[at] !== ">") fail(`</${tag} is not closed.`);
+			if (text[at] !== ">") fail("</".concat(tag, " is not closed."));
 			at++;
 			const top = stack.pop();
-			if (!top || top.tag !== tag) fail(top ? `</${tag}> closes <${top.tag}>, which was opened on line ${top.element.line}.` : `</${tag}> closes nothing.`, start);
+			if (!top || top.tag !== tag) fail(top ? "</".concat(tag, "> closes <", top.tag, ">, which was opened on line ", top.element.line, ".") : "</".concat(tag, "> closes nothing."), start);
 			continue;
 		}
 		const start = at++;
@@ -4855,19 +4855,19 @@ function parseXml(source) {
 				at++;
 				break;
 			}
-			if (at >= text.length) fail(`<${tag} is never closed.`, start);
-			if (before === at) fail(`A space is missing in <${tag}>.`);
+			if (at >= text.length) fail("<".concat(tag, " is never closed."), start);
+			if (before === at) fail("A space is missing in <".concat(tag, ">."));
 			const key = name();
 			space();
-			if (text[at] !== "=") fail(`The attribute ${key} has no value.`);
+			if (text[at] !== "=") fail("The attribute ".concat(key, " has no value."));
 			at++;
 			space();
 			const quote = text[at];
-			if (quote !== "\"" && quote !== "'") fail(`The value of ${key} has no quotes.`);
+			if (quote !== "\"" && quote !== "'") fail("The value of ".concat(key, " has no quotes."));
 			const from = ++at;
-			const raw = until(quote, `The value of ${key}`);
-			if (raw.includes("<")) fail(`The value of ${key} holds a <.`, from);
-			if (written.has(key)) fail(`<${tag}> has two attributes ${key}.`, from);
+			const raw = until(quote, "The value of ".concat(key));
+			if (raw.includes("<")) fail("The value of ".concat(key, " holds a <."), from);
+			if (written.has(key)) fail("<".concat(tag, "> has two attributes ", key, "."), from);
 			written.set(key, entities(raw.replace(/\r\n|[\t\r\n]/g, " "), from));
 		}
 		if (++count > MAX_ELEMENTS) fail("This file has more elements than any process needs.", start);
@@ -4884,7 +4884,7 @@ function parseXml(source) {
 			const colon = full.indexOf(":");
 			if (colon < 0) return [attribute ? "" : scope.get(""), full];
 			const ns = scope.get(full.slice(0, colon));
-			if (ns === void 0) return fail(`The prefix of ${full} is never declared.`, start);
+			if (ns === void 0) return fail("The prefix of ".concat(full, " is never declared."), start);
 			return [ns, full.slice(colon + 1)];
 		};
 		const [ns, local] = resolve(tag, false);
@@ -4892,7 +4892,7 @@ function parseXml(source) {
 		for (const [key, value] of written) {
 			if (key === "xmlns" || key.startsWith("xmlns:")) continue;
 			const [space, own] = resolve(key, true);
-			attrs.set(space ? `{${space}}${own}` : own, value);
+			attrs.set(space ? "{".concat(space, "}", own) : own, value);
 		}
 		const element = {
 			ns,
@@ -4911,7 +4911,7 @@ function parseXml(source) {
 			scope
 		});
 	}
-	if (stack.length) fail(`<${stack[stack.length - 1].tag}> is never closed.`, text.length);
+	if (stack.length) fail("<".concat(stack[stack.length - 1].tag, "> is never closed."), text.length);
 	return root ?? fail("This file is empty.");
 }
 /** Elements of formatted text that start on a line of their own. */
@@ -4942,7 +4942,7 @@ function escapeXml(text) {
 	}
 	return out;
 }
-// app/src/lib/exchange/export.ts
+// src/lib/exchange/export.ts
 /**
 * export.ts
 *
@@ -4955,7 +4955,7 @@ function escapeXml(text) {
 var BpmnTextError = class extends Error {
 	problems;
 	constructor(problems) {
-		super(problems.map(({ line, message }) => `Line ${line}: ${message}`).join("\n"));
+		super(problems.map(({ line, message }) => "Line ".concat(line, ": ", message)).join("\n"));
 		this.problems = problems;
 	}
 };
@@ -5006,10 +5006,10 @@ var tag = (name, attrs = {}, children = [], text) => ({
 });
 function print({ name, attrs, children, text }, depth) {
 	const pad = "  ".repeat(depth);
-	const head = `${pad}<${name}${Object.entries(attrs).filter(([, value]) => value !== void 0).map(([key, value]) => ` ${key}="${escapeXml(String(value))}"`).join("")}`;
-	if (text !== void 0) return `${head}>${escapeXml(text).replace(/&#10;/g, "\n").replace(/&quot;/g, "\"")}</${name}>\n`;
-	if (!children.length) return `${head} />\n`;
-	return `${head}>\n${children.map((child) => print(child, depth + 1)).join("")}${pad}</${name}>\n`;
+	const head = "".concat(pad, "<", name, Object.entries(attrs).filter(([, value]) => value !== void 0).map(([key, value]) => " ".concat(key, "=\"", escapeXml(String(value)), "\"")).join(""));
+	if (text !== void 0) return "".concat(head, ">", escapeXml(text).replace(/&#10;/g, "\n").replace(/&quot;/g, "\""), "</", name, ">\n");
+	if (!children.length) return "".concat(head, " />\n");
+	return "".concat(head, ">\n", children.map((child) => print(child, depth + 1)).join(""), pad, "</", name, ">\n");
 }
 var named = (label) => {
 	return (label ?? "").replace(/\\n|<br\s*\/?>/gi, "\n").trim() || void 0;
@@ -5051,9 +5051,9 @@ function exportBpmn(source, options = {}) {
 	};
 	const taken = /* @__PURE__ */ new Set();
 	const unique = (wanted) => {
-		const base = /^[\p{L}_]/u.test(wanted) ? wanted.replace(/[^\p{L}\p{M}\p{N}_.-]/gu, "_") : `_${wanted.replace(/[^\p{L}\p{M}\p{N}_.-]/gu, "_")}`;
+		const base = /^[\p{L}_]/u.test(wanted) ? wanted.replace(/[^\p{L}\p{M}\p{N}_.-]/gu, "_") : "_".concat(wanted.replace(/[^\p{L}\p{M}\p{N}_.-]/gu, "_"));
 		let id = base;
-		for (let n = 2; taken.has(id); n++) id = `${base}_${n}`;
+		for (let n = 2; taken.has(id); n++) id = "".concat(base, "_", n);
 		taken.add(id);
 		return id;
 	};
@@ -5063,44 +5063,44 @@ function exportBpmn(source, options = {}) {
 	const idOf = /* @__PURE__ */ new Map();
 	const giveIds = (space, entries) => {
 		for (const known of [true, false]) for (const { key, id } of entries) {
-			const old = original(`${space}${id}`);
+			const old = original("".concat(space, id));
 			if (old !== void 0 === known) idOf.set(key, unique(old ?? id));
 		}
 	};
-	const laneKey = (lane) => `lane\0${lane.parentId === void 0 ? `pool ${lane.poolId}` : `in ${lane.parentId}`}\0${lane.id}`;
+	const laneKey = (lane) => "lane\u0000".concat(lane.parentId === void 0 ? "pool ".concat(lane.poolId) : "in ".concat(lane.parentId), "\u0000", lane.id);
 	giveIds("", nodes.map(({ id }) => ({
-		key: `node\0${id}`,
+		key: "node\u0000".concat(id),
 		id
 	})));
 	giveIds("", db.getGroups().map(({ id }) => ({
-		key: `group\0${id}`,
+		key: "group\u0000".concat(id),
 		id
 	})));
 	giveIds("pool ", db.getPools().filter((pool) => !pool.implicit).map(({ id }) => ({
-		key: `pool\0${id}`,
+		key: "pool\u0000".concat(id),
 		id
 	})));
 	giveIds("lane ", db.getLanes().map((lane) => ({
 		key: laneKey(lane),
 		id: lane.id
 	})));
-	const ref = (node) => idOf.get(`node\0${node.id}`);
-	const groupRef = (id) => idOf.get(`group\0${id}`);
+	const ref = (node) => idOf.get("node\u0000".concat(node.id));
+	const groupRef = (id) => idOf.get("group\u0000".concat(id));
 	const arrow = (flow) => flow.kind === "message" ? "~~>" : flow.kind === "default" ? "==>" : flow.kind === "association" ? flow.directed ? "..>" : "---" : "-->";
 	const seen = /* @__PURE__ */ new Map();
 	const flowIds = /* @__PURE__ */ new Map();
 	const unnamed = [];
 	for (const flow of db.getFlows()) {
-		const words = `flow ${flow.source} ${arrow(flow)} ${flow.target}`;
+		const words = "flow ".concat(flow.source, " ", arrow(flow), " ", flow.target);
 		const n = (seen.get(words) ?? 0) + 1;
 		seen.set(words, n);
-		const old = original(n === 1 ? words : `${words} #${n}`);
+		const old = original(n === 1 ? words : "".concat(words, " #", n));
 		if (old === void 0) unnamed.push(flow);
 		else flowIds.set(flow.id, unique(old));
 	}
-	unnamed.forEach((flow, place) => flowIds.set(flow.id, unique(`Flow_${place + 1}`)));
-	/** A process or sub-process: `in x` for a node with contents, `pool x`, or `` outside all pools. */
-	const scopeOf = (node) => node.parentId !== void 0 ? `in ${node.parentId}` : node.poolId !== void 0 && !db.getPools().find((pool) => pool.id === node.poolId)?.implicit ? `pool ${node.poolId}` : "";
+	unnamed.forEach((flow, place) => flowIds.set(flow.id, unique("Flow_".concat(place + 1))));
+	/** A process or sub-process: 'in x' for a node with contents, 'pool x', or '' outside all pools. */
+	const scopeOf = (node) => node.parentId !== void 0 ? "in ".concat(node.parentId) : node.poolId !== void 0 && !db.getPools().find((pool) => pool.id === node.poolId)?.implicit ? "pool ".concat(node.poolId) : "";
 	const outerScope = (scope) => scope.startsWith("in ") ? scopeOf(nodeById.get(scope.slice(3))) : void 0;
 	const trail = (scope) => scope === void 0 ? [] : [scope, ...trail(outerScope(scope))];
 	const shared = (flow) => {
@@ -5135,8 +5135,8 @@ function exportBpmn(source, options = {}) {
 		const [ins, outs] = [inputs.get(node.id) ?? [], outputs.get(node.id) ?? []];
 		if (!ins.length && !outs.length) return [];
 		const id = ref(node);
-		const input = ins.map(() => unique(`${id}_input`));
-		const output = outs.map(() => unique(`${id}_output`));
+		const input = ins.map(() => unique("".concat(id, "_input")));
+		const output = outs.map(() => unique("".concat(id, "_output")));
 		const dataInputs = input.map((item) => tag("dataInput", { id: item }));
 		const dataOutputs = output.map((item) => tag("dataOutput", { id: item }));
 		const inputSet = tag("inputSet", {}, input.map((item) => tag("dataInputRefs", {}, [], item)));
@@ -5164,7 +5164,7 @@ function exportBpmn(source, options = {}) {
 			outputSet
 		];
 	}
-	const categories = new Map(db.getGroups().map((group) => [group.id, unique(`${groupRef(group.id)}_value`)]));
+	const categories = new Map(db.getGroups().map((group) => [group.id, unique("".concat(groupRef(group.id), "_value"))]));
 	function flowNode(node) {
 		const id = ref(node);
 		const name = named(node.label);
@@ -5197,7 +5197,7 @@ function exportBpmn(source, options = {}) {
 			const several = node.subtype === "multiple" || node.subtype === "parallel-multiple";
 			if (several) note("several-triggers", "The text does not say which triggers these events have, and BPMN needs at least two. A message and a signal stand in for them.", node.id);
 			const definitions = (several ? ["message", "signal"] : node.subtype ? [node.subtype] : []).map((trigger) => tag(DEFINITIONS[trigger], {
-				id: unique(`${id}_${trigger}`),
+				id: unique("".concat(id, "_", trigger)),
 				name: trigger === "link" ? name ?? id : void 0
 			}, trigger === "conditional" ? [tag("condition", {}, [], name ?? "")] : []));
 			return [tag(eventTag(node), {
@@ -5228,12 +5228,12 @@ function exportBpmn(source, options = {}) {
 		}
 		if (node.kind === "subprocess") {
 			count("sub-process");
-			return [tag("subProcess", activity, [...body, ...node.expanded ? contents(`in ${node.id}`) : []])];
+			return [tag("subProcess", activity, [...body, ...node.expanded ? contents("in ".concat(node.id)) : []])];
 		}
 		count("call");
 		let target;
 		if (node.subtype) {
-			target = unique(`${id}_${node.subtype}`);
+			target = unique("".concat(id, "_", node.subtype));
 			roots.push(tag(GLOBALS[node.subtype], {
 				id: target,
 				name
@@ -5244,7 +5244,7 @@ function exportBpmn(source, options = {}) {
 				id: target,
 				name,
 				isExecutable: false
-			}, contents(`in ${node.id}`, true)));
+			}, contents("in ".concat(node.id), true)));
 		}
 		return [tag("callActivity", {
 			...activity,
@@ -5262,7 +5262,7 @@ function exportBpmn(source, options = {}) {
 		const mark = state !== void 0 && tag("dataState", { name: state });
 		count("data");
 		if (node.kind === "store") {
-			const store = unique(`${id}_store`);
+			const store = unique("".concat(id, "_store"));
 			roots.push(tag("dataStore", {
 				id: store,
 				name: plain
@@ -5273,7 +5273,7 @@ function exportBpmn(source, options = {}) {
 				dataStoreRef: store
 			}, [group, mark])];
 		}
-		const object = unique(`${id}_object`);
+		const object = unique("".concat(id, "_object"));
 		return [tag("dataObject", {
 			id: object,
 			name: plain,
@@ -5331,7 +5331,7 @@ function exportBpmn(source, options = {}) {
 	};
 	function contents(scope, isProcess = false) {
 		const members = nodes.filter((node) => scopeOf(node) === scope);
-		const lanes = db.getLanes().filter((lane) => (lane.parentId !== void 0 ? `in ${lane.parentId}` : db.getPools().find((pool) => pool.id === lane.poolId)?.implicit ? "" : `pool ${lane.poolId}`) === scope);
+		const lanes = db.getLanes().filter((lane) => (lane.parentId !== void 0 ? "in ".concat(lane.parentId) : db.getPools().find((pool) => pool.id === lane.poolId)?.implicit ? "" : "pool ".concat(lane.poolId)) === scope);
 		const parent = scope.startsWith("in ") ? scope.slice(3) : void 0;
 		lanes.forEach(() => count("lane"));
 		return [
@@ -5361,15 +5361,15 @@ function exportBpmn(source, options = {}) {
 	const collaborates = pools.length > 0 || messages.length > 0;
 	const collaborationId = collaborates ? unique("Collaboration_1") : void 0;
 	const processIds = /* @__PURE__ */ new Map();
-	const calledIds = new Map(nodes.filter((node) => node.kind === "call" && node.expanded).map((node) => [node.id, unique(`${ref(node)}_process`)]));
+	const calledIds = new Map(nodes.filter((node) => node.kind === "call" && node.expanded).map((node) => [node.id, unique("".concat(ref(node), "_process"))]));
 	const title = named(db.getDiagramTitle()) ?? named(db.getAccTitle());
 	const description = named(db.getAccDescription());
 	const about = description ? [tag("documentation", {}, [], description)] : [];
 	const processes = [];
 	for (const pool of pools) {
-		const scope = `pool ${pool.id}`;
+		const scope = "pool ".concat(pool.id);
 		if (!nodes.some((node) => scopeOf(node) === scope) && !db.getLanes().some((lane) => lane.poolId === pool.id)) continue;
-		const id = unique(`Process_${idOf.get(`pool\0${pool.id}`)}`);
+		const id = unique("Process_".concat(idOf.get("pool\u0000".concat(pool.id))));
 		processIds.set(pool.id, id);
 		processes.push(tag("process", {
 			id,
@@ -5389,7 +5389,7 @@ function exportBpmn(source, options = {}) {
 	}
 	const endRef = (id) => {
 		const node = nodeById.get(id);
-		return node ? ref(node) : idOf.get(`pool\0${id}`);
+		return node ? ref(node) : idOf.get("pool\u0000".concat(id));
 	};
 	const collaboration = collaborates && tag("collaboration", {
 		id: collaborationId,
@@ -5403,7 +5403,7 @@ function exportBpmn(source, options = {}) {
 		...pools.map((pool) => {
 			count("pool");
 			return tag("participant", {
-				id: idOf.get(`pool\0${pool.id}`),
+				id: idOf.get("pool\u0000".concat(pool.id)),
 				name: named(pool.label),
 				processRef: processIds.get(pool.id)
 			});
@@ -5442,17 +5442,17 @@ function exportBpmn(source, options = {}) {
 			height: round(height)
 		});
 		const shape = (id, box, attrs = {}, label) => tag("bpmndi:BPMNShape", {
-			id: unique(`${id}_di`),
+			id: unique("".concat(id, "_di")),
 			bpmnElement: id,
 			...attrs
 		}, [box, label]);
 		const items = [];
 		for (const pool of layout.pools) {
 			if (page.getPools().find(({ id }) => id === pool.id)?.implicit || pool.id === focus) continue;
-			items.push(shape(idOf.get(`pool\0${pool.id}`), bounds(pool.x, pool.y, pool.width, pool.height), { isHorizontal: true }));
+			items.push(shape(idOf.get("pool\u0000".concat(pool.id)), bounds(pool.x, pool.y, pool.width, pool.height), { isHorizontal: true }));
 		}
 		const laneShapes = (parent) => layout.lanes.filter((lane) => lane.parentId === parent).map((lane) => {
-			const key = focus !== void 0 && lane.poolId === focus && lane.parentId === void 0 ? `lane\0in ${focus}\0${lane.id}` : `lane\0${lane.parentId === void 0 ? `pool ${lane.poolId}` : `in ${lane.parentId}`}\0${lane.id}`;
+			const key = focus !== void 0 && lane.poolId === focus && lane.parentId === void 0 ? "lane\u0000in ".concat(focus, "\u0000", lane.id) : "lane\u0000".concat(lane.parentId === void 0 ? "pool ".concat(lane.poolId) : "in ".concat(lane.parentId), "\u0000", lane.id);
 			return shape(idOf.get(key), bounds(lane.x, lane.y, lane.width, lane.height), { isHorizontal: true });
 		});
 		items.push(...laneShapes(void 0));
@@ -5472,7 +5472,7 @@ function exportBpmn(source, options = {}) {
 		for (const edge of layout.edges) {
 			const id = flowIds.get(edge.id);
 			items.push(tag("bpmndi:BPMNEdge", {
-				id: unique(`${id}_di`),
+				id: unique("".concat(id, "_di")),
 				bpmnElement: id
 			}, [...edge.points.map(({ x, y }) => tag("di:waypoint", {
 				x: round(x),
@@ -5480,7 +5480,7 @@ function exportBpmn(source, options = {}) {
 			})), outside(edge.label)]));
 		}
 		return tag("bpmndi:BPMNPlane", {
-			id: unique(`${element}_plane`),
+			id: unique("".concat(element, "_plane")),
 			bpmnElement: element
 		}, items);
 	}
@@ -5496,7 +5496,7 @@ function exportBpmn(source, options = {}) {
 	for (const { id, link } of db.getNodes()) if (link) note("links", "BPMN has no standard place for the link of a step, so these are left out.", id);
 	if (tokens.some((token) => token.kind === "comment" && !/^%%\s*(\{|$)/.test(source.slice(token.start, token.end)))) note("comments", "Comments in the text have no place in a BPMN file and are left out.", "%%");
 	return {
-		xml: `<?xml version="1.0" encoding="UTF-8"?>\n${print(tag("definitions", {
+		xml: "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n".concat(print(tag("definitions", {
 			xmlns: "http://www.omg.org/spec/BPMN/20100524/MODEL",
 			"xmlns:bpmndi": "http://www.omg.org/spec/BPMN/20100524/DI",
 			"xmlns:dc": "http://www.omg.org/spec/DD/20100524/DC",
@@ -5511,7 +5511,7 @@ function exportBpmn(source, options = {}) {
 			...called,
 			...roots,
 			...diagrams
-		]), 0)}`,
+		]), 0)),
 		report: {
 			written: Object.fromEntries(Object.entries(written).sort(([a], [b]) => a.localeCompare(b))),
 			notes: [...notes.values()],
@@ -5527,7 +5527,7 @@ function exportBpmn(source, options = {}) {
 		}
 	};
 }
-// app/src/lib/bpmn-analyze.ts
+// src/lib/bpmn-analyze.ts
 /**
 * bpmn-analyze.ts
 *
@@ -5556,7 +5556,7 @@ function analyze(source, bodyStart) {
 	const spanOf = new Map(spans.map((span) => [span.id, span]));
 	for (const symbol of symbols) if (symbol.role === "ref" && !nodes.has(symbol.name) && pools.has(symbol.name)) symbol.kind = "pool";
 	/** What to do about a flow that names a pool, lane or group. */
-	const blockNamed = (id) => pools.has(id) ? `"${id}" is a pool. Connect an element inside it, or send the pool a message with ~~>.` : db.getLanes().some((lane) => lane.id === id) ? `"${id}" is a lane. Connect an element inside it.` : db.getGroups().some((group) => group.id === id) ? `"${id}" is a group, which has no effect on the flow. Connect an element inside it.` : void 0;
+	const blockNamed = (id) => pools.has(id) ? "\"".concat(id, "\" is a pool. Connect an element inside it, or send the pool a message with ~~>.") : db.getLanes().some((lane) => lane.id === id) ? "\"".concat(id, "\" is a lane. Connect an element inside it.") : db.getGroups().some((group) => group.id === id) ? "\"".concat(id, "\" is a group, which has no effect on the flow. Connect an element inside it.") : void 0;
 	if (!diagnostics.some((entry) => entry.severity === "error")) for (const problem of validate(db)) {
 		const span = spanOf.get(problem.flowId ?? problem.nodeId ?? "");
 		if (STYLE_ADVICE.has(problem.code)) continue;
@@ -5567,7 +5567,7 @@ function analyze(source, bodyStart) {
 		diagnostics.push({
 			severity: missing !== void 0 ? "error" : "warning",
 			code: problem.code,
-			message: block ?? (guess ? `${problem.message} Did you mean ${guess}?` : problem.message),
+			message: block ?? (guess ? "".concat(problem.message, " Did you mean ", guess, "?") : problem.message),
 			range: reference ? {
 				start: reference.start,
 				end: reference.end
@@ -5578,7 +5578,7 @@ function analyze(source, bodyStart) {
 		});
 	}
 	const children = spans.map(({ id, type, start, end }) => ({
-		id: `${type}:${id}`,
+		id: "".concat(type, ":", id),
 		type,
 		range: {
 			start,
@@ -5608,7 +5608,7 @@ function analyze(source, bodyStart) {
 		}
 	};
 }
-// app/src/lib/exchange/import.ts
+// src/lib/exchange/import.ts
 /**
 * import.ts
 *
@@ -5804,11 +5804,11 @@ var mostly = (outer, inner) => {
 var area = ({ width, height }) => width * height;
 /** A label as a quoted string of the language, on one line, that reads back as the same text. */
 function quote(text) {
-	return `"${text.replace(/\r\n?/g, "\n").trim().replace(/[\u0000-\u0009\u000b-\u001f\u2028\u2029]+/g, " ").replace(/[#&](?=(?:quot|amp|lt|gt|apos|\d{1,6});)/g, (char) => `#${char.charCodeAt(0)};`).replace(/"/g, "#quot;").replace(/%(?=[%{])|(?<=\})%/g, "#37;").replace(/\\(?=["']|$)/g, "#92;").replace(/[ \t]*\n[ \t]*/g, "\\n")}"`;
+	return "\"".concat(text.replace(/\r\n?/g, "\n").trim().replace(/[\u0000-\u0009\u000b-\u001f\u2028\u2029]+/g, " ").replace(/[#&](?=(?:quot|amp|lt|gt|apos|\d{1,6});)/g, (char) => "#".concat(char.charCodeAt(0), ";")).replace(/"/g, "#quot;").replace(/%(?=[%{])|(?<=\})%/g, "#37;").replace(/\\(?=["']|$)/g, "#92;").replace(/[ \t]*\n[ \t]*/g, "\\n"), "\"");
 }
 /** Ids that a program made: a GUID, a time stamp, or the random ending that bpmn.io gives. */
 var GENERATED_ID = /[0-9a-f]{8}-?[0-9a-f]{4}|\d{5,}|[0-9A-F]{8,}|_(?=[a-z]*\d)[0-9a-z]{7}$/i;
-var WORD = new RegExp(`^${WORD_PATTERN}$`, "u");
+var WORD = new RegExp("^".concat(WORD_PATTERN, "$"), "u");
 /** Words that would read as something else where an id stands. */
 var RESERVED = /* @__PURE__ */ new Set([
 	"on",
@@ -5823,7 +5823,7 @@ var RESERVED = /* @__PURE__ */ new Set([
 ]);
 function importBpmn(source, options = {}) {
 	const root = parseXml(source);
-	if (root.name !== "definitions" || !MODEL.test(root.ns)) throw new BpmnFileError(/XPDL/i.test(root.ns) ? "This is an XPDL file. Export the model as \"BPMN 2.0 XML\" instead." : `This is XML, but not a BPMN 2.0 file: its outer element is <${root.name}>.`);
+	if (root.name !== "definitions" || !MODEL.test(root.ns)) throw new BpmnFileError(/XPDL/i.test(root.ns) ? "This is an XPDL file. Export the model as \"BPMN 2.0 XML\" instead." : "This is XML, but not a BPMN 2.0 file: its outer element is <".concat(root.name, ">."));
 	const losses = /* @__PURE__ */ new Map();
 	const lose = (code, effect, message, el, detail) => {
 		let loss = losses.get(code);
@@ -5946,11 +5946,11 @@ function importBpmn(source, options = {}) {
 		if (definitions.length > 1) {
 			lose("several-triggers", "changed", "events have several triggers. The text says \"multiple\" and does not list them", el, definitions.map(({ name }) => TRIGGERS[name]).join(", "));
 			const word = flag(el, "parallelMultiple") ? "parallel-multiple" : "multiple";
-			return EVENT_TRIGGERS[word].includes(place) ? `${place}:${word}` : `${place}:multiple`;
+			return EVENT_TRIGGERS[word].includes(place) ? "".concat(place, ":", word) : "".concat(place, ":multiple");
 		}
 		const trigger = TRIGGERS[definitions[0].name];
-		if (EVENT_TRIGGERS[trigger].includes(place)) return `${place}:${trigger}`;
-		lose("trigger-not-in-language", "changed", "events have a trigger that the language does not allow there. They are written without it", el, `${trigger} on ${place}`);
+		if (EVENT_TRIGGERS[trigger].includes(place)) return "".concat(place, ":", trigger);
+		lose("trigger-not-in-language", "changed", "events have a trigger that the language does not allow there. They are written without it", el, "".concat(trigger, " on ", place));
 		return place;
 	}
 	function markersOf(el) {
@@ -5962,7 +5962,7 @@ function importBpmn(source, options = {}) {
 		if (flag(el, "isForCompensation")) out.push("compensation");
 		return out;
 	}
-	/** Adds the steps, data and notes of a process or sub-process to `block`. */
+	/** Adds the steps, data and notes of a process or sub-process to 'block'. */
 	function readInto(block, el, parent, trail) {
 		const before = block.nodes.length;
 		const base = (item) => ({
@@ -6097,13 +6097,13 @@ function importBpmn(source, options = {}) {
 		const word = DATA[item.name] === "data" && collection ? "data:collection" : DATA[item.name];
 		if (collection && word !== "data:collection" && word !== "store") lose("collection-mark", "changed", "data inputs and outputs lose the mark for a collection", item);
 		const name = nameOf(item) || (object ? nameOf(object) : "");
-		const mark = state && nameOf(state) ? `[${nameOf(state).replace(/^\[|\]$/g, "")}]` : "";
+		const mark = state && nameOf(state) ? "[".concat(nameOf(state).replace(/^\[|\]$/g, ""), "]") : "";
 		remember({
 			...base,
 			artifact: true,
 			word,
 			prefix: word === "store" ? "st" : "d",
-			label: mark && !name.replace(/\s+/g, " ").endsWith(mark.replace(/\s+/g, " ")) ? `${name}\n${mark}` : name
+			label: mark && !name.replace(/\s+/g, " ").endsWith(mark.replace(/\s+/g, " ")) ? "".concat(name, "\n", mark) : name
 		});
 	}
 	function readSequenceFlow(block, item, el) {
@@ -6172,7 +6172,7 @@ function importBpmn(source, options = {}) {
 			}
 		}
 	}
-	/** Notes, their connectors, and groups. `el` is a process, a sub-process or a collaboration. */
+	/** Notes, their connectors, and groups. 'el' is a process, a sub-process or a collaboration. */
 	function readArtifacts(block, el, parent) {
 		for (const item of [...el.children, ...kids(el, "artifact").flatMap((entry) => entry.children)]) {
 			if (!MODEL.test(item.ns)) continue;
@@ -6380,7 +6380,7 @@ function importBpmn(source, options = {}) {
 	}
 	if (!allNodes.length && !pools.length) {
 		const other = root.children.find((child) => /^(choreography|globalChoreography|conversation|globalConversation|decision)/i.test(child.name));
-		throw new BpmnFileError(other ? `This file holds a ${other.name} and no process, and the language has no way to write one.` : "This file holds no steps, events or pools.");
+		throw new BpmnFileError(other ? "This file holds a ".concat(other.name, " and no process, and the language has no way to write one.") : "This file holds no steps, events or pools.");
 	}
 	for (const node of allNodes) {
 		if (node.hostRef === void 0) continue;
@@ -6403,7 +6403,7 @@ function importBpmn(source, options = {}) {
 		}
 		node.loose = false;
 		const trigger = node.word.split(":")[1];
-		node.word = trigger && EVENT_TRIGGERS[trigger].includes("intermediate") ? `intermediate:${trigger}` : "intermediate";
+		node.word = trigger && EVENT_TRIGGERS[trigger].includes("intermediate") ? "intermediate:".concat(trigger) : "intermediate";
 		lose("boundary-without-host", "changed", "boundary events do not say which activity they sit on. They are written as events in the flow", node.el);
 	}
 	const boxed = allGroups.map(({ el }) => ({
@@ -6460,10 +6460,10 @@ function importBpmn(source, options = {}) {
 			while (!id || taken.has(id) || RESERVED.has(id) || !WORD.test(id) || id !== old && byId.has(id)) {
 				const next = (counters.get(prefix) ?? 0) + 1;
 				counters.set(prefix, next);
-				id = `${prefix}${next}`;
+				id = "".concat(prefix, next);
 			}
 			taken.add(id);
-			if (old) ids[`${space}${id}`] = old;
+			if (old) ids["".concat(space, id)] = old;
 			return id;
 		};
 	}
@@ -6504,11 +6504,11 @@ function importBpmn(source, options = {}) {
 	placedGroups.forEach((group) => {
 		group.id = nameNode(group.el, "gr");
 	});
-	/** Connectors have no id in the text, so what they connect names them; `#2` is a second one between the same two. */
+	/** Connectors have no id in the text, so what they connect names them; '#2' is a second one between the same two. */
 	const nameFlow = (el, words) => {
 		const id = el.attrs.get("id");
-		let key = `flow ${words}`;
-		for (let n = 2; Object.hasOwn(ids, key); n++) key = `flow ${words} #${n}`;
+		let key = "flow ".concat(words);
+		for (let n = 2; Object.hasOwn(ids, key); n++) key = "flow ".concat(words, " #", n);
 		if (id) ids[key] = id;
 	};
 	const carried = {};
@@ -6541,17 +6541,17 @@ function importBpmn(source, options = {}) {
 				if (el.name === "sequenceFlow" || !end) lose("connector-without-end", "left-out", "connectors that do not say what they connect", el);
 				else if (/Flow$|Association$|^association$/i.test(end.name)) lose("link-to-connector", "left-out", "links from a note to a connector. The note stays, without the link", el, nameOf(end));
 				else if (/^data(Input|Output|Object)$|^property$/.test(end.name)) lose("data-link-inside", "left-out", "links to data that is not drawn", el);
-				else lose("link-to-container", "left-out", "links to a pool, a lane or a group", el, `${end.name} ${nameOf(end)}`.trim());
+				else lose("link-to-container", "left-out", "links to a pool, a lane or a group", el, "".concat(end.name, " ", nameOf(end)).trim());
 				continue;
 			}
 			tally(arrow === "-->" ? "sequence flow" : arrow === "==>" ? "default flow" : "link");
-			const words = `${source.id} ${arrow} ${target.id}`;
+			const words = "".concat(source.id, " ", arrow, " ", target.id);
 			lines.push({
 				el,
 				from: source,
 				to: target,
 				words,
-				text: `${words}${label ? `: ${quote(label)}` : ""}`
+				text: "".concat(words, label ? ": ".concat(quote(label)) : "")
 			});
 		}
 		const at = (node) => position.get(node);
@@ -6566,19 +6566,19 @@ function importBpmn(source, options = {}) {
 		tally(node.word);
 		node.markers.forEach((marker) => tally(marker));
 		const silent = /^(start|end|intermediate|throw|boundary)(:|$)/.test(node.word) || Object.values(GATEWAYS).includes(node.word);
-		const label = node.label.trim() || !silent ? ` ${quote(node.label)}` : "";
+		const label = node.label.trim() || !silent ? " ".concat(quote(node.label)) : "";
 		if (/\\n|<br\s*\/?>/i.test(node.label)) lose("literal-break", "changed", "names hold the characters \\n or <br>, which the text reads as a line break", node.el);
-		const host = node.host ? ` on ${node.host.id}${node.loose ? " non-interrupting" : ""}` : "";
-		const head = `${node.word} ${node.id}${label}${host}${node.markers.length ? ` ${node.markers.join(" ")}` : ""}`;
+		const host = node.host ? " on ".concat(node.host.id, node.loose ? " non-interrupting" : "") : "";
+		const head = "".concat(node.word, " ", node.id, label, host, node.markers.length ? " ".concat(node.markers.join(" ")) : "");
 		if (!node.block) {
 			put(depth, head);
 			return;
 		}
-		put(depth, `${head} {`);
+		put(depth, "".concat(head, " {"));
 		writeBlock(node.block, depth + 1);
 		put(depth, "}");
 		if (node.folded) {
-			put(depth, `${node.id}@{ view: collapsed }`);
+			put(depth, "".concat(node.id, "@{ view: collapsed }"));
 			tally("folded");
 		}
 	}
@@ -6592,7 +6592,7 @@ function importBpmn(source, options = {}) {
 			if (done.has(node.group)) continue;
 			done.add(node.group);
 			tally("group");
-			put(depth, `group ${node.group.id} ${quote(node.group.label)} {`);
+			put(depth, "group ".concat(node.group.id, " ", quote(node.group.label), " {"));
 			members.filter((other) => other.group === node.group).forEach((other) => writeNode(other, depth + 1));
 			put(depth, "}");
 		}
@@ -6600,7 +6600,7 @@ function importBpmn(source, options = {}) {
 	function writeBlock(block, depth) {
 		for (const lane of block.lanes) {
 			tally("lane");
-			put(depth, `lane ${lane.id} ${quote(lane.label)} {`);
+			put(depth, "lane ".concat(lane.id, " ", quote(lane.label), " {"));
 			writeNodes(block.nodes.filter((node) => node.lane === lane), depth + 1);
 			put(depth, "}");
 		}
@@ -6610,11 +6610,11 @@ function importBpmn(source, options = {}) {
 	const only = processes.length === 1 && !participants.length ? nameOf(processes[0]) : "";
 	const title = collaborations.length === 1 && nameOf(collaborations[0]) || only || nameOf(root);
 	if (only) keepName(processes[0], title);
-	if (title) lines.push(`accTitle: ${quote(title).slice(1, -1).replace(/\\n/g, " ")}`);
+	if (title) lines.push("accTitle: ".concat(quote(title).slice(1, -1).replace(/\\n/g, " ")));
 	for (const pool of pools) {
 		tally("pool");
 		put(0, "");
-		put(0, `pool ${pool.id} ${quote(pool.label)}${pool.block ? " {" : ""}`);
+		put(0, "pool ".concat(pool.id, " ", quote(pool.label), pool.block ? " {" : ""));
 		if (!pool.block) continue;
 		writeBlock(pool.block, 1);
 		put(0, "}");
@@ -6629,7 +6629,7 @@ function importBpmn(source, options = {}) {
 			if (owner) keepName(owner, label);
 			lose("lanes-without-pool", "changed", "lanes stand in no pool. The text puts a pool around them", owner, label);
 			tally("pool");
-			put(0, `pool ${frame} ${quote(label)} {`);
+			put(0, "pool ".concat(frame, " ", quote(label), " {"));
 			writeBlock(top, 1);
 			put(0, "}");
 		}
@@ -6653,11 +6653,11 @@ function importBpmn(source, options = {}) {
 			lose("message-as-label", "changed", "message flows have no name. The name of the message is written on them", item);
 		}
 		tally("message flow");
-		nameFlow(item, `${from} ~~> ${to}`);
-		messages.push(`${from} ~~> ${to}${label ? `: ${quote(label)}` : ""}`);
+		nameFlow(item, "".concat(from, " ~~> ", to));
+		messages.push("".concat(from, " ~~> ", to, label ? ": ".concat(quote(label)) : ""));
 	}
 	if (messages.length) lines.push("", ...messages);
-	const text = `${lines.join("\n")}\n`;
+	const text = "".concat(lines.join("\n"), "\n");
 	const documentation = [];
 	const sweep = (el) => {
 		for (const child of el.children) {
@@ -6680,25 +6680,25 @@ function importBpmn(source, options = {}) {
 				text: description
 			});
 			else if (!child.children.length && !child.attrs.size && !child.text.trim()) continue;
-			const what = description === "" ? "pictures in descriptions" : Object.hasOwn(LEFT_OUT, child.name) ? LEFT_OUT[child.name] : `"${child.name}" elements`;
-			lose(`left-out-${what}`, "left-out", what, holder, description?.slice(0, 200) || (child.children.length ? void 0 : child.text.trim().slice(0, 200) || nameOf(child) || void 0));
+			const what = description === "" ? "pictures in descriptions" : Object.hasOwn(LEFT_OUT, child.name) ? LEFT_OUT[child.name] : "\"".concat(child.name, "\" elements");
+			lose("left-out-".concat(what), "left-out", what, holder, description?.slice(0, 200) || (child.children.length ? void 0 : child.text.trim().slice(0, 200) || nameOf(child) || void 0));
 		}
 		if (!MODEL.test(el.ns)) return;
 		for (const [key, value] of el.attrs) {
 			if (QUIET.has(key) || DEFAULTS[key]?.includes(value)) continue;
 			if (key.startsWith("{")) {
-				lose("left-out-vendor-attributes", "left-out", "settings that belong to one vendor's tool", el, `${key.replace(/^\{.*\}/, "")}=${value}`.slice(0, 200));
+				lose("left-out-vendor-attributes", "left-out", "settings that belong to one vendor's tool", el, "".concat(key.replace(/^\{.*\}/, ""), "=", value).slice(0, 200));
 				continue;
 			}
 			if (key === "isExecutable") lose("executable", "changed", "processes are marked as ready to run on an engine. The text is a drawing", el);
-			else lose(`attribute-${key}`, "left-out", `"${key}" settings`, el, value.slice(0, 200));
+			else lose("attribute-".concat(key), "left-out", "\"".concat(key, "\" settings"), el, value.slice(0, 200));
 		}
 	};
 	sweep(root);
 	for (const el of processes) if (nameOf(el) && !namedProcesses.has(el)) lose("process-name", "left-out", "process names missing from their own pool, call or title", el);
-	if (planes > 1) lose("several-diagrams", "changed", `the file has ${planes} drawings. The text holds everything in one`, root);
+	if (planes > 1) lose("several-diagrams", "changed", "the file has ".concat(planes, " drawings. The text holds everything in one"), root);
 	if (drawing) lose("positions", "changed", "the drawing is laid out again by the plugin. Positions and sizes are not kept", root);
-	if (colored) lose("colors", "left-out", "colors", root, `${colored} shapes and connectors`);
+	if (colored) lose("colors", "left-out", "colors", root, "".concat(colored, " shapes and connectors"));
 	const { diagnostics } = analyze(text, 0);
 	return {
 		text,
@@ -6715,30 +6715,30 @@ function importBpmn(source, options = {}) {
 		}
 	};
 }
-// app/src/lib/exchange/markdown.ts
-/** The process diagrams in a Markdown text: fenced with ``` or ~~~, or Azure DevOps' `::: mermaid`. */
+// src/lib/exchange/markdown.ts
+/** The process diagrams in a Markdown text: fenced with ''' or ~~~, or Azure DevOps' '::: mermaid'. */
 function findDiagrams(markdown) {
 	const lines = markdown.replace(/^\ufeff/, "").split(/\r\n?|\n/);
 	const found = [];
 	for (let i = 0; i < lines.length; i++) {
-		const open = /^([ \t>]*)(`{3,}|~{3,}|:{3,})[ \t]*([\w-]*)/.exec(lines[i]);
+		const open = /^([ \t>]*)(\x60{3,}|~{3,}|:{3,})[ \t]*([\w-]*)/.exec(lines[i]);
 		if (!open) continue;
 		const [, lead, fence, language] = open;
-		const close = new RegExp(`^[ \\t>]*\\${fence[0]}{${fence.length},}[ \\t]*$`);
+		const close = new RegExp("^[ \\t>]*\\".concat(fence[0], "{", fence.length, ",}[ \\t]*$"));
 		const start = i + 1;
 		let end = start;
 		while (end < lines.length && !close.test(lines[end])) end++;
-		const strip = lead.includes(">") ? /^[ \t]*(?:>[ \t]?)+/ : new RegExp(`^[ \\t]{0,${lead.length}}`);
+		const strip = lead.includes(">") ? /^[ \t]*(?:>[ \t]?)+/ : new RegExp("^[ \\t]{0,".concat(lead.length, "}"));
 		const code = lines.slice(start, end).map((line) => line.replace(strip, "")).join("\n");
 		if (/^(mermaid|bpmn|bpmn-beta|process-map|mmd)$/i.test(language) && HEADER_LINE.test(code)) found.push({
-			code: `${code}\n`,
+			code: "".concat(code, "\n"),
 			line: start + 1
 		});
 		i = end;
 	}
 	return found;
 }
-// app/src/lib/exchange/cli.ts
+// src/lib/exchange/cli.ts
 /**
 * bpmn-exchange.mjs
 *
@@ -6747,17 +6747,7 @@ function findDiagrams(markdown) {
 *
 * One file, no dependency, no network. It reads and writes only the paths it is given.
 */
-var HELP = `Usage: node bpmn-exchange.mjs <input> [output] [options]
-
-  model.bpmn            read a BPMN 2.0 XML file and write process-map text (.mmd, or .md with a fenced block)
-  diagram.mmd, notes.md read process-map text and write a BPMN 2.0 XML file
-
-  --report <file.json>  write what was carried over, changed and left out
-  --ids auto|short|keep ids in the text: keep the readable ones (auto), number all, or keep all
-  --ids-from <file.json> on the way back, use the ids of the original file from an import report
-  --diagram <n>         which diagram of a Markdown file to export
-  --force               replace an existing output file
-Without an output path the result goes to the screen. The report goes to stderr either way.`;
+var HELP = "Usage: node bpmn-exchange.mjs <input> [output] [options]\n\n  model.bpmn            read a BPMN 2.0 XML file and write process-map text (.mmd, or .md with a fenced block)\n  diagram.mmd, notes.md read process-map text and write a BPMN 2.0 XML file\n\n  --report <file.json>  write what was carried over, changed and left out\n  --ids auto|short|keep ids in the text: keep the readable ones (auto), number all, or keep all\n  --ids-from <file.json> on the way back, use the ids of the original file from an import report\n  --diagram <n>         which diagram of a Markdown file to export\n  --force               replace an existing output file\nWithout an output path the result goes to the screen. The report goes to stderr either way.";
 var MAX_BYTES = 52428800;
 /** The ids of the original file, from the report of an import. */
 function readIds(path) {
@@ -6767,7 +6757,7 @@ function readIds(path) {
 	} catch (error) {
 		if (!(error instanceof SyntaxError)) throw error;
 	}
-	throw new BpmnFileError(`${path} is not a report that this script wrote when it opened a file.`);
+	throw new BpmnFileError("".concat(path, " is not a report that this script wrote when it opened a file."));
 }
 function main(argv) {
 	const paths = [];
@@ -6781,12 +6771,12 @@ function main(argv) {
 		if (word === "--force") options.force = "yes";
 		else if (/^--(report|ids|ids-from|diagram)$/.test(word)) {
 			if (argv[i + 1] === void 0) {
-				console.error(`${word} needs a value.`);
+				console.error("".concat(word, " needs a value."));
 				return 2;
 			}
 			options[word.slice(2)] = argv[++i];
 		} else if (word.startsWith("--")) {
-			console.error(`There is no option ${word}.\n\n${HELP}`);
+			console.error("There is no option ".concat(word, ".\n\n", HELP));
 			return 2;
 		} else paths.push(word);
 	}
@@ -6805,7 +6795,7 @@ function main(argv) {
 		return 2;
 	}
 	for (const path of [output, options.report]) if (path && !options.force && existsSync(path)) {
-		console.error(`${path} exists. Choose another name, or add --force to replace it.`);
+		console.error("".concat(path, " exists. Choose another name, or add --force to replace it."));
 		return 2;
 	}
 	const bytes = readFileSync(input);
@@ -6818,7 +6808,7 @@ function main(argv) {
 		else process.stdout.write(text);
 	};
 	const report = (value) => {
-		if (options.report) writeFileSync(options.report, `${JSON.stringify(value, null, 2)}\n`);
+		if (options.report) writeFileSync(options.report, "".concat(JSON.stringify(value, null, 2), "\n"));
 	};
 	const looksLikeXml = /^(\ufeff|\u00ef\u00bb\u00bf)?\s*</.test(bytes.subarray(0, 200).toString("latin1")) || bytes[0] === 255 || bytes[0] === 254 || bytes[0] === 80 && bytes[1] === 75;
 	if (/\.(bpmn2?|xml)$/i.test(input) || looksLikeXml && !/\.(md|markdown|mmd|mermaid)$/i.test(input)) {
@@ -6833,15 +6823,15 @@ function main(argv) {
 		}
 		const result = importBpmn(decodeXml(bytes), { ids });
 		const wrong = result.report.diagnostics.filter(({ severity }) => severity === "error");
-		save(output && /^\.(md|markdown)$/i.test(extname(output)) ? `\`\`\`mermaid\n${result.text}\`\`\`\n` : result.text);
+		save(output && /^\.(md|markdown)$/i.test(extname(output)) ? "\x60\x60\x60mermaid\n".concat(result.text, "\x60\x60\x60\n") : result.text);
 		report(result.report);
-		const say = (effect) => result.report.losses.filter((loss) => loss.effect === effect).map(({ count, message }) => `  ${count > 1 || !/^the /.test(message) ? `${count} × ` : ""}${message}`);
+		const say = (effect) => result.report.losses.filter((loss) => loss.effect === effect).map(({ count, message }) => "  ".concat(count > 1 || !/^the /.test(message) ? "".concat(count, " × ") : "", message));
 		const [changed, left] = [say("changed"), say("left-out")];
 		console.error([
-			`${basename(input)}: ${Object.entries(result.report.carried).map(([what, count]) => `${count} ${what}`).join(", ")}`,
+			"".concat(basename(input), ": ", Object.entries(result.report.carried).map(([what, count]) => "".concat(count, " ", what)).join(", ")),
 			...changed.length ? ["Changed:", ...changed] : [],
 			...left.length ? ["Left out:", ...left] : [],
-			...wrong.map(({ message }) => `The plugin cannot draw this text: ${message}`)
+			...wrong.map(({ message }) => "The plugin cannot draw this text: ".concat(message))
 		].join("\n"));
 		return wrong.length ? 1 : 0;
 	}
@@ -6855,12 +6845,12 @@ function main(argv) {
 		}
 		const wanted = options.diagram === void 0 ? void 0 : Number(options.diagram);
 		if (wanted === void 0 && found.length > 1) {
-			console.error(`This file has ${found.length} process-map diagrams, on lines ${found.map(({ line }) => line).join(", ")}. Say which with --diagram 1 to ${found.length}.`);
+			console.error("This file has ".concat(found.length, " process-map diagrams, on lines ", found.map(({ line }) => line).join(", "), ". Say which with --diagram 1 to ", found.length, "."));
 			return 2;
 		}
 		const chosen = found[(wanted ?? 1) - 1];
 		if (!chosen) {
-			console.error(`There is no diagram ${options.diagram}. The file has ${found.length}.`);
+			console.error("There is no diagram ".concat(options.diagram, ". The file has ", found.length, "."));
 			return 2;
 		}
 		code = chosen.code;
@@ -6870,9 +6860,9 @@ function main(argv) {
 	save(result.xml);
 	report(result.report);
 	console.error([
-		`${basename(input)}: ${Object.entries(result.report.written).map(([what, count]) => `${count} ${what}`).join(", ")}`,
-		...result.report.notes.map(({ message, ids: at }) => `  ${message} (${at.join(", ")})`),
-		...result.report.warnings.map(({ line, message }) => `  Line ${line}: ${message}`)
+		"".concat(basename(input), ": ", Object.entries(result.report.written).map(([what, count]) => "".concat(count, " ", what)).join(", ")),
+		...result.report.notes.map(({ message, ids: at }) => "  ".concat(message, " (", at.join(", "), ")")),
+		...result.report.warnings.map(({ line, message }) => "  Line ".concat(line, ": ", message))
 	].join("\n"));
 	return 0;
 }

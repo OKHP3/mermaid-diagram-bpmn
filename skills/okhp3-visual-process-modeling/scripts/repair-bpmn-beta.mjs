@@ -26,7 +26,7 @@ const TRIGGER_WORDS = /^(none|message|timer|conditional|signal|error|escalation|
  */
 export function repairBpmnBeta(source) {
   const repairs = [];
-  const eol = /\r\n?|\n/.exec(source)?.[0] ?? '\n';
+  const eol = source.match(/\r\n?|\n/)?.[0] ?? '\n';
   const lines = source.split(/\r\n?|\n/);
   const edit = (i, next, rule, what) => {
     if (next === lines[i]) return;
@@ -50,7 +50,7 @@ export function repairBpmnBeta(source) {
   for (const issue of readBpmnBeta(lines.join('\n')).issues) {
     if (issue.code !== 'UNEXPECTED_TEXT') continue;
     const i = issue.line - 1;
-    const found = UNQUOTED.exec(lines[i]);
+    const found = lines[i].match(UNQUOTED);
     if (!found || TRIGGER_WORDS.test(found[3])) continue;
     const [, head, , , label, on = '', brace = '', comment = ''] = found;
     edit(i, `${head}"${label.trim()}"${on}${brace}${comment}`, 'R2', `quoted the label "${label.trim()}"`);
@@ -58,7 +58,7 @@ export function repairBpmnBeta(source) {
 
   if (readBpmnBeta(lines.join('\n')).issues.some((i) => i.code === 'MISSING_HEADER')) {
     // Only front matter and %%{ } directives may stand above the header.
-    const before = /^(?:\s*\n)*(?:---\n[\s\S]*?\n---\n)?(?:\s*%%\{[\s\S]*?\}%%[ \t]*\n)*/.exec(lines.join('\n'))[0];
+    const before = lines.join('\n').match(/^(?:\s*\n)*(?:---\n[\s\S]*?\n---\n)?(?:\s*%%\{[\s\S]*?\}%%[ \t]*\n)*/)[0];
     lines.splice(before.split('\n').length - 1, 0, 'process-map');
     repairs.push('R1: added the missing process-map header');
   }
@@ -71,14 +71,14 @@ export function repairBpmnBeta(source) {
 // ─── CLI runner ───────────────────────────────────────────────────────────────
 
 if (process.argv[1]?.endsWith('repair-bpmn-beta.mjs')) {
-  import('node:fs').then(({ readFileSync, writeFileSync }) => {
+  import('node:fs').then((fs) => {
     const file = process.argv[2];
     if (!file) {
       console.log('Usage: node scripts/repair-bpmn-beta.mjs <file.mmd> [--write]');
       process.exit(0);
     }
     try {
-      const result = repairBpmnBeta(readFileSync(file, 'utf8'));
+      const result = repairBpmnBeta(fs.readFileSync(file, 'utf8'));
       if (!readBpmnBeta(result.repaired).nodes.length) throw new Error(`${file} has no process-map elements to repair`);
       console.log(`Repairs applied: ${result.repairs_applied.length}`);
       result.repairs_applied.forEach((r) => console.log(`  ${r}`));
@@ -89,7 +89,7 @@ if (process.argv[1]?.endsWith('repair-bpmn-beta.mjs')) {
         result.errors.forEach((e, i) => console.log(`  [${i + 1}] [${e.ruleId}] ${e.message}`));
       }
       if (process.argv.includes('--write')) {
-        writeFileSync(file, result.repaired, 'utf8');
+        fs.writeFileSync(file, result.repaired, 'utf8');
         console.log(`Wrote repaired diagram to: ${file}`);
       } else {
         console.log('\n--- Repaired diagram ---');

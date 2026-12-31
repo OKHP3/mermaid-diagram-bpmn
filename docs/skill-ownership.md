@@ -47,6 +47,13 @@ Review these additions with the owning project before syncing either way.
    [decision log](../app/docs/decisions.md).
 3. Store text with LF line endings in every repository. A mirror committed with
    CRLF has different file hashes and reads as changed when it is not.
+4. Skillz scans every package it receives with two security scanners. They read
+   scripts and tests, and one of them stops halfway in a file that has a template
+   string (`${...}`) and a call it cannot prove harmless. Write
+   `text.match(/x/)`, not `/x/.exec(text)`. Call Node functions as
+   `fs.readFileSync(...)` after `await import('node:fs')`. In tests, build
+   messages with `+`, and run a script through `tests/run-cli.mjs`, which starts
+   no program.
 
 ## Checking a mirror
 

@@ -19,7 +19,7 @@ const record = (over = {}) => ({
   ...over,
 });
 const page = (over, options) => generateStoryPage(record(over), options).page;
-const sectionOf = (md, id) => md.split(`<a id="${id}"></a>`)[1].split('<a id=')[0].split('\n## ')[0];
+const sectionOf = (md, id) => md.split('<a id="' + id + '"></a>')[1].split('<a id=')[0].split('\n## ')[0];
 
 const file = (path) => fileURLToPath(new URL(path, import.meta.url));
 const examplePns = file('../../okhp3-process-narrative-authoring/assets/fixtures/pns-example.yaml');
@@ -34,7 +34,7 @@ test('a story stands with its step, its role and its date, and every link has a 
   assert.match(sectionOf(md, 'b'), /> “We lost two orders”\n>\n> Told by: Team lead, 2026-05-08, in their own words/);
   assert.match(sectionOf(md, 'a'), /Nobody has told this story yet\./);
   assert.match(sectionOf(md, 'b'), /\*\*Decide:\*\* Within the limit\? yes: go to \[step 3\]\(#c\)\. no: the process ends\./);
-  for (const [, id] of md.matchAll(/\]\(#([^)]+)\)/g)) assert.ok(md.includes(`<a id="${id}"></a>`), id);
+  for (const [, id] of md.matchAll(/\]\(#([^)]+)\)/g)) assert.ok(md.includes('<a id="' + id + '"></a>'), id);
 });
 
 test('a step keeps its address when another is put before it', () => {
@@ -60,7 +60,7 @@ test('a story without permission, text or a step is left out, and the warning do
 
 test('nothing in the record is read as Markdown or HTML', () => {
   const nasty = '# <img src=x onerror=alert(1)> [a](javascript:b) **c** `d` &lt;';
-  const md = page({ process_name: nasty, step_stories: [story({ story: `${nasty}\n\n# next`, permission: 'summary' })] });
+  const md = page({ process_name: nasty, step_stories: [story({ story: nasty + '\n\n# next', permission: 'summary' })] });
   assert.doesNotMatch(md, /(^|[^\\])<img|(^|[^\\])\[a|(^|[^\\*])\*\*c|(^|[^\\])&lt;|^> #/m);
   assert.match(sectionOf(page({ step_stories: [story({ story: '1. first', permission: 'summary' })] }), 'b'), /> 1\\\. first/);
 });

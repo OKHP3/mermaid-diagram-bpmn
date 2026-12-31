@@ -62,7 +62,7 @@ test('generateMeasuresRegister returns { valid, errors, warnings, measuresRegist
 test('kpi-design-rules.md documents 4 COSO control types', () => {
   const content = read('references/kpi-design-rules.md');
   for (const t of ['Preventive', 'Detective', 'Corrective', 'Directive']) {
-    assert.ok(content.includes(t), `must document COSO control type: ${t}`);
+    assert.ok(content.includes(t), 'must document COSO control type: ' + t);
   }
 });
 

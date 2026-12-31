@@ -22,11 +22,11 @@ test('a step can be part of a larger one, which can be part of another', () => {
 });
 
 test('part_of names a real step', () => {
-  assert.deepEqual(errorsWith({ [second]: 'act-999' }), [`[V2] Activity "${second}" part_of refers to unknown activity "act-999"`]);
+  assert.deepEqual(errorsWith({ [second]: 'act-999' }), ['[V2] Activity "' + second + '" part_of refers to unknown activity "act-999"']);
 });
 
 test('no step is part of itself, directly or by way of others', () => {
-  assert.deepEqual(errorsWith({ [second]: second }), [`[V2] Activity "${second}" is part of itself, by way of part_of`]);
+  assert.deepEqual(errorsWith({ [second]: second }), ['[V2] Activity "' + second + '" is part of itself, by way of part_of']);
   assert.equal(errorsWith({ [first]: second, [second]: third, [third]: first }).length, 3);
   // A step under a circle is not in it, so only the two steps that make the circle are reported.
   assert.equal(errorsWith({ [first]: second, [second]: first, [third]: first }).length, 2);

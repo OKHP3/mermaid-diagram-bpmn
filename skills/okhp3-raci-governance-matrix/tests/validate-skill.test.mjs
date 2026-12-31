@@ -53,7 +53,7 @@ test('generateRaci exports named function', async () => {
 test('raci-design-rules.md defines R A C I cells', () => {
   const content = read('references/raci-design-rules.md');
   for (const cell of ['Responsible', 'Accountable', 'Consulted', 'Informed']) {
-    assert.ok(content.includes(cell), `must define RACI cell: ${cell}`);
+    assert.ok(content.includes(cell), 'must define RACI cell: ' + cell);
   }
 });
 
@@ -65,8 +65,8 @@ test('in both examples only the process owner is Responsible and Accountable for
   const [, head, ...rows] = read('SKILL.md').match(/^\| (?:Activity|act-\d+).*\|$/gm).map((row) => row.split('|').slice(1, -1).map((c) => c.trim())).reduce((all, row) => [...all, row], [null]);
   const both = new Set();
   for (const row of rows) {
-    assert.equal(row.filter((c) => /\bA\b/.test(c)).length, 1, `${row[0]} has one A`);
-    assert.ok(row.some((c) => /\bR\b/.test(c)), `${row[0]} has an R`);
+    assert.equal(row.filter((c) => /\bA\b/.test(c)).length, 1, row[0] + ' has one A');
+    assert.ok(row.some((c) => /\bR\b/.test(c)), row[0] + ' has an R');
     row.forEach((c, i) => { if (/R\W*A/.test(c)) both.add(head[i]); });
   }
   assert.deepEqual([...both], ['Finance Manager']);

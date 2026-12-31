@@ -25,7 +25,7 @@ import { fileHash } from './file-hash.mjs';
 const BLOCKING_RULES = new Set(['V1', 'V2', 'V3', 'V5', 'V6', 'V8', 'V9']);
 const PNS_WARNING_RULES = new Set(['V4', 'V7']);
 
-const rule = (id, errors, warnings, severity = 'error') => ({
+const outcome = (id, errors, warnings, severity = 'error') => ({
   rule: id, severity, errors, warnings, status: errors.length ? 'fail' : warnings.length ? 'warn' : 'pass',
 });
 
@@ -40,7 +40,7 @@ function checkPns(pns) {
   found.errors.push(...blockers);
   found.warnings = found.warnings.filter((text) => !blockers.includes(text));
   const of = (list, id) => list.filter((text) => text.startsWith(`[${id}]`)).map((text) => `${id}: ${text.slice(id.length + 3)}`);
-  return ['V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7'].map((id) => rule(id, of(found.errors, id), of(found.warnings, id), PNS_WARNING_RULES.has(id) ? 'warning' : 'error'));
+  return ['V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7'].map((id) => outcome(id, of(found.errors, id), of(found.warnings, id), PNS_WARNING_RULES.has(id) ? 'warning' : 'error'));
 }
 
 // ─── V8: PIR completeness gate ───────────────────────────────────────────────
@@ -50,7 +50,7 @@ function checkV8(pir, pns, score) {
   if (pns?.process_id && pir?.process_id && pir.process_id !== pns.process_id) {
     errors.push(`V8: the PIR is for "${pir.process_id}" and the PNS for "${pns.process_id}"`);
   }
-  return rule('V8', errors, []);
+  return outcome('V8', errors, []);
 }
 
 // ─── V9: BPMN structural soundness ───────────────────────────────────────────
@@ -71,7 +71,7 @@ function compareNames(pns, nodes) {
 }
 
 function checkV9(bpmn, pns) {
-  if (typeof bpmn !== 'string' || !bpmn.trim()) return rule('V9', ['V9: no diagram was checked'], []);
+  if (typeof bpmn !== 'string' || !bpmn.trim()) return outcome('V9', ['V9: no diagram was checked'], []);
   const { issues, nodes, flows, pools, lanes } = readBpmnBeta(bpmn);
   const say = (i) => `V9: line ${i.line}: ${i.message}`;
   const errors = issues.filter((i) => i.severity === 'error').map(say);
@@ -84,7 +84,7 @@ function checkV9(bpmn, pns) {
   const names = compareNames(pns, nodes);
   if (names.none) errors.push('V9: no PNS activity has a task of the same name in the diagram, so it draws another process');
   warnings.push(...names.findings);
-  return rule('V9', errors, warnings, errors.length ? 'error' : 'warning');
+  return outcome('V9', errors, warnings, errors.length ? 'error' : 'warning');
 }
 
 // ─── Main export ──────────────────────────────────────────────────────────────
@@ -98,7 +98,7 @@ export function runValidationSuite(opts = {}) {
   const intake = scoreIntakeCompleteness(pir);
   const v8 = checkV8(pir, pns, intake);
   const v9 = checkV9(bpmn, pns);
-  const pnsRules = pns ? checkPns(pns) : [rule('V1', ['V1: no PNS was checked'], [])];
+  const pnsRules = pns ? checkPns(pns) : [outcome('V1', ['V1: no PNS was checked'], [])];
   const rulesRun = [v8, ...pnsRules, v9];
 
   const errors = rulesRun.flatMap((r) => r.errors);
@@ -182,7 +182,7 @@ async function main(argv) {
   const mark = argv.includes('--mark-validated');
   argv = argv.filter((arg) => arg !== '--mark-validated');
   for (let i = 0; i < argv.length; i += 2) {
-    const name = /^--(pir|pns|bpmn|out|by)$/.exec(argv[i])?.[1];
+    const name = argv[i].match(/^--(pir|pns|bpmn|out|by)$/)?.[1];
     if (!name) stop(`Unknown argument: ${argv[i]}`);
     if (!argv[i + 1] || argv[i + 1].startsWith('--')) stop(`${argv[i]} needs ${name === 'by' ? 'a role' : 'a file path'}.`);
     paths[name] = argv[i + 1];

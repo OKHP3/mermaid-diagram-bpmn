@@ -29,28 +29,28 @@ const hasContent = (value) => (value && typeof value === 'object'
 // ─── Per-section "is there real content here" checks ────────────────────────
 // Keyed narrowly (section.subfield) so two rows in the same pns.yaml section
 // can be checked independently when they have different recoverability.
-const SECTION_POPULATED_CHECKS = {
-  'process_box.trigger': (pns) => !!pns?.process_box?.trigger,
-  'process_box.outputs': (pns) => Array.isArray(pns?.process_box?.outputs) && pns.process_box.outputs.length > 0,
-  'process_box.inputs': (pns) => Array.isArray(pns?.process_box?.inputs) && pns.process_box.inputs.length > 0,
-  'process_box.other': (pns) => !!(pns?.process_box && (
+const populatedSections = (pns) => ({
+  'process_box.trigger': !!pns?.process_box?.trigger,
+  'process_box.outputs': Array.isArray(pns?.process_box?.outputs) && pns.process_box.outputs.length > 0,
+  'process_box.inputs': Array.isArray(pns?.process_box?.inputs) && pns.process_box.inputs.length > 0,
+  'process_box.other': !!(pns?.process_box && (
     pns.process_box.criteria || pns.process_box.resources ||
     pns.process_box.responsibilities || pns.process_box.risks
   )),
-  'activity_sequence.core': (pns) => (pns?.activity_sequence?.activities || []).some(a => !!a?.description),
-  'activity_sequence.actor_role_id': (pns) => (pns?.activity_sequence?.activities || []).some(a => !!a?.actor_role_id),
-  'activity_sequence.io': (pns) => (pns?.activity_sequence?.activities || []).some(a =>
+  'activity_sequence.core': (pns?.activity_sequence?.activities || []).some(a => !!a?.description),
+  'activity_sequence.actor_role_id': (pns?.activity_sequence?.activities || []).some(a => !!a?.actor_role_id),
+  'activity_sequence.io': (pns?.activity_sequence?.activities || []).some(a =>
     (Array.isArray(a?.inputs) && a.inputs.length > 0) || (Array.isArray(a?.outputs) && a.outputs.length > 0)
   ),
-  'activity_sequence.systems': (pns) => (pns?.activity_sequence?.activities || []).some(a =>
+  'activity_sequence.systems': (pns?.activity_sequence?.activities || []).some(a =>
     Array.isArray(a?.systems) && a.systems.length > 0
   ),
-  'activity_sequence.detail': (pns) => (pns?.activity_sequence?.activities || []).some(a =>
+  'activity_sequence.detail': (pns?.activity_sequence?.activities || []).some(a =>
     !!a?.preconditions || !!a?.postconditions
   ),
-  'roles_and_raci.roles': (pns) => (pns?.roles_and_raci?.roles || []).length > 0,
+  'roles_and_raci.roles': (pns?.roles_and_raci?.roles || []).length > 0,
   // The reversal's own lane placeholders, questions and history line are not claims.
-  'roles_and_raci.raci': (pns) => (pns?.roles_and_raci?.raci_matrix || []).some(e =>
+  'roles_and_raci.raci': (pns?.roles_and_raci?.raci_matrix || []).some(e =>
     e?.accountable_confidence !== 'inferred_from_lane_placeholder' && (
       !!e?.accountable ||
       (Array.isArray(e?.responsible) && e.responsible.length > 0) ||
@@ -58,21 +58,21 @@ const SECTION_POPULATED_CHECKS = {
       (Array.isArray(e?.informed) && e.informed.length > 0)
     )
   ),
-  'business_rules.description': (pns) => (pns?.business_rules || []).some(r => !!r?.description),
-  'business_rules.source': (pns) => (pns?.business_rules || []).some(r => !!r?.source || !!r?.rationale),
-  'decision_points.core': (pns) => (pns?.decision_points || []).some(d => !!d?.description || (Array.isArray(d?.outcomes) && d.outcomes.length > 0)),
-  'decision_points.detail': (pns) => (pns?.decision_points || []).some(d => !!d?.criteria || !!d?.authority),
-  'exception_paths.existence': (pns) => (pns?.exception_paths || []).length > 0,
-  'exception_paths.handling': (pns) => (pns?.exception_paths || []).some(e => !!e?.handling),
-  'exception_paths.escalation': (pns) => (pns?.exception_paths || []).some(e => !!e?.escalation_path),
-  'systems_and_integrations.core': (pns) => (pns?.systems_and_integrations || []).length > 0,
-  'kpis.core': (pns) => (pns?.kpis || []).length > 0,
-  'controls_and_compliance.core': (pns) => (pns?.controls_and_compliance || []).length > 0,
-  'open_questions.core': (pns) => (pns?.open_questions || []).some(q => !String(q?.id ?? '').startsWith('oq-diagram-')),
-  'babok_core_concepts.core': (pns) => hasContent(pns?.babok_core_concepts),
-  'revision_history.core': (pns) => (pns?.revision_history || []).some(r => !String(r?.author_role ?? '').startsWith('okhp3-bpmn-to-process-narrative')),
-  'validation.core': (pns) => hasContent(pns?.validation),
-};
+  'business_rules.description': (pns?.business_rules || []).some(r => !!r?.description),
+  'business_rules.source': (pns?.business_rules || []).some(r => !!r?.source || !!r?.rationale),
+  'decision_points.core': (pns?.decision_points || []).some(d => !!d?.description || (Array.isArray(d?.outcomes) && d.outcomes.length > 0)),
+  'decision_points.detail': (pns?.decision_points || []).some(d => !!d?.criteria || !!d?.authority),
+  'exception_paths.existence': (pns?.exception_paths || []).length > 0,
+  'exception_paths.handling': (pns?.exception_paths || []).some(e => !!e?.handling),
+  'exception_paths.escalation': (pns?.exception_paths || []).some(e => !!e?.escalation_path),
+  'systems_and_integrations.core': (pns?.systems_and_integrations || []).length > 0,
+  'kpis.core': (pns?.kpis || []).length > 0,
+  'controls_and_compliance.core': (pns?.controls_and_compliance || []).length > 0,
+  'open_questions.core': (pns?.open_questions || []).some(q => !String(q?.id ?? '').startsWith('oq-diagram-')),
+  'babok_core_concepts.core': hasContent(pns?.babok_core_concepts),
+  'revision_history.core': (pns?.revision_history || []).some(r => !String(r?.author_role ?? '').startsWith('okhp3-bpmn-to-process-narrative')),
+  'validation.core': hasContent(pns?.validation),
+});
 
 // ─── The recoverability boundary table ───────────────────────────────────────
 // Keep this in sync with references/recoverability-boundary.md.
@@ -161,8 +161,7 @@ function fieldKey(row) {
 }
 
 function isPopulated(pns, row) {
-  const check = SECTION_POPULATED_CHECKS[row.checkKey];
-  return check ? !!check(pns) : false;
+  return populatedSections(pns)[row.checkKey] ?? false;
 }
 
 /**

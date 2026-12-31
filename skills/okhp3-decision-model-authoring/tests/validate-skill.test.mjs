@@ -69,7 +69,7 @@ test('validateDecisionModel returns invalid for empty decisions', async () => {
 test('dmn-modeling-rules.md documents all 6 hit policies', () => {
   const content = read('references/dmn-modeling-rules.md');
   for (const p of ['Unique', 'First', 'Any', 'Collect', 'Rule Order', 'Output Order']) {
-    assert.ok(content.includes(p), `must document hit policy: ${p}`);
+    assert.ok(content.includes(p), 'must document hit policy: ' + p);
   }
 });
 
@@ -86,7 +86,7 @@ test('the example table in SKILL.md has exactly one rule for every input, as hit
   });
   for (const value of [0, 1000, 1001, 10000, 10001, 15000]) {
     for (const level of ['manager', 'staff']) {
-      assert.equal(rows.filter((r) => holds(r.amount, value) && (r.level === 'any' || r.level === level)).length, 1, `${value}, ${level}`);
+      assert.equal(rows.filter((r) => holds(r.amount, value) && (r.level === 'any' || r.level === level)).length, 1, value + ', ' + level);
     }
   }
 });

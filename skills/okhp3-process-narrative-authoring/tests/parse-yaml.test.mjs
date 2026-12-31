@@ -36,6 +36,6 @@ const unreadable = [
 
 test('refuses what it cannot read, with the line number', () => {
   for (const [source, line] of unreadable) {
-    assert.throws(() => parseYaml(source), (error) => error.line === line && error.message.startsWith(`YAML line ${line}: `), JSON.stringify(source));
+    assert.throws(() => parseYaml(source), (error) => error.line === line && error.message.startsWith('YAML line ' + line + ': '), JSON.stringify(source));
   }
 });

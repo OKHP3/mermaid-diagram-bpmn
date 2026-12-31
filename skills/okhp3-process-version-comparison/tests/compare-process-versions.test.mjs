@@ -1,20 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { compareVersions, toMarkdown } from '../scripts/compare-process-versions.mjs';
 import { parseYaml } from '../scripts/parse-yaml-minimal.mjs';
 import { toYaml } from '../scripts/write-yaml-minimal.mjs';
+import { runCli } from './run-cli.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const sites = ['North', 'South', 'West'];
-const filename = (label) => `assets/fixtures/${label.toLowerCase()}.yaml`;
-const source = (label) => readFileSync(new URL(`../${filename(label)}`, import.meta.url), 'utf8');
+const filename = (label) => 'assets/fixtures/' + label.toLowerCase() + '.yaml';
+const source = (label) => readFileSync(new URL('../' + filename(label), import.meta.url), 'utf8');
 const peers = () => sites.map((label) => ({ label, pns: parseYaml(source(label)) }));
 const row = (report, dimension, item = '') => report.rows.find((r) => r.dimension === dimension && r.topic.includes(item));
-const command = (...args) => spawnSync(process.execPath, ['scripts/compare-process-versions.mjs', ...args], { cwd: root, encoding: 'utf8' });
-const cli = sites.map((label) => `${label}=${filename(label)}`);
+const command = (...args) => runCli(join(root, 'scripts/compare-process-versions.mjs'), ...args);
+const cli = sites.map((label) => label + '=' + join(root, filename(label)));
 
 test('evidence citations reject duplicate explicit IDs and collisions with fallback indexes', () => {
   for (const section of ['decision_points', 'business_rules', 'exception_paths', 'controls_and_compliance', 'kpis']) {
@@ -24,7 +25,7 @@ test('evidence citations reject duplicate explicit IDs and collisions with fallb
       const example = record[section][0] ?? { description: 'Verify the request', source: 'Policy', applies_to: ['all'] };
       record[section] = ids.map(id => ({ ...example, id }));
       assert.throws(() => compareVersions(records),
-        new RegExp(`North: Duplicate ID ".*" in ${section}`), `${section}: ${ids}`);
+        new RegExp('North: Duplicate ID ".*" in ' + section), section + ': ' + ids);
     }
   }
 });
@@ -42,7 +43,7 @@ test('exception citations retain numbered IDs, trimmed IDs and fallback indexes'
   for (const [topic, citation] of [
     ['First trigger', 'first'], ['Second trigger', '0'], ['Third trigger', '2'],
   ]) {
-    assert.deepEqual(row(report, 'Exceptions', topic).cells[0].evidence, [`exception_paths [${citation}]`]);
+    assert.deepEqual(row(report, 'Exceptions', topic).cells[0].evidence, ['exception_paths [' + citation + ']']);
   }
 });
 
@@ -67,10 +68,10 @@ test('six dimensions compare the same work despite different site IDs', () => {
   }
 });
 
-test('the CLI renders both formats from the same report and leaves all inputs unchanged', () => {
+test('the CLI renders both formats from the same report and leaves all inputs unchanged', async () => {
   const before = sites.map(source);
-  const yaml = command('--format', 'yaml', ...cli);
-  const md = command(...cli);
+  const yaml = await command('--format', 'yaml', ...cli);
+  const md = await command(...cli);
   assert.equal(yaml.status, 0, yaml.stderr);
   assert.equal(md.status, 0, md.stderr);
   const parsed = parseYaml(yaml.stdout);
@@ -214,13 +215,13 @@ test('a missing or changed boundary needs an explicit explanation', () => {
   assert.match(toMarkdown(report), /Scope fields reviewed: process\\_id, trigger, outputs/);
 });
 
-test('rejects invalid inputs with their source labels before producing a report', () => {
+test('rejects invalid inputs with their source labels before producing a report', async () => {
   const [north, south] = peers();
   assert.throws(() => compareVersions([north]), /at least two/);
   assert.throws(() => compareVersions([north, north]), /distinct/);
   south.pns.activity_sequence.activities[1].actor_role_id = 'unlisted';
   assert.throws(() => compareVersions([north, south]), /South: .*V2.*unlisted/);
-  const result = command(cli[0], 'Broken=assets/fixtures/missing.yaml');
+  const result = await command(cli[0], 'Broken=assets/fixtures/missing.yaml');
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Broken/);
   assert.equal(result.stdout, '');
