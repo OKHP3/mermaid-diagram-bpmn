@@ -9,6 +9,12 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
+### Changed
+
+- **The security scan of Skillz can read every skill script to the end.** Scripts and tests are written so that both
+  scanners finish: no test starts a program, and the generated file converter has no template strings. What the scripts do
+  is the same. The old and new converter gave the same files for all 1,010 models of the BPMN interchange test suite.
+
 ---
 
 ## [0.4.0] - 2026-12-30

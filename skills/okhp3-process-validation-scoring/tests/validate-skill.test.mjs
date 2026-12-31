@@ -4,10 +4,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { runCli } from './run-cli.mjs';
 
 const __dir = dirname(fileURLToPath(import.meta.url));
 const SKILL_ROOT = join(__dir, '..');
@@ -65,14 +65,14 @@ test('runValidationSuite returns { valid, errors, warnings, report }', async () 
 test('validation-rules.md documents V1 through V9', () => {
   const content = read('references/validation-rules.md');
   for (let i = 1; i <= 9; i++) {
-    assert.ok(content.includes(`## V${i}`), `must document rule V${i}`);
+    assert.ok(content.includes('## V' + i), 'must document rule V' + i);
   }
 });
 
 test('validation-rules.md documents 4 quality bands A-D', () => {
   const content = read('references/validation-rules.md');
   for (const band of ['Band A', 'Band B', 'Band C', 'Band D']) {
-    assert.ok(content.includes(band) || content.includes(`| ${band[5]}`), `must document ${band}`);
+    assert.ok(content.includes(band) || content.includes('| ' + band[5]), 'must document ' + band);
   }
 });
 
@@ -94,7 +94,7 @@ test('V4 is included in rules_run when pns is provided', async () => {
   };
   const result = runValidationSuite({ pns: minimalPns });
   const ruleIds = result.report.rules_run.map(r => r.rule_id);
-  assert.ok(ruleIds.includes('V4'), `V4 must appear in rules_run, got: ${ruleIds.join(', ')}`);
+  assert.ok(ruleIds.includes('V4'), 'V4 must appear in rules_run, got: ' + ruleIds.join(', '));
 });
 
 test('V4 warns on compound activity description (semicolon)', async () => {
@@ -112,7 +112,7 @@ test('V4 warns on compound activity description (semicolon)', async () => {
   const v4 = result.report.rules_run.find(r => r.rule_id === 'V4');
   assert.ok(v4, 'V4 rule must be present');
   const hasWarn = v4.findings.some(f => f.includes('semicolon'));
-  assert.ok(hasWarn, `expected semicolon warning, got: ${JSON.stringify(v4.findings)}`);
+  assert.ok(hasWarn, 'expected semicolon warning, got: ' + JSON.stringify(v4.findings));
 });
 
 test('V4 warns on subordinate-conjunction opener', async () => {
@@ -130,7 +130,7 @@ test('V4 warns on subordinate-conjunction opener', async () => {
   const v4 = result.report.rules_run.find(r => r.rule_id === 'V4');
   assert.ok(v4, 'V4 rule must be present');
   const hasWarn = v4.findings.some(f => f.includes('subordinate conjunction'));
-  assert.ok(hasWarn, `expected subordinate conjunction warning, got: ${JSON.stringify(v4.findings)}`);
+  assert.ok(hasWarn, 'expected subordinate conjunction warning, got: ' + JSON.stringify(v4.findings));
 });
 
 test('blocking errors force ready_for_publication to false even if band is A/B', async () => {
@@ -154,7 +154,7 @@ test('blocking errors force ready_for_publication to false even if band is A/B',
   const result = runValidationSuite({ pir: pirOk, pns });
   assert.equal(result.valid, false, 'valid should be false when blocking errors exist');
   assert.equal(result.report.ready_for_publication, false,
-    `ready_for_publication must be false when blocking errors exist, band=${result.report.band}`);
+    'ready_for_publication must be false when blocking errors exist, band=' + result.report.band);
 });
 
 test('ready_for_publication is true when all blocking rules pass and band is A or B', async () => {
@@ -179,7 +179,7 @@ test('ready_for_publication is true when all blocking rules pass and band is A o
   const band = result.report.band;
   if (band === 'A' || band === 'B') {
     assert.equal(result.report.ready_for_publication, true,
-      `expected ready_for_publication=true for band ${band} with no blocking errors`);
+      'expected ready_for_publication=true for band ' + band + ' with no blocking errors');
   }
 });
 
@@ -190,7 +190,7 @@ test('V9 warns when process-map header keyword is missing', async () => {
   const v9 = result.report.rules_run.find(r => r.rule_id === 'V9');
   assert.ok(v9, 'V9 must be in rules_run');
   const hasHeaderWarn = v9.findings.some(f => f.includes('process-map'));
-  assert.ok(hasHeaderWarn, `expected process-map header warning, got: ${JSON.stringify(v9.findings)}`);
+  assert.ok(hasHeaderWarn, 'expected process-map header warning, got: ' + JSON.stringify(v9.findings));
 });
 
 test('V9 passes for a structurally sound process-map diagram with pool/lane', async () => {
@@ -209,20 +209,20 @@ test('V9 passes for a structurally sound process-map diagram with pool/lane', as
   const result = runValidationSuite({ bpmn });
   const v9 = result.report.rules_run.find(r => r.rule_id === 'V9');
   assert.ok(v9, 'V9 must be in rules_run');
-  assert.equal(v9.status, 'pass', `expected V9 pass, got warnings: ${JSON.stringify(v9.findings)}`);
+  assert.equal(v9.status, 'pass', 'expected V9 pass, got warnings: ' + JSON.stringify(v9.findings));
 });
 
 // ─── Command line ────────────────────────────────────────────────────────────
 
-const cli = (...args) => spawnSync(process.execPath, [join(SKILL_ROOT, 'scripts/run-validation-suite.mjs'), ...args], { encoding: 'utf8' });
+const cli = (...args) => runCli(join(SKILL_ROOT, 'scripts/run-validation-suite.mjs'), ...args);
 
-test('CLI reads the files it is given', () => {
+test('CLI reads the files it is given', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'suite-'));
   const file = (name, text) => { writeFileSync(join(dir, name), text); return join(dir, name); };
   const pir = file('pir.yaml', 'validation:\n  completeness_score: 90\n  ready_for_narrative: true\n');
   const pns = file('pns.yaml', 'process_id: p1\nactivity_sequence:\n  activities: [{id: act-042, description: Review}]\n');
   const bpmn = file('d.mmd', 'process-map\ntaks a\n');
-  const run = cli('--pir', pir, '--pns', pns, '--bpmn', bpmn);
+  const run = await cli('--pir', pir, '--pns', pns, '--bpmn', bpmn);
   assert.equal(run.status, 1);
   assert.match(run.stderr, /V2: Activity "act-042" is missing actor_role_id/);
   assert.match(run.stderr, /V9: line 2: /);
@@ -230,7 +230,7 @@ test('CLI reads the files it is given', () => {
   assert.match(run.stderr, /V8: PIR completeness score is 0/);
 });
 
-test('CLI exits 2 with a clear message for bad arguments and unreadable files', () => {
+test('CLI exits 2 with a clear message for bad arguments and unreadable files', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'suite-'));
   writeFileSync(join(dir, 'ok.yaml'), 'a: 1\n');
   writeFileSync(join(dir, 'bad.yaml'), 'a: 1\nnot yaml\n');
@@ -245,7 +245,7 @@ test('CLI exits 2 with a clear message for bad arguments and unreadable files', 
     [['--pir', ok, '--pns', join(dir, 'bad.yaml')], /YAML line 2/],
     [['--pir', ok, '--pns', ok, '--bpmn', join(dir, 'none.mmd')], /Cannot read the --bpmn file/],
   ]) {
-    const run = cli(...args);
+    const run = await cli(...args);
     assert.equal(run.status, 2, args.join(' '));
     assert.match(run.stderr, message);
   }

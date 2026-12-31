@@ -20,7 +20,7 @@ export function normalizeBpmnBeta(bpmnBetaCode) {
       changes: [`Not normalized: fix ${errors.length} error(s) first (see validate-bpmn-beta.mjs or repair-bpmn-beta.mjs).`],
     };
   }
-  const eol = /\r\n?|\n/.exec(bpmnBetaCode)?.[0] ?? '\n';
+  const eol = bpmnBetaCode.match(/\r\n?|\n/)?.[0] ?? '\n';
   const out = [];
   let depth = 0;
   let verbatimUntil = null; // front matter, a multi-line directive or accDescr { }
@@ -53,19 +53,19 @@ export function normalizeBpmnBeta(bpmnBetaCode) {
 // ─── CLI runner ───────────────────────────────────────────────────────────────
 
 if (process.argv[1]?.endsWith('normalize-bpmn-beta.mjs')) {
-  import('node:fs').then(({ readFileSync, writeFileSync }) => {
+  import('node:fs').then((fs) => {
     const [file, outFile] = process.argv.slice(2);
     if (!file) {
       console.log('Usage: node scripts/normalize-bpmn-beta.mjs <input.mmd> [output.mmd]');
       process.exit(0);
     }
     try {
-      const code = readFileSync(file, 'utf8');
+      const code = fs.readFileSync(file, 'utf8');
       if (!readBpmnBeta(code).nodes.length) throw new Error(`${file} has no process-map elements to normalize`);
       const { normalized, changes } = normalizeBpmnBeta(code);
       console.log(changes.length ? changes.join('\n') : 'No changes needed. Diagram is already normalized.');
       if (outFile) {
-        writeFileSync(outFile, normalized, 'utf8');
+        fs.writeFileSync(outFile, normalized, 'utf8');
         console.log(`Output written to: ${outFile}`);
       } else {
         console.log('\n--- Normalized output ---');

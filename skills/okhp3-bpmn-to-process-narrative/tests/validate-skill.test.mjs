@@ -164,14 +164,14 @@ test('fixture reversed-pns-example.yaml carries all 13 canonical PNS section key
     'revision_history', 'validation',
   ];
   for (const key of requiredKeys) {
-    assert.ok(new RegExp(`^${key}:`, 'm').test(content), `missing section key: ${key}`);
+    assert.ok(new RegExp('^' + key + ':', 'm').test(content), 'missing section key: ' + key);
   }
 });
 
 test('labels that look like numbers, dates or lists stay text in the YAML', async () => {
   const { reverseBpmnBeta, toYaml } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/reverse-bpmn-beta.mjs')).href);
   const labels = ['001', '-', '--', '1e3', '0x1F', '.5', '.inf', '1.0', '2026-12-30', 'null', 'Review', 'a-1_b.c'];
-  const source = ['process-map', ...labels.map((label, i) => `task t${i} "${label}"`), ...labels.slice(1).map((_, i) => `t${i} --> t${i + 1}`)].join('\n');
+  const source = ['process-map', ...labels.map((label, i) => 'task t' + i + ' "' + label + '"'), ...labels.slice(1).map((_, i) => 't' + i + ' --> t' + (i + 1))].join('\n');
   const yaml = toYaml(reverseBpmnBeta(source, { date: '2026-01-01' }).pns);
   const written = [...yaml.matchAll(/^\s+description: (.*)$/gm)].map(([, value]) => value).slice(0, labels.length);
   assert.deepEqual(written, labels.map((label) => (['Review', 'a-1_b.c'].includes(label) ? label : JSON.stringify(label))));
@@ -183,8 +183,8 @@ test('package.json test script correct', () => {
 
 test('a gateway that joins keeps its type, so waiting for every path stays visible', async () => {
   const { reverseBpmnBeta, toMarkdown } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/reverse-bpmn-beta.mjs')).href);
-  const code = (join) => ['process-map', 'start s', 'and split', 'task a "A"', 'task b "B"', `${join} meet`, 'end e', 's --> split', 'split --> a', 'split --> b', 'a --> meet', 'b --> meet', 'meet --> e'].join('\n');
-  const gateways = (join) => reverseBpmnBeta(code(join)).pns.activity_sequence.structural_gateways.map((g) => `${g.gateway_type} ${g.behavior}`);
+  const code = (join) => ['process-map', 'start s', 'and split', 'task a "A"', 'task b "B"', join + ' meet', 'end e', 's --> split', 'split --> a', 'split --> b', 'a --> meet', 'b --> meet', 'meet --> e'].join('\n');
+  const gateways = (join) => reverseBpmnBeta(code(join)).pns.activity_sequence.structural_gateways.map((g) => g.gateway_type + ' ' + g.behavior);
   assert.deepEqual(gateways('and'), ['parallel split', 'parallel join']);
   assert.deepEqual(gateways('xor'), ['parallel split', 'exclusive join']);
   assert.match(toMarkdown(reverseBpmnBeta(code('and')).pns), /parallel join/);

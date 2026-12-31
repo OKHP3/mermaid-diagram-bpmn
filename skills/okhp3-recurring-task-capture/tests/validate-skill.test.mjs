@@ -50,7 +50,7 @@ test('SKILL.md links every reference and asset file it names', () => {
   const content = read('SKILL.md');
   for (const f of ['references/skeleton-conventions.md', 'references/backlog-format.md',
                     'assets/backlog-entry-example.md', 'assets/skill-skeleton-example.md']) {
-    assert.ok(content.includes(f), `SKILL.md does not link ${f}`);
+    assert.ok(content.includes(f), 'SKILL.md does not link ' + f);
   }
 });
 
@@ -70,7 +70,7 @@ test('evals.json has 3 cases covering normal, edge, and fabrication-risk partiti
   assert.ok(ids.some((id) => id.includes('edge')));
   assert.ok(ids.some((id) => id.includes('fabrication')));
   for (const c of evals.cases) {
-    assert.ok(c.expectations.length >= 3, `${c.id} has fewer than 3 expectations`);
+    assert.ok(c.expectations.length >= 3, c.id + ' has fewer than 3 expectations');
   }
   assert.equal(evals.holdout.status, 'external-required');
 });

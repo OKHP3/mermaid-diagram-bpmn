@@ -3,11 +3,11 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { runCli } from './run-cli.mjs';
 
 const __dir = dirname(fileURLToPath(import.meta.url));
 const SKILL_ROOT = join(__dir, '..');
@@ -59,7 +59,7 @@ test('the diagram picker keeps the disputed R17 assignment outside the BPMN mode
   const checklist = 'references/diagram-readiness-checklist.md';
   const picker = 'references/mermaid-diagram-type-picker-prompt.md';
   for (const path of [checklist, picker]) {
-    assert.ok(read('SKILL.md').includes(`](${path})`));
+    assert.ok(read('SKILL.md').includes('](' + path + ')'));
   }
   assert.match(read(checklist), /Which messages.*Draft for review.*Q1 is disputed/);
   assert.match(read(checklist), /Who monitored.*Hold/);
@@ -135,7 +135,7 @@ test('validator warns about a branch without a name at an exclusive gateway', as
 test('repair leaves the sentences of an accessible description alone', async () => {
   const { repairBpmnBeta } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/repair-bpmn-beta.mjs')).href);
   const description = 'accDescr {\nWait... the manager decides.\nevent:timer is a word\n# pns:act-001\na -.-> b\n}';
-  const source = `process-map\n${description}\naccDescr { one line }\nevent:timer i1 "T"\ntask t1 "A"\ni1 --> t1`;
+  const source = 'process-map\n' + description + '\naccDescr { one line }\nevent:timer i1 "T"\ntask t1 "A"\ni1 --> t1';
   const { repaired, repairs_applied } = repairBpmnBeta(source);
   assert.equal(repaired, source.replace('event:timer i1', 'intermediate:timer i1'));
   assert.equal(repairs_applied.length, 1);
@@ -143,7 +143,7 @@ test('repair leaves the sentences of an accessible description alone', async () 
 
 test('validator warns about two default paths, and about a choice closed by a parallel join', async () => {
   const { validateBpmnBeta } = await import('../scripts/validate-bpmn-beta.mjs');
-  const check = (split, ...flows) => validateBpmnBeta(['process-map', 'start s', `${split} g "Paid?"`, 'task a "A"', 'task b "B"', 'and j "Both"', 'end e "E"', 's --> g', ...flows, 'a --> j', 'b --> j', 'j --> e'].join('\n')).warnings.map((w) => w.ruleId);
+  const check = (split, ...flows) => validateBpmnBeta(['process-map', 'start s', split + ' g "Paid?"', 'task a "A"', 'task b "B"', 'and j "Both"', 'end e "E"', 's --> g', ...flows, 'a --> j', 'b --> j', 'j --> e'].join('\n')).warnings.map((w) => w.ruleId);
   assert.deepEqual(check('or', 'g ==> a', 'g ==> b'), ['DEFAULT_FLOW_TWICE']);
   assert.deepEqual(check('xor', 'g --> a: "yes"', 'g --> b: "no"'), ['JOIN_NEVER_COMPLETES']);
   assert.deepEqual(check('and', 'g --> a', 'g --> b'), []);
@@ -187,10 +187,10 @@ test('a skill folder is checked from its SKILL.md', async () => {
   const { tmpdir } = await import('node:os');
   const folder = mkdtempSync(join(tmpdir(), 'skill-map-'));
   try {
-    writeFileSync(join(folder, 'SKILL.md'), `# Refund\n\n\`\`\`mermaid\n${MAP}\n\`\`\`\n`);
+    writeFileSync(join(folder, 'SKILL.md'), '# Refund\n\n\x60\x60\x60mermaid\n' + MAP + '\n\x60\x60\x60\n');
     assert.equal(checkSkillMap(folder).problems.length, 2);
     mkdirSync(join(folder, 'references'));
-    for (const id of ['read-request', 'reply']) writeFileSync(join(folder, 'references', `step-${id}.md`), `# ${id}\n`);
+    for (const id of ['read-request', 'reply']) writeFileSync(join(folder, 'references', 'step-' + id + '.md'), '# ' + id + '\n');
     assert.equal(checkSkillMap(folder).valid, true);
   } finally {
     rmSync(folder, { recursive: true, force: true });
@@ -200,18 +200,18 @@ test('a skill folder is checked from its SKILL.md', async () => {
 test('the file exchange opens a BPMN file, saves it again, and its text passes the validator', async () => {
   const { validateBpmnBeta } = await import('../scripts/validate-bpmn-beta.mjs');
   const folder = mkdtempSync(join(tmpdir(), 'bpmn-exchange-'));
-  const run = (...args) => spawnSync(process.execPath, [join(SKILL_ROOT, 'scripts/bpmn-exchange.mjs'), ...args.map(name => name.startsWith('--') ? name : join(folder, name))], { encoding: 'utf8' });
+  const run = (...args) => runCli(join(SKILL_ROOT, 'scripts/bpmn-exchange.mjs'), ...args.map(name => name.startsWith('--') ? name : join(folder, name)));
   try {
-    writeFileSync(join(folder, 'model.bpmn'), `<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" targetNamespace="x"><process id="P">
-      <startEvent id="s"/><userTask id="t" name="Check"><documentation>Two people look.</documentation></userTask><endEvent id="e"/>
-      <sequenceFlow id="f" sourceRef="s" targetRef="t"/><sequenceFlow id="g" sourceRef="t" targetRef="e"/></process></definitions>`);
-    const opened = run('model.bpmn', 'diagram.mmd', '--report', 'report.json');
+    writeFileSync(join(folder, 'model.bpmn'), '<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" targetNamespace="x"><process id="P">\n'
+    + '      <startEvent id="s"/><userTask id="t" name="Check"><documentation>Two people look.</documentation></userTask><endEvent id="e"/>\n'
+    + '      <sequenceFlow id="f" sourceRef="s" targetRef="t"/><sequenceFlow id="g" sourceRef="t" targetRef="e"/></process></definitions>');
+    const opened = await run('model.bpmn', 'diagram.mmd', '--report', 'report.json');
     assert.equal(opened.status, 0, opened.stderr);
     const text = readFileSync(join(folder, 'diagram.mmd'), 'utf8');
     assert.match(text, /^process-map\n[\s\S]*task:user t "Check"/);
     assert.equal(validateBpmnBeta(text).valid, true);
     assert.equal(JSON.parse(readFileSync(join(folder, 'report.json'), 'utf8')).documentation[0].text, 'Two people look.');
-    const saved = run('diagram.mmd', 'new.bpmn');
+    const saved = await run('diagram.mmd', 'new.bpmn');
     assert.equal(saved.status, 0, saved.stderr);
     assert.match(readFileSync(join(folder, 'new.bpmn'), 'utf8'), /<userTask id="t" name="Check"[\s\S]*<bpmndi:BPMNShape/);
   } finally {

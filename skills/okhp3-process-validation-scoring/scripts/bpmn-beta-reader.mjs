@@ -68,9 +68,9 @@ const carriesMessage = ({ position, throwing, subtype }, way) => (position === '
 
 const match = (pattern, text, index) => {
   pattern.lastIndex = index;
-  return pattern.exec(text);
+  return text.match(pattern);
 };
-const unquote = (text) => /^(["'\u2018\u201c])(.*)(["'\u2019\u201d])$/s.exec(text)?.[2] ?? text;
+const unquote = (text) => text.match(/^(["'\u2018\u201c])(.*)(["'\u2019\u201d])$/s)?.[2] ?? text;
 const withArticle = (word) => `${/^[aeiou]/.test(word) ? 'an' : 'a'} ${word}`;
 const decode = (text) => text
   .replace(/\\(["'])/g, '$1')
@@ -82,7 +82,7 @@ const decode = (text) => text
   });
 
 /** Where the quoted text that starts at `i` ends, and what it says. */
-function quoted(text, i) {
+function quotedAt(text, i) {
   const closing = QUOTES[text[i]];
   let end = i + 1;
   // An apostrophe inside a word does not close a single-quoted label.
@@ -118,7 +118,7 @@ export function safeHref(written) {
   let form = href.replace(JOINERS, '');
   if (!form || HIDING.test(form)) return undefined;
   for (let layer = 0; layer < 8; layer++) {
-    const scheme = /^([a-z][a-z\d+.-]*):/i.exec(form)?.[1].toLowerCase();
+    const scheme = form.match(/^([a-z][a-z\d+.-]*):/i)?.[1].toLowerCase();
     if (/^[\\/]{2}/.test(form) || (scheme && !['http', 'https', 'mailto'].includes(scheme))) return undefined;
     const next = unwrapped(form);
     if (next === form) return href;
@@ -136,7 +136,7 @@ function lex(text) {
     if (/\s/.test(char)) { i++; continue; }
     if (text.startsWith('%%', i)) break;
     if (QUOTES[char]) {
-      const { raw, closed, end } = quoted(text, i);
+      const { raw, closed, end } = quotedAt(text, i);
       out.push({ type: 'label', text: decode(raw), closed });
       i = end;
       continue;
@@ -149,7 +149,7 @@ function lex(text) {
       i++;
       // After a flow comes its label. Without quotes it takes the rest of the line.
       if (out.some((item) => item.type === 'flow')) {
-        const start = i + /^\s*/.exec(text.slice(i))[0].length;
+        const start = i + text.slice(i).match(/^\s*/)[0].length;
         if (QUOTES[text[start]]) { i = start; continue; }
         const comment = text.indexOf('%%', start);
         const words = (comment < 0 ? text.slice(start) : text.slice(start, comment)).trimEnd();
@@ -184,10 +184,10 @@ function lex(text) {
 /** What follows `click` in a line, or undefined when it is not a link. */
 function clickStatement(text) {
   let i = 0;
-  const skip = (to) => { i = to + /^\s*/.exec(text.slice(to))[0].length; };
-  const label = () => {
+  const skip = (to) => { i = to + text.slice(to).match(/^\s*/)[0].length; };
+  const readLabel = () => {
     if (!QUOTES[text[i]]) return undefined;
-    const { raw, closed, end } = quoted(text, i);
+    const { raw, closed, end } = quotedAt(text, i);
     skip(end);
     return closed ? raw : undefined;
   };
@@ -195,9 +195,9 @@ function clickStatement(text) {
   if (!id) return undefined;
   skip(id.length);
   if (/^href(?=[\s"'\u201c\u201d]|$)/.test(text.slice(i))) skip(i + 4);
-  const address = label();
+  const address = readLabel();
   if (address === undefined) return undefined;
-  const said = QUOTES[text[i]] ? label() : '';
+  const said = QUOTES[text[i]] ? readLabel() : '';
   if (said === undefined) return undefined;
   const tip = decode(said).trim();
   const target = match(/_(?:self|blank|parent|top)(?=\s|%%|$)/y, text, i)?.[0];
@@ -296,9 +296,9 @@ export function readBpmnBeta(source) {
     let markers = [];
     if (ACTIVITIES.includes(keyword)) {
       const end = rest.findIndex((item) => item.type !== 'word');
-      const run = rest.slice(0, end < 0 ? rest.length : end);
-      if (run.every((item) => MARKERS.includes(item.text))) {
-        markers = rest.splice(0, run.length).map((item) => item.text);
+      const marks = rest.slice(0, end < 0 ? rest.length : end);
+      if (marks.every((item) => MARKERS.includes(item.text))) {
+        markers = rest.splice(0, marks.length).map((item) => item.text);
         if (markers.length && label === undefined) takeLabel();
       }
     }
@@ -438,7 +438,7 @@ export function readBpmnBeta(source) {
     if (inFrontMatter) {
       if (/^title:\s/.test(raw)) {
         const value = raw.slice(6).trim();
-        const quoted = /^"([^"]*)"|^'([^']*)'/.exec(value);
+        const quoted = value.match(/^"([^"]*)"|^'([^']*)'/);
         frontTitle = quoted ? quoted[1] ?? quoted[2] : value.split(/\s#/, 1)[0].trimEnd();
       }
       if (raw.trim() === '---') inFrontMatter = false;
@@ -459,7 +459,7 @@ export function readBpmnBeta(source) {
       skip(end + 1);
     }
     // A directive is removed wherever it stands, and the rest of its line is read.
-    for (let found = /^\s*%%\{/.exec(text); found; found = /^\s*%%\{/.exec(text)) {
+    for (let found = text.match(/^\s*%%\{/); found; found = text.match(/^\s*%%\{/)) {
       const end = raw.indexOf('}%%', found[0].length - 3);
       if (end < 0) {
         const later = rows.slice(line).join('\n');
@@ -474,12 +474,12 @@ export function readBpmnBeta(source) {
     if (!body) continue;
     if (!headerSeen && body === '---') { inFrontMatter = true; continue; }
     if (body.startsWith('%%')) {
-      trace = /^%%\s*pns:(\S+)$/.exec(body)?.[1] ?? trace;
+      trace = body.match(/^%%\s*pns:(\S+)$/)?.[1] ?? trace;
       continue;
     }
     if (!headerSeen) {
       headerSeen = true;
-      const header = /^(process-map|bpmn-beta)(?:\s+(LR|RL|TB|TD|BT))?\s*(?:%%.*)?$/.exec(body);
+      const header = body.match(/^(process-map|bpmn-beta)(?:\s+(LR|RL|TB|TD|BT))?\s*(?:%%.*)?$/);
       if (header) {
         if (header[1] === 'bpmn-beta') warn('OLD_KEYWORD', 'Start the diagram with process-map, which draws the same. The word bpmn-beta is proposed for Mermaid\'s own BPMN diagram.');
         if (header[2] && header[2] !== 'LR') warn('DIRECTION_IGNORED', `Only left to right is drawn. ${header[2]} is ignored.`);
@@ -489,15 +489,15 @@ export function readBpmnBeta(source) {
       if (/^bpmn\b/i.test(body)) continue;
     } else if (body === 'process-map' || body === 'bpmn-beta') { warn('REPEATED_LINE', 'The diagram has already started, so this line is ignored. Put a second diagram in a file of its own.'); continue; }
 
-    const hashTrace = /^#\s*pns:(\S+)$/.exec(body);
+    const hashTrace = body.match(/^#\s*pns:(\S+)$/);
     if (hashTrace) {
       trace = hashTrace[1];
       report('OTHER_SPELLING', `"#" does not start a comment. Write: %% pns:${trace}`);
       continue;
     }
-    const directive = /^(accTitle|accDescr)\s*:\s*(.*)$/.exec(body);
+    const directive = body.match(/^(accTitle|accDescr)\s*:\s*(.*)$/);
     if (directive) { once(directive[1]); meta[directive[1]] = decode(directive[2]); continue; }
-    const block = /^accDescr\s*\{\s*(.*)$/.exec(body);
+    const block = body.match(/^accDescr\s*\{\s*(.*)$/);
     if (block) {
       once('accDescr');
       const end = block[1].indexOf('}');
@@ -507,24 +507,24 @@ export function readBpmnBeta(source) {
       if (rest && !rest.startsWith('%%')) report('UNEXPECTED_TEXT', `Unexpected text after this statement: ${rest}`);
       continue;
     }
-    const title = /^title(?:\s*:\s*|\s+|$)/.exec(body);
+    const title = body.match(/^title(?:\s*:\s*|\s+|$)/);
     if (title && !OPERATORS.some(([pattern]) => match(pattern, body, title[0].length)) && !match(LABELED_FLOW, body, title[0].length)) {
       once('title');
       meta.title = decode(unquote(body.slice(title[0].length).replace(/(^|\s)%%.*$/, '').trim()));
       continue;
     }
 
-    const folding = VIEW.exec(body);
+    const folding = body.match(VIEW);
     if (folding) {
       const [, id, data, rest] = folding;
-      const view = /^@\{\s*(["']?)view\1\s*:\s*(["']?)(collapsed|expanded)\2\s*\}$/.exec(data)?.[3];
+      const view = data.match(/^@\{\s*(["']?)view\1\s*:\s*(["']?)(collapsed|expanded)\2\s*\}$/)?.[3];
       if (!view || !/^\s*(%%.*)?$/.test(rest)) report('INVALID_VIEW', `Write one of these on a line of its own: ${id}@{ view: collapsed } or ${id}@{ view: expanded }.`);
       else views.push({ id, view, line });
       continue;
     }
 
     // `click id href "address" "what is there" _blank`. `click --> x` is a flow.
-    const click = /^click(?:\s+|$)/.exec(body);
+    const click = body.match(/^click(?:\s+|$)/);
     if (click && !OPERATORS.some(([pattern]) => match(pattern, body, click[0].length)) && !match(LABELED_FLOW, body, click[0].length)) {
       const link = clickStatement(body.slice(click[0].length));
       if (!link) report('INVALID_LINK', 'Write the address and what is there in double quotes, on a line of its own: click t1 href "stories.md#t1" "Why this step".');
@@ -610,9 +610,12 @@ export function readBpmnBeta(source) {
   return { valid: !issues.some((i) => i.severity === 'error'), issues, nodes, flows, pools, lanes, groups, views, links, ...meta };
 
   /** The rules the application warns about, under the same codes. */
+  function titleOf(id) {
+    return byId.get(id)?.label || id;
+  }
+
   function checkConnections() {
     const poolIds = new Set(pools.map((pool) => pool.id));
-    const name = (id) => byId.get(id)?.label || id;
     const sequence = flows.filter((f) => SEQUENCE.includes(f.kind));
     for (const flow of flows) {
       const at = { line: flow.line };
@@ -626,44 +629,44 @@ export function readBpmnBeta(source) {
       const artifact = [src, tgt].find((n) => n && ARTIFACTS.includes(n.kind));
       if (artifact && flow.kind !== 'association') {
         warn('FLOW_ON_ARTIFACT', artifact.kind === 'note'
-          ? `Note "${name(artifact.id)}" is not a step of the process. Connect it with ---.`
-          : `Data "${name(artifact.id)}" is not a step of the process. Connect it with ..> in the direction it moves.`, at);
+          ? `Note "${titleOf(artifact.id)}" is not a step of the process. Connect it with ---.`
+          : `Data "${titleOf(artifact.id)}" is not a step of the process. Connect it with ..> in the direction it moves.`, at);
         continue;
       }
       if (flow.kind === 'message') {
         const from = src ? src.poolId : flow.source;
         // Elements outside every pool belong to one process, whose pool is not drawn.
-        if (from === (tgt ? tgt.poolId : flow.target)) warn('MESSAGE_FLOW_SAME_POOL', `The message from "${name(flow.source)}" to "${name(flow.target)}" stays inside one ${from === undefined ? 'process' : 'pool'}. Use -->.`, at);
+        if (from === (tgt ? tgt.poolId : flow.target)) warn('MESSAGE_FLOW_SAME_POOL', `The message from "${titleOf(flow.source)}" to "${titleOf(flow.target)}" stays inside one ${from === undefined ? 'process' : 'pool'}. Use -->.`, at);
         const gateway = [src, tgt].find((n) => n?.kind === 'gateway');
-        if (gateway) warn('MESSAGE_FLOW_ON_GATEWAY', `A message flow cannot connect to gateway "${name(gateway.id)}". Use a task or an event.`, at);
-        if (src?.kind === 'event' && !carriesMessage(src, 'out')) warn('MESSAGE_FLOW_ON_EVENT', `Event "${name(src.id)}" cannot send a message. Only throw:message and end:message can.`, at);
-        if (tgt?.kind === 'event' && !carriesMessage(tgt, 'in')) warn('MESSAGE_FLOW_ON_EVENT', `Event "${name(tgt.id)}" cannot receive a message. Only start:message, intermediate:message and boundary:message can.`, at);
+        if (gateway) warn('MESSAGE_FLOW_ON_GATEWAY', `A message flow cannot connect to gateway "${titleOf(gateway.id)}". Use a task or an event.`, at);
+        if (src?.kind === 'event' && !carriesMessage(src, 'out')) warn('MESSAGE_FLOW_ON_EVENT', `Event "${titleOf(src.id)}" cannot send a message. Only throw:message and end:message can.`, at);
+        if (tgt?.kind === 'event' && !carriesMessage(tgt, 'in')) warn('MESSAGE_FLOW_ON_EVENT', `Event "${titleOf(tgt.id)}" cannot receive a message. Only start:message, intermediate:message and boundary:message can.`, at);
         continue;
       }
       if (!SEQUENCE.includes(flow.kind) || !src || !tgt) continue;
-      if (src.poolId !== tgt.poolId) warn('CROSS_POOL_SEQUENCE_FLOW', `The sequence flow from "${name(src.id)}" to "${name(tgt.id)}" crosses pools. Use ~~>.`, at);
+      if (src.poolId !== tgt.poolId) warn('CROSS_POOL_SEQUENCE_FLOW', `The sequence flow from "${titleOf(src.id)}" to "${titleOf(tgt.id)}" crosses pools. Use ~~>.`, at);
       if (src.parentId !== tgt.parentId) {
         const border = byId.get(src.parentId ?? tgt.parentId)?.kind === 'call' ? 'call' : 'sub-process';
-        warn('FLOW_CROSSES_SUBPROCESS', `The flow from "${name(src.id)}" to "${name(tgt.id)}" crosses a ${border} border. Connect the ${border} itself.`, at);
+        warn('FLOW_CROSSES_SUBPROCESS', `The flow from "${titleOf(src.id)}" to "${titleOf(tgt.id)}" crosses a ${border} border. Connect the ${border} itself.`, at);
       }
       const handler = [src, tgt].find((n) => n.compensation);
-      if (handler) warn('COMPENSATION_IN_FLOW', `"${name(handler.id)}" undoes another activity, so it stands outside the flow. Lead to it from a boundary:compensation event with ..>.`, at);
-      if (tgt.kind === 'event' && (tgt.position === 'start' || tgt.attachedTo !== undefined)) warn('START_EVENT_INFLOW', `Nothing can flow into the ${tgt.position === 'start' ? 'start' : 'boundary'} event "${name(tgt.id)}".`, at);
-      if (src.kind === 'event' && src.position === 'end') warn('END_EVENT_OUTFLOW', `End event "${name(src.id)}" has an outgoing sequence flow.`, at);
+      if (handler) warn('COMPENSATION_IN_FLOW', `"${titleOf(handler.id)}" undoes another activity, so it stands outside the flow. Lead to it from a boundary:compensation event with ..>.`, at);
+      if (tgt.kind === 'event' && (tgt.position === 'start' || tgt.attachedTo !== undefined)) warn('START_EVENT_INFLOW', `Nothing can flow into the ${tgt.position === 'start' ? 'start' : 'boundary'} event "${titleOf(tgt.id)}".`, at);
+      if (src.kind === 'event' && src.position === 'end') warn('END_EVENT_OUTFLOW', `End event "${titleOf(src.id)}" has an outgoing sequence flow.`, at);
     }
 
     for (const flow of sequence.filter((f) => f.kind === 'default')) {
       const source = byId.get(flow.source);
       if (!source) continue;
       if (source.kind === 'event' || (source.kind === 'gateway' && ['and', 'event'].includes(source.subtype))) {
-        warn('DEFAULT_FLOW_NOT_ALLOWED', `"${name(source.id)}" cannot have a default flow (==>), because it does not choose a path by condition. Use -->.`, { line: flow.line });
+        warn('DEFAULT_FLOW_NOT_ALLOWED', `"${titleOf(source.id)}" cannot have a default flow (==>), because it does not choose a path by condition. Use -->.`, { line: flow.line });
         continue;
       }
       const first = sequence.find((other) => other.kind === 'default' && other.source === flow.source);
       if (first !== flow) {
-        warn('DEFAULT_FLOW_TWICE', `"${name(source.id)}" already has a default flow (==>), on line ${first.line}. Keep one of them, and write the others as --> with a label.`, { line: flow.line });
+        warn('DEFAULT_FLOW_TWICE', `"${titleOf(source.id)}" already has a default flow (==>), on line ${first.line}. Keep one of them, and write the others as --> with a label.`, { line: flow.line });
       } else if (!sequence.some((other) => other !== flow && other.source === flow.source)) {
-        warn('DEFAULT_FLOW_ALONE', `The default flow (==>) is the only way out of "${name(source.id)}", so there is nothing to choose. Use --> or add the other paths.`, { line: flow.line });
+        warn('DEFAULT_FLOW_ALONE', `The default flow (==>) is the only way out of "${titleOf(source.id)}", so there is nothing to choose. Use --> or add the other paths.`, { line: flow.line });
       }
     }
 
@@ -698,11 +701,11 @@ export function readBpmnBeta(source) {
         warn('EVENT_GATEWAY_TARGET', `Event-based gateway "${node.label || node.id}" waits for an event, and "${target.label || target.id}" is not one. Put an intermediate event or a task:receive between them.`, { line: flow.line });
       }
     }
-    checkJoins(sequence, name);
+    checkJoins(sequence);
   }
 
   /** A choice takes one of its paths, so a gateway that waits for two of them never goes on. */
-  function checkJoins(sequence, name) {
+  function checkJoins(sequence) {
     const into = (id) => sequence.filter((f) => f.target === id);
     const joins = nodes.filter((n) => n.kind === 'gateway' && n.subtype === 'and' && into(n.id).length > 1);
     if (!joins.length) return;
@@ -743,7 +746,7 @@ export function readBpmnBeta(source) {
     for (const join of joins) {
       const paths = into(join.id).filter((f) => all.has(f.source));
       const choice = choices.find(({ node, ways }) => ways.filter(({ way, left }) => paths.some((path) => path === way || !left.has(path.source))).length > 1 && !repeats(node.id));
-      if (choice) warn('JOIN_NEVER_COMPLETES', `Gateway "${name(join.id)}" waits for every path into it, but "${name(choice.node.id)}" takes only one of them, so it waits forever. Join the paths with xor.`, { line: join.line, element: join.id });
+      if (choice) warn('JOIN_NEVER_COMPLETES', `Gateway "${titleOf(join.id)}" waits for every path into it, but "${titleOf(choice.node.id)}" takes only one of them, so it waits forever. Join the paths with xor.`, { line: join.line, element: join.id });
     }
   }
 }

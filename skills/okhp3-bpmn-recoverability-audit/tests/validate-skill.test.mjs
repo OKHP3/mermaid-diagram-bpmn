@@ -4,11 +4,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, mkdtempSync, writeFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseYaml } from '../scripts/parse-yaml-minimal.mjs';
+import { runCli } from './run-cli.mjs';
 
 const __dir = dirname(fileURLToPath(import.meta.url));
 const SKILL_ROOT = join(__dir, '..');
@@ -33,7 +33,7 @@ function parseFrontmatter(content) {
 // very small YAML-ish reader for the flat/nested-map parts of the fixture we
 // need for enum assertions — avoids adding a yaml dependency to this package.
 function readSimpleYamlValue(content, key) {
-  const re = new RegExp(`^${key}:\\s*(.+)$`, 'm');
+  const re = new RegExp('^' + key + ':\\s*(.+)$', 'm');
   const match = content.match(re);
   if (!match) return null;
   return match[1].trim().replace(/^["']|["']$/g, '');
@@ -60,7 +60,7 @@ test('never claims ready_for_publication', () => {
 test('description 50-1024 chars', () => {
   const fm = parseFrontmatter(read('SKILL.md'));
   assert.ok(fm.description.length >= 50 && fm.description.length <= 1024,
-    `description length was ${fm.description.length}`);
+    'description length was ' + fm.description.length);
 });
 
 const FILES = [
@@ -95,7 +95,7 @@ test('recoverability-boundary.md documents all 13 pns.yaml sections', () => {
     'revision_history', 'validation',
   ];
   for (const s of sections) {
-    assert.ok(content.includes(s), `recoverability-boundary.md must document section "${s}"`);
+    assert.ok(content.includes(s), 'recoverability-boundary.md must document section "' + s + '"');
   }
 });
 
@@ -218,7 +218,7 @@ test('fixture fidelity-report-example.yaml has a valid completeness_verdict', ()
   const content = read('assets/fixtures/fidelity-report-example.yaml');
   const verdict = readSimpleYamlValue(content, 'completeness_verdict');
   assert.ok(['full', 'partial-diagram-derived', 'insufficient'].includes(verdict),
-    `completeness_verdict "${verdict}" must be one of full | partial-diagram-derived | insufficient`);
+    'completeness_verdict "' + verdict + '" must be one of full | partial-diagram-derived | insufficient');
 });
 
 test('fixture fidelity-report-example.yaml declares diagram-derived provenance', () => {
@@ -233,21 +233,21 @@ test('fixture fidelity-report-example.yaml carries the validation boundary notic
 
 // ─── Command line ────────────────────────────────────────────────────────────
 
-const cli = (...args) => spawnSync(process.execPath, [join(SKILL_ROOT, 'scripts/audit-diagram-fidelity.mjs'), ...args], { encoding: 'utf8' });
+const cli = (...args) => runCli(join(SKILL_ROOT, 'scripts/audit-diagram-fidelity.mjs'), ...args);
 
-test('CLI audits the files it is given', () => {
+test('CLI audits the files it is given', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'audit-'));
   const file = (name, text) => { writeFileSync(join(dir, name), text); return join(dir, name); };
   const pns = file('pns.yaml', 'process_id: proc-cli\nnarrative_provenance: diagram-derived\nactivity_sequence:\n  activities: [{id: a, description: One}, {id: b, description: Two}]\n');
-  const alone = cli('--pns', pns);
+  const alone = await cli('--pns', pns);
   assert.equal(alone.status, 0, alone.stderr);
   assert.equal(parseYaml(alone.stdout).source_pns.process_id, 'proc-cli');
   assert.equal(parseYaml(alone.stdout).completeness_verdict, 'partial-diagram-derived');
   const pir = file('pir.yaml', 'validation:\n  completeness_score: 90\n  ready_for_narrative: true\n');
-  assert.equal(parseYaml(cli('--pns', pns, '--pir', pir).stdout).completeness_verdict, 'full');
+  assert.equal(parseYaml((await cli('--pns', pns, '--pir', pir)).stdout).completeness_verdict, 'full');
 });
 
-test('CLI exits 2 with a clear message for bad arguments and unreadable files', () => {
+test('CLI exits 2 with a clear message for bad arguments and unreadable files', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'audit-'));
   writeFileSync(join(dir, 'bad.yaml'), 'a: 1\nnot yaml\n');
   for (const [args, message] of [
@@ -257,7 +257,7 @@ test('CLI exits 2 with a clear message for bad arguments and unreadable files', 
     [['--pns', join(dir, 'none.yaml')], /Cannot read the --pns file .*ENOENT/],
     [['--pns', join(dir, 'bad.yaml')], /YAML line 2/],
   ]) {
-    const run = cli(...args);
+    const run = await cli(...args);
     assert.equal(run.status, 2, args.join(' '));
     assert.match(run.stderr, message);
   }

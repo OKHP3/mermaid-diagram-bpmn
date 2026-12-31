@@ -358,8 +358,8 @@ export function validatePns(input) {
   };
   for (const rule of businessRules) listOf(rule.applies_to).forEach((id) => unknownActivity(id, `Business rule "${rule.id}"`));
   for (const dp of decisionPoints) listOf(dp.activity_id).forEach((id) => unknownActivity(id, `Decision point "${dp.id}"`));
-  for (const system of listOf(sections.systems_and_integrations)) {
-    listOf(system?.activities_supported).forEach((id) => unknownActivity(id, `System "${system.system_name}"`));
+  for (const entry of listOf(sections.systems_and_integrations)) {
+    listOf(entry?.activities_supported).forEach((id) => unknownActivity(id, `System "${entry.system_name}"`));
   }
   for (const control of listOf(sections.controls_and_compliance)) {
     listOf(control?.activities_covered).forEach((id) => unknownActivity(id, `Control "${control.id}"`));

@@ -130,36 +130,34 @@ export function lintProcessModel(bpmnBetaCode) {
 // ─── CLI runner ───────────────────────────────────────────────────────────────
 
 if (process.argv[1]?.endsWith('lint-process-model.mjs')) {
-  import('node:fs').then(({ readFileSync }) => {
-    import('node:path').then(({ resolve }) => {
-      const file = process.argv[2];
-      if (!file) {
-        console.log('Usage: node scripts/lint-process-model.mjs <file.mmd>');
-        process.exit(0);
+  import('node:fs').then((fs) => {
+    const file = process.argv[2];
+    if (!file) {
+      console.log('Usage: node scripts/lint-process-model.mjs <file.mmd>');
+      process.exit(0);
+    }
+    try {
+      const code = fs.readFileSync(file, 'utf8');
+      const read = readBpmnBeta(code);
+      const unread = read.issues.filter((issue) => issue.severity === 'error');
+      if (unread.length || !read.nodes.length) {
+        throw new Error(unread.length ? `the diagram does not read, so it was not scored: line ${unread[0].line}: ${unread[0].message}` : `${file} has no process-map elements to score`);
       }
-      try {
-        const code = readFileSync(resolve(file), 'utf8');
-        const read = readBpmnBeta(code);
-        const unread = read.issues.filter((issue) => issue.severity === 'error');
-        if (unread.length || !read.nodes.length) {
-          throw new Error(unread.length ? `the diagram does not read, so it was not scored: line ${unread[0].line}: ${unread[0].message}` : `${file} has no process-map elements to score`);
-        }
-        const { score, issues } = lintProcessModel(code);
-        console.log(`Process Model Quality Score: ${score}/100`);
-        if (issues.length === 0) {
-          console.log('No quality issues found.');
-        } else {
-          console.log(`Issues (${issues.length}):`);
-          issues.forEach((issue, i) => {
-            console.log(`  [${i + 1}] [${issue.type.toUpperCase()}] ${issue.message}`);
-            console.log(`       -> ${issue.suggestion}`);
-          });
-        }
-        process.exit(0);
-      } catch (err) {
-        console.error(`Error: ${err.message}`);
-        process.exit(1);
+      const { score, issues } = lintProcessModel(code);
+      console.log(`Process Model Quality Score: ${score}/100`);
+      if (issues.length === 0) {
+        console.log('No quality issues found.');
+      } else {
+        console.log(`Issues (${issues.length}):`);
+        issues.forEach((issue, i) => {
+          console.log(`  [${i + 1}] [${issue.type.toUpperCase()}] ${issue.message}`);
+          console.log(`       -> ${issue.suggestion}`);
+        });
       }
-    });
+      process.exit(0);
+    } catch (err) {
+      console.error(`Error: ${err.message}`);
+      process.exit(1);
+    }
   });
 }

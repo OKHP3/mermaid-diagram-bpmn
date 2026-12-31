@@ -37,7 +37,7 @@ export function compareMap(map, files) {
   const holds = new Set(nodes.map(({ parentId }) => parentId));
   const steps = nodes.filter(({ id, kind, subtype }) => !holds.has(id) && (kind === 'subprocess' || (kind === 'call' && !subtype)));
   const ids = new Set(steps.map(({ id }) => id));
-  const written = new Set(files.flatMap((name) => STEP.exec(name)?.[1] ?? []));
+  const written = new Set(files.flatMap((name) => name.match(STEP)?.[1] ?? []));
   for (const { id, label, line } of steps) {
     if (!written.has(id)) problems.push(`Line ${line} of the map: "${label || id}" has no file. Write references/step-${id}.md, or draw it as a task.`);
   }

@@ -50,14 +50,14 @@ export function validateBpmnBeta(bpmnBetaCode) {
 // ─── CLI runner ───────────────────────────────────────────────────────────────
 
 if (process.argv[1]?.endsWith('validate-bpmn-beta.mjs')) {
-  import('node:fs').then(({ readFileSync }) => {
+  import('node:fs').then((fs) => {
     const file = process.argv[2];
     if (!file) {
       console.log('Usage: node scripts/validate-bpmn-beta.mjs <file.mmd>');
       process.exit(0);
     }
     try {
-      const result = validateBpmnBeta(readFileSync(file, 'utf8'));
+      const result = validateBpmnBeta(fs.readFileSync(file, 'utf8'));
       if (result.valid) {
         console.log('process-map check: PASS');
       } else {

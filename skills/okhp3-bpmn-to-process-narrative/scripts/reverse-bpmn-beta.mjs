@@ -631,8 +631,7 @@ export function toMarkdown(pns) {
 // ─── CLI runner ───────────────────────────────────────────────────────────────
 
 if (process.argv[1]?.endsWith('reverse-bpmn-beta.mjs')) {
-  const { readFileSync, writeFileSync } = await import('node:fs');
-  const { resolve } = await import('node:path');
+  const fs = await import('node:fs');
 
   const args = process.argv.slice(2);
   const file = args[0];
@@ -647,7 +646,7 @@ if (process.argv[1]?.endsWith('reverse-bpmn-beta.mjs')) {
   const outMd = outMdIdx !== -1 ? args[outMdIdx + 1] : null;
 
   try {
-    const code = readFileSync(resolve(file), 'utf8');
+    const code = fs.readFileSync(file, 'utf8');
     const { pns, warnings, parseErrors } = reverseBpmnBeta(code, { sourceFile: file });
 
     console.log(`Reversed ${file} -> process_id: ${pns.process_id}`);
@@ -670,11 +669,11 @@ if (process.argv[1]?.endsWith('reverse-bpmn-beta.mjs')) {
       process.exit(1);
     }
     if (outYaml) {
-      writeFileSync(resolve(outYaml), toYaml(pns), 'utf8');
+      fs.writeFileSync(outYaml, toYaml(pns), 'utf8');
       console.log(`Wrote ${outYaml}`);
     }
     if (outMd) {
-      writeFileSync(resolve(outMd), toMarkdown(pns), 'utf8');
+      fs.writeFileSync(outMd, toMarkdown(pns), 'utf8');
       console.log(`Wrote ${outMd}`);
     }
     process.exit(0);
