@@ -8,7 +8,7 @@ Part of the **BP-SKILL v0.2 Business Process Agent Skill Suite** — skill 02 in
 
 Derives a Stakeholder Register from PIR actors with role/interest/influence classification and engagement strategies. Produces:
 
-- **Stakeholder Register** — YAML with influence-interest grid placement and engagement strategy per role
+- **Stakeholder Register**: YAML with the interest, influence and engagement strategy per role. Grid placement is added by hand
 
 ## Scripts
 

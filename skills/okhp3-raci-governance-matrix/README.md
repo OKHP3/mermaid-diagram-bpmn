@@ -6,7 +6,7 @@ Part of the **BP-SKILL v0.2 Business Process Agent Skill Suite** — skill 13 in
 
 ## What this skill does
 
-Derives a validated RACI matrix and governance matrix (with escalation paths, authority limits, and absence cover) from a PNS. Produces:
+Derives a validated RACI matrix and governance matrix from a PNS. The script fills in the escalation paths and lists the rules that may limit authority. Delegation and absence cover are not in a PNS, so it writes "Not recorded" for a person to fill in. Produces:
 
 - **`raci.md`** — RACI matrix table in Markdown
 - **`governance-matrix.md`** — extended governance responsibility document
@@ -14,7 +14,7 @@ Derives a validated RACI matrix and governance matrix (with escalation paths, au
 ## Scripts
 
 ```bash
-node scripts/generate-raci.mjs <pns.yaml>
+node scripts/generate-raci.mjs <pns.yaml> --governance governance-matrix.md > raci.md
 ```
 
 ## Tests

@@ -61,6 +61,31 @@ test('interest and influence nobody gave are written as not recorded', async () 
   assert.deepEqual(register.stakeholders.map((s) => [s.interest, s.influence]), [['not recorded', 'not recorded'], ['fewer errors', 'low']]);
 });
 
+test('an unknown type or influence is reported, not turned into a strategy', async () => {
+  const { generateStakeholderRegister } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/generate-stakeholder-register.mjs')).href);
+  const run = (...actors) => generateStakeholderRegister({ process_id: 'p', actors: actors.map((a, i) => ({ role_id: 'r' + i, role_name: 'Role ' + i, ...a })) });
+  const odd = run({ type: 'initiator' }, { type: 'supplier', influence: 'huge' }, { type: 'approver' });
+  assert.match(odd.register.stakeholders[1].engagement_strategy, /^Not determined/);
+  assert.equal(odd.warnings.length, 2);
+  assert.match(odd.warnings.join(), /unknown type "supplier".*influence "huge"/);
+  assert.match(run({ type: 'initiator' }, { type: 'performer' }).warnings.join(), /nobody has the Consult strategy/);
+  assert.deepEqual(run({ type: 'initiator' }, { type: 'reviewer' }).warnings, []);
+});
+
+test('the example register uses the same keys as the script, and says why each role is where it is on the grid', async () => {
+  const { loadDocument } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/parse-yaml-minimal.mjs')).href);
+  const { generateStakeholderRegister } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/generate-stakeholder-register.mjs')).href);
+  const example = await loadDocument(join(SKILL_ROOT, 'assets/fixtures/stakeholder-register-example.yaml'));
+  const { register } = generateStakeholderRegister({ process_id: 'p', actors: [{ role_id: 'r', role_name: 'R', type: 'initiator' }] });
+  assert.deepEqual(Object.keys(example).sort(), Object.keys(register).sort());
+  const grid = { high: { low: 'Keep Satisfied', high: 'Manage Closely' }, low: { low: 'Monitor', high: 'Keep Informed' } };
+  for (const s of example.stakeholders) {
+    const [, interest] = /Interest: (high|low)/.exec(s.notes);
+    const influence = s.influence === 'medium' ? /Influence: closer to (high|low)/.exec(s.notes)[1] : s.influence;
+    assert.equal(s.grid_position, grid[influence][interest], s.name);
+  }
+});
+
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
 });

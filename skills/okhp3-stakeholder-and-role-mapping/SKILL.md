@@ -6,7 +6,7 @@ compatibility: "Interpreting and presenting the register needs no special runtim
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.4.0"
+  version: "0.5.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Stakeholder identification, role classification, influence and interest assessment, and engagement planning from a completed intake."
@@ -64,7 +64,7 @@ Derive a structured stakeholder register from a validated PIR. The register maps
 | `notified` | Inform |
 | `system` | Monitor |
 
-An actor with no `type` gets `primary_role: unspecified`, no strategy and a warning. Set the type in the PIR; do not guess it.
+An actor with no `type` gets `primary_role: unspecified`, no strategy and a warning. A type that is not in the table is kept as written, also with no strategy and a warning. Set the type in the PIR; do not guess it.
 
 `node scripts/generate-stakeholder-register.mjs pir.yaml > stakeholder-register.yaml` prints the register as YAML.
 
@@ -88,17 +88,17 @@ After derivation, plot each stakeholder on the 2×2 grid:
 | **High Influence** | Keep Satisfied | Manage Closely |
 | **Low Influence** | Monitor | Keep Informed |
 
-The script does not place anyone on the grid. Add `grid_position` to each entry by hand, once its interest and influence are recorded.
+The script does not place anyone on the grid. Add `grid_position` to each entry by hand, once its influence is recorded and the user has said whether its interest is high or low. `interest` says what the role cares about, not how much. The actor type does not decide the position. See `references/stakeholder-identification-rules.md` for `medium` influence.
 
 ---
 
 ## Validation
 
 Every register must pass:
-- At least one `Collaborate` entry (initiator or performer present)
-- At least one `Consult` or `Manage Closely` entry
 - No stakeholder with empty `stakeholder_id`
-- `influence` values are one of: `high | medium | low`, or `not recorded`. Ask the user for a missing one; do not guess it
+- `influence` values are one of: `high | medium | low`, or `not recorded`. Ask the user for a missing one; do not guess it. The script warns about any other value
+
+The script also warns when a register has no initiator, no `Collaborate` entry or no `Consult` entry. That is a question for the user, not a reason to add a role: some processes have no approver or reviewer.
 
 ---
 
@@ -142,6 +142,8 @@ Version 0.2.0 (this pass) added the `compatibility` declaration, the script fall
 Version 0.3.0: the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. The command line prints YAML, and an actor without a type is no longer given an engagement strategy. Classified minor per the versioning table.
 
 Version 0.4.0 writes an interest or influence that the PIR does not hold as `not recorded`. Before, the register said `outcome quality` and `medium`. Classified minor per the versioning table.
+
+Version 0.5.0: an actor type or influence that is not in the tables gets a warning, and an unknown type is no longer given the Inform strategy. The script warns when no one is consulted, as the rules here ask, even if there is a performer. Grid positions come from recorded influence and interest, not from the actor type. Classified minor per the versioning table.
 
 ---
 

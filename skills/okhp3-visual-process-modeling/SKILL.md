@@ -6,7 +6,7 @@ compatibility: "The worksheets and manual review need no special runtime. Run th
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.7.2"
+  version: "0.7.3"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Diagram readiness, view selection and Mermaid-native process-map models derived from a Process Narrative Specification. Conversion between process-map text and BPMN 2.0 XML files, with a report of what was left out."
@@ -145,7 +145,7 @@ script or in the runtime. Whether a diagram makes a given model follow a skill b
 
 ## DMN Trigger Rule
 
-When the PNS has **≥3 decision_points**, hand off to `okhp3-decision-model-authoring` concurrently with diagram generation. The BPMN gateway labels must match the DMN rule IDs.
+When the PNS has **≥3 decision_points**, hand off to `okhp3-decision-model-authoring` concurrently with diagram generation. Each gateway's label must match the `decision_name`, and its `%% pns:` comment must hold the `decision_id`.
 
 ---
 
@@ -294,6 +294,8 @@ Version 0.6.0 adds links from an element to the page behind it, in the syntax re
 Version 0.5.0 adds the diagram readiness checklist and diagram type picker. The BPMN syntax and validation rules are unchanged.
 
 Version 0.4.0 adds the markers for repeated work and compensation, calls with contents, and the map of an agent skill with its check. Version 0.3.0 rewrote the syntax guidance and the scripts to match the current `process-map` language. Both are minor per the versioning table. Script behavior is covered by tests; task quality has not been re-benchmarked. Its reader follows the current app parser, and the normalize, lint and repair scripts refuse a diagram with no elements.
+
+Version 0.7.3 says how a gateway refers to its decision table: by the decision's name and ID, not by rule IDs. Classified patch per the versioning table.
 
 ---
 

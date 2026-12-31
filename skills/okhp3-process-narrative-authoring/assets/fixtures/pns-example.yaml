@@ -115,10 +115,9 @@ roles_and_raci:
     - activity_id: act-001
       responsible:
         - role-requester
-      accountable: role-requester
+      accountable: role-finance-manager
       consulted: []
-      informed:
-        - role-finance-manager
+      informed: []
 
     - activity_id: act-002
       responsible:

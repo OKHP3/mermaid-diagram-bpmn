@@ -6,7 +6,7 @@ compatibility: "Extracting decision points and drafting the table needs no speci
 metadata:
   bp_skill_version: 0.3.0
   status: "recommended-extension"
-  version: "0.3.1"
+  version: "0.3.2"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "DMN-aligned decision tables and explicit business rules for process decision points."
@@ -60,10 +60,10 @@ Each decision table entry has:
 | `decision_id` | Stable identifier matching `pns.decision_points[].id` |
 | `decision_name` | Human-readable label |
 | `activity_id` | The PNS activity where this decision occurs |
-| `hit_policy` | `U` (Unique) \| `F` (First) \| `A` (Any) \| `C` (Collect) |
-| `inputs[]` | Each input: `name`, `type` (string\|number\|boolean), `values[]` |
+| `hit_policy` | `U` (Unique) \| `F` (First) \| `A` (Any) \| `C` (Collect) \| `R` (Rule Order) \| `O` (Output Order) |
+| `inputs[]` | Each input: `name`, `type` (string\|number\|boolean\|date\|enum), `values[]` |
 | `outputs[]` | Each output: `name`, `type`, `values[]` |
-| `rules[]` | Each rule: `id`, `conditions{}`, `output{}`, `annotation` |
+| `rules[]` | Each rule: `rule_id`, `conditions{}`, `output{}`, `annotation` |
 
 ---
 
@@ -87,6 +87,8 @@ For each decision:
 | Rules are ordered; first match wins | F (First) |
 | Multiple rules can fire but give the same output | A (Any) |
 | Multiple rules can fire and outputs are aggregated | C (Collect) |
+| Like Collect, with the outputs in the order of the rules | R (Rule Order) |
+| Like Collect, with the outputs sorted by priority | O (Output Order) |
 
 ### Step 4: Write rules
 
@@ -107,13 +109,15 @@ Run `node scripts/validate-decision-model.mjs decision-model.yaml pns.yaml`. Wit
 
 Hit policy: **U** (Unique)
 
-| Amount | Requester Level | → Outcome |
-|---|---|---|
-| ≤ 1000 | any | Auto-approve |
-| > 1000 and ≤ 10000 | manager | Manual review |
-| > 1000 and ≤ 10000 | staff | Escalate to Director |
-| > 10000 | any | Board approval required |
+| Amount | Requester Level | → Outcome | Annotation |
+|---|---|---|---|
+| ≤ 1000 | any | Auto-approve | Purchasing policy, small purchases |
+| > 1000 and ≤ 10000 | manager | Manual review | Purchasing policy, manager requests |
+| > 1000 and ≤ 10000 | staff | Escalate to Director | Purchasing policy, staff requests |
+| > 10000 | any | Board approval required | Purchasing policy, board limit |
 ```
+
+The annotation names the source of the rule. Use the source the PNS or the user gives; if there is none, write `not recorded`.
 
 ---
 
@@ -121,7 +125,7 @@ Hit policy: **U** (Unique)
 
 Pass decision-model.yaml and dmn-table.md to `okhp3-publication-handoff-packaging` for bundle assembly.
 
-Use `decision_id` values as gateway label annotations in the bpmn-beta.mmd diagram.
+In the bpmn-beta.mmd diagram, the gateway's label is the `decision_name`, and the `%% pns:` comment on the line above it holds the `decision_id`.
 
 ---
 
@@ -159,6 +163,8 @@ Version 0.2.0 (this pass) added the `compatibility` declaration, the script fall
 Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read), and the command line reads the whole decision model. Before, it kept only the process ID and rejected every file. The script also rejects a wrong `process_id`, an output that is not a PNS outcome, and identical rules that disagree under hit policy U or A. Rules that overlap through an open condition are rejected too. Overlapping rules are reported; coverage of every input is not checked. Classified minor per the versioning table.
 
 Version 0.3.1 corrects the example table, in which an amount over 10,000 matched two rules under hit policy U. The script is unchanged. Classified patch per the versioning table.
+
+Version 0.3.2 makes this file agree with its reference and script: all six hit policies and five input types are listed, a rule's identifier is `rule_id`, the example table has the annotation that every rule needs, and a gateway is labeled with the `decision_name`, not the `decision_id`. The script is unchanged. Classified patch per the versioning table.
 
 ---
 
