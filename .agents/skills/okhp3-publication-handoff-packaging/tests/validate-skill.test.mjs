@@ -61,10 +61,10 @@ test('buildPublicationBundle returns error for missing dir', async () => {
 test('buildPublicationBundle returns { valid, errors, warnings, manifest, approvals } shape', async () => {
   const { buildPublicationBundle } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/build-publication-bundle.mjs')).href);
   // Create a minimal temp dir with required files
-  const tmp = join(tmpdir(), `bp-skill-test-${Date.now()}`);
+  const tmp = join(tmpdir(), 'bp-skill-test-' + Date.now());
   mkdirSync(tmp, { recursive: true });
   const required = ['pir.yaml', 'pns.yaml', 'bpmn-beta.mmd', 'sop.md'];
-  for (const f of required) writeFileSync(join(tmp, f), `# ${f}\n`);
+  for (const f of required) writeFileSync(join(tmp, f), '# ' + f + '\n');
   writeFileSync(join(tmp, 'validation-report.yaml'), 'ready_for_publication: true\n');
   const result = buildPublicationBundle(tmp, { processId: 'test', qualityBand: 'B', compositeScore: 80 });
   assert.equal(typeof result.valid, 'boolean');
