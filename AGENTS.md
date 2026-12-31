@@ -309,9 +309,11 @@ or agents. Require an explicit absolute artifact output and preserve existing
 files. Use observed fetch time, not conversion time. The UI and saved-session
 reader share `app/src/lib/session-bridge.ts` validation with this helper.
 
-`check:scope` looks for restricted names, abbreviations and colors in every text file
-and file name. The terms are stored as hashes in `scripts/restricted-terms.mjs`. If it
-fails, reword the line in general terms. Do not add the term to an exception list.
+`check:scope` looks for restricted names, abbreviations and colors in text files and
+file names, except in `node_modules`, `dist`, `coverage` and `.local`. The terms are
+stored as hashes in `scripts/restricted-terms.mjs`. If it fails, reword the line in
+general terms. If the match is random text, such as a checksum, teach the script to
+skip that format and add a test.
 
 The optional delegation program is documented in `docs/delegation/README.md`.
 Its controller and regression checks use Node built-ins. Runtime registries,

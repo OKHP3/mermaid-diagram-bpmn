@@ -68,6 +68,9 @@ export function checkScopeFirewall(targetDir, terms = RESTRICTED_TERMS) {
         continue;
       }
       // PDFs and files with a zero byte near the start are not text.
+      if (/^(?:\xff\xfe|\xfe\xff)/.test(content.subarray(0, 2).toString('latin1'))) {
+        warnings.push(`Not checked, save it as UTF-8: ${relative(targetDir, full)}`);
+      }
       if (content.subarray(0, 5).toString('latin1') === '%PDF-' || content.subarray(0, 8000).includes(0)) { filesSkipped++; continue; }
       filesScanned++;
 

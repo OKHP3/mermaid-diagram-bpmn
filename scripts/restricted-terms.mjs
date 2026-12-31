@@ -11,6 +11,9 @@
  *   abbreviation  capitals, matched inside longer words too. Any case matches
  *                 when no letter or digit touches it.
  *   color         a six-digit hex color, any case, with or without alpha digits.
+ *
+ * Not found: a name in lowercase run into another word, an abbreviation in
+ * lowercase inside a longer word, and a color written without its # sign.
  */
 import { createHash } from 'node:crypto';
 
@@ -25,18 +28,22 @@ const ALPHANUMERIC = /[A-Za-z0-9]/;
 const SEPARATOR = /[\s\-_\u00ae\u2010-\u2015\u2122]/;
 // A name can start at the beginning of a word or at a capital inside one.
 const NAME_START = /(?<![A-Za-z0-9])[A-Za-z0-9]|[A-Z]/g;
-// Formatting that can sit inside a name: entities, tags, link targets, URL and
-// string escapes, invisible characters, emphasis marks, and the prefix of a
+// Characters and escapes that can sit inside a name: entities, URL and string
+// escapes, invisible characters, emphasis and quote marks, and the prefix of a
 // wrapped quote, comment or heading line.
-const FORMATTING = /&(?:nbsp|reg|trade|shy|#\d+|#x[0-9a-f]+);|<\/?[a-z][^<>\n]{0,200}>|\]\([^()\n]{0,300}\)|%[0-9a-f]{2}|\\u[0-9a-f]{4}|\\[nrt]|[\u00ad\u200b-\u200d\u2060\ufeff*~`[\]+]|(?<=\n[ \t]{0,40})(?:>|\/\/|#+)/gi;
+const MARKS = /&(?:[a-z]{2,8}|#\d+|#x[0-9a-f]+);|%[0-9a-f]{2}|\\u[0-9a-f]{4}|\\x[0-9a-f]{2}|\\[nrt]|[\u00ad\u200b-\u200d\u2060\ufeff*~`[\]+'"\u2018\u2019]|(?<=\n[ \t]{0,40})(?:>[> \t]*|\/\/[/!]?|#+)/gi;
+// Whole tags, HTML comments and link targets.
+const WRAPPERS = /<!--[^<>]{0,300}-->|<\/?[a-z][^<>]{0,300}>|\]\([^()\n]{0,300}\)/gi;
+// Package integrity values are random text, so letters in them mean nothing.
+const INTEGRITY = /sha(?:256|384|512)-[A-Za-z0-9+/]{40,}={0,2}/g;
 
 export function hashTerm(term) {
   return createHash('sha256').update(term).digest('hex');
 }
 
-/** Replace formatting with separators of the same length, so offsets hold. */
-function blankFormatting(text) {
-  return text.replace(FORMATTING, (found) => '-'.repeat(found.length));
+/** Replace each find with separators of the same length, so offsets hold. */
+function blank(text, pattern) {
+  return text.replace(pattern, (found) => found.replace(/[^\n]/g, '-'));
 }
 
 /** Collect `length` letters and digits from `start`, skipping separators. */
@@ -51,10 +58,11 @@ function lettersFrom(text, start, length) {
 
 function* candidates(text, { kind, length }) {
   if (kind === 'name') {
-    // The plain text is read too: a tag or link target can hold a name itself.
-    const blanked = blankFormatting(text);
+    // Marks go first, so a name inside a tag or link target still reads as one.
+    // Then the tags and targets go, so a name split by them does too.
+    const versions = [blank(text, MARKS), blank(blank(text, WRAPPERS), MARKS)];
     const seen = new Set();
-    for (const version of blanked === text ? [text] : [text, blanked]) {
+    for (const version of versions[0] === versions[1] ? [versions[0]] : versions) {
       for (const match of version.matchAll(NAME_START)) {
         if (seen.has(match.index)) continue;
         const value = lettersFrom(version, match.index, length);
@@ -64,7 +72,7 @@ function* candidates(text, { kind, length }) {
       }
     }
   } else if (kind === 'abbreviation') {
-    for (const match of text.matchAll(/[A-Za-z0-9]+/g)) {
+    for (const match of blank(text, INTEGRITY).matchAll(/[A-Za-z0-9]+/g)) {
       const word = match[0];
       if (word.length === length) {
         yield { value: word.toUpperCase(), index: match.index };

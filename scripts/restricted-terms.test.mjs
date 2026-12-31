@@ -34,7 +34,10 @@ test('a name split by formatting still matches', () => {
     'Acme Widget&shy;Works', 'Acme%20WidgetWorks', 'acme+widgetworks', String.raw`Acme\nWidgetWorks`,
     String.raw`Acme\u00a0WidgetWorks`, 'Acme Widget\u200bWorks', 'Acme\u2060WidgetWorks',
     '> by Acme\n> WidgetWorks', '// for Acme\n// WidgetWorks', '# for Acme\n# WidgetWorks', 'Acme\r\nWidgetWorks',
-    '<a title="Acme WidgetWorks">x</a>', '[x](https://example.com/acme-widgetworks)',
+    '<a title="Acme WidgetWorks">x</a>', '[x](https://e.com/Acme%20WidgetWorks)', '[x](https://e.com/acme+widgetworks)',
+    '<a href="https://e.com/?q=Acme%20WidgetWorks">', '<img alt="Acme&reg; WidgetWorks">', "Acme' WidgetWorks",
+    "'Acme ' +\n  'WidgetWorks'", 'Acme<!-- x -->WidgetWorks', 'Acme<span\n class="a">WidgetWorks</span>', 'Acme&ensp;WidgetWorks',
+    '/// by Acme\n/// WidgetWorks', '> > by Acme\n> > WidgetWorks', '[x](https://example.com/acme-widgetworks)',
   ]) assert.deepEqual(labels(text), ['name'], JSON.stringify(text));
 });
 
@@ -47,6 +50,12 @@ test('an abbreviation on its own matches in any case', () => {
 test('an abbreviation matches inside longer words, and colors in any case', () => {
   assert.deepEqual(labels('AWW01 and AWWGuide'), ['abbreviation', 'abbreviation']);
   assert.deepEqual(labels('#12AB34 #12ab34 #12ab34ff'), ['color', 'color', 'color']);
+});
+
+test('random text in package integrity values does not count', () => {
+  const digest = `${'a1+/'.repeat(20)}AWWx==`;
+  assert.deepEqual(labels(`integrity: sha512-${digest}`), []);
+  assert.deepEqual(labels(digest), ['abbreviation']);
 });
 
 test('matches report their line', () => {
