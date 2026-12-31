@@ -273,6 +273,57 @@ describe('Mermaid external host theme variables', () => {
     expect(custom.svg.toLowerCase()).toContain(customColor);
     expect(defaults.svg.toLowerCase()).not.toContain(customColor);
   });
+
+  describe('pool and lane outlines', () => {
+    const LANE = 'process-map\npool p "Shop" {\n  lane a "Sales" {\n    task t "Check"\n  }\n}';
+    const luminance = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255)
+        .map(value => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    const contrast = (a: string, b: string) => {
+      const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+      return (light + 0.05) / (dark + 0.05);
+    };
+    /** The outlines as written without CSS variables, and the page color of the same theme. */
+    const outlines = async (config: object) => {
+      let page = '';
+      const host = createMermaid();
+      host.initialize({ output: { cssVariables: false } });
+      await host.registerPlugins([{ ...bpmnPlugin, render: (model, layout, ctx, w) => {
+        page = ctx.theme.value('background');
+        bpmnPlugin.render(model, layout, ctx, w);
+      } }]);
+      const { svg } = await host.render('outlines', LANE, { config });
+      const root = new DOMParser().parseFromString(svg, 'image/svg+xml');
+      const strokes = ['.bpmn-pool', '.bpmn-pool-header', '.bpmn-lane'].map(shape => root.querySelector(shape)!.getAttribute('stroke')!);
+      return { page, strokes };
+    };
+
+    it.each(['default', 'dark', 'redux', 'redux-color', 'redux-dark', 'redux-dark-color', 'classic', 'classic-dark',
+      'forest', 'neutral', 'base', 'neo', 'neo-dark'] as const)('have the contrast of text in the theme %s', async theme => {
+      const { page, strokes } = await outlines({ theme });
+      for (const stroke of strokes) {
+        expect(stroke).toMatch(/^#[\da-f]{6}$/i);
+        expect(contrast(stroke, page), `${stroke} on ${page}`).toBeGreaterThanOrEqual(4.5);
+      }
+    });
+
+    // Palettes of Mermaid Theme Builder that leave the outline to Mermaid.
+    it.each([
+      ['a light palette', { background: '#f0f9ff', tertiaryColor: '#e0f2fe' }],
+      ['a dark palette', { background: '#111827', tertiaryColor: '#374151', primaryTextColor: '#f9fafb', textColor: '#f9fafb' }],
+    ])('have the contrast of text in %s on the base theme', async (_name, themeVariables) => {
+      const { page, strokes } = await outlines({ theme: 'base', themeVariables });
+      for (const stroke of strokes) expect(contrast(stroke, page), `${stroke} on ${page}`).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it('keep a color that is easy to see, and one that the author chose', async () => {
+      expect((await outlines({ theme: 'neutral' })).strokes).toEqual(['#707070', '#707070', '#707070']);
+      const chosen = await outlines({ theme: 'default', themeVariables: { clusterBorder: '#dddddd' } });
+      expect(chosen.strokes).toEqual(['#dddddd', '#dddddd', '#dddddd']);
+    });
+  });
 });
 
 describe('Mermaid external host error recovery', () => {
