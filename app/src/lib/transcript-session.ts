@@ -146,8 +146,19 @@ export async function digest(value: unknown): Promise<string> {
   ).join("");
 }
 
+// "10:30" and "https://" have a colon that does not end a speaker's name.
+const LABELED =
+  /^(?:\*\*)?([^:<>{}\n]{1,80}?)(?:\*\*)?:(?!\/\/|(?<=\d:)\d)\s*(?:\*\*)?(.+)$/;
+/** How passages were read before that. Saved sessions can cite passages read this way. */
+const FORMER_LABELED =
+  /^(?:\*\*)?([^:<>{}\n]{1,80}?)(?:\*\*)?:\s*(?:\*\*)?(.+)$/;
+
 /** Parsing only identifies source passages. It never infers process facts. */
-export function transcriptSegments(raw: string, name: string): Segment[] {
+export function transcriptSegments(
+  raw: string,
+  name: string,
+  label = LABELED,
+): Segment[] {
   if (!/\.(txt|md|vtt)$/i.test(name))
     fail(
       "Choose a .txt, .md or .vtt transcript. Keep audio and other formats in the capture tool.",
@@ -169,9 +180,7 @@ export function transcriptSegments(raw: string, name: string): Segment[] {
     const voice = text.match(
       /^<v(?:\.[\w-]+)*\s+([^>]+)>([\s\S]*?)(?:<\/v>)?$/,
     );
-    const labeled = text.match(
-      /^(?:\*\*)?([^:<>{}\n]{1,80}?)(?:\*\*)?:\s*(?:\*\*)?(.+)$/,
-    );
+    const labeled = text.match(label);
     const speaker = (
       explicitSpeaker ??
       voice?.[1] ??
@@ -705,11 +714,15 @@ export async function readSession(text: string): Promise<TranscriptSession> {
   const session = parseJson(text) as TranscriptSession;
   serializeSession(session);
   for (const revision of session.revisions) {
+    const saved = canonical(revision.segments);
     if (
       (await digest(revision.raw)) !== revision.hash ||
       revision.id !== `rev-${revision.hash.slice(0, 20)}` ||
-      canonical(transcriptSegments(revision.raw, revision.name)) !==
-        canonical(revision.segments)
+      ![LABELED, FORMER_LABELED].some(
+        (label) =>
+          canonical(transcriptSegments(revision.raw, revision.name, label)) ===
+          saved,
+      )
     )
       fail(
         "Source hash or passage references do not match the retained transcript.",

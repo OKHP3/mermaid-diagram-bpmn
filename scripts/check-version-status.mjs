@@ -6,8 +6,9 @@
  * against release-state drift:
  * - a [DONE] version may contain only checked criteria;
  * - a version whose criteria are all checked must be [DONE];
- * - exactly one incomplete version is [CURRENT];
- * - that [CURRENT] version is the lowest-numbered incomplete version.
+ * - while a version is incomplete, exactly one is [CURRENT];
+ * - that [CURRENT] version is the lowest-numbered incomplete version;
+ * - once every version is [DONE], none is [CURRENT].
  *
  * For fixture tests, set VERSION_CHECKLIST_OVERRIDE to an alternative Markdown
  * file. This is intentionally a validator-only override, not a production
@@ -69,7 +70,7 @@ if (!existsSync(checklistPath)) {
     const current = versions.find((version) => version.status === 'CURRENT');
     console.log(
       `[check:version-status] OK — ${versions.length} versions validated; ` +
-      `${current.version} is the lowest incomplete [CURRENT] milestone.`,
+      (current ? `${current.version} is the lowest incomplete [CURRENT] milestone.` : 'every version is [DONE].'),
     );
   }
 }
@@ -149,7 +150,7 @@ export function validateStatuses(versions) {
   const markedCurrent = versions.filter((version) => version.status === 'CURRENT');
 
   if (incomplete.length === 0) {
-    failures.push('No incomplete version exists, so there must be no [CURRENT] version.');
+    if (markedCurrent.length > 0) failures.push('No incomplete version exists, so there must be no [CURRENT] version.');
   } else {
     const expectedCurrent = incomplete[0];
     if (markedCurrent.length !== 1) {

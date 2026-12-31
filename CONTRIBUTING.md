@@ -79,8 +79,8 @@ app/
 
 ## Brand and identity rules
 
-See `AGENTS.md`. Do not claim full BPMN 2.0 compliance. Do not use `bpmn`
-without `-beta` as the DSL keyword anywhere. The public title is
+See `AGENTS.md`. Do not claim full BPMN 2.0 compliance. The DSL
+keyword is `process-map`. The old one, `bpmn-beta`, is only read (DEC-039). The public title is
 "BPMN for Mermaid", not "process-map tool" or any name with "beta" in the
 product title.
 
