@@ -178,13 +178,14 @@ export function themeOf(source: string): SourceTheme | undefined {
 
   const label = own.textColor ?? given('textColor') ?? theme.textColor;
   const textColor = own.textColor ?? seen(label, 4.5);
-  const mainBkg = own.mainBkg ?? given('mainBkg') ?? (own.background ? background : theme.mainBkg);
-  const nodeTextColor = own.nodeTextColor
-    ?? (mainBkg === theme.mainBkg && label === theme.textColor ? theme.nodeTextColor : clearerOn(over(mainBkg, background), label, background));
+  const mainBkg = own.mainBkg ?? given('mainBkg') ?? theme.mainBkg;
+  const paper = over(mainBkg, background);
+  const inside = mainBkg === theme.mainBkg && label === theme.textColor ? theme.nodeTextColor : clearerOn(paper, label, background);
+  const nodeTextColor = own.nodeTextColor ?? (contrast(paper, inside) >= 4.5 ? inside : clearerOn(paper, EXPORT_THEME.textColor, '#ffffff'));
   /** A faint outline gives way to a mix with the text color, or to the text color, as in the plugin. */
   const outline = (color: string) => {
     const mixed = mix(color, textColor, 0.5);
-    return [color, mixed].find((ink, i) => contrast(background, ink) >= [3, 4.5][i]) ?? textColor;
+    return [color, mixed].find((ink, i) => contrast(background, ink) >= [3, 4.5][i]) ?? seen(textColor, 3);
   };
   const shadeOf = (color: string | undefined) => (color && shade ? mix(color, ...shade) : undefined);
   const nodeBorder = own.nodeBorder ?? outline(given('nodeBorder') ?? shadeOf(own.primaryColor) ?? theme.nodeBorder);

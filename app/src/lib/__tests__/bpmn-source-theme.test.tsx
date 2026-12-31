@@ -104,7 +104,7 @@ describe('themeOf', () => {
 
   it('keeps labels readable where only some colors are written', () => {
     expect(themeOf(directive({ primaryColor: '#102030' }))).toMatchObject({ mainBkg: '#102030', nodeTextColor: '#f4f4f4', background: '#f4f4f4' });
-    expect(themeOf(directive({ background: '#111827' }))).toMatchObject({ textColor: '#ffffff', lineColor: '#ffffff', mainBkg: '#111827' });
+    expect(themeOf(directive({ background: '#111827' }))).toMatchObject({ textColor: '#ffffff', lineColor: '#ffffff', mainBkg: '#fff4dd', nodeTextColor: '#333333' });
     // White text is meant for the shapes. On a white page it would take the pool and its name with it.
     expect(themeOf(directive({ primaryColor: '#1a4f8a', primaryTextColor: '#ffffff' })))
       .toMatchObject({ nodeTextColor: '#ffffff', textColor: '#0f172a' });
@@ -127,6 +127,15 @@ describe('themeOf', () => {
     // The text color gave way to the page, so a dark ground behind it does too.
     expect(themeOf(header('base', { background: '#ffffff', primaryTextColor: '#ffffff', clusterBkg: '#1f2937', edgeLabelBackground: '#1f2937' })))
       .toMatchObject({ textColor: '#0f172a', clusterBkg: '#ffffff', edgeLabelBackground: '#ffffff' });
+  });
+
+  it('keeps text and outlines visible when a header sets only the page or only the text color', () => {
+    const header = (theme: string, variables: object) => `%%{init: ${JSON.stringify({ theme, themeVariables: variables })}}%%\n${PROCESS}`;
+    expect(themeOf(header('forest', { background: '#000000' }))).toMatchObject({ mainBkg: '#cde498', nodeTextColor: '#000000' });
+    expect(themeOf(header('dark', { background: '#ffffff' }))).toMatchObject({ mainBkg: '#23254a', nodeTextColor: '#e8e9f7' });
+    expect(themeOf(header('dark', { textColor: '#1a4f8a' }))?.nodeTextColor).toBe('#ffffff');
+    expect(themeOf(header('neo', { primaryTextColor: '#ffffff' }))?.nodeTextColor).toBe('#0f172a');
+    expect(themeOf(header('default', { textColor: '#ffffff' }))?.clusterBorder).toBe('#0f172a');
   });
 
   it('leaves out what is commented out, and reads a map over several lines', () => {
