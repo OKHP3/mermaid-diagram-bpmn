@@ -137,6 +137,9 @@ const renderWith = async (...plugins) => {
 };
 const reference = await renderWith(bpmnPlugin);
 assert('lazy entry draws the same', await renderWith(bpmnLazy), reference);
+const lazyText = createMermaid();
+await lazyText.registerPlugins([bpmnLazy]);
+assert('lazy entry writes text before it has drawn anything', (await lazyText.render('smoke-lazy-text', PURCHASE_ORDER, { format: 'ascii' })).text, text);
 assert('folding draws the same, and needs no browser', await renderWith(bpmnLazy, bpmnFolding), reference);
 
 // What Mermaid's autoload and command line do with the manifest.
