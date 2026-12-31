@@ -152,7 +152,7 @@ An agent skill is a folder that an AI agent loads to help somebody carry out the
 - The parts of a step follow it and are numbered inside it (2.1 is in step 2), so step numbers can differ from the SOP. The ids are the same.
 - Over 500 lines, the script warns. Write a record for each phase instead.
 - A waiver is shown with its check. The agent asks whether it covers the case.
-- A record that is not validated is refused, and so is one with an open question marked `must_resolve_before_publish`. The script checks rules V1 to V7 again, whatever the status says. It can't check the intake record (V8) or the diagram (V9). `--draft` writes the skill anyway, marked as a draft in its description and at the top.
+- A record that is not validated is refused, and so is one with an open question marked `must_resolve_before_publish`. The script checks rules V1 to V7 again, whatever the status says. An error is refused. V4 (wording of a step) and V7 (missing controls) only warn. It can't check the intake record (V8) or the diagram (V9). `--draft` writes the skill anyway, marked as a draft in its description and at the top.
 - Stories (`step_stories[]`) are left out of the skill and of the copy. Their tellers agreed to share them with readers of the process.
 - A folder with files in it is never overwritten. `--name` sets another name.
 - The skill goes out of date when the record changes. Write it again to a new folder and compare the two `SKILL.md` files. `okhp3-process-version-comparison` helps to discuss a change, but it doesn't compare every field that the skill uses. Don't edit the steps by hand.
@@ -213,7 +213,7 @@ Load on demand:
 
 ## Evaluation and release status
 
-This package has no evaluation file yet, and none of the five root-level `evals/` categories cover SOP output directly. The only current checks are the maintainer-facing tests in `tests/` against `assets/fixtures/sop-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
+This package has no evaluation file yet, and none of the five root-level `evals/` categories cover SOP output directly. The only current checks are the maintainer-facing tests in `tests/`. The tests of the story page and the agent skill use the example record of `okhp3-process-narrative-authoring`. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a discovery-time boundary clarifying the relationship between this skill's embedded RACI summary and the standalone `okhp3-raci-governance-matrix` document. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 

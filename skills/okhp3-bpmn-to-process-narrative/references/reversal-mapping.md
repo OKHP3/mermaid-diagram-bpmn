@@ -57,36 +57,16 @@ never filled with invented content:
 `open_questions` is populated (not left empty) with one entry per gap above,
 plus one entry per ambiguity actually found in the parsed diagram (e.g.
 multiple start events). This is the intended use of that section per
-`docs/pns-schema.md` Section 12 / the narrative-authoring skill's own
+the narrative-authoring skill's own
 guidance to "record gaps: do not invent content."
 
 ## Which pns.yaml shape this skill targets
 
-This repository has at least three descriptions of "the PNS schema" that
-diverge from each other in field names and section count:
-
-1. `docs/pns-schema.md` — a 10-state lifecycle, prose-section (H2 headings
-   like "Process Identification", "Business Context") Markdown model.
-2. `../../okhp3-process-narrative-authoring/references/pns-schema.md` — a
-   shorter, 9-state-lifecycle variant.
-3. The field names actually documented in
-   `../../okhp3-process-narrative-authoring/SKILL.md` ("PNS Structure — 13
-   Required Sections": `process_box`, `activity_sequence`, `roles_and_raci`,
-   `business_rules`, `decision_points`, `exception_paths`, `kpis`,
-   `systems_and_integrations`, `controls_and_compliance`, `open_questions`,
-   `babok_core_concepts`, `revision_history`, `validation`) and used verbatim
-   in its own `assets/fixtures/pns-example.yaml`, and in the field names every
-   consuming skill's own fixtures already reference (`decision-model-authoring`,
-   `raci-governance-matrix`, `process-measures-controls`, etc.).
-
-This skill's reversal targets **(3)** — the shape the real fixtures and real
-downstream skills already parse — because the task this skill exists for is
-"produce something the other seven skills can consume today," not "produce
-something that matches an aspirational prose document nothing else reads."
-This divergence between (1)/(2) and (3) predates this skill and is not
-something it attempts to fix; a future schema-reconciliation pass is a
-project-level follow-up, not something to resolve unilaterally inside one
-reversal skill.
+The shape in `../../okhp3-process-narrative-authoring/references/pns-schema.md`:
+one YAML document with 13 required sections. It is the shape that the other
+skills read. The fields that only a diagram gives (`flows`, `events`,
+`structural_gateways`, `repeats`, `attached_to`) are extra. A reader that
+doesn't know them can leave them out.
 
 ## Recommended follow-up, not built here
 

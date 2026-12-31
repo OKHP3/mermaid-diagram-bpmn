@@ -201,5 +201,6 @@ test('a decision in another lane than the step before it names the role that dec
   const { reverseBpmnBeta } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/reverse-bpmn-beta.mjs')).href);
   const { pns } = reverseBpmnBeta('process-map\npool p "Shop" {\nlane a "Clerk" {\nstart s\ntask t "Write quote"\nxor g2 "Sent?"\n}\nlane b "Manager" {\nxor g "Discount fine?"\ntask u "Sign it"\nend e\n}\n}\ns --> t --> g\ng --> u: "yes"\ng ==> g2: "no"\ng2 --> u: "yes"\ng2 ==> t: "no"\nu --> e', { date: '2026-01-01' });
   assert.equal(pns.decision_points.find((d) => d.id === 'g').owner_role_id, 'role-manager');
-  assert.ok(!('owner_role_id' in pns.decision_points.find((d) => d.id === 'g2')));
+  // No step leads straight to g2, so nothing else says whose it is.
+  assert.equal(pns.decision_points.find((d) => d.id === 'g2').owner_role_id, 'role-clerk');
 });

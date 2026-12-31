@@ -17,7 +17,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 - **An agent skill from a process record.** `generate-agent-skill.mjs` in `okhp3-sop-work-instructions` 0.5.0 writes a
   `SKILL.md` that an AI agent follows, for one role at a time, with a copy of the record beside it. It also reads a
-  record made from a diagram. It refuses a record that is not validated, breaks a validation rule or has a question open
+  record made from a diagram. It refuses a record that is not validated, has a validation error or has a question open
   that blocks publication. Where the record doesn't say where a path leads, the agent is told to
   stop and ask.
 

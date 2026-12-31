@@ -118,7 +118,7 @@ test('in a record made from a diagram, a step leads where its flow does, not to 
   assert.match(skill, /## Steps\n\n\*\*Begin:\*\* go to step 1, Check order\./);
   assert.match(steps(skill)[1], /\*\*If\*\* \(`late`\): Too late\. Stop this step\. Go to step 3, Ship order\./);
   assert.match(steps(skill)[1], /\*\*Then:\*\* do all of these, side by side: go to step 3, Ship order; go to step 2, Approve order\./);
-  assert.match(steps(skill)[2], /yes: answer "In stock\?" \(`d2`, at step 2\)\.\n {2}- no: this path ends \(Refused\)\. When the other work side by side is done too, this side of the process ends\./);
+  assert.match(steps(skill)[2], /yes: answer "In stock\?" \(`d2`, at step 2\)\.\n {2}- no: this path ends \(Refused\)\. When any other work side by side is done too, this side of the process ends\./);
   assert.match(steps(skill)[3], /\*\*Begin:\*\* go to step 3\.1, Pack it\./);
   assert.match(steps(skill)[3], /\*\*Then:\*\* wait until the work side by side is done, then wait for this: Two days pass\. Then this side of the process ends \(Shipped\)\./);
   assert.match(steps(skill)[4], /\*\*Then:\*\* step 3 is done once\. Repeat it, or go on from there\./);
@@ -216,13 +216,13 @@ test('a reminder does not stop the step it belongs to, and does not end the proc
     exceptions: [{ id: 'late', description: '1 day', attached_to: 'approve', interrupting: false, handling: 'Continues with: remind' }],
   });
   assert.match(step('approve'), /1 day\. Keep going with this step\. At the same time: go to step 2, remind\./);
-  assert.match(step('approve'), /Then:\*\* the process ends \(Paid\)\./);
-  assert.match(step('remind'), /this path ends \(Reminded\)\. When the other work side by side is done too, the process ends\./);
+  assert.match(step('approve'), /Then:\*\* this path ends \(Paid\)\. When any other work side by side is done too, the process ends\./);
+  assert.match(step('remind'), /this path ends \(Reminded\)\. When any other work side by side is done too, the process ends\./);
 });
 
 test('one of several paths at once does not finish the whole, and after a join it does', () => {
   const base = { steps: [{ id: 'a' }, { id: 'b' }], gates: [['p', 'parallel'], ['j', 'parallel']], events: [['s', 'starts'], ['e', 'ends'], ['e2', 'ends']] };
-  assert.match(drawn({ ...base, flows: ['s p', 'p a', 'p b', 'a e', 'b e2'] }).step('a'), /this path ends\. When the other work side by side is done too, the process ends\./);
+  assert.match(drawn({ ...base, flows: ['s p', 'p a', 'p b', 'a e', 'b e2'] }).step('a'), /this path ends\. When any other work side by side is done too, the process ends\./);
   assert.match(drawn({ ...base, flows: ['s p', 'p a', 'p b', 'a j', 'b j', 'j e'] }).step('a'), /wait until the work side by side is done, then the process ends\./);
   const either = { id: 'o', gateway_type: 'inclusive', description: 'Which?', outcomes: [{ label: 'x', next_activity: 'a' }, { label: 'y', next_activity: 'b' }] };
   assert.match(drawn({ ...base, gates: [['j', 'inclusive']], decisions: [either], flows: ['s o', 'o a', 'o b', 'a j', 'b j', 'j e'] }).step('b'), /wait until every path that was started is done, then the process ends\./);
@@ -275,4 +275,58 @@ test('a tangle of gateways ends in a stop, quickly', () => {
   const { step } = drawn({ steps: [{ id: 'a' }, { id: 'b' }], gates, flows });
   assert.ok(step('a').length < 20000);
   assert.match(step('a'), /Stop and ask/);
+});
+
+test('work is still open after an inner join, and where an exception ends one of the paths', () => {
+  const { step } = drawn({
+    steps: [{ id: 'a' }, { id: 'b' }, { id: 'c' }, { id: 'slow' }], gates: [['p', 'parallel'], ['q', 'parallel'], ['j', 'parallel']],
+    flows: ['s p', 'p q', 'p slow', 'q a', 'q b', 'a j', 'b j', 'j c', 'c e', 'slow e2', 'fail e3'],
+    events: [['s', 'starts'], ['e', 'ends', 'Inner'], ['e2', 'ends', 'Slow'], ['e3', 'ends', 'Failed']],
+    exceptions: [{ id: 'fail', description: 'Broken', attached_to: 'slow', interrupting: true }],
+  });
+  assert.match(step('c'), /this path ends \(Inner\)\. When any other work/);
+  assert.match(step('slow'), /Broken\. Stop this step\. This path ends \(Failed\)\. When any other work/);
+});
+
+test('an error goes to the exception with its name, and one that lets the step go on does not stop it', () => {
+  const parts = { steps: [{ id: 'sp' }, { id: 'pay', part_of: 'sp' }, { id: 'x' }, { id: 'y' }], flows: ['pay bad', 'c1 x', 'c2 y'], events: [['bad', 'ends', 'Refused', { part_of: 'sp', trigger: 'error' }]] };
+  const on = (id, description, interrupting = true) => ({ id, description, trigger: 'error', attached_to: 'sp', interrupting });
+  assert.match(drawn({ ...parts, exceptions: [on('c1', 'Out of stock'), on('c2', 'Refused')] }).step('pay'), /step 1 stops \(Refused\), then go to step 3, y\./);
+  assert.match(drawn({ ...parts, exceptions: [on('c1', 'One'), on('c2', 'Two')] }).step('pay'), /Which of its exceptions applies is not recorded\. Stop and ask\./);
+  assert.match(drawn({ ...parts, exceptions: [on('c1', 'Refused', false)] }).step('pay'), /this path ends \(Refused\)\. The rest of step 1 goes on\. At the same time: go to step 2, x\./);
+});
+
+test('conditions, awaited events and the role of an event are never dropped', () => {
+  const steps = [{ id: 'a' }, { id: 'b' }, { id: 'c' }];
+  assert.match(drawn({ steps, flows: ['a b conditional paid'] }).step('a'), /Then:\*\* if "paid": go to step 2, b\./);
+  const g = { id: 'g', activity_id: 'a', description: 'Wait', gateway_type: 'event-based', outcomes: [{ label: 'normal', next_step: 'w' }, { label: '5 days', next_step: 'w2' }] };
+  const { step } = drawn({ steps, decisions: [g], flows: ['a g', 'g w', 'g w2', 'w b', 'w2 c'], events: [['w', 'waits_for', 'Contract signed'], ['w2', 'waits_for', '5 days']] });
+  assert.match(step('a'), /normal: wait for this: Contract signed\. Then go to step 2, b\.\n {2}- 5 days: go to step 3, c\./);
+  const activities = record().activity_sequence.activities;
+  const { skill } = make({ decision_points: [], activity_sequence: { activities, flows: ['a t', 't c'].map((l) => ({ from: l[0], to: l[2], kind: 'sequence' })), events: [{ id: 't', behavior: 'emits', description: 'Send letter', actor_role_id: 'boss' }] } });
+  assert.match(skill, /do this: Send letter \(boss\)\. Then go to step 3, Ship order\./);
+  assert.match(skill, /- \*\*boss:\*\* "Send letter"/);
+});
+
+test('without flows, the last part of a step leads where the whole step does', () => {
+  const [a, b, c] = record().activity_sequence.activities;
+  const { skill } = make({ decision_points: [], activity_sequence: { activities: [{ ...a, next_activity: 'c' }, { ...b, id: 'a1', part_of: 'a' }, { ...b, id: 'a2', part_of: 'a' }, b, c] } });
+  assert.match(skill, /`a2`\)[^#]*\*\*Then:\*\* step 1 is done, then go to step 3, Ship order\./);
+  assert.doesNotMatch(skill.split(/^### /m)[2], /Then/);
+});
+
+test('people to consult and inform, what an exception says, targets and risks are in the skill', () => {
+  const { skill } = make({
+    roles_and_raci: { ...record().roles_and_raci, raci_matrix: [{ activity_id: 'a', responsible: ['clerk'], accountable: 'lead', consulted: ['lead'], informed: ['clerk'] }] },
+    exception_paths: [{ id: 'e1', trigger: 'Blocked', description: 'Never pay a blocked vendor', handling: 'Ask', activity_id: 'a' }],
+    kpis: [{ id: 'k', name: 'Time', target: '2 days' }], process_box: { trigger: 'An order arrives', risks: 'Late delivery' },
+  });
+  for (const line of ['- **Accountable:** Team lead', '- **Consult:** Team lead', '- **Inform:** Clerk', 'Blocked. Never pay a blocked vendor. Ask.', '- **Target** (`k`): Time: 2 days.', '- **Risk:** Late delivery.']) assert.ok(skill.includes(line), line);
+});
+
+test('a step to undo another one is named, and says to go back', () => {
+  const { step } = drawn({ steps: [{ id: 'pay' }, { id: 'refund' }], flows: ['pay e', 'undo refund association'], events: [['e', 'ends']],
+    exceptions: [{ id: 'undo', description: 'Take it back', trigger: 'compensation', attached_to: 'pay', interrupting: true }] });
+  assert.match(step('pay'), /Take it back\. To undo this step, go to step 2, refund\./);
+  assert.match(step('refund'), /the undoing is done\. Go on from where it was asked for\./);
 });

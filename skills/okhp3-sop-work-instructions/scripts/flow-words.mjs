@@ -15,6 +15,8 @@ import { END } from './pns-shape.mjs';
 /** What stands in a phrase where the record says nothing. */
 export const UNKNOWN = 'not recorded. Stop and ask';
 const SEQUENCE = ['sequence', 'conditional', 'default'];
+/** The role that a record made from a diagram gives to a step without a pool or lane. */
+export const NOBODY = 'role-unassigned-lane';
 /** End events that report a problem instead of a result. */
 const PROBLEMS = ['error', 'escalation', 'cancel'];
 /** More words than this for one arrow helps nobody, and a tangle of gateways can go on for ever. */
@@ -22,9 +24,9 @@ const LIMIT = 60;
 
 /**
  * @param {object} pns - The record, in its current shape
- * @param {{ byId: Map<string, object>, number: (id: string) => string, code: (id: string) => string }} tools
+ * @param {{ byId: Map<string, object>, number: (id: string) => string, code: (id: string) => string, role: (id: string) => string }} tools
  */
-export function flowWords(pns, { byId, number, code }) {
+export function flowWords(pns, { byId, number, code, role }) {
   const sequence = pns.activity_sequence;
   const known = (id) => byId.has(id);
   const all = Array.isArray(sequence.flows) ? sequence.flows.filter(Boolean) : null;
@@ -36,6 +38,9 @@ export function flowWords(pns, { byId, number, code }) {
   const events = index(sequence.events);
   const gates = index(sequence.structural_gateways);
   const exceptions = list(pns.exception_paths).filter(Boolean);
+  /** The role of the step that is being written. An event of anybody else is said with its role. */
+  let current;
+  const other = (event) => (plain(event.actor_role_id) && event.actor_role_id !== NOBODY && event.actor_role_id !== current ? ` (${role(event.actor_role_id)})` : '');
   const name = (event) => {
     const s = plain(event.description || event.name);
     return ['end event', 'start event', 'intermediate event'].includes(s) ? '' : text(s);
@@ -64,45 +69,61 @@ export function flowWords(pns, { byId, number, code }) {
 
   // ── Work that goes on side by side ────────────────────────────────────────
   const joins = (id) => into(id).length > 1 && ['parallel', 'inclusive'].includes(typeOf(id));
-  /** Everything that several paths at once can reach before they are brought together. */
+  /** Where the work can go from here, also when an exception takes over. */
+  const onward = (id) => [...from(id), ...exceptions.filter((e) => e.attached_to === id).flatMap((e) => from(e.id))].map((f) => f.to);
+  const reach = (starts, stops) => {
+    const found = new Set();
+    const queue = [...starts];
+    while (queue.length) {
+      const id = queue.pop();
+      if (found.has(id) || stops.has(id)) continue;
+      found.add(id);
+      queue.push(...onward(id));
+    }
+    return found;
+  };
+  /** Everything that one path can reach while another one, which began at the same place, is still open. */
   const open = new Set();
   const splits = [
-    ...[...gates.keys()].filter((id) => typeOf(id) === 'parallel' && from(id).length > 1),
+    ...[...gates.keys()].filter((id) => typeOf(id) === 'parallel'),
     ...[...questions.keys()].filter((id) => typeOf(id) === 'inclusive'),
-    ...[...byId.keys(), ...events.keys()].filter((id) => from(id).length > 1 && from(id).every((f) => f.kind === 'sequence')),
-    ...exceptions.filter((e) => e.interrupting === false).map((e) => e.id),
-  ];
-  const queue = splits.flatMap((id) => from(id).map((f) => f.to));
-  while (queue.length) {
-    const id = queue.pop();
-    if (open.has(id) || joins(id)) continue;
-    open.add(id);
-    queue.push(...from(id).map((f) => f.to));
+    ...byId.keys(), ...events.keys(),
+  ].map((id) => [id, from(id).map((f) => [f.to])]);
+  // Work beside a step goes on beside whatever follows the step.
+  for (const e of exceptions.filter((x) => x.interrupting === false)) splits.push([e.id, [from(e.id).map((f) => f.to), from(e.attached_to).map((f) => f.to)]]);
+  for (const [id, branches] of splits.filter(([, ways]) => ways.length > 1)) {
+    const each = branches.map((starts) => reach(starts, new Set([id])));
+    // Only a gateway that every path comes to brings them all together.
+    const closed = new Set([id, ...[...each[0]].filter((at) => joins(at) && each.every((found) => found.has(at)))]);
+    for (const at of reach(branches.flat(), closed)) open.add(at);
   }
 
   // ── Messages between the sides of a process ───────────────────────────────
-  const pool = (id) => list(pns.roles_and_raci?.roles).find((r) => r?.role_id === id || r?.role_id === `role-${id}`);
+  const pool = (id) => list(pns.roles_and_raci?.roles).find((r) => [r?.role_id, r?.source_element_id].includes(id) || r?.role_id === `role-${id}`);
   const place = (id) => {
     if (known(id)) return `step ${number(id)}, ${text(byId.get(id).description || id)}`;
     const event = events.get(id);
-    if (event) return name(event) ? `"${name(event)}"` : code(id);
+    if (event) return `${name(event) ? `"${name(event)}"` : code(id)}${other(event)}`;
     return pool(id) ? text(pool(id).role_name || id) : code(id);
   };
   /** Who gets a message from here, or nothing. */
   const sends = (id) => messages.filter((f) => f.from === id).map((f) => `${plain(f.label) ? `"${text(f.label)}"` : 'a message'} to ${place(f.to)}`).join('; ');
+  /** What a message brings here, and from whom. */
+  const receives = (id) => messages.filter((f) => f.to === id).map((f) => `${plain(f.label) ? `"${text(f.label)}"` : 'a message'} from ${place(f.from)}`).join('; ');
   const sent = (id) => (sends(id) ? `. This sends ${sends(id)}` : '');
 
   // ── Where things lead ─────────────────────────────────────────────────────
   let budget = LIMIT;
+  /** One arrow. A label on an arrow that leaves a step is a condition. On a parallel gateway it is only a name. */
+  const along = (f, seen) => {
+    const way = follow(f.to, seen);
+    if (gates.has(f.from) || f.kind === 'sequence') return way;
+    return f.kind === 'default' ? `otherwise${plain(f.label) ? ` ("${text(f.label)}")` : ''}: ${way}` : plain(f.label) ? `if "${text(f.label)}": ${way}` : way;
+  };
   const out = (id, seen) => {
     const next = from(id);
-    // Labels on the arrows that leave a step are conditions. On a parallel gateway they are only names.
-    const chosen = !gates.has(id) && next.length > 1 && next.some((f) => f.kind !== 'sequence');
-    const ways = next.map((f) => {
-      const way = follow(f.to, seen);
-      if (!chosen || f.kind === 'sequence') return way;
-      return f.kind === 'default' ? `otherwise${plain(f.label) ? ` ("${text(f.label)}")` : ''}: ${way}` : `if "${text(f.label)}": ${way}`;
-    });
+    const chosen = !gates.has(id) && next.some((f) => f.kind !== 'sequence');
+    const ways = next.map((f) => along(f, seen));
     if (ways.length < 2) return ways[0] ?? UNKNOWN;
     return chosen ? ways.join('; ') : `do all of these, side by side: ${ways.join('; ')}`;
   };
@@ -110,8 +131,17 @@ export function flowWords(pns, { byId, number, code }) {
   /** What follows when a step that is made up of others is done. */
   const after = (whole, seen) => {
     const own = decisions.find((d) => d.activity_id === whole.id && !d.extra);
-    const next = own ? `answer ${question(own)}` : whole.next_activity ? leadsTo(whole) : out(whole.id, seen);
+    const next = from(whole.id).length ? out(whole.id, seen) : own ? `answer ${question(own)}` : whole.next_activity ? leadsTo(whole) : UNKNOWN;
     return next === UNKNOWN ? '' : `, then ${next}`;
+  };
+
+  /** In a record without flows, the last part of a step leads where the whole step does. */
+  const wrap = (act, tried = []) => {
+    const whole = byId.get(act.part_of);
+    if (!whole || tried.includes(whole) || [...byId.values()].filter((a) => a.part_of === whole.id).at(-1) !== act) return '';
+    if (plain(whole.repeats)) return `step ${number(whole.id)} is done once. Repeat it, or go on from there`;
+    const next = after(whole, []) || (wrap(whole, [...tried, whole]) && `, then ${wrap(whole, [...tried, whole])}`);
+    return next && `step ${number(whole.id)} is done${next}`;
   };
 
   /** A problem leaves the step by the exception that catches it, there or further out. */
@@ -121,7 +151,11 @@ export function flowWords(pns, { byId, number, code }) {
     const tried = new Set();
     for (let at = event.part_of; known(at) && !tried.has(at); at = byId.get(at).part_of) {
       tried.add(at);
-      const catcher = exceptions.find((e) => e.attached_to === at && e.trigger === event.trigger);
+      const fits = exceptions.filter((e) => e.attached_to === at && e.trigger === event.trigger);
+      const same = fits.filter((e) => plain(e.description).toLowerCase() === plain(event.description).toLowerCase());
+      const catcher = fits.length > 1 ? same.length === 1 && same[0] : fits[0];
+      if (catcher === false) return `step ${number(at)} stops${label}. Which of its exceptions applies is ${UNKNOWN}`;
+      if (catcher?.interrupting === false) return `this path ends${label}. The rest of step ${number(at)} goes on. At the same time: ${from(catcher.id).length ? out(catcher.id, seen) : text(catcher.handling) || UNKNOWN}`;
       if (catcher) return `step ${number(at)} stops${label}, then ${from(catcher.id).length ? out(catcher.id, seen) : plain(catcher.handling) ? text(catcher.handling) : UNKNOWN}`;
     }
     return `step ${number(event.part_of)} stops${label}. What to do then is ${UNKNOWN}`;
@@ -135,7 +169,7 @@ export function flowWords(pns, { byId, number, code }) {
     const together = open.has(event.id) && event.trigger !== 'terminate';
     const done = !whole ? at : plain(whole.repeats) ? `step ${number(whole.id)} is done once` : `step ${number(whole.id)} is done`;
     const next = !whole ? '' : plain(whole.repeats) ? '. Repeat it, or go on from there' : after(whole, seen);
-    return together ? `this path ends${label}${sent(event.id)}. When the other work side by side is done too, ${done}${next}` : `${done}${label}${sent(event.id)}${next}`;
+    return together ? `this path ends${label}${sent(event.id)}. When any other work side by side is done too, ${done}${next}` : `${done}${label}${sent(event.id)}${next}`;
   };
 
   /** What a flow leads to. `seen` stops at a circle that has no step in it. */
@@ -145,13 +179,15 @@ export function flowWords(pns, { byId, number, code }) {
     const past = [...seen, id];
     const event = events.get(id);
     if (event?.behavior === 'ends' || event?.type === 'end') return finish(event, past);
-    if (event) return `${event.behavior === 'emits' ? 'do this' : 'wait for this'}: ${name(event) || code(id)}${sent(id)}. Then ${out(id, past)}`;
+    if (event) return `${event.behavior === 'emits' ? 'do this' : 'wait for this'}: ${name(event) || code(id)}${other(event)}${sent(id)}. Then ${out(id, past)}`;
     const wait = !joins(id) ? '' : `wait until ${typeOf(id) === 'inclusive' ? 'every path that was started' : 'the work side by side'} is done, then `;
     if (gates.has(id)) return typeOf(id) === 'complex' ? UNKNOWN : wait + out(id, past);
     return questions.has(id) ? `${wait}answer ${question(questions.get(id))}` : UNKNOWN;
   };
 
-  const fresh = (work) => { budget = LIMIT; return work(); };
+  /** A step that undoes another one: the diagram ties it to a compensation event, not to a flow. */
+  const undoes = (id) => (all ?? []).find((f) => f.kind === 'association' && f.to === id && exceptions.some((e) => e.id === f.from));
+  const fresh = (work, by) => { budget = LIMIT; current = by; return work(); };
   function leadsTo(entry) {
     return entry?.next_activity === END ? 'the process ends' : follow(entry?.next_activity || entry?.next_step);
   }
@@ -160,24 +196,31 @@ export function flowWords(pns, { byId, number, code }) {
     decisions,
     /** Is the order kept in flows? */
     drawn: !!all,
-    sends,
-    /** Where an outcome of a decision leads. A choice between events has the event as its label already. */
-    outcome: (d, o) => fresh(() => (plain(d.gateway_type) === 'event-based' && events.get(o?.next_step)?.behavior === 'waits_for' ? out(o.next_step, [o.next_step]) : leadsTo(o))),
+    sends: (id) => fresh(() => sends(id), byId.get(id)?.actor_role_id),
+    receives: (id) => fresh(() => receives(id), byId.get(id)?.actor_role_id),
+    /** Does a decision wait for other work first? */
+    waits: (d) => joins(d.id),
+    /** Where an outcome of a decision leads. A choice between events mostly has the event as its label already. */
+    outcome: (d, o) => fresh(() => (plain(d.gateway_type) === 'event-based' && events.get(o?.next_step)?.behavior === 'waits_for'
+      && plain(o.label) === plain(events.get(o.next_step).description) ? out(o.next_step, [o.next_step]) : leadsTo(o)), byId.get(d.activity_id)?.actor_role_id),
     /** What comes after a step, apart from its own decisions. Empty where the next step listed is meant. */
     then: (act) => fresh(() => {
       const own = decisions.filter((d) => d.activity_id === act.id && !d.extra);
       if (own.length) {
         const rest = from(act.id).filter((f) => !own.some((d) => d.id === f.to));
         return own.some((d) => into(d.id).some((f) => f.from === act.id)) && rest.length
-          ? `besides the decision, ${rest.map((f) => follow(f.to)).join('; ')}` : '';
+          ? `besides the decision, ${rest.map((f) => along(f, [])).join('; ')}` : '';
       }
-      return act.next_activity ? leadsTo(act) : all ? out(act.id, []) : '';
-    }),
+      return act.next_activity ? leadsTo(act) : all ? (undoes(act.id) && !from(act.id).length ? 'the undoing is done. Go on from where it was asked for' : out(act.id, [])) : wrap(act);
+    }, act.actor_role_id),
     /** Where the work begins: every start event of a step, or of the whole process with no step given. */
     begins: (parent = '') => [...events.values()].filter((e) => e.behavior === 'starts' && plain(e.part_of) === parent)
       .map((e) => ({ when: name(e), way: fresh(() => out(e.id, [])) })).filter(({ way }) => way !== UNKNOWN),
     /** Where the flow that leaves a boundary event goes, or nothing. */
-    escape: (e) => (from(e.id).length ? fresh(() => out(e.id, [])) : ''),
+    escape: (e) => {
+      const undo = (all ?? []).find((f) => f.from === e.id && known(f.to) && undoes(f.to) === f);
+      return fresh(() => (from(e.id).length ? out(e.id, []) : undo ? `to undo this step, ${follow(undo.to)}` : ''), byId.get(e.activity_id)?.actor_role_id);
+    },
     /** End events that report a problem are told where they happen, not in the list of exceptions. */
     told: (e) => events.has(e.id),
   };
