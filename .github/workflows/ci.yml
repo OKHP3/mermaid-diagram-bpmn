@@ -187,6 +187,10 @@ jobs:
       - name: Release manifest check (version + compat range must match canonical sources)
         run: pnpm run manifest:check
 
+      # Stops a page from naming a version before that version is on npm.
+      - name: Check that npm has every version the pages name
+        run: node scripts/check-public-downloads.mjs --only npm --attempts 3
+
       - name: Browser CDN contract check
         run: pnpm run check:browser-cdn
 
