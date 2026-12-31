@@ -106,7 +106,9 @@ export function reverseBpmnBeta(source, opts = {}) {
   /** PNS id of a diagram element: the traced id when there is one. */
   const tracedBy = new Map();
   const taken = new Set([...nodes, ...pools, ...groups].map((el) => el.id));
-  for (const n of nodes) if (n.trace && !tracedBy.has(n.trace) && (n.trace === n.id || !taken.has(n.trace))) tracedBy.set(n.trace, n.id);
+  // An event or gateway can carry the trace of the activity beside it. The activity is the one the id belongs to.
+  const activitiesFirst = [...nodes].sort((a, b) => ACTIVITY_KINDS.includes(b.kind) - ACTIVITY_KINDS.includes(a.kind));
+  for (const n of activitiesFirst) if (n.trace && !tracedBy.has(n.trace) && (n.trace === n.id || !taken.has(n.trace))) tracedBy.set(n.trace, n.id);
   const ref = (id) => {
     const trace = byId.get(id)?.trace;
     return trace && tracedBy.get(trace) === id ? trace : id;

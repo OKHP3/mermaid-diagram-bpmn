@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: f26a59cefed857b762a6bdca9516151a9453da5ea107d48ec168ada105adb14b
- * code:    b2336a75bbfd876463cc4a9962b995e0d750442f1b1154b64701b58560ba238e
+ * sources: 4e0a17060a5fce140cc1617201b7db5b069c6ec8d3d0ce1911d563152a637ea9
+ * code:    465b864795d6481d5afb3b86eb476535365a75368eeadeffa9624ba1c8beade3
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -5852,6 +5852,7 @@ function importBpmn(source, options = {}) {
 			...detail ? { detail } : {}
 		});
 	};
+	const flat = (name) => name.replace(/\s+/g, " ").trim();
 	const checkBreak = (name, el) => {
 		if (/\\n|<br\s*\/?>/i.test(name)) lose("literal-break", "changed", "names hold the characters \\n or <br>, which the text reads as a line break", el);
 	};
@@ -6024,7 +6025,7 @@ function importBpmn(source, options = {}) {
 				const place = EVENTS[item.name];
 				const link = kid(item, "linkEventDefinition");
 				const target = link ? nameOf(link) : "";
-				if (label && target && target !== label) lose("link-name", "left-out", "link events have a name of their own and another one for the link", item, target);
+				if (label && target && flat(target) !== flat(label)) lose("link-name", "left-out", "link events have a name of their own and another one for the link", item, target);
 				const node = remember({
 					...base(item),
 					word: eventWord(item, place),
@@ -6121,7 +6122,7 @@ function importBpmn(source, options = {}) {
 		const word = DATA[item.name] === "data" && collection ? "data:collection" : DATA[item.name];
 		if (collection && word !== "data:collection" && word !== "store") lose("collection-mark", "changed", "data inputs and outputs lose the mark for a collection", item);
 		const name = nameOf(item) || (object ? nameOf(object) : "");
-		if (object && nameOf(object) && nameOf(object) !== name) lose("data-name", "left-out", "data objects have a name that differs from the one drawn", object, nameOf(object));
+		if (object && nameOf(object) && flat(nameOf(object)) !== flat(name).replace(/ ?\[[^\]]*\]$/, "") && flat(nameOf(object)) !== flat(name)) lose("data-name", "left-out", "data objects have a name that differs from the one drawn", object, nameOf(object));
 		const mark = state && nameOf(state) ? "[".concat(nameOf(state).replace(/^\[|\]$/g, ""), "]") : "";
 		remember({
 			...base,
@@ -6582,6 +6583,7 @@ function importBpmn(source, options = {}) {
 			}
 			tally(arrow === "-->" ? "sequence flow" : arrow === "==>" ? "default flow" : "link");
 			const words = "".concat(source.id, " ", arrow, " ", target.id);
+			checkBreak(label, el);
 			lines.push({
 				el,
 				from: source,
@@ -6705,6 +6707,7 @@ function importBpmn(source, options = {}) {
 		}
 		tally("message flow");
 		nameFlow(item, "".concat(from, " ~~> ", to));
+		checkBreak(label, item);
 		messages.push("".concat(from, " ~~> ", to, label ? ": ".concat(quote(label)) : ""));
 	}
 	if (messages.length) lines.push("", ...messages);

@@ -37,7 +37,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
     no other.
   - An export names notes and data that it draws in a lane or pool the text puts them outside, inputs and outputs that
     move out of a sub-process, and an `accTitle` that differs from the title.
-  - The report no longer lists the categories of groups that were kept.
+  - The report no longer lists the categories of steps in groups that were kept.
 - **The repair script no longer guesses.** `lane Credit Manager {` became a lane named "Manager", and a data link `...>`
   could become a flow. It now quotes a name only when the word before it is used as an id elsewhere or looks
   like `t1`, and leaves a line with a marker, a type or a second statement in it to a person. It also finds the place of

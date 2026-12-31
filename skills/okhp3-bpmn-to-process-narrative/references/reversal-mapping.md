@@ -32,7 +32,7 @@ have not already — this document assumes it.
 | `lane` | `roles_and_raci.roles[]`, `actor_role_id`, `raci_matrix[].responsible` | Who performs the task. Lanes with one name in two pools are two roles, such as "Manager (Shop)", and `participant` names the pool. |
 | `pool` | a role when activities sit in it without a lane, or an external role when it has no contents | |
 | (derived, not encoded) | `raci_matrix[].accountable` | **Inferred placeholder only**, flagged `accountable_confidence: "inferred_from_lane_placeholder"`. |
-| `%% pns:<id>` trace comment | that element's PNS `id` | Recovered when present; otherwise the diagram's own id is used. A second element with the same trace keeps its own id, with a warning, and so does one whose trace is the id of another element, pool or group. A trace above a lane, a flow or a closing brace is left out, with a warning. |
+| `%% pns:<id>` trace comment | that element's PNS `id` | Recovered when present; otherwise the diagram's own id is used. When several elements have the same trace, the first activity takes it. The others keep their own ids, with a warning, and so does one whose trace is the id of another element, pool or group. A trace above a lane, a flow or a closing brace is left out, with a warning. |
 | `loop`, `parallel`, `sequential` marker | `repeat` on the activity | Yes |
 | `compensation` marker | `compensation: true` on the activity | Yes |
 | `click <id> href ...` | `link` with `href` and `about` on the element | Yes |

@@ -362,6 +362,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
       ...(detail ? { detail } : {}),
     });
   };
+  const flat = (name: string) => name.replace(/\s+/g, ' ').trim();
   const checkBreak = (name: string, el?: XmlElement) => {
     if (/\\n|<br\s*\/?>/i.test(name))
       lose('literal-break', 'changed', 'names hold the characters \\n or <br>, which the text reads as a line break', el);
@@ -568,7 +569,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
         const place = EVENTS[item.name];
         const link = kid(item, 'linkEventDefinition');
         const target = link ? nameOf(link) : '';
-        if (label && target && target !== label)
+        if (label && target && flat(target) !== flat(label))
           lose('link-name', 'left-out', 'link events have a name of their own and another one for the link', item, target);
         const node = remember({
           ...base(item),
@@ -703,7 +704,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     if (collection && word !== 'data:collection' && word !== 'store')
       lose('collection-mark', 'changed', 'data inputs and outputs lose the mark for a collection', item);
     const name = nameOf(item) || (object ? nameOf(object) : '');
-    if (object && nameOf(object) && nameOf(object) !== name)
+    if (object && nameOf(object) && flat(nameOf(object)) !== flat(name).replace(/ ?\[[^\]]*\]$/, '') && flat(nameOf(object)) !== flat(name))
       lose('data-name', 'left-out', 'data objects have a name that differs from the one drawn', object, nameOf(object));
     // BPMN draws the state under the name, in brackets. Some tools have put it in the name as well.
     const mark = state && nameOf(state) ? `[${nameOf(state).replace(/^\[|\]$/g, '')}]` : '';
@@ -1310,6 +1311,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
       }
       tally(arrow === '-->' ? 'sequence flow' : arrow === '==>' ? 'default flow' : 'link');
       const words = `${source.id} ${arrow} ${target.id}`;
+      checkBreak(label, el);
       lines.push({ el, from: source, to: target, words, text: `${words}${label ? `: ${quote(label)}` : ''}` });
     }
     const at = (node: Node) => position.get(node)!;
@@ -1451,6 +1453,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     }
     tally('message flow');
     nameFlow(item, `${from} ~~> ${to}`);
+    checkBreak(label, item);
     messages.push(`${from} ~~> ${to}${label ? `: ${quote(label)}` : ''}`);
   }
   if (messages.length) lines.push('', ...messages);

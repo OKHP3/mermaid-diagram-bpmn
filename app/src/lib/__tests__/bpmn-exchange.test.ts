@@ -282,6 +282,9 @@ describe('a file for another BPMN tool', () => {
       <d:BPMNDiagram xmlns:d="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:b="http://www.omg.org/spec/DD/20100524/DC"><d:BPMNPlane bpmnElement="P">${box('a', 10)}${box('b', 500)}${box('g', 0, 120)}</d:BPMNPlane></d:BPMNDiagram>`);
     expect(outside).toContain('left-out-categories 1');
     expect(codes('<process id="P"><task id="a" name="A"/><dataObject id="o" name="Order"/><dataObjectReference id="r" name="Ref" dataObjectRef="o"/></process>')).toEqual(['data-name 1']);
+    for (const drawn of ['Order [Paid]', 'Order&#10;'])
+      expect(codes(`<process id="P"><task id="a" name="A"/><dataObject id="o" name="Order"/><dataObjectReference id="r" name="${drawn}" dataObjectRef="o"/></process>`)).toEqual([]);
+    expect(codes('<process id="P"><task id="a" name="A"/><task id="b" name="B"/><sequenceFlow id="f" name="To C:\\new" sourceRef="a" targetRef="b"/></process>')).toEqual(['literal-break 1']);
     expect(codes('<process id="P"><documentation>See <p xmlns="http://www.w3.org/1999/xhtml">it</p></documentation><task id="a" name="A"/></process>')).toEqual(['left-out-descriptions 1']);
     expect(codes('<process id="P" name="C:\\new"><documentation>C:\\new</documentation><task id="a" name="A"/></process>').sort()).toEqual(['left-out-descriptions 1', 'literal-break 1']);
   });

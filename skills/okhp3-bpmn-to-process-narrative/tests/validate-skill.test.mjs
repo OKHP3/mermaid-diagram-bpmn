@@ -202,6 +202,8 @@ test('a trace that is the id of another element is refused, and only a compensat
   assert.deepEqual(pns.activity_sequence.activities.map((a) => a.id), ['t1', 't2']);
   assert.equal(warnings.filter((w) => w.includes('is the id of another element')).length, 1);
   assert.ok(!JSON.stringify(pns).includes('Undone by'));
+  const shared = reverseBpmnBeta('process-map\n%% pns:act-1\nstart s1 "Go"\n%% pns:act-1\ntask t1 "Pay"\ns1 --> t1', { date: '2026-01-01' }).pns.activity_sequence;
+  assert.deepEqual([shared.activities[0].id, shared.events[0].id], ['act-1', 's1']);
 });
 
 test('every role has a name of its own, and repeats, directions and lost traces are recorded', async () => {
