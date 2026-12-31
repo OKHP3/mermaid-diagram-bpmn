@@ -263,6 +263,20 @@ describe('Mermaid external host collapsed subprocess', () => {
 });
 
 describe('Mermaid external host theme variables', () => {
+  // Converters such as librsvg cannot read CSS variables and fill the shapes black.
+  // The theme auto writes a style sheet of its own.
+  it.each(['default', 'auto'] as const)('uses no CSS variable in the theme %s when the host turns them off', async theme => {
+    const host = createMermaid();
+    host.initialize({ output: { cssVariables: false } });
+    await host.registerPlugins([bpmnPlugin]);
+    for (const file of corpusFiles) {
+      const source = readFileSync(resolve(EXAMPLES_DIR, file), 'utf-8');
+      const id = `test-plain-${file.slice(0, -4)}`;
+      expect((await mermaid.render(id, source, { config: { theme } })).svg, file).toContain('var(--');
+      expect((await host.render(id, source, { config: { theme } })).svg, file).not.toContain('var(--');
+    }
+  });
+
   it('keeps custom colors local to each rendering of the same source', async () => {
     const customColor = '#883366';
     const customRender = mermaid.render('test-custom-theme', LINEAR_PROCESS, {
