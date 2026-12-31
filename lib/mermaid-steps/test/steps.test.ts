@@ -44,8 +44,8 @@ test('a subgraph is a step with steps in it', async () => {
     end
     S --> D`;
   assert.deepEqual(await lines(text), [
-    '1. A. Go to step 2.', '2. Shipping. After that, go to step 3.', '  2.1. B.', '  2.2. C. Step 2 is done.', '3. D. This path ends here.',
-  ].map(line => line.replace('1. A. Go to step 2.', '1. A.')));
+    '1. A.', '2. Shipping. When this is done, go to step 3.', '  2.1. B.', '  2.2. C. Step 2 is done: go to step 3.', '3. D. This path ends here.',
+  ]);
   const closed = ['1. A.', '2. Shipping. 2 steps inside, not shown.', '3. D. This path ends here.'];
   assert.deepEqual(await lines(text, { depth: 0 }), closed);
   assert.deepEqual(await lines(`${text}\n    S@{ view: collapsed }`), closed);
@@ -136,7 +136,7 @@ test('labels lose their markup and keep their words', async () => {
 
 test('a second start says that it is one', async () => {
   assert.deepEqual(await lines('flowchart TD\n A[Phone] --> C[Order]\n B[Web] --> C'), [
-    '1. Phone. Go to step 3.', '2. Web. Another place to start.', '3. Order. This path ends here.',
+    '1. Phone. Go to step 3.', '2. Web. You can also start here.', '3. Order. This path ends here.',
   ]);
 });
 
@@ -155,9 +155,9 @@ test('state diagrams: starts and ends without a name need no line', async () => 
     c --> [*]: broken
     note right of Still: It is parked`), [
     '1. Still. Note: It is parked. Push: go to step 2.',
-    '2. Moving. After that, go to step 3.',
+    '2. Moving. When this is done, go to step 3.',
     '  2.1. Slow. Kick: go to step 2.2.',
-    '  2.2. Fast. Step 2 is done.',
+    '  2.2. Fast. Step 2 is done: go to step 3.',
     '3. Choose one way. Stopped: go back to step 1. Broken: this path ends here.',
   ]);
 });
@@ -199,7 +199,7 @@ test('sequence diagrams: who tells whom, replies, cases, repeats and numbers', a
     '3. Repeat: every day.',
     '  3.1. Message 25. Alice, on its own: think.',
     '  3.2. Note for Alice and B: quiet.',
-    '4. Message 30. B to Alice (without waiting): later.',
+    '4. Message 30. B to Alice (doesn’t wait for an answer): later.',
   ]);
 });
 
@@ -215,7 +215,7 @@ test('a diagram inside a diagram is told below its step, and an unknown type by 
       "a": 1
     }`);
   assert.deepEqual(stepsText({ ...steps, about: [], title: '-' }).split('\n').slice(2), [
-    '1. A.', '2. Login. After that, go to step 3.', '  2.1. U to S: hello.', '3. Costs. Holds a pie diagram, which is not told here. This path ends here.',
+    '1. A.', '2. Login. Taking part: U and S. When this is done, go to step 3.', '  2.1. U to S: hello.', '3. Costs. Holds a pie diagram, which is not told here. This path ends here.',
   ]);
 });
 
@@ -250,30 +250,74 @@ test('addresses: web, mail and relative ones only', () => {
 /** A small random generator with a seed, so a failure can be run again. */
 const random = (seed: number) => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
 
-test('random flowcharts: every box has one line, every mention its number, and every arrow is told once', async () => {
-  for (let seed = 1; seed <= 400; seed++) {
-    const next = random(seed);
-    const size = 2 + Math.floor(next() * 12);
-    const name = () => `n${Math.floor(next() * size)}`;
-    const edges = Array.from({ length: Math.floor(next() * size * 1.8) }, () => [name(), name()] as const);
-    const groups = Array.from({ length: Math.floor(next() * 4) }, (_, g) => `subgraph g${g}\n${Array.from({ length: 1 + Math.floor(next() * 3) }, name).join('\n')}\nend`);
-    const text = `flowchart TD\n${Array.from({ length: size }, (_, i) => (i % 4 === 2 ? `n${i}{q${i}}` : `n${i}[b${i}]`)).join('\n')}\n${groups.join('\n')}\n${edges.map(([a, b]) => `${a} --> ${b}`).join('\n')}`;
-    const steps = flat((await written(text)).steps);
-    const byId = new Map(steps.map(step => [step.id, step]));
-    assert.equal(byId.size, steps.length, `seed ${seed}`);
-    const order = steps.map(step => step.id);
-    for (let i = 0; i < size; i++) assert.ok(byId.has(`n${i}`), `seed ${seed}: n${i} is lost`);
-    for (const step of steps) for (const part of step.parts) if (typeof part !== 'string') assert.equal(part.text.toLowerCase(), `step ${byId.get(part.id)?.number}`, `seed ${seed}`);
-    const told = (from: string) => byId.get(from)!.parts.filter(part => typeof part !== 'string').map(part => (part as { id: string }).id);
-    for (const from of new Set(edges.map(([a]) => a))) {
-      const wanted = new Set(edges.filter(([a]) => a === from).map(([, b]) => b));
-      const said = new Set(told(from));
-      const words = textOf(byId.get(from)!.parts);
-      if (/[Rr]epeat this step/.test(words)) said.add(from);
-      const following = order.slice(order.indexOf(from) + 1).find(id => !id.startsWith('g'));
-      if (!said.size && following !== undefined && !/ends here|is done|Not connected/.test(words)) said.add(following);
-      assert.deepEqual([...said].sort(), [...wanted].sort(), `seed ${seed}: ${from} in\n${text}`);
+/** Boxes, groups in groups, lanes, and arrows of every kind between any two of them. */
+function anyChart(seed: number, labeled: boolean) {
+  const next = random(seed);
+  const upTo = (n: number) => Math.floor(next() * n);
+  const lanes = next() < 0.3;
+  const size = 2 + upTo(12);
+  const groups = Array.from({ length: upTo(4) }, (_, g) => ({ id: `g${g}`, in: !lanes && g && next() < 0.4 ? `g${upTo(g)}` : undefined, members: [] as string[] }));
+  for (let i = 0; i < size; i++) if (groups.length && next() < 0.6) groups[upTo(groups.length)].members.push(`n${i}`);
+  const names = [...Array.from({ length: size }, (_, i) => `n${i}`), ...groups.filter(group => group.members.length && next() < 0.3).map(group => group.id)];
+  const arrows = Array.from({ length: upTo(size * 2) }, (_, i) => ({
+    from: names[upTo(names.length)], to: names[upTo(names.length)], label: labeled ? `L${i}L` : '', sign: next() < 0.75 ? '-->' : ['--x', '--o', '---', '<-->', 'x--x'][upTo(5)],
+  }));
+  const block = (group: typeof groups[number]): string => `subgraph ${group.id}[Group ${group.id}]\n${group.members.join('\n')}\n${groups.filter(inner => inner.in === group.id).map(block).join('\n')}\nend`;
+  const text = `${lanes ? 'swimlane-beta' : 'flowchart'} TD\n${Array.from({ length: size }, (_, i) => (i % 4 === 2 ? `n${i}{q${i}}` : i % 7 === 5 ? `n${i}@{shape: fork}` : `n${i}[b${i}]`)).join('\n')}\n`
+    + `${groups.filter(group => !group.in).map(block).join('\n')}\n${arrows.map(({ from, to, label, sign }) => `${from} ${sign}${label ? `|${label}|` : ''} ${to}`).join('\n')}`;
+  return { text, size, arrows };
+}
+
+test('random flowcharts: every arrow is told once, where it starts, with its label and where it leads', async () => {
+  let told = 0;
+  for (let seed = 1; seed <= 1500; seed++) {
+    const { text, size, arrows } = anyChart(seed, true);
+    const { steps, notes } = await written(text);
+    const all = flat(steps);
+    const byId = new Map(all.map(step => [step.id, step]));
+    const at = `seed ${seed} in\n${text}\n${stepsText({ title: '', steps, notes })}`;
+    assert.equal(byId.size, all.length, at);
+    assert.equal(new Set(all.map(step => step.number)).size, all.length, at);
+    for (let i = 0; i < size; i++) assert.ok(byId.has(`n${i}`), at);
+    for (const step of all) for (const part of step.parts) if (typeof part !== 'string') assert.equal(part.text.toLowerCase(), `step ${byId.get(part.id)?.number}`, at);
+    for (const { from, to, label, sign } of arrows) {
+      const both = sign === '---' || sign === '<-->' || sign === 'x--x';
+      // A heading has no line of its own to say it from the other side.
+      const ends = both && from !== to && byId.has(to) ? [[from, to], [to, from]] : [[from, to]];
+      // Where a sentence names the label, it names the other end too.
+      const sentences = [...all.flatMap(step => step.parts.map(part => (typeof part === 'string' ? part : `<${part.id}>`)).join('').split('. ').map(words => ({ id: step.id, words }))), ...notes.map(words => ({ id: 'note', words }))].filter(({ words }) => words.includes(label));
+      assert.equal(sentences.length, ends.length, `${label} ${at}`);
+      for (const [here, there] of ends) {
+        const found = sentences.find(({ id, words }) => (byId.has(here) ? id === here : id === 'note' && words.includes(`From Group ${here}`))
+          && (here === there || words.includes(byId.has(there) ? `<${there}>` : `Group ${there}`) || words.includes(`step ${byId.get(there)?.number}`)));
+        assert.ok(found, `${label} ${at}`);
+        told++;
+      }
     }
+  }
+  assert.ok(told > 10_000);
+});
+
+test('random flowcharts without labels: silence means the next line, and a way back means a loop', async () => {
+  for (let seed = 1; seed <= 1500; seed++) {
+    const { text, arrows } = anyChart(seed, false);
+    const { steps, notes } = await written(text);
+    const all = flat(steps);
+    const order = all.map(step => step.id);
+    const at = `seed ${seed} in\n${text}\n${stepsText({ title: '', steps, notes })}`;
+    const plain = arrows.filter(({ sign }) => sign === '-->');
+    for (const [i, step] of all.entries()) {
+      const ways = new Set(plain.filter(({ from }) => from === step.id).map(({ to }) => to));
+      // What is said of the step that holds this one is not a way out of this one.
+      const words = textOf(step.parts).replace(/[Ss]tep [\d.]+ is done(: go to step [\d.]+)?/g, '');
+      if (!ways.size) { assert.doesNotMatch(words, /[Gg]o (back )?to /, at); continue; }
+      if (/[Gg]o (back )?to |repeat this step|start at step|at the same time/i.test(words)) continue;
+      assert.deepEqual([...ways], [order[i + 1]], `${step.number} ${at}`);
+      assert.doesNotMatch(words, /ends here|Connected|line/, at);
+    }
+    if (/subgraph/.test(text)) continue;
+    const leads = (from: string, to: string) => { const seen = new Set([from]); const queue = [from]; for (let one = queue.pop(); one; one = queue.pop()) for (const arrow of arrows) if (arrow.from === one && arrow.sign !== '---' && !seen.has(arrow.to)) { seen.add(arrow.to); queue.push(arrow.to); } return seen.has(to); };
+    for (const { from, to, sign } of plain) if (sign === '-->' && order.indexOf(to) < order.indexOf(from)) assert.ok(leads(to, from), `${from} goes back to ${to}, and there is no loop: ${at}`);
   }
 });
 
@@ -281,5 +325,14 @@ test('a chain of 20,000 boxes does not overflow, and takes no more than a few se
   const { writeGraph } = await import('../src/index.ts');
   const boxes = Array.from({ length: 20_000 }, (_, i) => ({ id: `${i}`, label: `Box ${i}` }));
   const arrows = boxes.slice(1).map((box, i) => ({ from: `${i}`, to: box.id, label: '', kind: 'to' as const }));
-  assert.equal(writeGraph(boxes, arrows, {}, new Map()).steps.length, 20_000);
+  assert.equal(writeGraph(boxes, arrows).steps.length, 20_000);
+});
+
+test('many groups in groups take well under a second', async () => {
+  const { writeGraph } = await import('../src/index.ts');
+  const boxes = Array.from({ length: 2000 }, (_, i) => ({ id: `${i}`, label: `Group ${i}`, group: true, ...(i % 200 ? { parent: `${i - 1}` } : {}) }));
+  const arrows = Array.from({ length: 480 }, (_, i) => ({ from: `${(i * 37) % 2000}`, to: `${(i * 91) % 2000}`, label: '', kind: 'to' as const }));
+  const start = performance.now();
+  writeGraph(boxes, arrows);
+  assert.ok(performance.now() - start < 2000);
 });

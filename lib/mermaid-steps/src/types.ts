@@ -23,7 +23,7 @@ export interface WrittenSteps {
   title: string;
   /** The author's own description (`accDescr`). */
   description?: string;
-  /** What to know before the first step: how to read the list, and who takes part. */
+  /** What to know before the first step: which type it is, how to read the list, and who takes part. */
   about?: string[];
   steps: Step[];
   /** Notes that belong to no step. */
@@ -33,6 +33,8 @@ export interface WrittenSteps {
 export interface StepsOptions {
   /** How many levels of groups to open. The rest say how many steps they hold. All of them by default. */
   depth?: number;
+  /** The diagram stands inside another one, which goes on where this one ends. `readAsSteps` sets it. */
+  nested?: boolean;
 }
 
 /** What a diagram embedded in another one turned into: its own steps, or only the name of its type. */

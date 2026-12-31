@@ -2,7 +2,7 @@
 import { writeGraph } from './graph.ts';
 import type { Arrow, Box } from './graph.ts';
 import type { Inside, StepsOptions, WrittenSteps } from './types.ts';
-import { plain } from './words.ts';
+import { heading, plain } from './words.ts';
 
 interface FlowModel {
   vertices: { id: string; text: string; labelType?: string; type?: string; link?: string }[];
@@ -45,6 +45,7 @@ const SAYS = new Map([
   ...shapes('extract', 'extract tri triangle'),
   ...shapes('summary', 'summary cross-circ crossed-circle'),
   ...shapes('event', 'event'),
+  ...shapes('junction', 'junction f-circ filled-circle'),
   ...shapes('folder', 'folder directory'),
 ]);
 const DECISION = new Set(['diamond', 'diam', 'decision', 'question']);
@@ -60,7 +61,6 @@ export function writeFlowchart(model: FlowModel, options: StepsOptions = {}, ins
   const parents = new Map(model.subgraphs.flatMap(group => group.nodes.filter(id => id !== group.id).map(id => [id, group.id] as const)));
   const tooltips = new Map(model.tooltips);
   const visible = model.edges.filter(edge => edge.stroke !== 'invisible');
-  const degree = (id: string) => visible.filter(edge => edge.start === id).length;
 
   const boxes: Box[] = [];
   const added = new Set<string>();
@@ -82,11 +82,11 @@ export function writeFlowchart(model: FlowModel, options: StepsOptions = {}, ins
     if (groups.has(id)) { addGroup(id); continue; }
     if (parent !== undefined) addGroup(parent);
     const label = WORDLESS.has(type) ? '' : plain(vertex.text, vertex.labelType === 'markdown');
-    const kind = DECISION.has(type) ? 'decision' : START.has(type) ? 'start' : END.has(type) ? 'end' : BAR.has(type) ? (degree(id) > 1 ? 'split' : 'join') : undefined;
+    const kind = DECISION.has(type) ? 'decision' : START.has(type) ? 'start' : END.has(type) ? 'end' : BAR.has(type) ? 'bar' : undefined;
     const shape = SAYS.get(type);
     const title = tooltips.get(id);
     boxes.push({
-      id, label: label || (kind === undefined && shape ? shape.charAt(0).toUpperCase() + shape.slice(1) : ''), ...(parent === undefined ? {} : { parent }),
+      id, label, ...(parent === undefined ? {} : { parent }),
       ...(kind ? { kind } : {}), ...(shape ? { shape } : {}), ...(vertex.link ? { link: { href: vertex.link, ...(title ? { title: plain(title) } : {}) } } : {}),
     });
   }
@@ -103,10 +103,9 @@ export function writeFlowchart(model: FlowModel, options: StepsOptions = {}, ins
       ...(mixed && (edge.stroke === 'dotted' || edge.stroke === 'thick') ? { mark: `${edge.stroke} line` } : {}),
     };
   });
-  const { steps, next, notes } = writeGraph(boxes, arrows, options, inside);
+  const { steps, notes, about } = writeGraph(boxes, arrows, options, inside);
   const description = plain(model.accDescr);
   return {
-    title: plain(model.accTitle) || plain(model.title) || (model.swimlane ? 'Swimlane diagram' : 'Flowchart'), ...(description ? { description } : {}),
-    ...(next ? { about: ['Each step leads to the next one unless it says otherwise.'] } : {}), steps, notes,
+    ...heading(model, model.swimlane ? 'Swimlane diagram' : 'Flowchart', about), ...(description ? { description } : {}), steps, notes,
   };
 }

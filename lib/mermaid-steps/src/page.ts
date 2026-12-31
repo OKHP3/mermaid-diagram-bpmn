@@ -3,7 +3,7 @@ import { readAsSteps } from './index.ts';
 import type { Parser, StepsOptions } from './index.ts';
 import { stepsHtml } from './text.ts';
 
-export interface PageOptions extends StepsOptions {
+export interface PageOptions extends Pick<StepsOptions, 'depth'> {
   /** The words on the control. */
   label?: string;
   /** Called when a diagram that was drawn can't be written as steps. */
@@ -17,23 +17,33 @@ export interface PageOptions extends StepsOptions {
  *     await mermaid.registerPlugins([stepsBelow(mermaid)]);
  */
 export function stepsBelow(mermaid: Parser, { label = 'Read as steps', onError, ...options }: PageOptions = {}) {
+  /** Whether the reader had the steps of an element open, for when it is drawn again. */
+  const opened = new WeakMap<Element, boolean>();
   return {
     id: 'read-as-steps',
     afterMount(element: Element, _result: unknown, _state: Record<string, unknown>, mount?: { source: string }): void {
-      if (!mount) return;
+      const svg = element.querySelector('svg');
+      const page = element.ownerDocument.defaultView;
+      if (!mount || !svg || !page) return;
       const show = async () => {
         const written = await readAsSteps(mermaid, mount.source, options);
-        const old = element.nextElementSibling;
-        const before = old?.matches('details.mermaid-steps') ? (old as HTMLDetailsElement) : undefined;
-        if (!written?.steps.length || !element.parentNode) { before?.remove(); return; }
+        // The element can be drawn again, show an error or go while the text is read.
+        if (!written?.steps.length || !svg.isConnected || !element.parentNode) return;
         const details = element.ownerDocument.createElement('details');
         details.className = 'mermaid-steps';
-        const id = `${element.id || element.querySelector('svg')?.id || 'mermaid'}`;
         // Text of the author's reaches the page only through stepsHtml, which escapes it.
-        details.innerHTML = `<summary></summary>${stepsHtml(written, id)}`;
+        details.innerHTML = `<summary></summary>${stepsHtml(written, element.id || svg.id)}`;
         details.querySelector('summary')!.textContent = `${label}: ${written.title}`;
-        details.open = before?.open ?? false;
-        if (before) before.replaceWith(details); else element.after(details);
+        details.open = opened.get(element) ?? false;
+        element.after(details);
+        // The steps go with the drawing they were made from.
+        const watch = new page.MutationObserver(() => {
+          if (svg.isConnected) return;
+          watch.disconnect();
+          opened.set(element, details.open);
+          details.remove();
+        });
+        watch.observe(element, { childList: true, subtree: true });
       };
       show().catch(error => onError?.(error));
     },

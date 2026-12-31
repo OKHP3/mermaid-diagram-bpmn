@@ -2,7 +2,7 @@
 import { writeGraph } from './graph.ts';
 import type { Arrow, Box } from './graph.ts';
 import type { Inside, StepsOptions, WrittenSteps } from './types.ts';
-import { plain } from './words.ts';
+import { heading, plain } from './words.ts';
 
 interface StateModel {
   states: { id: string; kind: string; descriptions: string[]; markdown?: number[]; parent?: string; title?: string; folded?: boolean }[];
@@ -14,7 +14,7 @@ interface StateModel {
   accTitle?: string;
   accDescr?: string;
 }
-const KINDS: Readonly<Record<string, Box['kind']>> = { start: 'start', end: 'end', choice: 'decision', fork: 'split', join: 'join' };
+const KINDS: Readonly<Record<string, Box['kind']>> = { start: 'start', end: 'end', choice: 'decision', fork: 'bar', join: 'bar' };
 
 export function writeState(model: StateModel, options: StepsOptions = {}, inside: ReadonlyMap<string, Inside> = new Map()): WrittenSteps {
   const regions = model.regions ?? [];
@@ -31,13 +31,12 @@ export function writeState(model: StateModel, options: StepsOptions = {}, inside
       ...(link ? { link: { href: link.url, ...(link.tooltip ? { title: plain(link.tooltip) } : {}) } } : {}),
     });
     const own = regions.filter(region => region.parent === state.id);
-    own.forEach((region, i) => boxes.push({ id: region.id, label: `Part ${i + 1} of ${own.length}, at the same time as the other${own.length > 2 ? 's' : ''}`, parent: state.id, group: true }));
+    own.forEach((region, i) => boxes.push({ id: region.id, label: `Part ${i + 1} of ${own.length}, at the same time as the other${own.length > 2 ? 's' : ''}`, parent: state.id, group: true, part: true }));
   }
   const arrows = model.transitions.map((transition): Arrow => ({ from: transition.from, to: transition.to, label: plain(transition.label), kind: 'to' }));
-  const { steps, next, notes } = writeGraph(boxes, arrows, options, inside);
+  const { steps, notes, about } = writeGraph(boxes, arrows, { ...options, states: true }, inside);
   const description = plain(model.accDescr);
   return {
-    title: plain(model.accTitle) || plain(model.title) || 'State diagram', ...(description ? { description } : {}),
-    ...(next ? { about: ['Each state leads to the next one unless it says otherwise.'] } : {}), steps, notes,
+    ...heading(model, 'State diagram', about), ...(description ? { description } : {}), steps, notes,
   };
 }

@@ -1,10 +1,10 @@
 /**
  * Boxes and arrows as numbered steps. Flowcharts and state diagrams both end here, and so can any
- * other type whose model is a graph. No guessing: every word that is not a label of the author's
- * is written in this file or in the writer of the type.
+ * other type whose model is a graph. Every word that is not a label of the author's is written in
+ * this file or in the writer of the type.
  */
 import type { Inside, Step, StepPart, StepsOptions, WrittenSteps } from './types.ts';
-import { before, below, closed, joined, listed, say, sentence } from './words.ts';
+import { before, below, capital, closed, joined, listed, say, sentence } from './words.ts';
 
 export interface Box {
   id: string;
@@ -12,15 +12,17 @@ export interface Box {
   label: string;
   parent?: string;
   /**
-   * `decision`: one way out is taken. `split`: every way out is taken. `join`: it waits for all
-   * ways in. `start` and `end` need no line when they have no name.
+   * `decision`: one way out is taken. `bar`: it waits for all ways in, and takes all ways out.
+   * `start` and `end` need no line when they have no name.
    */
-  kind?: 'decision' | 'split' | 'join' | 'start' | 'end';
+  kind?: 'decision' | 'bar' | 'start' | 'end';
   group?: boolean;
   /** A group that is drawn closed. */
   folded?: boolean;
   /** A lane: its name heads the steps in it, whatever their order. */
   lane?: boolean;
+  /** A group that goes on at the same time as the ones beside it, so its end is not the end of what holds it. */
+  part?: boolean;
   /** What its shape says, such as "database". */
   shape?: string;
   /** Sentences that belong to it, such as a note. */
@@ -40,93 +42,125 @@ export interface Arrow {
   head?: string;
 }
 
-export function writeGraph(boxes: Box[], arrows: Arrow[], options: StepsOptions, inside: ReadonlyMap<string, Inside>): { steps: Step[]; next: boolean; notes: string[] } {
-  const all = new Map(boxes.map(box => [box.id, { ...box }]));
-  // Groups can be written inside each other in a circle. The last one then stands on its own.
-  for (const { id } of boxes) {
-    const chain = new Set([id]);
-    for (let at = id; ;) {
-      const parent: string | undefined = all.get(at)?.parent;
-      if (parent === undefined) break;
-      if (chain.has(parent)) { delete all.get(at)!.parent; break; }
-      chain.add(parent);
-      at = parent;
+export interface GraphOptions extends StepsOptions {
+  /** The boxes are states: one way out is taken, when its label happens, and the drawing marks each end. */
+  states?: boolean;
+}
+
+export const HOW_TO_READ = 'Read from top to bottom. When a step doesn’t say where to go, go on to the next one.';
+
+/** A list for each key. */
+const push = <K, V>(map: Map<K, V[]>, key: K, value: V) => { const at = map.get(key); if (at) at.push(value); else map.set(key, [value]); };
+
+/** The boxes that a loop ties together have the same number. Without recursion, since a chain can be long. */
+function loops(ids: string[], next: (id: string) => string[]): Map<string, number> {
+  const found = new Map<string, number>();
+  const index = new Map<string, number>();
+  const low = new Map<string, number>();
+  const open: string[] = [];
+  let count = 0;
+  for (const root of ids) {
+    if (index.has(root)) continue;
+    const stack = [{ id: root, at: 0 }];
+    while (stack.length) {
+      const top = stack[stack.length - 1];
+      const { id } = top;
+      if (top.at === 0) { index.set(id, index.size); low.set(id, index.get(id)!); open.push(id); }
+      const to = next(id)[top.at++];
+      if (to !== undefined) {
+        if (!index.has(to)) stack.push({ id: to, at: 0 });
+        else if (!found.has(to)) low.set(id, Math.min(low.get(id)!, index.get(to)!));
+        continue;
+      }
+      stack.pop();
+      const above = stack.at(-1)?.id;
+      if (above !== undefined) low.set(above, Math.min(low.get(above)!, low.get(id)!));
+      if (low.get(id) !== index.get(id)) continue;
+      for (let member = open.pop(); member !== undefined; member = open.pop()) { found.set(member, count); if (member === id) break; }
+      count++;
     }
   }
-  const parentOf = (id: string): string | undefined => {
-    const parent = all.get(id)?.parent;
-    return parent !== undefined && all.has(parent) ? parent : undefined;
-  };
+  return found;
+}
+
+export function writeGraph(boxes: Box[], arrows: Arrow[], options: GraphOptions = {}, inside: ReadonlyMap<string, Inside> = new Map()): Pick<WrittenSteps, 'steps' | 'notes' | 'about'> {
+  const all = new Map(boxes.map(box => [box.id, box]));
+
+  // ── What holds what. Groups can be written inside each other in a circle, and then the last one stands alone ──
+  const holders = new Map<string, string[]>();
   const above = (id: string): string[] => {
-    const chain: string[] = [];
-    for (let at = parentOf(id); at !== undefined; at = parentOf(at)) chain.push(at);
-    return chain;
+    const known = holders.get(id);
+    if (known) return known;
+    const trail: string[] = [];
+    let at: string | undefined = id;
+    while (at !== undefined && !holders.has(at) && !trail.includes(at)) { trail.push(at); const parent: string | undefined = all.get(at)?.parent; at = parent !== undefined && all.has(parent) ? parent : undefined; }
+    let chain = at !== undefined && holders.has(at) ? [at, ...holders.get(at)!] : [];
+    for (const one of trail.reverse()) { holders.set(one, chain); chain = [one, ...chain]; }
+    return holders.get(id)!;
   };
 
   // ── What is shown: closed groups stand for all that is in them ──────────────
-  const levels = new Map<string, number>();
-  for (const { id } of boxes) levels.set(id, above(id).filter(up => !all.get(up)!.lane).length);
   const closedGroup = (id: string) => {
     const box = all.get(id)!;
-    return !!box.group && !box.lane && (!!box.folded || levels.get(id)! >= (options.depth ?? Infinity));
+    return !!box.group && (!!box.folded || (!box.lane && above(id).filter(up => !all.get(up)!.lane).length >= (options.depth ?? Infinity)));
   };
-  const shownAs = (id: string): string => above(id).filter(closedGroup).at(-1) ?? id;
-  const hidden = new Map<string, number>();
-  for (const { id, group } of boxes) if (!group && shownAs(id) !== id) hidden.set(shownAs(id), (hidden.get(shownAs(id)) ?? 0) + 1);
+  const hiddenIn = new Map(boxes.filter(box => box.group && closedGroup(box.id)).map(box => [box.id, 0]));
+  const shownAs = (id: string): string => above(id).findLast(up => hiddenIn.has(up)) ?? id;
+  const nameless = (box: Box) => !box.label && !box.link && !box.extra?.length;
+  for (const box of boxes) {
+    const at = shownAs(box.id);
+    if (at !== box.id && !box.group && !((box.kind === 'start' || box.kind === 'end') && nameless(box))) hiddenIn.set(at, hiddenIn.get(at)! + 1);
+  }
   const nodes = new Map([...all].filter(([id]) => shownAs(id) === id));
 
   const outs = new Map<string, Arrow[]>();
   const ins = new Map<string, Arrow[]>();
-  const add = (map: Map<string, Arrow[]>, id: string, arrow: Arrow) => { map.get(id)?.push(arrow) ?? map.set(id, [arrow]); };
   for (const arrow of arrows) {
     if (!all.has(arrow.from) || !all.has(arrow.to)) continue;
     const [from, to] = [shownAs(arrow.from), shownAs(arrow.to)];
     if (from === to && arrow.from !== arrow.to) continue;
-    const shown = { ...arrow, from, to };
-    add(outs, from, shown);
-    add(ins, to, shown);
+    push(outs, from, { ...arrow, from, to });
+    push(ins, to, { ...arrow, from, to });
   }
   const out = (id: string) => outs.get(id) ?? [];
   const into = (id: string) => ins.get(id) ?? [];
+  // A line without a head leads nowhere, so it orders the steps only where nothing else does.
+  const lines = arrows.every(arrow => arrow.kind === 'line');
+  const leads = new Map([...nodes.keys()].map(id => [id, out(id).filter(arrow => lines || arrow.kind !== 'line').map(arrow => arrow.to)]));
 
   // ── Groups: a step with steps in it, or a heading ───────────────────────────
-  const touched = (id: string) => out(id).length > 0 || into(id).length > 0;
-  const leads = (id: string) => out(id).map(arrow => arrow.to);
-  const reachable = (from: string[], pass: (id: string) => boolean): Set<string> => {
-    const seen = new Set(from);
-    const queue = [...from];
-    for (let at = queue.pop(); at !== undefined; at = queue.pop()) {
-      if (pass(at)) for (const to of leads(at)) if (!seen.has(to)) { seen.add(to); queue.push(to); }
-    }
-    return seen;
-  };
+  const tied = loops([...nodes.keys()], id => leads.get(id)!);
   /**
    * Work that leaves a group and comes back into it further on can't be told as one step with
    * steps in it: the list would jump back and forth. Such a group is a heading, like a lane.
+   * Coming back in a loop is no reason, since the reader does go back then.
    */
   const interleaved = (group: string): boolean => {
-    const within = (id: string) => above(id).includes(group);
-    const back = new Map<string, boolean>();
-    for (const [id] of nodes) {
-      if (!within(id)) continue;
-      const away = leads(id).filter(to => !within(to) && to !== group);
-      if (!away.length) continue;
-      for (const entry of reachable(away, at => !within(at) && at !== group)) {
-        if (!within(entry)) continue;
-        const key = `${entry}\0${id}`;
-        // A real loop leads from where the work comes back to where it left.
-        if (!back.has(key)) back.set(key, reachable([entry], () => true).has(id));
-        if (!back.get(key)) return true;
+    const within = (id: string) => id === group || above(id).includes(group);
+    const members = [...nodes.keys()].filter(within);
+    // From where the work leaves, everything outside that it can reach, and where that comes back in.
+    const from = new Map<string, Set<number>>();
+    const queue: [string, number][] = [];
+    const visit = (id: string, left: number) => { const seen = from.get(id) ?? new Set(); if (!seen.has(left)) { from.set(id, seen.add(left)); queue.push([id, left]); } };
+    for (const id of members) for (const to of leads.get(id)!) if (!within(to)) visit(to, tied.get(id)!);
+    for (let at = queue.pop(); at; at = queue.pop()) {
+      const [id, left] = at;
+      for (const to of leads.get(id)!) {
+        if (!within(to)) visit(to, left);
+        else if (tied.get(to) !== left) return true;
       }
     }
     return false;
   };
   const heading = new Set<string>();
-  for (const [id, box] of nodes) if (box.group && !closedGroup(id) && (box.lane || (!touched(id) && interleaved(id)))) heading.add(id);
+  const groups = [...nodes].filter(([id, box]) => box.group && !hiddenIn.has(id));
+  for (const [id, box] of groups) if (box.lane || (!options.states && interleaved(id))) heading.add(id);
   // One heading makes headings of the groups beside it, so that all of them read alike.
-  for (const id of [...heading]) for (const [other, box] of nodes) if (box.group && parentOf(other) === parentOf(id) && !closedGroup(other) && !touched(other)) heading.add(other);
-  const isOpen = (id: string) => !!nodes.get(id)?.group && !closedGroup(id) && !heading.has(id);
-  const home = (id: string) => above(id).find(up => !heading.has(up));
+  const beside = new Set([...heading].map(id => above(id)[0]));
+  for (const [id] of groups) if (beside.has(above(id)[0]) && !into(id).length && !out(id).length) heading.add(id);
+  const isOpen = (id: string) => !!nodes.get(id)?.group && !hiddenIn.has(id) && !heading.has(id);
+  const homes = new Map([...nodes.keys()].map(id => [id, above(id).find(up => !heading.has(up))]));
+  const home = (id: string) => homes.get(id);
   const roleOf = (id: string): string | undefined => {
     const names: string[] = [];
     for (const up of above(id)) { if (!heading.has(up)) break; names.unshift(all.get(up)!.label || up); }
@@ -135,25 +169,33 @@ export function writeGraph(boxes: Box[], arrows: Arrow[], options: StepsOptions,
 
   // ── Order: along the arrows, the first way out told first ───────────────────
   const kids = new Map<string | undefined, string[]>();
-  for (const [id] of nodes) if (!heading.has(id)) { const at = home(id); kids.get(at)?.push(id) ?? kids.set(at, [id]); }
-  /** The box itself, or the group beside it that holds it. */
-  const lift = (id: string, level: string | undefined): string | undefined => {
-    for (let at: string | undefined = id; at !== undefined; at = home(at)) if (home(at) === level && !heading.has(at)) return at;
-    return undefined;
-  };
+  for (const id of nodes.keys()) if (!heading.has(id)) push(kids, home(id), id);
+  /** A heading has no line of its own, so an arrow to it leads to the first box in it. */
+  const stands = (id: string): string | undefined => (heading.has(id) ? [...nodes.keys()].find(other => !heading.has(other) && above(other).includes(id)) : id);
+  const nextIn = new Map<string | undefined, Map<string, Set<string>>>([...kids].map(([level, ids]) => [level, new Map(ids.map(id => [id, new Set<string>()]))]));
+  for (const id of nodes.keys()) for (const target of leads.get(id)!) {
+    const [from, to] = [stands(id), stands(target)];
+    if (from === undefined || to === undefined || from === to) continue;
+    // The deepest level that holds both, and there the box or the group of each.
+    const paths = [from, to].map(end => { const path = [end]; for (let at = home(end); at !== undefined; at = home(at)) path.unshift(at); return path; });
+    let i = 0;
+    while (paths[0][i] === paths[1][i]) i++;
+    const [a, b] = [paths[0][i], paths[1][i]];
+    if (a !== undefined && b !== undefined) nextIn.get(home(a))!.get(a)!.add(b);
+  }
   const inOrder = (level: string | undefined): string[] => {
     const here = kids.get(level) ?? [];
-    const next = new Map<string, string[]>(here.map(id => [id, []]));
-    for (const [id] of nodes) for (const { to } of out(id)) {
-      const [a, b] = [lift(id, level), lift(to, level)];
-      if (a !== undefined && b !== undefined && a !== b && !next.get(a)!.includes(b)) next.get(a)!.push(b);
-    }
-    const reached = new Set([...next.values()].flat());
-    const seeds = [...here.filter(id => nodes.get(id)!.kind === 'start'), ...here.filter(id => nodes.get(id)!.kind !== 'start' && !reached.has(id))];
+    const next = new Map([...nextIn.get(level) ?? []].map(([id, to]) => [id, [...to]]));
+    const loop = loops(here, id => next.get(id)!);
+    const entered = new Set(here.flatMap(id => next.get(id)!.filter(to => loop.get(to) !== loop.get(id)).map(to => loop.get(to))));
+    // Every box can be reached from one of these: the starts, and the first box of whatever nothing leads to.
+    const seeds = here.filter(id => nodes.get(id)!.kind === 'start');
+    for (const id of here) if (!entered.has(loop.get(id))) { entered.add(loop.get(id)); if (!seeds.includes(id)) seeds.push(id); }
     const seen = new Set<string>();
+    const after: string[] = [];
     // Depth first with a stack of its own, since a long chain would overflow the call stack.
-    const walk = (seed: string, after: string[]) => {
-      if (seen.has(seed)) return;
+    for (const seed of seeds.reverse()) {
+      if (seen.has(seed)) continue;
       seen.add(seed);
       const stack = [{ id: seed, rest: [...next.get(seed)!] }];
       while (stack.length) {
@@ -162,30 +204,22 @@ export function writeGraph(boxes: Box[], arrows: Arrow[], options: StepsOptions,
         if (to === undefined) { after.push(at.id); stack.pop(); }
         else if (!seen.has(to)) { seen.add(to); stack.push({ id: to, rest: [...next.get(to)!] }); }
       }
-    };
-    const connected: string[] = [];
-    seeds.reverse().forEach(id => walk(id, connected));
-    connected.reverse();
-    // A loop without a way in is left, and starts at its first line.
-    for (const id of here) { const loop: string[] = []; walk(id, loop); connected.push(...loop.reverse()); }
-    return connected;
+    }
+    return after.reverse();
   };
 
   // ── Boxes that need no line: starts and ends without a name ─────────────────
-  const silent = (id: string) => { const box = nodes.get(id)!; return !box.label && !box.link && !box.extra?.length; };
-  const over = new Set<string>();
-  for (const [id, box] of nodes) if (box.kind === 'end' && silent(id) && !out(id).length && into(id).length) over.add(id);
+  const over = new Set([...nodes].filter(([id, box]) => box.kind === 'end' && nameless(box) && !out(id).length && into(id).length).map(([id]) => id));
   const lists = new Map<string | undefined, string[]>();
   for (const level of kids.keys()) {
     const list = inOrder(level).filter(id => !over.has(id));
-    const starts = list.filter(id => nodes.get(id)!.kind === 'start');
     const [first, second] = list;
     const [only, more] = first === undefined ? [] : out(first);
-    const plainStart = first !== undefined && nodes.get(first)!.kind === 'start' && starts.length === 1 && silent(first)
-      && only && !more && !only.label && only.kind === 'to' && lift(only.to, level) === second && !into(first).length;
-    lists.set(level, plainStart ? list.slice(1) : list);
+    const needless = first !== undefined && nodes.get(first)!.kind === 'start' && nameless(nodes.get(first)!) && !into(first).length
+      && only && !more && !only.label && only.kind === 'to' && !only.head && only.to === second
+      && !list.some(id => id !== first && nodes.get(id)!.kind === 'start');
+    lists.set(level, needless ? list.slice(1) : list);
   }
-
   const numbers = new Map<string, string>();
   const reading: string[] = [];
   const number = (level: string | undefined, prefix: string) => (lists.get(level) ?? []).forEach((id, i) => {
@@ -195,86 +229,111 @@ export function writeGraph(boxes: Box[], arrows: Arrow[], options: StepsOptions,
   });
   number(undefined, '');
   const places = new Map(reading.map((id, i) => [id, i]));
-  /** The line that the reader comes to next. The line of a group that no arrow touches leads straight into it. */
   /** Whether its own steps come between this line and the next one of its level. */
   const holds = (id: string) => (isOpen(id) && !!lists.get(id)?.length) || !!(inside.get(id) as WrittenSteps | undefined)?.steps?.length;
-  const nextLine = (id: string): string | undefined => {
-    let at = places.get(id)! + 1;
-    while (at < reading.length && isOpen(reading[at]) && !touched(reading[at]) && lists.get(reading[at])?.length) at++;
-    return reading[at];
-  };
 
   // ── Sentences ───────────────────────────────────────────────────────────────
-  const step = (id: string): StepPart[] => [{ text: `step ${numbers.get(id)}`, id }];
-  const ended = (id: string): StepPart[] => {
-    const group = above(id).find(up => isOpen(up) && out(up).length);
-    return group === undefined ? ['this path ends here'] : say`${step(group)} is done`;
+  const step = (id: string): StepPart[] => {
+    if (numbers.has(id)) return [{ text: `step ${numbers.get(id)}`, id }];
+    const first = heading.has(id) ? reading.find(other => above(other).includes(id)) : undefined;
+    const name = all.get(id)!.label || 'the end';
+    return first === undefined ? [name] : say`${name}, which starts at ${step(first)}`;
   };
-  const goTo = (from: string, to: string): StepPart[] => (over.has(to) ? ended(from) : to === from ? ['repeat this step']
-    : say`${places.get(to)! < places.get(from)! ? 'go back to' : 'go to'} ${step(to)}`);
-  let silentNext = false;
+  /** The arrows of a group that lead out of it. */
+  const onwards = (id: string) => out(id).filter(arrow => !above(arrow.to).includes(id));
+  /** What an arrow means that leads to no other box: the drawing marks an end, or there is just nothing more. */
+  const ended = (id: string, drawn: boolean): StepPart[] => {
+    if (options.states && !drawn) return ['nothing leads on from here'];
+    const holder = above(id).find(up => nodes.get(up)?.part || (isOpen(up) && onwards(up).length));
+    if (holder === undefined) return [options.nested ? 'the path in here ends' : 'this path ends here'];
+    if (nodes.get(holder)!.part) return ['this part ends here'];
+    const [only, more] = onwards(holder);
+    const on = !more && !note(only) && plainWay(only) && numbers.has(only.to) ? say`: go to ${step(only.to)}` : [];
+    return [...say`${step(holder)} is done`, ...on];
+  };
+  const note = (arrow: Arrow) => [arrow.label, arrow.mark].filter(Boolean).join(', ');
+  const noted = (arrow: Arrow) => (note(arrow) ? [` (${note(arrow)})`] : []);
+  const plainWay = (arrow: Arrow) => arrow.kind === 'to' && !arrow.head;
 
-  /** Where a box leads. Nothing is said when it is the next line. */
-  function onward(id: string): StepPart[][] {
-    const box = nodes.get(id)!;
-    const ways = out(id).filter(arrow => arrow.kind === 'to' && !arrow.head);
-    const said: StepPart[][] = [];
-    const note = (arrow: Arrow) => [arrow.label, arrow.mark].filter(Boolean).join(', ');
-    const [only, more] = ways;
-    if (box.kind === 'split' && ways.length > 1) {
-      said.push(say`Do these at the same time: ${listed(ways.map(arrow => (over.has(arrow.to) ? ended(id) : note(arrow) ? say`${step(arrow.to)} (${note(arrow)})` : step(arrow.to))))}.`);
-    } else if (only && !more && box.kind !== 'decision') {
-      const quiet = !note(only) && only.to === nextLine(id) && !holds(id);
-      if (quiet) silentNext = true;
-      else if (holds(id) || !only.label) said.push(sentence([...(holds(id) ? ['after that, '] : []), ...goTo(id, only.to), ...(note(only) ? [` (${note(only)})`] : [])]));
-      else said.push(say`${before(only.label)}${only.mark ? ` (${only.mark})` : ''}: ${goTo(id, only.to)}.`);
-    } else {
-      // Ways with the same words are told together.
-      const groups = new Map<string, Arrow[]>();
-      for (const arrow of ways) { const key = note(arrow); groups.get(key)?.push(arrow) ?? groups.set(key, [arrow]); }
-      for (const same of groups.values()) {
-        const ends = same.filter(arrow => over.has(arrow.to));
-        const forward = same.filter(arrow => !over.has(arrow.to) && arrow.to !== id && places.get(arrow.to)! > places.get(id)!);
-        const back = same.filter(arrow => !over.has(arrow.to) && arrow.to !== id && places.get(arrow.to)! < places.get(id)!);
-        const go = [
-          ...(forward.length ? [say`go to ${listed(forward.map(arrow => step(arrow.to)), box.kind === 'decision' ? 'or' : 'and')}`] : []),
-          ...(back.length ? [say`go back to ${listed(back.map(arrow => step(arrow.to)), box.kind === 'decision' ? 'or' : 'and')}`] : []),
-          ...(same.some(arrow => arrow.to === id) ? [['repeat this step']] : []),
-          ...(ends.length ? [ended(id)] : []),
-        ];
-        const where = listed(go, box.kind === 'decision' ? 'or' : 'and');
-        const [first] = same;
-        said.push(first.label ? say`${before(first.label)}${first.mark ? ` (${first.mark})` : ''}: ${where}.` : sentence([...where, ...(first.mark ? [` (${first.mark})`] : [])]));
-      }
-    }
-    for (const arrow of out(id)) {
-      if (arrow.kind === 'to' && arrow.head) said.push(sentence([...say`a line that ends in ${arrow.head} leads to ${over.has(arrow.to) ? 'the end' : arrow.to === id ? 'this step' : step(arrow.to)}`, ...(note(arrow) ? [` (${note(arrow)})`] : [])]));
-    }
-    const beside = [...out(id), ...into(id).filter(arrow => arrow.from !== arrow.to)].filter(arrow => arrow.kind !== 'to');
-    for (const kind of ['both', 'line'] as const) {
-      for (const arrow of beside.filter(other => other.kind === kind)) {
-        const other = arrow.from === id ? arrow.to : arrow.from;
-        const where = other === id ? ['itself'] : numbers.has(other) ? step(other) : ['the end'];
-        const lead = kind === 'both' ? (arrow.head ? `Connected both ways, by a line with ${arrow.head} at each end, with` : 'Goes both ways with') : 'Connected to';
-        said.push([...say`${lead} ${where}`, ...(note(arrow) ? [` (${note(arrow)})`] : []), '.']);
-      }
-    }
-    if (said.length || ways.length) return said;
-    const last = [sentence([...(holds(id) ? ['after that, '] : []), ...ended(id)])];
-    if (!into(id).length) {
-      const within = above(id).some(up => isOpen(up) && touched(up));
-      if (isOpen(id)) return [];
-      return within && (lists.get(home(id)) ?? []).length === 1 ? last : boxes.length > 1 ? [['Not connected to anything.']] : [];
-    }
-    return last;
+  /** Where ways lead that share their words: "go to step 3 and step 5, and go back to step 1". */
+  function whither(id: string, ways: Arrow[], last: 'and' | 'or'): StepPart[] {
+    const times = new Map<string, number>();
+    for (const { to } of ways) times.set(to, (times.get(to) ?? 0) + 1);
+    const to = [...times.keys()];
+    const named = (target: string) => { const n = times.get(target)!; return n > 1 ? say`${step(target)} (${`${n}`} arrows)` : step(target); };
+    const own = to.filter(target => above(target).includes(id));
+    const others = to.filter(target => target !== id && !over.has(target) && !own.includes(target));
+    const isBack = (target: string) => (places.get(target) ?? Infinity) < places.get(id)!;
+    const [back, forward] = [others.filter(isBack), others.filter(target => !isBack(target))];
+    const clauses = [
+      ...(own.length ? [say`inside, start at ${listed(own.map(named), last)}`] : []),
+      ...(forward.length ? [say`go to ${listed(forward.map(named), last)}`] : []),
+      ...(back.length ? [say`go back to ${listed(back.map(named), last)}`] : []),
+      ...(times.has(id) ? [['repeat this step']] : []),
+      ...(to.some(target => over.has(target)) ? [ended(id, true)] : []),
+    ];
+    return clauses.flatMap((clause, i) => [...(i ? [`, ${last} `] : []), ...clause]);
   }
 
-  const roots = (level: string | undefined) => (lists.get(level) ?? []).filter(id => !into(id).length && out(id).some(arrow => arrow.kind === 'to') && !isOpen(id));
-  const laterStarts = new Set([...lists.keys()].flatMap(level => {
-    const [first, ...others] = roots(level);
-    return first === undefined ? [] : lists.get(level)![0] === first ? others : [first, ...others];
-  }).filter(id => nodes.get(id)!.kind !== 'start'));
+  let silent = false;
+  /** Where a box leads. Nothing is said when that is the next line and there is nothing else to say of its arrows. */
+  function onward(id: string): StepPart[][] {
+    const box = nodes.get(id)!;
+    const ways = out(id).filter(plainWay);
+    const others = [...out(id).filter(arrow => !plainWay(arrow)), ...into(id).filter(arrow => arrow.kind !== 'to' && arrow.from !== id)];
+    const either = box.kind === 'decision' || options.states ? 'or' : 'and';
+    const said: StepPart[][] = [];
+    const byWords = new Map<string, Arrow[]>();
+    for (const arrow of ways) push(byWords, note(arrow), arrow);
+    const [only, more] = ways;
+    const leaves = ways.some(arrow => !above(arrow.to).includes(id));
+    const later = holds(id) && leaves && !(options.states && ways.every(arrow => arrow.label));
 
+    if (box.kind === 'bar' && more) said.push(say`Do these at the same time: ${listed(ways.map(arrow => [...(over.has(arrow.to) ? ended(id, true) : step(arrow.to)), ...noted(arrow)]), 'and')}.`);
+    else if (only && !more && !others.length && !later && !note(only) && box.kind !== 'decision' && only.to === reading[places.get(id)! + 1] && !above(only.to).includes(id)) silent = true;
+    else if (later && byWords.size === 1) said.push(say`When this is done, ${whither(id, ways, either)}${noted(only)}.`);
+    else {
+      if (later) said.push(['When this is done:']);
+      const unnamed = byWords.get('');
+      for (const same of [...[...byWords.values()].filter(ways => ways !== unnamed), ...(unnamed ? [unnamed] : [])]) {
+        const [{ label, mark }] = same;
+        const where = whither(id, same, either);
+        const lead = label ? before(label) : byWords.size > 1 ? 'Another way' : '';
+        said.push(lead ? say`${lead}${mark ? ` (${mark})` : ''}: ${where}.` : sentence([...where, ...(mark ? [` (${mark})`] : [])]));
+      }
+    }
+    for (const arrow of others) {
+      const other = arrow.from === id ? arrow.to : arrow.from;
+      const where = other === id ? ['this step'] : step(other);
+      if (arrow.kind === 'to') said.push(say`A line that ends in ${arrow.head!} leads to ${where}${noted(arrow)}.`);
+      else if (arrow.kind === 'line') said.push(say`Connected to ${where}${noted(arrow)}.`);
+      else said.push(say`${arrow.head ? `A line with ${arrow.head} at each end connects it with` : 'Goes both ways with'} ${where}${noted(arrow)}.`);
+    }
+    if (said.length || only || isOpen(id)) return said;
+    if (into(id).length) return [sentence(ended(id, false))];
+    return nodes.size > 1 ? [['Not connected to anything.']] : [];
+  }
+
+  /** Boxes that nothing leads to, besides the one that the list starts with. */
+  const starts = new Set([...lists.values()].flatMap(list => list.filter((id, i) => i > 0 && !into(id).length && out(id).some(arrow => arrow.kind === 'to') && nodes.get(id)!.kind !== 'start')));
+
+  function first(id: string): StepPart[][] {
+    const { kind, label, shape } = nodes.get(id)!;
+    const from = [...new Set(into(id).filter(arrow => arrow.kind === 'to').map(arrow => arrow.from))];
+    if (kind === 'decision') return [[label ? closed(`Decide: ${label}`) : out(id).length > 1 ? 'Choose one way.' : from.length > 1 ? 'Paths meet here.' : 'A decision without a name.']];
+    if (kind === 'bar') {
+      if (into(id).length < 2) return label || out(id).length < 2 ? [[closed(label || 'A bar between paths')]] : [];
+      const paths = from.length > 1 && from.every(other => numbers.has(other)) ? say`the paths from ${listed(from.map(step), 'and')} have ${from.length > 2 ? 'all' : 'both'} arrived` : ['every path has arrived'];
+      return [...(label ? [[closed(label)]] : []), say`Wait until ${paths}.`];
+    }
+    if (!label) return [[kind === 'start' ? 'Start.' : kind === 'end' ? 'End.' : shape ? closed(capital(shape)) : 'A box without a name.']];
+    // Beside a number of ours, one of the author's would sound like a part of it.
+    const words = /^\d/.test(label) ? `“${label}”` : label;
+    return [[closed(shape && shape.toLowerCase() !== label.toLowerCase() ? `${words} (${shape})` : words)]];
+  }
+
+  const about: string[] = [];
+  const notes: string[] = [];
   let role: string | undefined;
   const write = (level: string | undefined): Step[] => (lists.get(level) ?? []).map(id => {
     const box = nodes.get(id)!;
@@ -282,29 +341,32 @@ export function writeGraph(boxes: Box[], arrows: Arrow[], options: StepsOptions,
     const changed = now !== role;
     role = now;
     const inner = inside.get(id);
-    const said: StepPart[][] = [];
-    const ways = out(id).filter(arrow => arrow.kind === 'to');
-    const label = box.label;
-    if (box.kind === 'decision') said.push([label ? closed(`Decide: ${label}`) : ways.length > 1 ? 'Choose one way.' : 'Paths meet here.']);
-    else if (box.kind === 'join' && into(id).length > 1) {
-      const from = [...new Set(into(id).map(arrow => arrow.from))];
-      if (label) said.push([closed(label)]);
-      said.push(from.every(other => numbers.has(other)) ? say`Wait until the paths from ${listed(from.map(step))} have ${from.length > 2 ? 'all' : 'both'} arrived.` : ['Wait until every path has arrived.']);
-    } else if (box.kind === 'split' || box.kind === 'join') { if (label || ways.length < 2) said.push([closed(label || 'Go on')]); }
-    else if (box.kind === 'start') said.push([label ? closed(label) : 'Start.']);
-    else if (box.kind === 'end') said.push([label ? closed(label) : 'End.']);
-    else said.push([closed(`${label || 'A box without a name'}${box.shape && box.shape.toLowerCase() !== label.toLowerCase() ? ` (${box.shape})` : ''}`)]);
-    if (closedGroup(id)) { const n = hidden.get(id) ?? 0; said.push([n ? `${n} ${n === 1 ? 'step' : 'steps'} inside, not shown.` : 'Its steps are not shown.']); }
-    if (inner && !('steps' in inner)) said.push([`Holds ${/^[aeiou]/i.test(inner.type) ? 'an' : 'a'} ${inner.type}, which is not told here.`]);
-    if (laterStarts.has(id)) said.push(['Another place to start.']);
-    for (const words of box.extra ?? []) said.push([closed(words)]);
-    said.push(...onward(id));
+    const said = first(id);
+    const n = hiddenIn.get(id);
+    if (n !== undefined) said.push([n ? `${n} ${n === 1 ? 'step' : 'steps'} inside, not shown.` : 'Its steps are not shown.']);
+    if (inner && 'steps' in inner) {
+      said.push(...[inner.description, ...(inner.about ?? []).filter(line => line !== HOW_TO_READ)].filter(line => line !== undefined).map(line => [closed(line)]));
+      silent ||= !!inner.about?.includes(HOW_TO_READ);
+      notes.push(...inner.notes);
+    } else if (inner) said.push([`Holds ${/^[aeiou]/i.test(inner.type) ? 'an' : 'a'} ${inner.type}, which is not told here.`]);
+    if (starts.has(id)) said.push(['You can also start here.']);
+    said.push(...(box.extra ?? []).map(words => [closed(words)]), ...onward(id));
     const steps = isOpen(id) ? write(id) : inner && 'steps' in inner ? below(inner.steps, numbers.get(id)!, id) : [];
-    if (steps.length) role = now;
+    if (isOpen(id)) role = now;
     return { id, number: numbers.get(id)!, ...(changed ? { role: now ?? 'No group' } : {}), parts: joined(said), ...(box.link ? { link: box.link } : {}), steps };
   });
   const steps = write(undefined);
-  const used = new Set([...nodes.keys()].filter(id => !heading.has(id)).flatMap(above));
-  const notes = [...heading].filter(id => !used.has(id)).map(id => `${all.get(id)!.label || id} has no steps.`);
-  return { steps, next: silentNext, notes };
+
+  // A heading has no line to tell its own arrows in.
+  const filled = new Set([...nodes.keys()].filter(id => !heading.has(id)).flatMap(above));
+  for (const id of heading) {
+    const name = all.get(id)!.label || id;
+    if (!filled.has(id)) notes.push(`${name} has no steps.`);
+    for (const arrow of out(id)) {
+      const words = { to: arrow.head ? `a line that ends in ${arrow.head} leads to` : 'the work goes on to', both: 'the work goes both ways with', line: 'a line connects it to' }[arrow.kind];
+      notes.push(closed(`From ${name}, ${words} ${step(arrow.to).map(part => (typeof part === 'string' ? part : part.text)).join('')}${noted(arrow).join('')}`));
+    }
+  }
+  if (silent) about.push(HOW_TO_READ);
+  return { steps, notes, ...(about.length ? { about } : {}) };
 }

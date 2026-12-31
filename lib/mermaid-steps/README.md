@@ -24,7 +24,7 @@ reads like this:
 
 ```text
 Flowchart
-Each step leads to the next one unless it says otherwise.
+Read from top to bottom. When a step doesn’t say where to go, go on to the next one.
 
 1. Order arrives.
 2. Decide: In stock? Yes: go to step 3.1. No: go to step 4.
@@ -39,17 +39,19 @@ As HTML it's a list inside a list, and every "go to step 3.1" is a link to that 
 
 ## Why it exists
 
-Two requests in Mermaid ask for this. [Issue 2395](https://github.com/mermaid-js/mermaid/issues/2395) reports that a screen reader says nothing about how the boxes of a flowchart connect, and one comment there suggests that nested lists would carry the structure better. [Issue 5632](https://github.com/mermaid-js/mermaid/issues/5632) asks for descriptions of every diagram type, and a maintainer asked there that new types stay easy to add.
+Two open issues in Mermaid describe the gap. [Issue 2395](https://github.com/mermaid-js/mermaid/issues/2395) reports that a screen reader says nothing about how the boxes of a flowchart connect, and one comment there suggests that nested lists would carry the structure better. [Issue 5632](https://github.com/mermaid-js/mermaid/issues/5632) opens the subject for every diagram type and names plain text, HTML and a better SVG as the ways to close it. This package tries the first two. A reply in that issue asks that new types stay easy to add.
 
 BPMN for Mermaid already reads its own diagrams as steps ([DEC-035](../../app/docs/decisions.md)). This package shows that the idea isn't tied to BPMN.
 
 ## Use it
 
+The files in `src` are TypeScript that needs no build. A bundler such as Vite takes them as they are, and so does Node from version 22.18. Copy the folder, or point at it.
+
 Put the steps below every diagram that Mermaid draws on a page:
 
-```js
+```ts
 import mermaid from 'mermaid';
-import { stepsBelow } from './mermaid-steps/page.js';
+import { stepsBelow } from './mermaid-steps/src/page.ts';
 
 await mermaid.registerPlugins([stepsBelow(mermaid)]);
 await mermaid.run();
@@ -57,15 +59,15 @@ await mermaid.run();
 
 Or take the steps of one text, in Node or in a browser:
 
-```js
+```ts
 import { createMermaid } from 'mermaid';
-import { readAsSteps, stepsText } from './mermaid-steps/index.js';
+import { readAsSteps, stepsText } from './mermaid-steps/src/index.ts';
 
-const steps = await readAsSteps(createMermaid(), text, { depth: 1 });
+const steps = await readAsSteps(createMermaid(), 'flowchart LR\n  A --> B', { depth: 1 });
 console.log(steps ? stepsText(steps) : 'This type has no writer yet.');
 ```
 
-`depth` says how many levels of groups to open. With `depth: 0`, the example above shows "3. Shipping. 3 steps inside, not shown." A group that the author draws closed (`S@{ view: collapsed }`) is closed in the steps too.
+`depth` says how many levels of groups to open. With `depth: 0`, step 3 above reads "Shipping. 3 steps inside, not shown. This path ends here." A group that the author draws closed (`S@{ view: collapsed }`) is closed in the steps too.
 
 | Function | Gives |
 |---|---|
@@ -73,32 +75,36 @@ console.log(steps ? stepsText(steps) : 'This type has no writer yet.');
 | `stepsText(steps)` | Plain text, one line for each step |
 | `stepsHtml(steps, prefix)` | HTML with links between the steps. All text is escaped, and only web, mail and relative addresses become links |
 | `writers` | One writer for each diagram type. Add yours to the map |
-| `writeGraph(boxes, arrows, …)` | The steps of any boxes and arrows, for a writer of another type |
+| `writeGraph(boxes, arrows, options)` | The steps of any boxes and arrows, for a writer of another type |
 
 ## How it works
 
-`mermaid.prepare(text)` is public in Mermaid 13 and returns the model that Mermaid's own parser made. The writers read that model, so there is no second parser to keep in line and the drawing stays the same, byte for byte. The same text gives the same steps every time. There is no AI in it, and every word that isn't the author's is written in `src/`.
+`mermaid.prepare(text)` is public in Mermaid 13 and returns the model that Mermaid's own parser made. The writers read that model, so there is no second parser to keep in line, and the drawing stays the same. The same text gives the same steps every time. There is no AI in it, and every word that isn't the author's is written in `src`.
 
-A new type takes one function that turns its model into steps. State diagrams took 43 lines, because the graph writer does the ordering and the sentences.
+A new type takes one function that turns its model into steps. State diagrams took 42 lines, because the graph writer does the ordering and the sentences.
 
-Three rules carry most of it:
+Four rules carry most of it:
 
-1. **Order follows the arrows.** A step comes after what leads to it, except in a loop, which says "go back to".
+1. **Order follows the arrows.** A step comes after what leads to it. Only a loop goes back, and it says so.
 2. **A subgraph is a step with steps in it.** If work leaves it and comes back further on, its name becomes a heading instead, as with a lane. Otherwise the reader would jump back and forth.
-3. **Nothing is guessed.** A shape gets a word only where Mermaid's own list of shapes has one. A dotted line is mentioned only where the author mixes line styles.
+3. **A step is silent only when it leads to the next line** and there is nothing else to say about its arrows.
+4. **Very little is inferred.** A shape gets a word only where Mermaid's own list of shapes has one, and a dotted line is mentioned only where the author mixes line styles. The one exception is a dotted message in a sequence diagram: it reads as "replies to" when the other side asked something before it.
 
 ## What it leaves out
 
 - Colors, classes, icons beside words, animations and positions.
 - When a participant of a sequence diagram is active.
 - Every other diagram type. A nested diagram of such a type is named but not told.
+- Line breaks in a label, which read as a space.
 - Other languages. All the words are English.
 
 ## What was tested
 
-The tests run every case above, 400 random flowcharts where each arrow has to be told exactly once, and hostile labels. All 1,138 flowchart, swimlane, state and sequence examples in Mermaid's own repository (commit [8816152](https://github.com/mermaid-js/mermaid/tree/88161523)) were read by a script, and no box, message or labeled arrow was lost.
+- **3,000 random flowcharts**, with lanes, groups in groups, arrows to groups and every kind of line. Each arrow has to be told where it starts, with its label and the step it leads to, and no step may say "go back" without a loop.
+- **Mermaid's own examples:** all 1,178 flowcharts, swimlanes, state and sequence diagrams under `e2e/diagrams` at commit [8816152](https://github.com/mermaid-js/mermaid/tree/88161523). No box, message, group or label was lost. `test/examples.mjs` repeats this with a copy of that repository.
+- **Hostile labels and addresses**, and a page where the drawing changes while its steps are being written. That page is simulated, not a browser.
 
-**No person has tried it with a screen reader yet.** Don't take it as proof that a page meets an accessibility standard.
+**Nobody has tried it with a screen reader yet**, so it isn't proof that a page meets an accessibility standard.
 
 ```sh
 node --test lib/mermaid-steps/test/*.test.ts

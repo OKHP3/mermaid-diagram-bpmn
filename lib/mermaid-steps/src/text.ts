@@ -23,7 +23,8 @@ export function safeHref(href: string): string | undefined {
  * text is escaped. `prefix` keeps the ids of two diagrams on one page apart.
  */
 export function stepsHtml(written: WrittenSteps, prefix: string): string {
-  const base = `${prefix.replace(/[^\w-]/g, '-')}-step-`;
+  // Two different names never give the same ids.
+  const base = `${prefix.replace(/[^a-z\d-]/gi, char => `_${char.charCodeAt(0).toString(16)}_`)}-step-`;
   const numbers = new Map<string, string>();
   const index = (steps: Step[]): void => steps.forEach(step => { numbers.set(step.id, step.number); index(step.steps); });
   index(written.steps);

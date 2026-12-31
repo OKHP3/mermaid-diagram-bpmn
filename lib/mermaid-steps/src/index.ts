@@ -5,7 +5,7 @@ import { writeState } from './state.ts';
 import type { Inside, StepsOptions, StepsWriter, WrittenSteps } from './types.ts';
 
 export type { Step, StepPart, StepsOptions, StepsWriter, WrittenSteps, Inside } from './types.ts';
-export type { Arrow, Box } from './graph.ts';
+export type { Arrow, Box, GraphOptions } from './graph.ts';
 export { writeGraph } from './graph.ts';
 export { plain } from './words.ts';
 export { safeHref, stepsHtml, stepsText, textOf } from './text.ts';
@@ -43,7 +43,7 @@ async function read(mermaid: Parser, text: string, options: StepsOptions, deep: 
     // A block drawn closed isn't parsed, so nothing is known but that it is there.
     inside.set(block.id, block.folded ? { type: 'diagram' } : await nested(mermaid, block.text, options, deep + 1));
   }
-  return writer(parse.model as never, options, inside);
+  return writer(parse.model as never, deep ? { ...options, nested: true } : options, inside);
 }
 
 /** The text of a block is set in as it stands in its host, and some types read that as part of the diagram. */
