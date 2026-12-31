@@ -179,9 +179,14 @@ const candidates = (own: string, shared: string, alias: string) => {
 };
 const POOL = candidates('poolBorder', 'clusterBorder', 'pmpb');
 const STEP = candidates('stepBorder', 'nodeBorder', 'pmsb');
+/** For the ring inside an event, on its fill. The first is for where `ringOf` cannot measure. */
+const RING = {
+  rules: { stepRing: 'contrast(mainBkg, stepBorder, nodeTextColor)', stepRingBlack: '#000000', stepRingWhite: '#ffffff' },
+  vars: { stepRing: { alias: 'pmr', kind: 'color' }, stepRingBlack: { alias: 'pmr1', kind: 'color' }, stepRingWhite: { alias: 'pmr2', kind: 'color' } },
+} as const;
 const themeTable: NonNullable<Plugin['theme']> = {
-  vars: { ...POOL.vars, ...STEP.vars },
-  rules: { light: { ...POOL.rules, ...STEP.rules } },
+  vars: { ...POOL.vars, ...STEP.vars, ...RING.vars },
+  rules: { light: { ...POOL.rules, ...STEP.rules, ...RING.rules } },
 };
 
 type Channels = NonNullable<ReturnType<Theme['rgba']>>;
@@ -206,12 +211,15 @@ const pageOf = (theme: Theme): Channels => {
   return over(theme.rgba('background') ?? page, page);
 };
 
+/** Whether the host could compute a color. For another, such as `oklch()`, it reports the theme's, and only a browser knows. */
+const isKnown = (theme: Theme, name: string) => /^(#|rgba?\(|hsla?\(|[a-z]+$)/i.test(theme.authorColor?.(name) ?? '#');
+
 /** The theme's own outline where it is easy to see, else the first of the plugin's that is. */
 function outlineOf(ctx: Context, shared: string, base: string, own: string): string {
   const { theme } = ctx;
   const set = (ctx.config.themeVariables ?? {}) as Record<string, unknown>;
   // The border that the author wrote, under the name that the theme takes this outline from.
-  if (set[base] && theme.value(base) === theme.value(shared)) return `${own}Kept`;
+  if (set[base] && theme.value(base) === String(set[base]).trim() && theme.value(base) === theme.value(shared)) return `${own}Kept`;
   if (theme.autoDeclarations()) {
     const open = (theme.rgba('background')?.[3] ?? 1) < 1;
     // The two themes of `auto` have clear step borders, so these stay unless the author moved a color.
@@ -219,9 +227,26 @@ function outlineOf(ctx: Context, shared: string, base: string, own: string): str
     // A rule cannot measure against an open page.
     return open ? `${own}Mixed` : own;
   }
+  // The live rule can still measure the page, and a drawing without variables keeps what the author sees elsewhere.
+  if (!isKnown(theme, 'background')) return theme.cssVariables ? own : `${own}Kept`;
   const page = pageOf(theme);
   const first = ['Kept', 'Mixed', 'Text'].find(name => isClear(theme.rgba(`${own}${name}`), page));
-  return `${own}${first ?? (luminance(page) > 0.179 ? 'Black' : 'White')}`;
+  if (first) return `${own}${first}`;
+  // The rule ends in black or white too, and follows the CSS of the page. It needs a page to measure.
+  if ((theme.rgba('background')?.[3] ?? 0) === 1) return own;
+  return `${own}${luminance(page) > 0.179 ? 'Black' : 'White'}`;
+}
+
+/**
+ * The inner ring of an event. It is what makes an event an intermediate one, so it is drawn like the marks in a box:
+ * in the border's color where that is clear on the fill, else in the color of the text there.
+ */
+function ringOf({ theme }: Context, border: string): string {
+  if (theme.autoDeclarations()) return border === 'stepBorder' || theme.authorColor?.('mainBkg') ? 'stepRing' : border;
+  if (!isKnown(theme, 'mainBkg')) return theme.cssVariables ? 'stepRing' : border;
+  const fill = over(theme.rgba('mainBkg') ?? [255, 255, 255, 0], pageOf(theme));
+  // `stepBorder` itself is a live rule, whose color in the page can differ from the one measured here.
+  return [border === 'stepBorder' ? 'stepRing' : border, 'nodeTextColor'].find(name => isClear(theme.rgba(name), fill)) ?? (luminance(fill) > 0.179 ? 'stepRingBlack' : 'stepRingWhite');
 }
 
 // ── Render ────────────────────────────────────────────────────────────────────
@@ -231,11 +256,8 @@ function inksOf(ctx: Context) {
   const { theme } = ctx;
   const border = outlineOf(ctx, 'nodeBorder', 'primaryBorderColor', 'stepBorder');
   const frame = outlineOf(ctx, 'clusterBorder', 'tertiaryBorderColor', 'poolBorder');
-  // The inner ring of an event is what makes it an intermediate one, and it lies on the fill and not on the page.
-  const fill = over(theme.rgba('mainBkg') ?? [255, 255, 255, 0], pageOf(theme));
-  const ring = theme.autoDeclarations() || isClear(theme.rgba(border), fill) ? border : 'nodeTextColor';
   return {
-    none: 'none' as const, node: theme.color('mainBkg'), border: theme.color(border), accent: theme.color(border), ring: theme.color(ring),
+    none: 'none' as const, node: theme.color('mainBkg'), border: theme.color(border), accent: theme.color(border), ring: theme.color(ringOf(ctx, border)),
     ink: theme.color('nodeTextColor'), line: theme.color('lineColor'), text: theme.color('textColor'),
     frame: theme.color(frame), header: theme.color('clusterBkg'), chip: theme.color('edgeLabelBackground'),
   } satisfies Record<Ink | 'ring', unknown>;
