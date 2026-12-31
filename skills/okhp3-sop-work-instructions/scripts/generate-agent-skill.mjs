@@ -28,7 +28,7 @@ const code = (id) => '`' + plain(id).replace(/`/g, "'") + '`';
 /** Cut at a word, so that a header field stays inside its limit. */
 const cut = (value, max) => {
   const s = plain(value);
-  return s.length <= max ? s : `${s.slice(0, max - 1).replace(/\s+\S*$/, '')}…`;
+  return s.length <= max ? s : `${s.slice(0, max - 1).replace(/\s+\S*$|[\ud800-\udbff]$/, '')}…`;
 };
 const word = (value) => plain(value).toLowerCase();
 /** An open question that has to be answered before anyone relies on the process. validate-pns.mjs reads the marks the same way. */
@@ -96,6 +96,8 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
   if (CONFIRMED.includes(pns.status) && problems.length && !draft) {
     return fail(...problems, `The record says "${plain(pns.status)}" but doesn't pass validation. Correct it, or pass --draft to get a skill that says so`);
   }
+  const retired = pns.status === 'deprecated';
+  if (retired && !draft) return fail('pns.status is "deprecated": this process is retired. Use the record that replaced it');
   if (!confirmed && !draft) {
     return fail(`pns.status is "${plain(pns.status) || 'draft'}". An agent would act on steps that nobody has confirmed. Validate the record first, or pass --draft to get a skill that says so`);
   }
@@ -144,7 +146,7 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
     const type = word(d.gateway_type);
     const decides = type === 'event-based' ? 'What happens first decides.' : by && by !== NOBODY ? `${role(by)} decides.` : 'The record doesn\'t say who decides.';
     return [`- **Decide**${tag(d.id)}: ${flow.waits(d) ? 'Wait until the work side by side is done. ' : ''}${sentence(view.question(d))} ${decides}${type === 'inclusive' ? ' More than one answer can apply.' : ''}${plain(d.criteria) ? ` Basis: ${sentence(d.criteria)}` : ''}`,
-      ...ways.map(([o, way]) => `  - ${plain(o?.label) === '(default)' ? 'otherwise' : text(o?.label ?? 'unlabeled')}${o?.default === true && plain(o.label) !== '(default)' ? ' (when nothing else applies)' : ''}: ${way}.`)];
+      ...ways.map(([o, way]) => `  - ${plain(o?.label) === '(default)' ? 'otherwise' : text(plain(o?.label) || 'unlabeled')}${o?.default === true && plain(o.label) !== '(default)' ? ' (when nothing else applies)' : ''}: ${way}.`)];
   };
   const note = (n) => `- **Note:** ${sentence(n.text || n.description)}`;
   const rule = (r) => `- **Rule**${tag(r.id)}: ${sentence(r.description || r.id)}`;
@@ -187,11 +189,11 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
     trigger && `Use when: ${cut(sentence(trigger).replace(/\\(.)/g, '$1'), 450)}`, people.length && `For: ${cut(people.map((r) => view.roleName(r)).join(', '), 300)}.`]
     .filter(Boolean).join(' ').replace(/\s*<\s*/g, ' less than ').replace(/\s*>\s*/g, ' more than '), 1024);
 
-  const lines = ['---', `name: ${skillName}`, `description: ${JSON.stringify(description)}`, 'metadata:',
+  const lines = ['---', toYaml({ name: skillName }).trimEnd(), `description: ${JSON.stringify(description)}`, 'metadata:',
     `  process-id: ${JSON.stringify(plain(pns.process_id))}`, `  process-record-version: ${JSON.stringify(plain(pns.version))}`,
     `  process-record-status: ${JSON.stringify(plain(pns.status) || 'draft')}`, '---', '', `# ${text(title)}`, ''];
   if (!confirmed) {
-    lines.push(`**Draft.** ${blocking.length ? 'A question that has to be answered first is still open.' : problems.length && CONFIRMED.includes(pns.status) ? 'The record behind this skill has errors.' : 'Nobody has confirmed the record behind this skill.'} Use it to try the wording, not to do the work.`, '');
+    lines.push(`**Draft.** ${retired ? 'This process is retired. Ask what replaced it.' : blocking.length ? 'A question that has to be answered first is still open.' : problems.length && CONFIRMED.includes(pns.status) ? 'The record behind this skill has errors.' : 'Nobody has confirmed the record behind this skill.'} Use it to try the wording, not to do the work.`, '');
     if (problems.length) warnings.push(...problems);
     warnings.push(blocking.length ? `${blocking.length} question(s) that block publication are open: the skill says that it is a draft`
       : problems.length ? `The record has ${problems.length} validation error(s): the skill says that it is a draft` : `pns.status is "${plain(pns.status) || 'draft'}": the skill says that it is a draft`);
@@ -319,8 +321,8 @@ if (process.argv[1]?.endsWith('generate-agent-skill.mjs')) {
   const fs = await import('node:fs');
   const { join } = await import('node:path');
   const folder = join(options.out, result.name);
-  if (fs.existsSync(folder) && fs.readdirSync(folder).length) {
-    console.error(`ERROR: ${folder} already has files in it. Choose another --out or --name, so that nothing is overwritten`);
+  if (fs.existsSync(folder) && (!fs.statSync(folder).isDirectory() || fs.readdirSync(folder).length)) {
+    console.error(`ERROR: ${folder} is already there. Choose another --out or --name, so that nothing is overwritten`);
     process.exit(1);
   }
   try {

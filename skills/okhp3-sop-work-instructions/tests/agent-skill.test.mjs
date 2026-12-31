@@ -1,5 +1,8 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { generateAgentSkill } from '../scripts/generate-agent-skill.mjs';
@@ -419,4 +422,35 @@ test('a note stays on a step that has smaller steps, and an exception without a 
   assert.match(noted('Never call the vendor'), /\*\*Note:\*\* Never call the vendor\./);
   assert.doesNotMatch(noted('Sub-process; its steps are listed with part_of set to this id.'), /\*\*Note:\*\*/);
   assert.match(make().skill, /or an exception doesn't say whether the work goes on, stop and ask/);
+});
+
+test('the header stays text that every host can read', () => {
+  for (const name of ['true', 'null', '2026', '1e5']) assert.equal(header(make({ process_name: name }).skill).name, name);
+  assert.ok(header(make({ process_name: `a${'😀'.repeat(300)}` }, { name: 'x' }).skill).description.isWellFormed());
+});
+
+test('a retired process is refused as retired, and an outcome without a label is named so', () => {
+  assert.match(make({ status: 'deprecated' }).errors[0], /this process is retired/);
+  assert.match(make({ status: 'deprecated' }, { draft: true }).skill, /\*\*Draft\.\*\* This process is retired\./);
+  assert.match(make({ decision_points: [{ id: 'd', activity_id: 'b', description: 'Ok?', outcomes: [{ label: '', next_activity: 'c' }] }] }).skill, / {2}- unlabeled: go to step 3/);
+});
+
+test('the script never writes over what is there, whether a skill or a file', { skip: !existsSync(examplePns) }, () => {
+  const folder = mkdtempSync(join(tmpdir(), 'agent skill '));
+  const run = (out) => spawnSync(process.execPath, [file('../scripts/generate-agent-skill.mjs'), examplePns, '--out', join(folder, out)], { encoding: 'utf8' });
+  try {
+    mkdirSync(join(folder, 'a', 'purchase-order-approval'), { recursive: true });
+    mkdirSync(join(folder, 'b'));
+    writeFileSync(join(folder, 'a', 'purchase-order-approval', 'SKILL.md'), 'other');
+    writeFileSync(join(folder, 'b', 'purchase-order-approval'), 'other');
+    for (const out of ['a', 'b']) {
+      const { status, stderr } = run(out);
+      assert.equal(status, 1);
+      assert.match(stderr, /^ERROR: .* is already there\. Choose another/);
+    }
+    assert.equal(readFileSync(join(folder, 'a', 'purchase-order-approval', 'SKILL.md'), 'utf8'), 'other');
+    assert.equal(run('c').status, 0);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
 });
