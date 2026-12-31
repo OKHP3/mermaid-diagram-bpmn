@@ -79,7 +79,7 @@ Facts to write from:
 | Scope | A documented BPMN 2.0 descriptive subset. Not an engine. The plugin has no BPMN XML. A skill converts `.bpmn` files |
 | Limits | Left to right only. Syntax can change before 1.0. GitHub, Notion and Obsidian do not load it |
 | Others | #7699 (Andreas Emrich), #9252 (Filip Sajdak), `mermaid-bpmn` (Arian Treffer), the @akdkara branch, `bpmn-skill` (rwspatin) |
-| Likely questions | Why not BPMN XML? Why not PlantUML? What happens when Mermaid ships its own? Was AI used to build it? Why does the site load Google Analytics? |
+| Likely questions | Why not BPMN XML? Why not PlantUML? What happens when Mermaid ships its own? Was AI used to build it? |
 
 ### Post backlog
 

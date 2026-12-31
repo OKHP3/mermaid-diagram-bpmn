@@ -3,7 +3,8 @@
  * Open every public download and check what comes back (PRD-06, release scope item 4).
  *
  * The list comes from the sources the download buttons use, so a new skill,
- * worksheet or context template is checked without a change here.
+ * worksheet or context template is checked without a change here. The fixed
+ * pages of the site are opened too, because people share their addresses.
  *
  *   site    files served by GitHub Pages
  *   github  raw files that install commands, llms.txt and the guides link to
@@ -103,6 +104,7 @@ export function listDownloads({ only = GROUPS, built } = {}) {
   const links = linkedFiles().map((url) => ({ group: url.includes("cdn.jsdelivr.net") ? "npm" : "github", url }));
   return [
     ...site.map(({ path, sha256 }) => ({ group: "site", url: new URL(path, SITE_BASE).href, sha256 })),
+    ...PAGES.map(({ route }) => ({ group: "site", url: new URL(route, SITE_BASE).href })),
     ...links,
     ...packageVersions().map((version) => ({
       group: "npm", version, url: `https://registry.npmjs.org/${PACKAGE_NAME}/${version}`,
@@ -116,7 +118,8 @@ const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 export function contentProblem(url, type, bytes) {
   if (!bytes.length) return "empty file";
   const { hostname, pathname } = new URL(url);
-  const wantsHtml = pathname.endsWith(".html");
+  // An address on the site without an extension is a page.
+  const wantsHtml = pathname.endsWith(".html") || (url.startsWith(SITE_BASE) && !/\.\w+$/.test(pathname));
   if (type !== null && wantsHtml !== /text\/html/i.test(type)) {
     return `expected ${wantsHtml ? "a page" : "a file, not a page"}, got ${type || "no content type"}`;
   }
@@ -203,7 +206,7 @@ export function inspectBuild(folder) {
   const pages = PAGES.map(({ route }) => pageFile(route));
   const others = files.filter((file) => !pages.includes(file) && !/^assets\/|^(index|404)\.html$|\.(svg|png|jpg|ico)$|^\.vite\/|^\.nojekyll$/.test(file));
   const problems = [
-    ...expected.filter((file) => !files.includes(file)).map((file) => `${file}: missing from the build`),
+    ...[...expected, ...pages].filter((file) => !files.includes(file)).map((file) => `${file}: missing from the build`),
     ...others.filter((file) => !expected.includes(file)).map((file) => `${file}: published, but not on the list in scripts/check-public-downloads.mjs`),
   ];
   if (!documents.some((file) => /^assets\/agents-.+\.md$/.test(file))) problems.push("assets/agents-*.md: the agent reference is missing from the build");

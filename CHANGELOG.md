@@ -17,6 +17,9 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ### Fixed
 
+- **Shared links to the site's fixed pages answer 200 and have link previews.** GitHub Pages sent them with status 404 and
+  then led the browser to the page, so readers got there, but link previews and search engines did not. Each page now has a
+  file with its own title and description, and the check after each deployment opens them.
 - **The repair script leaves front matter and `%%{init}%%` blocks alone.** A line there such as `Wait... for review` was
   rewritten as a flow. It now changes only lines that it reports as a problem, which also covers `accDescr { }`.
 - **Pool and lane outlines are easy to see in every Mermaid theme.** They took `clusterBorder`, which many themes keep
