@@ -3,13 +3,13 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generateSop, generateWorkInstructions, sopDocumentId } from '../scripts/generate-sop.mjs';
 import { checkWorkInstructions } from '../scripts/check-work-instructions.mjs';
+import { runCli } from './run-cli.mjs';
 
 const SCRIPTS = join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts');
 const pns = {
@@ -24,7 +24,7 @@ const good = generateWorkInstructions(pns);
 const errorsOf = (text, record = pns) => checkWorkInstructions(text, record).errors.join('\n');
 
 test('generated work instructions name the SOP, the process and the step', () => {
-  assert.ok(good.includes(`[${sopDocumentId(pns)}](sop.md)`));
+  assert.ok(good.includes('[' + sopDocumentId(pns) + '](sop.md)'));
   assert.ok(good.includes('| Process ID | proc-badge |'));
   assert.ok(good.includes('- **Procedure step:** act-002'));
   assert.ok(generateSop(pns).sop.includes(sopDocumentId(pns)), 'the SOP carries the ID that the link names');
@@ -92,25 +92,25 @@ test('a changed role heading does not hide a lost or misplaced step', () => {
 test('roles with overlapping names are told apart', () => {
   for (const [a, b] of [['Manager', 'Manager (Finance)'], ['Manager (Finance)', 'Manager'], ['Manager', 'Manager'], ['Desk', 'host']]) {
     const record = { ...pns, roles_and_raci: { roles: [{ role_id: 'host', role_name: a }, { role_id: 'desk', role_name: b }] } };
-    assert.equal(errorsOf(generateWorkInstructions(record), record), '', `${a}, ${b}`);
+    assert.equal(errorsOf(generateWorkInstructions(record), record), '', a + ', ' + b);
   }
 });
 
 test('a code block or a comment is not a heading', () => {
-  for (const extra of ['```bash\n# print it\n```', '<!--\n### Step 9 old\n-->']) assert.equal(errorsOf(good.replace('### Step 2', `${extra}\n\n### Step 2`)), '');
+  for (const extra of ['```bash\n# print it\n```', '<!--\n### Step 9 old\n-->']) assert.equal(errorsOf(good.replace('### Step 2', extra + '\n\n### Step 2')), '');
 });
 
-test('generating again does not erase what somebody wrote', () => {
+test('generating again does not erase what somebody wrote', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'wi-'));
   try {
     writeFileSync(join(dir, 'pns.yaml'), 'process_id: p\nactivity_sequence:\n  activities:\n    - id: a\n      description: Go\n');
     const file = join(dir, 'wi.md');
-    const run = () => spawnSync(process.execPath, [join(SCRIPTS, 'generate-sop.mjs'), join(dir, 'pns.yaml'), '--work-instructions', file], { encoding: 'utf8' });
-    const generated = run();
+    const run = () => runCli(join(SCRIPTS, 'generate-sop.mjs'), join(dir, 'pns.yaml'), '--work-instructions', file);
+    const generated = await run();
     assert.equal(generated.status, 0);
-    assert.equal(run().status, 0, 'the same text again');
+    assert.equal((await run()).status, 0, 'the same text again');
     writeFileSync(file, 'By hand');
-    const refused = run();
+    const refused = await run();
     assert.equal(refused.status, 1);
     assert.match(refused.stderr, /another file name/);
     assert.equal(refused.stdout, generated.stdout, 'a redirected sop.md is not left empty');
@@ -122,9 +122,9 @@ test('generating again does not erase what somebody wrote', () => {
 
 test('ordinary edits and unusual names pass', () => {
   assert.equal(errorsOf(good.replace('### Step 2', '#### Step 1.1: open the door\n\nPush.\n\n### Step 2')), '');
-  assert.equal(errorsOf(`${good}\n## Step-by-step photos\n\n### Tools you need\n`), '');
+  assert.equal(errorsOf(good + '\n## Step-by-step photos\n\n### Tools you need\n'), '');
   assert.equal(errorsOf(good.replace(/## Front Desk[\s\S]*/, '')), '', 'a file for one role');
-  for (const link of ['<My SOP.md>', 'sop.md "The SOP"', 'my%20sop.md']) assert.equal(errorsOf(good.replace('(sop.md)', `(${link})`)), '', link);
+  for (const link of ['<My SOP.md>', 'sop.md "The SOP"', 'my%20sop.md']) assert.equal(errorsOf(good.replace('(sop.md)', '(' + link + ')')), '', link);
   for (const id of ['a|b', 'proc[1]', 'a.b*c', 0]) {
     const record = { ...pns, process_id: id, roles_and_raci: { roles: [{ role_id: 'host', role_name: 'Step Coordinator' }, { role_id: 'desk', role_name: 'Front Desk' }] } };
     assert.deepEqual(checkWorkInstructions(generateWorkInstructions(record), record, generateSop(record).sop).errors, [], String(id));
@@ -147,9 +147,9 @@ test('the instructions carry the rules and inputs of a step, and the SOP what to
   assert.ok(sop.includes('Still open?') && !sop.includes('Answered?'));
 });
 
-test('the command line follows the link to the SOP', () => {
+test('the command line follows the link to the SOP', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'wi-'));
-  const run = () => spawnSync(process.execPath, [join(SCRIPTS, 'check-work-instructions.mjs'), join(dir, 'wi.md'), join(dir, 'pns.yaml')], { encoding: 'utf8' });
+  const run = () => runCli(join(SCRIPTS, 'check-work-instructions.mjs'), join(dir, 'wi.md'), join(dir, 'pns.yaml'));
   try {
     writeFileSync(join(dir, 'pns.yaml'), [
       'process_id: proc-badge', 'process_name: Visitor Badge', 'status: validated',
@@ -157,16 +157,16 @@ test('the command line follows the link to the SOP', () => {
       '    - id: act-001', '      description: Register the visitor', '      actor_role_id: host',
       '    - id: act-002', '      description: Print the badge', '      actor_role_id: desk', '',
     ].join('\n'));
-    assert.equal(run().status, 2, 'no work instructions to read');
+    assert.equal((await run()).status, 2, 'no work instructions to read');
     writeFileSync(join(dir, 'wi.md'), good);
-    assert.match(run().stderr, /sop\.md, which is not there/);
+    assert.match((await run()).stderr, /sop\.md, which is not there/);
     writeFileSync(join(dir, 'wi.md'), good.replace('(sop.md)', '(.)'));
-    assert.match(run().stderr, /^ERROR: .*cannot be read \(EISDIR\)/m);
+    assert.match((await run()).stderr, /^ERROR: .*cannot be read \(EISDIR\)/m);
     writeFileSync(join(dir, 'wi.md'), good);
     writeFileSync(join(dir, 'sop.md'), '# Another procedure');
-    assert.match(run().stderr, /does not carry the document ID/);
+    assert.match((await run()).stderr, /does not carry the document ID/);
     writeFileSync(join(dir, 'sop.md'), generateSop(pns).sop);
-    const ok = run();
+    const ok = await run();
     assert.equal(ok.status, 0, ok.stderr);
   } finally {
     rmSync(dir, { recursive: true, force: true });

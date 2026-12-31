@@ -150,7 +150,7 @@ test('two steps with one name are told apart by id, or left out', () => {
   assert.deepEqual(check(record, change(twins, ['task:send tell ', 'task:send act-4 '], ['g1 --> tell', 'g1 --> act-4'], ['tell --> e2', 'act-4 --> e2'])).checks, [{ decision_id: 'gw-1', compared: true }]);
 });
 
-const steps = (...names) => names.map((description, i) => ({ id: `act-${i + 1}`, description }));
+const steps = (...names) => names.map((description, i) => ({ id: 'act-' + (i + 1), description }));
 const decide = (id, description, to, extra = {}) => ({ id, description, activity_id: 'act-1', outcomes: Object.entries(to).map(([label, next_activity]) => ({ label, next_activity })), ...extra });
 const orders = steps('Check the order', 'Ask a manager', 'Ship the order', 'Return the order');
 const twoQuestions = `process-map
@@ -315,7 +315,7 @@ test('the suite fails V9 on a swap, and says when it could not compare', async (
   assert.ok(swapped.rule.findings.some((text) => text.startsWith('V9: line 21: decision gw-1')));
   assert.deepEqual(swapped.answers, [{ decision_id: 'gw-1', compared: true }]);
   assert.ok(!v9(diagram).rule.findings.some((text) => text.includes('decision gw-1')));
-  const unread = v9(`${diagram}tsak x "Oops"\n`);
+  const unread = v9(diagram + 'tsak x "Oops"\n');
   assert.equal(unread.rule.status, 'fail');
   assert.deepEqual(unread.answers, [{ decision_id: 'gw-1', compared: false, reason: 'the diagram has other V9 errors to correct first' }]);
   assert.doesNotThrow(() => runValidationSuite({ pns: { decision_points: 'none' }, bpmn: 'process-map\ntsak x' }));
@@ -355,19 +355,8 @@ m ~~> cs
 });
 
 test('a sign or a small word that turns an answer around is not lost', () => {
-  const text = (a, b) => `process-map
-start s
-task t1 "Check the order"
-xor g1
-task t2 "Ask a manager"
-task t3 "Ship the order"
-end e
-s --> t1 --> g1
-g1 --> t3: "${a}"
-g1 --> t2${b ? `: "${b}"` : ''}
-t2 --> e
-t3 --> e
-`;
+  const text = (a, b = '') => ['process-map', 'start s', 'task t1 "Check the order"', 'xor g1', 'task t2 "Ask a manager"', 'task t3 "Ship the order"', 'end e',
+    's --> t1 --> g1', 'g1 --> t3: "' + a + '"', 'g1 --> t2' + (b && ': "' + b + '"'), 't2 --> e', 't3 --> e', ''].join('\n');
   const pns = (to) => ({ activity_sequence: { activities: orders }, decision_points: [decide('gw-1', 'Amount?', to)] });
   assert.deepEqual(check(pns({ '> 1000': 'act-2', Otherwise: 'act-3' }), text('<= 1000')).errors, []);
   assert.deepEqual(check(pns({ 'From stock': 'act-2', 'Made new': 'act-3' }), text('To stock')).errors, []);

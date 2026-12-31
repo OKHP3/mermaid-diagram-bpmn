@@ -52,39 +52,39 @@ export function repairBpmnBeta(source) {
 
   // Front matter, directives and accDescr { } hold the author's own text. The reader
   // reports nothing inside them, so only a line it reports is ever changed.
-  const eachReported = (change) => {
+  const reportedLines = () => {
     const reported = new Map();
     for (const issue of readBpmnBeta(lines.join('\n')).issues) reported.set(issue.line - 1, [...(reported.get(issue.line - 1) ?? []), issue.code]);
-    for (const [i, codes] of [...reported].sort(([a], [b]) => a - b)) change(i, codes);
+    return [...reported].sort(([a], [b]) => a - b);
   };
-  eachReported((i) => {
+  for (const [i] of reportedLines()) {
     edit(i, lines[i].replace(/^(\s*)#\s*(pns:\S+)\s*$/, '$1%% $2'), 'R3', 'wrote the trace line as a %% comment');
     edit(i, lines[i].replace(/^(\s*)event:(message|timer)\b/, '$1intermediate:$2'), 'R5', 'wrote event:... as intermediate:...');
-  });
+  }
   // Read again, since a flow is also reported when only its element was spelled wrong.
-  eachReported((i, codes) => {
-    if (!codes.includes('OTHER_SPELLING')) return;
+  for (const [i, codes] of reportedLines()) {
+    if (!codes.includes('OTHER_SPELLING')) continue;
     // Only between two ids at the start of a line, so label text is never touched. "...>" is a data link.
     edit(i, lines[i].replace(/^(\s*[\p{L}\p{N}_-]+\s*)-\.+->/u, '$1~~>').replace(/^(\s*[\p{L}\p{N}_-]+\s*)\.\.\.+(?![.>])/u, '$1---'), 'R4', 'wrote the flow operator the canonical way');
-  });
+  }
 
   const model = readBpmnBeta(lines.join('\n'));
   const used = usedIds(model);
   const declaredOn = new Map(model.nodes.map((n) => [n.id, n.line]));
-  eachReported((i, codes) => {
+  for (const [i, codes] of reportedLines()) {
     const found = codes.includes('UNEXPECTED_TEXT') && lines[i].match(UNQUOTED);
-    if (!found) return;
+    if (!found) continue;
     const [, head, keyword, id, words, brace = '', comment = ''] = found;
     // A flow names steps and pools, so an id that another line declares says nothing about this one.
     const named = used.has(id) && keyword !== 'lane' && (declaredOn.get(id) ?? i + 1) === i + 1;
-    if (!named && !isPlainId(id, keyword)) return;
+    if (!named && !isPlainId(id, keyword)) continue;
     const [, label, on, host] = (keyword === 'boundary' && words.match(HOST)) || [undefined, words, ''];
-    if (host && !declaredOn.has(host)) return;
-    if (keyword === 'boundary' && declaredOn.has(words.match(/^on\s+(\S+)/)?.[1])) return;
-    if (TWO_READINGS.some(([kinds, start]) => kinds.test(keyword) && start.test(label.trim()))) return;
-    if (/^(task|subprocess|call)$/.test(keyword) && MARKER_LAST.test(label)) return;
+    if (host && !declaredOn.has(host)) continue;
+    if (keyword === 'boundary' && declaredOn.has(words.match(/^on\s+(\S+)/)?.[1])) continue;
+    if (TWO_READINGS.some(([kinds, start]) => kinds.test(keyword) && start.test(label.trim()))) continue;
+    if (/^(task|subprocess|call)$/.test(keyword) && MARKER_LAST.test(label)) continue;
     edit(i, `${head}"${label.trim()}"${on}${brace}${comment}`, 'R2', `quoted the label "${label.trim()}"`);
-  });
+  }
 
   if (readBpmnBeta(lines.join('\n')).issues.some((i) => i.code === 'MISSING_HEADER')) {
     // Only front matter and %%{ } directives may stand above the header.

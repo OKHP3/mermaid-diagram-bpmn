@@ -12,19 +12,19 @@
  * Named export: generateAgentSkill(pns, { name, draft, problems }) → { valid, errors, warnings, name, skill, record }
  */
 
+import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { loadDocument } from './parse-yaml-minimal.mjs';
 import { reader } from './generate-sop.mjs';
 import { byStep, list, plain, sentence, text } from './generate-story-page.mjs';
 import { normalizePns } from './pns-shape.mjs';
-import { NOBODY, UNKNOWN, flowWords } from './flow-words.mjs';
+import { NOBODY, UNKNOWN, code, flowWords, roleWords } from './flow-words.mjs';
 import { validatePns } from './validate-pns.mjs';
 import { toYaml } from './write-yaml-minimal.mjs';
 
 const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const CONFIRMED = ['validated', 'packaged', 'published'];
 
-/** An id as code. A backtick in it would end the code early. */
-const code = (id) => '`' + plain(id).replace(/`/g, "'") + '`';
 /** Cut at a word, so that a header field stays inside its limit. */
 const cut = (value, max) => {
   const s = plain(value);
@@ -130,7 +130,7 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
   const warnings = [];
   const nameless = view.activities.filter((a) => a && !a.id).length;
   if (nameless) warnings.push(`${nameless} step(s) have no id and are left out of the skill`);
-  const matrix = byStep(pns.roles_and_raci ?? {}, new Set(steps.map((a) => a.id)))('raci_matrix', 'activity_id');
+  const matrix = byStep(pns.roles_and_raci ?? {}, new Set(steps.map((a) => a.id)), 'raci_matrix', 'activity_id');
   const known = new Set(steps.map((a) => a.id));
   // 2.1 is the first step inside step 2. A record without parts gives 1, 2, 3.
   const numbers = new Map();
@@ -142,16 +142,15 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
   }
   const number = (id) => numbers.get(id);
   const byId = new Map(steps.map((a) => [a.id, a]));
-  const role = (id) => (!plain(id) || id === NOBODY ? 'not recorded' : text(view.roleName(id)));
-  const split = byStep(pns, known);
-  const rules = split('business_rules', 'applies_to');
-  const checks = split('controls_and_compliance', 'activities_covered');
-  const flow = flowWords(pns, { byId, number, code, role });
-  const decisions = byStep({ decision_points: flow.decisions }, known)('decision_points', 'activity_id');
+  const role = (id) => roleWords(view, id);
+  const rules = byStep(pns, known, 'business_rules', 'applies_to');
+  const checks = byStep(pns, known, 'controls_and_compliance', 'activities_covered');
+  const flow = flowWords(pns, { byId, numbers, view });
+  const decisions = byStep({ decision_points: flow.decisions }, known, 'decision_points', 'activity_id');
   // A record made from a diagram names the step in attached_to, and the kind of event in trigger.
   const exceptions = byStep({ exception_paths: list(pns.exception_paths).filter((e) => e && !flow.told(e))
-    .map((e) => (e.attached_to && !e.activity_id ? { ...e, activity_id: e.attached_to, trigger: e.description || e.trigger } : e)) }, known)('exception_paths', 'activity_id');
-  const notes = byStep({ notes: list(pns.activity_sequence.annotations) }, known)('notes', 'about');
+    .map((e) => (e.attached_to && !e.activity_id ? { ...e, activity_id: e.attached_to, trigger: e.description || e.trigger } : e)) }, known, 'exception_paths', 'activity_id');
+  const notes = byStep({ notes: list(pns.activity_sequence.annotations) }, known, 'notes', 'about');
 
   const upper = (s) => s && s[0].toUpperCase() + s.slice(1);
   const starts = (parent) => flow.begins(parent).map(({ when, way }, _, every) => (every.length > 1 && when ? `when "${when}": ${way}` : way)).join('. Or ');
@@ -194,11 +193,11 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
   const owner = !named || NOTHING.test(named.toLowerCase()) ? 'the process owner' : named;
   if (!trigger) warnings.push('process_box.trigger is empty, so the description names no moment to use the skill');
   /** Does a role have the step, or one of the steps, that this belongs to? Then its step number says enough. */
-  const at = (id, ids) => list(ids).some((step) => byId.get(step)?.actor_role_id === id);
+  const hasStep = (id, ids) => list(ids).some((step) => byId.get(step)?.actor_role_id === id);
   const paths = list(pns.exception_paths).filter((e) => e && !flow.told(e));
-  const handles = (id) => paths.filter((e) => e.owner_role_id === id && !at(id, e.activity_id || e.attached_to)).map((e) => code(e.id));
+  const handles = (id) => paths.filter((e) => e.owner_role_id === id && !hasStep(id, e.activity_id || e.attached_to)).map((e) => code(e.id));
   const decided = flow.decisions.filter((d) => word(d.gateway_type) !== 'event-based');
-  const settles = (id) => decided.filter((d) => d.owner_role_id === id && !at(id, d.activity_id)).map((d) => code(d.id));
+  const settles = (id) => decided.filter((d) => d.owner_role_id === id && !hasStep(id, d.activity_id)).map((d) => code(d.id));
   const does = (id) => steps.filter((a) => a.actor_role_id === id && !(byId.get(a.part_of)?.actor_role_id === id)).map((a) => number(a.id));
   /** Things that a role does without a step of its own. */
   const emits = (id) => list(pns.activity_sequence.events).filter((e) => e?.behavior === 'emits' && e.actor_role_id === id).map((e) => (plain(e.description) ? `"${text(e.description)}"` : code(e.id)));
@@ -341,17 +340,15 @@ if (process.argv[1]?.endsWith('generate-agent-skill.mjs')) {
   }
   for (const e of result.errors) console.error('ERROR:', e);
   if (!result.valid) process.exit(1);
-  const fs = await import('node:fs');
-  const { join } = await import('node:path');
   const folder = join(options.out, result.name);
-  if (fs.existsSync(folder) && (!fs.statSync(folder).isDirectory() || fs.readdirSync(folder).length)) {
+  if (existsSync(folder) && (!statSync(folder).isDirectory() || readdirSync(folder).length)) {
     console.error(`ERROR: ${folder} is already there. Choose another --out or --name, so that nothing is overwritten`);
     process.exit(1);
   }
   try {
-    fs.mkdirSync(join(folder, 'references'), { recursive: true });
-    fs.writeFileSync(join(folder, 'SKILL.md'), result.skill);
-    fs.writeFileSync(join(folder, 'references', 'process-record.yaml'), result.record);
+    mkdirSync(join(folder, 'references'), { recursive: true });
+    writeFileSync(join(folder, 'SKILL.md'), result.skill);
+    writeFileSync(join(folder, 'references', 'process-record.yaml'), result.record);
   } catch (error) {
     console.error(`ERROR: Cannot write ${folder}: ${error.message}`);
     process.exit(1);

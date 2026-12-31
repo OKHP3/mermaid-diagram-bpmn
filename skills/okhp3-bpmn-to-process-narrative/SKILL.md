@@ -6,7 +6,7 @@ compatibility: "Reading a bpmn-beta.mmd file and reconstructing the PNS sections
 metadata:
   bp_skill_version: 0.3.0
   status: "recommended-extension"
-  version: "0.2.9"
+  version: "0.2.10"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Drafting a Process Narrative Specification from an existing process-map diagram, with every gap marked."
@@ -159,6 +159,8 @@ Version 0.2.5 keeps labels such as `001`, `-` and `2026-12-30` as text in the YA
 Version 0.2.6 keeps the repeat marker of an activity (`loop`, `sequential`, `parallel`) as `repeats`, and the lane of a gateway as `owner_role_id` when the step before it is in another lane. Both were dropped without a warning. Classified patch per the versioning table.
 
 Version 0.2.9 leaves a comment after `accTitle:` or `accDescr:` out of the name and description, and warns about a second `process-map LR` instead of refusing the diagram. Classified patch per the versioning table.
+
+Version 0.2.10 makes the tests easier to read for people and for security scanners. They import the script at the top. The scripts are unchanged. Classified patch per the versioning table.
 
 ---
 
