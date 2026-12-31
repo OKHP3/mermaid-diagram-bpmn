@@ -1,0 +1,268 @@
+{
+  "selection": {
+    "rule": "The 50 public repositories with the most stars and the GitHub topic agent-skills, without archived ones and without the owner's own",
+    "query": "topic:agent-skills archived:false -user:OKHP3",
+    "size": 50,
+    "chosen": "2026-12-31"
+  },
+  "totals": {
+    "files": 17249,
+    "distinct": 8739,
+    "steps": 6983,
+    "mermaid": 30,
+    "bpmn": 5,
+    "both": 0
+  },
+  "repositories": [
+    {
+      "repository": "morluto/rea",
+      "commit": "ec47190da03da0f7022cb23c2f8bcf3c95c120a9",
+      "files": 8
+    },
+    {
+      "repository": "DietrichGebert/ponytail",
+      "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
+      "files": 14
+    },
+    {
+      "repository": "anthropics/skills",
+      "commit": "719bc4d770751e89b8937629f83a2f87bcdef070",
+      "files": 20
+    },
+    {
+      "repository": "garrytan/gstack",
+      "commit": "b6ebc84ff1f16cb4edeeebedbcc96d2915baf530",
+      "files": 74
+    },
+    {
+      "repository": "Leonxlnx/taste-skill",
+      "commit": "033b4aa63209158a6a8dd90c8a20bc2e782efbca",
+      "files": 17
+    },
+    {
+      "repository": "pbakaus/impeccable",
+      "commit": "98b3a9d307d5e2477bac5fba66b557c8728bf3ad",
+      "files": 26
+    },
+    {
+      "repository": "addyosmani/agent-skills",
+      "commit": "abeb209c43eb9fff62ab078d48c16d8d11d6257c",
+      "files": 26
+    },
+    {
+      "repository": "paperclipai/paperclip",
+      "commit": "deeb14df1e256aa040bea3b2319125e76c2e6695",
+      "files": 91
+    },
+    {
+      "repository": "heygen-com/hyperframes",
+      "commit": "94bbc8d97f8870dcab361821a6e9a3b9d60bc3be",
+      "files": 31
+    },
+    {
+      "repository": "tt-a1i/archify",
+      "commit": "4e9bcf344738873b4ae4601aee8be5a47262ddfa",
+      "files": 6
+    },
+    {
+      "repository": "nexu-io/open-design",
+      "commit": "f7894f75dc31e4600f70f4becfbf7a6ce4147381",
+      "files": 562
+    },
+    {
+      "repository": "career-ops-hq/career-ops",
+      "commit": "2b4c042f69d521cd5685712c323f49fb13dd2a1f",
+      "files": 9
+    },
+    {
+      "repository": "mvanhorn/last30days-skill",
+      "commit": "9b89f81a79a0669066d2fcb3345424435c377040",
+      "files": 1
+    },
+    {
+      "repository": "blader/humanizer",
+      "commit": "4440bf266fc1958ed52729e830c0c9139f6dbfc3",
+      "files": 2
+    },
+    {
+      "repository": "cathrynlavery/diagram-design",
+      "commit": "faa9d4fdd6a57736fa5061c33e97e0e6ce86b16f",
+      "files": 2
+    },
+    {
+      "repository": "ComposioHQ/awesome-claude-skills",
+      "commit": "be2a406907dbc61b73e6827ded415c96139d13a2",
+      "files": 864
+    },
+    {
+      "repository": "coreyhaines31/marketingskills",
+      "commit": "47035bbd89c1b472dc54c011189d234d68e9c234",
+      "files": 53
+    },
+    {
+      "repository": "emilkowalski/skills",
+      "commit": "3ee2f065beba5b627beba0217d79d17b9c2a8423",
+      "files": 17
+    },
+    {
+      "repository": "alibaba/open-code-review",
+      "commit": "ee1d7acd1db8d7e7b98068d152a8d157281b1eba",
+      "files": 6
+    },
+    {
+      "repository": "K-Dense-AI/scientific-agent-skills",
+      "commit": "cf1d86a151032053f89089b79f24642240b754cb",
+      "files": 177
+    },
+    {
+      "repository": "hesreallyhim/awesome-claude-code",
+      "commit": "c9192f189717a909ae06c6eba108ced8f22ff16a",
+      "files": 0
+    },
+    {
+      "repository": "sickn33/agentic-awesome-skills",
+      "commit": "f63ddc692c552a5acb52b5cc8eb73fb62e9ff36d",
+      "files": 12729
+    },
+    {
+      "repository": "CherryHQ/cherry-studio",
+      "commit": "b79d86d7fe5a8ecf47972fd56283313919aa174d",
+      "files": 49
+    },
+    {
+      "repository": "VoltAgent/awesome-openclaw-skills",
+      "commit": "a818ed645329a2e3009b01a2653235fb6ba04a13",
+      "files": 0
+    },
+    {
+      "repository": "reactive-resume/reactive-resume",
+      "commit": "d7c902319476e79859281678d5dfef2f4325ede7",
+      "files": 2
+    },
+    {
+      "repository": "wshobson/agents",
+      "commit": "6bd882757248cbe78282d8625b61fec169bf3045",
+      "files": 186
+    },
+    {
+      "repository": "github/awesome-copilot",
+      "commit": "a76e5d427864407dd014a49602153da65083da3e",
+      "files": 506
+    },
+    {
+      "repository": "alchaincyf/nuwa-skill",
+      "commit": "9ea3fb2512db53860639acce36ac04873073a720",
+      "files": 16
+    },
+    {
+      "repository": "virgiliojr94/book-to-skill",
+      "commit": "263b0dfa0409ebd077659d126eb2e7769aa338c5",
+      "files": 2
+    },
+    {
+      "repository": "VoltAgent/claude-code-skills",
+      "commit": "0a51e4a4160c27ff40a5d9c499de9d421cfe01f9",
+      "files": 0
+    },
+    {
+      "repository": "davila7/claude-code-templates",
+      "commit": "7f8e0814e365b64a069e79fd6000921231fc6a50",
+      "files": 937
+    },
+    {
+      "repository": "lemomo-ai/lemo-opuscar",
+      "commit": "439b98af08b04400f8fd8a8dd19cd773c0c96532",
+      "files": 2
+    },
+    {
+      "repository": "topoteretes/cognee",
+      "commit": "847de5bcbb5371ed49cb460c3308b83f1a28ba8a",
+      "files": 28
+    },
+    {
+      "repository": "alchaincyf/huashu-design",
+      "commit": "186aea4961e30b8104580717fddaa034828336b8",
+      "files": 1
+    },
+    {
+      "repository": "googleworkspace/cli",
+      "commit": "a03c82b813732736e64d62910fd98f48b01a40c7",
+      "files": 95
+    },
+    {
+      "repository": "alirezarezvani/claude-skills",
+      "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "files": 435
+    },
+    {
+      "repository": "yikart/AiToEarn",
+      "commit": "becdc3894536684d49f0a8533f1ef21ee21475ca",
+      "files": 77
+    },
+    {
+      "repository": "NVIDIA/SkillSpector",
+      "commit": "7a8c3264ea5d240b564176ea1024aad6e1f00950",
+      "files": 34
+    },
+    {
+      "repository": "citrolabs/ego-lite",
+      "commit": "98d33c9de9d3a3d5dcfe1fe9cea64c8cf0feb29f",
+      "files": 4
+    },
+    {
+      "repository": "Vincentwei1021/video-shotcraft",
+      "commit": "7c8f06b6720833a48809f2201d8085b78fa4a486",
+      "files": 1
+    },
+    {
+      "repository": "phuryn/pm-skills",
+      "commit": "9af7bfd0bc47fdad43c2eaa7a43cd13918e7aaef",
+      "files": 72
+    },
+    {
+      "repository": "OthmanAdi/planning-with-files",
+      "commit": "04f1cc362ef46a5d59fa32bb2177af4ebb7daf0a",
+      "files": 19
+    },
+    {
+      "repository": "JimLiu/baoyu-skills",
+      "commit": "bf1ff076e25f8da4a339eb1c8cf03361fea5ea4c",
+      "files": 23
+    },
+    {
+      "repository": "google/elephant-goldfish-model",
+      "commit": "74cb79cc3eaf0a0061aaeede6444529af1acfde0",
+      "files": 10
+    },
+    {
+      "repository": "agentskills/agentskills",
+      "commit": "83021e2be457a9b6679148719c1f6074f0ad975e",
+      "files": 0
+    },
+    {
+      "repository": "titanwings/distilly",
+      "commit": "0afc45c29c360ba7bc8260f1bb0bf34e9155f4fa",
+      "files": 1
+    },
+    {
+      "repository": "pascalorg/editor",
+      "commit": "245bcc63cd79ff6e6892aa9e3b0f068fe1527f60",
+      "files": 4
+    },
+    {
+      "repository": "latent-spaces/brag",
+      "commit": "51a7c5adb8d8dbd766882b12aa35dd167dfa358f",
+      "files": 2
+    },
+    {
+      "repository": "KKKKhazix/khazix-skills",
+      "commit": "ccc441b85914c02d72455ab00bbe0e79b755dcb3",
+      "files": 7
+    },
+    {
+      "repository": "JuneYaooo/rea-video",
+      "commit": "52d2e0a2007272dc565961aba6fd198feba99139",
+      "files": 1
+    }
+  ]
+}

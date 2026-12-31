@@ -1,8 +1,8 @@
 ---
 name: okhp3-sop-work-instructions
-description: "Generate Standard Operating Procedures (SOPs) and work instructions from a validated PNS. Use this skill when the user needs to produce a human-readable procedure document from a process narrative; when they ask to write an SOP, create work instructions, generate a procedure, or produce an ISO 9001-compliant process document. The generated SOP follows ISO 9001 §4.4.2 documented information requirements and embeds its own RACI summary — use okhp3-raci-governance-matrix instead only when a standalone, wider-audience RACI document is needed. Produces sop.md and optional work-instructions.md for each role."
+description: "Generate Standard Operating Procedures (SOPs) and work instructions from a validated PNS. Use this skill when the user needs to produce a human-readable procedure document from a process narrative; when they ask to write an SOP, create work instructions, generate a procedure, or produce an ISO 9001-compliant process document. Use it too when a finished process should become an agent skill. The generated SOP follows ISO 9001 §4.4.2 documented information requirements and embeds its own RACI summary — use okhp3-raci-governance-matrix instead only when a standalone, wider-audience RACI document is needed. Produces sop.md, optional work-instructions.md for each role, and an optional agent skill."
 license: "MIT"
-compatibility: "Drafting and reviewing the SOP needs no special runtime. scripts/generate-sop.mjs and scripts/generate-story-page.mjs need a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, assemble sop.md and work-instructions.md by hand from the PNS following the nine-section structure in references/sop-structure-rules.md and say so in your output rather than presenting the result as machine-generated."
+compatibility: "Drafting and reviewing the SOP needs no special runtime. scripts/generate-sop.mjs, scripts/generate-story-page.mjs and scripts/generate-agent-skill.mjs need a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, assemble sop.md and work-instructions.md by hand from the PNS following the nine-section structure in references/sop-structure-rules.md and say so in your output rather than presenting the result as machine-generated."
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
@@ -15,11 +15,11 @@ metadata:
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-documentation"
   standards_refs: "ISO 9001:2015 §4.4.2 (Documented information); ISO 9001:2015 §7.5 (Documented information); BABOK v3 §10.45 (Use Cases and Scenarios); BPM CBOK v4 §9 (Process Documentation)"
-  produces: sop.md, work-instructions.md, process-story.md
+  produces: sop.md, work-instructions.md, process-story.md, agent skill folder
   consumes: pns.yaml
   depends_on: "okhp3-process-narrative-authoring"
   tags: "SOP, work-instructions, documented-information, ISO9001, procedure, process-document, work-instruction"
-  triggers: "write an SOP; create work instructions; generate a procedure; SOP document; standard operating procedure; documented procedure; work instruction; ISO 9001 document"
+  triggers: "write an SOP; create work instructions; generate a procedure; SOP document; standard operating procedure; documented procedure; work instruction; ISO 9001 document; turn this process into an agent skill"
   homepage: "https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/skills/okhp3-sop-work-instructions"
   repository: "https://github.com/OKHP3/mermaid-diagram-bpmn"
 ---
@@ -43,6 +43,7 @@ Generate a Standard Operating Procedure (SOP) and role-specific work instruction
 - Organisation requires ISO 9001 §4.4.2 documented information
 - User wants role-specific work instructions for each lane in the RACI
 - User wants one page that says why each step is done the way it is, for people new to the process
+- User wants an AI agent to help people carry out a process that is already confirmed
 
 ## When NOT to use this skill
 
@@ -152,6 +153,27 @@ An SOP says what to do. The story page says what lies behind each step, in one p
 
 ---
 
+## The Agent Skill
+
+An agent skill is a folder that an AI agent loads to help somebody carry out the process.
+
+`node scripts/generate-agent-skill.mjs pns.yaml --out skills` writes `skills/<process-name>/SKILL.md` and a copy of the record beside it, in `references/`.
+
+- The agent works for one role at a time. It prepares work for the other roles, and leaves each decision to the role that owns it. Before it approves, pays, sends, submits or deletes, it asks the person whose step it is.
+- Each step keeps its id from the PNS, with its rules, checks, decisions and exceptions. Where the record doesn't say where a path leads or how to handle an exception, the skill says to stop and ask. Other empty fields are left out, so look for them when you read it.
+- In a record made from a diagram, the flows say what comes next, with waits, side-by-side work, messages, errors and named endings. A flow that leads nowhere becomes a stop.
+- The parts of a step follow it and are numbered inside it (2.1 is in step 2), so step numbers can differ from the SOP. The ids are the same.
+- Over 500 lines, the script warns. Write a record for each phase instead.
+- A waiver is shown with its check. The agent asks whether it covers the case.
+- A record that is not validated is refused, and so is one with an open question marked `must_resolve_before_publish`. The script checks rules V1 to V7 again, whatever the status says. An error is refused. V4 (wording of a step), V7 (missing controls) and some V6 findings (a step that nothing leads to) only warn. It can't check the intake record (V8) or the diagram (V9). `--draft` writes the skill anyway, marked as a draft in its description and at the top.
+- Stories (`step_stories[]`) are left out of the skill and of the copy. Their tellers agreed to share them with readers of the process.
+- A folder with files in it is never overwritten. `--name` sets another name.
+- The skill goes out of date when the record changes. Write it again to a new folder and compare the two `SKILL.md` files. `okhp3-process-version-comparison` helps to discuss a change, but it doesn't compare every field that the skill uses. Don't edit the steps by hand.
+
+Read the result before anybody installs it. An agent acts on every line, including a line that somebody typed into the record. The copy of the record travels with the skill, with everything but the stories. The skill can't check who somebody is, so keep approvals in the system that can. See [an example](assets/fixtures/agent-skill-example.md).
+
+---
+
 ## Generation Workflow
 
 Run the scripts from the folder that holds the process files, and give the full path to this skill's `scripts/` folder. The commands here shorten that path.
@@ -197,15 +219,17 @@ Load on demand:
 - `scripts/generate-sop.mjs`: generates sop.md and work-instructions.md from PNS YAML
 - `scripts/check-work-instructions.mjs`: checks that work-instructions.md leads back to the SOP and the PNS
 - `scripts/generate-story-page.mjs`: generates process-story.md from PNS YAML
+- `scripts/generate-agent-skill.mjs`: generates an agent skill folder from PNS YAML. `flow-words.mjs` says where each path leads, and `validate-pns.mjs` checks the record
 
 ## Assets
 
 - `assets/fixtures/sop-example.yaml`: canonical SOP metadata fixture for purchase-approval process
 - `assets/fixtures/process-story-example.md`: the story page of the purchase-approval process, as the script writes it
+- `assets/fixtures/agent-skill-example.md`: the SKILL.md of the same process, as the script writes it
 
 ## Evaluation and release status
 
-This package has no evaluation file yet, and none of the five root-level `evals/` categories cover SOP output directly. The only current checks are the maintainer-facing files in `tests/`. Evidence status: `not-run` for task quality and skill uplift.
+This package has no evaluation file yet, and none of the five root-level `evals/` categories cover SOP output directly. The only current checks are the maintainer-facing tests in `tests/`. The tests of the story page and the agent skill use the example record of `okhp3-process-narrative-authoring`. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a discovery-time boundary clarifying the relationship between this skill's embedded RACI summary and the standalone `okhp3-raci-governance-matrix` document. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
@@ -214,6 +238,8 @@ Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spelli
 Version 0.4.0 adds the story page (`generate-story-page.mjs`). `tests/story-page.test.mjs` checks it. The SOP and work instructions of an existing record do not change. Classified minor per the versioning table.
 
 Version 0.4.1 says which level of detail an SOP and work instructions describe. The scripts are unchanged. Classified patch per the versioning table.
+
+Version 0.5.0 adds the agent skill (`generate-agent-skill.mjs`). `tests/agent-skill.test.mjs` checks it. In two informal rounds, fresh agents answered questions from two generated example skills, and what misled them was fixed. That is not a benchmark, and no real process has been tried. The other documents do not change. Classified minor per the versioning table.
 
 Version 0.6.0 links work instructions to their parent SOP, the process ID and the step they detail, and adds `check-work-instructions.mjs`. `tests/work-instructions.test.mjs` checks both. Work instructions also carry the inputs, outputs, systems and business rules of each step. The SOP shows each step's ID, says what to do in an exception at the step itself, and leaves out questions marked `resolved: true`. Documents made by an earlier version fail the check until both are generated again. Two lines on ISO 9001 §7.5 in the reference file are now in our own words. Classified minor per the versioning table.
 
