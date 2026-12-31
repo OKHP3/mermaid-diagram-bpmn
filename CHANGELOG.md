@@ -15,6 +15,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   plugin files from the site and compares them with the build. After each npm publication it fetches the package and the
   CDN files. A download that is missing from the build stops the deployment.
 
+- **An agent skill from a process record.** `generate-agent-skill.mjs` in `okhp3-sop-work-instructions` 0.5.0 writes a
+  `SKILL.md` that an AI agent follows, for one role at a time, with a copy of the record beside it. It refuses a record
+  that is not validated or has a question open that blocks publication. Gaps in the record become a stop, not a guess.
+
 ### Fixed
 
 - **The repair script leaves front matter and `%%{init}%%` blocks alone.** A line there such as `Wait... for review` was

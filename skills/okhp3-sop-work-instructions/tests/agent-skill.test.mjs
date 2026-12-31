@@ -48,7 +48,7 @@ test('an unconfirmed record is refused, and with draft it is marked twice', () =
   assert.equal(refused.valid, false);
   assert.match(refused.errors[0], /nobody has confirmed/);
   const { skill, warnings } = make({ status: undefined }, { draft: true });
-  assert.match(header(skill).description, /Draft: the record is not yet confirmed\./);
+  assert.match(header(skill).description, /Draft: do not rely on it yet\./);
   assert.match(skill, /\*\*Draft\.\*\*/);
   assert.ok(warnings.some((w) => w.includes('draft')));
 });
@@ -87,4 +87,38 @@ test('a name that no host accepts is refused', () => {
   assert.equal(make({ process_name: '注文確認' }).valid, false);
   assert.equal(make({}, { name: 'Order Check' }).valid, false);
   assert.ok(make({ process_name: 'word '.repeat(40) }).name.length <= 64);
+});
+
+test('a question that blocks publication refuses a validated record, until it is resolved', () => {
+  const q = { id: 'q1', question: 'Who approves when the lead is away?', must_resolve_before_publish: true };
+  const refused = make({ open_questions: [q] });
+  assert.equal(refused.valid, false);
+  assert.match(refused.errors[0], /Who approves when the lead is away/);
+  assert.match(make({ open_questions: [q] }, { draft: true }).skill, /\*\*Draft\.\*\* A question that has to be answered first/);
+  assert.ok(make({ open_questions: [{ ...q, resolved: 'yes' }] }).valid);
+  assert.ok(make({ open_questions: [{ ...q, must_resolve_before_publish: 'no' }] }).valid);
+});
+
+test('in a record made from a diagram, a step leads where its flow does, not to the next one listed', () => {
+  const sequence = record().activity_sequence;
+  const step = (skill, n) => skill.split(/^### /m)[n];
+  const flows = [{ from: 'a', to: 'c', kind: 'sequence' }, { from: 'c', to: 'e', kind: 'sequence' }, { from: 'c', to: 'x', kind: 'message' }];
+  const { skill } = make({ activity_sequence: { ...sequence, flows, events: [{ id: 'e', behavior: 'ends' }] } });
+  assert.match(step(skill, 1), /\*\*Then:\*\* go to step 3\./);
+  assert.match(step(skill, 3), /\*\*Then:\*\* this path ends\./);
+  const gate = make({ activity_sequence: { ...sequence, flows: [{ from: 'a', to: 'g1', kind: 'sequence' }] } });
+  assert.match(step(gate.skill, 1), /leads to `g1`, which is not a step here\. Stop and ask\./);
+  assert.match(step(gate.skill, 3), /\*\*Then:\*\* not recorded\. Stop and ask\./);
+  assert.equal(gate.warnings.length, 2);
+});
+
+test('a waiver is shown with its check, and steps inside a step are tied to it', () => {
+  const { skill } = make({
+    controls_and_compliance: [{ id: 'k1', description: 'Two people sign', activities_covered: ['b'], waiver: 'Single operator site' }, { id: 'k2', description: 'Keep a log', activities_covered: ['b'], waiver: 'none' }],
+    activity_sequence: { activities: record().activity_sequence.activities.map((a) => (a.id === 'b' ? { ...a, part_of: 'a' } : a)) },
+  });
+  assert.match(skill, /Two people sign\. A waiver is recorded: Single operator site\. Ask whether it covers this case\./);
+  assert.match(skill, /Keep a log\.\n/);
+  assert.match(skill, /Made up of:\*\* step 2\. This is done when they are\./);
+  assert.match(skill, /\*\*Part of:\*\* step 1/);
 });

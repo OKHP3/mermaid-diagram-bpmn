@@ -148,7 +148,9 @@ An agent skill is a folder that an AI agent loads to help somebody carry out the
 
 - The agent works for one role at a time. It prepares work for the other roles, and leaves each decision to the role that owns it. It asks before it approves, pays, sends, submits or deletes.
 - Each step keeps its id from the PNS, with its rules, checks, decisions and exceptions. Where the record has a gap, the skill says to stop and ask.
-- A record that is not validated is refused. `--draft` writes the skill anyway, marked as a draft in its description and at the top.
+- In a record made from a diagram, the flows say what comes next. Where a flow leads to something that is not a step, the skill says to stop and ask.
+- A waiver is shown with its check. The agent asks whether it covers the case.
+- A record that is not validated is refused, and so is one with an open question marked `must_resolve_before_publish`. `--draft` writes the skill anyway, marked as a draft in its description and at the top.
 - Stories (`step_stories[]`) are left out of the skill and of the copy. Their tellers agreed to share them with readers of the process.
 - An existing folder is never overwritten. `--name` sets another name.
 - The skill goes out of date when the process changes. Compare its copy of the record with the new one, using `okhp3-process-version-comparison`, and write the skill again if a step, rule or decision differs. Don't edit the steps by hand.
