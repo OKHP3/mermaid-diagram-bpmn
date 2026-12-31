@@ -1,0 +1,59 @@
+# A generator and layout checks for Mermaid's own BPMN diagram
+
+Two files for the port described in [mermaid-js/mermaid#9252](https://github.com/mermaid-js/mermaid/issues/9252).
+They import nothing, so each one can be copied as it is. The license is MIT.
+
+| File | What it gives |
+|---|---|
+| [`random-bpmn.ts`](random-bpmn.ts) | `randomBpmn(seed)`: a valid model, its text in the spelling of that spec, and what a parser should find in it |
+| [`geometry-checks.ts`](geometry-checks.ts) | `checkDrawing(drawing, options)`: a list of what is wrong with a layout, by rule |
+| [`upstream-pack.test.ts`](upstream-pack.test.ts) | How this project tries both, with a planted fault for every rule |
+
+## Use
+
+```ts
+const { text, nodes, groups, edges } = randomBpmn(seed);
+// Parse `text`. Expect no diagnostic, and the same nodes, groups and edges.
+// Lay it out, and pass the result on as centers, corners and points.
+expect(checkDrawing(drawing, { expected: { nodes: nodes.map(n => n.id) } })).toEqual([]);
+```
+
+A failing seed gives the same diagram every time.
+
+## The rules
+
+| Rule | What must hold | In the spec |
+|---|---|---|
+| `overlap` | Nodes do not overlap, apart from an event on the border of its activity | yes |
+| `attach` | An attached node is centered on its side of the host, or clear of it by its gap | yes |
+| `attach-lane` | An attached node is in its host's lane | yes |
+| `lane-in-pool` | A lane lies inside its pool | yes |
+| `pools-overlap` | Pools do not overlap | yes |
+| `edge-through-node` | A flow or message passes through no node other than its ends | yes |
+| `message-through-pool` | A message crosses no third pool | yes |
+| `finite` | Every coordinate is a number, and every edge has a line | no |
+| `missing` | Everything expected is drawn | no |
+| `lanes-overlap` | Lanes do not overlap | no |
+| `node-in-group` | A node lies inside its lane or pool | no |
+| `edge-end` | An edge starts and stops on the outline of its ends | no |
+| `shared-line` | Edges that share no end do not run on one line | no |
+
+`skip` leaves a rule out. Points may form slanted lines.
+
+## What was run
+
+On 2026-12-31, over seeds 0 to 399 (5,414 elements and 5,506 flows):
+
+- Every text keeps the grammar table and the clean rules of the spec, by a reader in the test that was written from
+  the issue. No first-party parser has read them.
+- This project's parser finds the same model in its own spelling.
+- This project's layout breaks none of the rules, with two exceptions. In 2 drawings, two edges share a line.
+  In 90 of the 130 drawings with three or more pools, a message runs through a pool between its ends. This project
+  has never promised that rule, and the spec does.
+
+## Limits
+
+- The models leave out link, cancel and compensation events, and the contents of sub-processes.
+- Labels are not checked. The checks this project uses for itself, in
+  [`../support/layout-checks.ts`](../support/layout-checks.ts), do that for its own layout.
+- The text is always `LR`. The checks do not depend on the direction.

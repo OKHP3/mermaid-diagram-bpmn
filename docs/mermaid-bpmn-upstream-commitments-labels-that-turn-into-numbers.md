@@ -25,7 +25,13 @@ Mermaid's BPMN proposal has moved since this repository last described it. Its a
 
 It adds to [The claim that outlived its correction](project-decisions-stale-claims-found-in-bpmn-mermaid-conversations.md) and [Two defaults, one survivor](bpmn-engine-skill-defects-found-by-reading-eight-mermaid-repositories.md). Nothing from those two is repeated here.
 
-**Since this was written:** Finding 2 is fixed, in 0.4.0. The text below describes the commit that was read.
+**Since this was written** (checked December 31, 2026):
+
+- Finding 1: the keyword move is done. 0.4.0 starts with `process-map`, and the issue says so. The order-to-cash text is posted there, and the grammar keeps the block under `subprocess` free. The generator and the checks are [ready to copy](../app/src/lib/__tests__/upstream/README.md), and the port has not started.
+- Finding 2: fixed in 0.4.0.
+- Finding 3: 0.3.0 and 0.4.0 are on npm.
+
+The text below describes the commit that was read.
 
 ## Extraction profile
 
