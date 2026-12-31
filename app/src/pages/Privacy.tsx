@@ -91,7 +91,8 @@ export default function Privacy() {
             "No user accounts or analytics session IDs.",
             "No names, email addresses, or any other personal identifiers.",
             "No tracking across other websites.",
-            "No data sold or shared with third parties.",
+            "No analytics or advertising scripts from other companies.",
+            "No data sold.",
           ].map((item) => (
             <li key={item} className="flex items-start gap-2">
               <EyeOff size={12} className="shrink-0 mt-0.5 text-muted-foreground" />
@@ -99,6 +100,11 @@ export default function Privacy() {
             </li>
           ))}
         </ul>
+        <p className="text-sm text-muted-foreground leading-relaxed mt-4">
+          Opening a page still contacts two services. GitHub Pages hosts this site, and Google Fonts supplies its typefaces.
+          As with any web request, each receives your IP address and browser details. This site does not send them your diagrams,
+          with one exception: opening a shared link asks GitHub Pages for that address, and the diagram source is part of it.
+        </p>
       </section>
 
       {/* How it works */}

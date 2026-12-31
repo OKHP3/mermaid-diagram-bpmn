@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import { Moon, Sun, Menu, X, CodeXml, ChevronDown } from "lucide-react";
-import { usePageTracking } from "../hooks/usePageTracking";
 import { loadMermaidHostDemo } from "@/lib/route-loaders";
 
 // ── Nav structure (two-tier) ─────────────────────────────────────────────────
@@ -197,7 +196,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const mobileMenuToggleRef = useRef<HTMLButtonElement>(null);
   const [location] = useLocation();
-  usePageTracking();
 
   function closeMobileMenu(returnFocus = true) {
     setMenuOpen(false);
