@@ -471,6 +471,11 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     if (target?.name === 'process') callers.set(target, (callers.get(target) ?? 0) + 1);
   }
   const written = new Set<XmlElement>();
+  // A label belongs to one process. Another pool or call can have the same words.
+  const namedProcesses = new Set<XmlElement>();
+  const keepName = (process: XmlElement, label: string) => {
+    if (label && label === nameOf(process)) namedProcesses.add(process);
+  };
 
   function eventWord(el: XmlElement, place: Place): string {
     const definitions = [
@@ -593,6 +598,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
         else if (target?.name === 'process') {
           if (callers.get(target) === 1 && !owned.has(target) && !trail.has(target) && !written.has(target)) {
             written.add(target);
+            keepName(target, label);
             use(target);
             fill(node, target, new Set([...trail, target]));
           } else
@@ -932,6 +938,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
         participant,
       );
     if (mine) {
+      keepName(mine, pool.label);
       const block = newBlock();
       readInto(block, mine, undefined, new Set([mine]));
       if (block.nodes.length || block.lanes.length) pool.block = block;
@@ -985,6 +992,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
         order: orderOf.get(el)!,
       };
       pools.push(pool);
+      keepName(el, label);
       if (participant) poolOf.set(participant.attrs.get('id') ?? '', pool);
       lose('pool-added', 'changed', 'processes stand in no pool. The text puts a pool around each', el, label);
       continue;
@@ -1337,6 +1345,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
 
   const only = processes.length === 1 && !participants.length ? nameOf(processes[0]) : '';
   const title = (collaborations.length === 1 && nameOf(collaborations[0])) || only || nameOf(root);
+  if (only) keepName(processes[0], title);
   if (title) lines.push(`accTitle: ${quote(title).slice(1, -1).replace(/\\n/g, ' ')}`);
   for (const pool of pools) {
     tally('pool');
@@ -1346,7 +1355,6 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     writeBlock(pool.block, 1);
     put(0, '}');
   }
-  let frameLabel = '';
   if (top.nodes.length || top.lanes.length || top.flows.length) {
     if (lines.length > 1) put(0, '');
     if (frame === undefined) writeBlock(top, 0);
@@ -1354,7 +1362,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
       let owner = parentOf.get(top.lanes[0].el);
       while (owner && owner.name !== 'process') owner = parentOf.get(owner);
       const label = (owner && nameOf(owner)) || title || 'Process';
-      frameLabel = label;
+      if (owner) keepName(owner, label);
       lose('lanes-without-pool', 'changed', 'lanes stand in no pool. The text puts a pool around them', owner, label);
       tally('pool');
       put(0, `pool ${frame} ${quote(label)} {`);
@@ -1448,11 +1456,9 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     }
   };
   sweep(root);
-  const calls = allNodes.filter(({ word }) => /^call(:|$)/.test(word));
-  const said = new Set([title, frameLabel, ...[...pools, ...calls].map(({ label }) => label)]);
   for (const el of processes)
-    if (nameOf(el) && !said.has(nameOf(el)))
-      lose('process-name', 'left-out', 'names of processes that no pool, call or title has', el);
+    if (nameOf(el) && !namedProcesses.has(el))
+      lose('process-name', 'left-out', 'process names missing from their own pool, call or title', el);
   if (planes > 1)
     lose('several-diagrams', 'changed', `the file has ${planes} drawings. The text holds everything in one`, root);
   if (drawing)

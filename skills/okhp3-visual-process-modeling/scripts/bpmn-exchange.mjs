@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: dd2f625b770954f30f7c00342ba21668294ef125ac5ea84c1e4d37f692cfbabc
- * code:    d3f52037736dac46d5d131580a5e966208003073c25d7968f3c5c4a494d8533f
+ * sources: f28eaf636a482b1c925eb6b34c99c2c7ef076bdb3f49d4bd798cf5eb6317c2f6
+ * code:    b5826b237659ac3d223e610e21c932b448c765cca3212adfcdc9974348b2b531
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -5935,6 +5935,10 @@ function importBpmn(source, options = {}) {
 		if (target?.name === "process") callers.set(target, (callers.get(target) ?? 0) + 1);
 	}
 	const written = /* @__PURE__ */ new Set();
+	const namedProcesses = /* @__PURE__ */ new Set();
+	const keepName = (process, label) => {
+		if (label && label === nameOf(process)) namedProcesses.add(process);
+	};
 	function eventWord(el, place) {
 		const definitions = [...el.children.filter((child) => MODEL.test(child.ns) && Object.hasOwn(TRIGGERS, child.name)), ...refs(el, "eventDefinitionRef").map((ref) => find(ref)).filter((found) => !!found && Object.hasOwn(TRIGGERS, found.name))];
 		definitions.forEach(use);
@@ -6044,6 +6048,7 @@ function importBpmn(source, options = {}) {
 				else if (target?.name === "process") {
 					if (callers.get(target) === 1 && !owned.has(target) && !trail.has(target) && !written.has(target)) {
 						written.add(target);
+						keepName(target, label);
 						use(target);
 						fill(node, target, /* @__PURE__ */ new Set([...trail, target]));
 					} else lose("call-target", "changed", "calls run a process that stands elsewhere in the text. The text does not say which", item, nameOf(target) || target.attrs.get("id"));
@@ -6311,6 +6316,7 @@ function importBpmn(source, options = {}) {
 		};
 		if (pool.shape?.horizontal === false) lose("vertical-pool", "changed", "pools run from top to bottom. The text always draws from left to right", participant);
 		if (mine) {
+			keepName(mine, pool.label);
 			const block = newBlock();
 			readInto(block, mine, void 0, /* @__PURE__ */ new Set([mine]));
 			if (block.nodes.length || block.lanes.length) pool.block = block;
@@ -6353,6 +6359,7 @@ function importBpmn(source, options = {}) {
 				order: orderOf.get(el)
 			};
 			pools.push(pool);
+			keepName(el, label);
 			if (participant) poolOf.set(participant.attrs.get("id") ?? "", pool);
 			lose("pool-added", "changed", "processes stand in no pool. The text puts a pool around each", el, label);
 			continue;
@@ -6602,6 +6609,7 @@ function importBpmn(source, options = {}) {
 	}
 	const only = processes.length === 1 && !participants.length ? nameOf(processes[0]) : "";
 	const title = collaborations.length === 1 && nameOf(collaborations[0]) || only || nameOf(root);
+	if (only) keepName(processes[0], title);
 	if (title) lines.push("accTitle: ".concat(quote(title).slice(1, -1).replace(/\\n/g, " ")));
 	for (const pool of pools) {
 		tally("pool");
@@ -6611,7 +6619,6 @@ function importBpmn(source, options = {}) {
 		writeBlock(pool.block, 1);
 		put(0, "}");
 	}
-	let frameLabel = "";
 	if (top.nodes.length || top.lanes.length || top.flows.length) {
 		if (lines.length > 1) put(0, "");
 		if (frame === void 0) writeBlock(top, 0);
@@ -6619,7 +6626,7 @@ function importBpmn(source, options = {}) {
 			let owner = parentOf.get(top.lanes[0].el);
 			while (owner && owner.name !== "process") owner = parentOf.get(owner);
 			const label = owner && nameOf(owner) || title || "Process";
-			frameLabel = label;
+			if (owner) keepName(owner, label);
 			lose("lanes-without-pool", "changed", "lanes stand in no pool. The text puts a pool around them", owner, label);
 			tally("pool");
 			put(0, "pool ".concat(frame, " ", quote(label), " {"));
@@ -6688,13 +6695,7 @@ function importBpmn(source, options = {}) {
 		}
 	};
 	sweep(root);
-	const calls = allNodes.filter(({ word }) => /^call(:|$)/.test(word));
-	const said = /* @__PURE__ */ new Set([
-		title,
-		frameLabel,
-		...[...pools, ...calls].map(({ label }) => label)
-	]);
-	for (const el of processes) if (nameOf(el) && !said.has(nameOf(el))) lose("process-name", "left-out", "names of processes that no pool, call or title has", el);
+	for (const el of processes) if (nameOf(el) && !namedProcesses.has(el)) lose("process-name", "left-out", "process names missing from their own pool, call or title", el);
 	if (planes > 1) lose("several-diagrams", "changed", "the file has ".concat(planes, " drawings. The text holds everything in one"), root);
 	if (drawing) lose("positions", "changed", "the drawing is laid out again by the plugin. Positions and sizes are not kept", root);
 	if (colored) lose("colors", "left-out", "colors", root, "".concat(colored, " shapes and connectors"));
