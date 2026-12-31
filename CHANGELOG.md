@@ -106,6 +106,8 @@ the process skills, the site and this repository are not in the npm package.
 
 ### Changed on the site
 
+- **The install command on every skill page copies the whole skill.** It saved `SKILL.md`, and for two skills the worksheets,
+  but not the scripts that the instructions call. There is a tab for Cursor too.
 - **Links on the site land where they point.** A link to a section, such as the variables on the Skills page, opened the
   page at the top, and a link to a new page could open it halfway down. Both now open at the right place, below the header.
   Back and Forward still return to where you were. The links on the not-found and comparison pages also work on the

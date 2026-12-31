@@ -350,11 +350,11 @@ test("individual worksheets match their sources and use the handoff installation
     const link = page.getByRole("region", { name: "Process worksheets" }).getByRole("link", {name:title+" (.md)"});
     const source = readFileSync(new URL(`../../skills/${id}/references/${file}`, import.meta.url));
     expect(source.equals(await download(link, file))).toBe(true);
+    // The command copies the whole skill folder, so the worksheet lands in dir/id/references/.
     for (const [label, dir] of [["OpenAI Codex",".agents/skills"],["Claude Code",".claude/skills"],["GitHub Copilot",".github/skills"]]) {
       await page.getByRole("button", { name: label, exact: true }).click();
       const code = page.locator("pre").filter({hasText:"curl -fsSL"});
-      await expect(code).toContainText(dir + "/" + id + "/SKILL.md");
-      await expect(code).toContainText(dir + "/" + id + "/references/" + file);
+      await expect(code).toContainText("tar -xz -C " + dir + " --strip-components=2 mermaid-diagram-bpmn-main/skills/" + id);
     }
   }
 });

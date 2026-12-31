@@ -28,7 +28,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { GITHUB_RAW_BASE, SKILLS, VARIABLE_FILES } from "../app/src/data/skills-registry.ts";
+import { GITHUB_RAW_BASE, SKILLS, SKILLS_ARCHIVE_URL, VARIABLE_FILES } from "../app/src/data/skills-registry.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const read = (file) => readFileSync(join(ROOT, file), "utf8");
@@ -145,6 +145,7 @@ const pageLinks = () => fromPages((text) => writtenLinks(text).map((url) => ({ u
 
 export function linkedFiles() {
   return [...new Set([
+    SKILLS_ARCHIVE_URL,
     ...skillFiles().map((file) => `${GITHUB_RAW_BASE}/${file}`),
     ...pageLinks().map(({ url }) => url),
   ])];

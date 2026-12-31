@@ -37,7 +37,7 @@ It is a companion to [The claim that outlived its correction](project-decisions-
 - **Must preserve:** what was decided and why, and what no longer holds
 - **Safe exclusions:** the three planning documents in full, unrelated work context and anything not cleared for a public repository
 - **Coverage rule:** a claim about today is included only if the code, the history or a vendor's documentation was checked
-- **Not carried forward:** plans for the separate theme skill, which belong to another repository
+- **Theme skill:** its half of the plan was checked on December 31 and is summarized in finding 6. The skill itself lives in the [Mermaid Theme Builder](https://github.com/OKHP3/mermaid-theme-builder) repository
 - **Source-independence test:** pass
 
 ## Coverage accounting
@@ -45,7 +45,7 @@ It is a companion to [The claim that outlived its correction](project-decisions-
 | Source group | Items | Read | Disposition |
 |---|---:|---|---|
 | Conversation messages | 10 | whole, except the first, which was returned cut short | retain decisions, compress the rest |
-| Planning documents written by three AI assistants | 3 | whole, except one plan's list of color values | test samples, compress |
+| Planning documents written by three AI assistants | 3 | whole | test samples, compress |
 | Reusable capture prompts | 2 | whole | catalog only |
 | Final build prompts | 2 | not available | unknown |
 
@@ -89,6 +89,7 @@ Turns are grouped, since the original isn't public.
 | 3 | Seven of twelve planned rules are now warnings | stated | Cases run December 30, E003 |
 | 4 | The install guide named folders most agents don't read | stated | Vendor documentation read December 30, E004 |
 | 5 | Most of the May list of deferred features is now drawn or exchanged | stated | [Conformance](../app/docs/conformance.md) and test cases, E003 |
+| 6 | The planned theme skill still exists; three of its eight planned palettes were unreadable | stated | Samples drawn December 31, E003 |
 
 ### Finding 1: the plan lasted five days, its reasoning didn't
 
@@ -159,6 +160,23 @@ One plan listed ten features to leave out. Six have arrived since. Data objects 
 
 [Conformance](../app/docs/conformance.md) is the current list.
 
+### Finding 6: the theme skill survived, its samples had the same problem
+
+`okhp3-mermaid-theme-builder` was added on May 22 (`a7951c7`) under the name in the plan. It kept that name and place, and is at version 0.7.4. Its scope file, scripts and structure test survived too. The `triggers` list never went in.
+
+The plans' theme samples were run on December 31, on Mermaid 11.15.0 and 13.0.0.
+
+| In a plan | What happens |
+|---|---|
+| Eight palettes with 21 values each | Three draw white node labels on nearly white boxes, at about 1.1:1. The skill ships seven palettes with other colors |
+| "The Markdown bootstrap": paste the `%%{init}%%` line before each code fence | Outside the fence it is ordinary text, so it themes nothing |
+| `labelBackground`, one of the 21 names | In Mermaid 11.15. Not in 13 |
+| `critTaskBkgColor` and `critTaskBorderColor` | In neither version. The names are `critBkgColor` and `critBorderColor` |
+| Gantt bars and pie slices ignore the theme | Both take theme colors in Mermaid 13 |
+| GitHub removes `%%{init}%%` | It applies it, by that repository's [renderer check](https://github.com/OKHP3/mermaid-theme-builder/blob/main/docs/renderer-compatibility.md) of December 23. Not repeated here |
+
+The three palettes fail for one reason. The plan paired `primaryTextColor` with `primaryColor`, but Mermaid fills a flowchart node with `mainBkg`. Reading the hex values would not have shown it. Drawing one diagram does.
+
 ## Decisions and rationale
 
 | May decision | Reason given | State on December 30, 2026 | Class |
@@ -188,15 +206,15 @@ The opening question now has a short answer. Mermaid doesn't pass instructions t
 ## Actionable handoff
 
 - **Objective:** keep the useful parts of the plan and stop the rest from being reused
-- **Current state:** the install guide is corrected; no parser, skill or app behavior changed
-- **Next action:** none for the validator; the skill page item below remains
+- **Current state:** the install guide and the commands on the skill pages copy whole folders; the validator warns about keywords used as ids
+- **Next action:** none
 
 | Action | Owner | Status | Dependencies | Evidence or acceptance condition |
 |---|---|---|---|---|
 | Correct the install guide | this pull request | done | none | Folders match vendor documentation; the copied skill passes its validator |
 | Warn when a keyword is used as an element's id | project owner | done, decided December 30 | none | `start start "S"` reports `KEYWORD_AS_ID` and still draws |
 | Point the Gemini CLI tab on the skill pages at `.agents/skills` | [PR 196](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/196) | done | none | `InstallTabs.tsx` no longer uses the portable `skills` folder for Gemini |
-| Say on every skill page that the command copies instructions only | unknown | proposed | none | The skills without worksheets carry the same warning as those with them |
+| Say on every skill page that the command copies instructions only | project owner | done another way, December 31 | none | The command now copies the whole folder. It was run for all 15 skills, and each copy matched its source |
 
 ## Reusable methods and assets
 
@@ -208,7 +226,7 @@ The opening question now has a short answer. Mermaid doesn't pass instructions t
 ## Open questions and limits
 
 - The two final build prompts weren't available, so this extract relies on what they produced.
-- Only the plans' BPMN names and the samples above were run. Their theme samples were not.
+- Only the samples named above were run. The theme samples were flowchart, Gantt and pie diagrams.
 - The live site couldn't be opened from the review environment. Statements about downloads rest on the source that builds them.
 - The folders for Codex, Copilot, Gemini CLI and Cursor come from their documentation. None of those agents was run.
 

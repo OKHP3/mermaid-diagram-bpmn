@@ -21,6 +21,7 @@ test("lists what the download buttons and install commands use", () => {
   assert.equal(files.filter((file) => file.startsWith("context/")).length, 9);
   assert.equal(new Set(files).size, files.length);
   const links = linkedFiles();
+  assert.ok(links.includes("https://codeload.github.com/OKHP3/mermaid-diagram-bpmn/tar.gz/refs/heads/main"));
   assert.ok(links.some((url) => url.endsWith("/docs/guide/agent-tasks.json")));
   assert.ok(links.some((url) => url.startsWith(`https://cdn.jsdelivr.net/npm/${PACKAGE_NAME}@`)));
   assert.ok(links.every((url) => URL.canParse(url) && !/[${}]/.test(url)));
