@@ -168,6 +168,10 @@ test('repair quotes a name only behind an id, and a host only when it is there',
   const same = (source) => assert.equal(repairBpmnBeta(source).repaired, source);
   same('process-map\ntask 3rd party review');
   same('process-map\ntask t1\nboundary:timer b1 Two days on hold');
+  for (const line of ['task t1 loop Check order', 'start s1 timer', 'task t1 user Review', 'task t1 Review; task t2 Ship', 'task t1 Review -> t2',
+    'pool p "P" {\nlane review Team {\n}\n}\ntask review "Review"\nstart s\ns --> review', 'task t1 "A"\nboundary:timer b1 on t1 Timeout']) same('process-map\n' + line);
+  for (const [line, label] of [['task T1 ', 'Review'], ['task step_1 ', 'Review order'], ['task gw-1 ', 'Check'], ['xor G1 ', 'OK?'], ['task t1 ', 'send invoice'], ['start s1 ', 'message received']])
+    assert.equal(repairBpmnBeta('process-map\n' + line + label).repaired, `process-map\n${line}"${label}"`);
   const link = 'process-map\ntask pay "Pay it"\nclick pay href "a.md"';
   assert.equal(repairBpmnBeta(link.replace('"Pay it"', 'Pay it')).repaired, link);
 });

@@ -204,6 +204,19 @@ test('a trace that is the id of another element is refused, and only a compensat
   assert.ok(!JSON.stringify(pns).includes('Undone by'));
 });
 
+test('every role has a name of its own, and repeats, directions and lost traces are recorded', async () => {
+  const { reverseBpmnBeta } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/reverse-bpmn-beta.mjs')).href);
+  const pool = (id, label, lane, task) => `pool ${id} "${label}" {\n${lane === null ? '' : `lane m "${lane}" {\n`}task ${task}\n${lane === null ? '' : '}\n'}}`;
+  const { pns, warnings } = reverseBpmnBeta(['process-map', '%% pns:lost-1', pool('a', 'Shop', 'Manager', 't1 "A" loop'), pool('b', 'Shop', 'Manager', 't2 "B"'), pool('c', 'Bank', null, 't3 "C"'), pool('d', 'Bank', null, 't4 "D"'),
+    pool('e', 'Store', 'Bank', 't5 "E"'), pool('f', 'Cafe', '', 't6 "F"'), 'note n1 "N"', '%% pns:c', 'task t7 "G"', '%% pns:lost-2', 't1 --> t7', 't7 ..> n1'].join('\n'), { date: '2026-01-01' });
+  const { roles } = pns.roles_and_raci;
+  assert.deepEqual(roles.map((r) => r.role_name), ['Bank', 'Bank (d)', 'Manager (Shop)', 'Manager (Shop, b)', 'Bank (Store)', 'Cafe', roles.at(-1).role_name]);
+  for (const { actor_role_id } of pns.activity_sequence.activities) assert.ok(roles.some((r) => r.role_id === actor_role_id));
+  assert.equal(pns.activity_sequence.activities.find((a) => a.id === 't1').repeat, 'loop');
+  assert.equal(pns.activity_sequence.flows.find((f) => f.to === 'n1').directed, true);
+  for (const said of ['"lost-1" stands above', '"lost-2" stands above', '"c" is the id of another element']) assert.equal(warnings.filter((w) => w.includes(said)).length, 1, said);
+});
+
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
 });

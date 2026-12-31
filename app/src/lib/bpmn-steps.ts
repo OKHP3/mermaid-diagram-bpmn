@@ -399,7 +399,9 @@ export function writeSteps(full: BpmnDb, options: FoldOptions = {}): WrittenStep
     const said = label ? ` (${label})` : '';
     // What undoes a step is said at the step and at its event.
     const same = ({ source, target, kind, label: text }: BpmnFlow) => kind === flow.kind && flat(text) === label && [source, target].includes(id) && [source, target].includes(node.id);
-    if (!isThing(other)) return undoing(node) === id || undoing(other) === node.id || all.findIndex(same) < i ? [] : say`Goes with ${step(id)}${closed(said)}`;
+    const undoes = undoing(node) === id || undoing(other) === node.id;
+    const first = all.find(({ kind, source, target }) => kind === 'association' && [source, target].includes(id));
+    if (!isThing(other)) return (undoes && flow === first) || all.findIndex(same) < i ? [] : say`Goes with ${step(id)}${closed(said)}`;
     attached.add(id);
     const name = flat(other.label) || id;
     if (other.kind === 'note') return [named('Note', `${name}${said}`)];
@@ -432,6 +434,12 @@ export function writeSteps(full: BpmnDb, options: FoldOptions = {}): WrittenStep
     if (flow.kind === 'message' && !nodes.has(flow.source) && !nodes.has(flow.target)) {
       notes.push(named(`Message from ${pools.get(flow.source) ?? flow.source} to ${pools.get(flow.target) ?? flow.target}`, flat(flow.label)));
     }
+  }
+  const thing = (id: string) => flat(nodes.get(id)?.label) || id;
+  for (const { source, target, kind, label } of db.getFlows()) {
+    if (kind !== 'association' || ![source, target].every(id => nodes.has(id) && isThing(nodes.get(id)!))) continue;
+    const said = flat(label);
+    notes.push(closed(`${thing(source)} goes with ${thing(target)}${said ? ` (${said})` : ''}`));
   }
   for (const node of nodes.values()) {
     if (isThing(node) && !attached.has(node.id)) notes.push(named(node.kind === 'note' ? 'Note' : 'Data', flat(node.label) || node.id));

@@ -362,6 +362,10 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
       ...(detail ? { detail } : {}),
     });
   };
+  const checkBreak = (name: string, el?: XmlElement) => {
+    if (/\\n|<br\s*\/?>/i.test(name))
+      lose('literal-break', 'changed', 'names hold the characters \\n or <br>, which the text reads as a line break', el);
+  };
   const used = new Set<XmlElement>([root]);
   const use = <T extends XmlElement | undefined>(el: T): T => {
     if (el) used.add(el);
@@ -450,10 +454,6 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     const [a, b] = [from, to].map(ref => drawnIn.get(find(ref)?.attrs.get('id') ?? ''));
     return !!a && !!b && ![...a].some(plane => b.has(plane));
   };
-
-  const linkNames = new Map<string, number>();
-  for (const el of parentOf.keys())
-    if (el.name === 'linkEventDefinition') linkNames.set(nameOf(el), (linkNames.get(nameOf(el)) ?? 0) + 1);
 
   // ── Reading a process ───────────────────────────────────────────────────────
 
@@ -567,12 +567,15 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
         use(item);
         const place = EVENTS[item.name];
         const link = kid(item, 'linkEventDefinition');
+        const target = link ? nameOf(link) : '';
+        if (label && target && target !== label)
+          lose('link-name', 'left-out', 'link events have a name of their own and another one for the link', item, target);
         const node = remember({
           ...base(item),
           word: eventWord(item, place),
           prefix: { start: 's', intermediate: 'i', throw: 'i', boundary: 'b', end: 'e' }[place],
-          // A link needs a name in BPMN. Its own id stands in for one that nobody wrote, and pairs it with nothing.
-          label: label || (link && (nameOf(link) !== item.attrs.get('id') || linkNames.get(nameOf(link))! > 1) ? nameOf(link) : ''),
+          // A link needs a name in BPMN. The export writes the id of the link for one that nobody named.
+          label: label || (target !== link?.attrs.get('id') ? target : ''),
         });
         if (place === 'boundary') {
           node.hostRef = attr(item, 'attachedToRef') ?? '';
@@ -700,6 +703,8 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     if (collection && word !== 'data:collection' && word !== 'store')
       lose('collection-mark', 'changed', 'data inputs and outputs lose the mark for a collection', item);
     const name = nameOf(item) || (object ? nameOf(object) : '');
+    if (object && nameOf(object) && nameOf(object) !== name)
+      lose('data-name', 'left-out', 'data objects have a name that differs from the one drawn', object, nameOf(object));
     // BPMN draws the state under the name, in brackets. Some tools have put it in the name as well.
     const mark = state && nameOf(state) ? `[${nameOf(state).replace(/^\[|\]$/g, '')}]` : '';
     remember({
@@ -1160,8 +1165,10 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     const group: Group = { el, id: '', label };
     placedGroups.push(group);
     for (const node of members) node.group = group;
+    const held = (node: Node): boolean =>
+      node.group === group || (!!node.host && held(node.host)) || (!!node.parent && held(node.parent));
     if (id !== undefined)
-      for (const node of allNodes)
+      for (const node of allNodes.filter(held))
         for (const entry of kids(node.el, 'categoryValueRef'))
           if (find(entry.text)?.attrs.get('id') === id) use(entry);
   }
@@ -1323,13 +1330,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     const silent =
       /^(start|end|intermediate|throw|boundary)(:|$)/.test(node.word) || Object.values(GATEWAYS).includes(node.word);
     const label = node.label.trim() || !silent ? ` ${quote(node.label)}` : '';
-    if (/\\n|<br\s*\/?>/i.test(node.label))
-      lose(
-        'literal-break',
-        'changed',
-        'names hold the characters \\n or <br>, which the text reads as a line break',
-        node.el,
-      );
+    checkBreak(node.label, node.el);
     const host = node.host ? ` on ${node.host.id}${node.loose ? ' non-interrupting' : ''}` : '';
     const head = `${node.word} ${node.id}${label}${host}${node.markers.length ? ` ${node.markers.join(' ')}` : ''}`;
     if (!node.block) {
@@ -1354,6 +1355,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
       if (done.has(node.group)) continue;
       done.add(node.group);
       tally('group');
+      checkBreak(node.group.label, node.group.el);
       put(depth, `group ${node.group.id} ${quote(node.group.label)} {`);
       members.filter(other => other.group === node.group).forEach(other => writeNode(other, depth + 1));
       put(depth, '}');
@@ -1362,6 +1364,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
   function writeBlock(block: Block, depth: number) {
     for (const lane of block.lanes) {
       tally('lane');
+      checkBreak(lane.label, lane.el);
       put(depth, `lane ${lane.id} ${quote(lane.label)} {`);
       writeNodes(
         block.nodes.filter(node => node.lane === lane),
@@ -1381,28 +1384,26 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
   const only = main.length === 1 && !participants.length ? nameOf(main[0]) : '';
   const title = (collaborations.length === 1 && nameOf(collaborations[0])) || only || nameOf(root);
   if (only) keepName(main[0], title);
+  if (title) checkBreak(title, main[0]);
   if (title) lines.push(`accTitle: ${quote(title).slice(1, -1).replace(/\\n/g, ' ')}`);
   // What the file says of the whole diagram. Every other description is in the report.
   const whole = collaborations.length === 1 ? collaborations[0] : !collaborations.length && main.length === 1 ? main[0] : undefined;
   const about = whole && kids(whole, 'documentation').length === 1 ? kids(whole, 'documentation')[0] : undefined;
   const words = about ? allText(about) : '';
   // Tags written as text would be read out, and Mermaid draws no text of more than 50,000 characters.
-  if (about && !hasPicture(about) && words.length <= 2000 && !/<\/?[a-z][^>]*>/i.test(words)) {
+  if (about && !hasPicture(about) && !about.children.length && words.length <= 2000 && !/<\/?[a-z][^>]*>|\\n/i.test(words)) {
     const said = words
       .split('\n')
       .map(line => quote(line).slice(1, -1).replace(/\}/g, '#125;'))
       .filter(Boolean);
-    const read = (el: XmlElement) => {
-      use(el);
-      el.children.forEach(read);
-    };
-    if (said.length) read(about);
+    if (said.length) use(about);
     if (said.length === 1) lines.push(`accDescr: ${said[0]}`);
     else if (said.length) lines.push('accDescr {', ...said.map(line => `  ${line}`), '}');
   }
   for (const pool of pools) {
     tally('pool');
     put(0, '');
+    checkBreak(pool.label, pool.el);
     put(0, `pool ${pool.id} ${quote(pool.label)}${pool.block ? ' {' : ''}`);
     if (!pool.block) continue;
     writeBlock(pool.block, 1);

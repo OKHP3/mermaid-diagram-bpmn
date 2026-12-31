@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: 0cd96fabb141cb390b3c3a18d944083a4752af892cd6ddc6eba53caa22456f5e
- * code:    3796191596a93c3e81b4bab931b9b89f93212d5dd377d76119a2266843dda840
+ * sources: f26a59cefed857b762a6bdca9516151a9453da5ea107d48ec168ada105adb14b
+ * code:    b2336a75bbfd876463cc4a9962b995e0d750442f1b1154b64701b58560ba238e
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -5197,10 +5197,13 @@ function exportBpmn(source, options = {}) {
 			count("event");
 			const several = node.subtype === "multiple" || node.subtype === "parallel-multiple";
 			if (several) note("several-triggers", "The text does not say which triggers these events have, and BPMN needs at least two. A message and a signal stand in for them.", node.id);
-			const definitions = (several ? ["message", "signal"] : node.subtype ? [node.subtype] : []).map((trigger) => tag(DEFINITIONS[trigger], {
-				id: unique("".concat(id, "_", trigger)),
-				name: trigger === "link" ? name ?? id : void 0
-			}, trigger === "conditional" ? [tag("condition", {}, [], name ?? "")] : []));
+			const definitions = (several ? ["message", "signal"] : node.subtype ? [node.subtype] : []).map((trigger) => {
+				const own = unique("".concat(id, "_", trigger));
+				return tag(DEFINITIONS[trigger], {
+					id: own,
+					name: trigger === "link" ? name ?? own : void 0
+				}, trigger === "conditional" ? [tag("condition", {}, [], name ?? "")] : []);
+			});
 			return [tag(eventTag(node), {
 				...attrs,
 				default: void 0,
@@ -5849,6 +5852,9 @@ function importBpmn(source, options = {}) {
 			...detail ? { detail } : {}
 		});
 	};
+	const checkBreak = (name, el) => {
+		if (/\\n|<br\s*\/?>/i.test(name)) lose("literal-break", "changed", "names hold the characters \\n or <br>, which the text reads as a line break", el);
+	};
 	const used = /* @__PURE__ */ new Set([root]);
 	const use = (el) => {
 		if (el) used.add(el);
@@ -5925,8 +5931,6 @@ function importBpmn(source, options = {}) {
 		const [a, b] = [from, to].map((ref) => drawnIn.get(find(ref)?.attrs.get("id") ?? ""));
 		return !!a && !!b && ![...a].some((plane) => b.has(plane));
 	};
-	const linkNames = /* @__PURE__ */ new Map();
-	for (const el of parentOf.keys()) if (el.name === "linkEventDefinition") linkNames.set(nameOf(el), (linkNames.get(nameOf(el)) ?? 0) + 1);
 	const nodes = /* @__PURE__ */ new Map();
 	const allNodes = [];
 	const remember = (node) => {
@@ -6019,6 +6023,8 @@ function importBpmn(source, options = {}) {
 				use(item);
 				const place = EVENTS[item.name];
 				const link = kid(item, "linkEventDefinition");
+				const target = link ? nameOf(link) : "";
+				if (label && target && target !== label) lose("link-name", "left-out", "link events have a name of their own and another one for the link", item, target);
 				const node = remember({
 					...base(item),
 					word: eventWord(item, place),
@@ -6029,7 +6035,7 @@ function importBpmn(source, options = {}) {
 						boundary: "b",
 						end: "e"
 					}[place],
-					label: label || (link && (nameOf(link) !== item.attrs.get("id") || linkNames.get(nameOf(link)) > 1) ? nameOf(link) : "")
+					label: label || (target !== link?.attrs.get("id") ? target : "")
 				});
 				if (place === "boundary") {
 					node.hostRef = attr(item, "attachedToRef") ?? "";
@@ -6115,6 +6121,7 @@ function importBpmn(source, options = {}) {
 		const word = DATA[item.name] === "data" && collection ? "data:collection" : DATA[item.name];
 		if (collection && word !== "data:collection" && word !== "store") lose("collection-mark", "changed", "data inputs and outputs lose the mark for a collection", item);
 		const name = nameOf(item) || (object ? nameOf(object) : "");
+		if (object && nameOf(object) && nameOf(object) !== name) lose("data-name", "left-out", "data objects have a name that differs from the one drawn", object, nameOf(object));
 		const mark = state && nameOf(state) ? "[".concat(nameOf(state).replace(/^\[|\]$/g, ""), "]") : "";
 		remember({
 			...base,
@@ -6470,8 +6477,9 @@ function importBpmn(source, options = {}) {
 		};
 		placedGroups.push(group);
 		for (const node of members) node.group = group;
+		const held = (node) => node.group === group || !!node.host && held(node.host) || !!node.parent && held(node.parent);
 		if (id !== void 0) {
-			for (const node of allNodes) for (const entry of kids(node.el, "categoryValueRef")) if (find(entry.text)?.attrs.get("id") === id) use(entry);
+			for (const node of allNodes.filter(held)) for (const entry of kids(node.el, "categoryValueRef")) if (find(entry.text)?.attrs.get("id") === id) use(entry);
 		}
 	}
 	for (const node of allNodes) if (node.host) node.group = node.host.group;
@@ -6595,7 +6603,7 @@ function importBpmn(source, options = {}) {
 		node.markers.forEach((marker) => tally(marker));
 		const silent = /^(start|end|intermediate|throw|boundary)(:|$)/.test(node.word) || Object.values(GATEWAYS).includes(node.word);
 		const label = node.label.trim() || !silent ? " ".concat(quote(node.label)) : "";
-		if (/\\n|<br\s*\/?>/i.test(node.label)) lose("literal-break", "changed", "names hold the characters \\n or <br>, which the text reads as a line break", node.el);
+		checkBreak(node.label, node.el);
 		const host = node.host ? " on ".concat(node.host.id, node.loose ? " non-interrupting" : "") : "";
 		const head = "".concat(node.word, " ", node.id, label, host, node.markers.length ? " ".concat(node.markers.join(" ")) : "");
 		if (!node.block) {
@@ -6620,6 +6628,7 @@ function importBpmn(source, options = {}) {
 			if (done.has(node.group)) continue;
 			done.add(node.group);
 			tally("group");
+			checkBreak(node.group.label, node.group.el);
 			put(depth, "group ".concat(node.group.id, " ", quote(node.group.label), " {"));
 			members.filter((other) => other.group === node.group).forEach((other) => writeNode(other, depth + 1));
 			put(depth, "}");
@@ -6628,6 +6637,7 @@ function importBpmn(source, options = {}) {
 	function writeBlock(block, depth) {
 		for (const lane of block.lanes) {
 			tally("lane");
+			checkBreak(lane.label, lane.el);
 			put(depth, "lane ".concat(lane.id, " ", quote(lane.label), " {"));
 			writeNodes(block.nodes.filter((node) => node.lane === lane), depth + 1);
 			put(depth, "}");
@@ -6640,23 +6650,21 @@ function importBpmn(source, options = {}) {
 	const only = main.length === 1 && !participants.length ? nameOf(main[0]) : "";
 	const title = collaborations.length === 1 && nameOf(collaborations[0]) || only || nameOf(root);
 	if (only) keepName(main[0], title);
+	if (title) checkBreak(title, main[0]);
 	if (title) lines.push("accTitle: ".concat(quote(title).slice(1, -1).replace(/\\n/g, " ")));
 	const whole = collaborations.length === 1 ? collaborations[0] : !collaborations.length && main.length === 1 ? main[0] : void 0;
 	const about = whole && kids(whole, "documentation").length === 1 ? kids(whole, "documentation")[0] : void 0;
 	const words = about ? allText(about) : "";
-	if (about && !hasPicture(about) && words.length <= 2e3 && !/<\/?[a-z][^>]*>/i.test(words)) {
+	if (about && !hasPicture(about) && !about.children.length && words.length <= 2e3 && !/<\/?[a-z][^>]*>|\\n/i.test(words)) {
 		const said = words.split("\n").map((line) => quote(line).slice(1, -1).replace(/\}/g, "#125;")).filter(Boolean);
-		const read = (el) => {
-			use(el);
-			el.children.forEach(read);
-		};
-		if (said.length) read(about);
+		if (said.length) use(about);
 		if (said.length === 1) lines.push("accDescr: ".concat(said[0]));
 		else if (said.length) lines.push("accDescr {", ...said.map((line) => "  ".concat(line)), "}");
 	}
 	for (const pool of pools) {
 		tally("pool");
 		put(0, "");
+		checkBreak(pool.label, pool.el);
 		put(0, "pool ".concat(pool.id, " ", quote(pool.label), pool.block ? " {" : ""));
 		if (!pool.block) continue;
 		writeBlock(pool.block, 1);

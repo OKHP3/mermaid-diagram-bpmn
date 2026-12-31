@@ -265,9 +265,25 @@ describe('a file for another BPMN tool', () => {
     expect(db.getNodes().find(({ id }) => id === 'i')?.label).toBeFalsy();
   });
 
-  it('keeps the name of a link event that another one shares, also when it is the id of one', () => {
-    const { db } = parseSource(back('process-map\nstart s\nthrow:link i\ns --> i\nintermediate:link j "i"\nend e\nj --> e\n').text);
-    expect(['i', 'j'].map(own => db.getNodes().find(({ id }) => id === own)?.label)).toEqual(['i', 'i']);
+  it('pairs no link events that the text does not pair, and reports a second name', () => {
+    const labels = (text: string) => parseSource(text).db.getNodes().filter(({ kind }) => kind === 'event').map(({ id, label }) => [id, label ?? '']).sort();
+    const pair = 'process-map\ntask t "T"\nt --> i\nthrow:link i\nintermediate:link j "i"\nj --> u\ntask u "U"\n';
+    expect(labels(back(pair).text)).toEqual([['i', ''], ['j', 'i']]);
+    const from = (name: string, link: string) => importBpmn(wrap(`<process id="P"><task id="t" name="T"/><intermediateThrowEvent id="Billing" ${name}><linkEventDefinition id="x" name="${link}"/></intermediateThrowEvent></process>`), { ids: 'keep' });
+    expect(from('', 'Billing').text).toContain('throw:link Billing "Billing"');
+    expect(from('name="Go to billing"', 'A').report.losses.map(({ code }) => code)).toContain('link-name');
+  });
+
+  it('reports a category that a step names outside its group, names on data that are not drawn, and markup', () => {
+    const box = (id: string, x: number, w = 100) => `<d:BPMNShape bpmnElement="${id}"><b:Bounds x="${x}" y="0" width="${w}" height="80"/></d:BPMNShape>`;
+    const codes = (body: string) => importBpmn(wrap(body), { ids: 'keep' }).report.losses.map(({ code, count }) => `${code.split('.')[0]} ${count}`);
+    const ref = '<categoryValueRef>v</categoryValueRef>';
+    const outside = codes(`<process id="P"><task id="a" name="A">${ref}</task><task id="b" name="B">${ref}</task><group id="g" categoryValueRef="v"/></process><category id="k"><categoryValue id="v" value="G"/></category>
+      <d:BPMNDiagram xmlns:d="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:b="http://www.omg.org/spec/DD/20100524/DC"><d:BPMNPlane bpmnElement="P">${box('a', 10)}${box('b', 500)}${box('g', 0, 120)}</d:BPMNPlane></d:BPMNDiagram>`);
+    expect(outside).toContain('left-out-categories 1');
+    expect(codes('<process id="P"><task id="a" name="A"/><dataObject id="o" name="Order"/><dataObjectReference id="r" name="Ref" dataObjectRef="o"/></process>')).toEqual(['data-name 1']);
+    expect(codes('<process id="P"><documentation>See <p xmlns="http://www.w3.org/1999/xhtml">it</p></documentation><task id="a" name="A"/></process>')).toEqual(['left-out-descriptions 1']);
+    expect(codes('<process id="P" name="C:\\new"><documentation>C:\\new</documentation><task id="a" name="A"/></process>').sort()).toEqual(['left-out-descriptions 1', 'literal-break 1']);
   });
 
   it('keeps the title and description beside a called process, and only a description that Mermaid can read out', () => {

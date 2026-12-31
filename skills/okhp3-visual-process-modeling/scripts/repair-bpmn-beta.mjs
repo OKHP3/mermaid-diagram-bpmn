@@ -18,8 +18,16 @@ import { validateBpmnBeta } from './validate-bpmn-beta.mjs';
 
 const UNQUOTED = /^(\s*(start|end|intermediate|throw|boundary|task|subprocess|call|xor|and|or|event-gateway|complex|note|data|store|pool|lane|group)(?::[\w-]+)?\s+([\p{L}\p{N}_-]+)\s+)([^"'[\](){}\n]+?)(\s*\{)?(\s*%%.*)?$/u;
 const HOST = /^(.+?)(\s+on\s+([\p{L}\p{N}_-]+)(?:\s+non-interrupting)?)$/u;
-/** The usual shape of an id, such as t1 or gw12. */
-const PLAIN_ID = /^[a-z]{1,4}\d+$/;
+/** The usual shapes of an id, such as t1, gw-12, step_1 or T1 for a task. */
+const isPlainId = (id, keyword) => /^[a-z]{1,4}-?\d+$/.test(id) || /^\w*[a-z\d]_[a-z\d]\w*$/i.test(id)
+  || new RegExp(`^${/^(xor|and|or|event-gateway|complex)$/.test(keyword) ? 'G' : keyword[0].toUpperCase()}\\d+$`).test(id);
+/** A marker or a type first, as in `task t1 user Review`, or more than one statement on the line. */
+const TWO_READINGS = [
+  [/^(task|subprocess|call)$/, /^(loop|parallel|sequential|compensation)\s/],
+  [/^(task|call)$/, /^(user|service|script|send|receive|manual|rule)\s+\p{Lu}/u],
+  [/^(start|end|intermediate|throw|boundary)$/, /^(message|timer|error|escalation|signal|conditional|link|compensation|cancel|terminate|multiple|parallel-multiple)$/],
+  [/./, /[-=~.]+>|-{3}|;\s*(start|end|intermediate|throw|boundary|task|subprocess|call|xor|and|or|note|data|store|pool|lane|group)\s/],
+];
 /** In `task t1 Check parallel` the last word can be a marker or part of the name. */
 const MARKER_LAST = /(^|\s)(loop|parallel|sequential|compensation)$/;
 
@@ -62,14 +70,18 @@ export function repairBpmnBeta(source) {
 
   const model = readBpmnBeta(lines.join('\n'));
   const used = usedIds(model);
-  const declared = new Set(model.nodes.map((n) => n.id));
+  const declaredOn = new Map(model.nodes.map((n) => [n.id, n.line]));
   eachReported((i, codes) => {
     const found = codes.includes('UNEXPECTED_TEXT') && lines[i].match(UNQUOTED);
     if (!found) return;
     const [, head, keyword, id, words, brace = '', comment = ''] = found;
-    if (!used.has(id) && !PLAIN_ID.test(id)) return;
+    // A flow names steps and pools, so an id that another line declares says nothing about this one.
+    const named = used.has(id) && keyword !== 'lane' && (declaredOn.get(id) ?? i + 1) === i + 1;
+    if (!named && !isPlainId(id, keyword)) return;
     const [, label, on, host] = (keyword === 'boundary' && words.match(HOST)) || [undefined, words, ''];
-    if (host && !declared.has(host)) return;
+    if (host && !declaredOn.has(host)) return;
+    if (keyword === 'boundary' && declaredOn.has(words.match(/^on\s+(\S+)/)?.[1])) return;
+    if (TWO_READINGS.some(([kinds, start]) => kinds.test(keyword) && start.test(label.trim()))) return;
     if (/^(task|subprocess|call)$/.test(keyword) && MARKER_LAST.test(label)) return;
     edit(i, `${head}"${label.trim()}"${on}${brace}${comment}`, 'R2', `quoted the label "${label.trim()}"`);
   });

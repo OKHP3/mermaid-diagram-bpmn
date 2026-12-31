@@ -86,7 +86,7 @@ function nearestUpstreamActivity(gatewayId, byId, flows) {
  * @returns {{ pns: object, warnings: string[], parseErrors: string[] }}
  */
 export function reverseBpmnBeta(source, opts = {}) {
-  const { nodes, flows, pools, lanes, groups, links: pages, title, accTitle, accDescr, parseErrors, issues } = parseBpmnBeta(source);
+  const { nodes, flows, pools, lanes, groups, links: pages, strayTraces, title, accTitle, accDescr, parseErrors, issues } = parseBpmnBeta(source);
   const warnings = [];
   const date = opts.date || todayIso();
 
@@ -98,11 +98,15 @@ export function reverseBpmnBeta(source, opts = {}) {
   }
   warnings.push(...issues.filter((i) => i.severity === 'warning').map((i) => `Line ${i.line}: ${i.message}`));
 
+  for (const trace of strayTraces) warnings.push(`The trace "${trace}" stands above no step, event, gateway, note or data, so it is left out.`);
+  if (title && accTitle && title !== accTitle) warnings.push(`The accTitle "${accTitle}" differs from the title and is left out.`);
+
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const ordered = orderElements(nodes, flows);
   /** PNS id of a diagram element: the traced id when there is one. */
   const tracedBy = new Map();
-  for (const n of nodes) if (n.trace && !tracedBy.has(n.trace) && (n.trace === n.id || !byId.has(n.trace))) tracedBy.set(n.trace, n.id);
+  const taken = new Set([...nodes, ...pools, ...groups].map((el) => el.id));
+  for (const n of nodes) if (n.trace && !tracedBy.has(n.trace) && (n.trace === n.id || !taken.has(n.trace))) tracedBy.set(n.trace, n.id);
   const ref = (id) => {
     const trace = byId.get(id)?.trace;
     return trace && tracedBy.get(trace) === id ? trace : id;
@@ -154,9 +158,13 @@ export function reverseBpmnBeta(source, opts = {}) {
     const role_id = roleId(name, poolId);
     const pool = poolName(poolId);
     // Later skills find a role by its name too, so no two have the same.
-    const twice = lanes.some((l) => l.label === name && (l.poolId ?? byId.get(l.parentId)?.poolId) !== poolId);
-    const role_name = twice && pool ? `${name} (${pool})` : name;
-    if (!rolesById.has(role_id)) rolesById.set(role_id, { role_id, role_name, ...(pool && pool !== name ? { participant: pool } : {}), ...extra });
+    if (rolesById.has(role_id)) return;
+    const twice = pool !== name && (pools.some((p) => p.label === name) || lanes.some((l) => l.label === name && (l.poolId ?? byId.get(l.parentId)?.poolId) !== poolId));
+    const names = new Set([...rolesById.values()].map((r) => r.role_name));
+    let role_name = twice && pool ? `${name} (${pool})` : name;
+    if (names.has(role_name) && poolId) role_name = twice ? `${name} (${pool}, ${poolId})` : `${name} (${poolId})`;
+    for (let n = 2; names.has(role_name); n++) role_name = `${name} (${n})`;
+    rolesById.set(role_id, { role_id, role_name, ...(pool && pool !== name ? { participant: pool } : {}), ...extra });
   };
   for (const pool of pools) {
     const own = nodes.filter((n) => n.poolId === pool.id);
@@ -166,7 +174,11 @@ export function reverseBpmnBeta(source, opts = {}) {
       addRole(pool.label, pool.id);
     }
   }
-  for (const lane of lanes) addRole(lane.label, lane.poolId ?? byId.get(lane.parentId)?.poolId);
+  for (const lane of lanes) {
+    const poolId = lane.poolId ?? byId.get(lane.parentId)?.poolId;
+    const name = lane.label || poolName(poolId);
+    if (name) addRole(name, poolId);
+  }
   if (activityNodes.some((n) => !roleName(n))) {
     rolesById.set('role-unassigned-lane', {
       role_id: 'role-unassigned-lane',
@@ -255,6 +267,7 @@ export function reverseBpmnBeta(source, opts = {}) {
       unrecoverable_from_diagram: ['inputs', 'outputs', 'preconditions', 'postconditions']
         .filter((field) => !(field === 'inputs' && touching('used_by').length) && !(field === 'outputs' && touching('produced_by').length)),
       source_element_id: t.id,
+      ...(t.repeat ? { repeat: t.repeat } : {}),
       ...(t.compensation ? { compensation: true, compensation_note: 'Only runs to undo another activity.' } : {}),
       ...linkOf(t.id),
     };
@@ -274,6 +287,7 @@ export function reverseBpmnBeta(source, opts = {}) {
     from: ref(f.source),
     to: ref(f.target),
     kind: f.kind,
+    ...(f.kind === 'association' ? { directed: Boolean(f.directed) } : {}),
     label: f.label ?? null,
   }));
 
@@ -627,6 +641,7 @@ export function toMarkdown(pns) {
     a.part_of ? ` [part of \`${a.part_of}\`]` : '',
     a.inputs.length ? ` [uses: ${a.inputs.join(', ')}]` : '',
     a.outputs.length ? ` [produces: ${a.outputs.join(', ')}]` : '',
+    a.repeat ? ` [repeats: ${a.repeat}]` : '',
     a.compensation ? ' [only runs to undo another activity]' : '',
   ].join('')));
 

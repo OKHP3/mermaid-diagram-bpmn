@@ -348,16 +348,15 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
           node.id,
         );
       const triggers = several ? ['message', 'signal'] : node.subtype ? [node.subtype] : [];
-      const definitions = triggers.map(trigger =>
-        tag(
+      const definitions = triggers.map(trigger => {
+        const own = unique(`${id}_${trigger}`);
+        // A link needs a name. Its own id stands in, so that it pairs with no other link.
+        return tag(
           DEFINITIONS[trigger],
-          {
-            id: unique(`${id}_${trigger}`),
-            name: trigger === 'link' ? (name ?? id) : undefined,
-          },
+          { id: own, name: trigger === 'link' ? (name ?? own) : undefined },
           trigger === 'conditional' ? [tag('condition', {}, [], name ?? '')] : [],
-        ),
-      );
+        );
+      });
       return [
         tag(
           eventTag(node),

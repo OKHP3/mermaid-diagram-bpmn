@@ -233,6 +233,12 @@ export function readBpmnBeta(source) {
   let headerSeen = false;
   let frontTitle = null;
   let trace = null;
+  /** Trace comments with no element below them to name. */
+  const strayTraces = [];
+  const dropTrace = () => {
+    if (trace) strayTraces.push(trace);
+    trace = null;
+  };
   let inDirective = false;
   let inFrontMatter = false;
   let description = null;
@@ -474,7 +480,9 @@ export function readBpmnBeta(source) {
     if (!body) continue;
     if (!headerSeen && body === '---') { inFrontMatter = true; continue; }
     if (body.startsWith('%%')) {
-      trace = body.match(/^%%\s*pns:(\S+)$/)?.[1] ?? trace;
+      const next = body.match(/^%%\s*pns:(\S+)$/)?.[1];
+      if (next) dropTrace();
+      trace = next ?? trace;
       continue;
     }
     if (!headerSeen) {
@@ -547,6 +555,7 @@ export function readBpmnBeta(source) {
         bare = null;
       } else report('UNEXPECTED_TEXT', 'This { does not follow a pool, lane, group, subprocess or call.');
     } else if (first.type === '}') {
+      dropTrace();
       if (stack.length) stack.pop();
       else report('UNEXPECTED_CLOSE_BRACE', 'Unexpected } because no block is open.');
       if (items.length > 1) report('UNEXPECTED_TEXT', 'Put } on a line of its own.');
@@ -556,19 +565,21 @@ export function readBpmnBeta(source) {
       if (first.type === 'word' && KEYWORDS.has(first.text) && items[1]?.type !== 'flow') {
         report('INVALID_FLOW', 'Declare elements on their own lines, then connect their ids.');
       } else {
-        trace = null; // it names an element, and this line declares none
+        dropTrace(); // it names an element, and this line declares none
         flowStatement(items);
       }
     } else if (first.type === 'word' && KEYWORDS.has(first.text)) {
       if (bare && indent > bare.indent && first.text !== 'boundary') {
         report('OTHER_SPELLING', `This line is indented under a ${bare.keyword} that has no braces. Write the ${bare.keyword} as a block: { on its line and } after its contents.`);
       }
+      if (['pool', 'lane', 'group'].includes(first.text)) dropTrace();
       declaration(items, indent);
     } else {
       report('UNKNOWN_STATEMENT', `This line is not a process-map statement and was not read: ${body}`);
     }
   }
 
+  dropTrace();
   line = 1;
   for (const block of stack) report('UNCLOSED_BLOCK', `This ${block.word} is never closed. Add } on its own line.`, { line: block.line });
   if (description) report('UNCLOSED_BLOCK', 'accDescr { is never closed.');
@@ -610,7 +621,7 @@ export function readBpmnBeta(source) {
   }
   checkConnections();
   issues.sort((a, b) => a.line - b.line);
-  return { valid: !issues.some((i) => i.severity === 'error'), issues, nodes, flows, pools, lanes, groups, views, links, ...meta };
+  return { valid: !issues.some((i) => i.severity === 'error'), issues, nodes, flows, pools, lanes, groups, views, links, strayTraces, ...meta };
 
   /** The rules the application warns about, under the same codes. */
   function titleOf(id) {

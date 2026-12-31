@@ -218,6 +218,8 @@ describe('wording', () => {
     const undo = stepsText(bpmnSteps('process-map\ntask a "Pay"\nboundary:compensation c on a\ntask b "Refund" compensation\nc ..> b: "if paid"'));
     expect(undo).toContain('do step 3 (if paid).');
     expect(undo).not.toContain('Goes with');
+    const things = stepsText(bpmnSteps('process-map\ntask a "A"\nnote n "N"\ndata d "D"\na ..> d\nn --- d: "only for refunds"'));
+    expect(things).toContain('N goes with D (only for refunds).');
   });
 
   it('keeps the label of a link to a note, to data or to another step', () => {
