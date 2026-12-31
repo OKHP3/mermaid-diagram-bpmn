@@ -1,0 +1,179 @@
+#!/usr/bin/env node
+/**
+ * generate-agent-skill.mjs
+ * Turns a validated process record into an Agent Skill: a SKILL.md that an agent
+ * follows step by step, and a copy of the record that the skill was written from.
+ *
+ * The copy is what makes the skill checkable later. When the process changes, compare
+ * it with the new record (okhp3-process-version-comparison) to see what is out of date.
+ * Stories people told about the process stay out of both files.
+ *
+ * Usage: node generate-agent-skill.mjs <pns.yaml> --out <folder> [--name skill-name] [--draft]
+ * Named export: generateAgentSkill(pns, { name, draft }) → { valid, errors, warnings, name, skill, record }
+ */
+
+import { loadDocument } from './parse-yaml-minimal.mjs';
+import { reader } from './generate-sop.mjs';
+import { byStep, list, plain, sentence, text } from './generate-story-page.mjs';
+import { END, normalizePns } from './pns-shape.mjs';
+import { toYaml } from './write-yaml-minimal.mjs';
+
+const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const CONFIRMED = ['validated', 'packaged', 'published'];
+
+/** An id as code. A backtick in it would end the code early. */
+const code = (id) => '`' + plain(id).replace(/`/g, "'") + '`';
+/** Cut at a word, so that a header field stays inside its limit. */
+const cut = (value, max) => {
+  const s = plain(value);
+  return s.length <= max ? s : `${s.slice(0, max - 1).replace(/\s+\S*$/, '')}…`;
+};
+const slug = (value) => plain(value).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+  .replace(/[^a-z0-9]+/g, '-').slice(0, 64).replace(/^-+|-+$/g, '');
+
+/**
+ * @param {object} input - Parsed pns.yaml object
+ * @param {{ name?: string, draft?: boolean }} [options]
+ */
+export function generateAgentSkill(input, { name, draft = false } = {}) {
+  const pns = normalizePns(input);
+  const fail = (...errors) => ({ valid: false, errors, warnings: [], name: '', skill: '', record: '' });
+  if (!pns || typeof pns !== 'object' || Array.isArray(pns)) return fail('pns must be a non-null object');
+  const view = reader(pns);
+  const steps = view.activities.filter((a) => a?.id);
+  if (!steps.length) return fail('activity_sequence.activities is empty, so there are no steps to follow');
+  const confirmed = CONFIRMED.includes(pns.status);
+  if (!confirmed && !draft) {
+    return fail(`pns.status is "${plain(pns.status) || 'draft'}". An agent would act on steps that nobody has confirmed. Validate the record first, or pass --draft to get a skill that says so`);
+  }
+  const skillName = name ?? slug(pns.process_name);
+  if (!NAME.test(skillName) || skillName.length > 64) {
+    return fail(`"${skillName}" can't be a skill name. Pass --name with lowercase letters, digits and single hyphens, 64 characters at most`);
+  }
+
+  const warnings = [];
+  const known = new Set(steps.map((a) => a.id));
+  const number = (id) => steps.findIndex((a) => a.id === id) + 1;
+  const role = (id) => text(view.roleName(id));
+  const split = byStep(pns, known);
+  const rules = split('business_rules', 'applies_to');
+  const checks = split('controls_and_compliance', 'activities_covered');
+  const exceptions = split('exception_paths', 'activity_id');
+  const decisions = split('decision_points', 'activity_id');
+
+  const leadsTo = (from) => (known.has(from?.next_activity) ? `go to step ${number(from.next_activity)}`
+    : from?.next_activity === END ? 'the process ends' : text(view.leadsTo(from)));
+  const decide = (act, d) => {
+    const ways = list(d.outcomes);
+    for (const o of ways) if (leadsTo(o) === 'not recorded') warnings.push(`Decision "${plain(d.id)}": the record doesn't say where "${plain(o?.label) || 'an outcome'}" leads`);
+    return [`- **Decide:** ${sentence(view.question(d))}${act ? ` ${role(act.actor_role_id)} decides.` : ''}${plain(d.criteria) ? ` Basis: ${sentence(d.criteria)}` : ''}`,
+      ...ways.map((o) => `  - ${text(o?.label ?? 'unlabeled')}: ${leadsTo(o) === 'not recorded' ? 'not recorded. Stop and ask.' : `${leadsTo(o)}.`}`)];
+  };
+  const rule = (r) => `- **Rule** (${code(r.id)}): ${sentence(r.description || r.id)}`;
+  const check = (c) => `- **Check** (${code(c.id)}): ${sentence(c.description || c.id)}`;
+  const exception = (e) => {
+    if (!plain(e.handling)) warnings.push(`Exception "${plain(e.id)}" has no handling, so the skill says to stop and ask`);
+    return [`- **If** (${code(e.id)}): ${sentence(e.trigger || e.description || e.id)}`,
+      plain(e.handling) ? sentence(e.handling) : 'The record says nothing about what to do. Stop and ask.',
+      e.owner_role_id && `Handled by: ${role(e.owner_role_id)}.`, e.escalation_path && `Escalation: ${sentence(e.escalation_path)}`].filter(Boolean).join(' ');
+  };
+
+  const title = plain(pns.process_name) || 'Unnamed process';
+  const trigger = plain(pns.process_box?.trigger);
+  const owner = pns.process_owner ? role(pns.process_owner) : 'the process owner';
+  if (!trigger) warnings.push('process_box.trigger is empty, so the description names no moment to use the skill');
+  const description = cut([`Follow the ${title} process step by step, for one role at a time.`,
+    trigger && `Use when: ${sentence(trigger).replace(/\\(.)/g, '$1')}`, !confirmed && 'Draft: the record is not yet confirmed.'].filter(Boolean).join(' '), 1024);
+
+  const lines = ['---', `name: ${skillName}`, `description: ${JSON.stringify(description)}`, 'metadata:',
+    `  process-id: ${JSON.stringify(plain(pns.process_id))}`, `  process-record-version: ${JSON.stringify(plain(pns.version))}`,
+    `  process-record-status: ${JSON.stringify(plain(pns.status) || 'draft')}`, '---', '', `# ${text(title)}`, ''];
+  if (!confirmed) {
+    lines.push('**Draft.** Nobody has confirmed the record behind this skill. Use it to try the wording, not to do the work.', '');
+    warnings.push(`pns.status is "${plain(pns.status) || 'draft'}": the skill says that it is a draft`);
+  }
+  if (plain(pns.babok_core_concepts?.need)) lines.push(sentence(pns.babok_core_concepts.need), '');
+  if (trigger) lines.push(`- **Starts when:** ${sentence(trigger)}`);
+  const criteria = list(pns.process_box?.criteria).map(plain).filter(Boolean).join('; ');
+  if (criteria) lines.push(`- **Finished when:** ${sentence(criteria)}`);
+  if (lines.at(-1) !== '') lines.push('');
+
+  lines.push('## How to work', '',
+    '1. Find out which role you are helping and which step they are at. Ask if you can\'t tell.',
+    '2. Do only the steps of that role. For a step that belongs to another role, prepare what they need and hand it over.',
+    '3. A decision belongs to the role named beside it. Show the facts and the rule that applies, and let that person decide.',
+    '4. Get a yes before anything that approves, pays, sends, submits or deletes.',
+    `5. Where the steps don't cover the case, stop and ask ${owner}. Don't fill the gap with what companies usually do.`,
+    '6. When you finish a step, name it by its id and say what came out of it.', '', '## Steps');
+  for (const act of steps) {
+    lines.push('', `### ${number(act.id)}. ${text(act.description || act.id)} (${code(act.id)})`, '', `- **Who:** ${role(act.actor_role_id)}`, ...view.onlyWhen(act).map((l) => `- **Only when:** ${text(l.replace(/^- \*\*Only when:\*\* /, ''))}`));
+    if (plain(act.preconditions)) lines.push(`- **Before you start:** ${sentence(act.preconditions)}`);
+    for (const [label, key] of [['Needs', 'inputs'], ['Produces', 'outputs'], ['Where', 'systems']]) {
+      if (list(act[key]).length) lines.push(`- **${label}:** ${list(act[key]).map(text).join(', ')}`);
+    }
+    const own = decisions.of(act.id);
+    lines.push(...own.flatMap((d) => decide(act, d)), ...rules.of(act.id).map(rule), ...checks.of(act.id).map(check), ...exceptions.of(act.id).map(exception));
+    if (plain(act.postconditions)) lines.push(`- **Done when:** ${sentence(act.postconditions)}`);
+    if (!own.length && act.next_activity) lines.push(`- **Then:** ${leadsTo(act)}.`);
+  }
+  const whole = [...rules.rest.map(rule), ...checks.rest.map(check), ...exceptions.rest.map(exception)];
+  if (whole.length) lines.push('', '## For the whole process', '', ...whole);
+  if (decisions.rest.length) lines.push('', '## Decisions without a step', '', ...decisions.rest.flatMap((d) => decide(null, d)));
+  const open = list(pns.open_questions).filter((q) => plain(q?.resolved).toLowerCase() !== 'true');
+  if (open.length) {
+    lines.push('', '## Not settled yet', '', `Ask ${owner} before relying on a step that one of these touches.`, '',
+      ...open.map((q) => `- ${sentence(typeof q === 'object' ? q?.question || q?.description || q?.id : q)}`));
+    warnings.push(`${open.length} open question(s) are listed in the skill`);
+  }
+  lines.push('', '## Where this comes from', '',
+    'This skill was written from `references/process-record.yaml`. When the process changes, compare that file with the new record and write the skill again. Don\'t edit the steps here.');
+
+  // Stories were told for a purpose their teller agreed to. An agent's instructions are not that purpose.
+  const { step_stories: stories, ...rest } = pns;
+  if (list(stories).length) warnings.push(`${list(stories).length} step stories are left out of the skill and its copy of the record`);
+  return { valid: true, errors: [], warnings: [...new Set(warnings)], name: skillName, skill: `${lines.join('\n')}\n`, record: toYaml(rest) };
+}
+
+// ─── CLI entrypoint ──────────────────────────────────────────────────────────
+if (process.argv[1]?.endsWith('generate-agent-skill.mjs')) {
+  const args = process.argv.slice(2);
+  const usage = () => {
+    console.error('Usage: node generate-agent-skill.mjs <pns.yaml> --out <folder> [--name skill-name] [--draft]');
+    process.exit(1);
+  };
+  const options = {};
+  let filePath;
+  while (args.length) {
+    const arg = args.shift();
+    if (arg === '--draft') options.draft = true;
+    else if (arg === '--out' || arg === '--name') {
+      const value = args.shift();
+      if (!value || value.startsWith('--')) usage();
+      options[arg.slice(2)] = value;
+    } else if (arg.startsWith('--') || filePath) usage();
+    else filePath = arg;
+  }
+  if (!filePath || !options.out) usage();
+  let pns;
+  try {
+    pns = await loadDocument(filePath);
+  } catch (error) {
+    console.error(`Cannot read ${filePath}: ${error.message}`);
+    process.exit(2);
+  }
+  const result = generateAgentSkill(pns, options);
+  for (const e of result.errors) console.error('ERROR:', e);
+  if (!result.valid) process.exit(1);
+  const fs = await import('node:fs');
+  const { join } = await import('node:path');
+  const folder = join(options.out, result.name);
+  if (fs.existsSync(folder) && fs.readdirSync(folder).length) {
+    console.error(`ERROR: ${folder} already has files in it. Choose another --out or --name, so that nothing is overwritten`);
+    process.exit(1);
+  }
+  fs.mkdirSync(join(folder, 'references'), { recursive: true });
+  fs.writeFileSync(join(folder, 'SKILL.md'), result.skill);
+  fs.writeFileSync(join(folder, 'references', 'process-record.yaml'), result.record);
+  for (const w of result.warnings) console.warn('WARN:', w);
+  console.log(`Wrote ${folder}. Read it before you install it: an agent will act on every line.`);
+}
