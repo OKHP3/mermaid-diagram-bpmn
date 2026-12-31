@@ -32,7 +32,7 @@ const SECTION_TABS = [
   { id: "pns",       label: "PNS Schema" },
 ];
 
-const SUITE_README = `# BP-SKILL v0.3 · Business Process Agent Skill Suite\n\nAn open-standard domain extension to agentskills.io\nBuilt by OverKill Hill P³™ · overkillhill.com\nSource: github.com/OKHP3/mermaid-diagram-bpmn\nLicensed MIT (code) / CC-BY-4.0 (documentation)\n\n## What is BP-SKILL?\n\n15 portable SKILL.md agent skills covering the full business process documentation lifecycle.\nAligned to BABOK v3, BPM CBOK v4.0, APQC PCF v7.4, BPMN 2.0.2, DMN 1.4, and ISO 9001:2015.\n\n## Installation\n\nKeep each skill folder intact, including its references/ worksheets. For the five intake packages with scripts, download the Guided intake handoff.\nSee agentskills.io for platform-specific paths.\n`;
+const SUITE_README = `# BP-SKILL v0.3 · Business Process Agent Skill Suite\n\nAn independent suite in the open Agent Skills format (agentskills.io)\nBuilt by OverKill Hill P³™ · overkillhill.com\nSource: github.com/OKHP3/mermaid-diagram-bpmn\nLicensed MIT (code) / CC-BY-4.0 (documentation)\n\n## What is BP-SKILL?\n\n15 portable SKILL.md agent skills covering the full business process documentation lifecycle.\nAligned to BABOK v3, BPM CBOK v4.0, APQC PCF v7.4, BPMN 2.0.2, DMN 1.4, and ISO 9001:2015.\n\n## Installation\n\nKeep each skill folder intact, including its references/ worksheets. For the five intake packages with scripts, download the Guided intake handoff.\nSee agentskills.io for platform-specific paths.\n`;
 
 function buildSuiteEntries() {
   const base = import.meta.env.BASE_URL;
@@ -275,7 +275,12 @@ export default function AgentSkills() {
       <section id="browser" className="border-t border-border">
         <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-14">
           <p className="forge-eyebrow mb-3">Skill Browser</p>
-          <h2 className="text-xl font-bold text-foreground mb-6">All 15 Skills</h2>
+          <h2 className="text-xl font-bold text-foreground mb-2">All 15 Skills</h2>
+          <p className="text-sm text-muted-foreground leading-relaxed mb-6">
+            These 15 form the pipeline. The{" "}
+            <ExternalLinkAnchor href="https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/skills" className="text-primary underline underline-offset-2">skills folder on GitHub</ExternalLinkAnchor>{" "}
+            also holds five supplemental packages that are not part of it.
+          </p>
 
           {/* Filters */}
           <div className="flex flex-col sm:flex-row gap-3 mb-6">
@@ -329,7 +334,7 @@ export default function AgentSkills() {
                 aria-label="Search skills"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-8 pr-8 py-1.5 rounded-full border border-border bg-card text-xs text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/40"
+                className="w-full pl-8 pr-8 py-1.5 rounded-full border border-muted-foreground bg-card text-xs text-foreground placeholder:text-muted-foreground"
               />
               {search && (
                 <button

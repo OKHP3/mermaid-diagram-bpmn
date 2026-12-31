@@ -83,7 +83,7 @@ const EVIDENCE_TIERS = [
     id: 'accessibility',
     claim: 'WCAG 2.2 AA accessibility gate',
     evidence:
-      'Automated rules (axe-core) found nothing on 19 pages in both themes, and no page scrolls sideways at 360 px, on December 23, 2026. Nobody has tested it with a screen reader',
+      'In Chromium on December 31, 2026, automated rules (axe-core) found nothing on 21 page views in both themes, no page scrolled sideways at 320 px, and the Tab key reached every control on 8 page views with a clear focus mark. Nobody has tested it with a screen reader',
     tier: 'provisional',
   },
   {

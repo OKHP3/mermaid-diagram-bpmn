@@ -17,6 +17,9 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ### Fixed
 
+- **Keyboard focus is easy to see on every page.** Links and buttons used the browser's own mark, and the source editor
+  showed none. All now share one outline with at least 3:1 contrast. Text fields and menus got a darker border, and
+  template file names wrap where they used to be cut off. A browser test tabs through eight page views in both themes.
 - **The repair script leaves front matter and `%%{init}%%` blocks alone.** A line there such as `Wait... for review` was
   rewritten as a flow. It now changes only lines that it reports as a problem, which also covers `accDescr { }`.
 - **Pool and lane outlines are easy to see in every Mermaid theme.** They took `clusterBorder`, which many themes keep

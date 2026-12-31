@@ -68,17 +68,17 @@ This entry describes the source. It is not a new maturity review, and the table 
 
 **Approve with limits:** the technical prototype and static distribution experience are supported within the documented descriptive subset. Mature, adoption-ready positioning is **not supported**. See the dated [claim and evidence ledger](maturity-evidence-baseline-2026-08-22.md#claim-and-evidence-ledger) for the fresh results, analytical review, blockers, and public checks.
 
-Status vocabulary for this baseline: **supported**, **provisional**, **disputed**, and **blocked**. The older sections below use their original terminology and dates; they are historical evidence, not silently refreshed results.
+Status vocabulary for this baseline: **supported**, **provisional**, **disputed**, and **blocked**. The older sections below use their original terminology and dates; they are historical evidence, not silently refreshed results. Two rows below were rechecked later and carry their own date.
 
 | Capability area | Current status | Evidence tier / boundary |
 |---|---|---|
 | DSL pipeline | supported | 839/839 application tests on 2026-08-22 |
 | Mermaid integration and published plugin | supported | real Mermaid integration, packed smoke 12/12, npm 0.1.1 HTTP 200 |
 | BP-SKILL suite | supported | 196/196 tests, 235/235 validation checks, 14/14 eval fixtures |
-| Public UX and accessibility | provisional | automated gates pass; first-time outcome, contrast, touch, and complete keyboard behavior remain unproven |
+| Public UX and accessibility | provisional | Rechecked 2026-12-31 in Chromium: axe rules, 320 px reflow, Tab order, focus marks, field outlines and text spacing pass. Screen reader use, real touch devices and first-time outcomes remain unproven |
 | Release reproducibility | supported | frozen install, generated, content, version, manifest, build, and bundle checks pass |
 | Performance | supported | 72.74 kB initial gzip against 150 kB ceiling; plugin gzip below 6 kB per format |
-| Browser interaction portability | blocked | 49/57 Chromium E2E passed; 8 worked-example node-navigation tests timed out |
+| Browser interaction portability | supported on Linux | Rechecked 2026-12-31: Chromium, Firefox and WebKit pass in [CI on main](https://github.com/OKHP3/mermaid-diagram-bpmn/actions/runs/52904513034). On 2026-08-22 it was blocked, with 49/57 in Chromium. Windows and macOS are untested |
 | CDN/live-editor adoption path | provisional | native ESM CDN proof supported for Mermaid 11.4.1 + plugin 0.1.1; live-editor integration and legacy script tags remain out of contract |
 | Safety and portability release gate | provisional | automated report covers dependency, license, source/SVG safety, accessibility, browser scope, and reproducibility; Mermaid 11.4.1 advisories and unknown license metadata remain release blockers |
 | Upstream/community readiness | blocked | readiness memo (2026-08-24) recommends no-go for a Mermaid core PR: issue #7699 is externally controlled, no maintainer reply is recorded, and safety/portability release conditions remain unresolved |

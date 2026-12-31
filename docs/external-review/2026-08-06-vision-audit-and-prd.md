@@ -1,5 +1,7 @@
 # BPMN for Mermaid — Vision Audit, Gap Analysis, and Build PRD
 
+> **Followed up on December 31, 2026.** Most of what this review found is fixed. See the [status of every finding](2026-12-31-evaluation-follow-up.md). The text below is unchanged and describes August 6.
+
 Prepared as a second opinion for Jamie Hill / OverKill Hill P³. Evidence base: full read of `AGENTS.md`, `replit.md`, `README.md`, and every planning/retrospective/debt doc in `docs/` and `app/docs/` (17 files, ~375KB); a factual code inventory of `app/src` (routes, lib modules, data layer, test files, dependency grep); and a live walkthrough of the deployed app at `okhp3.github.io/mermaid-diagram-bpmn` (Home, Playground, Agent Skills). Repo: `OKHP3/mermaid-diagram-bpmn`, mirrored locally at `/Volumes/OKH-Local/04_GitHub_Mirrors/mermaid-diagram-bpmn`. Snapshot date: 2026-08-06, baseline docs dated through 2026-08-05.
 
 One framing note before the audit: this was never "a custom SPA." Your own docs say so — `README.md` calls it three assets (a DSL, a playground app, a 15-skill agent suite), and `docs/bp-skill-overview.md` warns visitors "often assume bpmn-beta is the product. It is one output of one skill." The app is already built, and mostly intended, as a distribution hub for two linked products under one shell. That's the right read of your brief. The question isn't whether the vision matches "hub" — it does — it's whether the hub actually distributes anything yet.

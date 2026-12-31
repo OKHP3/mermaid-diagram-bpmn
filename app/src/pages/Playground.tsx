@@ -970,7 +970,7 @@ export default function Playground({ processSession }: { processSession?: { sour
                           setActiveLintWarningLine(w.line!);
                           goTo(w);
                         }}
-                        className="shrink-0 rounded px-1 py-0.5 font-mono text-[10px] font-semibold text-amber-800 underline decoration-amber-500/70 underline-offset-2 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 dark:text-amber-300 dark:hover:bg-amber-900/40"
+                        className="shrink-0 rounded px-1 py-0.5 font-mono text-[10px] font-semibold text-amber-800 underline decoration-amber-500/70 underline-offset-2 hover:bg-amber-100 dark:text-amber-300 dark:hover:bg-amber-900/40"
                         aria-label={`Go to line ${w.line} for ${w.code}`}
                         data-testid={`button-lint-warning-line-${w.code}-${w.nodeId ?? i}`}
                       >
@@ -1034,7 +1034,7 @@ export default function Playground({ processSession }: { processSession?: { sour
             <textarea
               id="workbench-source"
               ref={sourceEditorRef}
-              className="absolute inset-0 w-full h-full p-4 text-sm resize-none focus-visible:outline-none leading-relaxed code-area bg-transparent"
+              className="absolute inset-0 w-full h-full p-4 text-sm resize-none forge-focus-inset leading-relaxed code-area bg-transparent"
               value={source}
               onChange={e => handleSourceChange(e.target.value)}
               onScroll={e => setEditorScrollTop(e.currentTarget.scrollTop)}
@@ -1160,7 +1160,7 @@ export default function Playground({ processSession }: { processSession?: { sour
             role="application"
             aria-label="Diagram canvas. Keyboard controls: arrow keys pan, plus or minus zoom, and 0 resets the view. Scroll to zoom; drag or touch to pan."
             onKeyDown={handleCanvasKeyDown}
-            className="flex-1 diagram-grid overflow-hidden relative select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-inset"
+            className="flex-1 diagram-grid overflow-hidden relative select-none forge-focus-inset"
             style={{ cursor: isDragging ? "grabbing" : "grab" }}
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
