@@ -36,6 +36,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   made one. Sessions saved earlier still open.
 - **The employee offboarding example shows IT waiting for the leaver to be confirmed**, and its two pools exchange
   messages that match the text.
+- **The publication bundle sees every rejected approval.** An approval written on one line was missed, and a note that
+  only mentioned a rejection stopped the bundle. An approvals file that can't be read now stops it too.
 - **Skill scripts:** the diagram normalizer indents `call` blocks, and the SOP and story page leave out open questions
   that are marked as resolved.
 - **The Skills page describes the real files.** Its list of process record sections, and the fields it named for the nine
