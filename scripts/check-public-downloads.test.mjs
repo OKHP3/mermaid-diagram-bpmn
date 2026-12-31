@@ -52,6 +52,12 @@ test("reads claims that a version is on npm", () => {
   const versions = (text) => versionsSaidToBeOnNpm(text).map(({ version }) => version);
   assert.deepEqual(versions("Version 0.2.0 is on\nnpm. From npm: 9.9.9. Get v0.3.0 from npm."), ["0.2.0", "0.3.0"]);
   assert.deepEqual(versions("0.5.0 is not on npm. Wait until 0.5.0, once it is on npm. 1.0.0 and 0.4.0 are on npm"), ["0.4.0"]);
+  assert.deepEqual(versions(`\`${PACKAGE_NAME}@0.5.0\` is on npm. The plugin **0.6.0** is on npm.`), ["0.5.0", "0.6.0"]);
+  for (const word of ["Until", "Once", "After", "When", "If", "Do not merge before"]) {
+    assert.deepEqual(versions(`${word} 0.5.0 is on npm, use the tarball`), [], word);
+    assert.deepEqual(versions(`${word} version 0.5.0 is on npm, use the tarball`), [], word);
+  }
+  assert.deepEqual(versions("0.5.0 isn't on npm yet. 0.6.0 will be on npm. Mermaid 13.1.0 is on npm"), []);
 });
 
 test("the version to be released is checked only as a release", () => {

@@ -110,10 +110,12 @@ export function namedPackages(text) {
 
 /** The versions of the plugin that text says are on npm, such as "0.4.0 is on npm", but not "0.5.0 is not on npm". */
 export function versionsSaidToBeOnNpm(text) {
-  const claim = /(?<![\w.@-])v?(\d+\.\d+\.\d+)(?![\w-])((?:(?!\d+\.\d+\.\d+)[\s\S]){0,40}?)\b(?:on|from)\s+npm\b/g;
+  const claim = /((?:[\w'’]+\s+){0,2}[`*]*)(?<![\w.-])(?:@okhp3\/mermaid-diagram-bpmn@)?v?(\d+\.\d+\.\d+)(?![\w-])((?:(?!\d+\.\d+\.\d+)[\s\S]){0,40}?)\b(?:on|from)\s+npm\b/gi;
   return [...text.matchAll(claim)]
-    .filter(([, , between]) => !/\b(not|until|before|once|after|when)\b/i.test(between))
-    .map(([, version]) => ({ name: PACKAGE_NAME, version }));
+    // Not yet true, or about Mermaid's own version.
+    .filter(([, before, , between]) => !/\b(until|before|once|after|when|if)\b|\bmermaid\s+[`*]*$/i.test(before)
+      && !/\b(not|until|before|once|after|when|if|never|will)\b|n['’]t\b/i.test(between))
+    .map(([, , version]) => ({ name: PACKAGE_NAME, version }));
 }
 
 const LINKED_PAGES = ["README.md", PACKAGE_README, "docs/agent-skills-install.md", "app/public/llms.txt",
