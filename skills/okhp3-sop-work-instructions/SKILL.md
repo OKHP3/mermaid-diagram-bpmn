@@ -6,7 +6,7 @@ compatibility: "Drafting and reviewing the SOP needs no special runtime. scripts
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.5.0"
+  version: "0.6.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "SOPs and role-specific work instructions derived from a validated process narrative."
@@ -71,7 +71,7 @@ An SOP follows the workflow, L3: who does which step, and what happens at each d
 ### 2. Purpose and Scope
 
 One paragraph each:
-- **Purpose**: what this SOP achieves and why it exists (from `babok_core_concepts.need`, or `process_box.criteria` when there is none)
+- **Purpose**: what this SOP achieves and why it exists (from `babok_core_concepts.need`, or `process_box.trigger` when there is none)
 - **Scope**: the trigger, inputs, outputs and criteria as `pns.process_box` records them. The script does not read scope-statement.md; add exclusions from it by hand
 
 ### 3. Definitions
@@ -85,7 +85,7 @@ RACI summary table: one row per activity, columns R/A/C/I. Derived from `pns.rol
 ### 5. Procedure Steps
 
 Sequential numbered steps derived from `pns.activity_sequence.activities[]`. Each step:
-- **Step number** and **title** (from `activity.description`)
+- **Step number** and **title** (from `activity.description`), then the **step ID**, which stays the same when a step is added
 - **Actor** (from `activity.actor_role_id`)
 - **Input**: what the actor needs before starting
 - **Output**: what the actor produces
@@ -93,7 +93,7 @@ Sequential numbered steps derived from `pns.activity_sequence.activities[]`. Eac
 - **Decision** (if the activity has a `decision_points[]` entry): the question, each outcome and the step it leads to, or that the procedure ends
 - **Only when**: only on a step that the PNS order makes depend on particular outcomes. A step where branches meet again has none
 - **After this step**: when the activity has `next_activity`
-- **Exception note** (if an exception path names the activity)
+- **Exception note** (if an exception path names the activity): when it applies and what to do
 
 ### 6. Exception Handling
 
@@ -117,11 +117,24 @@ Table of document changes. From `pns.revision_history[]`.
 
 ## Work Instructions (Role-Specific)
 
-When work-instructions.md is requested, pass `--work-instructions work-instructions.md`. It has one section per role:
+When work-instructions.md is requested, pass `--work-instructions work-instructions.md`. It opens with its parent procedure, as a link to `sop.md`, and the process ID. Then it has one section per role:
 - Header: role name, activities they own
-- Numbered steps scoped to that role only
+- Numbered steps scoped to that role only, with their inputs, outputs, systems and business rules
 - Decision points where their judgement is required
 - Exception paths they own
+
+Each step names the step of the procedure that it details, such as `act-003`, and the SOP carries the same step ID. Keep those lines when you edit the file. They let a reader go from an instruction to its step in the SOP, and show which instructions to review when the procedure changes.
+
+The script never replaces a work instructions file that differs from what it would write. It still writes the SOP, and exits with an error. When the PNS changes, generate to a new file name and bring the added steps over.
+
+The generated file is a start. It holds what the PNS holds, which is L3. Ask each role how they do their steps, and write the single actions under the step. List what nobody could tell you as an open question.
+
+After generating or editing, run `node scripts/check-work-instructions.mjs work-instructions.md pns.yaml`. It fails when:
+- the link to the SOP, the process ID or a step's link is missing or wrong
+- a step's number is not its place in the PNS any more
+- a role is in the file without all the steps it performs, or a step stands under a role that does not perform it
+
+A file for one role is fine: the steps of the other roles give a warning. Leave the level 2 headings to the role names, and use level 4 for parts of a step.
 
 ---
 
@@ -165,6 +178,8 @@ Read the result before anybody installs it. An agent acts on every line, includi
 
 ## Generation Workflow
 
+Run the scripts from the folder that holds the process files, and give the full path to this skill's `scripts/` folder. The commands here shorten that path.
+
 `node scripts/generate-sop.mjs pns.yaml --work-instructions work-instructions.md > sop.md` reads the PNS and:
 1. Extracts header metadata from PNS frontmatter
 2. Generates Purpose from `babok_core_concepts.need` + `process_box.trigger`
@@ -204,6 +219,7 @@ Load on demand:
 ## Scripts
 
 - `scripts/generate-sop.mjs`: generates sop.md and work-instructions.md from PNS YAML
+- `scripts/check-work-instructions.mjs`: checks that work-instructions.md leads back to the SOP and the PNS
 - `scripts/generate-story-page.mjs`: generates process-story.md from PNS YAML
 - `scripts/generate-agent-skill.mjs`: generates an agent skill folder from PNS YAML. `flow-words.mjs` says where each path leads, and `validate-pns.mjs` checks the record
 
@@ -226,6 +242,8 @@ Version 0.4.0 adds the story page (`generate-story-page.mjs`). `tests/story-page
 Version 0.4.1 says which level of detail an SOP and work instructions describe. The scripts are unchanged. Classified patch per the versioning table.
 
 Version 0.5.0 adds the agent skill (`generate-agent-skill.mjs`). `tests/agent-skill.test.mjs` checks it. In two informal rounds, fresh agents answered questions from two generated example skills, and what misled them was fixed. That is not a benchmark, and no real process has been tried. The other documents do not change. Classified minor per the versioning table.
+
+Version 0.6.0 links work instructions to their parent SOP, the process ID and the step they detail, and adds `check-work-instructions.mjs`. `tests/work-instructions.test.mjs` checks both. Work instructions also carry the inputs, outputs, systems and business rules of each step. The SOP shows each step's ID, says what to do in an exception at the step itself, and leaves out questions marked `resolved: true`. Documents made by an earlier version fail the check until both are generated again. Two lines on ISO 9001 §7.5 in the reference file are now in our own words. Classified minor per the versioning table.
 
 ---
 

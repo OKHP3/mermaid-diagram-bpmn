@@ -78,44 +78,69 @@ The validator checks, for each skill:
 8. Scripts don't import React or use the DOM, and the skill's validator passes on its first canonical example
 9. No employer name appears, and no overclaim appears outside a denial
 
-It also checks the frontmatter of the nine files in `context/`. It doesn't check for copyrighted standards text, so check that by eye.
+It also checks the frontmatter of the nine files in `context/`. Copyrighted standards text has [its own check](#standards-licensing-constraint).
 
 Run `pnpm run skill:validate` from the repository root before submitting a PR. CI runs it on every push.
 
 ---
 
-## How to write eval fixtures
+## How to write tests and eval fixtures
 
-Every new skill and every substantive change to an existing skill requires eval fixtures. Evals live in `evals/` with the directory name matching the skill ID.
+Two kinds of check cover a skill. They answer different questions.
 
-**Required fixture types:**
+| | Skill tests | Eval suites |
+|---|---|---|
+| Where | `skills/<skill-id>/tests/*.test.mjs` | `evals/<category>/` |
+| Question | Does this package work as its `SKILL.md` says? | Does a validator accept good records and refuse poor ones? |
+| Organized by | Skill | Quality rule, such as control coverage |
+| Run | `pnpm run skill:test` | `pnpm run eval:run` |
+| Needed for | Every new skill, and every change to a script | A new or changed quality rule |
 
-`pass/` — One or more input scenarios where the skill should produce high-quality output. Each fixture is a Markdown file with a YAML frontmatter block declaring the expected output characteristics and quality score threshold.
+Neither one measures how well an agent writes when it uses the skill. No automated check here does. If you tried the skill on a real task, say so in the pull request, with what you gave it and what came back.
 
-`fail/` — One or more input scenarios where the skill should identify deficiencies in the input, flag them clearly, and decline to produce incomplete output silently.
+### Skill tests
 
-**Fixture format:**
+Use Node's built-in test runner. Test at least one input that should pass and one that should be refused. A new skill's test folder must also be added to `skill:test` in the root `package.json`, because the list there is written out.
 
-```yaml
----
-fixture_id: "pna-pass-001"
-skill_id: "okhp3-process-narrative-authoring"
-input_description: "Complete elicitation notes for a 5-step approval process"
-expected_quality_score_min: 85
-expected_sections_present:
-  - "process-identification"
-  - "activity-sequence"
-  - "decision-points"
-  - "stakeholder-register"
-expected_standards_cited:
-  - "ISO 9001:2015"
-  - "BABOK v3"
----
+### Eval suites
+
+Each directory in `evals/` is one category. It holds a `manifest.json`, a `rubric.md` that explains the pass and fail criteria, and the fixtures. The runner finds the directories by itself.
+
+| Category | Rule | Checked by |
+|---|---|---|
+| `discovery-quality` | V8 | `validatePir` |
+| `narrative-completeness` | V1, V6 | `validatePns` |
+| `role-consistency` | V2, V3 | `validatePns` |
+| `control-coverage` | V7 | `validatePns`, with V7 warnings counted as failures |
+| `bpmn-traceability` | Trace comments | the built-in `bpmn-trace` check |
+
+This is a complete manifest:
+
+```json
+{
+  "category": "discovery-quality",
+  "description": "PIR structural completeness and trigger/scope quality",
+  "v_rule": "V8",
+  "validator_module": "skills/okhp3-process-intake-and-scope/scripts/validate-pir.mjs",
+  "validator_fn": "validatePir",
+  "fixture_type": "yaml",
+  "weight": 20,
+  "fixtures": [
+    { "file": "good-intake-purchase-approval.yaml", "expected": "pass" },
+    { "file": "poor-intake-missing-trigger.yaml", "expected": "fail" }
+  ]
+}
 ```
 
-Follow the fixture body with the input text the agent would receive.
+- `validator_module` is a path from the repository root. `validator_fn` is a function it exports. The function takes the parsed YAML and returns `{ valid, errors, warnings }`.
+- `validator_type: "bpmn-trace"` replaces both for a `process-map` diagram in a `.mmd` file.
+- `expected` is `pass` or `fail`. A `fail` fixture succeeds when the validator refuses it.
+- `fail_on_warnings_matching` is optional. A warning that contains this text counts as a failure, for a rule that only warns.
+- `weight` is the category's share of the score, and 20 when left out.
 
-Both pass and fail fixtures are required. A new skill without both fixture types will not be merged.
+A fixture is an ordinary record or diagram, with no extra front matter. Give each category at least one `pass` and one `fail` fixture, and break one thing in each `fail` fixture, so that the failure proves the rule you meant. Use an invented process.
+
+To add a fixture, put the file beside the manifest and list it there. A file that isn't listed doesn't run. Then run `pnpm run eval:run`. CI runs it too.
 
 ---
 
@@ -127,7 +152,17 @@ BABOK (IIBA), BPM CBOK (ABPMP), and APQC PCF are paywalled, copyrighted standard
 - Do not quote, paraphrase, or reproduce standard text in any SKILL.md file or documentation
 - Do not embed process classification codes from the APQC PCF beyond the ID numbers
 
-The build-time check (`check-standards-licensing.mjs`, roadmap) will block commits that contain known fragments of copyrighted standards text.
+- Treat ISO 9001 and ISO/IEC/IEEE 29148 the same way. They are sold too
+
+`pnpm run check:standards-licensing` runs in CI and fails on three signs of copied text:
+
+| Sign | Example of what it stops |
+|---|---|
+| `quote` | A quotation of 12 words or more in a paragraph that names one of these standards |
+| `clause` | A clause cited down to its letter, which usually means its sentences were restated one by one |
+| `pcf-name` | An APQC PCF number written with the element's published name |
+
+It carries no text from any standard, so it can't compare against one. It doesn't see a paraphrase, or a copy that names no source. Read for those by eye. For quotations, it skips front matter and code blocks, and in code and YAML it reads only curly quotes. It also skips `docs/archive/`, which keeps its history.
 
 ---
 
@@ -151,8 +186,10 @@ Before submitting a pull request:
 - [ ] `pnpm --filter @workspace/mermaid-diagram-bpmn run test` passes with no regressions
 - [ ] `pnpm run typecheck` passes
 - [ ] `pnpm build` passes
-- [ ] Both pass and fail eval fixtures are present for new skills
-- [ ] No standards copyrighted text is embedded anywhere in the contribution
+- [ ] `pnpm run skill:test` passes, and a new skill's tests are listed in it
+- [ ] `pnpm run skill:plugin:check` passes. A new skill joins the plugin unless `scripts/skill-plugin/plugin.json` leaves it out
+- [ ] `pnpm run eval:run` passes, with a pass and a fail fixture for any new quality rule
+- [ ] `pnpm run check:standards-licensing` passes, and no standards text is paraphrased
 - [ ] No employer references appear anywhere in the contribution
 - [ ] `skills-registry.ts` updated if a new skill was added (the registry is the source of truth for the UI)
 - [ ] `pnpm --filter @workspace/mermaid-diagram-bpmn run skill:generate` has been run to regenerate `public/skills/`
