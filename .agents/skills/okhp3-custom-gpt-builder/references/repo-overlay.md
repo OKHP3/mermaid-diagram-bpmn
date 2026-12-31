@@ -27,7 +27,7 @@ When this skill produces artifacts in this repo, favor:
 
 ## Guardrails
 
-- Do not blend BFS/Builders FirstSource material into this repo.
+- Do not blend employer or client material into this repo.
 - Do not flatten FoundRy canon into generic AI boilerplate.
 - Treat this repo as the highest-authority manufacturing floor for reusable OKHP3 Agent Skills.
 - Preserve versioning, changelog posture, and auditability.
