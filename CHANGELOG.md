@@ -9,109 +9,21 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
-### Added
+---
 
-- **An evaluation for each of the 15 core skills.** `pnpm run eval:run` gives every skill's script a complete input and a poor
-  one, and the poor one has to be answered with the right finding.
-- **A completeness score for what the skills write.** `pnpm run score:outputs <folder>` lists what is missing in each file.
-- **`skill:validate` asks for the sections that every core skill needs**, with text in them.
-- **A benchmark for language models that write `process-map`:** ten prompts, a method and a scoring script. No model has been
-  run yet.
-- **The Architecture page shows how the 15 skills depend on each other**, and the boxes of that drawing open with the keyboard.
-- **An accessibility audit of the drawing**, repeated in CI for every example and theme, and a page for Mermaid maintainers.
+## [0.4.1] - 2026-12-31
+
+Needs Mermaid 13, like 0.4.0. In the package, a rare endless search in the layout is fixed, outlines are drawn stronger
+where a theme keeps them faint, a screen reader is no longer told that a diagram is one picture, the numbered steps are
+easier to follow, and the lazy entry writes text from the start. All 16 examples keep their layout. A few diagrams with
+messages both ways get slightly different lines. Only the first two lists, Fixed and Changed, are about the npm package. The others are about
+the process skills, the site and this repository.
 
 ### Fixed
 
 - **A message and its answer no longer hang the drawing.** When both used the same step, following the other's line lowered
   the price of a route, so in rare diagrams the search never ended. One of 6,000 random diagrams did this. About 1 in 100
   random diagrams is drawn slightly differently now.
-- **A comment after `accTitle:` or `accDescr:` is no longer read out.** `accTitle: Order to cash %% draft` now gives the name
-  "Order to cash", as `title` already did. The Workbench heading and the names of saved drafts follow the same rule.
-- **A second `process-map LR` gives a warning, as a second `process-map` does.** It stopped the drawing.
-- **The guide and four reference documents say what the code does**, such as the configuration key, the error codes and how
-  the context files are read.
-- **The numbered steps give work outside every role a heading of its own.** It read as work of the role before it. The label
-  of a link to a note, to data or to another step is written too, and so is a link between a note and data.
-- **A space before a pipe label is read**, as in `a --> |yes| b`. The skills read it, and the plugin gave an error.
-- **Screen readers are no longer told that a diagram is one picture.** With `role="img"`, a screen reader may leave out the names of
-  the elements and connectors. Every drawing in Mermaid is now a `graphics-document`, as one with links already was. If your page or
-  tests look for `role="img"`, change that.
-
-### Changed
-
-- **The BP-SKILL suite is 0.4.0.** Its downloads are now `bp-skill-suite-v0.4.zip` and `bp-skill-context-templates-v0.4.zip`.
-
-### Fixed in the process skills
-
-- **Opening and saving BPMN 2.0 files loses less, and reports the rest.**
-  - A group in a sub-process no longer takes in the sub-process and the steps beside it.
-  - Every link of a note or data to the steps of one folded sub-process is kept. Only one of them was.
-  - The description of the whole diagram becomes `accDescr`. One with HTML tags in its text, or with more than 2,000
-    characters, stays in the report.
-  - The report names a link event's second name, a data object's own name when its reference has another, and a step that
-    names the category of a group it stands outside of.
-  - An open sub-process with only empty lanes stays open, and a link event without a name gets none and pairs with
-    no other.
-  - An export names notes and data that it draws in a lane or pool the text puts them outside, inputs and outputs that
-    move out of a sub-process, and an `accTitle` that differs from the title.
-  - The report no longer lists the categories of steps in groups that were kept.
-- **The repair script no longer guesses.** `lane Credit Manager {` became a lane named "Manager", and a data link `...>`
-  could become a flow. It now quotes a name only when the word before it is used as an id elsewhere or looks
-  like `t1`, and leaves a line with a marker, a type or a second statement in it to a person. It also finds the place of
-  the header after a byte order mark.
-- **A drafted process record keeps apart what the diagram keeps apart.** Lanes with one name in two pools are two roles,
-  such as "Manager (Shop)" and "Manager (Supplier)". A trace comment that names nothing gives a warning. A
-  compensation event says what undoes the step. The type of a call and the link of an element are recorded.
-
-### Changed in the process skills
-
-- **The other process skills agree with their own scripts and examples.** The purchase approval example now runs
-  through every skill: the Director has a step, a rejected request no longer leads to an order, the example report and
-  manifest are what the scripts write, and the diagram passes their checks. Scripts no longer fill in what nobody
-  said: the change plan derived effort and risk from severity, and the controls register put process record words
-  where a COSO type belongs. `waiver: none` no longer switches off the check for uncovered activities, "Not recorded"
-  no longer earns points as an answer, a draft SOP no longer calls itself version 1.0, and BABOK section numbers match
-  the BABOK Guide.
-
-### Fixed on the site
-
-- **Shared links to the site's fixed pages answer 200 and have link previews.** GitHub Pages sent them with status 404 and
-  then led the browser to the page, so readers got there, but link previews and search engines did not. Each page now has a
-  file with its own title and description, and the check after each deployment opens them.
-- **The Workbench draws in a diagram's own colors.** It ignored `theme` and `themeVariables`, so a header from Mermaid
-  Theme Builder changed the drawing in Mermaid and nothing in the Workbench. The preview and the SVG download now use the
-  theme and its colors, from front matter or an `%%{init}%%` line, on the page color they are made for. A test compares
-  Mermaid 13's built-in themes and two Theme Builder palettes with Mermaid itself. Fonts are still read by Mermaid only.
-
-### Changed on the site
-
-- **The header, footer and background grid match Mermaid Theme Builder.** The app name is set in Alfa Slab One and warm
-  cream, the header buttons have a thin border, and the footer is near-black with a link to OverKill Hill. The grid lines
-  use the shared colors, so they are fainter. The header links stay on one line on tablets. The current page in the
-  phone menu is amber, which is easier to read than rust.
-- **Small text and links are easier to read.** The accessibility checks could not judge text on the background grid, so
-  they skipped it. They now look without the grid lines. Links inside sentences are underlined, and the layer names and
-  the current tab on the skills page have enough contrast.
-- **The shared design tokens have one source.** `app/src/styles/forge-tokens.css` is now the full copy of the token
-  block in OverKill Hill's `theme.css`. A weekly workflow brings changes in as a pull request and fails when the block is
-  missing or damaged. `app/src/index.css` keeps only the tokens this app adds, and `brand:check` rejects repeats.
-- **The site has the same colors as Mermaid Theme Builder.** Light borders are fainter, secondary text is slate gray, muted
-  surfaces are a little warmer, the background grid is 28 px instead of 32, and the fallback fonts match.
-- **Keyboard focus is easy to see on every page.** Links and buttons used the browser's own mark, and the source editor
-  showed none. All now share one outline with at least 3:1 contrast. Text fields and menus got a darker border, and
-  template file names wrap where they used to be cut off. A browser test tabs through eight page views in both themes.
-
----
-
-## [0.4.1] - 2026-12-31
-
-Needs Mermaid 13, like 0.4.0. In the package, a rare endless search in the layout is fixed, outlines are drawn stronger
-where a theme keeps them faint, the numbered steps are easier to follow, and the lazy entry writes text from the start.
-All 16 examples keep their layout. A few diagrams with messages both ways get slightly different lines. The entries
-about the process skills, the site and this repository are not in the npm package.
-
-### Fixed
-
 - **Outlines are easy to see in every Mermaid theme.** Pools and lanes took `clusterBorder`, which many themes keep faint:
   nine of the 13 themes were under 3:1 against the page. Step borders were under it in `base` and `neutral`. Now a faint
   outline gets the first color that has 3:1: its own mixed with the text color, the text color, or black or white. This
@@ -126,6 +38,15 @@ about the process skills, the site and this repository are not in the npm packag
   event would read as a start.
 - **The lazy entry writes text from the start.** `mermaid.render(id, text, { format: 'ascii' })` was refused until the page
   had drawn a process map once.
+- **A comment after `accTitle:` or `accDescr:` is no longer read out.** `accTitle: Order to cash %% draft` now gives the name
+  "Order to cash", as `title` already did. The Workbench heading and the names of saved drafts follow the same rule.
+- **A second `process-map LR` gives a warning, as a second `process-map` does.** It stopped the drawing.
+- **The numbered steps give work outside every role a heading of its own.** It read as work of the role before it. The label
+  of a link to a note, to data or to another step is written too, and so is a link between a note and data.
+- **A space before a pipe label is read**, as in `a --> |yes| b`. The skills read it, and the plugin gave an error.
+- **Screen readers are no longer told that a diagram is one picture.** With `role="img"`, a screen reader may leave out the names of
+  the elements and connectors. Every drawing in Mermaid is now a `graphics-document`, as one with links already was. If your page or
+  tests look for `role="img"`, change that.
 
 ### Changed
 
@@ -164,6 +85,25 @@ about the process skills, the site and this repository are not in the npm packag
   rewritten as a flow. It now changes only lines that it reports as a problem, which also covers `accDescr { }`.
 - **The report on a `.bpmn` file names every process name that is lost.** It stayed silent when another pool or call had
   the same words. This is in `bpmn-exchange.mjs`, in `okhp3-visual-process-modeling`.
+- **Opening and saving BPMN 2.0 files loses less, and reports the rest.**
+  - A group in a sub-process no longer takes in the sub-process and the steps beside it.
+  - Every link of a note or data to the steps of one folded sub-process is kept. Only one of them was.
+  - The description of the whole diagram becomes `accDescr`. One with HTML tags in its text, or with more than 2,000
+    characters, stays in the report.
+  - The report names a link event's second name, a data object's own name when its reference has another, and a step that
+    names the category of a group it stands outside of.
+  - An open sub-process with only empty lanes stays open, and a link event without a name gets none and pairs with
+    no other.
+  - An export names notes and data that it draws in a lane or pool the text puts them outside, inputs and outputs that
+    move out of a sub-process, and an `accTitle` that differs from the title.
+  - The report no longer lists the categories of steps in groups that were kept.
+- **The repair script no longer guesses.** `lane Credit Manager {` became a lane named "Manager", and a data link `...>`
+  could become a flow. It now quotes a name only when the word before it is used as an id elsewhere or looks
+  like `t1`, and leaves a line with a marker, a type or a second statement in it to a person. It also finds the place of
+  the header after a byte order mark.
+- **A drafted process record keeps apart what the diagram keeps apart.** Lanes with one name in two pools are two roles,
+  such as "Manager (Shop)" and "Manager (Supplier)". A trace comment that names nothing gives a warning. A
+  compensation event says what undoes the step. The type of a call and the link of an element are recorded.
 
 ### Changed in the process skills
 
@@ -174,6 +114,28 @@ about the process skills, the site and this repository are not in the npm packag
   own the process is both Responsible and Accountable, and the example process record no longer does that. The stakeholder
   script gives no strategy to an actor type it doesn't know, and warns when nobody is consulted. The reference pages and
   READMEs now describe what the scripts write.
+- **The BP-SKILL suite is 0.4.0.** Its downloads are now `bp-skill-suite-v0.4.zip` and `bp-skill-context-templates-v0.4.zip`.
+- **The other process skills agree with their own scripts and examples.** The purchase approval example now runs
+  through every skill: the Director has a step, a rejected request no longer leads to an order, the example report and
+  manifest are what the scripts write, and the diagram passes their checks. Scripts no longer fill in what nobody
+  said: the change plan derived effort and risk from severity, and the controls register put process record words
+  where a COSO type belongs. `waiver: none` no longer switches off the check for uncovered activities, "Not recorded"
+  no longer earns points as an answer, a draft SOP no longer calls itself version 1.0, and BABOK section numbers match
+  the BABOK Guide.
+
+### Added to the site
+
+- **The Architecture page shows how the 15 skills depend on each other**, and the boxes of that drawing open with the keyboard.
+
+### Fixed on the site
+
+- **Shared links to the site's fixed pages answer 200 and have link previews.** GitHub Pages sent them with status 404 and
+  then led the browser to the page, so readers got there, but link previews and search engines did not. Each page now has a
+  file with its own title and description, and the check after each deployment opens them.
+- **The Workbench draws in a diagram's own colors.** It ignored `theme` and `themeVariables`, so a header from Mermaid
+  Theme Builder changed the drawing in Mermaid and nothing in the Workbench. The preview and the SVG download now use the
+  theme and its colors, from front matter or an `%%{init}%%` line, on the page color they are made for. A test compares
+  Mermaid 13's built-in themes and two Theme Builder palettes with Mermaid itself. Fonts are still read by Mermaid only.
 
 ### Changed on the site
 
@@ -194,6 +156,21 @@ about the process skills, the site and this repository are not in the npm packag
   three walkthroughs score against the real sections and rules, and use only real lifecycle states.
 - **The site no longer loads Google Analytics.** The privacy page says that it uses no cookies and no tracking, and now that
   is true of every page.
+- **The header, footer and background grid match Mermaid Theme Builder.** The app name is set in Alfa Slab One and warm
+  cream, the header buttons have a thin border, and the footer is near-black with a link to OverKill Hill. The grid lines
+  use the shared colors, so they are fainter. The header links stay on one line on tablets. The current page in the
+  phone menu is amber, which is easier to read than rust.
+- **Small text and links are easier to read.** The accessibility checks could not judge text on the background grid, so
+  they skipped it. They now look without the grid lines. Links inside sentences are underlined, and the layer names and
+  the current tab on the skills page have enough contrast.
+- **The shared design tokens have one source.** `app/src/styles/forge-tokens.css` is now the full copy of the token
+  block in OverKill Hill's `theme.css`. A weekly workflow brings changes in as a pull request and fails when the block is
+  missing or damaged. `app/src/index.css` keeps only the tokens this app adds, and `brand:check` rejects repeats.
+- **The site has the same colors as Mermaid Theme Builder.** Light borders are fainter, secondary text is slate gray, muted
+  surfaces are a little warmer, the background grid is 28 px instead of 32, and the fallback fonts match.
+- **Keyboard focus is easy to see on every page.** Links and buttons used the browser's own mark, and the source editor
+  showed none. All now share one outline with at least 3:1 contrast. Text fields and menus got a darker border, and
+  template file names wrap where they used to be cut off. A browser test tabs through eight page views in both themes.
 
 ### Added to this repository
 
@@ -204,6 +181,18 @@ about the process skills, the site and this repository are not in the npm packag
   finished version list no longer fails, and the skill header formatter keeps `allowed-tools`.
 - **An experiment: numbered steps for Mermaid's own flowcharts, swimlanes, state and sequence diagrams**, in
   `lib/mermaid-steps`. It isn't in the npm package or on the site (DEC-040).
+- **An evaluation for each of the 15 core skills.** `pnpm run eval:run` gives every skill's script a complete input and a poor
+  one, and the poor one has to be answered with the right finding.
+- **A completeness score for what the skills write.** `pnpm run score:outputs <folder>` lists what is missing in each file.
+- **`skill:validate` asks for the sections that every core skill needs**, with text in them.
+- **A benchmark for language models that write `process-map`:** ten prompts, a method and a scoring script. No model has been
+  run yet.
+- **An accessibility audit of the drawing**, repeated in CI for every example and theme, and a page for Mermaid maintainers.
+
+### Fixed in this repository
+
+- **The guide and four reference documents say what the code does**, such as the configuration key, the error codes and how
+  the context files are read.
 
 ---
 
