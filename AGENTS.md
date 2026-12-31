@@ -248,6 +248,8 @@ pnpm run vendor:watch
 pnpm run plugin:smoke
 pnpm run session:bridge:test
 pnpm run check:roadmap-live-evidence:test
+pnpm run check:public-downloads
+pnpm run check:public-downloads:test
 node scripts/test-delegation-controller.mjs
 node --test scripts/check-release-gates.test.mjs
 ```
@@ -285,6 +287,11 @@ CI runs the offline Roadmap response-classification tests. Rate limits, server
 errors, unresolved redirects, and network failures remain `UNVERIFIED` with
 exit code 2; definitive HTTP 404/410 responses remain `UNAVAILABLE` with exit
 code 1. A live probe is separate from these mocked regression tests.
+
+`check:public-downloads` opens every file the site, the install commands and npm offer
+(PRD-06). Its list comes from the skill registry and the linked pages. A new file in
+`app/public/` outside `skills/` and `context/` must be added to `OTHER_SITE_FILES` in the
+script, or the build check in CI fails. Use `--only site,github` until a new version is on npm.
 
 `scripts/session-bridge.mjs` uses Node 24+ and no dependencies to prepare one
 Notion snapshot from a complete connector fetch result, or record a reported

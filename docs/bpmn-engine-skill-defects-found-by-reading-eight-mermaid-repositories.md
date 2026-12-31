@@ -146,8 +146,8 @@ The app's validator and the skill's validator both pass it. The numbered steps s
 
 ### Finding 2: pool and lane outlines are too faint
 
-**Fixed after 0.4.0** for pools and lanes, with the theme table proposed below. The table shows the ratios before the
-fix. Step borders are unchanged.
+**Fixed after 0.4.0**, step borders included, with the theme table proposed below. The table shows the ratios before
+the fix.
 
 These ratios were measured in Chromium on plugin output from Mermaid 13.0.0. [WCAG 2.2 success criterion 1.4.11](https://www.w3.org/TR/WCAG22/#non-text-contrast) asks for 3:1 on graphics needed to understand content, and [this project's own comment](../app/src/lib/bpmn-styles.ts#L61-L62) applies it to outlines.
 
@@ -231,7 +231,7 @@ The First Diagram handoff export says no analytics are involved. The same app ca
 | Warn on a second default flow and report it on export | unknown | proposed | none | A test with two defaults gets one warning and one export note |
 | Leave `accDescr` text alone in repair, and indent `call` blocks in normalize | unknown | proposed | none | The two samples above come out right |
 | Choose a frame color that reaches 3:1 | unknown | proposed | a design decision | Every row of the table passes |
-| Correct the decision, stakeholder and RACI skills | unknown | proposed | none | The examples follow their own rules |
+| Correct the decision, stakeholder and RACI skills | unknown | done | none | The examples follow their own rules |
 
 ## Reusable methods and assets
 

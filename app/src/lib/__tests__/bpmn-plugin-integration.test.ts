@@ -274,8 +274,8 @@ describe('Mermaid external host theme variables', () => {
     expect(defaults.svg.toLowerCase()).not.toContain(customColor);
   });
 
-  describe('pool and lane outlines', () => {
-    const LANE = 'process-map\npool p "Shop" {\n  lane a "Sales" {\n    task t "Check"\n  }\n}';
+  describe('outlines', () => {
+    const LANE = 'process-map\npool p "Shop" {\n  lane a "Sales" {\n    task t "Check"\n    end e "Done"\n  }\n}\nt --> e';
     const luminance = (hex: string) => {
       const [r, g, b] = [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255)
         .map(value => (value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
@@ -296,16 +296,17 @@ describe('Mermaid external host theme variables', () => {
       } }]);
       const { svg } = await host.render('outlines', LANE, { config });
       const root = new DOMParser().parseFromString(svg, 'image/svg+xml');
-      const strokes = ['.bpmn-pool', '.bpmn-pool-header', '.bpmn-lane'].map(shape => root.querySelector(shape)!.getAttribute('stroke')!);
-      return { page, strokes };
+      const strokesOf = (shapes: string[]) => shapes.map(shape => root.querySelector(shape)!.getAttribute('stroke')!);
+      const [frames, steps] = [strokesOf(['.bpmn-pool', '.bpmn-pool-header', '.bpmn-lane']), strokesOf(['.bpmn-task', '.bpmn-event-end'])];
+      return { page, frames, steps };
     };
 
     it.each(['default', 'dark', 'redux', 'redux-color', 'redux-dark', 'redux-dark-color', 'classic', 'classic-dark',
-      'forest', 'neutral', 'base', 'neo', 'neo-dark'] as const)('have the contrast of text in the theme %s', async theme => {
-      const { page, strokes } = await outlines({ theme });
-      for (const stroke of strokes) {
+      'forest', 'neutral', 'base', 'neo', 'neo-dark'] as const)('are easy to see (3:1) in the theme %s', async theme => {
+      const { page, frames, steps } = await outlines({ theme });
+      for (const stroke of [...frames, ...steps]) {
         expect(stroke).toMatch(/^#[\da-f]{6}$/i);
-        expect(contrast(stroke, page), `${stroke} on ${page}`).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(stroke, page), `${stroke} on ${page}`).toBeGreaterThanOrEqual(3);
       }
     });
 
@@ -313,15 +314,27 @@ describe('Mermaid external host theme variables', () => {
     it.each([
       ['a light palette', { background: '#f0f9ff', tertiaryColor: '#e0f2fe' }],
       ['a dark palette', { background: '#111827', tertiaryColor: '#374151', primaryTextColor: '#f9fafb', textColor: '#f9fafb' }],
-    ])('have the contrast of text in %s on the base theme', async (_name, themeVariables) => {
-      const { page, strokes } = await outlines({ theme: 'base', themeVariables });
-      for (const stroke of strokes) expect(contrast(stroke, page), `${stroke} on ${page}`).toBeGreaterThanOrEqual(4.5);
+    ])('are easy to see in %s on the base theme', async (_name, themeVariables) => {
+      const { page, frames, steps } = await outlines({ theme: 'base', themeVariables });
+      for (const stroke of [...frames, ...steps]) expect(contrast(stroke, page), `${stroke} on ${page}`).toBeGreaterThanOrEqual(3);
     });
 
-    it('keep a color that is easy to see, and one that the author chose', async () => {
-      expect((await outlines({ theme: 'neutral' })).strokes).toEqual(['#707070', '#707070', '#707070']);
-      const chosen = await outlines({ theme: 'default', themeVariables: { clusterBorder: '#dddddd' } });
-      expect(chosen.strokes).toEqual(['#dddddd', '#dddddd', '#dddddd']);
+    it('keep a color that is easy to see', async () => {
+      expect((await outlines({ theme: 'neutral' })).frames).toEqual(['#707070', '#707070', '#707070']);
+      expect((await outlines({ theme: 'default' })).steps).toEqual(['#6a6fdc', '#6a6fdc']);
+      expect((await outlines({ theme: 'classic' })).steps).toEqual(['#9370db', '#9370db']);
+      // A border of 3.8:1, which is under the 4.5:1 that the theme rules ask for.
+      const coral = await outlines({ theme: 'base', themeVariables: { background: '#fff7f1', tertiaryBorderColor: '#d94f63' } });
+      expect(coral.frames).toEqual(['#d94f63', '#d94f63', '#d94f63']);
+    });
+
+    it('keep a color that the author chose, for all diagrams or for this one', async () => {
+      const shared = await outlines({ theme: 'default', themeVariables: { clusterBorder: '#dddddd', nodeBorder: '#eeeeee' } });
+      expect([shared.frames[0], shared.steps[0]]).toEqual(['#dddddd', '#eeeeee']);
+      const own = await outlines({ theme: 'default', themeVariables: { poolBorder: '#112233', stepBorder: '#223344' } });
+      expect([own.frames[0], own.steps[0]]).toEqual(['#112233', '#223344']);
+      // The theme's own color is easy to see here, and still gives way.
+      expect((await outlines({ theme: 'dark', themeVariables: { poolBorder: '#aabbcc' } })).frames[0]).toBe('#aabbcc');
     });
   });
 });

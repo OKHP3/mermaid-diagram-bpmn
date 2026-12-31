@@ -50,6 +50,7 @@ matrix:
     consulted: []
     informed: [role-requester]
 
+# The delegation rules and absence cover came from the user. A PNS does not hold them.
 governance_extensions:
   - role_id: role-finance-manager
     escalation_path: role-director

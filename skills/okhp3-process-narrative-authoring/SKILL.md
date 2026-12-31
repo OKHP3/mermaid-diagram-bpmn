@@ -6,7 +6,7 @@ compatibility: "Drafting and reviewing the narrative needs no special runtime. s
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.5.0"
+  version: "0.5.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Authoring a Process Narrative Specification from a completed intake and stakeholder register."
@@ -235,6 +235,8 @@ Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spelli
 Version 0.4.0 adds the optional `step_stories` section and an optional `activity_id` on an exception path. validate-pns.mjs checks both. A record without them gives the same result as before. Classified minor per the versioning table.
 
 Version 0.5.0 adds the optional `part_of` on an activity, the larger step it belongs to. validate-pns.mjs checks it. A record without it gives the same result as before. Classified minor per the versioning table.
+
+Version 0.5.1 corrects the example PNS, in which the Requester was both Responsible and Accountable for the first step but did not own the process. Classified patch per the versioning table.
 
 ---
 

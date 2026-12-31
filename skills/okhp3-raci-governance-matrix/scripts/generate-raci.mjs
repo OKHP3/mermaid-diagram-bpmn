@@ -34,6 +34,11 @@ export function generateRaci(input) {
   if (roles.length === 0) warnings.push('roles_and_raci.roles is empty');
   if (matrix.length === 0) warnings.push('roles_and_raci.raci_matrix is empty');
 
+  // The owner is written as a role id or as the role's name.
+  const owner = String(pns.process_owner ?? '').trim();
+  const ownerIds = roles.filter((r) => owner && [r.role_id, r.role_name].includes(owner)).map((r) => r.role_id);
+  const both = [];
+
   const raciMap = new Map(matrix.map((r) => [r.activity_id, r]));
 
   const matrixRows = [];
@@ -55,6 +60,8 @@ export function generateRaci(input) {
       if (!roles.some((r) => r.role_id === id)) errors.push(`Activity "${act.id}" names unknown role "${id}"`);
     }
 
+    if (accountable && responsible.includes(accountable) && !ownerIds.includes(accountable)) both.push({ id: act.id, role: accountable });
+
     matrixRows.push({
       activity_id: act.id,
       description: act.description || '',
@@ -63,6 +70,12 @@ export function generateRaci(input) {
       C: consulted,
       I: informed,
     });
+  }
+
+  if (both.length && !ownerIds.length) {
+    warnings.push(`${owner ? `process_owner "${owner}" is not in roles_and_raci.roles` : 'process_owner is not recorded'}, so check by hand who may be both Responsible and Accountable: ${both.map((b) => b.id).join(', ')}`);
+  } else {
+    for (const b of both) warnings.push(`Activity "${b.id}": "${b.role}" is both Responsible and Accountable but is not the process owner`);
   }
 
   const raci = {

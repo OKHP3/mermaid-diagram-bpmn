@@ -141,6 +141,15 @@ test('repair leaves the sentences of an accessible description alone', async () 
   assert.equal(repairs_applied.length, 1);
 });
 
+test('repair leaves front matter and directives that span lines alone', async () => {
+  const { repairBpmnBeta } = await import('../scripts/repair-bpmn-beta.mjs');
+  const head = '---\ntitle: Refunds\nWait... for review\nevent:timer note\n---\n%%{init: {\nWait... x\n}}%%\n';
+  for (const header of ['process-map\n', '']) {
+    const { repaired } = repairBpmnBeta(head + header + 'start s\ntask a "A"\nend e\ns -.-> a\na ... e');
+    assert.equal(repaired, head + 'process-map\nstart s\ntask a "A"\nend e\ns ~~> a\na --- e');
+  }
+});
+
 test('validator warns about two default paths, and about a choice closed by a parallel join', async () => {
   const { validateBpmnBeta } = await import('../scripts/validate-bpmn-beta.mjs');
   const check = (split, ...flows) => validateBpmnBeta(['process-map', 'start s', split + ' g "Paid?"', 'task a "A"', 'task b "B"', 'and j "Both"', 'end e "E"', 's --> g', ...flows, 'a --> j', 'b --> j', 'j --> e'].join('\n')).warnings.map((w) => w.ruleId);

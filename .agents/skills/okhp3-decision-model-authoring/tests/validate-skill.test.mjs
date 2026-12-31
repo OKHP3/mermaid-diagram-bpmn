@@ -69,7 +69,7 @@ test('validateDecisionModel returns invalid for empty decisions', async () => {
 test('dmn-modeling-rules.md documents all 6 hit policies', () => {
   const content = read('references/dmn-modeling-rules.md');
   for (const p of ['Unique', 'First', 'Any', 'Collect', 'Rule Order', 'Output Order']) {
-    assert.ok(content.includes(p), `must document hit policy: ${p}`);
+    assert.ok(content.includes(p), 'must document hit policy: ' + p);
   }
 });
 
@@ -78,7 +78,7 @@ test('SKILL.md is status recommended-extension', () => {
 });
 
 test('the example table in SKILL.md has exactly one rule for every input, as hit policy U asks', () => {
-  const rows = [...read('SKILL.md').matchAll(/^\| ([≤>][^|]*) \| (\w+) \| [^|]+ \|$/gm)].map(([, amount, level]) => ({ amount, level }));
+  const rows = [...read('SKILL.md').matchAll(/^\| ([≤>][^|]*) \| (\w+) \| [^|]+ \| [^|]+ \|$/gm)].map(([, amount, level]) => ({ amount, level }));
   assert.ok(rows.length >= 4);
   const holds = (amount, value) => amount.split(' and ').every((part) => {
     const [, sign, limit] = /^([≤>]) (\d+)$/.exec(part.trim());
@@ -86,9 +86,18 @@ test('the example table in SKILL.md has exactly one rule for every input, as hit
   });
   for (const value of [0, 1000, 1001, 10000, 10001, 15000]) {
     for (const level of ['manager', 'staff']) {
-      assert.equal(rows.filter((r) => holds(r.amount, value) && (r.level === 'any' || r.level === level)).length, 1, `${value}, ${level}`);
+      assert.equal(rows.filter((r) => holds(r.amount, value) && (r.level === 'any' || r.level === level)).length, 1, value + ', ' + level);
     }
   }
+});
+
+test('SKILL.md lists every hit policy and input type that the script accepts', () => {
+  const script = read('scripts/validate-decision-model.mjs');
+  const accepted = (name) => [...script.match(new RegExp('const ' + name + ' = \\[(.*)\\]'))[1].matchAll(/'(\w+)'/g)].map((m) => m[1]);
+  const field = (name) => read('SKILL.md').split('\n').find((line) => line.startsWith('| `' + name + '` |'));
+  for (const policy of accepted('VALID_HIT_POLICIES')) assert.ok(field('hit_policy').includes('`' + policy + '`'), policy);
+  for (const type of accepted('VALID_TYPES')) assert.ok(field('inputs[]').includes(type), type);
+  assert.ok(field('rules[]').includes('`rule_id`'));
 });
 
 test('package.json test script correct', () => {

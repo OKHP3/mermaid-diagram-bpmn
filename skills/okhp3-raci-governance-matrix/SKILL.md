@@ -6,7 +6,7 @@ compatibility: "Reviewing and presenting the matrix needs no special runtime. sc
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.3.2"
+  version: "0.4.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Standalone RACI and governance responsibility documents derived from a validated process narrative."
@@ -64,6 +64,7 @@ A RACI answers who does each step of the workflow, L3, where the work passes fro
 - Joins RACI entries by `activity_id`
 - Prints raci.md as a Markdown table on stdout; redirect it to the file. The `generateRaci` export returns `{ roles[], matrix[{ activity_id, description, R[], A, C[], I[] }] }`
 - With `--governance governance-matrix.md` it also writes the governance matrix
+- Warns when a role other than `process_owner` is both R and A for an activity, or when the PNS names no owner to check against
 - Stops with exit code 1 and prints no table when an activity has no RACI entry, no **R**, not exactly one **A**, a duplicate entry, or a role that is not in `roles_and_raci.roles[]`
 
 ```
@@ -101,7 +102,8 @@ governance-matrix.md has one row per role with these columns:
 Every RACI matrix must satisfy:
 - Each activity has exactly one **A** (Accountable) (script)
 - Each activity has at least one **R** (Responsible) (script)
-- No role appears as both R and A unless they are the process owner (check by hand)
+- No role appears as both R and A unless they are the process owner (the script warns). Ask who answers for the activity; do not pick an A to clear the warning
+- No role is both C and I for one activity (check by hand)
 - All role IDs match entries in `roles_and_raci.roles[]` (script)
 
 ---
@@ -150,6 +152,8 @@ Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spelli
 Version 0.3.1 says which level of detail a RACI describes. The script is unchanged. Classified patch per the versioning table.
 
 Version 0.3.2 corrects the example matrix and fixture, in which three roles were both Responsible and Accountable. The script is unchanged. Classified patch per the versioning table.
+
+Version 0.4.0: the script warns when a role that does not own the process is both Responsible and Accountable. The table it prints is the same. The design rules now describe the table and governance columns that the script writes. Classified minor per the versioning table.
 
 ---
 

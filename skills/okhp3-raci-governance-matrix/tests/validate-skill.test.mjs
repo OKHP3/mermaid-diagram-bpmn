@@ -77,6 +77,25 @@ test('in both examples only the process owner is Responsible and Accountable for
   for (const row of raci.matrix) if (row.responsible.includes(row.accountable)) assert.equal(row.accountable, raci.process_owner, row.activity_id);
 });
 
+test('a role that is Responsible and Accountable but not the process owner gets a warning', async () => {
+  const { generateRaci } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/generate-raci.mjs')).href);
+  const warnings = (process_owner, accountable) => {
+    const result = generateRaci({
+      process_id: 'p', process_owner,
+      roles_and_raci: { roles: [{ role_id: 'r1', role_name: 'Clerk' }, { role_id: 'r2', role_name: 'Manager' }], raci_matrix: [{ activity_id: 'act-001', responsible: ['r1'], accountable }] },
+      activity_sequence: { activities: [{ id: 'act-001', description: 'Do it' }] },
+    });
+    assert.equal(result.valid, true);
+    return result.warnings;
+  };
+  assert.deepEqual(warnings('r2', 'r2'), []);
+  assert.deepEqual(warnings('r1', 'r1'), []);
+  assert.deepEqual(warnings('Clerk', 'r1'), []);
+  assert.match(warnings('r2', 'r1').join(), /act-001.*not the process owner/);
+  assert.match(warnings(null, 'r1').join(), /process_owner is not recorded.*act-001/);
+  assert.match(warnings('Someone else', 'r1').join(), /"Someone else" is not in.*act-001/);
+});
+
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
 });

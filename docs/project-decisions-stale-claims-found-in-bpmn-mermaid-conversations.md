@@ -118,6 +118,8 @@ The study covers Mermaid flowcharts. It didn't test `bpmn-beta`.
 
 The gap has cost something twice. In August the README told people to run an `npm install` that returned 404. In December pages described 0.2.0 as published before it reached npm on December 27. The release checklist now publishes before it corrects the pages, which covers the order but not the links.
 
+**Closed December 30:** `scripts/check-public-downloads.mjs` opens every public download. It runs after each deployment and each npm publication, and [the release checklist](../app/docs/release-checklist.md) asks for it.
+
 A smaller mismatch sits nearby. The site builds `bp-skill-suite-v0.3.zip`, while `scripts/package-skills.mjs` writes `bp-skill-suite-complete-v0.2.zip`.
 
 ### Finding 3: the bridge from record to skill is missing
