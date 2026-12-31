@@ -192,7 +192,7 @@ describe('links and folding', () => {
 
 describe('links in the written steps and lists', () => {
   it('come after the step they belong to', () => {
-    expect(stepsText(bpmnSteps(PROCESS)).split('\n').slice(2)).toEqual([
+    expect(stepsText(bpmnSteps(PROCESS)).split('\n').slice(3)).toEqual([
       '1. Start: Order received.',
       '2. Check the order. (Why this step: #act-001)',
       '3. Check credit. (The rule: https://example.com/rule?a=1&b=2)',

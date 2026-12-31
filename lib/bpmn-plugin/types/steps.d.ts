@@ -18,6 +18,8 @@ export interface Step {
 export interface WrittenSteps {
   title: string;
   description?: string;
+  /** How to read the steps, where one of them leads to the next without saying so. */
+  about?: string;
   steps: Step[];
   /** Notes, data and participants that belong to no step. */
   notes: string[];
