@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildPlugin, checkPlugin } from './build-skill-plugin.mjs';
+import { buildPlugin, checkPlugin, commitPlugin } from './build-skill-plugin.mjs';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const built = buildPlugin();
@@ -44,7 +44,9 @@ test('what a directory would refuse is an error', () => {
   assert.match(errorsOf(with_({ 'skills/okhp3-sipoc-generation/skill.md': 'x' })), /one file on Windows/);
   assert.match(errorsOf(with_({ 'skills/okhp3-sipoc-generation/con.md': 'x' })), /valid name on Windows/);
   assert.match(errorsOf(with_({ 'skills/okhp3-sipoc-generation/.DS_Store': 'x' })), /does not belong/);
-  assert.match(errorsOf(with_({ 'skills/okhp3-sipoc-generation/a.md': '[x](../okhp3-skill-promotion/SKILL.md)' })), /not in the package/);
+  for (const link of ['[x](../gone/SKILL.md)', '[x](<../gone/a b.md>)', '[x](../gone.md "Title")', '[x]: ../gone.md', '<a href="../gone.md">x</a>', '[x](a%.md)']) {
+    assert.match(errorsOf(with_({ 'skills/okhp3-sipoc-generation/a.md': link })), /not in the package/, link);
+  }
 });
 
 test('what a directory would hold for a person is reported and does not fail', () => {
@@ -61,14 +63,43 @@ test('the command replaces its own build and nothing else', () => {
   try {
     const out = join(dir, 'out');
     assert.equal(run(out).status, 0);
-    writeFileSync(join(out, 'stale.md'), 'x');
+    writeFileSync(join(out, 'skills/stale.md'), 'x');
     assert.equal(run(out).status, 0);
-    assert.ok(!existsSync(join(out, 'stale.md')));
+    assert.ok(!existsSync(join(out, 'skills/stale.md')));
+    mkdirSync(join(out, '.git'));
+    assert.equal(run(out).status, 1, 'a checkout of the release branch');
+    assert.ok(existsSync(join(out, '.git')));
+    assert.equal(run('--check').status, 2);
     const mine = join(dir, 'mine');
     mkdirSync(mine);
     writeFileSync(join(mine, 'keep.md'), 'x');
     assert.equal(run(mine).status, 1);
     assert.ok(existsSync(join(mine, 'keep.md')));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a release commit holds the package only, keeps its history, and leaves the checkout alone', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'skill-plugin-'));
+  const git = (...args) => {
+    const { status, stdout, stderr } = spawnSync('git', args, { cwd: dir, encoding: 'utf8', maxBuffer: 2 ** 26 });
+    assert.equal(status, 0, stderr);
+    return stdout.trim();
+  };
+  try {
+    git('init', '-q', '-b', 'main');
+    git('config', 'user.name', 'Test');
+    git('config', 'user.email', 'test@example.com');
+    writeFileSync(join(dir, 'mine.md'), 'not committed');
+    const first = commitPlugin(built, dir);
+    assert.deepEqual(git('ls-tree', '-r', '--name-only', first).split('\n').sort(), [...built.keys()].sort());
+    assert.equal(git('rev-list', '--count', first), '1');
+    git('update-ref', 'refs/remotes/origin/bp-skill-plugin', first);
+    const second = commitPlugin(with_(edit('plugin.json', (m) => { m.keywords = []; })), dir);
+    assert.equal(git('rev-parse', `${second}^`), first);
+    assert.equal(git('status', '--porcelain'), '?? mine.md');
+    assert.equal(git('branch', '--list'), '');
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

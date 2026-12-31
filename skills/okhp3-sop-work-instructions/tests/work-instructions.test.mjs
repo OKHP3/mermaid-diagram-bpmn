@@ -57,6 +57,54 @@ test('a step that no role owns is reported, not dropped in silence', () => {
   assert.match(result.warnings.join(), /act-002 has no work instructions/);
 });
 
+test('an edit that hides a lost link does not pass', () => {
+  for (const heading of ['### 2. Print', '### **Step 2**: Print', '### step 2: Print', '### Print the badge']) {
+    const edited = good.replace(/### Step 2.*\n- \*\*Procedure step:\*\* act-002/, heading);
+    assert.ok(edited.includes(heading));
+    assert.match(errorsOf(edited), /act-002 has no instructions under "Front Desk"/, heading);
+  }
+  assert.match(errorsOf(good.replace(/### Step 2[\s\S]*/, '')), /act-002 has no instructions/, 'a step deleted');
+  assert.match(errorsOf(good.replace('step:** act-002', 'step:** act-001')), /which is step 1/);
+  assert.match(errorsOf(good.replace('[SOP-proc-badge-v', '[SOP-proc-badge-returns-v')), /not an SOP of proc-badge/);
+  assert.match(errorsOf(good.replace('(sop.md)', '(#top)')), /inside this file/);
+  const longer = structuredClone(pns);
+  longer.activity_sequence.activities.splice(1, 0, { id: 'act-003', description: 'Call the host', actor_role_id: 'host' });
+  assert.match(errorsOf(good, longer), /act-002, which is step 3/, 'the record changed');
+  const broken = structuredClone(pns);
+  broken.activity_sequence.activities[1].id = 'act-001';
+  assert.match(errorsOf(generateWorkInstructions(broken), broken), /Two steps in the record/);
+  delete broken.activity_sequence.activities[1].id;
+  assert.match(errorsOf(good, broken), /has no id/);
+  assert.match(checkWorkInstructions(good, pns, generateSop(pns).sop.replace('act-002', '')).errors.join(), /Generate the SOP again/);
+});
+
+test('ordinary edits and unusual names pass', () => {
+  assert.equal(errorsOf(good.replace('### Step 2', '#### Step 1.1: open the door\n\nPush.\n\n### Step 2')), '');
+  assert.equal(errorsOf(`${good}\n## Step-by-step photos\n\n### Tools you need\n`), '');
+  assert.equal(errorsOf(good.replace(/## Front Desk[\s\S]*/, '')), '', 'a file for one role');
+  for (const link of ['<My SOP.md>', 'sop.md "The SOP"', 'my%20sop.md']) assert.equal(errorsOf(good.replace('(sop.md)', `(${link})`)), '', link);
+  for (const id of ['a|b', 'proc[1]', 'a.b*c', 0]) {
+    const record = { ...pns, process_id: id, roles_and_raci: { roles: [{ role_id: 'host', role_name: 'Step Coordinator' }, { role_id: 'desk', role_name: 'Front Desk' }] } };
+    assert.deepEqual(checkWorkInstructions(generateWorkInstructions(record), record, generateSop(record).sop).errors, [], String(id));
+  }
+});
+
+test('the instructions carry the rules and inputs of a step, and the SOP what to do in an exception', () => {
+  const record = { ...structuredClone(pns),
+    business_rules: [{ id: 'r1', description: 'Badges are for one day', applies_to: 'act-002' }, { id: 'r2', description: 'Be kind', applies_to: 'all' }, { id: 'r3', description: 'Unrelated', applies_to: 'act-009' }],
+    exception_paths: [{ id: 'exc-1', activity_id: 'act-002', trigger: 'The printer is out of cards', handling: 'Write the badge by hand', owner_role_id: 'desk' }],
+    open_questions: [{ id: 'q1', question: 'Answered?', resolved: true }, { id: 'q2', question: 'Still open?' }],
+  };
+  record.activity_sequence.activities[1].inputs = ['Visitor name'];
+  const step = generateWorkInstructions(record).split('### Step 2')[1].split('### Exception')[0];
+  for (const text of ['- **Input:** Visitor name', '- **Rule:** Badges are for one day', '- **Rule:** Be kind']) assert.ok(step.includes(text), text);
+  assert.ok(!step.includes('Unrelated'));
+  const { sop } = generateSop(record);
+  assert.ok(sop.split('## 6.')[0].includes('- **Do:** Write the badge by hand'));
+  assert.ok(sop.includes('- **Step ID:** act-002'));
+  assert.ok(sop.includes('Still open?') && !sop.includes('Answered?'));
+});
+
 test('the command line follows the link to the SOP', () => {
   const dir = mkdtempSync(join(tmpdir(), 'wi-'));
   const run = () => spawnSync(process.execPath, [join(SCRIPTS, 'check-work-instructions.mjs'), join(dir, 'wi.md'), join(dir, 'pns.yaml')], { encoding: 'utf8' });
@@ -70,6 +118,9 @@ test('the command line follows the link to the SOP', () => {
     assert.equal(run().status, 2, 'no work instructions to read');
     writeFileSync(join(dir, 'wi.md'), good);
     assert.match(run().stderr, /sop\.md, which is not there/);
+    writeFileSync(join(dir, 'wi.md'), good.replace('(sop.md)', '(.)'));
+    assert.match(run().stderr, /^ERROR: .*cannot be read \(EISDIR\)/);
+    writeFileSync(join(dir, 'wi.md'), good);
     writeFileSync(join(dir, 'sop.md'), '# Another procedure');
     assert.match(run().stderr, /does not carry the document ID/);
     writeFileSync(join(dir, 'sop.md'), generateSop(pns).sop);

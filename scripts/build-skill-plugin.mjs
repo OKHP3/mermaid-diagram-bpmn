@@ -8,14 +8,16 @@
  *   node scripts/build-skill-plugin.mjs            write dist/bp-skill
  *   node scripts/build-skill-plugin.mjs --out dir  write it somewhere else
  *   node scripts/build-skill-plugin.mjs --check    build it in memory and check it, writing nothing
+ *   node scripts/build-skill-plugin.mjs --commit   make a commit of it for the release branch, and push nothing
  *
  * The checks follow the Claude directory's pre-submission checklist and the Agent Plugins specification, read on
  * December 31, 2026. An ERROR would block a submission. A HOLD means a person at the directory reads the file first.
- * Exports: buildPlugin(root) → Map of path to Buffer, checkPlugin(files) → { errors, holds }
+ * Exports: buildPlugin(root) → Map of path to Buffer, checkPlugin(files) → { errors, holds, skills }, commitPlugin(files, root)
  */
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, posix, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isUtf8 } from 'node:buffer';
@@ -25,6 +27,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const AGENT_PLUGINS_SCHEMA = 'https://agent-plugins.org/schemas/1.1.0/plugin.schema.json';
 const MARKER = '.claude-plugin/plugin.json';
 const ICON = '.claude-plugin/icon.png';
+const BRANCH = 'bp-skill-plugin';
 const MAX_FILES = 512;
 const MAX_BYTES = 256 * 1024;
 const MIN_README_WORDS = 40;
@@ -37,10 +40,15 @@ function opening(description) {
   return sentences[0].length < 60 && sentences[1] ? `${sentences[0]} ${sentences[1]}` : sentences[0];
 }
 
+const git = (root, args, options = {}) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 2 ** 26, ...options });
+
+/** Files under skills/ that Git does not track. They stay out of the package. */
+export const untracked = (root = ROOT) => git(root, ['ls-files', '-z', '--others', '--exclude-standard', 'skills']).split('\0').filter(Boolean);
+
 /** The files of the plugin, from the tracked files of skills/. */
 export function buildPlugin(root = ROOT) {
   const source = JSON.parse(readFileSync(join(root, 'scripts/skill-plugin/plugin.json'), 'utf8'));
-  const tracked = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard', '--deduplicate', 'skills'], { cwd: root, encoding: 'utf8', maxBuffer: 2 ** 26 })
+  const tracked = git(root, ['ls-files', '-z', '--cached', '--deduplicate', 'skills'])
     .split('\0').filter((path) => path && existsSync(join(root, path))).sort();
   const names = [...new Set(tracked.map((path) => path.split('/')[1]))];
   for (const name of Object.keys(source.leftOut)) {
@@ -123,9 +131,16 @@ export function checkPlugin(files) {
   for (const path of files.keys()) {
     if (!path.endsWith('.md')) continue;
     const prose = text(path).replace(/^ {0,3}(```|~~~)[\s\S]*?^ {0,3}\1/gm, '');
-    for (const [, link] of prose.matchAll(/\]\(([^)\s]+)\)/g)) {
-      if (/^([a-z]+:|#|\/|<)/i.test(link)) continue;
-      const target = posix.normalize(posix.join(posix.dirname(path), decodeURIComponent(link.split(/[?#]/)[0])));
+    const links = [...prose.matchAll(/\]\((<[^>\n]*>|[^)\s]+)(?:\s+["'][^\n]*?["'])?\)|^ {0,3}\[[^\]\n]+\]:\s*(\S+)|\b(?:href|src)="([^"\n]+)"/gm)];
+    for (const link of links.map((m) => (m[1] ?? m[2] ?? m[3]).replace(/^<(.*)>$/, '$1'))) {
+      if (/^([a-z][a-z+.-]*:|#|\/)/i.test(link)) continue;
+      let file = link.split(/[?#]/)[0];
+      try {
+        file = decodeURIComponent(file);
+      } catch {
+        // A stray percent sign is part of the name.
+      }
+      const target = posix.normalize(posix.join(posix.dirname(path), file));
       if (!files.has(target) && !folders.has(target.replace(/\/$/, ''))) errors.push(`${path} links to ${link}, which is not in the package`);
     }
   }
@@ -134,8 +149,11 @@ export function checkPlugin(files) {
 
 function write(files, out) {
   if (existsSync(out)) {
-    // Only ever replace a folder that this script wrote.
+    // Only ever replace a folder that this script wrote. A checkout of the release branch looks like one, but has .git.
     const marker = join(out, MARKER);
+    const known = new Set([...files.keys()].map((path) => path.split('/')[0]));
+    const own = lstatSync(out).isDirectory() ? readdirSync(out).filter((name) => !known.has(name)) : [out];
+    if (own.length) throw new Error(`${out} holds ${own[0]}, which is not from an earlier build. Choose another folder`);
     if (!existsSync(marker) || JSON.parse(readFileSync(marker, 'utf8')).name !== JSON.parse(files.get(MARKER)).name) {
       throw new Error(`${out} exists and is not an earlier build. Choose another folder`);
     }
@@ -147,22 +165,55 @@ function write(files, out) {
   }
 }
 
+/**
+ * A commit that holds the package and nothing else, on top of the release branch if there is one. Nothing is checked
+ * out, no branch moves and nothing is sent. The caller gets the commit to push.
+ */
+export function commitPlugin(files, root = ROOT) {
+  const { name, version } = JSON.parse(files.get(MARKER));
+  const temp = mkdtempSync(join(tmpdir(), 'skill-plugin-'));
+  try {
+    const env = { ...process.env, GIT_DIR: resolve(root, git(root, ['rev-parse', '--git-dir']).trim()), GIT_WORK_TREE: join(temp, 'package'), GIT_INDEX_FILE: join(temp, 'index') };
+    write(files, env.GIT_WORK_TREE);
+    const run = (...args) => git(env.GIT_WORK_TREE, args, { env, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+    run('-c', 'core.autocrlf=false', '-c', 'core.safecrlf=false', 'add', '--all', '--force', '.');
+    let parent = [];
+    try {
+      parent = ['-p', run('rev-parse', '--verify', '--quiet', `refs/remotes/origin/${BRANCH}`)];
+    } catch {
+      // The first release has no parent.
+    }
+    return run('commit-tree', run('write-tree'), ...parent, '-m', `${name} plugin ${version}`);
+  } finally {
+    rmSync(temp, { recursive: true, force: true });
+  }
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const args = process.argv.slice(2);
-  const check = args[0] === '--check' && args.length === 1;
-  const out = args[0] === '--out' && args.length === 2 ? resolve(args[1]) : join(ROOT, 'dist/bp-skill');
-  if (args.length && !check && args[0] !== '--out' || (args[0] === '--out' && args.length !== 2)) {
-    console.error('Usage: node scripts/build-skill-plugin.mjs [--check | --out <folder>]');
+  const args = process.argv.slice(2).filter((arg, i) => i || arg !== '--');
+  const [mode, folder] = args;
+  if (!(args.length === 0 || (args.length === 1 && ['--check', '--commit'].includes(mode)) || (args.length === 2 && mode === '--out' && !folder.startsWith('--')))) {
+    console.error('Usage: node scripts/build-skill-plugin.mjs [--check | --commit | --out <folder>]');
     process.exit(2);
   }
   try {
     const files = buildPlugin();
     const { errors, holds, skills } = checkPlugin(files);
+    for (const path of untracked()) console.warn(`LEFT OUT: ${path} is not tracked by Git`);
     for (const hold of holds) console.warn(`HOLD: ${hold}`);
     for (const error of errors) console.error(`ERROR: ${error}`);
     if (errors.length) process.exit(1);
-    if (!check) write(files, out);
-    console.log(`[skill-plugin] ${check ? 'Checked' : `Wrote ${out}:`} ${skills.length} skills, ${files.size} files.`);
+    const size = `${skills.length} skills, ${files.size} files.`;
+    if (mode === '--check') console.log(`[skill-plugin] Checked ${size}`);
+    else if (mode === '--commit') {
+      if (git(ROOT, ['status', '--porcelain', '--untracked-files=no']).trim()) throw new Error('Commit or set aside your changes first, so that the package matches a commit');
+      const commit = commitPlugin(files);
+      console.log(`[skill-plugin] Made commit ${commit}: ${size}\nNothing is published yet. This publishes it:\n  git push origin ${commit}:refs/heads/${BRANCH}`);
+    } else {
+      const out = folder ? resolve(folder) : join(ROOT, 'dist/bp-skill');
+      write(files, out);
+      console.log(`[skill-plugin] Wrote ${out}: ${size}`);
+    }
   } catch (error) {
     console.error(`ERROR: ${error.message}`);
     process.exit(1);

@@ -6,7 +6,7 @@ Rules were read on December 31, 2026, some from copies up to ten weeks old. They
 
 ## Recommendation
 
-1. **Start with the [Claude directory](https://claude.com/docs/directory/publish).** It has no popularity requirement, one listing reaches Claude's apps, and a person reviews it. The plugin package it needs is built by a script.
+1. **Start with the [Claude directory](https://claude.com/docs/directory/publish).** It has no popularity requirement, and one listing reaches Claude's apps. Every version gets automated checks and a security scan. The plugin package it needs is built by a script.
 2. **Reuse that package for [Awesome Copilot](https://github.com/github/awesome-copilot/blob/main/CONTRIBUTING.md)**, which takes outside plugins through an issue form.
 3. **Leave the community lists until people use the skills.** They ask for stars or proven use, and this repository had 11 stars on December 31, 2026.
 4. **Skip paid listings.** The fee buys a review, not a place.
@@ -32,7 +32,7 @@ Rules were read on December 31, 2026, some from copies up to ten weeks old. They
 | [SkillsMP](https://skillsmp.com) | It says it indexes public GitHub repositories | Not stated on the page we read | Nothing to send. It promises neither a place nor a schedule |
 | [travisvn/awesome-claude-skills](https://github.com/travisvn/awesome-claude-skills/blob/main/CONTRIBUTING.md) | Pull request | At least 10 stars, one item per request, and a request that is **not** written or sent with AI help | Just over the floor. A person must write it |
 | [hesreallyhim/awesome-claude-code](https://github.com/hesreallyhim/awesome-claude-code/blob/main/CONTRIBUTING.md) | Web issue form only | 14 days of active development or 100 stars, one resource at a time, and a recommendation made by a person | Eligible, but the list prefers tools made for Claude Code |
-| [heilcheng/awesome-agent-skills](https://github.com/heilcheng/awesome-agent-skills/blob/main/AGENTS.md) | Pull request | At least 20 stars, one added line | Not yet. Below the floor it tells people not to open one |
+| [heilcheng/awesome-agent-skills](https://github.com/heilcheng/awesome-agent-skills/blob/main/AGENTS.md) | Pull request | At least 20 stars, a repository older than 14 days, a change of up to five lines | Not yet. Below the floor it tells people not to open one |
 | [VoltAgent/awesome-agent-skills](https://github.com/VoltAgent/awesome-agent-skills/blob/main/CONTRIBUTING.md) | Pull request | "Real community usage", and a description of 10 words or fewer | Not yet |
 | [claudemarketplaces.com](https://claudemarketplaces.com/submit) | Paid form | $9, or $42 for priority, with no refund and no promise of a listing | Skip |
 | [agentskills.io](https://github.com/agentskills/agentskills/blob/main/CONTRIBUTING.md) | None | It takes no skills | Closed |
@@ -48,29 +48,23 @@ Two of these catalogs want a person's own words. This page gives facts for them 
 - **Where its words live:** the name, version, description and README are in `scripts/skill-plugin/`. Send the same words to a catalog that asks for them.
 - **Not committed to main.** A second copy of 18 skills would have to change in every pull request that touches one. The folder goes on a branch of its own, made at release time.
 
-Checked on December 31, 2026: `claude plugin validate --strict` passes with Claude Code 2.1.358, and Awesome Copilot's linter, `vally` 0.20.0, passes all 18 skills. The Claude portal runs more checks than either, including whether the name `bp-skill` is free. The plugin hasn't been used in a signed-in Claude session.
+Checked on December 31, 2026: `claude plugin validate --strict --profile directory` passes with Claude Code 2.1.358, and Awesome Copilot's linter, `vally` 0.20.0, passes all 18 skills. The Claude portal runs more checks than either, including whether the name `bp-skill` is free. The plugin hasn't been used in a signed-in Claude session.
 
-One file will be held. `bpmn-exchange.mjs` in the visual modeling skill is 262,838 bytes, and the directory holds a text file of 256 KiB (262,144 bytes) or more for a person to read. A person reads a new listing anyway, so this should cost no extra step the first time.
+One file will be held. `bpmn-exchange.mjs` in the visual modeling skill is 262,838 bytes, and the directory holds a text file of 256 KiB (262,144 bytes) or more until a person has read it. Expect a wait, and maybe again with each new version.
 
 ## How to submit
 
 Each step that publishes something needs the project owner's yes.
 
 1. Raise `version` in `scripts/skill-plugin/plugin.json` if an earlier version was published.
-2. Put the package on its own branch, from an up-to-date `main`:
+2. On an up-to-date `main` with nothing uncommitted, make the release commit:
 
    ```bash
-   pnpm run skill:plugin
-   git worktree add --detach /tmp/bp-skill-release
-   cd /tmp/bp-skill-release
-   git switch bp-skill-plugin 2>/dev/null || git switch --orphan bp-skill-plugin
-   git rm -rq --ignore-unmatch .
-   cp -R <this repository>/dist/bp-skill/. .
-   git add -A
-   git commit -m "BP-SKILL plugin 0.3.0"
-   git push -u origin bp-skill-plugin
+   git fetch origin
+   node scripts/build-skill-plugin.mjs --commit
    ```
 
+   It changes no file and no branch. It prints the `git push` command that puts the package on the branch `bp-skill-plugin`. Running that command is what publishes it.
 3. **Claude directory:** open the [developer portal](https://claude.ai/directory/manage), choose **Submit new**, then **Plugin bundle**. Enter `OKHP3/mermaid-diagram-bpmn`, leave the path empty, and give the branch `bp-skill-plugin`. Select **Validate** before anything else.
 4. **Data handling questions:** the scripts collect nothing, send nothing and store nothing outside the process folder. The skills do ask who does which work, so a record can hold role names, and names of people if somebody types them. The skill isn't meant for people under 18. Read each question and answer for yourself.
 5. **Awesome Copilot, if wanted:** tag the commit on that branch `bp-skill-v0.3.0`, push the tag, and fill in the external plugin form with the tag and the full commit SHA.

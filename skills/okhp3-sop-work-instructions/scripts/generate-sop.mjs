@@ -23,7 +23,7 @@ function table(headers, rows) {
 }
 
 /** The SOP's document ID. The work instructions name it as their parent. */
-export const sopDocumentId = (pns) => `SOP-${pns.process_id || ''}-v1.0`;
+export const sopDocumentId = (pns) => `SOP-${pns.process_id ?? ''}-v1.0`;
 
 const listOf = (value) => (Array.isArray(value) ? value : []);
 
@@ -58,6 +58,9 @@ export function reader(pns) {
         `"${question(decision)}" is ${outcomes.map(o => `"${o.label ?? 'unlabeled'}"`).join(' or ')}`);
       return needs.length ? [`- **Only when:** ${needs.join(', and ')}`] : [];
     },
+    /** What a step takes, gives and uses. */
+    needs: (act) => [['Input', act.inputs], ['Output', act.outputs], ['System', act.systems]]
+      .filter(([, value]) => listOf(value).length).map(([name, value]) => `- **${name}:** ${value.join(', ')}`),
     /** What to do after a step, where the PNS says it is not simply the next one. */
     then: (act) => (act.next_activity && !decisions.some(d => d.activity_id === act.id)
       ? ['', `**After this step:** ${leadsTo(act)}`] : []),
@@ -72,7 +75,7 @@ export function generateWorkInstructions(input) {
     heading(1, `Work Instructions: ${pns.process_name || 'Unnamed Process'}`), '',
     table(['Field', 'Value'], [
       ['Parent procedure', `[${sopDocumentId(pns)}](sop.md)`],
-      ['Process ID', pns.process_id || 'Not recorded'],
+      ['Process ID', String(pns.process_id ?? '') || 'Not recorded'],
     ]), '',
   ];
   for (const role of view.roles) {
@@ -81,7 +84,10 @@ export function generateWorkInstructions(input) {
     if (!own.length && !owned.length) continue;
     lines.push(heading(2, role.role_name || role.role_id), '');
     for (const act of own) {
-      lines.push(heading(3, view.stepOf(act.id)), `- **Procedure step:** ${act.id}`, ...view.onlyWhen(act));
+      lines.push(heading(3, view.stepOf(act.id)), `- **Procedure step:** ${act.id}`, ...view.onlyWhen(act), ...view.needs(act));
+      for (const r of listOf(pns.business_rules).filter(r => [r.applies_to].flat().some(id => id === act.id || id === 'all'))) {
+        lines.push(`- **Rule:** ${r.description || r.id}`);
+      }
       for (const d of view.decisions.filter(d => d.activity_id === act.id)) {
         lines.push('', `**Then decide:** ${view.question(d)}`, ...view.outcomes(d));
       }
@@ -108,7 +114,7 @@ export function generateSop(input) {
     return { valid: false, errors, warnings, sop: '' };
   }
 
-  const processId = pns.process_id || '';
+  const processId = String(pns.process_id ?? '');
   const processName = pns.process_name || 'Unnamed Process';
   const processOwner = pns.process_owner || '';
   const department = pns.department || '';
@@ -215,15 +221,13 @@ export function generateSop(input) {
     for (let i = 0; i < activities.length; i++) {
       const act = activities[i];
       lines.push(heading(3, `Step ${i + 1}: ${act.description || act.id}`));
-      lines.push(...view.onlyWhen(act));
+      lines.push(`- **Step ID:** ${act.id}`, ...view.onlyWhen(act));
       lines.push(`- **Actor:** ${view.roleName(act.actor_role_id)}`);
-      if (Array.isArray(act.inputs) && act.inputs.length > 0) lines.push(`- **Input:** ${act.inputs.join(', ')}`);
-      if (Array.isArray(act.outputs) && act.outputs.length > 0) lines.push(`- **Output:** ${act.outputs.join(', ')}`);
-      if (Array.isArray(act.systems) && act.systems.length > 0) lines.push(`- **System:** ${act.systems.join(', ')}`);
+      lines.push(...view.needs(act));
       for (const d of view.decisions.filter(d => d.activity_id === act.id)) {
         lines.push('', `**Decision (${d.id}):** ${view.question(d)}`, ...view.outcomes(d));
       }
-      for (const e of view.exceptions.filter(e => e.activity_id === act.id)) lines.push('', `**Exception (${e.id}):** ${e.trigger || e.description || ''}`);
+      for (const e of view.exceptions.filter(e => e.activity_id === act.id)) lines.push('', `**Exception (${e.id}):** ${e.trigger || e.description || ''}`, `- **Do:** ${e.handling || 'not recorded'}`, '- **Who handles it:** see section 6');
       lines.push(...view.then(act), '');
     }
   }
@@ -277,7 +281,8 @@ export function generateSop(input) {
   }
   lines.push('');
 
-  const questions = listOf(pns.open_questions);
+  // validate-pns.mjs reads the same two words as an answered question.
+  const questions = listOf(pns.open_questions).filter(q => !['true', 'yes'].includes(String(q?.resolved ?? '').trim().toLowerCase()));
   if (questions.length) {
     lines.push(heading(2, '10. Open Questions'), 'Not yet settled. Ask the process owner before relying on a step that one of these touches.', '');
     for (const q of questions) lines.push(`- ${typeof q === 'string' ? q : `${q.id ? `**${q.id}**: ` : ''}${q.question || q.description || ''}`}`);

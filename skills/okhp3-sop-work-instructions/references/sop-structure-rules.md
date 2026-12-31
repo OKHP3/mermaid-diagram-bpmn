@@ -33,7 +33,8 @@ Each procedure step must:
 4. Specify the input needed and output produced
 5. Reference the system used (if any)
 6. Note any decision criteria inline (e.g. "If amount > $1,000, continue to step 5; otherwise go to step 7")
-7. Note exception handling inline (e.g. "If vendor quote is unavailable, see Exception EX-002")
+7. Note exception handling inline: when it applies, what to do, and the exception's ID
+8. Carry the activity ID, so that work instructions and links can name the step
 
 ## Work Instruction Generation Rules
 
@@ -43,6 +44,7 @@ Work instructions are scoped to a single role. For each role in `roles_and_raci.
 - Include exception paths owned by the role (`owner_role_id` matches)
 - Name the parent SOP, as a link with its document ID, and the process ID at the top of the file
 - Name the procedure step, by its activity ID, under each instruction
+- Carry the step's inputs, outputs, systems and business rules
 - Do not include activities where the role is only C (Consulted) or I (Informed)
 
 ## Document Numbering Convention

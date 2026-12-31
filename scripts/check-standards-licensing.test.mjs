@@ -30,6 +30,18 @@ test('a clause cited to its letter is found, and a plain section is not', () => 
   assert.deepEqual(rules('a.md', 'See ISO 9001:2015 §7.5.3 and §4.4.2, or §7.5 as a whole.'), []);
 });
 
+test('other ways to write a clause or a block quotation are found', () => {
+  for (const text of ['ISO 9001 §7.5.3b.', 'ISO-9001 §7.5.3.b', 'ISO 9001 clause 7.5.3(b) applies', 'See §7.5.3 (b).']) assert.deepEqual(rules('a.md', text), ['clause:1'], text);
+  assert.deepEqual(rules('a.md', `BABOK says:\n\n> ${LONG}\n`), ['quote:3']);
+  assert.deepEqual(rules('a.md', `BABOK says:\n\n> "${LONG}"\n`), ['quote:3']);
+  assert.deepEqual(rules('a.md', `BABOK applies.\n\n> ${LONG}\n`), []);
+  for (const name of ['**99.0** Invent Example Widgets', '`99.0` Invent Example Widgets', '99.0 \u2013 Invent Example Widgets']) assert.deepEqual(rules('a.md', `APQC ${name}`), ['pcf-name:1'], name);
+});
+
+test('ordinary prose near a section number passes', () => {
+  for (const text of ['ISO 9001 §7.5 a document must be kept', 'See § 4.4 a good start', 'GDPR §7.5.3b', 'APQC PCF 7.4 Cross Industry', '| BABOK 10.41 Scope Modeling | APQC |', 'ISO 9001 §7.5.3 i.e. storage']) assert.deepEqual(rules('a.md', text), [], text);
+});
+
 test('a PCF number with a name is found, and a number alone is not', () => {
   assert.deepEqual(rules('a.yaml', 'apqc_category: "99.0 Invent Example Widgets"'), ['pcf-name:1']);
   assert.deepEqual(rules('a.md', '| `apqc_name` | string | `"Invent example widgets"` |'), ['pcf-name:1']);
