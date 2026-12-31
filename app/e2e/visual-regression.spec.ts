@@ -346,12 +346,12 @@ test.describe('AgentSkills — mobile 375×812', () => {
       name: /The Process Narrative Specification — The Handoff Artifact/i,
     }).click();
 
-    const section = page.getByRole('button', { name: /Evidence & Sources/i });
+    const section = page.getByRole('button', { name: /Business Rules/i });
     await section.scrollIntoViewIfNeeded();
     await section.click();
 
     const guidance = page.getByText(
-      'May be marked N/A only for processes documented entirely from pre-existing formal SOPs with no elicitation required.',
+      'Keep the section. Leave its list empty when the process has none, which costs 10 of the 100 quality points.',
       { exact: true },
     );
     await expect(guidance).toBeVisible();

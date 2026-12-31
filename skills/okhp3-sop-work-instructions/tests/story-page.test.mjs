@@ -77,7 +77,7 @@ test('rules, checks and exceptions stand with their step, and the rest with the 
     business_rules: [{ id: 'r1', description: 'Over $10 needs a second look', source: 'policy', applies_to: 'b', rationale: 'P-1' }, { id: 'r2', description: 'Keep receipts', source: 'law', applies_to: 'all' }],
     controls_and_compliance: [{ id: 'c1', description: 'Two people', activities_covered: ['a', 'b'] }],
     exception_paths: [{ id: 'e1', trigger: 'No receipt', handling: 'Send it back', activity_id: 'a' }, { id: 'e2', trigger: 'System down', handling: 'Wait' }],
-    open_questions: [{ id: 'q1', question: 'Who covers holidays?' }, { id: 'q2', question: 'Done?', resolved: true }],
+    open_questions: [{ id: 'q1', question: 'Who covers holidays?' }, { id: 'q2', question: 'Done?', resolved: true }, { id: 'q3', question: 'Settled?', resolved: 'yes' }],
   });
   assert.match(sectionOf(md, 'b'), /Rule:\*\* Over \$10 needs a second look\. Basis: P-1\. Source: policy\./);
   assert.match(sectionOf(md, 'a'), /Two people[^]*No receipt\. Send it back\./);
