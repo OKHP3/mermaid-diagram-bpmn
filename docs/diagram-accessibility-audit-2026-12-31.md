@@ -9,8 +9,7 @@ The SVG that the plugin, built from the source of this date, draws in Mermaid 13
 Mermaid's 13 built-in themes and in `auto` on a light and a dark system. The drawing in the Workbench was audited in light
 and dark. The browser was Chromium.
 
-**npm 0.4.0 does not have all of this.** It lacks the fix below and the stronger pool, lane and step outlines. Both come with the next
-release.
+**npm 0.4.0 does not have all of this.** It lacks the fix below and the stronger pool, lane and step outlines. Both are in 0.4.1.
 
 The pages of the site have a test of their own, `site-accessibility.spec.ts`, and are not part of this audit.
 

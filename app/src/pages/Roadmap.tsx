@@ -241,7 +241,7 @@ const CONTRIBUTION_STEPS: { n: string; title: string; body: React.ReactNode; sta
     status: "done",
     body: (
       <>
-        Plugin 0.4.0 is on npm for Mermaid 13. Use 0.1.1 only with Mermaid 12.4.1 or earlier.{" "}
+        Plugin 0.4.1 is on npm for Mermaid 13. Use 0.1.1 only with Mermaid 12.4.1 or earlier.{" "}
         <span className="text-muted-foreground">
           Evidence:{" "}
           <Link href="/mermaid-host-demo" className="text-primary hover:underline underline-offset-2">
@@ -334,7 +334,7 @@ const READINESS_STEPS: ReadinessStep[] = [
   {
     icon: Puzzle,
     title: "Mermaid plugin API",
-    current: "The plugin draws SVG and process text on Mermaid 13. Version 0.4.0 is on npm. Version 0.1.1 uses the legacy API and fails on Mermaid 13.",
+    current: "The plugin draws SVG and process text on Mermaid 13. Version 0.4.1 is on npm. Version 0.1.1 uses the legacy API and fails on Mermaid 13.",
     target: "A stable 1.0 on npm with a frozen syntax, as a plugin of its own (V1.0 target).",
     status: "done",
   },
@@ -388,7 +388,7 @@ export default function Roadmap() {
         </h1>
         <p className="mt-2 text-sm text-muted-foreground max-w-2xl leading-relaxed">
           The language covers a documented BPMN 2.0 descriptive subset. Deferred features are named
-          so contributors and users know what to expect. This is version 0.4.0. Version 0.1.1 covers less.
+          so contributors and users know what to expect. This is version 0.4.1. Version 0.1.1 covers less.
         </p>
       </div>
 

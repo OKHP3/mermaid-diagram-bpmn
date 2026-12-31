@@ -86,13 +86,13 @@ separate workflow, `.github/workflows/publish-npm.yml`. It starts when the owner
 
 The package source is `lib/bpmn-plugin/`, published as `@okhp3/mermaid-diagram-bpmn`.
 
-- Version 0.4.0 is for Mermaid 13. It has lazy, script-tag and editor entries; see the
+- Version 0.4.1 is for Mermaid 13. It has lazy, script-tag and editor entries; see the
   [package guide](../../lib/bpmn-plugin/README.md).
 - Use version 0.1.1 only with Mermaid 12.4.1 or earlier. Its declared peer range (`>=10.0.0`)
   allows Mermaid 13, but the plugin uses the earlier API. If rendering fails with
-  `plugin.parse is not a function` on Mermaid 13, install plugin 0.4.0.
+  `plugin.parse is not a function` on Mermaid 13, install plugin 0.4.1.
 
-The 0.4.0 plugin is registered like this:
+The 0.4.1 plugin is registered like this:
 
 ```ts
 import mermaid from 'mermaid';
@@ -111,4 +111,4 @@ See [the release checklist](./release-checklist.md) before any publish.
 |---|---|---|---|
 | Development | Replit preview pane | Manual workflow start | Active |
 | Public demo | `okhp3.github.io/mermaid-diagram-bpmn` | Push to main | Active |
-| npm package | `@okhp3/mermaid-diagram-bpmn` | GitHub Release | 0.4.0 published. 0.1.1 fails on Mermaid 13 |
+| npm package | `@okhp3/mermaid-diagram-bpmn` | GitHub Release | 0.4.1 published. 0.1.1 fails on Mermaid 13 |

@@ -34,7 +34,7 @@ core. This is a direction, not a current production guarantee.
 ## Current status
 
 The project is a working prototype and documentation site, not a finished
-product or a BPMN execution platform. Version 0.4.0 is on npm and needs
+product or a BPMN execution platform. Version 0.4.1 is on npm and needs
 Mermaid 13. Version 0.1.1 uses the earlier Mermaid API and fails on Mermaid 13.
 
 - The parser, `BpmnDb`, validation, layout, router, scene, React renderer,

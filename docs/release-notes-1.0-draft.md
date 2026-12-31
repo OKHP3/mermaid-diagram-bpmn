@@ -1,6 +1,6 @@
 # Release notes for 1.0 (draft)
 
-**Not released.** Drafted December 31, 2026, from the changelog. The version on npm is 0.4.0. Text in [brackets] has to be filled in or
+**Not released.** Drafted December 31, 2026, from the changelog. The version on npm is 0.4.1. Text in [brackets] has to be filled in or
 decided first.
 
 ## Before these notes can be used

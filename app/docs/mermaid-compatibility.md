@@ -25,7 +25,7 @@ await mermaid.registerExternalDiagrams([bpmnPlugin]);
 
 ## Browser CDN contract
 
-> **2026-12-30.** For Mermaid 13, use the [0.4.0 ES module](https://cdn.jsdelivr.net/npm/@okhp3/mermaid-diagram-bpmn@0.4.0/dist/index.mjs)
+> **2026-12-31.** For Mermaid 13, use the [0.4.1 ES module](https://cdn.jsdelivr.net/npm/@okhp3/mermaid-diagram-bpmn@0.4.1/dist/index.mjs)
 > with `await mermaid.registerPlugins([bpmnPlugin])`. The [current browser example](../public/browser-cdn-example.html)
 > loads Mermaid 13.0.0 from jsDelivr and the locally built plugin from `./bpmn-plugin.mjs`.
 > The August test used the two URLs below and the older registration API.
@@ -283,7 +283,7 @@ The test:
 
 ## What Is Not Yet Wired
 
-> **2026-12-30.** [Plugin 0.4.0 is on npm](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn/v/0.4.0)
+> **2026-12-31.** [Plugin 0.4.1 is on npm](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn/v/0.4.1)
 > for Mermaid 13. The 0.1.1 result below records the August verification.
 
 **August 2026 status table**
