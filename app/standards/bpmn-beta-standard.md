@@ -233,7 +233,7 @@ diagrams on one page cannot collide.
 
 ### 5.1 Theme variable mapping
 
-Inside Mermaid, colors come from the host theme, from the same variables as flowcharts:
+Inside Mermaid, colors come from the host theme, from the same variables as flowcharts, apart from `frame`:
 
 | Ink | Mermaid theme variable |
 |---|---|
@@ -242,11 +242,15 @@ Inside Mermaid, colors come from the host theme, from the same variables as flow
 | `ink` | `nodeTextColor` |
 | `line` | `lineColor` |
 | `text` | `textColor` |
-| `frame` | `clusterBorder` |
+| `frame` | `poolBorder`, the plugin's own. See below |
 | `header` | `clusterBkg` |
 | `chip` | `edgeLabelBackground` |
 
 `fontFamily` and `fontSize` also come from the theme.
+
+`poolBorder` colors the outlines of pools and lanes. It is `clusterBorder` where that has a contrast of 4.5:1 with
+`background`. A fainter one is mixed half and half with `textColor`, and `textColor` itself is used where the mix is
+still faint. A `clusterBorder` or `poolBorder` in `themeVariables` is drawn as written.
 
 ### 5.2 CSS custom properties
 
