@@ -13,6 +13,9 @@ import { resolve, join, dirname, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { parseSkillFrontmatter, getSkillField } from './skill-frontmatter.mjs';
+import { RESTRICTED_TERMS, findRestrictedTerms } from './restricted-terms.mjs';
+
+const RESTRICTED_NAMES = RESTRICTED_TERMS.filter(({ kind }) => kind === 'name');
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, '..');
@@ -22,9 +25,6 @@ const skillsDir = process.env.SKILLS_DIR_OVERRIDE
 const contextDir = process.env.CONTEXT_DIR_OVERRIDE
   ? resolve(process.env.CONTEXT_DIR_OVERRIDE)
   : join(repoRoot, 'context');
-
-// ─── Employer name firewall (do not embed literal string) ─────────────────────
-const FORBIDDEN_EMPLOYER = ['B','u','i','l','d','e','r','s',' ','F','i','r','s','t',' ','S','o','u','r','c','e'].join('');
 
 // ─── UI/DOM import patterns that must not appear in scripts ───────────────────
 const REACT_DOM_PATTERNS = [
@@ -245,7 +245,7 @@ function validateSkill(skillDir) {
   }
 
   // C10: Employer name firewall
-  if (content.includes(FORBIDDEN_EMPLOYER)) {
+  if (findRestrictedTerms(content, RESTRICTED_NAMES).length > 0) {
     fail(`${p} C10: employer name firewall`, 'SKILL.md contains forbidden employer name');
   } else {
     pass(`${p} C10: employer name firewall`);
