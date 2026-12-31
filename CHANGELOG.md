@@ -23,11 +23,20 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **The Architecture page shows how the 15 skills depend on each other**, and the boxes of that drawing open with the keyboard.
 - **An accessibility audit of the drawing**, repeated in CI for every example and theme, and a page for Mermaid maintainers.
 
+- **An agent skill from a process record.** `generate-agent-skill.mjs` in `okhp3-sop-work-instructions` 0.5.0 writes a
+  `SKILL.md` that an AI agent follows, for one role at a time, with a copy of the record beside it. It also reads a
+  record made from a diagram. It refuses a record that is not validated, has a validation error or has a question open
+  that blocks publication. Where the record doesn't say where a path leads, the agent is told to
+  stop and ask.
+
 ### Fixed
 
 - **Screen readers are no longer told that a diagram is one picture.** With `role="img"`, a screen reader may leave out the names of
   the elements and connectors. Every drawing in Mermaid is now a `graphics-document`, as one with links already was. If your page or
   tests look for `role="img"`, change that.
+- **A record made from a diagram keeps repeat markers.** `loop`, `sequential` and `parallel` on an activity were dropped
+  without a warning. `okhp3-bpmn-to-process-narrative` 0.2.6 writes them as `repeats`. It also names the role when a
+  gateway sits in another lane than the step before it.
 - **Links on the site land where they point.** A link to a section, such as the variables on the Skills page, opened the
   page at the top, and a link to a new page could open it halfway down. Both now open at the right place, below the header.
   Back and Forward still return to where you were. The links on the not-found and comparison pages also work on the

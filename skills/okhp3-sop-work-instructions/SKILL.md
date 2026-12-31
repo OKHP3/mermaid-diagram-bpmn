@@ -146,14 +146,18 @@ An agent skill is a folder that an AI agent loads to help somebody carry out the
 
 `node scripts/generate-agent-skill.mjs pns.yaml --out skills` writes `skills/<process-name>/SKILL.md` and a copy of the record beside it, in `references/`.
 
-- The agent works for one role at a time. It prepares work for the other roles, and leaves each decision to the role that owns it. It asks before it approves, pays, sends, submits or deletes.
-- Each step keeps its id from the PNS, with its rules, checks, decisions and exceptions. Where the record has a gap, the skill says to stop and ask.
-- A record that is not validated is refused. `--draft` writes the skill anyway, marked as a draft in its description and at the top.
+- The agent works for one role at a time. It prepares work for the other roles, and leaves each decision to the role that owns it. Before it approves, pays, sends, submits or deletes, it asks the person whose step it is.
+- Each step keeps its id from the PNS, with its rules, checks, decisions and exceptions. Where the record doesn't say where a path leads or how to handle an exception, the skill says to stop and ask. Other empty fields are left out, so look for them when you read it.
+- In a record made from a diagram, the flows say what comes next, with waits, side-by-side work, messages, errors and named endings. A flow that leads nowhere becomes a stop.
+- The parts of a step follow it and are numbered inside it (2.1 is in step 2), so step numbers can differ from the SOP. The ids are the same.
+- Over 500 lines, the script warns. Write a record for each phase instead.
+- A waiver is shown with its check. The agent asks whether it covers the case.
+- A record that is not validated is refused, and so is one with an open question marked `must_resolve_before_publish`. The script checks rules V1 to V7 again, whatever the status says. An error is refused. V4 (wording of a step), V7 (missing controls) and some V6 findings (a step that nothing leads to) only warn. It can't check the intake record (V8) or the diagram (V9). `--draft` writes the skill anyway, marked as a draft in its description and at the top.
 - Stories (`step_stories[]`) are left out of the skill and of the copy. Their tellers agreed to share them with readers of the process.
-- An existing folder is never overwritten. `--name` sets another name.
-- The skill goes out of date when the process changes. Compare its copy of the record with the new one, using `okhp3-process-version-comparison`, and write the skill again if a step, rule or decision differs. Don't edit the steps by hand.
+- A folder with files in it is never overwritten. `--name` sets another name.
+- The skill goes out of date when the record changes. Write it again to a new folder and compare the two `SKILL.md` files. `okhp3-process-version-comparison` helps to discuss a change, but it doesn't compare every field that the skill uses. Don't edit the steps by hand.
 
-Read the result before anybody installs it. An agent acts on every line, including a line that somebody typed into the record. See [an example](assets/fixtures/agent-skill-example.md).
+Read the result before anybody installs it. An agent acts on every line, including a line that somebody typed into the record. The copy of the record travels with the skill, with everything but the stories. The skill can't check who somebody is, so keep approvals in the system that can. See [an example](assets/fixtures/agent-skill-example.md).
 
 ---
 
@@ -199,7 +203,7 @@ Load on demand:
 
 - `scripts/generate-sop.mjs`: generates sop.md and work-instructions.md from PNS YAML
 - `scripts/generate-story-page.mjs`: generates process-story.md from PNS YAML
-- `scripts/generate-agent-skill.mjs`: generates an agent skill folder from PNS YAML
+- `scripts/generate-agent-skill.mjs`: generates an agent skill folder from PNS YAML. `flow-words.mjs` says where each path leads, and `validate-pns.mjs` checks the record
 
 ## Assets
 
@@ -209,7 +213,7 @@ Load on demand:
 
 ## Evaluation and release status
 
-This package has no evaluation file yet, and none of the five root-level `evals/` categories cover SOP output directly. The only current check is the maintainer-facing `tests/validate-skill.test.mjs` against `assets/fixtures/sop-example.yaml`. Evidence status: `not-run` for task quality and skill uplift.
+This package has no evaluation file yet, and none of the five root-level `evals/` categories cover SOP output directly. The only current checks are the maintainer-facing tests in `tests/`. The tests of the story page and the agent skill use the example record of `okhp3-process-narrative-authoring`. Evidence status: `not-run` for task quality and skill uplift.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the script fallback instruction, and a discovery-time boundary clarifying the relationship between this skill's embedded RACI summary and the standalone `okhp3-raci-governance-matrix` document. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
@@ -219,7 +223,7 @@ Version 0.4.0 adds the story page (`generate-story-page.mjs`). `tests/story-page
 
 Version 0.4.1 says which level of detail an SOP and work instructions describe. The scripts are unchanged. Classified patch per the versioning table.
 
-Version 0.5.0 adds the agent skill (`generate-agent-skill.mjs`). `tests/agent-skill.test.mjs` checks it. No agent has been tested with a generated skill yet. The other documents do not change. Classified minor per the versioning table.
+Version 0.5.0 adds the agent skill (`generate-agent-skill.mjs`). `tests/agent-skill.test.mjs` checks it. In two informal rounds, fresh agents answered questions from two generated example skills, and what misled them was fixed. That is not a benchmark, and no real process has been tried. The other documents do not change. Classified minor per the versioning table.
 
 ---
 

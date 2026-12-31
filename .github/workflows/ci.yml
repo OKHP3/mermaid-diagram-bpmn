@@ -119,6 +119,9 @@ jobs:
       - name: Skill evaluations, output completeness and generation benchmark
         run: pnpm run eval:test
 
+      - name: Check that no restricted name, abbreviation or color is in the repository
+        run: pnpm run check:scope
+
       - name: Validate agent skill frontmatter
         run: pnpm run skill:validate:agents
 
@@ -177,6 +180,9 @@ jobs:
 
       - name: Test the score of the syntax proposed for Mermaid
         run: pnpm run score:proposed-syntax:test
+
+      - name: Test the count of public skills
+        run: pnpm run count:public-skills:test
 
       - name: Test Roadmap response classification
         run: pnpm run check:roadmap-live-evidence:test

@@ -26,7 +26,7 @@ const PATH_CARDS = [
     iconClass: "text-primary",
     audience: "Developers · Analysts · Technical writers",
     heading: "Write BPMN as text",
-    body: "Author process diagrams in a readable DSL. Commit them to Git, diff them in pull requests, render them in browser — no XML, no heavy modeler.",
+    body: "Write your process as plain text and get a diagram. Keep the text in Git, review changes in pull requests, and see the drawing in your browser. No XML and no heavy modeler.",
     cta: { label: "Open Workbench", href: "/playground", testId: "button-open-playground-details" },
     limitation: "Pre-1.0 language. Syntax may still change.",
     testId: "path-card-create",
