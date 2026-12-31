@@ -36,11 +36,16 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   made one. Sessions saved earlier still open.
 - **The employee offboarding example shows IT waiting for the leaver to be confirmed**, and its two pools exchange
   messages that match the text.
+- **The publication bundle sees every rejected approval.** An approval written on one line was missed, and a note that
+  only mentioned a rejection stopped the bundle. An approvals file that can't be read now stops it too.
 - **Skill scripts:** the diagram normalizer indents `call` blocks, and the SOP and story page leave out open questions
   that are marked as resolved.
 - **The Skills page describes the real files.** Its list of process record sections, and the fields it named for the nine
   context templates, matched neither the skills nor the downloads. A test now compares the page with the templates. The
   three walkthroughs score against the real sections and rules, and use only real lifecycle states.
+- **Keyboard focus is easy to see on every page.** Links and buttons used the browser's own mark, and the source editor
+  showed none. All now share one outline with at least 3:1 contrast. Text fields and menus got a darker border, and
+  template file names wrap where they used to be cut off. A browser test tabs through eight page views in both themes.
 - **The context templates name the current skills**, and `docs/variable-layer-guide.md` describes what they really do.
 - **Three repository checks report honestly.** An evaluation category that can't be read now fails instead of passing, a
   finished version list no longer fails, and the skill header formatter keeps `allowed-tools`.
@@ -53,9 +58,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **Step borders are easy to see in the themes `base` and `neutral`**, where they had 1.4:1 and 2.9:1. The other built-in
   themes keep their step borders. `nodeBorder` in `themeVariables` is still drawn as written, and the new `stepBorder`
   changes events, activities, gateways and data in process maps alone.
-- **Keyboard focus is easy to see on every page.** Links and buttons used the browser's own mark, and the source editor
-  showed none. All now share one outline with at least 3:1 contrast. Text fields and menus got a darker border, and
-  template file names wrap where they used to be cut off. A browser test tabs through eight page views in both themes.
+- **The lazy entry writes text from the start.** `mermaid.render(id, text, { format: 'ascii' })` was refused until the page
+  had drawn a process map once.
 
 ### Changed
 
@@ -68,6 +72,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   own the process is both Responsible and Accountable, and the example process record no longer does that. The stakeholder
   script gives no strategy to an actor type it doesn't know, and warns when nobody is consulted. The reference pages and
   READMEs now describe what the scripts write.
+- **The numbered steps say how to read them.** A step that is silent about where to go leads to the next one, and the text
+  now says so at the top (`about` in the result of `bpmnSteps`). Messages are whole sentences: "Sends a message to
+  Supplier (step 8)", "Can get messages from Vendor (step 11 and step 12)". Work that undoes a step says that its path
+  ends, a jump without a landing says so, and a start named "Start" is told once.
 
 ---
 
