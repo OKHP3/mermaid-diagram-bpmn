@@ -175,7 +175,7 @@ The kit's rules came from diagrams that had failed. Each was run on Mermaid 13.0
 | Theme in front matter, or in a directive | Both work | Both work |
 | Theme in both | The directive wins | The directive wins |
 
-The bold rows matter most, because nothing tells the author. The kit forbade semicolons and any use of `end` as a label. Neither rule is needed on these versions, though both are harmless. Its own templates ended with a stray `---` and showed a shape without an id, so a model that copied them exactly would have produced a flowchart that doesn't draw.
+The bold rows matter most, because nothing tells the author. The kit forbade semicolons and any use of `end` as a label. A label needs neither rule on these versions. After a statement, a semicolon is harmless only in flowcharts and sequence diagrams. It breaks class, ER, Gantt, pie, journey, git, requirement and C4 diagrams, and shows up in the drawing of several others. A sequence message can't hold one. That was tested on December 31 with Mermaid 10.9.8, 11.17.2, 12.4.1 and 13.0.0, so the kit's rule against semicolons is a good default. Its own templates ended with a stray `---` and showed a shape without an id, so a model that copied them exactly would have produced a flowchart that doesn't draw.
 
 ### Plan and result
 
@@ -187,7 +187,7 @@ Checked on December 30, 2026, on the main branch of each repository.
 | Theme Builder | Use a copy of the registry | Not done. It has [its own 16 classes](https://github.com/OKHP3/mermaid-theme-builder/blob/033967b9d3ac2ee117f7ad7ab157e2647c2a7b09/src/lib/theme-engine.ts#L581). Done later that day in [PR 182](https://github.com/OKHP3/mermaid-theme-builder/pull/182) |
 | BPMN for Mermaid | Follow Mermaid's theme, share the vocabulary, point to the ancestry | Done, in the plugin and in [strategy.md](strategy.md) |
 | Skillz | A skill that writes the five diagram types | No skill by that name. The architecture, BPMN and data skills cover part of it |
-| Public site | A ReFolDec page, and the ancestry on the BPMN page | Not found. PathScrib-R has its own page |
+| Public site | A ReFolDec page, and the ancestry on the BPMN page | Not found on December 30. PathScrib-R has its own page. The BPMN page names the ancestry since [PR 402](https://github.com/OKHP3/overkill-hill/pull/402) |
 
 ### The registry had not reached its users
 
@@ -195,7 +195,7 @@ Checked on December 30, 2026, on the main branch of each repository.
 
 The registry defines 22 entries under 19 names. Theme Builder's 16 classes share six of them: `actor`, `boundary`, `control`, `log`, `question` and `scope`. The governance skill's [profile template](https://github.com/OKHP3/mermaid-theme-builder/blob/033967b9d3ac2ee117f7ad7ab157e2647c2a7b09/skills/okhp3-mermaid-governance/references/profile-template.md) lists six names and shares two, `decision` and `external`. A branch is `decision` in one, `gate` in another. This is the drift the plan was meant to prevent.
 
-Three details need a decision before anyone copies the registry:
+Three details needed a decision. [Registry 2.0.0](https://github.com/OKHP3/refoldec/pull/32) settled all of them on December 31. As found:
 
 1. **Its style patterns can't be pasted into a flowchart.** They use `var(--token-...)`, and Mermaid 11.12.2 and 13.0.0 both refuse the parenthesis. The registry says each project must first put real colors in, which is right. The decision record says a missing color falls back to a default, which is not what happens.
 2. **`question` and `alert` use the same color token.** The kit kept its warning color for risk alone, so that an open question never looked like a failure.
@@ -218,18 +218,18 @@ The owner's order was ReFolDec, Theme Builder, BPMN for Mermaid, Skillz, then th
 ## Actionable handoff
 
 - **Current state:** method and tests recorded. Theme Builder and its governance template use the registry's names
-- **Resume point:** bring the Skillz copies of the Theme Builder skills up to date, then take the proposed rows below
+- **Resume point:** none. Every action below is done
 - **Required context:** this document and the registry
 
 | Action | Owner | Status | Dependencies | Evidence or acceptance condition |
 |---|---|---|---|---|
 | Choose one list of role names | project owner | done, December 30 | none | ReFolDec's names were chosen |
 | Move Theme Builder and the governance template to those names | project owner | done, December 30 | none | [PR 182](https://github.com/OKHP3/mermaid-theme-builder/pull/182). Three old names were renamed and seven style names retired. Saved diagrams keep their old names and look until someone renames them |
-| Bring the Skillz copies of the Theme Builder skills up to date | unknown | open | none | The copies use the registry's names |
-| Correct the fallback claim and the `bpmn-beta` statement in ReFolDec | unknown | proposed | none | Both match the tests above |
-| Give `question` its own token | unknown | proposed | none | `alert` is the only role with the alert token |
-| Add the repeated id to the Mermaid repair skill, and drop its advice to remove semicolons | unknown | proposed | none | The skill names the lost label. It already covers undefined classes |
-| Put the ancestry on the site's BPMN page | unknown | proposed | none | The page names PathScrib-R and Flowpilot Scribbler |
+| Bring the Skillz copies of the Theme Builder skills up to date | project owner | done, December 31 | none | [Governance skill](https://github.com/OKHP3/skillz/pull/426) and [theme skill](https://github.com/OKHP3/skillz/pull/428) use the registry's names |
+| Correct the fallback claim and the `bpmn-beta` statement in ReFolDec | project owner | done, December 31 | none | [PR 32](https://github.com/OKHP3/refoldec/pull/32). Both match the tests above |
+| Give `question` its own token | project owner | done, December 31 | none | [PR 32](https://github.com/OKHP3/refoldec/pull/32). `alert` is the only role with the alert token, and a test keeps it so. Theme Builder copies it in [PR 195](https://github.com/OKHP3/mermaid-theme-builder/pull/195) |
+| Add the repeated id to the Mermaid repair skill, and correct its advice on semicolons | project owner | done, December 31 | none | [Theme Builder PR 195](https://github.com/OKHP3/mermaid-theme-builder/pull/195), copied to Skillz in [PR 433](https://github.com/OKHP3/skillz/pull/433). The skill names the lost label. The first plan was to drop the semicolon advice. The tests showed that most diagram types need it, so it now depends on the type |
+| Put the ancestry on the site's BPMN page | project owner | done, December 31 | none | [PR 402](https://github.com/OKHP3/overkill-hill/pull/402). The page names PathScrib-R and Flowpilot Scribbler |
 
 ## Reusable methods and assets
 
@@ -249,7 +249,7 @@ Use one form of configuration, not both. If a host needs the directive, the dire
 
 - The tests cover the engine at two versions. No particular host, such as a wiki or an office suite, was tried.
 - The table of planned work rests on searches of each main branch. Work under another name or on another branch would be missed.
-- The three details about the registry are recorded here only. Nothing was changed in ReFolDec.
+- The three details about the registry were corrected in ReFolDec on December 31.
 
 ## Rehydration test
 
