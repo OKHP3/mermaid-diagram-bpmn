@@ -1,6 +1,6 @@
 # PRD-06: Product Convergence and Distribution Experience
 
-**Status:** Historical build directive based on a product and implementation review completed 2026-08-06. Superseded for current evidence by `docs/maturity-evidence-baseline-2026-08-22.md`.
+**Status:** Historical build directive based on a product and implementation review completed 2026-08-06. Superseded for current evidence by `docs/maturity-evidence-baseline-2026-08-22.md`. The nine build items are complete as of 2026-12-31. See [section 11](#11-completion-record).
 
 **Decision:** Continue productization, but do not treat the current release as a complete functional hub. The project is a credible prototype and distribution site. The next release should make its existing capabilities easier to enter, finish, export, and adopt.
 
@@ -275,3 +275,22 @@ Do not redesign the visual system as part of this work. Do not turn documentatio
 ## 10. Decision record
 
 The next phase should be judged by whether it converts existing technical proof into a clear, finishable user experience. It should not be judged by the number of new platform features. A successful convergence release will make the project easier to understand, easier to adopt, and more trustworthy while keeping its intentionally static product boundary intact.
+
+## 11. Completion record
+
+Checked 2026-12-31 against the source, the tests and the live site. Sections 1 to 10 keep their original text.
+
+| Section 9 item | State | Evidence |
+| --- | --- | --- |
+| 1. One capability source | Done | `app/src/data/capability-registry.ts`; `pnpm run check:content` stops retired claims |
+| 2. Three task cards on the home page | Done | `app/e2e/first-visit-outcomes.spec.ts` walks all three paths |
+| 3. Copy source, `.mmd` and SVG downloads, error recovery | Done | `playground-copy-download.test.tsx`, `playground-svg-export.test.tsx`, `playground-error-panel.test.tsx` |
+| 4. Start Here and starter pack | Done | `agent-skills-start-here.test.tsx`, `starter-pack-assets.test.ts` |
+| 5. Integration status and host proof | Done | `plugin-installation.test.tsx`, `app/e2e/host-demo.spec.ts` |
+| 6. Keyboard and touch on the drawing | Done | `playground-keyboard-touch.test.tsx` |
+| 7. Privacy-safe events | Done within its condition | `app/src/lib/analytics.ts` sends an event name and a page path, only when a build sets an endpoint. The other events that FR-08 lists are not built, because the project does not add tracking |
+| 8. Build baseline and route-level loading | Done | `pnpm run check:bundle-size` in CI; every route but the home page loads on demand |
+| 9. Release gate | Done 2026-12-31 | `scripts/check-public-downloads.mjs` opens every public download after each deployment and npm publication. The evaluation suites now run in CI and before deployment, and every gate report is kept |
+
+Not proven: the moderated first-time evaluator measures in section 6.9. No study has run. The protocol is in
+[experience-evaluation.md](../../docs/experience-evaluation.md).

@@ -62,6 +62,7 @@ export function ReadAsSteps({ written }: { written: WrittenSteps }) {
       <span role="status" className="sr-only">{copyState === "copied" ? "Steps copied as text." : copyState === "error" ? "The steps could not be copied." : ""}</span>
     </div>
     {written.description && <p>{written.description}</p>}
+    {written.about && <p>{written.about}</p>}
     {written.steps.length > 0 ? <StepList steps={written.steps} /> : <p>There are no steps to read yet.</p>}
     {written.notes.map((note, i) => <p key={i}>{note}</p>)}
   </section>;
