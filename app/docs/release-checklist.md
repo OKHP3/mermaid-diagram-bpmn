@@ -73,6 +73,15 @@ Run `pnpm run check:roadmap-evidence` to confirm that
 
 ---
 
+## Pre-release: public downloads
+
+- [ ] `pnpm run check:public-downloads --only site,github`: every file that the site and the install commands
+  offer opens, with the right kind of content. `UNVERIFIED` is not a pass: run it again
+
+The npm part needs the new version on npm, so it belongs to step 6 below.
+
+---
+
 ## Pre-release: dependencies
 
 - [ ] `package.json` declares only packages actually imported in `src/` (TD-001)
@@ -113,6 +122,7 @@ Run `pnpm run check:roadmap-evidence` to confirm that
 5. Create a GitHub Release with the tag `v0.X.Y` on `main` and the changelog entry as its text. Publishing the
    release starts the same workflow, and it publishes the package.
 6. Run `npm view @okhp3/mermaid-diagram-bpmn version`, then install the package in an empty folder and draw an example.
+   The "Open the published package" job of the publish workflow must be green. By hand: `pnpm run check:public-downloads --only npm`.
 7. Tell people on an older version what to do:
    `npm deprecate "@okhp3/mermaid-diagram-bpmn@<0.2.0" "For Mermaid 12.4.1 and earlier only. With Mermaid 13, use 0.2.0 or later."`
 8. Correct the pages that name the version on npm: search the repository for "on npm".

@@ -18,6 +18,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      downloads: ${{ steps.downloads.outputs.record }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
@@ -97,6 +99,14 @@ jobs:
           VITE_COMMIT_SHA: ${{ github.sha }}
           VITE_ANALYTICS_ENDPOINT: ${{ secrets.VITE_ANALYTICS_ENDPOINT }}
 
+      # Stops the deployment when a download is missing, and records the hashes
+      # that the live site has to serve afterwards.
+      - name: Check that every public download is in the build
+        id: downloads
+        run: |
+          node scripts/check-public-downloads.mjs --dist app/dist/public --write "$RUNNER_TEMP/downloads.json"
+          echo "record=$(cat "$RUNNER_TEMP/downloads.json")" >> "$GITHUB_OUTPUT"
+
       - name: Install Playwright Chromium browser
         run: pnpm --filter @workspace/mermaid-diagram-bpmn exec playwright install --with-deps chromium
 
@@ -120,3 +130,27 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5.0.1
+
+  # Runs after the site is live, so a failure here reports a broken download.
+  # It cannot undo the deployment.
+  verify-downloads:
+    name: Open every public download
+    runs-on: ubuntu-latest
+    needs: [build, deploy]
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Open the site and GitHub downloads
+        env:
+          DOWNLOADS: ${{ needs.build.outputs.downloads }}
+        run: |
+          printf '%s' "$DOWNLOADS" > "$RUNNER_TEMP/downloads.json"
+          node scripts/check-public-downloads.mjs --only site,github --built "$RUNNER_TEMP/downloads.json" --attempts 10
