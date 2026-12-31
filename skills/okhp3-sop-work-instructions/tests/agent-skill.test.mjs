@@ -105,12 +105,12 @@ test('in a record made from a diagram, a step leads where its flow does, not to 
   const { skill, warnings } = make({
     activity_sequence: {
       activities: [...record().activity_sequence.activities, { id: 'p', description: 'Pack it', actor_role_id: 'clerk', part_of: 'c', systems: ['(diagram hint only, not a resolved system: task type "user")'] }].map((x) => (x.id === 'c' ? { ...x, repeats: 'Once for each item' } : x)),
-      flows: [...['b d', 'd d2', 's a', 'a split', 'split c', 'split b', 'c join', 'join wait', 'wait e', 's2 p', 'p e2', 'late c'].map(flow), { from: 'a', to: 'b', kind: 'message' }],
+      flows: [...['b d', 'd d2', 'd no', 'd2 c', 'd2 join', 's a', 'a split', 'split c', 'split b', 'c join', 'join wait', 'wait e', 's2 p', 'p e2', 'late c'].map(flow), { from: 'a', to: 'b', kind: 'message' }],
       events: [{ id: 's', behavior: 'starts' }, { id: 's2', behavior: 'starts', part_of: 'c' }, { id: 'wait', behavior: 'waits_for', description: 'Two days pass' },
-        { id: 'e', behavior: 'ends', description: 'Shipped' }, { id: 'e2', behavior: 'ends', description: 'end event', part_of: 'c' }],
+        { id: 'e', behavior: 'ends', description: 'Shipped' }, { id: 'no', behavior: 'ends', description: 'Refused' }, { id: 'e2', behavior: 'ends', description: 'end event', part_of: 'c' }],
       structural_gateways: [{ id: 'split', gateway_type: 'parallel', behavior: 'split' }, { id: 'join', gateway_type: 'parallel', behavior: 'join' }],
     },
-    decision_points: [{ id: 'd', activity_id: 'b', description: 'Within the limit?', outcomes: [{ label: 'yes', next_step: 'd2' }, { label: 'no', next_step: 'e' }] },
+    decision_points: [{ id: 'd', activity_id: 'b', description: 'Within the limit?', outcomes: [{ label: 'yes', next_step: 'd2' }, { label: 'no', next_step: 'no' }] },
       { id: 'd2', activity_id: null, description: 'In stock?', gateway_type: 'inclusive', outcomes: [{ label: 'yes', next_activity: 'c' }] }],
     exception_paths: [{ id: 'late', description: 'Too late', trigger: 'timer', attached_to: 'a', interrupting: true, handling: 'Continues with: Ship order' }],
   });
@@ -118,7 +118,7 @@ test('in a record made from a diagram, a step leads where its flow does, not to 
   assert.match(skill, /## Steps\n\n\*\*Begin:\*\* go to step 1, Check order\./);
   assert.match(steps(skill)[1], /\*\*If\*\* \(`late`\): Too late\. Stop this step\. Go to step 3, Ship order\./);
   assert.match(steps(skill)[1], /\*\*Then:\*\* do all of these, side by side: go to step 3, Ship order; go to step 2, Approve order\./);
-  assert.match(steps(skill)[2], /yes: answer "In stock\?" \(`d2`, at step 2\)\.\n {2}- no: this path ends \(Shipped\)\. When the other work side by side is done too, this side of the process ends\./);
+  assert.match(steps(skill)[2], /yes: answer "In stock\?" \(`d2`, at step 2\)\.\n {2}- no: this path ends \(Refused\)\. When the other work side by side is done too, this side of the process ends\./);
   assert.match(steps(skill)[3], /\*\*Begin:\*\* go to step 3\.1, Pack it\./);
   assert.match(steps(skill)[3], /\*\*Then:\*\* wait until the work side by side is done, then wait for this: Two days pass\. Then this side of the process ends \(Shipped\)\./);
   assert.match(steps(skill)[4], /\*\*Then:\*\* step 3 is done once\. Repeat it, or go on from there\./);
