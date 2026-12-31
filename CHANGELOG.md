@@ -52,8 +52,6 @@ the process skills, the site and this repository are not in the npm package.
   record made from a diagram. It refuses a record that is not validated, has a validation error or has a question open
   that blocks publication. Where the record doesn't say where a path leads, the agent is told to
   stop and ask.
-- **An experiment: numbered steps for Mermaid's own flowcharts, swimlanes, state and sequence diagrams**, in
-  `lib/mermaid-steps`. It isn't in the npm package or on the site (DEC-040).
 
 ### Fixed in the process skills
 
@@ -109,6 +107,8 @@ the process skills, the site and this repository are not in the npm package.
   CDN files. A download that is missing from the build stops the deployment.
 - **Three repository checks report honestly.** An evaluation category that can't be read now fails instead of passing, a
   finished version list no longer fails, and the skill header formatter keeps `allowed-tools`.
+- **An experiment: numbered steps for Mermaid's own flowcharts, swimlanes, state and sequence diagrams**, in
+  `lib/mermaid-steps`. It isn't in the npm package or on the site (DEC-040).
 
 ---
 
