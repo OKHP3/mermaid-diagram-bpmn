@@ -7,11 +7,11 @@
  * Usage: node scripts/package-skills.mjs [--dry-run]
  *
  * Individual skill archives (one per skill):
- *   dist/bp-skill-<slug>-v0.1.zip   (one for each folder in skills/)
+ *   dist/bp-skill-<slug>-v0.1.zip   (19 skills total)
  *
  * Complete suite archive:
- *   dist/bp-skill-suite-complete-v0.3.zip
- *     — all of skills/ + context/ + evals/ (BP-SKILL v0.3 suite)
+ *   dist/bp-skill-suite-complete-v0.2.zip
+ *     — all 19 skills/ + context/ + evals/ (BP-SKILL v0.2 spec)
  */
 
 import { ZipArchive } from 'archiver';
@@ -116,7 +116,7 @@ for (const skillName of skillDirs) {
 
 // ─── Complete BP-SKILL suite ZIP (all skills + context/ + evals/) ─────────────
 
-const suiteZipName = 'bp-skill-suite-complete-v0.3.zip';
+const suiteZipName = 'bp-skill-suite-complete-v0.2.zip';
 const suiteZipPath = join(distDir, suiteZipName);
 const contextDir   = join(repoRoot, 'context');
 const evalsDir     = join(repoRoot, 'evals');
