@@ -1,0 +1,12 @@
+process-map
+accTitle: Deadline
+accDescr: Reference answer for the generation benchmark, prompt 08.
+
+start s1 "Invoice received"
+task t1 "Approve invoice"
+end e1 "Invoice approved"
+boundary:timer b1 "3 days" on t1
+task t2 "Escalate to director"
+end e2 "Invoice escalated"
+s1 --> t1 --> e1
+b1 --> t2 --> e2

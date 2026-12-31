@@ -61,19 +61,21 @@ const VERSION_LADDER: VersionStep[] = [
   {
     version: "V0.4",
     title: "Content and interactivity",
-    status: "current",
+    status: "done",
+    shippedDate: "2026-12-31",
     deliverables: [
       "Interactive pipeline diagram — click any skill to navigate to its detail page",
       "PNS.md lifecycle advancement shown per skill in Walkthrough table",
       "Purchase-approval worked example tracing all 15 skills end-to-end",
-      "Skill dependency flow diagram on the Architecture page (today it is on the Process skills page, /skills)",
-      "bp_skill_version 0.4.0 across the skill files (they read 0.3.0)",
+      "Skill dependency flow diagram on the Architecture page and the Process skills page",
+      "bp_skill_version 0.4.0 across the 15 skill files",
     ],
   },
   {
     version: "V0.5",
     title: "Validation tooling",
-    status: "planned",
+    status: "done",
+    shippedDate: "2026-12-31",
     deliverables: [
       "skill:validate CLI — conformance checks for SKILL.md frontmatter and required sections",
       "validate-pns.mjs — schema-enforced PNS completeness checker",
@@ -97,12 +99,12 @@ const VERSION_LADDER: VersionStep[] = [
   {
     version: "V0.7",
     title: "Parser formalization",
-    status: "planned",
+    status: "current",
     deliverables: [
       "Confirm syntax and distribution with the existing upstream BPMN effort before a parser migration",
       "Error recovery: invalid lines produce a diagnostic, not a crash (done)",
       "Parser snapshot and visual regression tests (done)",
-      "LSP support: hover, completion, and diagnostics in VS Code (the editor facet exists in source; a VS Code setup is not verified)",
+      "LSP support: hover, completion, and diagnostics in VS Code (done, with an extension of your own)",
     ],
   },
   {
@@ -111,9 +113,9 @@ const VERSION_LADDER: VersionStep[] = [
     status: "planned",
     deliverables: [
       "Coverage of the BPMN 2.0.2 Descriptive sub-class published element by element (done)",
-      "WCAG 2.1 AA accessibility audit on all rendered SVG output",
+      "WCAG 2.1 AA accessibility audit on all rendered SVG output (done; no session with a screen reader user yet)",
       "Bundle size baseline documented; dependency audit with no critical CVEs (done)",
-      "LLM benchmark prompts tested across ChatGPT, Claude, Gemini for process-map generation accuracy",
+      "LLM benchmark across ChatGPT, Claude and Gemini for process-map generation accuracy (prompts and scoring are ready; no model has been run)",
       "CONTRIBUTING.md, SECURITY.md, CODE_OF_CONDUCT.md added (done)",
     ],
   },
@@ -144,7 +146,7 @@ const VERSION_LADDER: VersionStep[] = [
       "Formal PR open at mermaid-js/mermaid proposing this syntax as a core diagram type",
       "BP-SKILL v1.0 published as standalone npm package (@okhp3/bp-skill)",
       "DSL spec v1.0 frozen — no breaking syntax changes without a new major",
-      "Full plugin documentation written for Mermaid maintainers",
+      "Full plugin documentation written for Mermaid maintainers (done)",
     ],
   },
 ];

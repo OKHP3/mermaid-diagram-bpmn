@@ -30,6 +30,19 @@ The adapter implements the [diagram plugin interface](https://mermaid.ai/open-so
 | CommonJS | `require('@okhp3/mermaid-diagram-bpmn').bpmnPlugin` | Packed consumer |
 | Editors | The `language` key in the same manifest, read by `@mermaid-js/language-server` when a client allows plugins | `bpmn-language.test.ts`, packed consumer loads the facet. The real server 13.0.0 was run over its protocol by hand on 2026-12-23. |
 
+### VS Code, December 31, 2026
+
+Run by hand in VS Code 1.151.0 (code-server 4.151.0, Node 24), with `@mermaid-js/language-server` 13.0.0 and this package,
+packed from source, in the `devDependencies` of the open folder:
+
+- `taks t9 "Typo"` was underlined, and the Problems panel said: `"taks" is not a process-map keyword. Did you mean task?`
+- Hovering over the id `review` said "User task: Review request" and the line where it is declared.
+- Completion after `review --> ` offered the ids of the diagram.
+
+Neither Mermaid's server nor this package comes as a VS Code extension. Use a small one of your own, with the
+`vscode-languageclient` example in the README of the [language server](https://www.npmjs.com/package/@mermaid-js/language-server) and `initializationOptions: { mermaid: { plugins: true } }`.
+Its `package.json` also has to declare the language `mermaid` for `.mmd` files.
+
 The peer range is `^13.0.0`: the oldest tested version up to the next major. `scripts/sync-mermaid-target.mjs` keeps it while the tested version is inside it.
 
 ### What is tested against the contract

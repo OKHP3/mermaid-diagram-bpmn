@@ -222,6 +222,33 @@ test('validate-skills enforces the okhp3 prefix and directory length contract', 
   assert.ok(longResult.output.includes('C0'), `failure output should mention C0; got:\n${longResult.output}`);
 });
 
+test('validate-skills names the required sections that a core skill lacks or leaves empty', () => {
+  const contextDir = makeEmptyContextDir();
+  const good = readFileSync(resolve(__dirname, '../skills/okhp3-sipoc-generation/SKILL.md'), 'utf-8')
+    // The files that the body names are not in the test folder.
+    .replace(/`(references|scripts|assets|context)\//g, '`');
+  const check = (text) => runValidateSkills(makeSkillsDir('okhp3-sipoc-generation', text), contextDir);
+
+  assert.equal(check(good).exitCode, 0, 'a complete core skill should pass');
+
+  const renamed = check(good.replace('## When NOT to use this skill', '## Limits'));
+  assert.equal(renamed.exitCode, 1);
+  assert.match(renamed.output, /C12: required sections — Missing: When NOT to use this skill/);
+
+  const inFence = check(good.replace('## Scripts', '```text\n## Scripts\n```'));
+  assert.equal(inFence.exitCode, 1, 'a heading in a code sample is not a section');
+  assert.match(inFence.output, /Missing: Scripts/);
+
+  const empty = check(good.replace(/(## Purpose\n)[\s\S]*?(?=\n## )/, '$1'));
+  assert.equal(empty.exitCode, 1);
+  assert.match(empty.output, /C12: required sections — Empty: Purpose/);
+});
+
+test('validate-skills leaves the outline of an extension alone', () => {
+  const { output } = runValidateSkills(makeSkillsDir('okhp3-my-test-skill', VALID_FRONTMATTER), makeEmptyContextDir());
+  assert.doesNotMatch(output, /C12/);
+});
+
 // ── validate-agent-skills.mjs tests ──────────────────────────────────────────
 
 test('validate-agent-skills exits 0 for a valid agent skill', () => {

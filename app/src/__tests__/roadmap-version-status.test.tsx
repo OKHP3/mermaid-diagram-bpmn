@@ -151,7 +151,7 @@ describe("Roadmap — version status labels derived from docs/version-checklist.
     expect(getPillText(container, "V0.3")).toBe(expected);
   });
 
-  it("V0.4 — checklist [CURRENT] must appear as Current on the Roadmap", () => {
+  it("V0.4 — checklist [DONE] must appear as Done on the Roadmap", () => {
     const { container } = render(<Roadmap />);
     const expected = CHECKLIST_STATUSES.get("V0.4");
     expect(expected, "V0.4 not found in docs/version-checklist.md").toBeDefined();
@@ -198,7 +198,7 @@ describe("Roadmap — version status labels derived from docs/version-checklist.
     expect(v06Step!.textContent).toMatch(/deferred/i);
   });
 
-  it("V0.4 (Current) has at least one listed deliverable", () => {
+  it("V0.4 has at least one listed deliverable", () => {
     const { container } = render(<Roadmap />);
     const v04Step = container.querySelector("[data-testid='roadmap-step-v0-4']");
     expect(v04Step, "V0.4 step not found in rendered Roadmap").not.toBeNull();

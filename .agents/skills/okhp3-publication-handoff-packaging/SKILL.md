@@ -4,7 +4,7 @@ description: "Assemble all validated BP-SKILL process artifacts into a publicati
 license: "MIT"
 compatibility: "Reviewing and distributing the bundle needs no special runtime. scripts/build-publication-bundle.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, assemble MANIFEST.yaml and APPROVALS.yaml by hand following references/publication-checklist.md, and say so in your output rather than presenting the bundle as machine-assembled and hash-verified."
 metadata:
-  bp_skill_version: 0.3.0
+  bp_skill_version: 0.4.0
   status: "core"
   version: "0.3.0"
   origin: "OKHP3/mermaid-diagram-bpmn"

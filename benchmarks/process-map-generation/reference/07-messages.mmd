@@ -1,0 +1,19 @@
+process-map
+accTitle: Messages
+accDescr: Reference answer for the generation benchmark, prompt 07.
+
+pool p1 "Clinic" {
+  start s1 "Test needed"
+  task t1 "Take sample"
+  task t2 "Discuss result"
+  end e1 "Patient informed"
+  s1 --> t1 --> t2 --> e1
+}
+pool p2 "Laboratory" {
+  start:message s2 "Sample arrived"
+  task t3 "Analyze sample"
+  end e2 "Analysis finished"
+  s2 --> t3 --> e2
+}
+t1 ~~> s2: "Sample"
+t3 ~~> t2: "Result"

@@ -66,6 +66,9 @@ function installCmd(id: string): string {
   return `# In your agent's skills/ directory:\nmkdir -p skills/${id} && \\\ncurl -o skills/${id}/SKILL.md \\\n  https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/skills/${id}/SKILL.md`;
 }
 
+/** The suite version, which is metadata.bp_skill_version in each of the 15 SKILL.md files (checked by a test). */
+export const BP_SKILL_VERSION = "0.4.0";
+
 // Each value matches metadata.version in that skill's SKILL.md (checked by a test).
 const SKILL_VERSIONS: Record<string, string> = {
   "okhp3-process-intake-and-scope": "0.5.1",
@@ -86,7 +89,7 @@ const SKILL_VERSIONS: Record<string, string> = {
 };
 
 function previewFrontmatter(id: string, displayName: string, status: string, layer: string, produces: string, consumes: string, dependsOn: string[]): string {
-  return `---\nname: ${id}\ndescription: "<see registry for the full task and trigger description>"\nlicense: "MIT"\ncompatibility: "Requires a skills-compatible agent; bundled scripts run locally with Node.js and no network access."\nmetadata:\n  bp_skill_version: "0.3.0"\n  status: "${status}"\n  version: "${SKILL_VERSIONS[id]}"\n  author: "OverKill Hill P³"\n  project: "BP-SKILL: Business Process Agent Skill Suite"\n  category: "${layer}"\n  produces: "${produces}"\n  consumes: "${consumes}"\n  depends_on: "${dependsOn.join(", ")}"\n  homepage: "https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/skills/${id}"\n  repository: "https://github.com/OKHP3/mermaid-diagram-bpmn"\n---\n\n## Purpose\n\n## When to Use\n\n## When NOT to Use\n\n## Trigger Conditions\n\n## Required Workflow\n\n## Input Contract\n\n## Output Contract\n\n## Standards References\n\n## Handoff`;
+  return `---\nname: ${id}\ndescription: "<see registry for the full task and trigger description>"\nlicense: "MIT"\ncompatibility: "Requires a skills-compatible agent; bundled scripts run locally with Node.js and no network access."\nmetadata:\n  bp_skill_version: "${BP_SKILL_VERSION}"\n  status: "${status}"\n  version: "${SKILL_VERSIONS[id]}"\n  author: "OverKill Hill P³"\n  project: "BP-SKILL: Business Process Agent Skill Suite"\n  category: "${layer}"\n  produces: "${produces}"\n  consumes: "${consumes}"\n  depends_on: "${dependsOn.join(", ")}"\n  homepage: "https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/skills/${id}"\n  repository: "https://github.com/OKHP3/mermaid-diagram-bpmn"\n---\n\n## Purpose\n\n## When to Use\n\n## When NOT to Use\n\n## Trigger Conditions\n\n## Required Workflow\n\n## Input Contract\n\n## Output Contract\n\n## Standards References\n\n## Handoff`;
 }
 
 export const SKILLS: Skill[] = [
@@ -585,8 +588,7 @@ standards:
     - "APQC PCF v7.4"
 ---`;
 
-export const BP_SKILL_VERSION = "0.3.0";
-export const SUITE_DOWNLOAD_FILENAME = "bp-skill-suite-v0.3.zip";
-export const CONTEXT_PACK_FILENAME = "bp-skill-context-templates-v0.3.zip";
+export const SUITE_DOWNLOAD_FILENAME = "bp-skill-suite-v0.4.zip";
+export const CONTEXT_PACK_FILENAME = "bp-skill-context-templates-v0.4.zip";
 export const GITHUB_RAW_BASE = "https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/skills";
 export const CONTEXT_RAW_BASE = "https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/context";

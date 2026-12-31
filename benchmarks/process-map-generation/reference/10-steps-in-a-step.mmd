@@ -1,0 +1,14 @@
+process-map
+accTitle: Steps in a step
+accDescr: Reference answer for the generation benchmark, prompt 10.
+
+start s1 "Return registered"
+subprocess sp1 "Inspect item" {
+  start a1 "Item unpacked"
+  task a2 "Test item"
+  end a3 "Item graded"
+  a1 --> a2 --> a3
+}
+task t1 "Refund customer"
+end e1 "Return closed"
+s1 --> sp1 --> t1 --> e1

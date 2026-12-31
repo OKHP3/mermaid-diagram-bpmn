@@ -176,8 +176,9 @@ test.describe('Host demo — flat flow diagram (01-linear-process.mmd)', () => {
 
   test('SVG exposes the diagram name and description to assistive technology', async ({ page }) => {
     await expectSvgRendered(page, 'demo-linear');
-    const svg = page.getByTestId('svg-output-demo-linear').getByRole('img', { name: 'Simple Linear Process' });
+    const svg = page.getByTestId('svg-output-demo-linear').locator('svg[role="graphics-document"]');
     await expect(svg).toBeVisible();
+    await expect(svg).toHaveAccessibleName('Simple Linear Process');
     await expect(svg).toHaveAccessibleDescription('A single user task between a start event and an end event.');
     await expect(svg.locator('.bpmn-task')).toHaveCount(1);
   });

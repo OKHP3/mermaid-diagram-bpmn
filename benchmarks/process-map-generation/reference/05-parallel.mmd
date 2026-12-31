@@ -1,0 +1,17 @@
+process-map
+accTitle: Parallel
+accDescr: Reference answer for the generation benchmark, prompt 05.
+
+start s1 "Offer accepted"
+and g1
+task t1 "Create account"
+task t2 "Order laptop"
+task t3 "Assign mentor"
+and g2
+task t4 "Welcome new colleague"
+end e1 "First day complete"
+s1 --> g1
+g1 --> t1 --> g2
+g1 --> t2 --> g2
+g1 --> t3 --> g2
+g2 --> t4 --> e1

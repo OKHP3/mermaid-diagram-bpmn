@@ -1,0 +1,15 @@
+process-map
+accTitle: First event
+accDescr: Reference answer for the generation benchmark, prompt 09.
+
+start s1 "Quote needed"
+task t1 "Send quote"
+event-gateway g1
+intermediate:message i1 "Customer replied"
+intermediate:timer i2 "14 days passed"
+task t2 "Prepare contract"
+end e1 "Contract ready"
+end e2 "Quote expired"
+s1 --> t1 --> g1
+g1 --> i1 --> t2 --> e1
+g1 --> i2 --> e2

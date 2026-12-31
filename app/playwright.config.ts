@@ -6,6 +6,7 @@
  * Covers browser spec files:
  *   - e2e/host-demo.spec.ts               — mermaid.registerPlugins() integration
  *   - e2e/folding.spec.ts               — opening and closing sub-processes by pointer and keyboard
+ *   - e2e/diagram-accessibility.spec.ts — contrast, names and text spacing of drawn diagrams (WCAG 2.1 AA)
  *   - e2e/read-as-steps.spec.ts         — reading a process as numbered steps, by keyboard and on a phone
  *   - e2e/playground-error-highlight.spec.ts — Playground source diagnostics and compressed URL fallback
  *   - e2e/url-sharing.spec.ts             — canonical and custom Playground shared URLs

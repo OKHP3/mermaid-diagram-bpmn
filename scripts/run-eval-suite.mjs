@@ -39,6 +39,7 @@ const PARSE_YAML_PATH = join(
 );
 const { parseYaml } = await import(pathToFileURL(PARSE_YAML_PATH).href);
 import { checkBpmnTraceability } from './src/check-bpmn-trace.mjs';
+import { runSkillScript } from './src/run-skill-script.mjs';
 
 /**
  * The minimal YAML parser coerces quoted numeric strings like "0.1" to the
@@ -74,7 +75,8 @@ async function loadModule(relPath) {
 
 async function runFixture(categoryDir, manifest, fixture) {
   const fixturePath = join(categoryDir, fixture.file);
-  if (!existsSync(fixturePath)) {
+  // These fixtures name their input files themselves.
+  if (manifest.validator_type !== 'skill-script' && !existsSync(fixturePath)) {
     return {
       file: fixture.file,
       expected: fixture.expected,
@@ -89,7 +91,9 @@ async function runFixture(categoryDir, manifest, fixture) {
   let result;
 
   try {
-    if (manifest.validator_type === 'bpmn-trace') {
+    if (manifest.validator_type === 'skill-script') {
+      result = await runSkillScript(REPO_ROOT, fixture);
+    } else if (manifest.validator_type === 'bpmn-trace') {
       const source = readFileSync(fixturePath, 'utf8');
       result = checkBpmnTraceability(source);
     } else {
@@ -255,10 +259,10 @@ const grandLabel = totalFail === 0
   : `${RED}${BOLD}FAILURES${RESET}`;
 
 const totalFixtures = totalPass + totalFail;
-const scorePct = totalWeight > 0 ? aggregateScore : 0;
+const scorePct = totalWeight > 0 ? (aggregateScore / totalWeight) * 100 : 0;
 const scoreColor = scorePct >= 80 ? GREEN : scorePct >= 60 ? YELLOW : RED;
 
 console.log(`\n  ${grandLabel}  ${totalPass}/${totalFixtures} fixtures passed`);
-console.log(`  ${BOLD}Aggregate score: ${scoreColor}${scorePct}/${totalWeight}${RESET}\n`);
+console.log(`  ${BOLD}Aggregate score: ${scoreColor}${aggregateScore}/${totalWeight}${RESET}\n`);
 
 process.exit(totalFail > 0 ? 1 : 0);

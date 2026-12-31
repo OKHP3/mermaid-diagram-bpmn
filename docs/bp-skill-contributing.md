@@ -33,7 +33,7 @@ These fields go under `metadata`. Each value is a string, because the spec defin
 
 | Field | Format | Checked by `skill:validate` |
 |---|---|---|
-| `bp_skill_version` | The suite version the skill targets, e.g. `"0.3.0"` | Yes, must be present |
+| `bp_skill_version` | The suite version the skill targets, e.g. `"0.4.0"` | Yes, must be present |
 | `produces` | Comma-separated artifact names, e.g. `pir.yaml, scope-statement.md` | Yes, must be present |
 | `consumes` | Comma-separated artifact and context file names | Yes, when `depends_on` is set |
 | `depends_on` | Skill IDs that should finish first, or `""` | No |
@@ -77,6 +77,7 @@ The validator checks, for each skill:
 7. JSON assets parse
 8. Scripts don't import React or use the DOM, and the skill's validator passes on its first canonical example
 9. No employer name appears, and no overclaim appears outside a denial
+10. Each of the 15 core skills has these sections, with text in them: Purpose, When to use this skill, When NOT to use this skill, Handoff Instruction, Execution contract, References, Scripts
 
 It also checks the frontmatter of the nine files in `context/`. It doesn't check for copyrighted standards text, so check that by eye.
 
@@ -86,36 +87,32 @@ Run `pnpm run skill:validate` from the repository root before submitting a PR. C
 
 ## How to write eval fixtures
 
-Every new skill and every substantive change to an existing skill requires eval fixtures. Evals live in `evals/` with the directory name matching the skill ID.
+A new skill, and a substantive change to an existing one, needs eval fixtures. They live in `evals/`, one folder for each
+category, with a `manifest.json` and a `rubric.md`. `pnpm run eval:run` runs them all.
 
-**Required fixture types:**
+The category for whole skills is [`evals/skill-outputs`](../evals/skill-outputs/rubric.md). Each of the 15 core skills has at
+least two entries in its manifest:
 
-`pass/` — One or more input scenarios where the skill should produce high-quality output. Each fixture is a Markdown file with a YAML frontmatter block declaring the expected output characteristics and quality score threshold.
+- **pass:** a complete input. The skill's own script accepts it, and what it writes is complete enough.
+- **fail:** the same input with one thing wrong. The script has to report that thing. `finding` holds words from the message,
+  so an unrelated complaint doesn't count.
 
-`fail/` — One or more input scenarios where the skill should identify deficiencies in the input, flag them clearly, and decline to produce incomplete output silently.
-
-**Fixture format:**
-
-```yaml
----
-fixture_id: "pna-pass-001"
-skill_id: "okhp3-process-narrative-authoring"
-input_description: "Complete elicitation notes for a 5-step approval process"
-expected_quality_score_min: 85
-expected_sections_present:
-  - "process-identification"
-  - "activity-sequence"
-  - "decision-points"
-  - "stakeholder-register"
-expected_standards_cited:
-  - "ISO 9001:2015"
-  - "BABOK v3"
----
+```json
+{
+  "file": "measures: a KPI without a formula",
+  "skill": "okhp3-process-measures-controls",
+  "script": "generate-measures-register.mjs",
+  "fn": "generateMeasuresRegister",
+  "inputs": [{ "file": "skills/okhp3-process-narrative-authoring/assets/fixtures/pns-example.yaml", "set": { "kpis.0.formula": "" } }],
+  "expected": "fail",
+  "finding": "has no formula"
+}
 ```
 
-Follow the fixture body with the input text the agent would receive.
+`set` replaces fields of the file for this case, and `null` removes one. `pnpm run eval:test` fails when a core skill lacks a
+pass or a fail case, or rules for the [completeness of its output](output-completeness.md).
 
-Both pass and fail fixtures are required. A new skill without both fixture types will not be merged.
+These cases check the scripts. They don't check what an agent writes when it follows the `SKILL.md`.
 
 ---
 

@@ -4,7 +4,7 @@ description: "Design a target-state process and a structured change strategy fro
 license: "MIT"
 compatibility: "Prioritising gaps and drafting the change strategy need no special runtime. scripts/generate-future-state.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, scaffold the future-state YAML by hand from the gap analysis using references/change-strategy-framework.md and say so in your output rather than presenting the result as machine-generated."
 metadata:
-  bp_skill_version: 0.3.0
+  bp_skill_version: 0.4.0
   status: "recommended-extension"
   version: "0.3.0"
   origin: "OKHP3/mermaid-diagram-bpmn"

@@ -217,7 +217,8 @@ Every shape carries a `bpmn-*` class. The list and the inks for each class are t
 
 ### 4.2 SVG accessibility
 
-The plugin's root `<svg>` carries `role="img"`, `aria-labelledby` pointing at a `<title>`
+The plugin's root `<svg>` carries `role="graphics-document"` (not `img`: a screen reader may leave
+out what is inside an image, and every element here has a name), `aria-labelledby` pointing at a `<title>`
 (`accTitle`, else `title`, else `BPMN diagram`) and `aria-describedby` pointing at a `<desc>`
 (`accDescr`, else a count of elements and connections). Each item is a group with its own
 `aria-label`. The playground uses a labelled group so that interactive nodes stay reachable.

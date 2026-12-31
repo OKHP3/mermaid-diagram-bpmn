@@ -1,6 +1,6 @@
 # Installing BP-SKILL
 
-Platform-specific installation instructions for the BP-SKILL v0.3 Business Process Agent Skill Suite.
+Platform-specific installation instructions for the BP-SKILL v0.4 Business Process Agent Skill Suite.
 
 ---
 

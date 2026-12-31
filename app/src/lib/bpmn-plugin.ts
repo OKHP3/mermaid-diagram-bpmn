@@ -300,8 +300,8 @@ const render: Plugin['render'] = (full, layout, ctx, w) => {
   w.open('svg', {
     xmlns: 'http://www.w3.org/2000/svg', id: ctx.rootId, class: 'mermaid mermaid-bpmn',
     viewBox: [scene.x, scene.y, width, height], width: fluid ? '100%' as Attributes['width'] : width, height: fluid ? undefined : height,
-    // What is inside an image is not there for a screen reader, and a link has to be.
-    role: hrefs.size ? 'graphics-document' : 'img', 'aria-roledescription': DETECTOR_KEY, 'aria-labelledby': titleId, 'aria-describedby': descId,
+    // Not `img`: a screen reader may leave out what is inside an image, and every element has a name.
+    role: 'graphics-document', 'aria-roledescription': DETECTOR_KEY, 'aria-labelledby': titleId, 'aria-describedby': descId,
     'data-mermaid-version': ctx.version, 'data-p': scope, 'font-family': font,
     style: (fluid ? `max-width:${width}px;${theme}` : theme) as Attributes['style'],
   });

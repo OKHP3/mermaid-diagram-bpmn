@@ -123,7 +123,7 @@ describe('addresses', () => {
     expect(issues(source)).toEqual(['warning LINK_REFUSED 3']);
     const svg = await drawn(source);
     expect(svg.querySelector('a')).toBeNull();
-    expect(svg.getAttribute('role')).toBe('img');
+    expect(svg.getAttribute('role')).toBe('graphics-document');
     expect(svg.outerHTML).not.toMatch(/javascript|underline/);
   });
 });
@@ -153,7 +153,7 @@ describe('drawing a link', () => {
 
   it('draws a diagram without links as before', async () => {
     const svg = await drawn(PROCESS.replace(/^click.*$/gm, ''));
-    expect(svg.getAttribute('role')).toBe('img');
+    expect(svg.getAttribute('role')).toBe('graphics-document');
     expect(svg.querySelectorAll('a, [text-decoration], .bpmn-link-box')).toHaveLength(0);
   });
 

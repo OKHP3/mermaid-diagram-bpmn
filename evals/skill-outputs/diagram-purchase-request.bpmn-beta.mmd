@@ -1,0 +1,28 @@
+process-map
+accTitle: Purchase request
+accDescr: A requester submits a request. The finance manager reviews and decides on it. Procurement issues the order, and the requester hears the outcome.
+
+pool purchase "Purchase request" {
+  lane requester "Requester" {
+    start s1 "Goods or services needed"
+    task:user t1 "Submit purchase request form with vendor quote attached"
+  }
+  lane finance "Finance Manager" {
+    task:user t2 "Review purchase request for completeness and policy compliance"
+    task:user t3 "Approve or reject the purchase request"
+    xor g1 "Approved?"
+    task:service t5 "Notify requester of approval or rejection outcome"
+    end e1 "Requester notified"
+  }
+  lane procurement "Procurement Officer" {
+    task:user t4 "Issue approved purchase order to vendor"
+  }
+  s1 --> t1
+  t1 --> t2
+  t2 --> t3
+  t3 --> g1
+  g1 --> t4: "yes"
+  g1 --> t5: "no"
+  t4 --> t5
+  t5 --> e1
+}

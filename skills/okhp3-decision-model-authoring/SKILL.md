@@ -4,7 +4,7 @@ description: "Author and validate decision models from PNS decision points using
 license: "MIT"
 compatibility: "Extracting decision points and drafting the table needs no special runtime. scripts/validate-decision-model.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, check hit policies and PNS traceability by hand against references/dmn-modeling-rules.md and say so in your output rather than presenting the result as machine-validated."
 metadata:
-  bp_skill_version: 0.3.0
+  bp_skill_version: 0.4.0
   status: "recommended-extension"
   version: "0.3.2"
   origin: "OKHP3/mermaid-diagram-bpmn"

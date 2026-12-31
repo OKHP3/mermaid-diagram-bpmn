@@ -1,0 +1,14 @@
+process-map
+accTitle: Decision
+accDescr: Reference answer for the generation benchmark, prompt 03.
+
+start s1 "Claim received"
+task t1 "Assess claim"
+xor g1 "Covered?"
+task t2 "Pay claim"
+end e1 "Claim paid"
+end e2 "Claim declined"
+s1 --> t1 --> g1
+g1 --> t2: "yes"
+g1 --> e2: "no"
+t2 --> e1

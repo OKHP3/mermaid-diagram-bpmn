@@ -14,9 +14,20 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **A check that opens every public download.** After each deployment it fetches the skills, templates, worksheets and
   plugin files from the site and compares them with the build. After each npm publication it fetches the package and the
   CDN files. A download that is missing from the build stops the deployment.
+- **An evaluation for each of the 15 core skills.** `pnpm run eval:run` gives every skill's script a complete input and a poor
+  one, and the poor one has to be answered with the right finding.
+- **A completeness score for what the skills write.** `pnpm run score:outputs <folder>` lists what is missing in each file.
+- **`skill:validate` asks for the sections that every core skill needs**, with text in them.
+- **A benchmark for language models that write `process-map`:** ten prompts, a method and a scoring script. No model has been
+  run yet.
+- **The Architecture page shows how the 15 skills depend on each other**, and the boxes of that drawing open with the keyboard.
+- **An accessibility audit of the drawing**, repeated in CI for every example and theme, and a page for Mermaid maintainers.
 
 ### Fixed
 
+- **Screen readers are no longer told that a diagram is one picture.** With `role="img"`, a screen reader may leave out the names of
+  the elements and connectors. Every drawing in Mermaid is now a `graphics-document`, as one with links already was. If your page or
+  tests look for `role="img"`, change that.
 - **The repair script leaves front matter and `%%{init}%%` blocks alone.** A line there such as `Wait... for review` was
   rewritten as a flow. It now changes only lines that it reports as a problem, which also covers `accDescr { }`.
 - **Pool and lane outlines are easy to see in every Mermaid theme.** They took `clusterBorder`, which many themes keep
@@ -29,6 +40,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ### Changed
 
+- **The BP-SKILL suite is 0.4.0.** Its downloads are now `bp-skill-suite-v0.4.zip` and `bp-skill-context-templates-v0.4.zip`.
 - **The security scan of Skillz can read every skill script to the end.** Scripts and tests are written so that both
   scanners finish: no test starts a program, and the generated file converter has no template strings. What the scripts do
   is the same. The old and new converter gave the same files for all 1,010 models of the BPMN interchange test suite.

@@ -4,7 +4,7 @@ description: "Define process performance measures, KPIs, and compliance controls
 license: "MIT"
 compatibility: "Drafting KPIs and controls needs no special runtime. scripts/generate-measures-register.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, scaffold both registers by hand from the PNS kpis and controls_and_compliance sections using references/kpi-design-rules.md and say so in your output rather than presenting the result as machine-generated."
 metadata:
-  bp_skill_version: 0.3.0
+  bp_skill_version: 0.4.0
   status: "recommended-extension"
   version: "0.3.0"
   origin: "OKHP3/mermaid-diagram-bpmn"

@@ -592,6 +592,8 @@ same line.
    minus. No control stands inside another one.
 5. **A link looks like one.** The name is underlined, since a pointer that changes shape says nothing on a phone or on
    paper. A drawing with links is a `graphics-document` and not an image, or a screen reader would not find them.
+   Since the [audit of 2026-12-31](../../docs/diagram-accessibility-audit-2026-12-31.md) every drawing is one, because
+   every element and connector has a name.
 6. **The playground opens no address that it does not have.** Web pages open in a new tab, so nobody loses a draft. An
    address such as `#act-001` is named.
 

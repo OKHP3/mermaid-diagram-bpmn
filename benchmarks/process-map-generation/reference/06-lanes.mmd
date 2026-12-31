@@ -1,0 +1,21 @@
+process-map
+accTitle: Lanes
+accDescr: Reference answer for the generation benchmark, prompt 06.
+
+pool p1 "Travel requests" {
+  lane l1 "Employee" {
+    start s1 "Trip planned"
+    task t1 "Submit request"
+    task t3 "Book trip"
+    end e1 "Trip booked"
+  }
+  lane l2 "Manager" {
+    task t2 "Review request"
+    xor g1 "Approved?"
+    end e2 "Request declined"
+  }
+}
+s1 --> t1 --> t2 --> g1
+g1 --> t3: "yes"
+g1 --> e2: "no"
+t3 --> e1

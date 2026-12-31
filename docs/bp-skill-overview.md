@@ -1,6 +1,6 @@
 # BP-SKILL — Business Process Agent Skill Suite
 
-A practitioner introduction to BP-SKILL v0.3 for business analysts and process architects.
+A practitioner introduction to BP-SKILL v0.4 for business analysts and process architects.
 
 ---
 

@@ -69,21 +69,21 @@ Resolved after initial V0.6 scope (now closed):
 
 ---
 
-## V0.4 — Content and interactivity (Current — see `docs/version-checklist.md` V0.4)
+## V0.4 — Content and interactivity ✅ Done (2026-12-31)
 
 Make the suite genuinely usable and the UI interactive.
 See `docs/version-checklist.md` V0.4 for the full criterion list.
 
 ---
 
-## V0.5 — Validation tooling (Planned, after V0.4)
+## V0.5 — Validation tooling ✅ Done (2026-12-31)
 
 Machine-checkable quality gates for the skill suite.
 See `docs/version-checklist.md` V0.5 for the full criterion list.
 
 ---
 
-## V0.7: Parser formalization (Planned, conditional)
+## V0.7: Parser formalization (Current, conditional)
 
 Retain the hand-written parser for the external plugin. Before scheduling a
 core parser migration, coordinate with Mermaid #8160/#7699 on syntax and the

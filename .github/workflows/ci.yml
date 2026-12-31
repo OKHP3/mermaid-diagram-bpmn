@@ -116,6 +116,9 @@ jobs:
       - name: Test skill:validate failure-mode detection (exits 1 on bad frontmatter)
         run: pnpm run skill:validate:test
 
+      - name: Skill evaluations, output completeness and generation benchmark
+        run: pnpm run eval:test
+
       - name: Validate agent skill frontmatter
         run: pnpm run skill:validate:agents
 

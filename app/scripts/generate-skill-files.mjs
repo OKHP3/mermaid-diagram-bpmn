@@ -122,7 +122,7 @@ console.log(`  [ok] pns-template.yaml`);
 
 // ─── 4. Generate suite README ────────────────────────────────────────────────
 
-const suiteReadme = `# BP-SKILL v0.3 — Business Process Agent Skill Suite
+const suiteReadme = `# BP-SKILL v0.4 — Business Process Agent Skill Suite
 
 An open-standard domain extension to agentskills.io
 Built by OverKill Hill P³™ — overkillhill.com
