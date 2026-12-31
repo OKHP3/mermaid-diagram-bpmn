@@ -44,6 +44,13 @@ function staleFiles(dir, report) {
   ];
 }
 
+/** Whether any entry has the status "rejected", however the YAML is laid out. Notes that mention the word do not count. */
+function hasRejection(value) {
+  if (!value || typeof value !== 'object') return false;
+  if (typeof value.status === 'string' && value.status.trim().toLowerCase() === 'rejected') return true;
+  return Object.values(value).some(hasRejection);
+}
+
 function sha256(filePath) {
   try {
     const content = readFileSync(filePath);
@@ -89,8 +96,12 @@ export function buildPublicationBundle(dir, opts = {}) {
   if (existsSync(reportPath)) errors.push(...staleFiles(dir, readFileSync(reportPath, 'utf8')));
 
   const approvalsPath = join(dir, 'APPROVALS.yaml');
-  if (existsSync(approvalsPath) && /^\s*(?:- )?status:\s*["']?rejected/m.test(readFileSync(approvalsPath, 'utf8'))) {
-    errors.push('BUNDLE-4: APPROVALS.yaml has a rejected approval');
+  if (existsSync(approvalsPath)) {
+    try {
+      if (hasRejection(parseYaml(readFileSync(approvalsPath, 'utf8')))) errors.push('BUNDLE-4: APPROVALS.yaml has a rejected approval');
+    } catch (error) {
+      errors.push(`BUNDLE-4: APPROVALS.yaml cannot be read, so its approvals are not known: ${error.message}`);
+    }
   }
 
   // Inventory all files
