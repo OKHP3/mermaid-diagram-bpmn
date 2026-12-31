@@ -6,7 +6,7 @@ compatibility: "Drafting and reviewing the SOP needs no special runtime. scripts
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.7.0"
+  version: "0.7.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "SOPs and role-specific work instructions derived from a validated process narrative."
@@ -246,6 +246,8 @@ Version 0.5.0 adds the agent skill (`generate-agent-skill.mjs`). `tests/agent-sk
 Version 0.6.0 links work instructions to their parent SOP, the process ID and the step they detail, and adds `check-work-instructions.mjs`. `tests/work-instructions.test.mjs` checks both. Work instructions also carry the inputs, outputs, systems and business rules of each step. The SOP shows each step's ID, says what to do in an exception at the step itself, and leaves out questions marked `resolved: true`. Documents made by an earlier version fail the check until both are generated again. Two lines on ISO 9001 §7.5 in the reference file are now in our own words. Classified minor per the versioning table.
 
 Version 0.7.0 writes the draft document ID and version that `references/sop-structure-rules.md` asks for; before, an unapproved SOP called itself version 1.0. Work instructions also list a step where the role is Responsible in the RACI matrix but is not the recorded actor. The text says where the purpose comes from, and the BABOK section number is corrected. Classified minor per the versioning table.
+
+Version 0.7.1 names the same draft document ID in the work instructions as in the SOP. Classified patch per the versioning table.
 
 ---
 
