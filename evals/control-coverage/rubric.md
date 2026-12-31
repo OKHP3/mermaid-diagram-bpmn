@@ -10,15 +10,15 @@ Whether all process activities are covered by at least one documented control, o
 
 ## Score contribution
 
-V7 is a warning-severity rule. Unmapped controls do not reduce `valid` to `false` but they do reduce the PNS quality score and prevent a Band A rating.
+V7 is a warning-severity rule. A warning does not set `valid` to `false`, lower the quality score or change the band. It appears in the validation report for a person to settle.
 
 ## Pass criteria
 
 | Criterion | Required for PASS |
 |-----------|-------------------|
 | `controls_and_compliance` array is non-empty | ✓ |
-| If no `waiver` field is set on any control: every activity ID appears in at least one `activities_covered` list | ✓ |
-| If a control has a non-empty `waiver` field: per-activity coverage check is waived | ✓ |
+| If no control has a `waiver` that gives a reason (`none`, `TBD` and `not recorded` do not): every activity ID appears in at least one `activities_covered` list | ✓ |
+| If a control has a `waiver` that gives a reason: per-activity coverage check is waived | ✓ |
 
 ## Fail criteria (eval-level — V7 warnings treated as failures)
 

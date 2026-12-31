@@ -1,4 +1,5 @@
-# Both registers in one file. The categories, owners, evidence, COSO types and kpi-003 and ctrl-003 came from the user.
+# Both registers in one file. The categories, owners, evidence, COSO types,
+# control frequencies, measured activities, kpi-003 and ctrl-003 came from the user.
 measures_register_version: "0.1"
 process_id: proc-purchase-approval
 generated_from: pns.yaml
@@ -39,7 +40,7 @@ controls:
   - control_id: ctrl-001
     type: preventive
     pns_type: approval
-    description: Every purchase request needs a recorded approval before the PO is issued, by the Finance Manager up to $10,000 and by the Director above that
+    description: Every purchase request needs a recorded approval before the PO is issued, by the Finance Manager up to $10,000 and by the Director above that, except when that person is the requester (exc-003)
     standard_ref: Finance Policy FP-003 §3.1
     activities_covered: [act-003, act-006]
     frequency: per-transaction
@@ -49,7 +50,7 @@ controls:
   - control_id: ctrl-002
     type: preventive
     pns_type: segregation
-    description: Requester cannot approve their own purchase request — system enforced
+    description: Requester cannot approve their own purchase request
     standard_ref: Finance Policy FP-003 §3.4
     activities_covered: [act-002, act-003, act-006]
     frequency: per-transaction

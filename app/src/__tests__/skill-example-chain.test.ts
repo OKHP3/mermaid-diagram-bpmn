@@ -57,4 +57,19 @@ describe('the purchase approval example', () => {
     expect(bpmn).toContain(`%% pns:${decision.decision_id}\n    xor g1 "${decision.decision_name}"`);
     expect(decision.activity_id).toBe(pns.decision_points.find((d: any) => d.id === decision.decision_id).activity_id);
   });
+
+  it('means the same step by the same ID before, during and after the redesign', () => {
+    const actors = Object.fromEntries(pns.activity_sequence.activities.map((a: any) => [a.id, a.actor_role_id]));
+    const asIs = yaml('as-is-process-capture', 'as-is-process-example.yaml');
+    const gaps = yaml('process-gap-exception-analysis', 'gap-analysis-example.yaml');
+    const future = yaml('future-state-change-strategy', 'future-state-example.yaml');
+    for (const steps of [asIs.steps.filter((s: any) => s.id.startsWith('act-')), future.to_be_steps]) {
+      expect(Object.fromEntries(steps.map((s: any) => [s.id, s.actor_role_id]))).toEqual(actors);
+    }
+    expect(gaps.gaps.slice(0, 2).map((g: any) => g.affected_steps)).toEqual(asIs.identified_gaps.map((g: any) => g.affected_steps));
+    // Every major gap or exception has a change item.
+    const major = [...gaps.gaps, ...gaps.exception_catalog].filter((g: any) => g.severity === 'major').map((g: any) => g.gap_id ?? g.exception_id);
+    const changed = future.change_items.map((c: any) => c.source_gap_id ?? c.source_exception_id);
+    expect(changed).toEqual(expect.arrayContaining(major));
+  });
 });

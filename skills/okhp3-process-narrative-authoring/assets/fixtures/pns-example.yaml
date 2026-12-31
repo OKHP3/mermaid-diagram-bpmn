@@ -231,14 +231,14 @@ exception_paths:
     handling: Escalate request to Director queue in ERP Portal; Director approves or rejects within 2 business days
     activity_id: act-002
     owner_role_id: role-director
-    escalation_path: Board approval for purchases over $100,000
+    escalation_path: None; the Director's decision is final
 
   - id: exc-003
     description: The person who would approve the request also submitted it
-    trigger: The requester is the Finance Manager or the Director
-    handling: Send the request to the Director, or to the Board when the Director submitted it
+    trigger: The Finance Manager submitted a request of $10,000 or less, or the Director submitted one over $10,000
+    handling: Do not follow the usual route. The Director decides on the Finance Manager's own request, and the Board of Directors on the Director's own
     activity_id: act-002
-    owner_role_id: role-director
+    owner_role_id: role-finance-manager
     escalation_path: Board of Directors
 
 kpis:
@@ -277,7 +277,7 @@ systems_and_integrations:
 controls_and_compliance:
   - id: ctrl-001
     type: approval
-    description: Every purchase request needs a recorded approval before the PO is issued, by the Finance Manager up to $10,000 and by the Director above that
+    description: Every purchase request needs a recorded approval before the PO is issued, by the Finance Manager up to $10,000 and by the Director above that, except when that person is the requester (exc-003)
     standard_ref: Finance Policy FP-003 §3.1
     activities_covered:
       - act-003

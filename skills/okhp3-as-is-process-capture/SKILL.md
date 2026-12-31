@@ -149,7 +149,7 @@ Version 0.2.1: the script starts on Windows and in folders with a space in the n
 
 Version 0.3.0: the command line reads and writes YAML, types a step by whole words and keeps valid IDs. `--pir` carries the intake's controls and exceptions into the as-is file. Classified minor per the versioning table.
 
-Version 0.3.1 names the step of a recorded gap `affected_steps`, the field that gap analysis reads, and lists the fields that the example already had. The BABOK section number is corrected. The script is unchanged. Classified patch per the versioning table.
+Version 0.3.1 names the step of a recorded gap `affected_steps`, the field that gap analysis reads, and lists the fields that the example already had. The example uses the step IDs of the example process record. The BABOK section number is corrected. The script is unchanged. Classified patch per the versioning table.
 
 ---
 

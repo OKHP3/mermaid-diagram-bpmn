@@ -6,7 +6,7 @@ compatibility: "Drafting and reviewing the SOP needs no special runtime. scripts
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.6.0"
+  version: "0.7.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "SOPs and role-specific work instructions derived from a validated process narrative."
@@ -62,7 +62,7 @@ An SOP follows the workflow, L3: who does which step, and what happens at each d
 
 ### 1. Header
 
-- Document ID, version, date, owner role. The script writes `ORG-SOP-<process_id>-v0.1`, a draft: replace `ORG` with the organization's prefix, and set version 1.0 at approval
+- Document ID, version, date, owner role. The script writes `ORG-SOP-<process_id>-v0.1`, a draft: replace `ORG` with the organization's prefix, and set version 1.0 at approval. If the SOP is already in a publication bundle, build the bundle again after that, because its manifest holds the hash of the file
 - Process name and scope
 - Effective date and review date
 - Approved by (role, not person name)
@@ -199,7 +199,7 @@ Version 0.4.0 adds the story page (`generate-story-page.mjs`). `tests/story-page
 
 Version 0.4.1 says which level of detail an SOP and work instructions describe. The scripts are unchanged. Classified patch per the versioning table.
 
-Version 0.6.0 writes the draft document ID and version that `references/sop-structure-rules.md` asks for; before, an unapproved SOP called itself version 1.0. Work instructions also list a step where the role is Responsible in the RACI matrix but is not the recorded actor. The text says where the purpose comes from, and the BABOK section number is corrected. Classified minor per the versioning table.
+Version 0.7.0 writes the draft document ID and version that `references/sop-structure-rules.md` asks for; before, an unapproved SOP called itself version 1.0. Work instructions also list a step where the role is Responsible in the RACI matrix but is not the recorded actor. The text says where the purpose comes from, and the BABOK section number is corrected. Classified minor per the versioning table.
 
 ---
 

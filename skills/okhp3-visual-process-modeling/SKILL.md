@@ -6,7 +6,7 @@ compatibility: "The worksheets and manual review need no special runtime. Run th
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.7.4"
+  version: "0.7.5"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Diagram readiness, view selection and Mermaid-native process-map models derived from a Process Narrative Specification. Conversion between process-map text and BPMN 2.0 XML files, with a report of what was left out."
@@ -298,7 +298,7 @@ Version 0.4.0 adds the markers for repeated work and compensation, calls with co
 
 Version 0.7.3 says how a gateway refers to its decision table: by the decision's name and ID, not by rule IDs. Classified patch per the versioning table.
 
-Version 0.7.4 brings the example in line with the example process record, which now has three decisions. The scripts are unchanged. Classified patch per the versioning table.
+Version 0.7.5 brings the example in line with the example process record, which now has three decisions. The scripts are unchanged. Classified patch per the versioning table.
 
 ---
 

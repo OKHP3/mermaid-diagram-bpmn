@@ -80,7 +80,7 @@ test('package.json test script correct', () => {
 test('an SOP starts as a draft, and a Responsible role gets the step in its work instructions', async () => {
   const { generateSop, generateWorkInstructions } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/generate-sop.mjs')).href);
   const pns = {
-    process_id: 'proc-x', process_name: 'X',
+    process_id: 'proc-x', process_name: 'X', process_box: { inputs: ['Order', { name: 'Label' }] },
     activity_sequence: { activities: [{ id: 'a', description: 'Pack the order', actor_role_id: 'clerk' }] },
     roles_and_raci: {
       roles: [{ role_id: 'clerk', role_name: 'Clerk' }, { role_id: 'helper', role_name: 'Helper' }, { role_id: 'boss', role_name: 'Boss' }],
@@ -88,6 +88,7 @@ test('an SOP starts as a draft, and a Responsible role gets the step in its work
     },
   };
   assert.match(generateSop(pns).sop, /ORG-SOP-proc-x-v0\.1/);
+  assert.match(generateSop(pns).sop, /Inputs:\*\* Order, Label/);
   const text = generateWorkInstructions(pns);
   assert.match(text, /## Helper\n\n### Step 1 \(Pack the order\)/);
   assert.doesNotMatch(text, /## Boss/);

@@ -96,7 +96,7 @@ A larger step needs a RACI entry like any other. Its accountable role answers fo
 ```yaml
 step_stories:
   - id: story-001
-    activity_id: act-003
+    activity_id: act-006
     story: "Two orders over the limit went out on a verbal yes, and later nobody could say who had agreed."
     told_by_role_id: role-finance-manager
     told_on: "2026-05-08"

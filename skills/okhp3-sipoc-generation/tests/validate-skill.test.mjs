@@ -81,4 +81,7 @@ test('the quality checks warn and still give a table', async () => {
   });
   assert.equal(valid, true);
   for (const text of ['inputs[0] has no source', 'outputs[0] has no consumer', '1 of the 3 activities']) assert.ok(warnings.some((w) => w.includes(text)), text);
+  const plain = generateSipoc({ process_box: { inputs: ['Order'] }, activity_sequence: { activities: [{ id: 'a', description: 'Ship' }] } });
+  assert.deepEqual(plain.sipoc.inputs, ['Order']);
+  assert.ok(!plain.warnings.some((w) => w.includes('has no name')));
 });

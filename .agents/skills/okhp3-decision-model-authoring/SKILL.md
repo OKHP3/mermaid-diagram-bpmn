@@ -105,16 +105,14 @@ Run `node scripts/validate-decision-model.mjs decision-model.yaml pns.yaml`. Wit
 ## DMN Table Markdown Format
 
 ```markdown
-## Decision: Approve PO Request (gw-001)
+## Decision: Purchase Amount Approval Routing (gw-001)
 
 Hit policy: **U** (Unique)
 
-| Amount | Requester Level | → Outcome | Annotation |
-|---|---|---|---|
-| ≤ 1000 | any | Auto-approve | Purchasing policy, small purchases |
-| > 1000 and ≤ 10000 | manager | Manual review | Purchasing policy, manager requests |
-| > 1000 and ≤ 10000 | staff | Escalate to Director | Purchasing policy, staff requests |
-| > 10000 | any | Board approval required | Purchasing policy, board limit |
+| Purchase Amount | → Routing Outcome | Annotation |
+|---|---|---|
+| <= 10000 | Within limit | Purchases up to $10,000 approved by Finance Manager per Finance Policy FP-003 §3.2 |
+| > 10000 | Exceeds limit | Purchases over $10,000 escalated to Director per Finance Policy FP-003 §3.3 |
 ```
 
 The annotation names the source of the rule. Use the source the PNS or the user gives; if there is none, write `not recorded`.
@@ -166,7 +164,7 @@ Version 0.3.1 corrects the example table, in which an amount over 10,000 matched
 
 Version 0.3.2 makes this file agree with its reference and script: all six hit policies and five input types are listed, a rule's identifier is `rule_id`, the example table has the annotation that every rule needs, and a gateway is labeled with the `decision_name`, not the `decision_id`. The script is unchanged. Classified patch per the versioning table.
 
-Version 0.3.3 brings the example in line with the example process record: the limit is checked after the review, and the table has only the input its rules use. The BABOK section number is corrected. The script is unchanged. Classified patch per the versioning table.
+Version 0.3.3 brings the example in line with the example process record: the limit is checked after the review, and the table has only the input its rules use. The sample table in the text is now that example. The BABOK section number is corrected. The script is unchanged. Classified patch per the versioning table.
 
 ---
 

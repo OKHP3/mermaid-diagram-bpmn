@@ -151,7 +151,7 @@ Release is blocked if:
 
 ## Handoff Instruction
 
-Once the bundle is assembled and all approvals collected, archive the `process-artifacts/<process-id>/` directory and distribute per APPROVALS.yaml `distribution[]`. Tag the version in your document management system.
+A file edited after the manifest was written, such as an SOP that gets its approved version number, no longer matches its hash. Run the script again after such an edit; it keeps APPROVALS.yaml. Once the bundle is assembled and all approvals collected, archive the `process-artifacts/<process-id>/` directory and distribute per APPROVALS.yaml `distribution[]`. Tag the version in your document management system.
 
 ---
 

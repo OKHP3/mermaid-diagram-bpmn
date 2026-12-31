@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "skill_name": "okhp3-process-version-comparison",
-  "skill_version": "0.1.1",
+  "skill_version": "0.1.2",
   "status": "design-ready",
   "holdout": "external-required",
   "holdout_seen": true,

@@ -67,7 +67,7 @@ export function generateWorkInstructions(input) {
   const lines = [heading(1, `Work Instructions: ${pns.process_name || 'Unnamed Process'}`), ''];
   for (const role of view.roles) {
     const responsible = new Set(listOf(pns.roles_and_raci?.raci_matrix)
-      .filter(entry => listOf(entry.responsible).includes(role.role_id)).map(entry => entry.activity_id));
+      .filter(entry => listOf(entry?.responsible).includes(role.role_id)).map(entry => entry.activity_id));
     const own = view.activities.filter(a => a.actor_role_id === role.role_id || responsible.has(a.id));
     const owned = view.exceptions.filter(e => e.owner_role_id === role.role_id);
     if (!own.length && !owned.length) continue;
@@ -154,7 +154,7 @@ export function generateSop(input) {
   // Each line repeats one process_box field. Inputs and outputs are not turned
   // into start or end conditions, because the PNS does not state them as such.
   const criteria = pns.process_box?.criteria || '';
-  const names = (list) => list.map(x => x.name).join(', ');
+  const names = (list) => list.map(x => (typeof x === 'string' ? x : x?.name)).filter(Boolean).join(', ');
   if (trigger) lines.push(`- **Trigger:** ${trigger}`);
   if (inputs.length > 0) lines.push(`- **Inputs:** ${names(inputs)}`);
   if (outputs.length > 0) lines.push(`- **Outputs:** ${names(outputs)}`);
@@ -261,6 +261,7 @@ export function generateSop(input) {
   lines.push(heading(2, '9. Revision History'));
   const history = Array.isArray(pns.revision_history) ? pns.revision_history : [];
   if (history.length > 0) {
+    lines.push('Versions of the process record that this procedure was written from:', '');
     lines.push(table(
       ['Version', 'Date', 'Author', 'Summary'],
       history.map(h => [h.version || '', h.date || '', h.author_role || '', h.summary || ''])

@@ -8,7 +8,7 @@ gaps:
   - gap_id: gap-001
     gap_type: execution
     severity: major
-    affected_steps: [act-004]
+    affected_steps: [act-006]
     description: Escalation SLA to Director is not defined
     root_cause: No formal SLA was ever set; approval timeline depends on Director availability
     impact: POs requiring Director approval can be delayed indefinitely, blocking procurement
@@ -17,7 +17,7 @@ gaps:
   - gap_id: gap-002
     gap_type: execution
     severity: minor
-    affected_steps: [act-006]
+    affected_steps: [act-005]
     description: Requester notification is a manual email with no SLA or template
     root_cause: Notification step was added informally without a standard template
     impact: Inconsistent requester communication; requesters may chase status unnecessarily
@@ -44,7 +44,7 @@ exception_catalog:
   - exception_id: exc-002
     description: Purchase exceeds Finance Manager approval limit
     trigger_condition: Purchase amount exceeds $10,000
-    affected_steps: [act-003]
+    affected_steps: [act-002]
     current_handling: Finance Manager manually escalates to Director via ERP Portal
     severity: major
     recommended_action: Add automated escalation trigger in ERP Portal when amount threshold is breached
