@@ -3,13 +3,13 @@ document_type: compliance-controls-registry
 schema_version: "0.2.0"
 owner: ""
 last_reviewed: ""
-applies_to: "okhp3-process-narrative"
+applies_to: "okhp3-process-narrative-authoring"
 applicability: []
 ---
 
 ## Compliance Controls Registry
 
-Provides the organization's standard compliance controls that `okhp3-process-narrative` automatically inserts into the `controls_and_compliance` section of new PNS documents. Eliminates the need to re-specify recurring controls (SOX, ISO 9001, GDPR, etc.) in every process narrative.
+Provides the organization's standard compliance controls that `okhp3-process-narrative-authoring` automatically inserts into the `controls_and_compliance` section of new PNS documents. Eliminates the need to re-specify recurring controls (SOX, ISO 9001, GDPR, etc.) in every process narrative.
 
 ### Required Fields
 
@@ -34,7 +34,7 @@ Each entry in `controls` must include:
 
 ### Usage Contract
 
-When this registry is loaded, `okhp3-process-narrative`:
+When this registry is loaded, `okhp3-process-narrative-authoring`:
 - Pre-populates `controls_and_compliance[]` with applicable controls for the process family
 - Marks pre-populated controls with `source: registry` so analysts know they are standardized
 - Warns (V7) when a process activity is not covered by any control and has no waiver
@@ -55,7 +55,7 @@ document_type: compliance-controls-registry
 schema_version: "0.2.0"
 last_reviewed: "2026-05-25"
 owner: "Internal Audit"
-applies_to: "okhp3-process-narrative"
+applies_to: "okhp3-process-narrative-authoring"
 
 controls:
   - control_id: ctrl-SOX-approval

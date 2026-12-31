@@ -20,6 +20,24 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **A message and its answer no longer hang the drawing.** When both used the same step, following the other's line lowered
   the price of a route, so in rare diagrams the search never ended. One of 6,000 random diagrams did this. About 1 in 100
   random diagrams is drawn slightly differently now.
+- **Links on the site land where they point.** A link to a section, such as the variables on the Skills page, opened the
+  page at the top, and a link to a new page could open it halfway down. Both now open at the right place, below the header.
+  Back and Forward still return to where you were. The links on the not-found and comparison pages also work on the
+  published site, where they had left the project's folder.
+- **The playground says when a link can't be opened.** A cut-off shared link or an unknown example name opened the default
+  diagram without a word. Share reports a failed copy, and the canvas no longer takes browser shortcuts such as Ctrl+0.
+- **A time or a web address in a transcript is no longer read as a speaker.** "10:30" and "https://" at the start of a line
+  made one. Sessions saved earlier still open.
+- **The employee offboarding example shows IT waiting for the leaver to be confirmed**, and its two pools exchange
+  messages that match the text.
+- **Skill scripts:** the diagram normalizer indents `call` blocks, and the SOP and story page leave out open questions
+  that are marked as resolved.
+- **The Skills page describes the real files.** Its list of process record sections, and the fields it named for the nine
+  context templates, matched neither the skills nor the downloads. A test now compares the page with the templates. The
+  three walkthroughs score against the real sections and rules, and use only real lifecycle states.
+- **The context templates name the current skills**, and `docs/variable-layer-guide.md` describes what they really do.
+- **Three repository checks report honestly.** An evaluation category that can't be read now fails instead of passing, a
+  finished version list no longer fails, and the skill header formatter keeps `allowed-tools`.
 - **The repair script leaves front matter and `%%{init}%%` blocks alone.** A line there such as `Wait... for review` was
   rewritten as a flow. It now changes only lines that it reports as a problem, which also covers `accDescr { }`.
 - **Pool and lane outlines are easy to see in every Mermaid theme.** They took `clusterBorder`, which many themes keep
@@ -32,6 +50,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ### Changed
 
+- **The site no longer loads Google Analytics.** The privacy page says that it uses no cookies and no tracking, and now that
+  is true of every page.
 - **The security scan of Skillz can read every skill script to the end.** Scripts and tests are written so that both
   scanners finish: no test starts a program, and the generated file converter has no template strings. What the scripts do
   is the same. The old and new converter gave the same files for all 1,010 models of the BPMN interchange test suite.
