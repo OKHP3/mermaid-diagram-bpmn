@@ -13,7 +13,8 @@
  *   color         a six-digit hex color, any case, with or without alpha digits.
  *
  * Not found: a name in lowercase run into another word, an abbreviation in
- * lowercase inside a longer word, and a color written without its # sign.
+ * lowercase inside a longer word, a color written without its # sign, and a
+ * name whose words are joined by other punctuation, such as a slash or a dot.
  */
 import { createHash } from 'node:crypto';
 
@@ -31,11 +32,12 @@ const NAME_START = /(?<![A-Za-z0-9])[A-Za-z0-9]|[A-Z]/g;
 // Characters and escapes that can sit inside a name: entities, URL and string
 // escapes, invisible characters, emphasis and quote marks, and the prefix of a
 // wrapped quote, comment or heading line.
-const MARKS = /&(?:[a-z]{2,8}|#\d+|#x[0-9a-f]+);|%[0-9a-f]{2}|\\u[0-9a-f]{4}|\\x[0-9a-f]{2}|\\[nrt]|[\u00ad\u200b-\u200d\u2060\ufeff*~`[\]+'"\u2018\u2019]|(?<=\n[ \t]{0,40})(?:>[> \t]*|\/\/[/!]?|#+)/gi;
+const MARKS = /&(?:[a-z]{2,8}|#\d+|#x[0-9a-f]+);|%[0-9a-f]{2}|\\u[0-9a-f]{4}|\\x[0-9a-f]{2}|\\[nrt]|[\u00ad\u200b-\u200d\u2060\ufeff*~`[\]{}+'"\u2018\u2019]|(?<=\n[ \t]{0,40})(?:>[> \t]*|\/\/[/!]?|#+)/gi;
 // Whole tags, HTML comments and link targets.
 const WRAPPERS = /<!--[^<>]{0,300}-->|<\/?[a-z][^<>]{0,300}>|\]\([^()\n]{0,300}\)/gi;
 // Package integrity values are random text, so letters in them mean nothing.
-const INTEGRITY = /sha(?:256|384|512)-[A-Za-z0-9+/]{40,}={0,2}/g;
+// The same goes for files embedded as base64.
+const INTEGRITY = /(?:sha(?:256|384|512)-|;base64,)[A-Za-z0-9+/]{40,}={0,2}/g;
 
 export function hashTerm(term) {
   return createHash('sha256').update(term).digest('hex');

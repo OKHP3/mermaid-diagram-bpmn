@@ -313,7 +313,8 @@ reader share `app/src/lib/session-bridge.ts` validation with this helper.
 file names, except in `node_modules`, `dist`, `coverage` and `.local`. The terms are
 stored as hashes in `scripts/restricted-terms.mjs`. If it fails, reword the line in
 general terms. If the match is random text, such as a checksum, teach the script to
-skip that format and add a test.
+skip that format and add a test. If ordinary code happens to use the same letters, give the
+identifier a longer name.
 
 The optional delegation program is documented in `docs/delegation/README.md`.
 Its controller and regression checks use Node built-ins. Runtime registries,

@@ -30,7 +30,7 @@ test('near misses do not match', () => {
 test('a name split by formatting still matches', () => {
   for (const text of [
     'Acme **WidgetWorks**', '[Acme](https://example.com/a_b) WidgetWorks', '<b>Acme</b> WidgetWorks',
-    'Acme<br>WidgetWorks', 'Acme&nbsp;WidgetWorks', 'Acme&reg; WidgetWorks', 'Acme&#160;WidgetWorks',
+    'Acme<br>WidgetWorks', 'Acme&nbsp;WidgetWorks', 'Acme&reg; WidgetWorks', 'Acme{" "}WidgetWorks', 'Acme&#160;WidgetWorks',
     'Acme Widget&shy;Works', 'Acme%20WidgetWorks', 'acme+widgetworks', String.raw`Acme\nWidgetWorks`,
     String.raw`Acme\u00a0WidgetWorks`, 'Acme Widget\u200bWorks', 'Acme\u2060WidgetWorks',
     '> by Acme\n> WidgetWorks', '// for Acme\n// WidgetWorks', '# for Acme\n# WidgetWorks', 'Acme\r\nWidgetWorks',
@@ -52,9 +52,10 @@ test('an abbreviation matches inside longer words, and colors in any case', () =
   assert.deepEqual(labels('#12AB34 #12ab34 #12ab34ff'), ['color', 'color', 'color']);
 });
 
-test('random text in package integrity values does not count', () => {
+test('random text in integrity values and embedded files does not count', () => {
   const digest = `${'a1+/'.repeat(20)}AWWx==`;
   assert.deepEqual(labels(`integrity: sha512-${digest}`), []);
+  assert.deepEqual(labels(`url(data:image/png;base64,${digest})`), []);
   assert.deepEqual(labels(digest), ['abbreviation']);
 });
 
