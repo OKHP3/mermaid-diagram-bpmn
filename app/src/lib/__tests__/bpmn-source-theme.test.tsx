@@ -24,7 +24,7 @@ t1 --> g1
 g1 -->|yes| e1
 g1 ==>|no| e2`;
 
-/** Headers as Mermaid Theme Builder 0.16.1 writes them: a light palette, a dark one, and a flat one. */
+/** Headers as Mermaid Theme Builder 0.16.1 writes them: a light palette and a dark one. */
 const PALETTES = {
   'Ocean Depth': { primaryColor: '#1a4f8a', primaryTextColor: '#3d3937', primaryBorderColor: '#0d3060', lineColor: '#2563eb', secondaryColor: '#0ea5e9', tertiaryColor: '#e0f2fe', background: '#f0f9ff', mainBkg: '#dbeafe', nodeBorder: '#1d4ed8', clusterBkg: '#e0f2fe', titleColor: '#1e3a5f', edgeLabelBackground: '#f0f9ff' },
   'Slate Ember': { primaryColor: '#1e2330', primaryTextColor: '#f8fafc', primaryBorderColor: '#f97316', lineColor: '#f97316', secondaryColor: '#2d3748', tertiaryColor: '#374151', background: '#111827', mainBkg: '#1e2330', nodeBorder: '#f97316', clusterBkg: '#1f2937', titleColor: '#f97316', edgeLabelBackground: '#1e2330' },
@@ -109,11 +109,39 @@ describe('themeOf', () => {
 
   it('keeps labels readable where only some colors are written', () => {
     expect(themeOf(directive({ primaryColor: '#102030' }))).toMatchObject({ mainBkg: '#102030', nodeTextColor: '#ffffff', background: '#ffffff' });
-    expect(themeOf(directive({ background: '#111827' }))).toMatchObject({ textColor: '#ffffff', lineColor: '#ffffff', nodeBorder: '#ffffff' });
+    expect(themeOf(directive({ background: '#111827' }))).toMatchObject({ textColor: '#ffffff', lineColor: '#ffffff', nodeBorder: '#ffffff', nodeTextColor: '#ffffff' });
+    // White text is meant for the shapes. On a white page it would take the pool and its name with it.
+    expect(themeOf(directive({ primaryColor: '#1a4f8a', primaryTextColor: '#ffffff' })))
+      .toMatchObject({ nodeTextColor: '#ffffff', textColor: '#0f172a', clusterBorder: '#0f172a' });
+    expect(themeOf(directive({ primaryBorderColor: '#eeeeee', tertiaryBorderColor: '#eeeeee' }))).toMatchObject({ nodeBorder: '#0f172a', clusterBorder: '#0f172a' });
+    expect(themeOf(directive({ nodeBorder: '#eeeeee' }))?.nodeBorder).toBe('#eeeeee');
+    for (const dark of ['navy', 'rgb(10, 20, 30)', 'rgb(10 20 30 / 0.9)', '#102030ff', '#123', 'hsl(210, 50%, 12%)']) {
+      expect(themeOf(directive({ mainBkg: dark }))?.nodeTextColor, dark).toBe('#ffffff');
+      expect(themeOf(directive({ background: dark }))?.textColor, dark).toBe('#ffffff');
+    }
+  });
+
+  it('works colors out from the primary ones for the theme base only, as Mermaid does', () => {
+    const header = (theme: string, variables: object) => `%%{init: ${JSON.stringify({ theme, themeVariables: variables })}}%%\n${PROCESS}`;
+    expect(themeOf(header('dark', { primaryColor: '#ffcc00' }))).toBeUndefined();
+    expect(themeOf(header('neo', { primaryColor: '#ffcc00', mainBkg: '#dbeafe' }))?.mainBkg).toBe('#dbeafe');
+  });
+
+  it('reads front matter that is written as one map', () => {
+    for (const config of ['config:\n  theme: base\n  themeVariables: {primaryColor: "#ffcc00", lineColor: \'#0000ff\'}', 'config: {theme: base, themeVariables: {primaryColor: "#ffcc00", lineColor: "#0000ff"}}',
+      '{"config":{"theme":"base","themeVariables":{"primaryColor":"#ffcc00","lineColor":"#0000ff"}}}', 'config :\n  theme : base\n  themeVariables :\n    primaryColor : "#ffcc00"\n    lineColor : "#0000ff"']) {
+      expect(themeOf(`---\n${config}\n---\n${PROCESS}`), config).toMatchObject({ mainBkg: '#ffcc00', lineColor: '#0000ff' });
+    }
+  });
+
+  it('reads a long text with many open directives quickly', () => {
+    const started = performance.now();
+    themeOf('%%{init: {\n'.repeat(20_000));
+    expect(performance.now() - started).toBeLessThan(500);
   });
 
   it('takes plain colors only, because the value goes into a stylesheet', () => {
-    for (const mainBkg of ['red; } * { display: none', 'url(https://example.com/x)', '#fff</style><script>', 'var(--x)', 'rgb(1,2,3);}', 7, null]) {
+    for (const mainBkg of ['red; } * { display: none', 'url(https://example.com/x)', '#fff</style><script>', 'var(--x)', 'rgb(1,2,3);}', 'notacolor', 'inherit', 'rgb(,,,,,,)', 'rgb(300, 0, 0)', 'constructor', 7, null]) {
       expect(themeOf(directive({ mainBkg })), String(mainBkg)).toBeUndefined();
     }
     for (const mainBkg of ['red', '#fc0', '#ffcc0080', 'rgb(255, 204, 0)', 'hsl(48 100% 50% / 0.5)']) {

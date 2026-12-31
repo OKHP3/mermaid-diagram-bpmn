@@ -614,8 +614,16 @@ export default function Playground({ processSession }: { processSession?: { sour
       exportSvg.insertBefore(defs, exportSvg.firstChild);
     }
     const style = document.createElementNS(svgNamespace, "style");
-    style.textContent = getStyles({ ...EXPORT_THEME, ...themeOf(drawn ?? source) });
+    const theme = themeOf(drawn ?? source);
+    style.textContent = getStyles({ ...EXPORT_THEME, ...theme });
     defs.insertBefore(style, defs.firstChild);
+    if (theme) {
+      // Not every viewer paints the root's CSS background, and light text needs its dark page.
+      const paper = document.createElementNS(svgNamespace, "rect");
+      const [x, y, width, height] = (exportSvg.getAttribute("viewBox") ?? "0 0 100% 100%").split(" ");
+      Object.entries({ x, y, width, height, fill: theme.background }).forEach(([name, value]) => paper.setAttribute(name, value));
+      defs.after(paper);
+    }
 
     const serializer = new XMLSerializer();
     const svgStr = serializer.serializeToString(exportSvg);

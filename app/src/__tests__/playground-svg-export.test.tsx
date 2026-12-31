@@ -240,6 +240,7 @@ describe("Playground — SVG export download", () => {
     const text = await capturedBlob!.text();
     expect(text).toContain(".bpmn-task { fill: #ffcc00; stroke: #0f172a");
     expect(text).not.toContain("var(--card)");
+    expect(text).toMatch(/<rect[^>]* fill="#ffffff"/);
   });
 
   it("download filename is derived from the active example name", () => {
