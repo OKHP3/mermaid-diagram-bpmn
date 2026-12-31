@@ -121,7 +121,7 @@ plain colors before you render:
 mermaid.initialize({ startOnLoad: false, output: { cssVariables: false } });
 ```
 
-The SVG then works in librsvg, which `sharp` uses, and in resvg. Both were checked on 2026-12-30 with plugin 0.2.0 and
+The SVG then works in librsvg, which `sharp` uses, and in resvg. Both were checked on 2026-12-31 with plugin 0.4.0 and
 Mermaid 13.0.0. The setting has to go in `initialize`. As a render option, or outside `output`, it does nothing. Leave it out
 for a page, where the variables let the drawing follow the page's theme.
 

@@ -82,7 +82,7 @@ The remaining file belongs to T007. Its text survives through the drafts in E003
 ## Normalization exceptions
 
 - Ten turns are empty in the record. Most sit between two steps of the research and probably held tool activity. That is a guess.
-- The posted text of the upstream replies wasn't readable from the review environment. Findings that mention them rest on the final drafts and on the source saying all four were posted.
+- The posted upstream replies weren't readable on 2026-12-30, so the findings first rested on the final drafts. The version 13 feedback note was compared with its draft a day later and matches.
 
 ## Value inventory
 
@@ -119,7 +119,7 @@ Three things to know:
 - The setting is ignored as a render option, and ignored outside `output`. Both were tried. Neither gives a warning.
 - The `mermaid render` command has no flag for it in 13.0.0, so a script has to call the library.
 
-**Changed here:** the [embedding](guide/embedding.md#make-a-png-without-a-browser) and [troubleshooting](guide/troubleshooting.md) guides now give the setting. No automated test covers it yet.
+**Changed here:** the [embedding](guide/embedding.md#make-a-png-without-a-browser) and [troubleshooting](guide/troubleshooting.md) guides now give the setting. A test added on 2026-12-31 renders every example with the setting and fails if a CSS variable remains.
 
 ### Finding 2: the dashed line note describes older code
 
@@ -127,11 +127,11 @@ The final draft for Mermaid's version 13 feedback thread says the plugin draws m
 
 The gap is still there. In 13.0.0 the `stroke-dasharray` attribute takes a `SafeValue`, and `@mermaid-js/core/svg` exports no function that makes one from a dash list. The workaround isn't. [`bpmn-plugin.ts`](../app/src/lib/bpmn-plugin.ts) now writes a real `stroke-dasharray` and casts the string to Mermaid's type, which is what the note says outside authors are told not to do. The values come from a fixed table in `bpmn-scene.ts`, so no diagram text reaches them.
 
-If the note was posted as drafted, it is out of date. The request behind it still stands, and the cast is a better example of why.
+The [posted note](https://github.com/orgs/mermaid-js/discussions/8685) was read on 2026-12-31 and matches the draft, so it is out of date. It also says that nobody had looked for an option that writes plain values, which finding 1 answers. The request for a checked constructor still stands, and the cast is a better example of why.
 
 ### Finding 3: the stress test, run again on today's engine
 
-The [capability ledger](capability-ledger.md) cites one pair of overlapping connectors in 80,000 random diagrams. That run tested an engine that was replaced the next day. The current checks use a harsher generator and separate defects, such as something missing or hidden, from flaws, such as a name crossing a line.
+The [capability ledger](capability-ledger.md) cited one pair of overlapping connectors in 80,000 random diagrams. That run tested an engine that was replaced within a day. The current checks use a harsher generator and separate defects, such as something missing or hidden, from flaws, such as a name crossing a line.
 
 | Generator | Diagrams | Refused | Defects | With a flaw |
 |---|---:|---:|---:|---:|
@@ -163,16 +163,16 @@ The process skills went the other way. Work in this repository on December 29 an
 
 ## Actionable handoff
 
-- **Current state:** five findings recorded; four documents corrected; no code changed
-- **Resume point:** decide whether to correct the dashed line note upstream
+- **Current state:** five findings recorded and their repository work finished on 2026-12-31; the upstream correction is drafted
+- **Resume point:** post the correction upstream
 - **Required context:** this document and `AGENTS.md`
 
 | Action | Owner | Status | Dependencies | Evidence or acceptance condition |
 |---|---|---|---|---|
-| Read the posted note, then correct the dash and converter lines if needed | project owner | proposed | access to the thread | The note matches the code |
-| Test that `cssVariables: false` leaves no `var()` in a BPMN drawing | unknown | proposed | none | The test fails if a literal variable slips into the plugin |
-| Update the 80,000 diagram entry in the capability ledger | unknown | proposed | none | The entry names the engine it measured |
-| Refresh the process skills in Skillz | unknown | proposed | review in that repository | `check:skill-mirror --strict` passes for the shared packages |
+| Post a correction of the dash and converter lines | project owner | drafted | none | The thread has the correction |
+| Test that `cssVariables: false` leaves no `var()` in a BPMN drawing | this repository | done 2026-12-31 | none | The test fails if a literal variable slips into the plugin |
+| Update the 80,000 diagram entry in the capability ledger | this repository | done 2026-12-31 | none | The entry names the engine it measured |
+| Refresh the process skills in Skillz | Skillz | done, 18 of 18 shared packages match at [`bd50701`](https://github.com/OKHP3/skillz/commit/bd50701) | none | `check:skill-mirror --strict` passes for the shared packages |
 
 ## Reusable methods and assets
 
@@ -184,7 +184,7 @@ The process skills went the other way. Work in this repository on December 29 an
 
 ## Open questions and limits
 
-- The live upstream threads couldn't be read. Their state may have changed.
+- The live upstream threads couldn't be read on 2026-12-30. The version 13 feedback thread was read a day later.
 - Nobody outside the project has compared the converted pictures with a browser's. They were checked by eye.
 - 123 attached files were not opened. Most appear to be screenshots of steps described in the text.
 
