@@ -82,8 +82,8 @@ test('only a waiver with a reason switches the V7 coverage check off', async () 
 
 test('text that only says a fact is missing is not an answer', async () => {
   const { isPlaceholder, validatePns } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/validate-pns.mjs')).href);
-  for (const gap of ['Not recorded in the notes', 'Unknown', 'TBD', 'Not yet decided: ask finance', 'To be confirmed by the owner']) assert.equal(isPlaceholder(gap), true, gap);
-  for (const fact of ['Unknown vendors are paid without a check', 'Not available rooms are booked twice', 'Staff wait for an answer', undefined]) assert.equal(isPlaceholder(fact), false, String(fact));
+  for (const gap of ['Not recorded in the notes', 'Unknown', 'TBD', 'Not yet decided: ask finance', 'To be confirmed by the owner', 'Not specified during the interview', 'Not documented for this process.']) assert.equal(isPlaceholder(gap), true, gap);
+  for (const fact of ['Unknown vendors are paid without a check', 'Not available rooms are booked twice', 'Unknown: suppliers can be paid twice, because no check exists', 'Not available in the evening, so orders wait until morning', 'Unknown-vendor payments', 'Staff wait for an answer', undefined]) assert.equal(isPlaceholder(fact), false, String(fact));
   const concepts = Object.fromEntries(['change', 'need', 'solution', 'stakeholders', 'value', 'context'].map((f) => [f, 'Not recorded in the notes']));
   const has = (pns, text) => { const { errors, warnings } = validatePns(pns); return [...errors, ...warnings].some((m) => m.includes(text)); };
   assert.ok(has({ babok_core_concepts: concepts }, 'found 0'));

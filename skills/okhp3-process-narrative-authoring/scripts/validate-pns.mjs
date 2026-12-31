@@ -39,7 +39,8 @@ const SUBORDINATE_CONJUNCTIONS = ['When ', 'If ', 'After ', 'Before ', 'Once ', 
  * It keeps a gap visible, but it is not an answer.
  */
 export function isPlaceholder(value) {
-  return /^(?:not (?:yet )?(?:recorded|stated|known|given|provided|specified|mentioned|available|decided)|none recorded|unknown|tbd|tbc|n\/a|to be (?:decided|determined|confirmed))(?:$|[^\w\s]| (?:in|by|at|from|yet)\b)/i.test(String(value ?? '').trim());
+  // Only a short tail may follow, such as "in the notes" or ": ask finance". A longer text states a fact.
+  return /^(?:not (?:yet )?(?:recorded|stated|known|given|provided|specified|mentioned|available|decided|captured|documented|confirmed|defined)|none recorded|unknown|tbd|tbc|n\/a|to be (?:decided|determined|confirmed|defined))(?: yet)?(?: (?:in|by|at|from|during|for|on)(?: [\w-]+){1,3})?(?:\W+ask\b[^.]*)?\W*$/i.test(String(value ?? '').trim());
 }
 
 /**
@@ -153,7 +154,7 @@ export function validatePns(input) {
   const babok = pns.babok_core_concepts || {};
   const populatedBabok = BABOK_FIELDS.filter((f) => babok[f] && String(babok[f]).trim().length >= 20 && !isPlaceholder(babok[f]));
   if (populatedBabok.length < 4) {
-    errors.push(`[V1] babok_core_concepts requires at least 4 of 6 fields populated (≥20 chars each), found ${populatedBabok.length}`);
+    errors.push(`[V1] babok_core_concepts requires at least 4 of 6 fields populated (≥20 chars each, and a placeholder such as "Not recorded" counts as blank), found ${populatedBabok.length}`);
   }
 
   const sections = pns;
