@@ -119,6 +119,9 @@ jobs:
       - name: Validate agent skill frontmatter
         run: pnpm run skill:validate:agents
 
+      - name: Check that the skill copies in .agents/skills match skills/
+        run: pnpm run check:agent-skill-copies
+
       - name: Check Forge brand tokens match profile (no drift)
         run: pnpm run brand:check
 
