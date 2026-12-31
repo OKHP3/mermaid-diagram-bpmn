@@ -13,9 +13,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [0.4.1] - 2026-12-31
 
-Needs Mermaid 13, like 0.4.0. In the package, outlines are drawn stronger where a theme keeps them faint, the numbered
-steps are easier to follow, and the lazy entry writes text from the start. Diagrams keep their layout. The entries about
-the process skills, the site and this repository are not in the npm package.
+Needs Mermaid 13, like 0.4.0. In the package, a rare endless search in the layout is fixed, outlines are drawn stronger
+where a theme keeps them faint, the numbered steps are easier to follow, and the lazy entry writes text from the start.
+All 16 examples keep their layout. A few diagrams with messages both ways get slightly different lines. The entries
+about the process skills, the site and this repository are not in the npm package.
 
 ### Fixed
 
