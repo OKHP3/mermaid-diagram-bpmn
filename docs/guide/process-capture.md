@@ -172,8 +172,8 @@ Claude Code or `.agents/skills/` for Codex. The full list is in [`docs/agent-ski
 ## Give the skills your organization's vocabulary
 
 Nine context files in [`context/`](../../context) hold your role names, process
-taxonomy, glossary, compliance controls and notation preferences. Fill them in
-once and every skill uses your words. The guide is
+taxonomy, glossary, compliance controls and notation preferences. Fill in
+the ones you need and tell your agent to read them. The guide is
 [`docs/variable-layer-guide.md`](../variable-layer-guide.md).
 
 ## Start a capture

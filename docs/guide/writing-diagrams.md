@@ -290,8 +290,8 @@ ship@{ view: collapsed }
 |---|---|
 | Fold one sub-process or call | `ship@{ view: collapsed }`, on a line of its own anywhere in the diagram |
 | Open one that `depth` folds | `credit@{ view: expanded }` |
-| Open a number of levels | `config: bpmn: depth: 1` in front matter. `0` folds them all. |
-| Draw one sub-process on a page of its own | `config: bpmn: focus: credit` in front matter |
+| Open a number of levels | `config: process-map: depth: 1` in front matter. `0` folds them all. |
+| Draw one sub-process on a page of its own | `config: process-map: focus: credit` in front matter |
 | Show who does what inside a sub-process | Lanes in its block, as in a pool |
 
 Folding changes the picture, never the text. Every line is still checked, also in
