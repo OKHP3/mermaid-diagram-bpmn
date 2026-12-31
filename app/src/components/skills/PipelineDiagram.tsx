@@ -106,7 +106,7 @@ export function PipelineDiagram() {
                   >
                     <p
                       className="text-[9px] font-mono font-semibold uppercase tracking-wider text-center"
-                      style={{ color: layer.color, writingMode: "horizontal-tb" }}
+                      style={{ color: "hsl(var(--foreground))", writingMode: "horizontal-tb" }}
                     >
                       {layer.label}
                     </p>
@@ -181,7 +181,7 @@ export function PipelineDiagram() {
               >
                 <p
                   className="text-[9px] font-mono font-bold uppercase tracking-wider"
-                  style={{ color: layer.color }}
+                  style={{ color: "hsl(var(--foreground))" }}
                 >
                   Layer {layer.id} · {layer.label}
                 </p>

@@ -11,6 +11,13 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ### Changed on the site
 
+- **The header, footer and background grid match Mermaid Theme Builder.** The app name is set in Alfa Slab One and warm
+  cream, the header buttons have a thin border, and the footer is near-black with a link to OverKill Hill. The grid lines
+  use the shared colors, so they are fainter. The header links stay on one line on tablets. The current page in the
+  phone menu is amber, which is easier to read than rust.
+- **Small text and links are easier to read.** The accessibility checks could not judge text on the background grid, so
+  they skipped it. They now look without the grid lines. Links inside sentences are underlined, and the layer names and
+  the current tab on the skills page have enough contrast.
 - **The shared design tokens have one source.** `app/src/styles/forge-tokens.css` is now the full copy of the token
   block in OverKill Hill's `theme.css`. A weekly workflow brings changes in as a pull request and fails when the block is
   missing or damaged. `app/src/index.css` keeps only the tokens this app adds, and `brand:check` rejects repeats.

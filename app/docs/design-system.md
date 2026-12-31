@@ -52,10 +52,10 @@ reference via CSS variable.
 The OKH header is always dark, regardless of light/dark page theme.
 
 ```css
---okh-header-bg:     #1c3a34;                    /* = --okh-forge-teal */
---okh-header-text:   #e5e7eb;                    /* neutral near-white */
---okh-header-muted:  rgba(229, 231, 235, 0.52);
---okh-header-border: rgba(255, 255, 255, 0.07);  /* glass border       */
+--okh-header-bg:     var(--forge-header-bg);     /* #1c3a34, forge teal */
+--okh-header-text:   var(--forge-header-fg);     /* #e5e7eb, near-white */
+--okh-header-muted:  rgba(229, 231, 235, 0.7);   /* 5:1 on the header  */
+--okh-header-border: var(--forge-header-border);
 --okh-header-active: var(--okh-forge-rust);
 --okh-header-hover:  rgba(255, 255, 255, 0.07);
 ```
@@ -89,7 +89,7 @@ Defined for light mode in `:root` and overridden for dark mode in `.dark`.
 | `.forge-shell` | Top-level page wrapper (`min-h-screen flex flex-col`) |
 | `.forge-header` | Sticky always-dark header surface |
 | `.forge-main` | Flex-1 main content area |
-| `.forge-footer` | Always-dark footer surface |
+| `.forge-footer` | Always-dark footer surface, darker than the header, 11 px text |
 | `.forge-grid` | Blueprint grid background texture |
 | `.diagram-grid` | Dot grid for diagram preview panels |
 
@@ -97,16 +97,18 @@ Defined for light mode in `:root` and overridden for dark mode in `.dark`.
 
 | Class | Use |
 |-------|-----|
-| `.forge-brand-title` | Header logo title span ("BPMN for Mermaid") — header-text color |
+| `.forge-brand-title` | Header logo title span ("BPMN for Mermaid"): Alfa Slab One, 17 px, warm cream |
 | `.forge-brand-badge` | Header `process-map` code badge — muted color, subtle white-tinted background |
-| `.forge-footer-slug` | Footer identity span wrapper — muted color; nested `code` inherits header-text color |
+| `.forge-footer-slug` | Plain footer text, muted |
+| `.forge-footer-brand` | OverKill Hill P³ footer link: amber, underlined on hover |
+| `.forge-footer-replit`, `.forge-footer-mermaid` | Footer links in each brand's own color, underlined on hover |
 | `.forge-nav-link` | Desktop nav link — muted at rest, header-text + hover-bg on hover |
 | `.forge-nav-link--active` | Desktop active route — header-text color, hover-bg, semibold |
 | `.forge-nav-active-indicator` | Active-route underline `<span>` — rust-orange bar below active link |
-| `.forge-icon-btn` | Header icon button (GitHub, theme toggle, menu) — muted at rest, text + bg on hover |
+| `.forge-icon-btn` | Header icon button (GitHub, theme toggle, menu): 28 px with a thin border, muted at rest, brighter on hover |
 | `.forge-mobile-nav-link` | Mobile menu link — header-text at rest, transparent background |
-| `.forge-mobile-nav-link--active` | Mobile active route — rust-orange color, semibold, tinted background |
-| `.forge-footer-link` | Footer and mobile-menu GitHub link — muted at rest, header-text on hover |
+| `.forge-mobile-nav-link--active` | Mobile active route: amber, semibold, tinted background |
+| `.forge-footer-link` | Mobile-menu GitHub link: muted at rest, header-text on hover |
 
 ### Content
 
@@ -220,7 +222,7 @@ The following rules govern all apps that share the OKH Forge foundation.
 | Item | Rule |
 |------|------|
 | Brand primitive tokens (`--okh-forge-*`) | Values are locked across all sibling apps. Do not override or replace them with app-specific hex values. |
-| Header/footer surface | Always dark, always uses `--okh-header-bg`. Never made theme-responsive. |
+| Header and footer surfaces | Always dark. The header uses `--okh-header-bg`, the footer the darker `--forge-footer-bg`. Never made theme-responsive. |
 | Primary typefaces | DM Sans (body/UI), Alfa Slab One (display headings), JetBrains Mono (code/DSL). No other primary typeface families. |
 | Shell class names | `.forge-shell`, `.forge-header`, `.forge-main`, `.forge-footer` — always present, always in this structure. |
 

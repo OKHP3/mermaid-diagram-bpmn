@@ -2,7 +2,7 @@ schema_version: "1.0"
 style:
   id: okhp3-forge
   display_name: OKH Forge UI System
-  version: "1.0.3"
+  version: "1.0.4"
   status: active
   purpose: >
     A warm-industrial design language for OverKill Hill P³ tools — structured
@@ -64,7 +64,7 @@ style:
       authority: declared
       confidence: high
       notes: Labeled "primary text / deep navy". HSL 222 47% 11% in forge-tokens.css.
-    - claim: Structural accent and always-dark header/footer is forge teal (#1c3a34)
+    - claim: Structural accent and always-dark header is forge teal (#1c3a34)
       source: app/src/styles/forge-tokens.css — --okh-forge-teal / --forge-header-bg
       authority: declared
       confidence: high
@@ -113,7 +113,7 @@ style:
       source: app/src/index.css — .forge-grid
       authority: declared
       confidence: high
-      notes: Light mode uses warm brown tint; dark mode shifts to green tint.
+      notes: Neutral lines from --forge-grid-light and --forge-grid-dark.
     - claim: Footer background is deeper dark (#0f1a17), darker than teal header
       source: app/src/styles/forge-tokens.css — --forge-footer-bg
       authority: declared
@@ -143,7 +143,7 @@ style:
         accent-foreground:  "hsl(25 63% 35%)"   # dark rust
         header-bg:          "#1c3a34"           # always-dark, not theme-responsive
         header-text:        "#e5e7eb"
-        header-muted:       "rgba(229, 231, 235, 0.52)"
+        header-muted:       "rgba(229, 231, 235, 0.7)"
         code-bg:            "#0f1f1c"
         code-fg:            "#d4c9b5"
 
@@ -177,8 +177,8 @@ style:
         size: "28px"
         pattern: "blueprint crosshatch"
         notes: >
-          Light mode — warm brown tint (hsla 30 30% 38% 0.055).
-          Dark mode — green tint (hsla 90 30% 60% 0.065).
+          Light mode: --forge-grid-light, rgba(0, 0, 0, 0.028).
+          Dark mode: --forge-grid-dark, rgba(255, 255, 255, 0.018).
           --forge-grid-size (28px, in forge-tokens.css) is consumed by
           .forge-grid via background-size: var(--forge-grid-size) var(--forge-grid-size)
           there. Variable and rendered size are in agreement.
@@ -271,7 +271,7 @@ style:
       - "Dark mode via .dark class, not prefers-color-scheme media query directly"
     acceptance_checks:
       - "All --okh-forge-* primitives present in token layer"
-      - "Header and footer remain forge-teal in both light and dark mode"
+      - "Header stays forge-teal and footer stays forge-footer (#0f1a17) in both light and dark mode"
       - "Buttons use pill shape (rounded-full) at correct weights"
       - "Eyebrow labels tracked, uppercase, muted-foreground"
       - "Code panels use forge-code-bg / forge-code-fg, not semantic bg/fg"
