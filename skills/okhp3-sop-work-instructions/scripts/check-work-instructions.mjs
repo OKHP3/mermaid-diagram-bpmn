@@ -82,25 +82,32 @@ export function checkWorkInstructions(text, input, sop) {
 
   const roles = listOf(pns?.roles_and_raci?.roles);
   const plain = (name) => String(name ?? '').replace(/[*_`]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
-  /** The role that a heading names, with or without something in parentheses after it. */
-  const roleOf = (heading) => {
-    const names = [plain(heading), plain(heading).replace(/\s*\([^()]*\)$/, '')];
-    return roles.find((r) => r && names.some((name) => name && (name === plain(r.role_name) || name === plain(r.role_id))))?.role_id;
+  /** The roles that a heading can name: an exact match first, then one without the text in parentheses. */
+  const rolesOf = (heading) => {
+    const full = plain(heading);
+    for (const name of [full, full.replace(/\s*\([^()]*\)$/, '')]) {
+      for (const key of ['role_name', 'role_id']) {
+        const found = roles.filter((r) => r && name && plain(r[key]) === name).map((r) => r.role_id);
+        if (found.length) return found;
+      }
+    }
+    return [];
   };
+  const nameOf = (id) => roles.find((r) => r?.role_id === id)?.role_name || id;
   /** Every role that carries out a step: its actor, and those Responsible for it. */
   const performs = (a) => [a.actor_role_id, ...listOf(pns.roles_and_raci?.raci_matrix).filter((entry) => entry?.activity_id === a.id).flatMap((entry) => listOf(entry.responsible))];
 
   const covered = new Set();
   const present = new Set();
-  let role;
+  let under = [];
   let unknown;
   // A deeper heading, such as "#### Step 1.1", is part of its step.
   for (const section of markdown.split(/^(?=#{1,3} )/m).slice(1)) {
     const [, marks, title] = section.match(/^(#+) +(.*?)[ \t#]*(?:\n|$)/) ?? [];
     if (marks !== '###') {
-      role = roleOf(title);
-      unknown = role === undefined ? title : undefined;
-      if (role !== undefined) present.add(role);
+      under = rolesOf(title);
+      unknown = under.length ? undefined : title;
+      for (const id of under) present.add(id);
     }
     const links = [...section.matchAll(/^[-*\s]*\**Procedure step:?\**:?[ \t]*(\S.*?)\s*$/gim)].map(([, id]) => id.replace(/^`(.*)`$/, '$1'));
     for (const id of links) {
@@ -117,14 +124,14 @@ export function checkWorkInstructions(text, input, sop) {
     if (marks === '###' && number && Number(number) !== at + 1) errors.push(`"${title}" points to ${links[0]}, which is step ${at + 1} of the record`);
     const performers = performs(activities[at]);
     if (unknown !== undefined) warnings.push(`"${title}" stands under "${unknown}", which is not a role in the record`);
-    else if (role !== undefined && !performers.includes(role)) errors.push(`"${title}" stands under "${roles.find((r) => r?.role_id === role).role_name || role}", who does not perform ${links[0]}`);
-    covered.add(`${links[0]}\n${role}`);
+    else if (under.length && !under.some((id) => performers.includes(id))) errors.push(`"${title}" stands under "${nameOf(under[0])}", who does not perform ${links[0]}`);
+    for (const id of under) covered.add(`${links[0]}\n${id}`);
     covered.add(links[0]);
   }
   activities.forEach(({ actor_role_id: actor }, i) => {
     const id = ids[i];
     // A file may cover one role only. A role that is in it has all of its steps.
-    if (id && present.has(actor) && !covered.has(`${id}\n${actor}`)) errors.push(`${id} has no instructions under "${roles.find((r) => r?.role_id === actor).role_name || actor}", who performs it`);
+    if (id && present.has(actor) && !covered.has(`${id}\n${actor}`)) errors.push(`${id} has no instructions under "${nameOf(actor)}", who performs it`);
     else if (id && !covered.has(id)) warnings.push(`${id} has no work instructions. Check that its role is in the record and in this file`);
   });
   if (!covered.size) errors.push('No step leads back to the record');

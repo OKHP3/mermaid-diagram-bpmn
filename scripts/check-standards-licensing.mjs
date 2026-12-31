@@ -57,7 +57,7 @@ export function findLicensingRisks(path, source) {
     if (CLAUSE.test(line) && (STANDARD.test(line) || (/§/.test(line) && !FREE.test(line)))) add('clause', index + 1, line);
     if (PCF.test(line)) {
       // "PCF 7.4 Cross Industry" is the name of an edition, and a section of another standard is not an element.
-      const named = line.replace(/[*`]/g, '').match(/(?<![\w.§v])(?<!\b(?:BABOK|CBOK|PMBOK|ISO)\b[^|]{0,60})(?<!\b(?:[Vv]ersion|[Pp]lugin|[Ss]ection) )(?!0\.)(?:\d{1,2}(?:\.\d{1,2}){1,4}|\d{5})(?:\s*[-:|\u2013\u2014]\s*|\s+\(?|\)\s*)(?!Cross.Industry)[A-Z][a-z]+(?:,? (?:and|[A-Za-z]+)){1,8}/);
+      const named = line.replace(/[*`]/g, '').match(/(?<![\w.§v])(?<!\b(?:BABOK|CBOK|PMBOK|ISO)\b[^|]{0,60})(?<!\b(?:[Vv]ersion|[Pp]lugin|[Ss]ection|[Ss]kill|[Ss]tep|[Tt]able|[Ff]igure|[Rr]elease|Node) )(?!0\.)(?:\d{1,2}(?:\.\d{1,2}){1,4}|\d{5})(?:\s*[-:|\u2013\u2014]\s*|\s+\(?|\)\s*)(?!Cross.Industry|(?:Add|Fix|Chang|Releas|Remov|Updat)(?:s|es|ed)\b)[A-Z][a-z]+(?:,? (?:and|[A-Za-z]+)){1,8}/);
       if (named) add('pcf-name', index + 1, named[0]);
     }
     if (/\bapqc_name\b/.test(line)) {

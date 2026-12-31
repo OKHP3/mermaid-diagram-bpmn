@@ -124,7 +124,7 @@ When work-instructions.md is requested, pass `--work-instructions work-instructi
 
 Each step names the step of the procedure that it details, such as `act-003`, and the SOP carries the same step ID. Keep those lines when you edit the file. They let a reader go from an instruction to its step in the SOP, and show which instructions to review when the procedure changes.
 
-The script never replaces a work instructions file that differs from what it would write. When the PNS changes, generate to a new file name and bring the added steps over.
+The script never replaces a work instructions file that differs from what it would write. It still writes the SOP, and exits with an error. When the PNS changes, generate to a new file name and bring the added steps over.
 
 The generated file is a start. It holds what the PNS holds, which is L3. Ask each role how they do their steps, and write the single actions under the step. List what nobody could tell you as an open question.
 

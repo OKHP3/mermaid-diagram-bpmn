@@ -46,7 +46,7 @@ test('a very long line does not hang the check', () => {
 });
 
 test('ordinary prose near a section number passes', () => {
-  for (const text of ['ISO 9001 §7.5 a document must be kept', 'See § 4.4 a good start', 'GDPR §7.5.3b', 'APQC PCF 7.4 Cross Industry', '| BABOK 10.41 Scope Modeling | APQC |', 'ISO 9001 §7.5.3 i.e. storage', '- **0.4.0**: Added the APQC PCF mapping field', 'Plugin 1.4.0 Adds the APQC field']) assert.deepEqual(rules('a.md', text), [], text);
+  for (const text of ['ISO 9001 §7.5 a document must be kept', 'See § 4.4 a good start', 'GDPR §7.5.3b', 'APQC PCF 7.4 Cross Industry', '| BABOK 10.41 Scope Modeling | APQC |', 'ISO 9001 §7.5.3 i.e. storage', '- **0.4.0**: Added the APQC PCF mapping field', 'Plugin 1.4.0 Adds the APQC field', '## 1.2.0 Added PCF codes', 'Step 2.1 Choose the PCF code']) assert.deepEqual(rules('a.md', text), [], text);
 });
 
 test('a PCF number with a name is found, and a number alone is not', () => {

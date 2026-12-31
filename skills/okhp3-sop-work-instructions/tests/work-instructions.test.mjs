@@ -89,6 +89,13 @@ test('a changed role heading does not hide a lost or misplaced step', () => {
   assert.match(checkWorkInstructions(good.replace('## Front Desk', '## Reception'), pns).warnings.join(), /"Reception", which is not a role/);
 });
 
+test('roles with overlapping names are told apart', () => {
+  for (const [a, b] of [['Manager', 'Manager (Finance)'], ['Manager (Finance)', 'Manager'], ['Manager', 'Manager'], ['Desk', 'host']]) {
+    const record = { ...pns, roles_and_raci: { roles: [{ role_id: 'host', role_name: a }, { role_id: 'desk', role_name: b }] } };
+    assert.equal(errorsOf(generateWorkInstructions(record), record), '', `${a}, ${b}`);
+  }
+});
+
 test('a code block or a comment is not a heading', () => {
   for (const extra of ['```bash\n# print it\n```', '<!--\n### Step 9 old\n-->']) assert.equal(errorsOf(good.replace('### Step 2', `${extra}\n\n### Step 2`)), '');
 });
@@ -99,12 +106,14 @@ test('generating again does not erase what somebody wrote', () => {
     writeFileSync(join(dir, 'pns.yaml'), 'process_id: p\nactivity_sequence:\n  activities:\n    - id: a\n      description: Go\n');
     const file = join(dir, 'wi.md');
     const run = () => spawnSync(process.execPath, [join(SCRIPTS, 'generate-sop.mjs'), join(dir, 'pns.yaml'), '--work-instructions', file], { encoding: 'utf8' });
-    assert.equal(run().status, 0);
+    const generated = run();
+    assert.equal(generated.status, 0);
     assert.equal(run().status, 0, 'the same text again');
     writeFileSync(file, 'By hand');
     const refused = run();
     assert.equal(refused.status, 1);
     assert.match(refused.stderr, /another file name/);
+    assert.equal(refused.stdout, generated.stdout, 'a redirected sop.md is not left empty');
     assert.equal(readFileSync(file, 'utf8'), 'By hand');
   } finally {
     rmSync(dir, { recursive: true, force: true });
