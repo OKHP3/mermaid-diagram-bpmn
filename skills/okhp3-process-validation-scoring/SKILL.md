@@ -6,7 +6,7 @@ compatibility: "Interpreting the result needs no special runtime. scripts/run-va
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.5.0"
+  version: "0.5.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "V1 to V9 validation and quality scoring across a complete process documentation set."
@@ -179,6 +179,8 @@ Version 0.2.0 (this pass) added the `compatibility` declaration, the orchestrato
 Version 0.3.0 changes V9 to read the diagram with the same reader as `okhp3-visual-process-modeling`, so unreadable lines are reported. The suite runs the PIR and PNS checks itself, needs a diagram without errors before it says ready, and writes the report with `--out`. The report records which files were checked, V9 compares activity names with the diagram, and `--mark-validated` records the result in the PNS. Classified minor per the versioning table.
 
 Version 0.5.0 makes V9 compare the answers of each decision with the PNS. A set that passed before can fail now, if an answer in its diagram leads where another one should. Classified minor per the versioning table.
+
+Version 0.5.1 warns about a second `process-map LR` in the diagram instead of refusing it. Classified patch per the versioning table.
 
 ---
 

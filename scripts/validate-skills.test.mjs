@@ -43,7 +43,7 @@ Body content here.
 `;
 
 const SHORT_DESC_FRONTMATTER = `---
-name: my-test-skill
+name: okhp3-my-test-skill
 description: too short
 produces: A validated output artifact
 bp_skill_version: "0.3"
@@ -55,7 +55,7 @@ Body content here.
 `;
 
 const MISSING_PRODUCES_FRONTMATTER = `---
-name: my-test-skill
+name: okhp3-my-test-skill
 description: This description is long enough to meet the minimum fifty character requirement here.
 bp_skill_version: "0.3"
 ---
@@ -177,36 +177,30 @@ test('validate-skills exits 0 for a valid SKILL.md', () => {
 });
 
 test('validate-skills exits 1 when description is shorter than 50 chars', () => {
-  const skillsDir  = makeSkillsDir('my-test-skill', SHORT_DESC_FRONTMATTER);
+  const skillsDir  = makeSkillsDir('okhp3-my-test-skill', SHORT_DESC_FRONTMATTER);
   const contextDir = makeEmptyContextDir();
   const { exitCode, output } = runValidateSkills(skillsDir, contextDir);
   assert.equal(exitCode, 1, 'should exit 1 when description is too short');
-  assert.ok(
-    output.includes('C4') || output.toLowerCase().includes('description'),
-    `failure output should mention C4 or description; got:\n${output}`,
-  );
+  assert.match(output, /✖ .*C4:/);
+  assert.equal(output.match(/✖ .* C\d+:/g).length, 1, output);
 });
 
 test('validate-skills exits 1 when produces field is missing', () => {
-  const skillsDir  = makeSkillsDir('my-test-skill', MISSING_PRODUCES_FRONTMATTER);
+  const skillsDir  = makeSkillsDir('okhp3-my-test-skill', MISSING_PRODUCES_FRONTMATTER);
   const contextDir = makeEmptyContextDir();
   const { exitCode, output } = runValidateSkills(skillsDir, contextDir);
   assert.equal(exitCode, 1, 'should exit 1 when produces is missing');
-  assert.ok(
-    output.includes('C5') || output.toLowerCase().includes('produces'),
-    `failure output should mention C5 or produces; got:\n${output}`,
-  );
+  assert.match(output, /✖ .*C5:/);
+  assert.equal(output.match(/✖ .* C\d+:/g).length, 1, output);
 });
 
 test('validate-skills exits 1 when skill name does not match directory', () => {
-  const skillsDir  = makeSkillsDir('my-test-skill', NAME_MISMATCH_FRONTMATTER);
+  const skillsDir  = makeSkillsDir('okhp3-my-test-skill', NAME_MISMATCH_FRONTMATTER);
   const contextDir = makeEmptyContextDir();
   const { exitCode, output } = runValidateSkills(skillsDir, contextDir);
   assert.equal(exitCode, 1, 'should exit 1 when skill name mismatches directory');
-  assert.ok(
-    output.includes('C3') || output.toLowerCase().includes('name'),
-    `failure output should mention C3 or name; got:\n${output}`,
-  );
+  assert.match(output, /✖ .*C3:/);
+  assert.equal(output.match(/✖ .* C\d+:/g).length, 1, output);
 });
 
 test('validate-skills enforces the okhp3 prefix and directory length contract', () => {
@@ -258,11 +252,11 @@ test('validate-agent-skills exits 0 for a valid agent skill', () => {
 });
 
 test('validate-agent-skills exits 1 when description is shorter than 50 chars', () => {
-  const dir = makeSkillsDir('my-test-skill', SHORT_DESC_FRONTMATTER);
+  const dir = makeSkillsDir('okhp3-my-test-skill', SHORT_DESC_FRONTMATTER);
   const { exitCode, output } = runValidateAgentSkills(dir);
   assert.equal(exitCode, 1, 'should exit 1 when agent skill description is too short');
   assert.ok(
-    output.includes('.agents/skills/my-test-skill/SKILL.md — frontmatter.description'),
+    output.includes('.agents/skills/okhp3-my-test-skill/SKILL.md — frontmatter.description'),
     `failure output should identify the skill path and rule; got:\n${output}`,
   );
 });

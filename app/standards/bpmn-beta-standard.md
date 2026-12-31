@@ -220,7 +220,8 @@ The plugin's root `<svg>` carries `role="graphics-document"` (not `img`: a scree
 out what is inside an image, and every element here has a name), `aria-labelledby` pointing at a `<title>`
 (`accTitle`, else `title`, else `BPMN diagram`) and `aria-describedby` pointing at a `<desc>`
 (`accDescr`, else a count of elements and connections). Each item is a group with its own
-`aria-label`. The playground uses a labelled group so that interactive nodes stay reachable.
+`aria-label`, or an `<a>` with one when it has a link. `bpmn-folding.ts` makes the root a `group`,
+so that its buttons can be reached. The playground uses a labelled group so that interactive nodes stay reachable.
 
 ### 4.3 No shared ids
 

@@ -108,9 +108,10 @@ class Traffic {
   of(key: string): number { return this.counts.get(key) ?? 0; }
   add(request: RouteRequest) {
     this.total++;
-    for (const key of [request.fromKey, request.toKey, request.fromKey + request.toKey, request.pair]) {
-      if (key !== undefined) this.counts.set(key, this.of(key) + 1);
-    }
+    const { fromKey, toKey, pair } = request;
+    const keys = [fromKey, toKey, fromKey + toKey];
+    if (pair !== undefined) keys.push(pair, ...keys.map(key => `${pair}\n${key}`));
+    for (const key of keys) this.counts.set(key, this.of(key) + 1);
   }
 }
 
@@ -165,7 +166,9 @@ export class Router {
     let strangers = users.total - joined - twins;
     let cost = 0;
     if (request.pair !== undefined && users.of(request.pair)) {
-      strangers -= users.of(request.pair) - twins;
+      // Partners that share an end are no strangers already. Counting them twice would pay for a detour.
+      const near = (key: string) => users.of(`${request.pair}\n${key}`);
+      strangers -= users.of(request.pair) - near(request.fromKey) - near(request.toKey) + near(both);
       cost -= BESIDE;
     // Two other connectors between the same shapes must not hide each other.
     } else cost += twins * SHARED_LINE;

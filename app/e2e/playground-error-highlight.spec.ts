@@ -12,7 +12,7 @@ import { deflateRawSync } from 'node:zlib';
 
 const leadingComments = Array.from(
   { length: 40 },
-  (index) => index === 20
+  (_, index) => index === 20
     ? `%% ${'A deliberately long editor comment. '.repeat(16)}`
     : `%% Context note ${index + 1}`,
 );
@@ -73,6 +73,8 @@ test('highlights and scrolls to the physical error line without painting outside
   await expect(highlight).toHaveAttribute('data-error-line', String(ERROR_LINE));
   await expect(highlight).toHaveCSS('top', `${16 + (ERROR_LINE - 1) * 23}px`);
   await expect(textarea).toHaveAttribute('wrap', 'off');
+  // The long comment runs off to the side. If it wrapped, the stripe would sit on the wrong line.
+  expect(await textarea.evaluate((editor) => editor.scrollWidth > editor.clientWidth)).toBe(true);
   await expect.poll(() => textarea.evaluate((editor) => editor.scrollTop)).toBeGreaterThan(0);
 
   await textarea.evaluate((editor) => {

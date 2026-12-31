@@ -34,10 +34,12 @@ The plugin and `bpmn-language.ts`, the facet for Mermaid's language service, bot
 
 All modules are in `app/src/lib/`. The list above is complete for the BPMN engine, apart from
 `bpmn-shapes.ts` (shared dimensions), `bpmn-error.ts` (`ParseError`), `bpmn-lint.ts` (workbench
-advice) and `bpmn-examples.ts`, which imports the files in `app/examples/`.
+advice), `bpmn-links.ts` (`click` addresses), `bpmn-fold.ts` (what a folded or focused view shows),
+`bpmn-steps.ts` (the process as numbered steps), `bpmn-folding.ts` (opens and closes sub-processes on the page),
+`exchange/` (BPMN 2.0 XML files, for the skills only) and `bpmn-examples.ts`, which imports the files in `app/examples/`.
 
 The npm package source is in `lib/bpmn-plugin/`. It builds `app/src/lib/bpmn-plugin.ts`.
-The package also has `lazy`, `detector`, `language` and script-tag entries.
+The package also has `lazy`, `folding`, `steps`, `detector`, `language` and script-tag entries.
 Version 0.4.0 is on npm, for Mermaid 13. Version 0.1.1 uses the earlier Mermaid API.
 
 ---

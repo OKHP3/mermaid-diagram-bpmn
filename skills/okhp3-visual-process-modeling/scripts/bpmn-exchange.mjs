@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: f28eaf636a482b1c925eb6b34c99c2c7ef076bdb3f49d4bd798cf5eb6317c2f6
- * code:    50b019a8bc4bad624913a63f6c2c337df8ea997ebc0a88736acdcc787272863c
+ * sources: a624dfc9c04beb6c23765757105e7309de2e084cdaf34a08dc958b686e0e3b39
+ * code:    9850aa51dc2df444372a18a5d7014387eb6ebd80a176013f4c7a89c8c53da831
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -341,12 +341,14 @@ var Traffic = class {
 	}
 	add(request) {
 		this.total++;
-		for (const key of [
-			request.fromKey,
-			request.toKey,
-			request.fromKey + request.toKey,
-			request.pair
-		]) if (key !== void 0) this.counts.set(key, this.of(key) + 1);
+		const { fromKey, toKey, pair } = request;
+		const keys = [
+			fromKey,
+			toKey,
+			fromKey + toKey
+		];
+		if (pair !== void 0) keys.push(pair, ...keys.map((key) => "".concat(pair, "\n", key)));
+		for (const key of keys) this.counts.set(key, this.of(key) + 1);
 	}
 };
 var Router = class {
@@ -410,7 +412,8 @@ var Router = class {
 		let strangers = users.total - joined - twins;
 		let cost = 0;
 		if (request.pair !== void 0 && users.of(request.pair)) {
-			strangers -= users.of(request.pair) - twins;
+			const near = (key) => users.of("".concat(request.pair, "\n", key));
+			strangers -= users.of(request.pair) - near(request.fromKey) - near(request.toKey) + near(both);
 			cost -= BESIDE;
 		} else cost += twins * SHARED_LINE;
 		return cost + (center ? strangers * SHARED_LINE + (joined ? SHARED_END : 0) : (strangers + joined) * SHARED_CHANNEL);
@@ -3648,6 +3651,21 @@ function parseSource(source) {
 		if (wrong?.type === "word") return "Write one flow per arrow: source --> target.";
 		return "Write a flow as: source --> target, with an optional label: source --> target: \"label\".";
 	}
+	/** The words of a title or description line from 'start', without a comment at its end. */
+	const nameOf = (body, start, span) => {
+		const value = body.slice(start);
+		const comment = value.search(/(?<!\S)%%/);
+		const words = (comment < 0 ? value : value.slice(0, comment)).trimEnd();
+		if (words) paint("text", {
+			start: span.start + start,
+			end: span.start + start + words.length
+		});
+		if (comment >= 0) paint("comment", {
+			start: span.start + start + comment,
+			end: span.end
+		});
+		return words;
+	};
 	/** A second title or description replaces the first, which the author should know. */
 	function once(name, at) {
 		const first = declared.get("line\u0000".concat(name));
@@ -4199,23 +4217,21 @@ function parseSource(source) {
 			headerMissing = true;
 			report("MISSING_HEADER", "The first line must be process-map.", span);
 			if (/^bpmn\b/i.test(body)) continue;
-		} else if (body === "process-map" || body === "bpmn-beta") {
+		} else if (HEADER.test(body)) {
 			report("REPEATED_LINE", "The diagram has already started, so this line is ignored. Put a second diagram in a file of its own.", span, "warning");
 			continue;
 		}
-		const directive = /^(accTitle|accDescr)\s*:\s*(.*)$/s.exec(body);
+		const directive = /^(accTitle|accDescr)\s*:\s*/.exec(body);
 		if (directive) {
+			const [prefix, name] = directive;
 			paint("keyword", {
 				start: span.start,
-				end: span.start + directive[1].length
+				end: span.start + name.length
 			});
-			once(directive[1], span);
-			if (directive[2]) paint("text", {
-				start: span.end - directive[2].length,
-				end: span.end
-			});
-			if (directive[1] === "accTitle") db.setAccTitle(decode(directive[2]));
-			else db.setAccDescription(decode(directive[2]));
+			once(name, span);
+			const words = decode(nameOf(body, prefix.length, span));
+			if (name === "accTitle") db.setAccTitle(words);
+			else db.setAccDescription(words);
 			continue;
 		}
 		const block = /^accDescr\s*\{\s*(.*)$/s.exec(body);
@@ -4244,25 +4260,14 @@ function parseSource(source) {
 		}
 		const title = /^title(?:\s*:\s*|\s+|$)/.exec(body);
 		if (title && !OPERATORS.some(([pattern]) => at(pattern, body, title[0].length)) && !at(LABELED_FLOW, body, title[0].length)) {
-			const start = title[0].length;
-			const comment = body.slice(start - 1).search(/\s%%/);
-			const words = (comment < 0 ? body.slice(start) : body.slice(start, start + comment)).trimEnd();
 			paint("keyword", {
 				start: span.start,
 				end: span.start + 5
 			});
 			once("title", span);
-			if (words) paint("text", {
-				start: span.start + start,
-				end: span.start + start + words.length
-			});
-			if (comment >= 0) paint("comment", {
-				start: span.start + start + comment,
-				end: span.end
-			});
 			db.setDiagramTitle(decode(unquote({
 				...span,
-				text: words
+				text: nameOf(body, title[0].length, span)
 			}).text));
 			continue;
 		}
