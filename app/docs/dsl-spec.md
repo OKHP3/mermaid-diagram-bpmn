@@ -378,7 +378,8 @@ process-map
 | `focus` | None | Id of a sub-process or call to draw as a page of its own |
 | `foldToggle` | `true` | Whether a reader can open and close sub-processes in the page, where `bpmnFolding` is registered (DEC-034) |
 
-Colors come from the Mermaid theme, from the same variables as flowcharts.
+Colors come from the Mermaid theme, from the same variables as flowcharts. Pool and lane outlines are made darker, or
+lighter on a dark page, where the theme keeps them faint. Set `clusterBorder` in `themeVariables` to choose their color.
 
 ---
 
