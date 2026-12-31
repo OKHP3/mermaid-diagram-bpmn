@@ -9,6 +9,7 @@ import {
   inspectBuild, linkedFiles, listDownloads, namedPackages, siteFiles, sourceVersion,
   versionsSaidToBeOnNpm, writtenLinks,
 } from "./check-public-downloads.mjs";
+import { PAGES, pageFile } from "../app/scripts/page-previews.mjs";
 
 const answer = (body, type = "text/plain", status = 200) => new Response(body, { status, headers: { "content-type": type } });
 const one = async (item, fetchImpl, options) => (await checkDownloads([item], { fetchImpl, waitMs: 0, ...options }))[0];
@@ -84,6 +85,15 @@ test("finds links to files that are not in the repository", () => {
     deadRepositoryLinks([["docs/guide/README.md", "[a](agents.md#rules) [b](../../skills) [c](none.md) [d](#here) [e](https://x.test/a) [f](mailto:a@x.test)"]]),
     ["docs/guide/README.md: links to docs/guide/none.md, which is not in the repository"],
   );
+});
+
+test("opens the pages that people share, and expects a page there", async () => {
+  const items = listDownloads({ only: ["site"], built: [] });
+  for (const { route } of PAGES) assert.ok(items.some(({ url }) => url === SITE_BASE + route), route);
+  const playground = items.find(({ url }) => url === `${SITE_BASE}playground`);
+  assert.equal((await one(playground, async () => answer("<!doctype html>", "text/html; charset=utf-8"))).status, "ok");
+  assert.equal((await one(playground, async () => answer("<!doctype html>", "text/html; charset=utf-8", 404))).status, "broken");
+  assert.match((await one(playground, async () => answer("x"))).reason, /expected a page/);
 });
 
 test("a missing file is broken, and a server or network failure is not verified", async () => {
@@ -168,18 +178,19 @@ test("the build check finds missing, unlisted and unreadable files", () => {
   };
   try {
     for (const file of siteFiles()) put(file, file.endsWith(".pdf") ? "%PDF-1.7" : file.endsWith(".json") ? "{}" : "x");
-    ["index.html", "404.html", "icon.png", "assets/index-abc.js", "assets/agents-abc.md"].forEach((file) => put(file));
+    ["index.html", "404.html", "icon.png", "assets/index-abc.js", "assets/agents-abc.md", ...PAGES.map(({ route }) => pageFile(route))].forEach((file) => put(file));
     const good = inspectBuild(folder);
     assert.deepEqual(good.problems, []);
     assert.equal(good.record.length, siteFiles().length + 1);
     assert.ok(good.record.some(({ path }) => path === "assets/agents-abc.md"));
 
     rmSync(join(folder, "llms.txt"));
+    rmSync(join(folder, "playground.html"));
     put("extra.zip");
     put("process-worksheets.pdf", "<html>");
     const { problems } = inspectBuild(folder);
-    assert.equal(problems.length, 3);
-    assert.match(problems.join("\n"), /llms\.txt: missing[\s\S]*extra\.zip: published[\s\S]*process-worksheets\.pdf: not a PDF/);
+    assert.equal(problems.length, 4);
+    assert.match(problems.join("\n"), /llms\.txt: missing[\s\S]*playground\.html: missing[\s\S]*extra\.zip: published[\s\S]*process-worksheets\.pdf: not a PDF/);
   } finally {
     rmSync(folder, { recursive: true, force: true });
   }

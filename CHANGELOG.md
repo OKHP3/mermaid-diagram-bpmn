@@ -36,6 +36,12 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **The guide and four reference documents say what the code does**, such as the configuration key, the error codes and how
   the context files are read.
 
+### Fixed on the site
+
+- **Shared links to the site's fixed pages answer 200 and have link previews.** GitHub Pages sent them with status 404 and
+  then led the browser to the page, so readers got there, but link previews and search engines did not. Each page now has a
+  file with its own title and description, and the check after each deployment opens them.
+
 ---
 
 ## [0.4.1] - 2026-12-31

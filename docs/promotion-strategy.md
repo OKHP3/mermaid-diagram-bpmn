@@ -4,6 +4,100 @@ Status snapshot and decision memo. Written 2026-08-06. Supersede this file's "cu
 
 ---
 
+## Current plan: 2026-12-31
+
+This section replaces every earlier draft, date and status in this file and in Phase E of
+`app/docs/competitive-landscape.md`. Nothing has been posted from here. Jamie posts.
+
+### Where each step stands
+
+| Step from the August plan | State | Evidence |
+|---|---|---|
+| Publish to npm | Done | 0.4.0 is `latest`. A clean install with Mermaid 13.0.0 drew the launch image on 2026-12-31 |
+| Check #7699, #2623 and #660 for replies | Done | Read on 2026-12-31. See below |
+| Retire the BABOK coverage claim | Done | 2026-08-07 |
+| Add real-world examples | Done | 16 Workbench examples, among them onboarding, order to cash, an insurance claim and cookies |
+| Make a stranger's first click work | Done when this change is deployed | Pages answered 404 on every direct link except the home page, and no page had a link preview. Each fixed page now has its own file, title and description. Skill detail pages still go through `404.html` |
+| Find post angles | Done | Backlog below |
+| LinkedIn post | Ready for Jamie | Copy below |
+| Show HN | Jamie has to write it | Hacker News does not allow generated text in posts or comments |
+
+### Replies upstream, read on 2026-12-31
+
+- No answer from @knsv to this project on #7699, #2623 or #660. #7699 carries `needs: decision`.
+- The conversation is on [#9252](https://github.com/mermaid-js/mermaid/issues/9252). @filipsajdak, a collaborator, agreed to
+  the keyword move and asked for the layout generator and checks when the port starts.
+- @akdkara shared a [working branch](https://github.com/akdkara/mermaid-bpmn/tree/feature/7699_bpmn-diagram) for Mermaid 13 there. The order-to-cash text from this project
+  showed that it refused lanes inside a sub-process, which its author then fixed.
+- The layout question in that issue waits for @knsv. No new comment is needed from this project now.
+
+### LinkedIn post
+
+Attach the image of the 17 lines and their diagram. Post the comment right after the post goes live.
+Tuesday, January 5, 2027, in the morning, is the suggested time: the change above has to be deployed first, and the
+holiday week is a poor time to ask for replies.
+
+> People have been asking for BPMN in Mermaid since 2018. I saw the gap, and in May I started building it.
+>
+> BPMN for Mermaid turns plain text into a process diagram. Lanes show who does the work, gateways show the decisions, and messages show what passes between the parties. The 17 lines in the image are the whole source for the diagram below them. They live in a repo, show up in a diff, and a reviewer can comment on line 9.
+>
+> The drawing turned out to be the smaller half.
+>
+> Somebody still has to ask the people who do the work what they do, in what order, and what happens when it goes wrong. Then they have to write it down so others can check it. That's the part I know best, so the project also carries 15 agent skills for it, from the first interview to the published record.
+>
+> Where it stands, plainly: version 0.4.0 is on npm and needs Mermaid 13. It covers a documented BPMN 2.0 descriptive subset, and the syntax can still change before 1.0. GitHub won't draw it inside a README today, so there's a playground that runs in your browser with no account.
+>
+> I'm not alone in this. Andreas Emrich, Filip Sajdak, Arian Treffer and others are working on BPMN for Mermaid in the open, and a first-party version is under discussion. My plugin used the same keyword as that proposal. In 0.4.0 I moved mine, so theirs has a clear path.
+>
+> If you document processes, take one you know well and try it. Then tell me the first thing that reads wrong.
+>
+> #BPMN #Mermaid #ProcessDocumentation #OpenSource
+
+First comment:
+
+> Try it in the browser: https://okhp3.github.io/mermaid-diagram-bpmn/
+> Source, install guide and the skills: https://github.com/OKHP3/mermaid-diagram-bpmn
+
+Alt text for the image:
+
+> Seventeen lines of process-map text above the diagram drawn from them. In the pool Web Shop, Sales checks an order. If it is in stock, Warehouse packs the goods and ships. If not, the order is declined.
+
+### Show HN
+
+The [guidelines](https://news.ycombinator.com/newsguidelines.html) say not to put generated text in posts, and not to post generated or
+AI-edited comments. The earlier draft was written with an AI, so it has been removed. Jamie writes the title, the text and every reply.
+The [Show HN rules](https://news.ycombinator.com/showhn.html) also ask for something people can try without signing up, and forbid asking friends for votes.
+
+Suggested time: Thursday, January 7, 2027, 8 to 10 AM Pacific, two days after LinkedIn. Submit the playground or the repository, not the project page.
+
+Facts to write from:
+
+| Topic | Fact |
+|---|---|
+| What it is | A diagram type for Mermaid 13, as an external plugin. Text in, SVG or text characters out |
+| How it works | A hand-written TypeScript parser that reports every line it cannot read, its own layout with routed connectors, no bpmn-js |
+| Scope | A documented BPMN 2.0 descriptive subset. Not an engine. The plugin has no BPMN XML. A skill converts `.bpmn` files |
+| Limits | Left to right only. Syntax can change before 1.0. GitHub, Notion and Obsidian do not load it |
+| Others | #7699 (Andreas Emrich), #9252 (Filip Sajdak), `mermaid-bpmn` (Arian Treffer), the @akdkara branch, `bpmn-skill` (rwspatin) |
+| Likely questions | Why not BPMN XML? Why not PlantUML? What happens when Mermaid ships its own? Was AI used to build it? |
+
+### Post backlog
+
+| Angle | Kind | Evidence | State | Length | Call to action |
+|---|---|---|---|---|---|
+| The diagram was the smaller half | Surprising | README, "Why this exists" | confirmed, used above | medium | Try one process you know |
+| I published a keyword first, then gave it up | Surprising | DEC-039 and the thread on #9252 | confirmed | short | Read the thread |
+| A made-up coffee roaster found a gap in somebody else's code | Story | @akdkara's reply on #9252 | confirmed, tell it with their consent | short | Open the order-to-cash example |
+| One cookie recipe at four levels of detail | Teaching | `docs/guide/cookies.md` | confirmed | medium | Open the cookie example |
+| "Agreement sent" is not "agreement signed" | Lesson | The vendor onboarding walkthrough | confirmed, fictional supplier | medium | Open the walkthrough |
+
+### After posting
+
+- [ ] LinkedIn URL and time
+- [ ] LinkedIn replies after 12 hours
+- [ ] Show HN URL and time, with nothing else posted that day
+- [ ] Show HN replies after 12 hours
+
 ## npm release: 2026-12-30
 
 [Plugin 0.4.0 shipped on npm](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn/v/0.4.0).
@@ -65,11 +159,11 @@ Not bpmn-js (GUI toolkit, different category) or draw.io/PlantUML (already scope
 ## Next actions
 
 - [x] (0.1.1, 2026-08-06) Fire `publish-npm.yml` via `workflow_dispatch` (dry_run: false) or cut a GitHub Release to close the npm 404. Highest-leverage item; already blocking a live, public link.
-- [ ] Check #7699, #2623, #660 for maintainer replies since 2026-08-05.
+- [x] (2026-12-31) Check #7699, #2623, #660 for maintainer replies since 2026-08-05.
 - [x] ~~Re-verify the retired BABOK coverage figure~~ — claim retired 2026-08-07; corrected positioning ("lifecycle-complete, BPMN-integrated") in place across all user-visible app copy.
-- [ ] Once npm is live, run `okhp3-linkedin-angles` against the repo plus the #7699 engagement to seed candidate post angles.
-- [ ] Sequence the wider push: LinkedIn build-in-public post first (lower risk), then one public-distribution channel (HN, Reddit, or Product Hunt — pick one), only after a stranger's first click actually works end to end.
-- [ ] Add 1-2 real-world example diagrams beyond purchase-approval (already flagged as a V0.9 gap). This is what a reviewer pastes their own use case against in the first five minutes.
+- [x] (2026-12-31) Once npm is live, run `okhp3-linkedin-angles` against the repo plus the #7699 engagement to seed candidate post angles.
+- [ ] (copy and dates in the current plan above) Sequence the wider push: LinkedIn build-in-public post first (lower risk), then one public-distribution channel (HN, Reddit, or Product Hunt — pick one), only after a stranger's first click actually works end to end.
+- [x] Add 1-2 real-world example diagrams beyond purchase-approval (already flagged as a V0.9 gap). This is what a reviewer pastes their own use case against in the first five minutes.
 
 ## GitHub star-growth reference (2026 practice)
 

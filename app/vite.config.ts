@@ -4,6 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
+import { PAGES, pageFile, pageHtml } from "./scripts/page-previews.mjs";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
 
 /** The plugin and its folding extension, as files that a page can load without a bundler. */
@@ -67,6 +68,25 @@ function browserPluginAsset(): Plugin {
   };
 }
 
+/** An HTML file for every fixed route. The reason is in scripts/page-previews.mjs. */
+function pagePreviews(): Plugin {
+  return {
+    name: "bpmn-page-previews",
+    apply: "build",
+    enforce: "post",
+    generateBundle: {
+      order: "post",
+      handler(_, bundle) {
+        const index = bundle["index.html"];
+        if (index?.type !== "asset") throw new Error("Expected index.html in the build");
+        for (const page of PAGES) {
+          this.emitFile({ type: "asset", fileName: pageFile(page.route), source: pageHtml(String(index.source), page) });
+        }
+      },
+    },
+  };
+}
+
 export default defineConfig(async ({ command }) => {
   // PORT is only used for the dev server; fall back to 3000 if not set (e.g. during CI builds).
   const port = Number(process.env.PORT || "3000");
@@ -98,6 +118,7 @@ export default defineConfig(async ({ command }) => {
       ...(command === "serve" ? [runtimeErrorOverlay()] : []),
       ...replitPlugins,
       browserPluginAsset(),
+      pagePreviews(),
       {
         name: "mermaid-bundled-license-notices",
         apply: "build",
