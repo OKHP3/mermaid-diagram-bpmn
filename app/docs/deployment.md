@@ -25,7 +25,7 @@ pnpm --filter @workspace/mermaid-diagram-bpmn run build
 
 Output is emitted to `app/dist/public/`.
 
-The build is fully static — no environment variables, no secrets, no runtime configuration.
+The build is fully static. It needs no secrets and no runtime configuration. `BASE_PATH` sets the folder it is served from, and is `/` when left out.
 
 To verify before deploy:
 
@@ -46,7 +46,7 @@ The app is deployed automatically to GitHub Pages on every push to `main` via `.
 
 **Live URL:** `https://okhp3.github.io/mermaid-diagram-bpmn`
 
-The Vite build uses `base: '/mermaid-diagram-bpmn/'` to match the GitHub Pages subpath.
+The workflow sets `BASE_PATH=/mermaid-diagram-bpmn/` to match the GitHub Pages subpath.
 
 The workflow runs release gates, typecheck, tests and content checks before it deploys. See the workflow file for the current list.
 
@@ -62,8 +62,8 @@ pnpm --filter @workspace/mermaid-diagram-bpmn run dev
 
 ### Manual / self-hosted
 
-1. Run `pnpm --filter @workspace/mermaid-diagram-bpmn run build` to generate `dist/`
-2. Upload the contents of `dist/` to your hosting provider
+1. Run `pnpm --filter @workspace/mermaid-diagram-bpmn run build` to generate `app/dist/public/`. For a site in a subfolder, set `BASE_PATH` first, for example `BASE_PATH=/mermaid-diagram-bpmn/`
+2. Upload the contents of `app/dist/public/` to your hosting provider
 3. Configure your server to serve `index.html` for all paths (SPA fallback)
 
 Example nginx config:
@@ -90,7 +90,7 @@ The package source is `lib/bpmn-plugin/`, published as `@okhp3/mermaid-diagram-b
   [package guide](../../lib/bpmn-plugin/README.md).
 - Use version 0.1.1 only with Mermaid 12.4.1 or earlier. Its declared peer range (`>=10.0.0`)
   allows Mermaid 13, but the plugin uses the earlier API. If rendering fails with
-  `plugin.parse is not a function` on Mermaid 13, install plugin 0.2.0 or later.
+  `plugin.parse is not a function` on Mermaid 13, install plugin 0.4.0.
 
 The 0.4.0 plugin is registered like this:
 

@@ -33,7 +33,7 @@ status: draft-intake`,
 `Process owner: HR Business Partner
 Known actors (from brief): employee, line manager, HR, IT, Finance
 Systems mentioned: Active Directory, HRIS (BambooHR), payroll`,
-    outputLabel: "stakeholder_register (§3 excerpt)",
+    outputLabel: "stakeholder-register.yaml (excerpt)",
     outputSnippet:
 `role_id | name                  | raci    | notes
 emp     | Departing Employee    | R / I   | Must complete handover and return kit
@@ -52,7 +52,7 @@ fin     | Payroll / Finance     | C / I   | Issues final pay, closes benefits`,
 `Interviewees: HR BP (Clara D.), IT Lead (Marcus P.), Line Manager (Priya S.)
 Sessions: 2025-01-08 to 2025-01-10, 30 min each
 Focus: exception paths, IP/code ownership, equipment recovery failures`,
-    outputLabel: "§4 Evidence & Sources (key findings)",
+    outputLabel: "Elicitation notes (key findings)",
     outputSnippet:
 `- No SLA documented for Active Directory deactivation; IT currently targets "same day" (informal)
 - 3 laptops unreturned in past 12 months — no escalation procedure exists
@@ -71,7 +71,7 @@ Open question: Who authorises remote-wipe if equipment is not returned within 14
 `Elicitation confirmed 9 main activities across 3 stakeholder groups.
 2 contradictions logged. 1 open question (remote-wipe authority) unresolved.
 No existing written SOP — activities reconstructed from interviews.`,
-    outputLabel: "§5 As-Is Activity Sequence (excerpt)",
+    outputLabel: "activity_sequence (excerpt)",
     outputSnippet:
 `act-001 | HR             | Receive resignation letter; open HRIS offboarding ticket
 act-002 | Line Manager   | Confirm last working day; notify team
@@ -96,13 +96,13 @@ IP policy ambiguity flagged for gap analysis — not resolved in narrative.`,
     outputLabel: "PNS.md header + section completion status",
     outputSnippet:
 `title: Employee Offboarding — Voluntary Resignation  |  version: 0.1.0-draft  |  status: modeled
-§1  Process Identification         complete  (PROC-2025-108, owner: HR BP)
-§2  Scope & Boundaries             complete  (trigger: signed letter; 2 exclusions: redundancy, retirement)
-§3  Stakeholder & RACI Register    complete  (5 roles, 9 activities)
-§4  Evidence & Sources             complete  (3 interviews, 2 contradictions, 1 open question)
-§5  As-Is Activity Sequence        complete  (act-001 to act-009, no gateways — sequential)
-§6  Business Rules & Decision Pts  partial   (IP ownership rule pending Legal input)
-§7  System Touchpoints             complete  (Active Directory, BambooHR, payroll system)`,
+process_box               complete  (PROC-2025-108, trigger: signed letter)
+activity_sequence         complete  (act-001 to act-009, no decisions yet)
+roles_and_raci            complete  (5 roles, 9 activities)
+business_rules            partial   (IP ownership rule pending Legal input)
+exception_paths           partial   (unreturned equipment has no escalation path)
+systems_and_integrations  complete  (Active Directory, BambooHR, payroll system)
+open_questions            1 open    (who may order a remote wipe)`,
   },
   {
     skillId: "okhp3-visual-process-modeling",
@@ -111,7 +111,7 @@ IP policy ambiguity flagged for gap analysis — not resolved in narrative.`,
     triggerUsed: "Generate the process-map diagram for employee-offboarding using pool-lane notation.",
     inputLabel: "PNS.md [modeled] + notation-preferences",
     inputSnippet:
-`§5 activity sequence: 9 acts across 3 stakeholder groups.
+`activity_sequence: 9 acts across 3 stakeholder groups.
 Notation preference: pool-lane BPMN with message flows for cross-pool handoffs.
 Render target: process-map DSL for Mermaid.`,
     outputLabel: "process-map pool/lane diagram",
@@ -125,7 +125,7 @@ Render target: process-map DSL for Mermaid.`,
     triggerUsed: "Analyse gaps and exceptions in the employee-offboarding process.",
     inputLabel: "PNS.md [modeled] + compliance-controls-registry + IT security policy",
     inputSnippet:
-`2 contradictions logged in §4: (1) IT deactivation timing vs HR checklist sign-off;
+`2 contradictions logged in the interview notes: (1) IT deactivation timing vs HR checklist sign-off;
   (2) no escalation path for unreturned equipment.
 Open question: remote-wipe authority not resolved.
 Legal: IP on personal repos built partly on company time — no written policy.`,
@@ -143,7 +143,7 @@ GAP-04 [MEDIUM] IP ownership of code built on personal repos is unaddressed
   {
     skillId: "okhp3-future-state-change-strategy",
     pnsConsumed: "analyzed",
-    pnsSet: "future-designed",
+    pnsSet: null,
     triggerUsed: "Model future-state improvements for employee-offboarding based on the gap report.",
     inputLabel: "PNS.md [analyzed] + gap report + organization-profile",
     inputSnippet:
@@ -163,7 +163,7 @@ Delta: +2 act-NNN entries; 1 new event trigger (HRIS signal); 1 decision gateway
   {
     skillId: "okhp3-decision-model-authoring",
     pnsConsumed: "analyzed",
-    pnsSet: "decision-enriched",
+    pnsSet: null,
     triggerUsed: "Build DMN decision tables for the offboarding access-revocation tier and equipment-escalation rules in employee-offboarding.",
     inputLabel: "PNS.md [analyzed] + gap report + IT security policy + Legal input",
     inputSnippet:
@@ -188,25 +188,27 @@ R3   | > 7                 | any         | Legal authorises remote wipe`,
   },
   {
     skillId: "okhp3-process-validation-scoring",
-    pnsConsumed: "decision-enriched",
+    pnsConsumed: "analyzed",
     pnsSet: "validated",
     triggerUsed: "Validate and score the employee-offboarding PNS now that the DMN tables are in place.",
-    inputLabel: "PNS.md [decision-enriched] + compliance-controls-registry + DMN tables",
+    inputLabel: "PNS.md [analyzed] + compliance-controls-registry + DMN tables",
     inputSnippet:
-`PNS version: 0.1.0-draft. §6 Business Rules now supplemented by two DMN tables.
+`PNS version: 0.1.0-draft. business_rules now supplemented by two DMN tables.
 DMN tables include access-revocation-tier.dmn and equipment-escalation.dmn.
 Validation checks that all GAP findings are addressed: GAP-01/02 via DMN; GAP-03 via FS-03; GAP-04 pending Legal.
-GDPR data-retention requirement still absent from §7 — noted as V6 defect.`,
+GDPR data-retention requirement still has no control, noted as a V7 warning.`,
     outputLabel: "Quality scorecard (excerpt)",
     outputSnippet:
-`Overall score: 81 / 100  |  Recommendation: resolve V6 (data retention) before publication
-V1  Process Identification     10/10  no defects
-V2  Scope & Boundaries          9/10  retirement/redundancy exclusions clearly stated
-V3  Stakeholder Register        9/10  GDPR data-controller role not explicitly named
-V4  Evidence & Sources          9/10  IP policy gap acknowledged; Legal input pending
-V6  Regulatory Alignment        7/10  GDPR data-retention schedule absent from §7
-V7  Exception Handling          8/10  remote-wipe authorisation path now documented
-V9  Handoff Conditions          9/10  HRIS signal trigger clearly specified`,
+`Composite score: 81 / 100  |  Band B  |  warnings to review before publication
+V1  Required structure        pass     every required field and section present
+V2  Activities and rules      pass     each step has an actor, each rule a source
+V3  RACI integrity            pass     one Accountable role per activity
+V4  Activity style            pass     no compound or overlong steps
+V5  KPI completeness          pass     no KPI without a formula or data source
+V6  Decisions and exceptions  pass     equipment escalation outcomes named
+V7  Controls coverage         warning  no control covers GDPR data retention
+V8  PIR readiness             pass     intake record complete
+V9  BPMN model                pass     every line of the diagram reads`,
   },
   {
     skillId: "okhp3-process-measures-controls",
@@ -216,7 +218,7 @@ V9  Handoff Conditions          9/10  HRIS signal trigger clearly specified`,
     inputLabel: "PNS.md [validated] + compliance-controls-registry + IT security policy",
     inputSnippet:
 `Validated PNS with 81/100 score accepted for measures definition.
-GDPR data-retention obligation noted (V6 defect). ISO 9001 §9.1 monitoring required.
+GDPR data-retention obligation noted (V7 warning). ISO 9001 §9.1 monitoring required.
 IT security: account deactivation SLA must be measurable and auditable.`,
     outputLabel: "Measures & controls table (excerpt)",
     outputSnippet:
@@ -252,10 +254,10 @@ Step 2  [Manager]  Within 24 hours of step 1, confirm last working day with the 
   },
   {
     skillId: "okhp3-raci-governance-matrix",
-    pnsConsumed: "decision-enriched",
+    pnsConsumed: "validated",
     pnsSet: null,
     triggerUsed: "Generate the RACI matrix for employee-offboarding including the DMN-governed decision activities.",
-    inputLabel: "PNS.md [decision-enriched] + role-dictionary",
+    inputLabel: "PNS.md [validated] + role-dictionary",
     inputSnippet:
 `5 roles confirmed: emp, mgr, hr, it, fin.
 9 activities (act-001 to act-009) plus 2 future-state additions (act-010, act-011).
@@ -275,10 +277,10 @@ Process final pay           |    I     |    —    |  C   |  —   |  A/R`,
   },
   {
     skillId: "okhp3-sipoc-generation",
-    pnsConsumed: "decision-enriched",
+    pnsConsumed: "validated",
     pnsSet: null,
     triggerUsed: "Generate the SIPOC for employee-offboarding.",
-    inputLabel: "PNS.md [decision-enriched] + process-taxonomy",
+    inputLabel: "PNS.md [validated] + process-taxonomy",
     inputSnippet:
 `Process: PROC-2025-108 Employee Offboarding — Voluntary Resignation.
 Scope confirmed: resignation receipt to full offboarding completion.
@@ -299,7 +301,7 @@ Customers   | HR (compliance record), IT (clean access state), Finance (audit tr
     triggerUsed: "Package employee-offboarding for publication.",
     inputLabel: "PNS.md [validated] + all derived artifacts + approval metadata",
     inputSnippet:
-`Validation score: 81/100 (V6 GDPR gap accepted as known risk; Legal review scheduled Q2).
+`Validation score: 81/100 (V7 warning on GDPR retention accepted as known risk; Legal review scheduled Q2).
 Approver: HR Director (Tom B.) + IT Head (Marcus P.), 2025-01-20.
 Target repository: Confluence HR Process Library + IT Runbook.`,
     outputLabel: "Publication manifest (excerpt)",
@@ -311,6 +313,6 @@ Artifacts (11):
   sop-PROC-108.md            it-work-instruction.md     raci-matrix.md
   kpi-controls.md            sipoc.md
 Approval: HR Director + IT Head (joint sign-off) — countersigned Legal (IP declaration pending Q2)
-Known open item: GDPR data-retention schedule (V6) — review by 2025-04-01`,
+Known open item: GDPR data-retention schedule (V7), review by 2025-04-01`,
   },
 ];
