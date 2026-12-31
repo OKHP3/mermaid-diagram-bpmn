@@ -171,7 +171,7 @@ Hardening before community exposure.
   _(2026-12-23: `app/docs/conformance.md`. It is a coverage table, not a conformance claim)_
 - [ ] Accessibility audit — WCAG 2.1 AA on all rendered SVG output
 - [x] Bundle size baseline documented (< 50 kB gzip target): the plugin build was under the target on 2026-12-23; `pnpm run plugin:build` prints the current sizes
-  _(2026-12-29: `index.cjs` and the script-tag file are 45 kB. `index.mjs`, which ships with its spaces and line breaks, is 51.9 kB and over the target)_
+  _(2026-12-29: `index.cjs` and the script-tag file are 45 kB. `index.mjs`, which ships with its spaces and line breaks, is 51.9 kB and over the target. 2026-12-31, for 0.4.1: `index.cjs` 48.9 kB, the script-tag file 50.2 kB and `index.mjs` 55.9 kB)_
 - [x] Dependency audit: no critical CVEs, license compatibility verified
   _(verified 2026-12-23: `pnpm audit` found no known vulnerabilities; the dependency and license gates in `pnpm run check:release-gates` passed)_
 - [ ] LLM benchmark prompts — identical prompts tested across ChatGPT, Claude, Gemini for bpmn-beta generation accuracy
@@ -196,7 +196,7 @@ Prepare for external contribution and Mermaid engagement.
   _Published 2026-12-27: [plugin 0.2.0 on npm](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn/v/0.2.0)
   requires Mermaid 13. See the [GitHub release](https://github.com/OKHP3/mermaid-diagram-bpmn/releases/tag/v0.2.0)._
 - [x] Works when loaded from a browser CDN via native ESM against the tested Mermaid build
-  _Current source pair `mermaid@13.0.0` + `@okhp3/mermaid-diagram-bpmn@0.4.0` uses the locally built module in `app/public/browser-cdn-example.html`. The npm 0.1.1 release requires a legacy host. See `docs/mermaid-compatibility.md` for evidence._
+  _Current source pair `mermaid@13.0.0` + `@okhp3/mermaid-diagram-bpmn@0.4.1` uses the locally built module in `app/public/browser-cdn-example.html`. The npm 0.1.1 release requires a legacy host. See `docs/mermaid-compatibility.md` for evidence._
 - [x] At least 3 illustrative real-world process examples contributed (not purchase-approval)
   _Employee onboarding, Quote to Order, and Support Ticket Triage are browser-verified corpus fixtures; see `docs/capability-ledger.md` for supported/deferred semantics and evidence boundaries._
 - [x] Mermaid issue **#7699** engaged with prototype link — comment posted 2026-08-05: https://github.com/mermaid-js/mermaid/issues/7699#issuecomment-5196155299
