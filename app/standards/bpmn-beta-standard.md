@@ -233,24 +233,25 @@ diagrams on one page cannot collide.
 
 ### 5.1 Theme variable mapping
 
-Inside Mermaid, colors come from the host theme, from the same variables as flowcharts, apart from `frame`:
+Inside Mermaid, colors come from the host theme, from the same variables as flowcharts. Faint outlines are the exception:
 
 | Ink | Mermaid theme variable |
 |---|---|
 | `node` | `mainBkg` |
-| `border`, `accent` | `nodeBorder` |
+| `border`, `accent` | `nodeBorder`, or the plugin's own `stepBorder` where that is faint. See below |
 | `ink` | `nodeTextColor` |
 | `line` | `lineColor` |
 | `text` | `textColor` |
-| `frame` | `poolBorder`, the plugin's own. See below |
+| `frame` | `clusterBorder`, or the plugin's own `poolBorder` where that is faint. See below |
 | `header` | `clusterBkg` |
 | `chip` | `edgeLabelBackground` |
 
 `fontFamily` and `fontSize` also come from the theme.
 
-`poolBorder` colors the outlines of pools and lanes. It is `clusterBorder` where that has a contrast of 4.5:1 with
-`background`. A fainter one is mixed half and half with `textColor`, and `textColor` itself is used where the mix is
-still faint. A `clusterBorder` or `poolBorder` in `themeVariables` is drawn as written.
+An outline with a contrast of 3:1 or more with `background` keeps the theme's color. A fainter one is mixed half and half
+with `textColor`, and `textColor` itself is used where the mix is under 4.5:1. `theme: 'auto'` has two palettes, so there
+the limit is 4.5:1 throughout. A `clusterBorder`, `nodeBorder`, `poolBorder` or `stepBorder` in `themeVariables` is drawn
+as written.
 
 ### 5.2 CSS custom properties
 
