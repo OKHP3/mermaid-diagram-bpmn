@@ -81,11 +81,8 @@ The comparison folds CRLF to LF in UTF-8 text. Files containing NUL bytes
 or invalid UTF-8 are compared byte for byte. Use `--family <dir>` to select
 another family and `--json` for machine-readable output.
 
-## State on 2026-12-23
+## State on 2026-12-31
 
-Before this change, compared with `OKHP3/skillz` at `17e4a13`: 15 packages
-differed in `SKILL.md` only, `okhp3-recurring-task-capture` lacked its assets,
-references, test and evaluation file in the mirror, and the two reverse-direction
-extensions had never been copied. The skills here have moved on since (version
-0.3.0 and later), so every package counts as `drifted` until the mirror takes the
-next copy.
+Compared with `OKHP3/skillz` at `bd50701`: of 20 packages, 18 match and none differ. The other two,
+`okhp3-process-version-comparison` and `okhp3-skill-promotion`, have no copy in `process-capture/`, as the
+table above expects.
