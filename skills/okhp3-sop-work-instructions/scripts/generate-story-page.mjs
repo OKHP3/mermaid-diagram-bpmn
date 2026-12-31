@@ -15,13 +15,22 @@ import { loadDocument } from './parse-yaml-minimal.mjs';
 import { reader } from './generate-sop.mjs';
 import { END, normalizePns } from './pns-shape.mjs';
 
-const list = (value) => (Array.isArray(value) ? value : value === undefined || value === null || value === '' ? [] : [value]);
-const plain = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
+export const list = (value) => (Array.isArray(value) ? value : value === undefined || value === null || value === '' ? [] : [value]);
+export const plain = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
 /** Text from the record, shown as it was written: none of it is read as Markdown or HTML. */
-const text = (value) => plain(value).replace(/[\\`*_[\]<>&~|]/g, '\\$&').replace(/^([#+=-])/, '\\$1').replace(/^(\d+)([.)])/, '$1\\$2');
-const sentence = (value) => { const s = text(value); return !s || /[.!?…]["”’)]?$/.test(s) ? s : `${s}.`; };
+export const text = (value) => plain(value).replace(/[\\`*_[\]<>&~|]/g, '\\$&').replace(/^([#+=-])/, '\\$1').replace(/^(\d+)([.)])/, '$1\\$2');
+export const sentence = (value) => { const s = text(value); return !s || /[.!?…]["”’)]?$/.test(s) ? s : `${s}.`; };
 /** An id as an address on the page. */
 const anchor = (id) => encodeURIComponent(plain(id)).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16)}`);
+
+/** The entries of a section that belong to one step, and those that belong to none in particular. */
+export const byStep = (pns, known) => (section, key) => {
+  const entries = list(pns[section]).filter((e) => e && typeof e === 'object');
+  return {
+    of: (id) => entries.filter((e) => list(e[key]).includes(id)),
+    rest: entries.filter((e) => list(e[key]).includes('all') || !list(e[key]).some((id) => known.has(id))),
+  };
+};
 
 /**
  * @param {object} input - Parsed pns.yaml object
@@ -40,14 +49,7 @@ export function generateStoryPage(input, { picture } = {}) {
   const number = (id) => steps.findIndex((a) => a.id === id) + 1;
   const link = (id) => `[step ${number(id)}](#${anchor(id)})`;
   const role = (id) => text(view.roleName(id));
-  /** The entries of a section that belong to one step, and those that belong to none in particular. */
-  const split = (section, key) => {
-    const entries = list(pns[section]).filter((e) => e && typeof e === 'object');
-    return {
-      of: (id) => entries.filter((e) => list(e[key]).includes(id)),
-      rest: entries.filter((e) => list(e[key]).includes('all') || !list(e[key]).some((id) => known.has(id))),
-    };
-  };
+  const split = byStep(pns, known);
   const rules = split('business_rules', 'applies_to');
   const checks = split('controls_and_compliance', 'activities_covered');
   const exceptions = split('exception_paths', 'activity_id');
@@ -114,7 +116,7 @@ export function generateStoryPage(input, { picture } = {}) {
   if (whole.length) lines.push('', '## For the whole process', '', ...whole);
   const loose = decisions.rest;
   if (loose.length) lines.push('', '## Decisions without a step', '', ...loose.map((d) => `- ${sentence(view.question(d))} ${ways(d)}.`));
-  const open = list(pns.open_questions).filter((q) => plain(q?.resolved).toLowerCase() !== 'true');
+  const open = list(pns.open_questions).filter((q) => !['true', 'yes'].includes(plain(q?.resolved).toLowerCase()));
   if (open.length) lines.push('', '## Still open', '', ...open.map((q) => `- ${sentence(typeof q === 'object' ? q?.question || q?.description || q?.id : q)}`));
 
   const missing = steps.filter((a) => !told(a.id).length).length;

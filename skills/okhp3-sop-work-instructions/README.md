@@ -11,12 +11,14 @@ Generates a structured SOP and optional per-role work instructions from a valida
 - **`sop.md`** — full Standard Operating Procedure in Markdown
 - **`work-instructions.md`** — role-scoped procedure excerpts (optional)
 - **`process-story.md`**: one page with what lies behind each step, and why it is done this way (optional). See [an example](assets/fixtures/process-story-example.md)
+- **an agent skill**: a folder an AI agent loads to help somebody carry out the process (optional). See [an example](assets/fixtures/agent-skill-example.md)
 
 ## Scripts
 
 ```bash
 node scripts/generate-sop.mjs <pns.yaml>
 node scripts/generate-story-page.mjs <pns.yaml> [--picture process.svg]
+node scripts/generate-agent-skill.mjs <pns.yaml> --out <folder> [--name skill-name] [--draft]
 ```
 
 ## Tests

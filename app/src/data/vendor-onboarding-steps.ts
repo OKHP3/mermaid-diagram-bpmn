@@ -34,7 +34,7 @@ status: draft-intake`,
 Known actors: Procurement Officer, Procurement Manager, Legal & Compliance,
 Finance (solvency check), vendor contact, ERP administrator
 Systems mentioned: ERP (SAP), DocuSign, supplier portal`,
-    outputLabel: "stakeholder_register (§3 excerpt)",
+    outputLabel: "stakeholder-register.yaml (excerpt)",
     outputSnippet:
 `role_id  | name                    | raci    | notes
 proc_off | Procurement Officer     | R       | Day-to-day coordination; issues RFI and PO
@@ -54,7 +54,7 @@ erp_adm  | ERP Administrator       | R / I   | Creates vendor master record in S
 `Interviewees: Procurement Manager (Dana K.), Legal Lead (Harriet V.), Finance (Ray O.)
 Sessions: 2025-03-04 to 2025-03-06, 30 min each
 Focus: qualification criteria, compliance blockers, exception paths (failed vendors)`,
-    outputLabel: "§4 Evidence & Sources (key findings)",
+    outputLabel: "Elicitation notes (key findings)",
     outputSnippet:
 `- No documented scoring rubric for RFI responses; Procurement Manager scores subjectively
 - Legal requires a GDPR data processing agreement (DPA) if vendor processes any personal data
@@ -73,7 +73,7 @@ Open question: Who has authority to approve a vendor with a borderline complianc
 `Elicitation confirmed 8 main activities across 4 stakeholder groups.
 2 informal path deviations logged (no written agreement in 2 cases).
 Vendor capability data currently held in email threads, not a shared system.`,
-    outputLabel: "§5 As-Is Activity Sequence (excerpt)",
+    outputLabel: "activity_sequence (excerpt)",
     outputSnippet:
 `act-001 | Procurement Officer | Receive vendor nomination; create qualification folder
 act-002 | Procurement Officer | Draft and send RFI to vendor via email
@@ -97,13 +97,13 @@ Glossary terms needed: RFI, DPA, solvency check, vendor master record, PO.
     outputLabel: "PNS.md header + section completion status",
     outputSnippet:
 `title: Vendor Onboarding — New Supplier Qualification  |  version: 0.1.0-draft  |  status: modeled
-§1  Process Identification         complete  (PROC-2025-211, owner: Head of Procurement)
-§2  Scope & Boundaries             complete  (trigger: nomination; exclusion: contract renewal)
-§3  Stakeholder & RACI Register    complete  (6 roles, 8 activities)
-§4  Evidence & Sources             complete  (3 interviews, 2 deviations, 1 open question)
-§5  As-Is Activity Sequence        complete  (act-001 to act-008, linear with 1 informal branch)
-§6  Business Rules & Decision Pts  partial   (DPA trigger rule and approval authority unresolved)
-§7  System Touchpoints             complete  (SAP, DocuSign, D&B portal, email)`,
+process_box               complete  (PROC-2025-211, trigger: nomination)
+activity_sequence         complete  (act-001 to act-008, one informal branch noted)
+roles_and_raci            complete  (6 roles, 8 activities)
+business_rules            partial   (DPA trigger rule unresolved)
+decision_points           partial   (approval authority unresolved)
+systems_and_integrations  complete  (SAP, DocuSign, D&B portal, email)
+open_questions            1 open    (who approves borderline scores)`,
   },
   {
     skillId: "okhp3-visual-process-modeling",
@@ -112,7 +112,7 @@ Glossary terms needed: RFI, DPA, solvency check, vendor master record, PO.
     triggerUsed: "Generate the process-map diagram for vendor-onboarding using pool-lane notation.",
     inputLabel: "PNS.md [modeled] + notation-preferences",
     inputSnippet:
-`§5 activity sequence: 8 acts across 4 stakeholder groups.
+`activity_sequence: 8 acts across 4 stakeholder groups.
 Notation preference: pool-lane BPMN with message flows for cross-pool handoffs.
 Render target: process-map DSL for Mermaid.`,
     outputLabel: "process-map pool/lane diagram",
@@ -145,7 +145,7 @@ GAP-05 [LOW]    Vendor record creation in SAP is not linked to agreement signing
   {
     skillId: "okhp3-future-state-change-strategy",
     pnsConsumed: "analyzed",
-    pnsSet: "future-designed",
+    pnsSet: null,
     triggerUsed: "Model future-state improvements for vendor-onboarding based on the gap report.",
     inputLabel: "PNS.md [analyzed] + gap report + procurement policy",
     inputSnippet:
@@ -167,7 +167,7 @@ Delta: +1 decision gateway (scoring threshold); 1 system gate (DocuSign-SAP inte
   {
     skillId: "okhp3-decision-model-authoring",
     pnsConsumed: "analyzed",
-    pnsSet: "decision-enriched",
+    pnsSet: null,
     triggerUsed: "Build DMN decision tables for vendor qualification approval and DPA trigger in vendor-onboarding.",
     inputLabel: "PNS.md [analyzed] + gap report + Legal input + procurement policy",
     inputSnippet:
@@ -193,25 +193,27 @@ R4   | no                    | no                    | no               | DPA no
   },
   {
     skillId: "okhp3-process-validation-scoring",
-    pnsConsumed: "decision-enriched",
+    pnsConsumed: "analyzed",
     pnsSet: "validated",
     triggerUsed: "Validate and score the vendor-onboarding PNS now that the DMN tables are in place.",
-    inputLabel: "PNS.md [decision-enriched] + compliance-controls-registry + DMN tables",
+    inputLabel: "PNS.md [analyzed] + compliance-controls-registry + DMN tables",
     inputSnippet:
-`PNS version: 0.1.0-draft. §6 Business Rules supplemented by two DMN tables.
+`PNS version: 0.1.0-draft. business_rules supplemented by two DMN tables.
 DMN tables: vendor-qualification-approval.dmn and dpa-trigger.dmn.
 Validation checks GAP-01/03 addressed via DMN; GAP-02 via FS-02 (DocuSign gate).
 GAP-04 (solvency threshold) now documented in FS-04. GAP-05 partially resolved.`,
     outputLabel: "Quality scorecard (excerpt)",
     outputSnippet:
-`Overall score: 84 / 100  |  Recommendation: implement DocuSign-SAP integration before publication
-V1  Process Identification     10/10  no defects
-V2  Scope & Boundaries          9/10  contract-renewal exclusion clearly stated
-V3  Stakeholder Register        9/10  ERP admin role present; vendor as external party noted
-V4  Evidence & Sources          9/10  2 informal deviation cases documented with root cause
-V6  Regulatory Alignment        9/10  UK GDPR Art. 28 DPA trigger now formalised via DMN
-V7  Exception Handling          8/10  scoring escalation path defined; vendor appeal path absent
-V9  Handoff Conditions          9/10  DocuSign gate specified; SAP activation block confirmed in design`,
+`Composite score: 84 / 100  |  Band B  |  warnings to review before publication
+V1  Required structure        pass     every required field and section present
+V2  Activities and rules      pass     each step has an actor, each rule a source
+V3  RACI integrity            pass     ERP admin role present; one Accountable each
+V4  Activity style            pass     no compound or overlong steps
+V5  KPI completeness          pass     no KPI without a formula or data source
+V6  Decisions and exceptions  pass     scoring and DPA outcomes named in the DMN tables
+V7  Controls coverage         warning  DocuSign gate designed, not yet a live control
+V8  PIR readiness             pass     intake record complete
+V9  BPMN model                pass     every line of the diagram reads`,
   },
   {
     skillId: "okhp3-process-measures-controls",
@@ -259,10 +261,10 @@ Step 2  [Procurement Officer]  Send RFI-01 to the vendor contact within 2 busine
   },
   {
     skillId: "okhp3-raci-governance-matrix",
-    pnsConsumed: "decision-enriched",
+    pnsConsumed: "validated",
     pnsSet: null,
     triggerUsed: "Generate the RACI matrix for vendor-onboarding including the DMN-governed decision activities.",
-    inputLabel: "PNS.md [decision-enriched] + role-dictionary",
+    inputLabel: "PNS.md [validated] + role-dictionary",
     inputSnippet:
 `6 roles confirmed: proc_off, proc_mgr, legal, finance, vendor, erp_adm.
 8 activities (act-001 to act-008) plus 2 future-state additions (DPA trigger check, SAP gate).
@@ -282,10 +284,10 @@ Activate vendor in SAP         |      I        |     I     |   I   |    —    |
   },
   {
     skillId: "okhp3-sipoc-generation",
-    pnsConsumed: "decision-enriched",
+    pnsConsumed: "validated",
     pnsSet: null,
     triggerUsed: "Generate the SIPOC for vendor-onboarding.",
-    inputLabel: "PNS.md [decision-enriched] + process-taxonomy",
+    inputLabel: "PNS.md [validated] + process-taxonomy",
     inputSnippet:
 `Process: PROC-2025-211 Vendor Onboarding — New Supplier Qualification.
 Scope confirmed: vendor nomination to active ERP vendor record.
