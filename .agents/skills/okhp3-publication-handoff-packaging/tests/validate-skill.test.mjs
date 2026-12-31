@@ -3,7 +3,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { readFileSync, existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
@@ -70,6 +70,26 @@ test('buildPublicationBundle returns { valid, errors, warnings, manifest, approv
   assert.equal(typeof result.valid, 'boolean');
   assert.ok(Array.isArray(result.errors));
   assert.ok(Array.isArray(result.warnings));
+});
+
+test('BUNDLE-4 finds a rejection in any YAML layout, and only in a status', async () => {
+  const { buildPublicationBundle } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/build-publication-bundle.mjs')).href);
+  const dir = mkdtempSync(join(tmpdir(), 'bp-skill-approvals-'));
+  const rejected = (yaml) => {
+    writeFileSync(join(dir, 'APPROVALS.yaml'), yaml);
+    return buildPublicationBundle(dir).errors.some((e) => e.startsWith('BUNDLE-4'));
+  };
+  for (const yaml of [
+    'approvals:\n  - role: Process Owner\n    status: rejected\n',
+    'approvals:\n  - role: Process Owner\n    status: "Rejected"\n',
+    'approvals:\n  - {role: Process Owner, status: rejected}\n',
+    'approvals: [{role: Process Owner, status: rejected}]\n',
+    'approvals:\n\t- role: Process Owner\n', // not readable, so not known to be approved
+  ]) assert.equal(rejected(yaml), true, yaml);
+  for (const yaml of [
+    'approvals:\n  - role: Process Owner\n    status: approved\n',
+    'approvals:\n  - role: Process Owner\n    status: approved\n    notes: |\n      status: rejected in the first round\n',
+  ]) assert.equal(rejected(yaml), false, yaml);
 });
 
 test('publication-checklist.md documents required artifact list', () => {

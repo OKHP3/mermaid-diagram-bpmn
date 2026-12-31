@@ -19,10 +19,15 @@ checks for, even before the body is fully authored:
 - `license` — `MIT` unless the user says otherwise.
 - `metadata` — `author`, `version` (skeletons start at `"0.1.0"`), `category`,
   `origin`, `homepage`, `author-github`, `in_scope`, `out_of_scope`,
-  `produces`. A BP-SKILL-family skeleton (one that consumes/produces a
-  pipeline artifact such as `pns.yaml` or `pir.yaml`) also carries
-  `bp_skill_version` and `consumes`/`depends_on`; a meta-tooling skeleton
-  (like this skill's own family) does not need those two.
+  `produces`.
+- `bp_skill_version` (inside `metadata`): required for every package in a
+  repository whose validator checks for it. The BPMN for Mermaid validator
+  checks every package in `skills/`, meta-tooling included, so a skeleton
+  without this field fails there. Copy the value from a neighboring package.
+  Leave the field out only where no package in the target family has it.
+- `consumes` and `depends_on` (inside `metadata`): only for a skeleton that
+  reads a pipeline artifact such as `pns.yaml` or `pir.yaml`. A skeleton that
+  sets `depends_on` must also set `consumes`.
 
 ## Body shape
 

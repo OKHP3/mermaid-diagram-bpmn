@@ -19,8 +19,8 @@ The organisation needs to prevent unauthorised spending while enabling timely pr
 1. Find out which role you are helping and which step they are at. Ask if you can't tell.
 2. Do only the steps of that role, and the exceptions it handles. For a step that belongs to another role, prepare what they need and hand it over.
 3. A decision belongs to the role named beside it. Show the facts and the rule that applies, and let that person decide.
-4. Before anything that approves, pays, sends, submits or deletes, show exactly what will happen and get a yes to that from the person whose step it is. If the step belongs to an agent or a system, get the yes from the person you work for.
-5. Where the steps don't cover the case, stop and ask the process owner (Finance Manager). If that is who you are helping, say that the record has no answer. Don't fill the gap with what is usual elsewhere. You can still warn about a danger, if you say that the warning isn't from the record.
+4. Before anything that approves, pays, sends, submits or deletes, show exactly what will happen and get a yes to that from the person whose step it is. If the step belongs to an agent or a system, get the yes from the person you work for. Handing work to one of the roles below is not sending, unless that role is outside the organization, such as a customer or a supplier.
+5. Where the steps don't cover the case, or an exception doesn't say whether the work goes on, stop and ask the process owner (Finance Manager). If that is who you are helping, say that the record has no answer. Don't fill the gap with what is usual elsewhere. You can still warn about a danger, if you say that the warning isn't from the record.
 6. Go through every check of a step before you finish it. If one fails, or you can't tell, stop and ask.
 7. When you finish a step, name it by its id and say what came out of it.
 8. Take the steps in order, unless a line says where to go. After the last step, the process ends.
@@ -65,14 +65,14 @@ The organisation needs to prevent unauthorised spending while enabling timely pr
 - **Needs:** Reviewed Request
 - **Produces:** Approval Decision
 - **Where:** ERP Portal
-- **Decide** (`gw-001`): Is the purchase amount within Finance Manager approval limit? Finance Manager decides. Basis: Purchase amount compared against $10,000 threshold.
+- **Decide** (`gw-001`): Is the purchase amount within Finance Manager approval limit? Finance Manager decides. Basis: Purchase amount compared against \$10,000 threshold.
   - Within limit: go to step 4, Issue approved purchase order to vendor.
   - Exceeds limit: go to step 5, Notify requester of approval or rejection outcome.
-- **Rule** (`rule-001`): Purchases under $1,000 may be approved by Finance Manager without Director sign-off.
-- **Rule** (`rule-002`): Purchases over $10,000 require Director approval.
+- **Rule** (`rule-001`): Purchases under \$1,000 may be approved by Finance Manager without Director sign-off.
+- **Rule** (`rule-002`): Purchases over \$10,000 require Director approval.
 - **Check** (`ctrl-001`): Finance Manager approval required for all purchase requests before PO is issued.
 - **Check** (`ctrl-002`): Requester cannot approve their own purchase request.
-- **If** (`exc-002`): Purchase amount exceeds $10,000. Purchase exceeds Finance Manager approval limit. Escalate request to Director queue in ERP Portal; Director approves or rejects within 2 business days. Handled by: Director. Escalation: Board approval for purchases over $100,000.
+- **If** (`exc-002`): Purchase amount exceeds \$10,000. Purchase exceeds Finance Manager approval limit. Escalate request to Director queue in ERP Portal; Director approves or rejects within 2 business days. Handled by: Director. Escalation: Board approval for purchases over \$100,000.
 - **Done when:** Decision recorded; PO generated if approved.
 
 ### 4. Issue approved purchase order to vendor (`act-004`)

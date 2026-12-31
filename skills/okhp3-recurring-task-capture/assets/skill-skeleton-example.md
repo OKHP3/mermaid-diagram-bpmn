@@ -25,6 +25,7 @@ metadata:
   in_scope: "Detecting concurrent uncommitted edits, verifying claimed results independently, reporting findings transparently."
   out_of_scope: "Resolving the conflict unilaterally, git operations that discard either session's work."
   produces: "reconciliation report (verified vs. claimed state)"
+  bp_skill_version: "0.3.0"
 ---
 
 # okhp3-cross-session-reconciliation
