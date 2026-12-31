@@ -7,7 +7,7 @@
  *
  *   site    files served by GitHub Pages
  *   github  raw files that install commands, llms.txt and the guides link to
- *   npm     every package version and CDN file that the site and the guides tell people to use
+ *   npm     the package versions and CDN files in install commands and package links
  *   release the version in lib/bpmn-plugin/package.json: package, archive, "latest" and CDN file
  *
  * Usage (from the repository root):
@@ -24,7 +24,7 @@
  */
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { GITHUB_RAW_BASE, SKILLS, VARIABLE_FILES } from "../app/src/data/skills-registry.ts";
@@ -73,14 +73,14 @@ const walk = (folder, type = /\.(md|json)$/) => readdirSync(join(ROOT, folder), 
   .filter((entry) => entry.isFile() && type.test(entry.name))
   .map((entry) => relative(ROOT, join(entry.parentPath, entry.name)));
 
-/** Text with `${CONSTANT}` filled in from the same file. */
+/** Text with `${CONSTANT}`, or `{CONSTANT}` in JSX, filled in from the same file. */
 function fillConstants(text) {
   const constants = Object.fromEntries(
     [...text.matchAll(/const (\w+) = (["'`])(.*?)\2;/g)].map(([, name, , value]) => [name, value]),
   );
   // A constant can use another one.
   for (let depth = 0; depth < 3; depth += 1) {
-    text = text.replace(/\$\{(\w+)\}/g, (whole, name) => constants[name] ?? whole);
+    text = text.replace(/\$?\{(\w+)\}/g, (whole, name) => constants[name] ?? whole);
   }
   return text;
 }
@@ -94,66 +94,85 @@ export function writtenLinks(text) {
   return links;
 }
 
-/** The packages that text tells people to install, as { name, version }. Without a version npm installs "latest". */
+/**
+ * The packages in install commands, package links and CDN addresses, as { name, version }.
+ * Without a version npm installs "latest". Any version that cannot be looked up is an error.
+ */
 export function namedPackages(text) {
-  const names = /(?<![\w/.@-])(@okhp3\/mermaid-diagram-bpmn|@mermaid-js\/[\w-]+|mermaid)(?:@(\d+(?:\.\d+)*(?:-[\w.]*\w)?|\$\{[^}]*\}))?/g;
-  return [...fillConstants(text).matchAll(names)].map(([whole, name, version = "latest"]) => {
-    if (version.startsWith("$")) throw new Error(`Cannot tell which version this installs: ${whole}`);
+  const names = /(@okhp3\/mermaid-diagram-bpmn|(?<![\w/.@-])(?:@mermaid-js\/[\w-]+|mermaid))(?:(?:@|\/v\/)(\$\{[^}]*\}|[^\s"'`<>()[\]|,;*/]+))?/g;
+  return [...fillConstants(text).matchAll(names)].map(([whole, name, written = "latest"]) => {
+    const version = written.replace(/[.:!?]+$/, "");
+    if (!/^(latest|\d+(\.\d+)*(-[\w.-]+)?)$/.test(version)) throw new Error(`Cannot tell which version this installs: ${whole}`);
     return { name, version };
   });
 }
 
-function scannedPages() {
-  return ["README.md", PACKAGE_README, "docs/agent-skills-install.md", "app/public/llms.txt",
+/** Every result of `find` in the public pages, with the page it is on. */
+function fromPages(find) {
+  const pages = ["README.md", PACKAGE_README, "docs/agent-skills-install.md", "app/public/llms.txt",
     "app/public/browser-cdn-example.html", "app/src/pages/PluginInstallation.tsx", ...walk("docs/guide")];
+  return pages.flatMap((page) => {
+    try {
+      return find(read(page)).map((found) => ({ ...found, page }));
+    } catch (error) {
+      throw new Error(`${page}: ${error.message}`);
+    }
+  });
 }
 
 export const sourceVersion = () => JSON.parse(read("lib/bpmn-plugin/package.json")).version;
 
+/** The raw GitHub files and CDN files that pages and install commands link to. */
 export function linkedFiles() {
   const next = `${CDN}/${PACKAGE_NAME}@${sourceVersion()}`;
-  return [...new Set([
-    ...skillFiles().map((file) => `${GITHUB_RAW_BASE}/${file}`),
-    ...scannedPages().flatMap((page) => writtenLinks(read(page))
-      .filter((url) => page !== PACKAGE_README || !url.startsWith(next))),
-  ])];
+  return [
+    ...skillFiles().map((file) => ({ url: `${GITHUB_RAW_BASE}/${file}`, page: "app/src/data/skills-registry.ts" })),
+    ...fromPages((text) => writtenLinks(text).map((url) => ({ url })))
+      .filter(({ url, page }) => page !== PACKAGE_README || !url.startsWith(next)),
+  ].map((link) => ({ group: link.url.startsWith(CDN) ? "npm" : "github", ...link }));
 }
 
 /** `version` is what the registry has to answer, or null for a tag or a range. */
-function packageItem(group, name, wanted, version = /^\d+\.\d+\.\d+/.test(wanted) ? wanted : null) {
+function packageItem({ name, version: wanted, ...rest }, version = /^\d+\.\d+\.\d+/.test(wanted) ? wanted : null) {
   const range = version === null && wanted !== "latest" ? wanted : undefined;
-  return { group, name, version, range, url: range ? `${REGISTRY}/${name}#${range}` : `${REGISTRY}/${name}/${wanted}` };
+  return { ...rest, name, version, range, url: range ? `${REGISTRY}/${name}#${range}` : `${REGISTRY}/${name}/${wanted}` };
 }
 
 function packageItems() {
   const next = sourceVersion();
-  const named = scannedPages().flatMap((page) => namedPackages(read(page))
-    .filter(({ name, version }) => page !== PACKAGE_README || name !== PACKAGE_NAME || version !== next));
+  const release = { group: "release", name: PACKAGE_NAME, page: "lib/bpmn-plugin/package.json" };
   return [
-    packageItem("release", PACKAGE_NAME, next),
-    packageItem("release", PACKAGE_NAME, "latest", next),
-    { group: "release", url: `${CDN}/${PACKAGE_NAME}@${next}` },
-    ...named.map(({ name, version }) => packageItem("npm", name, version)),
+    packageItem({ ...release, version: next }),
+    packageItem({ ...release, version: "latest" }, next),
+    { group: "release", page: release.page, url: `${CDN}/${PACKAGE_NAME}@${next}` },
+    ...fromPages(namedPackages)
+      .filter(({ name, version, page }) => page !== PACKAGE_README || name !== PACKAGE_NAME || version !== next)
+      .map((found) => packageItem({ group: "npm", ...found })),
   ];
 }
 
-/** Links to files and folders of this repository that are not in it. Offline. */
-export function deadRepositoryLinks(texts = [
-  ...["README.md", PACKAGE_README, "docs/agent-skills-install.md", "app/public/llms.txt", ...walk("docs/guide"),
-    ...walk("app/src", /\.tsx?$/).filter((file) => !file.includes("__tests__"))].map((file) => [file, read(file)]),
-]) {
-  const links = /https:\/\/(?:github\.com\/OKHP3\/mermaid-diagram-bpmn\/(?:blob|tree|raw)|raw\.githubusercontent\.com\/OKHP3\/mermaid-diagram-bpmn)\/main\/([^\s"'`<>()\\#?]*)/gi;
-  return texts.flatMap(([file, text]) => [...text.matchAll(links)]
+const REPOSITORY_LINK = /https:\/\/(?:github\.com\/OKHP3\/mermaid-diagram-bpmn\/(?:blob|tree|raw)|raw\.githubusercontent\.com\/OKHP3\/mermaid-diagram-bpmn)\/(?:main|HEAD)\/([^\s"'`<>()\\#?*|\]]*)/gi;
+
+/** Links from public pages to files and folders that are not in this repository. Offline. */
+export function deadRepositoryLinks(texts = ["README.md", PACKAGE_README, "docs/agent-skills-install.md", "app/public/llms.txt",
+  ...walk("docs/guide"), ...walk("app/src", /\.tsx?$/).filter((file) => !file.includes("__tests__"))].map((file) => [file, read(file)]),
+) {
+  return texts.flatMap(([file, text]) => {
     // `skills/${id}/SKILL.md` can only be followed up to the constant.
-    .map(([, path]) => decodeURIComponent(path.split("${")[0]).replace(/[.,;:]+$/, ""))
-    .filter((path) => !existsSync(join(ROOT, path)))
-    .map((path) => `${file}: links to ${path}, which is not in the repository`));
+    const absolute = [...text.matchAll(REPOSITORY_LINK)].map(([, path]) => path.split("${")[0].replace(/[.,;:!]+$/, ""));
+    const relativeLinks = file.endsWith(".md")
+      ? [...text.matchAll(/\]\((?![a-z][a-z+.-]*:|[#/])([^)\s#?]+)/gi)].map(([, path]) => join(dirname(file), path))
+      : [];
+    return [...absolute, ...relativeLinks]
+      .filter((path) => !existsSync(join(ROOT, path)) && !existsSync(join(ROOT, path.replaceAll("%20", " "))))
+      .map((path) => `${file}: links to ${path}, which is not in the repository`);
+  });
 }
 
 /** `built` is a record written with --write. Without it the site list has no hashes. */
 export function listDownloads({ only = GROUPS, built } = {}) {
   const site = built ?? siteFiles().map((path) => ({ path }));
-  const links = linkedFiles().map((url) => ({ group: url.includes("cdn.jsdelivr.net") ? "npm" : "github", url }));
+  const links = linkedFiles();
   const items = [
     ...site.map(({ path, sha256 }) => ({ group: "site", url: new URL(path, SITE_BASE).href, sha256 })),
     ...links,
@@ -304,8 +323,8 @@ async function main() {
   if (built && !built.length) throw new Error("The build record is empty");
 
   const results = await checkDownloads(listDownloads({ only, built }), { attempts });
-  for (const { status, url, reason } of results) {
-    log(`${status.toUpperCase()}: ${url}${reason ? `: ${reason}` : ""}`);
+  for (const { status, url, reason, page } of results) {
+    log(`${status.toUpperCase()}: ${url}${reason ? `: ${reason}${page ? ` (named in ${page})` : ""}` : ""}`);
   }
   const count = (wanted) => results.filter(({ status }) => status === wanted).length;
   log(`${count("ok")} ok, ${count("broken")} broken, ${count("unverified")} not verified (${only.join(", ")}).`);

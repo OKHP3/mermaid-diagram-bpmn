@@ -19,7 +19,7 @@ test("lists what the download buttons and install commands use", () => {
   assert.equal(files.filter((file) => file.includes("/references/")).length, 4);
   assert.equal(files.filter((file) => file.startsWith("context/")).length, 9);
   assert.equal(new Set(files).size, files.length);
-  const links = linkedFiles();
+  const links = linkedFiles().map(({ url }) => url);
   assert.ok(links.some((url) => url.endsWith("/docs/guide/agent-tasks.json")));
   assert.ok(links.some((url) => url.startsWith(`https://cdn.jsdelivr.net/npm/${PACKAGE_NAME}@`)));
   assert.ok(links.every((url) => URL.canParse(url) && !/[${}]/.test(url)));
@@ -40,7 +40,11 @@ test("finds the packages in install commands", () => {
     .slice(-2), [`${PACKAGE_NAME} 0.1.1`, "mermaid 12.4.1"]);
   assert.deepEqual(found("Use mermaid@13.0.0. Or @mermaid-js/language-server"), ["mermaid 13.0.0", "@mermaid-js/language-server latest"]);
   assert.deepEqual(found("https://x.test/mermaid-js/mermaid okhp3-mermaid-diagram-bpmn-0.4.0.tgz"), []);
-  assert.throws(() => namedPackages("mermaid@${SOMEWHERE_ELSE}"), /which version/);
+  assert.deepEqual(found(`https://www.npmjs.com/package/${PACKAGE_NAME}/v/0.4.0) https://unpkg.com/${PACKAGE_NAME}@0.3.0/dist/x.js`),
+    [`${PACKAGE_NAME} 0.4.0`, `${PACKAGE_NAME} 0.3.0`]);
+  for (const version of ["^0.9.0", "~0.9.0", "v0.9.0", "next", "${SOMEWHERE_ELSE}"]) {
+    assert.throws(() => namedPackages(`npm install ${PACKAGE_NAME}@${version}`), /which version/, version);
+  }
 });
 
 test("the version to be released is checked only as a release", () => {
@@ -62,6 +66,10 @@ test("finds links to files that are not in the repository", () => {
   ].join(" ")]]);
   assert.equal(problems.length, 2);
   assert.match(problems.join(), /docs\/gone\.md.*lost\.md/);
+  assert.deepEqual(
+    deadRepositoryLinks([["docs/guide/README.md", "[a](agents.md#rules) [b](../../skills) [c](none.md) [d](#here) [e](https://x.test/a) [f](mailto:a@x.test)"]]),
+    ["docs/guide/README.md: links to docs/guide/none.md, which is not in the repository"],
+  );
 });
 
 test("a missing file is broken, and a server or network failure is not verified", async () => {

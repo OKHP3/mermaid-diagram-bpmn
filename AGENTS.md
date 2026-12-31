@@ -131,6 +131,14 @@ skills/                      15 core BP-SKILL packages plus supplemental ones
 context/                     nine source variable-layer templates
 evals/                       five evaluation suites
 docs/                        repository-level documentation
+lib/bpmn-plugin/             the npm package, built from app/src/lib/
+fixtures/plugin-smoke/       clean-install consumer of the packed plugin
+standards/                   pointer page to app/standards/
+brand-styles/                Forge style profiles that brand:check reads
+artifacts/mockup-sandbox/    design mockups; not built, tested or deployed
+.agents/skills/              48 skills for agents working in this repository
+.agents/memory/              dated lessons from earlier agent sessions
+.agents/prompts/             reusable audit prompts, run only when asked
 .github/workflows/           GitHub Pages deployment workflow
 ```
 
@@ -288,11 +296,14 @@ errors, unresolved redirects, and network failures remain `UNVERIFIED` with
 exit code 2; definitive HTTP 404/410 responses remain `UNAVAILABLE` with exit
 code 1. A live probe is separate from these mocked regression tests.
 
+CI also runs `check:public-downloads --only npm`. It fails when an install command, package link
+or CDN address on a public page needs a version that npm does not have. Only
+`lib/bpmn-plugin/README.md` may name the next version early, because it ships inside the package.
+
 `check:public-downloads` opens every file the site, the install commands and npm offer
 (PRD-06). Its list comes from the skill registry and the linked pages. A new file in
 `app/public/` outside `skills/` and `context/` must be added to `OTHER_SITE_FILES` in the
-script, or the build check in CI fails. CI also fails when a page names a package version that
-is not on npm. Use `--only site,github,npm` until the version in `lib/bpmn-plugin/package.json` is published.
+script, or the build check in CI fails. Use `--only site,github` until a new version is on npm.
 
 `scripts/session-bridge.mjs` uses Node 24+ and no dependencies to prepare one
 Notion snapshot from a complete connector fetch result, or record a reported
@@ -378,6 +389,24 @@ reconcile the extra files in `okhp3-recurring-task-capture` before syncing it.
 compare the two with `pnpm run check:skill-mirror`. Add `--strict` to fail
 on differences in any existing copy, including changes confined to `SKILL.md`.
 Check missing packages separately against the intended distribution list.
+
+### Agent skills, memory and prompts in `.agents/`
+
+This guide wins over anything in `.agents/`. Two things to know before using it:
+
+- Seven packages there are copies of the BP-SKILL packages in `skills/`:
+  as-is capture, decision models, elicitation, future state, gap analysis,
+  intake and publication handoff. Edit `skills/`, copy the package over, then
+  run `pnpm run check:agent-skill-copies`. CI runs it and fails when a copy
+  differs. `okhp3-recurring-task-capture` and `okhp3-skill-promotion` belong
+  to Skillz, so the check leaves them out.
+- `okhp3-vite-github-pages` describes a different application (npm,
+  `HashRouter`, `static.yml` and another base path). Do not follow it here.
+  This site uses pnpm, wouter and `deploy-gh-pages.yml`.
+
+After adding or changing a package there, refresh its catalog with
+`python3 .agents/skills/okhp3-skill-cataloger/scripts/gen-skills-readme.py --skills-dir .agents/skills --mode project`.
+Its `--check` option does not notice an out-of-date version or description.
 
 Text files are stored with LF line endings (`.gitattributes`). Do not commit
 CRLF: it changes file hashes and makes mirrored skills look different when
