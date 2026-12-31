@@ -214,7 +214,7 @@ test('every role has a name of its own, and repeats, directions and lost traces 
   const { roles } = pns.roles_and_raci;
   assert.deepEqual(roles.map((r) => r.role_name), ['Bank', 'Bank (d)', 'Manager (Shop)', 'Manager (Shop, b)', 'Bank (Store)', 'Cafe', roles.at(-1).role_name]);
   for (const { actor_role_id } of pns.activity_sequence.activities) assert.ok(roles.some((r) => r.role_id === actor_role_id));
-  assert.equal(pns.activity_sequence.activities.find((a) => a.id === 't1').repeat, 'loop');
+  assert.equal(pns.activity_sequence.activities.find((a) => a.id === 't1').repeats, 'As often as needed');
   assert.equal(pns.activity_sequence.flows.find((f) => f.to === 'n1').directed, true);
   for (const said of ['"lost-1" stands above', '"lost-2" stands above', '"c" is the id of another element']) assert.equal(warnings.filter((w) => w.includes(said)).length, 1, said);
 });

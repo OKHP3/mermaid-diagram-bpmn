@@ -13,6 +13,8 @@ import { readBpmnBeta } from './bpmn-beta-reader.mjs';
 
 const ACTIVITY_KINDS = ['task', 'subprocess', 'call'];
 const SEQUENCE_KINDS = ['sequence', 'conditional', 'default'];
+/** What a repeat marker on an activity says, in words. */
+const REPEATS = { loop: 'As often as needed', sequential: 'Once for each item, one after another', parallel: 'Once for each item, all at the same time' };
 /** End events that report a failure rather than a result. */
 const FAILURE_ENDS = ['error', 'escalation', 'cancel'];
 
@@ -260,6 +262,7 @@ export function reverseBpmnBeta(source, opts = {}) {
       note: t.kind === 'call' ? (t.subtype ? `Runs a reusable ${t.subtype === 'task' ? '' : `${t.subtype} `}task that is defined elsewhere.` : t.expanded ? 'Runs a process of its own; its steps are listed with part_of set to this id.' : 'Runs a process that is defined elsewhere.')
         : t.kind === 'subprocess' ? (t.expanded ? 'Sub-process; its steps are listed with part_of set to this id.' : 'Sub-process; its steps are in another diagram.')
           : null,
+      ...(REPEATS[t.repeat] ? { repeats: REPEATS[t.repeat] } : {}),
       actor_role_id: roleForElement(t),
       inputs: touching('used_by'),
       outputs: touching('produced_by'),
@@ -269,7 +272,6 @@ export function reverseBpmnBeta(source, opts = {}) {
       unrecoverable_from_diagram: ['inputs', 'outputs', 'preconditions', 'postconditions']
         .filter((field) => !(field === 'inputs' && touching('used_by').length) && !(field === 'outputs' && touching('produced_by').length)),
       source_element_id: t.id,
-      ...(t.repeat ? { repeat: t.repeat } : {}),
       ...(t.compensation ? { compensation: true, compensation_note: 'Only runs to undo another activity.' } : {}),
       ...linkOf(t.id),
     };
@@ -643,7 +645,7 @@ export function toMarkdown(pns) {
     a.part_of ? ` [part of \`${a.part_of}\`]` : '',
     a.inputs.length ? ` [uses: ${a.inputs.join(', ')}]` : '',
     a.outputs.length ? ` [produces: ${a.outputs.join(', ')}]` : '',
-    a.repeat ? ` [repeats: ${a.repeat}]` : '',
+    a.repeats ? ` [repeats: ${a.repeats}]` : '',
     a.compensation ? ' [only runs to undo another activity]' : '',
   ].join('')));
 

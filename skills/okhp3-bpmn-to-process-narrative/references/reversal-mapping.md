@@ -23,6 +23,7 @@ have not already — this document assumes it.
 | `start`, `intermediate`, `throw`, `end` | `activity_sequence.events[]` with `behavior` `starts`, `waits_for`, `emits` or `ends` | Yes |
 | `task[:<type>]` | `activity_sequence.activities[]` | `id`, `description`, `actor_role_id`, `task_type`. A task type is also carried into `systems` as a labeled hint, never as a system name. |
 | `subprocess` | an activity with `activity_type: subprocess`; steps inside braces carry `part_of` | Collapsed sub-process steps are in another diagram and are not recovered. |
+| `loop`, `sequential`, `parallel` on an activity | that activity's `repeats`, in words | Yes. What counts as one item is not shown. |
 | `call` | an activity with `activity_type: call_activity` | `task_type` for a call such as `call:user`. A process defined elsewhere is not recovered. |
 | `xor`, `or`, `complex`, `event-gateway` | `decision_points[]` | `outcomes[]` yes (`next_activity` names an activity; an outcome that leads to an event or another gateway has `next_activity: null` and a `next_step`; a default flow is marked `default: true`; event gateway outcomes are named by the events). `criteria` no. |
 | `and`, and any joining gateway | not a decision point | A warning names each one; its flows are kept. |
@@ -33,7 +34,6 @@ have not already — this document assumes it.
 | `pool` | a role when activities sit in it without a lane, or an external role when it has no contents | |
 | (derived, not encoded) | `raci_matrix[].accountable` | **Inferred placeholder only**, flagged `accountable_confidence: "inferred_from_lane_placeholder"`. |
 | `%% pns:<id>` trace comment | that element's PNS `id` | Recovered when present; otherwise the diagram's own id is used. When several elements have the same trace, the first activity takes it. The others keep their own ids, with a warning, and so does one whose trace is the id of another element, pool or group. A trace above a lane, a flow or a closing brace is left out, with a warning. |
-| `loop`, `parallel`, `sequential` marker | `repeat` on the activity | Yes |
 | `compensation` marker | `compensation: true` on the activity | Yes |
 | `click <id> href ...` | `link` with `href` and `about` on the element | Yes |
 
