@@ -258,6 +258,8 @@ pnpm run session:bridge:test
 pnpm run check:roadmap-live-evidence:test
 pnpm run check:public-downloads
 pnpm run check:public-downloads:test
+pnpm run count:public-skills
+pnpm run count:public-skills:test
 node scripts/test-delegation-controller.mjs
 node --test scripts/check-release-gates.test.mjs
 ```
