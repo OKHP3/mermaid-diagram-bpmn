@@ -155,13 +155,29 @@ const layoutModel: NonNullable<Plugin['layout']> = (model, ctx) => {
   });
 };
 
+// ── Theme ─────────────────────────────────────────────────────────────────────
+
+/**
+ * Pool and lane outlines say who does the work, so they need the contrast of text. Many themes keep
+ * `clusterBorder` faint, because around a flowchart it is decoration. A faint one is mixed with the text
+ * color, and gives way to the text color where the mix is still faint. An author's own color stays as written.
+ */
+const themeTable: NonNullable<Plugin['theme']> = {
+  vars: { poolBorder: { alias: 'pmpb', kind: 'color' } },
+  rules: {
+    light: {
+      poolBorder: 'ifSet(clusterBorder, contrast(background, clusterBorder, contrast(background, mix(clusterBorder, textColor, 50%), textColor)))',
+    },
+  },
+};
+
 // ── Render ────────────────────────────────────────────────────────────────────
 
-/** The same theme variables that Mermaid's own flowcharts use, so BPMN looks native. */
+/** The same theme variables that Mermaid's own flowcharts use, so BPMN looks native. Only the frames have their own. */
 const inksOf = (theme: Theme) => ({
   none: 'none' as const, node: theme.color('mainBkg'), border: theme.color('nodeBorder'), accent: theme.color('nodeBorder'),
   ink: theme.color('nodeTextColor'), line: theme.color('lineColor'), text: theme.color('textColor'),
-  frame: theme.color('clusterBorder'), header: theme.color('clusterBkg'), chip: theme.color('edgeLabelBackground'),
+  frame: theme.color('poolBorder'), header: theme.color('clusterBkg'), chip: theme.color('edgeLabelBackground'),
 }) satisfies Record<Ink, unknown>;
 
 const ROLES: Readonly<Record<SceneItem['kind'], 'node' | 'group' | 'edge'>> = {
@@ -345,6 +361,7 @@ export const bpmnPlugin: Plugin = {
   id: DETECTOR_KEY,
   // The host only passes a section on that has defaults. A real default here would hide the old section's value.
   configDefaults: {},
+  theme: themeTable,
   detector: detect,
   layoutKind: 'custom',
   formats: ['svg', 'ascii'],
