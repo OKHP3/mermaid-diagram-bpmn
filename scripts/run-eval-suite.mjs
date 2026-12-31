@@ -6,7 +6,7 @@
  * expected outcome declared in each category's manifest.json.
  *
  * Exit 0 — all fixtures produced the expected outcome.
- * Exit 1 — one or more fixtures produced an unexpected outcome.
+ * Exit 1 — one or more fixtures produced an unexpected outcome, or a category could not be run.
  *
  * Usage: node scripts/run-eval-suite.mjs [--verbose]
  */
@@ -17,7 +17,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = resolve(HERE, '..');
-const EVALS_DIR = join(REPO_ROOT, 'evals');
+const EVALS_DIR = process.env.EVALS_DIR_OVERRIDE ? resolve(process.env.EVALS_DIR_OVERRIDE) : join(REPO_ROOT, 'evals');
 const VERBOSE = process.argv.includes('--verbose');
 
 const RESET  = '\x1b[0m';
@@ -198,22 +198,25 @@ const categoryNames = readdirSync(EVALS_DIR, { withFileTypes: true })
   .sort();
 
 if (categoryNames.length === 0) {
-  console.error(`${YELLOW}Warning:${RESET} No eval categories found in evals/`);
-  process.exit(0);
+  console.error(`${RED}${BOLD}Error:${RESET} No eval categories found in evals/`);
+  process.exit(1);
 }
 
 console.log(`\n${BOLD}BP-SKILL Eval Suite${RESET}  (${categoryNames.length} categories)\n`);
 
 let totalPass = 0;
 let totalFail = 0;
+let unread = 0;
 let aggregateScore = 0;
 let totalWeight = 0;
 
 for (const name of categoryNames) {
   const cat = await runCategory(name);
 
-  if (cat.skipped) {
-    console.log(`  ${DIM}[skip]${RESET}  ${name}  — ${cat.reason}`);
+  // A category that cannot be read has checked nothing, so it must not look like a pass.
+  if (cat.skipped || cat.fixtures.length === 0) {
+    console.log(`  ${RED}${BOLD}FAIL${RESET}  ${BOLD}${name}${RESET}  not run: ${cat.reason ?? 'manifest.json lists no fixtures'}`);
+    unread++;
     continue;
   }
 
@@ -250,7 +253,8 @@ for (const name of categoryNames) {
   totalFail += cat.failed;
 }
 
-const grandLabel = totalFail === 0
+const failed = totalFail + unread > 0;
+const grandLabel = !failed
   ? `${GREEN}${BOLD}ALL PASS${RESET}`
   : `${RED}${BOLD}FAILURES${RESET}`;
 
@@ -261,4 +265,4 @@ const scoreColor = scorePct >= 80 ? GREEN : scorePct >= 60 ? YELLOW : RED;
 console.log(`\n  ${grandLabel}  ${totalPass}/${totalFixtures} fixtures passed`);
 console.log(`  ${BOLD}Aggregate score: ${scoreColor}${scorePct}/${totalWeight}${RESET}\n`);
 
-process.exit(totalFail > 0 ? 1 : 0);
+process.exit(failed ? 1 : 0);

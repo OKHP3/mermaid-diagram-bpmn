@@ -3,13 +3,13 @@ document_type: notation-preferences
 schema_version: "0.2.0"
 owner: ""
 last_reviewed: ""
-applies_to: "okhp3-bpmn-for-mermaid"
+applies_to: "okhp3-visual-process-modeling"
 applicability: []
 ---
 
 ## Notation Preferences
 
-Specifies the diagram notation and formatting conventions that `okhp3-bpmn-for-mermaid` applies when generating or normalizing `process-map` diagrams. Preferences here override skill defaults without requiring the analyst to specify them in each session.
+Specifies the diagram notation and formatting conventions that `okhp3-visual-process-modeling` applies when generating or normalizing `process-map` diagrams. Preferences here override skill defaults without requiring the analyst to specify them in each session.
 
 ### Required Fields
 
@@ -28,7 +28,6 @@ Specifies the diagram notation and formatting conventions that `okhp3-bpmn-for-m
 | `require_acc_descr` | boolean | Enforce `accDescr` in every output (default: false) |
 | `lane_naming_convention` | string | One of: `role-title`, `department`, `system-name` |
 | `condition_label_style` | string | One of: `short` ("yes"/"no"), `descriptive` ("Approved by Manager") |
-| `allow_experimental_keywords` | boolean | Whether to use `event:message`, `event:timer`, `event:error` (default: false) |
 | `normalize_on_generate` | boolean | Auto-run normalization after generation (default: true) |
 
 ### Usage Contract
@@ -57,7 +56,7 @@ document_type: notation-preferences
 schema_version: "0.2.0"
 last_reviewed: "2026-05-25"
 owner: "Enterprise Architecture"
-applies_to: "okhp3-bpmn-for-mermaid"
+applies_to: "okhp3-visual-process-modeling"
 
 default_structure: single-pool
 id_style: semantic
@@ -67,6 +66,5 @@ require_acc_title: true
 require_acc_descr: true
 lane_naming_convention: role-title
 condition_label_style: descriptive
-allow_experimental_keywords: false
 normalize_on_generate: true
 ```

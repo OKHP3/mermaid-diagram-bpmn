@@ -65,6 +65,14 @@ test('generateSop includes H1 heading with process name', async () => {
   assert.ok(result.sop.includes('My Test Process'), 'SOP must include process name in H1');
 });
 
+test('an SOP lists only the questions that are still open', async () => {
+  const { generateSop } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/generate-sop.mjs')).href);
+  const open_questions = [{ id: 'q1', question: 'Who covers holidays?' }, { id: 'q2', question: 'Which form?', resolved: true }, { id: 'q3', question: 'Which day?', resolved: 'yes' }];
+  assert.match(generateSop({ open_questions }).sop, /holidays/);
+  assert.doesNotMatch(generateSop({ open_questions }).sop, /Which/);
+  assert.doesNotMatch(generateSop({ open_questions: open_questions.slice(1) }).sop, /Open Questions/);
+});
+
 test('sop-structure-rules.md documents all required SOP sections', () => {
   const content = read('references/sop-structure-rules.md');
   assert.ok(content.includes('Purpose'));
