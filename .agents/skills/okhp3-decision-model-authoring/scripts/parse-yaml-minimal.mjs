@@ -38,7 +38,7 @@ function quoted(text, at, line) {
     }
     if (char === '\\' && quote === '"') {
       const next = text[++i];
-      const hex = next === 'u' ? /^[0-9a-fA-F]{4}/.exec(text.slice(i + 1))?.[0] : null;
+      const hex = next === 'u' ? text.slice(i + 1).match(/^[0-9a-fA-F]{4}/)?.[0] : null;
       if (hex) { value += String.fromCharCode(parseInt(hex, 16)); i += 4; continue; }
       if (!Object.hasOwn(ESCAPES, next ?? '')) fail(line, `unsupported escape \\${next ?? ''} in a quoted value`);
       value += ESCAPES[next];
@@ -64,11 +64,11 @@ function flow(text, at, line) {
   const out = list ? [] : {};
   let i = at + 1;
   const space = () => { while (text[i] === ' ' || text[i] === '\t') i++; };
-  const value = () => {
+  const readValue = () => {
     space();
     if (text[i] === '[' || text[i] === '{') { const [v, end] = flow(text, i, line); i = end; return v; }
     if (text[i] === '"' || text[i] === "'") { const [v, end] = quoted(text, i, line); i = end; return v; }
-    const raw = /^[^,[\]{}]*/.exec(text.slice(i))[0];
+    const raw = text.slice(i).match(/^[^,[\]{}]*/)[0];
     if (!raw.trim()) fail(line, 'a value is missing in an inline list or map');
     if (/(^|\s)#|:(\s|$)/.test(raw)) fail(line, `put "${raw.trim()}" in quotes`);
     i += raw.length;
@@ -78,12 +78,12 @@ function flow(text, at, line) {
     space();
     if (text[i] === close) return [out, i + 1];
     if (i >= text.length) fail(line, `an inline ${list ? 'list' : 'map'} must be closed with ${close} on the same line`);
-    if (list) out.push(value());
+    if (list) out.push(readValue());
     else {
-      const key = /^("[^"]*"|'[^']*'|[^:,[\]{}]+):(?=\s)/.exec(text.slice(i));
+      const key = text.slice(i).match(/^("[^"]*"|'[^']*'|[^:,[\]{}]+):(?=\s)/);
       if (!key) fail(line, 'write an inline map as {key: value, key: value}');
       i += key[0].length;
-      out[key[1].trim().replace(/^(["'])(.*)\1$/, '$2')] = value();
+      out[key[1].trim().replace(/^(["'])(.*)\1$/, '$2')] = readValue();
     }
     space();
     if (text[i] === ',') i++;
@@ -109,10 +109,10 @@ function scalar(text, line, blocks) {
 function entry(text, line) {
   if (text[0] === '"' || text[0] === "'") {
     const [key, end] = quoted(text, 0, line);
-    const colon = /^\s*:(\s+|$)/.exec(text.slice(end));
+    const colon = text.slice(end).match(/^\s*:(\s+|$)/);
     return colon ? [key, text.slice(end + colon[0].length)] : null;
   }
-  const found = /^([^[\]{}#][^#]*?):(\s+|$)/.exec(text);
+  const found = text.match(/^([^[\]{}#][^#]*?):(\s+|$)/);
   return found ? [found[1].trim(), text.slice(found[0].length)] : null;
 }
 
@@ -162,7 +162,7 @@ export function parseYaml(text) {
       if (content.startsWith('...')) { ended = true; continue; }
       fail(line, 'only one YAML document per file is supported');
     }
-    const header = BLOCK_HEADER.exec(content);
+    const header = content.match(BLOCK_HEADER);
     if (header) {
       const [, markers, key, style, chomp] = header;
       // The block is indented past its key, or past the "-" of a bare item.
@@ -246,10 +246,8 @@ export function parseYaml(text) {
  * @returns {object}
  */
 export async function loadFile(filePath) {
-  const { readFileSync } = await import('node:fs');
-  const { resolve } = await import('node:path');
-  const abs = resolve(filePath);
-  const text = readFileSync(abs, 'utf-8');
+  const fs = await import('node:fs');
+  const text = fs.readFileSync(filePath, 'utf-8');
   if (filePath.endsWith('.json')) return JSON.parse(text);
   return parseYaml(text);
 }
