@@ -1,12 +1,12 @@
 ---
 name: okhp3-sop-work-instructions
-description: "Generate Standard Operating Procedures (SOPs) and work instructions from a validated PNS. Use this skill when the user needs to produce a human-readable procedure document from a process narrative; when they ask to write an SOP, create work instructions, generate a procedure, or produce an ISO 9001-compliant process document. The generated SOP follows ISO 9001 §4.4.2 documented information requirements and embeds its own RACI summary — use okhp3-raci-governance-matrix instead only when a standalone, wider-audience RACI document is needed. Produces sop.md and optional work-instructions.md for each role."
+description: "Generate Standard Operating Procedures (SOPs) and work instructions from a validated PNS. Use this skill when the user needs to produce a human-readable procedure document from a process narrative; when they ask to write an SOP, create work instructions, generate a procedure, or produce an ISO 9001-compliant process document. Use it too when a finished process should become an agent skill. The generated SOP follows ISO 9001 §4.4.2 documented information requirements and embeds its own RACI summary — use okhp3-raci-governance-matrix instead only when a standalone, wider-audience RACI document is needed. Produces sop.md, optional work-instructions.md for each role, and an optional agent skill."
 license: "MIT"
-compatibility: "Drafting and reviewing the SOP needs no special runtime. scripts/generate-sop.mjs and scripts/generate-story-page.mjs need a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, assemble sop.md and work-instructions.md by hand from the PNS following the nine-section structure in references/sop-structure-rules.md and say so in your output rather than presenting the result as machine-generated."
+compatibility: "Drafting and reviewing the SOP needs no special runtime. scripts/generate-sop.mjs, scripts/generate-story-page.mjs and scripts/generate-agent-skill.mjs need a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, assemble sop.md and work-instructions.md by hand from the PNS following the nine-section structure in references/sop-structure-rules.md and say so in your output rather than presenting the result as machine-generated."
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.4.1"
+  version: "0.5.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "SOPs and role-specific work instructions derived from a validated process narrative."
@@ -15,11 +15,11 @@ metadata:
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-documentation"
   standards_refs: "ISO 9001:2015 §4.4.2 (Documented information); ISO 9001:2015 §7.5 (Documented information); BABOK v3 §10.45 (Use Cases and Scenarios); BPM CBOK v4 §9 (Process Documentation)"
-  produces: sop.md, work-instructions.md, process-story.md
+  produces: sop.md, work-instructions.md, process-story.md, agent skill folder
   consumes: pns.yaml
   depends_on: "okhp3-process-narrative-authoring"
   tags: "SOP, work-instructions, documented-information, ISO9001, procedure, process-document, work-instruction"
-  triggers: "write an SOP; create work instructions; generate a procedure; SOP document; standard operating procedure; documented procedure; work instruction; ISO 9001 document"
+  triggers: "write an SOP; create work instructions; generate a procedure; SOP document; standard operating procedure; documented procedure; work instruction; ISO 9001 document; turn this process into an agent skill"
   homepage: "https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/skills/okhp3-sop-work-instructions"
   repository: "https://github.com/OKHP3/mermaid-diagram-bpmn"
 ---
@@ -43,6 +43,7 @@ Generate a Standard Operating Procedure (SOP) and role-specific work instruction
 - Organisation requires ISO 9001 §4.4.2 documented information
 - User wants role-specific work instructions for each lane in the RACI
 - User wants one page that says why each step is done the way it is, for people new to the process
+- User wants an AI agent to help people carry out a process that is already confirmed
 
 ## When NOT to use this skill
 
@@ -139,6 +140,23 @@ An SOP says what to do. The story page says what lies behind each step, in one p
 
 ---
 
+## The Agent Skill
+
+An agent skill is a folder that an AI agent loads to help somebody carry out the process.
+
+`node scripts/generate-agent-skill.mjs pns.yaml --out skills` writes `skills/<process-name>/SKILL.md` and a copy of the record beside it, in `references/`.
+
+- The agent works for one role at a time. It prepares work for the other roles, and leaves each decision to the role that owns it. It asks before it approves, pays, sends, submits or deletes.
+- Each step keeps its id from the PNS, with its rules, checks, decisions and exceptions. Where the record has a gap, the skill says to stop and ask.
+- A record that is not validated is refused. `--draft` writes the skill anyway, marked as a draft in its description and at the top.
+- Stories (`step_stories[]`) are left out of the skill and of the copy. Their tellers agreed to share them with readers of the process.
+- An existing folder is never overwritten. `--name` sets another name.
+- The skill goes out of date when the process changes. Compare its copy of the record with the new one, using `okhp3-process-version-comparison`, and write the skill again if a step, rule or decision differs. Don't edit the steps by hand.
+
+Read the result before anybody installs it. An agent acts on every line, including a line that somebody typed into the record. See [an example](assets/fixtures/agent-skill-example.md).
+
+---
+
 ## Generation Workflow
 
 `node scripts/generate-sop.mjs pns.yaml --work-instructions work-instructions.md > sop.md` reads the PNS and:
@@ -181,11 +199,13 @@ Load on demand:
 
 - `scripts/generate-sop.mjs`: generates sop.md and work-instructions.md from PNS YAML
 - `scripts/generate-story-page.mjs`: generates process-story.md from PNS YAML
+- `scripts/generate-agent-skill.mjs`: generates an agent skill folder from PNS YAML
 
 ## Assets
 
 - `assets/fixtures/sop-example.yaml`: canonical SOP metadata fixture for purchase-approval process
 - `assets/fixtures/process-story-example.md`: the story page of the purchase-approval process, as the script writes it
+- `assets/fixtures/agent-skill-example.md`: the SKILL.md of the same process, as the script writes it
 
 ## Evaluation and release status
 
@@ -198,6 +218,8 @@ Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spelli
 Version 0.4.0 adds the story page (`generate-story-page.mjs`). `tests/story-page.test.mjs` checks it. The SOP and work instructions of an existing record do not change. Classified minor per the versioning table.
 
 Version 0.4.1 says which level of detail an SOP and work instructions describe. The scripts are unchanged. Classified patch per the versioning table.
+
+Version 0.5.0 adds the agent skill (`generate-agent-skill.mjs`). `tests/agent-skill.test.mjs` checks it. No agent has been tested with a generated skill yet. The other documents do not change. Classified minor per the versioning table.
 
 ---
 
