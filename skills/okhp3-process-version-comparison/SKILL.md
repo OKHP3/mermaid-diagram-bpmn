@@ -44,7 +44,13 @@ in the record alone. Leave any adoption decision to the analyst.
 3. Confirm the process ID, name, trigger, inputs, outputs and completion
    criteria. If they differ or a boundary is missing,
    ask which portion is comparable. Stop on unrelated processes. Never
-   assume the first record defines the correct process.
+   assume the first record defines the correct process. Records by separate
+   authors rarely word these fields alike, so the command stops there. Pass
+   the user's explanation of the common boundary with `--scope`.
+4. Check that a record marks what its source leaves out. Where the format
+   requires a value, such as an accountable role, it should say
+   `Not recorded`. The comparison asks about that gap. An invented owner
+   would come out as a finding.
 
 ## Compare
 
@@ -54,6 +60,10 @@ exception triggers and handling, controls and waivers, and time measures.
 Keep targets apart from observations. Report the units each source uses.
 
 Use matching actions and evidence. IDs alone cannot establish a match.
+The command aligns only identical wording. When each source uses its own
+words, run it once, propose the pairs that serve the same purpose, and put
+the ones the user confirms in a file for `--review`. Steps, roles, decisions,
+exceptions, controls and time measures can be paired this way.
 Ask about aliases, splits and joins. Confirm only one-to-one matches and
 leave other candidates visible. Silence, a recorded waiver, a confirmed
 absence and contradictory statements require different findings.
@@ -66,6 +76,13 @@ node scripts/compare-process-versions.mjs North=assets/fixtures/north.yaml South
 node scripts/compare-process-versions.mjs --format yaml North=assets/fixtures/north.yaml South=assets/fixtures/south.yaml West=assets/fixtures/west.yaml
 ```
 
+For records by separate authors, add the confirmed boundary and pairs. The
+rules show the format of `review.json`.
+
+```sh
+node scripts/compare-process-versions.mjs --scope "Both cover one request, from submission to notice." --review review.json One=one.yaml Two=two.yaml
+```
+
 The helper writes one report to standard output. Save each result to a
 new destination only when requested. Do not redirect output over an input,
 an existing report or a review file. If Node is unavailable, perform a
@@ -76,7 +93,9 @@ unrun. Never claim machine validation from a manual review.
 
 Return a readable Markdown matrix and matching YAML. Include one column
 per source, evidence for each cell, differences and shared findings, and
-questions addressed to the affected sources. For a gap, name the section
+questions addressed to the affected sources. The finding names the parts
+of an item that agree, differ or are missing from one record. Read the line
+of recorded sections that were not compared, and review those by hand. For a gap, name the section
 checked. Verify each cited ID and destination against the original record.
 If a field appears only in prose, cite the field and ask for confirmation
 before adding it to a structured finding. Retain contradictory evidence.
