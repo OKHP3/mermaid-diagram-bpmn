@@ -75,7 +75,7 @@ Defined for light mode in `:root` and overridden for dark mode in `.dark`.
 | `--border` | Default border color |
 | `--muted` / `--muted-foreground` | Muted surfaces and text |
 | `--primary` / `--primary-foreground` | Primary action (rust-orange) |
-| `--accent` / `--accent-foreground` | Amber tint accent |
+| `--accent` / `--accent-foreground` | Light rust tint accent |
 | `--ring` | Focus ring color |
 
 ---
@@ -131,7 +131,7 @@ Defined for light mode in `:root` and overridden for dark mode in `.dark`.
 |-------|-----|
 | `.forge-btn-primary` | Rust-orange filled pill — primary CTA |
 | `.forge-btn-outline` | Warm-paper bordered pill — secondary action |
-| `.forge-btn-accent` | Amber-tinted subtle button |
+| `.forge-btn-accent` | Rust-tinted subtle button |
 
 ### Tabs
 
