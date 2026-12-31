@@ -107,7 +107,13 @@ test('in a record made from a diagram, a step leads where its flow does, not to 
   const steps = (skill) => skill.split(/^### /m);
   const { skill, warnings } = make({
     activity_sequence: {
-      activities: [...record().activity_sequence.activities, { id: 'p', description: 'Pack it', actor_role_id: 'clerk', part_of: 'c', systems: ['(diagram hint only, not a resolved system: task type "user")'] }].map((x) => (x.id === 'c' ? { ...x, repeats: 'Once for each item' } : x)),
+      activities: [...record().activity_sequence.activities, {
+        id: 'p',
+        description: 'Pack it',
+        actor_role_id: 'clerk',
+        part_of: 'c',
+        systems: ['(diagram hint only, not a resolved system: task type "user")'],
+      }].map((x) => (x.id === 'c' ? { ...x, repeats: 'Once for each item' } : x)),
       flows: [...['b d', 'd d2', 'd no', 'd2 c', 'd2 join', 's a', 'a split', 'split c', 'split b', 'c join', 'join wait', 'wait e', 's2 p', 'p e2', 'late c'].map(flow), { from: 'a', to: 'b', kind: 'message' }],
       events: [{ id: 's', behavior: 'starts' }, { id: 's2', behavior: 'starts', part_of: 'c' }, { id: 'wait', behavior: 'waits_for', description: 'Two days pass' },
         { id: 'e', behavior: 'ends', description: 'Shipped' }, { id: 'no', behavior: 'ends', description: 'Refused' }, { id: 'e2', behavior: 'ends', description: 'end event', part_of: 'c' }],
