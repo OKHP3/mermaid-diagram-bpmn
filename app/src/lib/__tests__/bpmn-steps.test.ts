@@ -188,6 +188,7 @@ describe('wording', () => {
     // Messages that differ only in the step at the other end are one sentence, and a start named "Start" is told once.
     expect(lines(example('06-vendor-collaboration'))).toContain('4. Receive Vendor Response. Gets a message from Vendor (step 11 or step 12).');
     expect(lines(example('01-linear'))[0]).toBe('1. Start.');
+    expect(lines('task a "A"\nend e "End"\na --> e')).toEqual(['1. A.', '2. End.']);
   });
 
   it('writes inclusive and complex gateways, jumps and conditions on a task', () => {

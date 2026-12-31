@@ -360,6 +360,7 @@ export function writeSteps(full: BpmnDb, options: FoldOptions = {}): WrittenStep
     }
     if (node.position === 'start') return [[named(HAPPENS[type] ? `Start, when ${happens}` : 'Start', label)]];
     if (node.position === 'end') {
+      if (!type && node.parentId === undefined && label.toLowerCase() === 'end') return [[closed(label)]];
       const parent = node.parentId === undefined ? undefined : step(node.parentId);
       const lead = type === 'terminate' ? (parent ? say`Stop all of ${parent}` : ['Stop everything']) : [...(parent ? say`End of ${parent}` : ['End']), END[type] ?? ''];
       return [[...lead.filter(part => part !== ''), closed(label ? `: ${label}` : '')]];
