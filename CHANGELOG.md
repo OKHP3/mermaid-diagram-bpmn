@@ -11,9 +11,6 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ### Fixed
 
-- **A comment after `accTitle:` or `accDescr:` is no longer read out.** `accTitle: Order to cash %% draft` now gives the name
-  "Order to cash", as `title` already did. The Workbench heading and the names of saved drafts follow the same rule.
-- **A second `process-map LR` gives a warning, as a second `process-map` does.** It stopped the drawing.
 - **The guide and four reference documents say what the code does**, such as the configuration key, the error codes and how
   the context files are read.
 
@@ -27,6 +24,12 @@ the process skills, the site and this repository are not in the npm package.
 
 ### Fixed
 
+- **A message and its answer no longer hang the drawing.** When both used the same step, following the other's line lowered
+  the price of a route, so in rare diagrams the search never ended. One of 6,000 random diagrams did this. About 1 in 100
+  random diagrams is drawn slightly differently now.
+- **A comment after `accTitle:` or `accDescr:` is no longer read out.** `accTitle: Order to cash %% draft` now gives the name
+  "Order to cash", as `title` already did. The Workbench heading and the names of saved drafts follow the same rule.
+- **A second `process-map LR` gives a warning, as a second `process-map` does.** It stopped the drawing.
 - **Outlines are easy to see in every Mermaid theme.** Pools and lanes took `clusterBorder`, which many themes keep faint:
   nine of the 13 themes were under 3:1 against the page. Step borders were under it in `base` and `neutral`. Now a faint
   outline gets the first color that has 3:1: its own mixed with the text color, the text color, or black or white. This
@@ -60,9 +63,15 @@ the process skills, the site and this repository are not in the npm package.
   record made from a diagram. It refuses a record that is not validated, has a validation error or has a question open
   that blocks publication. Where the record doesn't say where a path leads, the agent is told to
   stop and ask.
+- **An experiment: numbered steps for Mermaid's own flowcharts, swimlanes, state and sequence diagrams**, in
+  `lib/mermaid-steps`. It isn't in the npm package or on the site (DEC-040).
 
 ### Fixed in the process skills
 
+- **Comparing two versions of a process works when each has its own author.** Step IDs that both records start at
+  `act-001` no longer make every step a suspected rename, and "Not recorded" in both records is an open question instead of
+  a shared fact. A review file can also pair roles, controls, exceptions, decisions and measures. Each row now says which
+  parts agree, which differ and which one source leaves out.
 - **The publication bundle sees every rejected approval.** An approval written on one line was missed, and a note that
   only mentioned a rejection stopped the bundle. An approvals file that can't be read now stops it too.
 - **A record made from a diagram keeps repeat markers.** `loop`, `sequential` and `parallel` on an activity were dropped

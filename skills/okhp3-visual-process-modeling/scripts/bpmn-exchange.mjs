@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: 41c5afbd452c0e775383eecbd1cce42ec84c5101e2b82177f43e9df2b02a7925
- * code:    767dcc2e722d96e5ab119febb1ebc9cd0fe8fdf576ada92a4a21a5d70577b961
+ * sources: a624dfc9c04beb6c23765757105e7309de2e084cdaf34a08dc958b686e0e3b39
+ * code:    9850aa51dc2df444372a18a5d7014387eb6ebd80a176013f4c7a89c8c53da831
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -341,12 +341,14 @@ var Traffic = class {
 	}
 	add(request) {
 		this.total++;
-		for (const key of [
-			request.fromKey,
-			request.toKey,
-			request.fromKey + request.toKey,
-			request.pair
-		]) if (key !== void 0) this.counts.set(key, this.of(key) + 1);
+		const { fromKey, toKey, pair } = request;
+		const keys = [
+			fromKey,
+			toKey,
+			fromKey + toKey
+		];
+		if (pair !== void 0) keys.push(pair, ...keys.map((key) => "".concat(pair, "\n", key)));
+		for (const key of keys) this.counts.set(key, this.of(key) + 1);
 	}
 };
 var Router = class {
@@ -410,7 +412,8 @@ var Router = class {
 		let strangers = users.total - joined - twins;
 		let cost = 0;
 		if (request.pair !== void 0 && users.of(request.pair)) {
-			strangers -= users.of(request.pair) - twins;
+			const near = (key) => users.of("".concat(request.pair, "\n", key));
+			strangers -= users.of(request.pair) - near(request.fromKey) - near(request.toKey) + near(both);
 			cost -= BESIDE;
 		} else cost += twins * SHARED_LINE;
 		return cost + (center ? strangers * SHARED_LINE + (joined ? SHARED_END : 0) : (strangers + joined) * SHARED_CHANNEL);
