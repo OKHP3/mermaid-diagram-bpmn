@@ -6,7 +6,7 @@ compatibility: "An image-capable agent can inspect a photo or sketch. Other host
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.5.1"
+  version: "0.5.2"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "First-pass process intake, boundary definition, business-rule capture, and Process Intake Record creation."
@@ -14,7 +14,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-analysis"
-  standards_refs: "BABOK v3 §4 (Elicitation and Collaboration); BABOK v3 §10.14 (Document Analysis); BABOK v3 §10.25 (Interviews); BPM CBOK v4 §4 (Process Modelling); ISO 9001:2015 §4.4 (Quality Management System and its processes)"
+  standards_refs: "BABOK v3 §4 (Elicitation and Collaboration); BABOK v3 §10.18 (Document Analysis); BABOK v3 §10.25 (Interviews); BPM CBOK v4 §4 (Process Modelling); ISO 9001:2015 §4.4 (Quality Management System and its processes)"
   consumes: request-brief.md, organization-profile.md, process-taxonomy.md (optional), photo or sketch or transcription (optional)
   produces: pir.yaml, scope-statement.md
   depends_on: ""

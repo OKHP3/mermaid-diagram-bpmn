@@ -6,7 +6,7 @@ compatibility: "Interpreting and presenting the register needs no special runtim
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.5.0"
+  version: "0.5.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Stakeholder identification, role classification, influence and interest assessment, and engagement planning from a completed intake."
@@ -14,7 +14,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-analysis"
-  standards_refs: "BABOK v3 §3.2 (Stakeholder Analysis); BABOK v3 §10.41 (Stakeholder List, Map, or Personas); PMI PMBOK v7 §2.2 (Stakeholder Performance Domain); BPM CBOK v4 §4 (Process Modelling)"
+  standards_refs: "BABOK v3 §3.2 (Plan Stakeholder Engagement); BABOK v3 §10.43 (Stakeholder List, Map, or Personas); PMI PMBOK v7 §2.2 (Stakeholder Performance Domain); BPM CBOK v4 §4 (Process Modelling)"
   produces: stakeholder-register.yaml
   consumes: pir.yaml
   depends_on: "okhp3-process-intake-and-scope"

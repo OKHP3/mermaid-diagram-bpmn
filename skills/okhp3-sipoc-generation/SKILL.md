@@ -6,7 +6,7 @@ compatibility: "Reviewing and presenting the table needs no special runtime. scr
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.4.0"
+  version: "0.4.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "SIPOC process summaries derived from a validated process narrative."
@@ -14,7 +14,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-documentation"
-  standards_refs: "Six Sigma DMAIC — Define phase; BPM CBOK v4 §4.1 (Process Context); BABOK v3 §10.46 (Value Stream Mapping)"
+  standards_refs: "Six Sigma DMAIC — Define phase; BPM CBOK v4 §4.1 (Process Context); BABOK v3 §10.34 (Process Analysis)"
   produces: sipoc.md
   consumes: pns.yaml
   depends_on: "okhp3-process-narrative-authoring"

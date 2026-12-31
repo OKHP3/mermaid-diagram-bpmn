@@ -6,7 +6,7 @@ compatibility: "Reviewing and distributing the bundle needs no special runtime. 
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.3.0"
+  version: "0.3.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Packaging validated process artifacts with manifests, approvals records, and completeness checks."

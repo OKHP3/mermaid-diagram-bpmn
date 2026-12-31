@@ -42,7 +42,7 @@ status: draft-intake`,
 `Process owner: Procurement Manager
 Known actors (from brief): requesters, manager, finance
 Systems mentioned: PO portal (system name TBC)`,
-    outputLabel: "stakeholder_register (§3 excerpt)",
+    outputLabel: "stakeholder-register.yaml (excerpt)",
     outputSnippet:
 `role_id | name                  | raci  | notes
 req     | Requester             | R     | Any employee with budget need
@@ -60,7 +60,7 @@ it      | IT / PO System        | I     | Processes PO issuance`,
 `Interviewee: Dept. Manager (Sarah K.)
 Session: 2024-11-14, 40 min (video call)
 Facilitator note: cover exception paths and SLA enforcement`,
-    outputLabel: "§4 Evidence & Sources (key findings excerpt)",
+    outputLabel: "Elicitation notes (key findings excerpt)",
     outputSnippet:
 `- No formal delegation rule when manager is on leave (ad-hoc email used)
 - 48-hour SLA is policy only; no system timer or escalation trigger exists
@@ -78,7 +78,7 @@ Open question: Who is the backup approver when the manager is absent?`,
 `Elicitation confirmed 7 main activities.
 Decision point at act-004 (approve/reject).
 Exception path: finance escalation for amounts > $5,000.`,
-    outputLabel: "§5 As-Is Activity Sequence (excerpt)",
+    outputLabel: "activity_sequence (excerpt)",
     outputSnippet:
 `act-001 | Requester        | Submit purchase request form (amount >= $200)
 act-002 | PO System        | Route request to Dept. Manager inbox
@@ -101,13 +101,13 @@ Glossary terms needed: PO, cost centre, countersignature.`,
     outputLabel: "PNS.md header + section completion status",
     outputSnippet:
 `title: Purchase Request Approval  |  version: 0.1.0-draft  |  status: modeled
-§1  Process Identification         complete  (PROC-2024-042, owner: mgr)
-§2  Scope & Boundaries             complete  (trigger, termination, 2 exclusions)
-§3  Stakeholder & RACI Register    complete  (4 roles, 7 activities)
-§4  Evidence & Sources             complete  (1 interview, 1 contradiction logged)
-§5  As-Is Activity Sequence        complete  (act-001 to act-007, 1 gateway)
-§6  Business Rules & Decision Pts  complete  (rule-001: approval threshold logic)
-§7  System Touchpoints             partial   (PO portal ID unconfirmed)`,
+process_box               complete  (PROC-2024-042, trigger, inputs, outputs)
+activity_sequence         complete  (act-001 to act-007)
+roles_and_raci            complete  (4 roles, 7 activities)
+business_rules            complete  (rule-001: approval threshold logic)
+decision_points           complete  (1 decision at act-004)
+systems_and_integrations  partial   (PO portal ID unconfirmed)
+open_questions            1 open    (backup approver when the manager is absent)`,
   },
   {
     skillId: "okhp3-visual-process-modeling",
@@ -116,7 +116,7 @@ Glossary terms needed: PO, cost centre, countersignature.`,
     triggerUsed: "Generate the process-map diagram for purchase-approval.",
     inputLabel: "PNS.md [modeled] + notation-preferences",
     inputSnippet:
-`§5 activity sequence: 7 acts, 1 xor gateway, 2 end events.
+`activity_sequence: 7 acts, 1 xor gateway, 2 end events.
 Notation preference: BPMN 2.0 task types (user, service).
 Render target: process-map DSL for Mermaid.`,
     outputLabel: "process-map diagram",
@@ -130,7 +130,7 @@ Render target: process-map DSL for Mermaid.`,
     triggerUsed: "Analyse gaps and exceptions in the purchase-approval process.",
     inputLabel: "PNS.md [modeled] + compliance-controls-registry",
     inputSnippet:
-`Contradiction logged in §4: verbal approvals occur but policy forbids them.
+`Contradiction logged in the interview notes: verbal approvals occur but policy forbids them.
 Open question unresolved: backup approver when manager is absent.
 SLA commitment in policy (48 h) has no system enforcement.`,
     outputLabel: "Gap report (excerpt)",
@@ -186,16 +186,19 @@ R5   | any            | manager-absent  | delegate-to-backup`,
     inputSnippet:
 `PNS version: 0.1.0-draft. All required sections present.
 Known open items: GAP-03 (verbal approvals) not yet resolved in narrative.
-Delegation rule not yet reflected in §5 activity sequence (future-state only).`,
+Delegation rule not yet reflected in activity_sequence (future-state only).`,
     outputLabel: "Quality scorecard (excerpt)",
     outputSnippet:
-`Overall score: 84 / 100  |  Recommendation: address V3 and V7 before publication
-V1  Process Identification     10/10  no defects
-V2  Scope & Boundaries          9/10  termination criteria partially ambiguous
-V3  Stakeholder Register        8/10  delegation path undocumented in §3
-V5  Activity Sequence           9/10  future-state delta not yet integrated
-V7  Exception Handling          6/10  GAP-03 verbal approval not resolved in §6
-V9  Handoff Conditions          9/10  countersign threshold unambiguous`,
+`Composite score: 84 / 100  |  Band B  |  warnings to review before publication
+V1  Required structure        pass     every required field and section present
+V2  Activities and rules      pass     each step has an actor, each rule a source
+V3  RACI integrity            pass     one Accountable role per activity
+V4  Activity style            pass     no compound or overlong steps
+V5  KPI completeness          pass     no KPI without a formula or data source
+V6  Decisions and exceptions  pass     act-004 has 2 outcomes, both named
+V7  Controls coverage         warning  verbal approvals (GAP-03) have no control yet
+V8  PIR readiness             pass     intake record complete
+V9  BPMN model                pass     every line of the diagram reads`,
   },
   {
     skillId: "okhp3-process-measures-controls",
@@ -244,7 +247,7 @@ Step 2  [PO System]  Route the submitted request to the Dept. Manager inbox auto
     inputLabel: "PNS.md [modeled] + role-dictionary",
     inputSnippet:
 `4 roles confirmed: req (Requester), mgr (Manager), fin (Finance), it (IT/PO System).
-7 activities in §5. RACI-V01 rule: exactly one Accountable per activity.`,
+7 activities in activity_sequence. RACI-V01 rule: exactly one Accountable per activity.`,
     outputLabel: "RACI matrix (excerpt)",
     outputSnippet:
 `Activity                 | Requester | Manager | Finance | IT System
@@ -281,7 +284,7 @@ Customers   | Requester (outcome), Finance (audit), Supplier (PO), IT (log)`,
     triggerUsed: "Package purchase-approval for publication.",
     inputLabel: "PNS.md [validated] + all derived artifacts + approval metadata",
     inputSnippet:
-`Validation score: 84/100 (V3 and V7 defects accepted by process owner).
+`Validation score: 84/100 (V7 warning accepted by process owner).
 Approver: Procurement Manager (Sarah K.), 2024-12-01.
 Target repository: SharePoint / BP-SKILL Notion workspace.`,
     outputLabel: "Publication manifest (excerpt)",

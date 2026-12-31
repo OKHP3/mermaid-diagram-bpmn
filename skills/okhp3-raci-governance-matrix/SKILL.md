@@ -6,7 +6,7 @@ compatibility: "Reviewing and presenting the matrix needs no special runtime. sc
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.4.0"
+  version: "0.4.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Standalone RACI and governance responsibility documents derived from a validated process narrative."
@@ -14,7 +14,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-governance"
-  standards_refs: "PMI PMBOK v7 §2.2 (Stakeholder Performance Domain); BABOK v3 §3.2 (Stakeholder Analysis); ISO 9001:2015 §5.3 (Organizational roles, responsibilities and authorities)"
+  standards_refs: "PMI PMBOK v7 §2.2 (Stakeholder Performance Domain); BABOK v3 §3.2 (Plan Stakeholder Engagement); ISO 9001:2015 §5.3 (Organizational roles, responsibilities and authorities)"
   produces: raci.md, governance-matrix.md
   consumes: pns.yaml
   depends_on: "okhp3-process-narrative-authoring"

@@ -6,7 +6,7 @@ compatibility: "The worksheets and manual review need no special runtime. Run th
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.7.3"
+  version: "0.7.4"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Diagram readiness, view selection and Mermaid-native process-map models derived from a Process Narrative Specification. Conversion between process-map text and BPMN 2.0 XML files, with a report of what was left out."

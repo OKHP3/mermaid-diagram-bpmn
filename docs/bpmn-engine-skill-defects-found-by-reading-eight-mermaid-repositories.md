@@ -25,7 +25,7 @@ Two default arrows can leave one gateway, and every check in this repository say
 
 It adds to [Does a refused order reach shipping?](checking-bpmn-decision-paths-across-eight-mermaid-repositories.md), which hashed and parsed every file in the same eight repositories. That review counted files. This one counts reading.
 
-**Since this was written:** findings 1, 3, 5, 6 and 7 are fixed. The text below describes the commits that were read.
+**Since this was written:** findings 1 to 7 are fixed. Finding 8 belongs to First Diagram. A second reading of this repository on December 31, 2026 is in the [addendum](#addendum-second-reading-december-31-2026). The text between here and there describes the commits that were read first.
 
 ## Extraction profile
 
@@ -58,7 +58,7 @@ The structure follows the [context extraction contract](https://github.com/OKHP3
 | zenuml-core | 2,185 | 927 | 13 | 4 | 910 | 3,127 of 145,322 |
 | **Total** | **28,124** | **20,002** | **170** | **44** | **19,788** | **37,394 of 2,225,707** |
 
-[mermaid-reading-coverage.tsv](mermaid-reading-coverage.tsv) names all 214 files read whole or in part. Every other tracked file is unread.
+[mermaid-reading-coverage.tsv](mermaid-reading-coverage.tsv) names the files read whole or in part. This table counts the first 214 of them. The addendum gives the count after the second reading.
 
 In this repository, the reading covers the whole parsing, validation, layout, scene, plugin, steps, text and exchange pipeline, plus the instructions of 19 of the 20 packages in `skills/`. The React renderer and the skill promotion instructions were read in part. Site pages, components, hooks, most tests, most documents and most skill scripts are unread.
 
@@ -189,6 +189,8 @@ event:timer is a word
 
 ### Finding 4: normalize misindents call blocks
 
+**Fixed on December 31, 2026**, with a test.
+
 The block pattern lists `pool`, `lane`, `group` and `subprocess`, and leaves out `call`. The contents of `call c "Pay" {` stay flat and every later line sits one level too far left. Only whitespace changes, so the meaning holds. **Proposed fix:** add `call` to the pattern.
 
 ### Finding 5: the decision table example contradicts its hit policy
@@ -210,7 +212,7 @@ The First Diagram handoff export says no analytics are involved. The same app ca
 ### Smaller observations
 
 - Notes and data written outside every lane gained a lane after an export and import in 235 of 1,000 generated diagrams. The report doesn't mention it.
-- No check catches an exclusive split that ends in a parallel join, a loop that can't be reached from a start, a second pool without a start or end, a duplicate flow, or two branches with the same label. These are possible lint rules. They break no documented promise.
+- No check caught an exclusive split that ends in a parallel join. `JOIN_NEVER_COMPLETES` now does. Nothing catches a loop that can't be reached from a start, a second pool without a start or end, a duplicate flow, or two branches with the same label. These are possible lint rules. They break no documented promise.
 - Two sets of 1,000 generated diagrams went through export and import without a crash. The repository's tests don't cover that round trip on generated diagrams.
 - A 3,000-step chain took about 0.16 seconds to analyze and 0.7 seconds each to export and import in one run on Node 22.
 
@@ -222,15 +224,15 @@ The First Diagram handoff export says no analytics are involved. The same app ca
 
 ## Actionable handoff
 
-- **Current state:** findings recorded, no fix made
-- **Resume point:** Finding 1, because it loses process meaning silently
+- **Current state:** findings 1 to 7 fixed in this repository
+- **Resume point:** the open items in the addendum
 - **Required context:** this document, `AGENTS.md` and `app/docs/dsl-spec.md`
 
 | Action | Owner | Status | Dependencies | Evidence or acceptance condition |
 |---|---|---|---|---|
-| Warn on a second default flow and report it on export | unknown | proposed | none | A test with two defaults gets one warning and one export note |
-| Leave `accDescr` text alone in repair, and indent `call` blocks in normalize | unknown | proposed | none | The two samples above come out right |
-| Choose a frame color that reaches 3:1 | unknown | proposed | a design decision | Every row of the table passes |
+| Warn on a second default flow and report it on export | unknown | done | none | A test with two defaults gets one warning and one export note |
+| Leave `accDescr` text alone in repair, and indent `call` blocks in normalize | unknown | done | none | The two samples above come out right |
+| Choose a frame color that reaches 3:1 | unknown | done | none | Every row of the table passes |
 | Correct the decision, stakeholder and RACI skills | unknown | done | none | The examples follow their own rules |
 
 ## Reusable methods and assets
@@ -242,7 +244,7 @@ The First Diagram handoff export says no analytics are involved. The same app ca
 
 ## Open questions and limits
 
-- 19,788 authored files are unread. Another defect could sit in any of them.
+- 19,788 authored files were unread after the first reading, most of them in Mermaid and Skillz. Another defect could sit in any of them.
 - Issues, pull requests and discussions are outside the clones and weren't reviewed.
 - Measurements came from single runs in one Linux container with Node 22.24.0, while this repository pins Node 26.15.1.
 
@@ -266,3 +268,42 @@ The First Diagram handoff export says no analytics are involved. The same app ca
 - **Source time context:** read on December 29 and 30, 2026
 - **Retention decision:** public-safe
 - **Source caveats:** coverage describes one reading pass and does not certify any repository
+
+## Addendum: second reading, December 31, 2026
+
+The second reading covered this repository's site, its maintenance scripts, the user guide, the package documents, the context templates and most skill scripts and reference files. The coverage list now names 235 files of this repository, 220 read whole and 15 in part. It leaves out the skill scripts and reference files, which weren't tallied one by one.
+
+Still unread here: most test files, the decision log past its first part, the product requirement documents, the delegation, closeout and external review records, and other dated history. **This is still not a full review.**
+
+### Defects found and fixed
+
+| Where | What was wrong |
+|---|---|
+| Every page | Google Analytics loaded on a site whose privacy page says it uses no cookies and no tracking |
+| Skills page | The 13 process record sections and the fields of the nine context templates were a different list from the real files |
+| Three walkthroughs | Scorecards used sections, rules and lifecycle states that don't exist |
+| Context templates | They named skills that no longer exist and an option the syntax dropped |
+| `docs/variable-layer-guide.md` | It described fields and checks that don't exist |
+| Skills and Skills page | Wrong BABOK Guide v3 section numbers, such as 10.14 for document analysis, which is 10.18. [Technique list](https://www.slideshare.net/slideshow/babok-v3-chapter-10-techniques/76561034) |
+| Site links | A link to a section opened the page at the wrong place |
+| Playground | A cut-off shared link or an unknown example opened the default diagram without a word |
+| Transcript sessions | A time or a web address at the start of a line was read as a speaker |
+| Offboarding example | IT didn't wait for the leaver to be confirmed, and the two pools exchanged no message |
+| SOP and story page | They showed open questions that were already resolved |
+| Repository checks | An evaluation category that couldn't be read counted as a pass, and two other scripts mishandled normal input |
+
+### Known and left alone
+
+- Only the intake skill names the context files in its instructions. The other 14 don't tell an agent to read them. The site and the guide now say so.
+- `app/src/hooks/usePageTracking.ts` has no caller left. Deleting it is a separate decision.
+
+### The other repositories since the first reading
+
+| Repository | Read up to | Still open there |
+|---|---|---|
+| skillz | `bd50701` | The community ERD guide lists `}{` as a cardinality and swaps identifying and non-identifying lines. The process skills need a new copy after the fixes above. |
+| mermaid-theme-builder | `2725b24` | `git-decrapify.sh` force-deletes `subrepl-*` and `agent/*` branches after one prompt. The Markdown export credits `%%{init}%%` for applying the theme. |
+| first-diagram-is-a-liar | `7deeeb6` | The checklist validator accepts only `true`, while the page stores `false` when a box is cleared. The text alternative counts two return paths even when loops are hidden. Finding 8 wasn't rechecked. |
+| The four `mermaid-js` repositories | unchanged | None recorded |
+
+These were read as changes since the first commits, not as whole repositories.

@@ -6,7 +6,7 @@ compatibility: "Interviewing and drafting need no special runtime. scripts/assig
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.3.0"
+  version: "0.3.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Current-state process capture and normalization into the documented as-is process artifact."
@@ -14,7 +14,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-analysis"
-  standards_refs: "BPM CBOK v4 §4.2 (As-Is Process Modelling); BABOK v3 §10.14 (Document Analysis); ISO 9001:2015 §4.4 (Quality Management System and its processes)"
+  standards_refs: "BPM CBOK v4 §4.2 (As-Is Process Modelling); BABOK v3 §10.18 (Document Analysis); ISO 9001:2015 §4.4 (Quality Management System and its processes)"
   produces: as-is-process.yaml
   consumes: pir.yaml
   depends_on: "okhp3-process-intake-and-scope"

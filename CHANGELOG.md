@@ -29,6 +29,14 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   messages that match the text.
 - **Skill scripts:** the diagram normalizer indents `call` blocks, and the SOP and story page leave out open questions
   that are marked as resolved.
+- **The Skills page describes the real files.** Its list of process record sections, and the fields it named for the nine
+  context templates, matched neither the skills nor the downloads. A test now compares the page with the templates. The
+  three walkthroughs score against the real sections and rules, and use only real lifecycle states.
+- **The context templates name the current skills**, and `docs/variable-layer-guide.md` describes what they really do.
+- **Section numbers of the BABOK Guide v3 are right** in the skills and on the Skills page. Document analysis is 10.18,
+  not 10.14, for example, and several others were wrong too.
+- **Three repository checks report honestly.** An evaluation category that can't be read now fails instead of passing, a
+  finished version list no longer fails, and the skill header formatter keeps `allowed-tools`.
 - **The repair script leaves front matter and `%%{init}%%` blocks alone.** A line there such as `Wait... for review` was
   rewritten as a flow. It now changes only lines that it reports as a problem, which also covers `accDescr { }`.
 - **Pool and lane outlines are easy to see in every Mermaid theme.** They took `clusterBorder`, which many themes keep
