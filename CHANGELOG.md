@@ -14,14 +14,14 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **A check that opens every public download.** After each deployment it fetches the skills, templates, worksheets and
   plugin files from the site and compares them with the build. After each npm publication it fetches the package and the
   CDN files. A download that is missing from the build stops the deployment.
-- **An experiment: numbered steps for Mermaid's own flowcharts, swimlanes, state and sequence diagrams**, in
-  `lib/mermaid-steps`. It isn't in the npm package or on the site (DEC-040).
 
 - **An agent skill from a process record.** `generate-agent-skill.mjs` in `okhp3-sop-work-instructions` 0.5.0 writes a
   `SKILL.md` that an AI agent follows, for one role at a time, with a copy of the record beside it. It also reads a
   record made from a diagram. It refuses a record that is not validated, has a validation error or has a question open
   that blocks publication. Where the record doesn't say where a path leads, the agent is told to
   stop and ask.
+- **An experiment: numbered steps for Mermaid's own flowcharts, swimlanes, state and sequence diagrams**, in
+  `lib/mermaid-steps`. It isn't in the npm package or on the site (DEC-040).
 
 ### Fixed
 
