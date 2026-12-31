@@ -10,7 +10,7 @@ import { resolve } from 'path';
 import { layoutGraph } from '../../bpmn-layout';
 import { parseSource } from '../../bpmn-parser';
 import { RULES, checkDrawing } from './geometry-checks';
-import type { Drawing, Rule } from './geometry-checks';
+import type { Drawing, Point, Rule } from './geometry-checks';
 import { randomBpmn } from './random-bpmn';
 
 const SEEDS = 400;
@@ -71,6 +71,23 @@ function problems(text: string): { problems: string[]; elements: Map<string, Rea
     if (b.word === 'start' || b.word === 'boundary') wrong.push(`flow into ${to}`);
     if (a.word === 'end') wrong.push(`flow out of ${from}`);
   }
+  // What a finished process has.
+  const sequence = flows.filter(([, arrow]) => arrow.startsWith('--'));
+  for (const [id, { type, word, pool }] of elements) {
+    if (type === 'container' || type === 'artifact') continue;
+    const out = sequence.filter(([from]) => from === id).map(([, , to]) => to);
+    const into = sequence.filter(([, , to]) => to === id).length;
+    if (word !== 'end' && !out.length) wrong.push(`${id} leads nowhere`);
+    if (word !== 'start' && word !== 'boundary' && !into) wrong.push(`nothing leads to ${id}`);
+    if (type === 'gateway' && out.length < 2 && into < 2) wrong.push(`${id} neither splits nor joins`);
+    if (word === 'event-gateway' && (out.length < 2 || out.some(to => elements.get(to)!.word !== 'intermediate' || sequence.filter(flow => flow[2] === to).length > 1))) wrong.push(`${id} does not wait for events of its own`);
+    for (const other of ['start', 'end']) if (![...elements.values()].some(element => element.word === other && element.pool === pool)) wrong.push(`the process of ${id} has no ${other}`);
+  }
+  for (const [from, arrow, to] of flows) {
+    if (arrow !== '..>') continue;
+    const [a, b] = [from, to].map(id => /^(\S+)/.exec(lines.find(line => new RegExp(`(?:^| )${id}(?: "|$)`).test(line))!.trim())![1]);
+    if (a === 'data-output' || b === 'data-input') wrong.push(`data ${from} ${to} goes the wrong way`);
+  }
   return { problems: wrong, elements, flows: flows.length };
 }
 
@@ -117,9 +134,10 @@ describe('random BPMN in the spelling of mermaid-js/mermaid#9252', () => {
   });
 
   it('is told apart from a text that breaks them', () => {
-    expect(problems('bpmn-beta LR\n  pool a\n    task t\n  pool b\n    end e\n  t --> e\n').problems).toEqual(['flow t e leaves its pool']);
-    expect(problems('bpmn-beta LR\n  end e\n  start s\n  e --> s\n').problems).toEqual(['flow into s', 'flow out of e']);
-    expect(problems('bpmn-beta LR\n  boundary timer b\n').problems).toEqual(['boundary timer b has no activity']);
+    expect(problems('bpmn-beta LR\n  pool a\n    task t\n  pool b\n    end e\n  t --> e\n').problems).toContain('flow t e leaves its pool');
+    expect(problems('bpmn-beta LR\n  end e\n  start s\n  e --> s\n').problems).toEqual(expect.arrayContaining(['flow into s', 'flow out of e']));
+    expect(problems('bpmn-beta LR\n  boundary timer b\n').problems).toContain('boundary timer b has no activity');
+    expect(problems('bpmn-beta LR\n  start s\n  xor g\n  s --> g\n').problems).toEqual(expect.arrayContaining(['g leads nowhere', 'g neither splits nor joins', 'the process of s has no end']));
   });
 
   it('gives the same text for the same seed, and uses every kind of element and flow', () => {
@@ -138,7 +156,7 @@ describe('random BPMN in the spelling of mermaid-js/mermaid#9252', () => {
   it('means the same model in the spelling of this project', () => {
     for (const seed of seeds) {
       const { model, db, issues } = draw(seed);
-      expect(issues.filter(issue => issue.severity === 'error'), `seed ${seed}\n${model.processMap}`).toEqual([]);
+      expect(issues, `seed ${seed}\n${model.processMap}`).toEqual([]);
       expect(db.getNodes().map(node => node.id).sort()).toEqual(model.nodes.map(node => node.id).sort());
       const flows = db.getFlows().map(({ source, target, label }) => `${source} ${target} ${label ?? ''}`);
       expect(flows.sort()).toEqual(model.edges.map(({ from, to, label }) => `${from} ${to} ${label ?? ''}`).sort());
@@ -148,16 +166,11 @@ describe('random BPMN in the spelling of mermaid-js/mermaid#9252', () => {
 
 describe('checks on plain geometry', () => {
   it(`find nothing wrong in ${SEEDS} random drawings of this project, apart from what it does not promise`, () => {
-    let untidy = 0;
     for (const seed of seeds) {
       const { drawing, expected } = draw(seed);
       // This project draws a message between the outer two of three pools through the middle one.
-      const findings = checkDrawing(drawing, { expected, skip: ['message-through-pool'] });
-      const tidy = findings.filter(({ rule }) => rule !== 'shared-line');
-      expect(tidy, `seed ${seed}`).toEqual([]);
-      if (findings.length) untidy++;
+      expect(checkDrawing(drawing, { expected, skip: ['message-through-pool'] }), `seed ${seed}`).toEqual([]);
     }
-    expect(untidy / SEEDS).toBeLessThan(0.05);
   });
 
   // Two pools with a lane each, a third pool below, and a message that goes around nothing.
@@ -213,7 +226,43 @@ describe('checks on plain geometry', () => {
     const drawing = good();
     faults[rule](drawing);
     expect(checkDrawing(drawing, { expected }).map(finding => finding.rule)).toContain(rule);
-    expect(checkDrawing(drawing, { expected, skip: [rule] }).map(finding => finding.rule)).not.toContain(rule);
+    if (rule !== 'finite') expect(checkDrawing(drawing, { expected, skip: [rule] }).map(finding => finding.rule)).not.toContain(rule);
+  });
+
+  it('catch a note that is beside its task in name only, one that leaves its lane, and a parent that is not drawn', () => {
+    const rules = (change: (drawing: Drawing) => void) => {
+      const drawing = good();
+      change(drawing);
+      return checkDrawing(drawing).map(finding => finding.rule);
+    };
+    expect(rules(d => { at(d.nodes, 'n').x = 400; })).toEqual(['attach']);
+    expect(rules(d => { at(d.nodes, 'n').height = 40; at(d.nodes, 'n').y = 0; })).toEqual(['node-in-group']);
+    expect(rules(d => { at(d.nodes, 'g').parent = 'nope'; })).toEqual(['missing']);
+  });
+
+  it('take a group around a node, and lanes in lanes', () => {
+    const drawing = good();
+    drawing.groups.push({ id: 'G', role: 'group', parent: 'M', x: 340, y: 120, width: 120, height: 60 }, { id: 'K', role: 'lane', parent: 'M', x: 40, y: 100, width: 460, height: 100 });
+    at(drawing.nodes, 'd').parent = 'G';
+    expect(checkDrawing(drawing)).toEqual([]);
+  });
+
+  it('see lines that run together, however finely they are cut, and not lines that cross', () => {
+    const line = (angle: number, step: number, y = 0) => {
+      const [dx, dy] = [Math.cos(angle), Math.sin(angle)];
+      return Array.from({ length: Math.round(200 / step) + 1 }, (_, i) => ({ x: (i * step - 100) * dx, y: (i * step - 100) * dy + y }));
+    };
+    const arc = (step: number) => Array.from({ length: Math.round(150 / step) + 1 }, (_, i) => ({ x: 100 * Math.cos((i * step) / 100), y: 100 * Math.sin((i * step) / 100) }));
+    const shared = (a: Point[], b: Point[]) => [[a, b], [b, a]].map(([p, q]) => checkDrawing({
+      nodes: [], groups: [], edges: [{ id: 'e', from: 'a', to: 'b', kind: 'flow', points: p }, { id: 'f', from: 'c', to: 'd', kind: 'flow', points: q }],
+    }).some(finding => finding.rule === 'shared-line'));
+    for (const step of [2, 4, 8, 200]) {
+      expect(shared(line(0, 200), line(0, step)), `one line, ${step}`).toEqual([true, true]);
+      expect(shared(line(0, 200), line(0, step, 3)), `beside, ${step}`).toEqual([false, false]);
+      for (const degrees of [20, 30, 40, 90]) expect(shared(line(0, 200), line((degrees * Math.PI) / 180, step)), `${degrees} degrees, ${step}`).toEqual([false, false]);
+    }
+    for (const step of [2, 2.9, 4]) expect(shared(arc(step), arc(step))).toEqual([true, true]);
+    expect(shared(arc(2), arc(3))).toEqual([true, true]);
   });
 
   it('see a slanted line through a box, a circle and a diamond, and one that only passes the corner of a diamond', () => {

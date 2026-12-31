@@ -5,7 +5,7 @@ They import nothing, so each one can be copied as it is. The license is MIT.
 
 | File | What it gives |
 |---|---|
-| [`random-bpmn.ts`](random-bpmn.ts) | `randomBpmn(seed)`: a valid model, its text in the spelling of that spec, and what a parser should find in it |
+| [`random-bpmn.ts`](random-bpmn.ts) | `randomBpmn(seed)`: a valid, finished model, its text in the spelling of that spec, and what a parser should find in it |
 | [`geometry-checks.ts`](geometry-checks.ts) | `checkDrawing(drawing, options)`: a list of what is wrong with a layout, by rule |
 | [`upstream-pack.test.ts`](upstream-pack.test.ts) | How this project tries both, with a planted fault for every rule |
 
@@ -25,31 +25,32 @@ A failing seed gives the same diagram every time.
 | Rule | What must hold | In the spec |
 |---|---|---|
 | `overlap` | Nodes do not overlap, apart from an event on the border of its activity | yes |
-| `attach` | An attached node is centered on its side of the host, or clear of it by its gap | yes |
+| `attach` | An attached node is centered on its side of the host, or beside it at its gap | yes |
 | `attach-lane` | An attached node is in its host's lane | yes |
 | `lane-in-pool` | A lane lies inside its pool | yes |
 | `pools-overlap` | Pools do not overlap | yes |
 | `edge-through-node` | A flow or message passes through no node other than its ends | yes |
 | `message-through-pool` | A message crosses no third pool | yes |
 | `finite` | Every coordinate is a number, and every edge has a line | no |
-| `missing` | Everything expected is drawn | no |
+| `missing` | Everything expected is drawn, and so is every `parent` a node or group names | no |
 | `lanes-overlap` | Lanes do not overlap | no |
-| `node-in-group` | A node lies inside its lane or pool | no |
+| `node-in-group` | A node lies inside its lane, pool or group. An event on the border of its activity may stand out | no |
 | `edge-end` | An edge starts and stops on the outline of its ends | no |
-| `shared-line` | Edges that share no end do not run on one line | no |
+| `shared-line` | Two edges do not run on one line, unless they are of one kind and leave the same node or reach the same node | no |
 
-`skip` leaves a rule out. Points may form slanted lines.
+`skip` leaves a rule out, except `finite`, which the others need. Points may form slanted lines or sampled curves.
+A `parent` is a pool, a lane or a BPMN group in `groups`.
 
 ## What was run
 
-On 2026-12-31, over seeds 0 to 399 (5,414 elements and 5,506 flows):
+On 2026-12-31, over seeds 0 to 399 (6,484 nodes, 1,699 pools and lanes, and 8,796 flows, messages and associations):
 
 - Every text keeps the grammar table and the clean rules of the spec, by a reader in the test that was written from
   the issue. No first-party parser has read them.
-- This project's parser finds the same model in its own spelling.
-- This project's layout breaks none of the rules, with two exceptions. In 2 drawings, two edges share a line.
-  In 90 of the 130 drawings with three or more pools, a message runs through a pool between its ends. This project
-  has never promised that rule, and the spec does.
+- Every process has a start and an end, every step is reached and leads on, and every gateway splits or joins.
+- This project's parser finds the same model in its own spelling, with no error or warning.
+- This project's layout breaks none of the rules, with one exception. In 90 of the 130 drawings with three or more
+  pools, a message runs through a pool between its ends. This project has never promised that rule, and the spec does.
 
 ## Limits
 

@@ -8,8 +8,10 @@
  * layout should draw. `processMap` is the same model in the spelling of
  * @okhp3/mermaid-diagram-bpmn, for a comparison of the two.
  *
- * Left out, because they need more than two ends that fit: link events, cancel, compensation, and
- * the contents of sub-processes.
+ * Every process is finished: it has a start and an end, every step is reached and leads on, and every
+ * gateway splits or joins. An event-based gateway leads to two or three events of its own.
+ *
+ * Left out: link, cancel and compensation events, and the contents of sub-processes.
  */
 
 export type Role = 'start' | 'catch' | 'throw' | 'boundary' | 'end' | 'gateway' | 'activity' | 'artifact';
@@ -84,8 +86,8 @@ const sends = (n: RandomNode) => (n.role === 'activity' ? n.words !== 'receive t
 const receives = (n: RandomNode) => (n.role === 'activity' ? n.words !== 'send task' : /^(start|intermediate|boundary) (message|(parallel-)?multiple)$/.test(n.words));
 const leaves = (n: RandomNode) => n.role !== 'end' && n.role !== 'artifact';
 const enters = (n: RandomNode) => n.role !== 'start' && n.role !== 'boundary' && n.role !== 'artifact';
-/** An event-based gateway waits, so what follows it is an event that waits or a task that receives. */
-const follows = (from: RandomNode, to: RandomNode) => from.words !== 'event-gateway' || to.role === 'catch' || to.words === 'receive task';
+/** What an event-based gateway can wait for. */
+const WAITS = ['intermediate message', 'intermediate timer', 'intermediate conditional', 'intermediate signal'];
 
 export function randomBpmn(seed: number): RandomBpmn {
   const random = seeded(seed);
@@ -96,19 +98,26 @@ export function randomBpmn(seed: number): RandomBpmn {
   const nodes: RandomNode[] = [];
   const groups: RandomGroup[] = [];
   const edges: RandomEdge[] = [];
+  /** The events after each event-based gateway. Nothing else leads to them. */
+  const waits = new Map<string, RandomNode[]>();
   let count = 0;
 
   const element = (role: Role, parent?: string, pool?: string) => {
     const node: RandomNode = { id: `n${count++}`, role, words: pick(WORDS[role]), parent, pool };
     if (random() < 0.9) node.label = label(6);
     nodes.push(node);
+    if (node.words === 'event-gateway') {
+      const events = Array.from({ length: 2 + int(2) }, (): RandomNode => ({ id: `n${count++}`, role: 'catch', words: pick(WAITS), label: label(3), parent, pool }));
+      nodes.push(...events);
+      waits.set(node.id, events);
+    }
     if (role !== 'activity') return;
     for (let riders = random() < 0.15 ? 1 + int(2) : 0; riders > 0; riders--) {
       nodes.push({ id: `n${count++}`, role: 'boundary', words: pick(WORDS.boundary), label: label(3), parent, pool, host: node.id });
     }
   };
-  const fill = (most: number, parent?: string, pool?: string) => {
-    const total = int(most + 1);
+  const fill = (most: number, parent?: string, pool?: string, least = 0) => {
+    const total = least + int(most + 1 - least);
     if (!total) return;
     if (random() < 0.6) element('start', parent, pool);
     for (let i = 0; i < total; i++) element(pick(ROLES), parent, pool);
@@ -126,7 +135,7 @@ export function randomBpmn(seed: number): RandomBpmn {
   };
 
   const shape = random();
-  if (shape < 0.2) fill(14);
+  if (shape < 0.2) fill(14, undefined, undefined, 1);
   else if (shape < 0.35) lanes(4);
   else for (let p = 1 + int(4); p > 0; p--) {
     const pool: RandomGroup = { id: `p${count++}`, role: 'pool', label: label(3) };
@@ -137,15 +146,25 @@ export function randomBpmn(seed: number): RandomBpmn {
     else if (inside < 0.85) fill(8, pool.id, pool.id);
   }
 
+  // A process has a start and an end. Without pools there is one process.
+  const pools = groups.filter(group => group.role === 'pool');
+  const processes = (pools.length ? pools.map(pool => pool.id) : [undefined]).filter(pool => nodes.some(node => node.pool === pool && node.role !== 'artifact'));
+  for (const pool of processes) for (const role of ['start', 'end'] as const) {
+    if (!nodes.some(node => node.pool === pool && node.role === role)) element(role, nodes.find(node => node.pool === pool && node.role !== 'artifact')!.parent, pool);
+  }
+
   const place = new Map(nodes.map((node, i) => [node.id, i]));
+  const owned = new Set([...waits.values()].flat());
   const met = new Set<string>();
   const connect = (from: string, to: string, kind: RandomEdge['kind'], more: Partial<RandomEdge> = {}) => {
-    if (from === to || met.has(`${from} ${to}`)) return;
+    if (from === to || met.has(`${from} ${to}`)) return false;
     met.add(`${from} ${to}`);
     edges.push({ from, to, kind, ...more });
+    return true;
   };
-  for (const from of nodes.filter(leaves)) {
-    const targets = nodes.filter(to => to.pool === from.pool && to.id !== from.id && to.id !== from.host && enters(to) && follows(from, to));
+  for (const [from, events] of waits) for (const event of events) connect(from, event.id, 'flow');
+  for (const from of nodes.filter(node => leaves(node) && !waits.has(node.id))) {
+    const targets = nodes.filter(to => to.pool === from.pool && to.id !== from.id && to.id !== from.host && enters(to) && !owned.has(to));
     // Mostly forward, with some rework.
     const ahead = targets.filter(to => place.get(to.id)! > place.get(from.id)!);
     for (let i = from.role === 'gateway' ? 1 + int(3) : random() < 0.85 ? 1 : 0; i > 0; i--) {
@@ -153,7 +172,25 @@ export function randomBpmn(seed: number): RandomBpmn {
       if (choice.length) connect(from.id, pick(choice).id, 'flow', from.role === 'gateway' && random() < 0.6 ? { label: label(2) } : {});
     }
   }
-  const pools = groups.filter(group => group.role === 'pool');
+  // Finish what chance left open.
+  const ways = (end: 'from' | 'to', id: string) => edges.filter(edge => edge.kind === 'flow' && edge[end] === id).length;
+  for (const pool of processes) {
+    const own = nodes.filter(node => node.pool === pool);
+    const starts = own.filter(node => node.role === 'start');
+    const ends = own.filter(node => node.role === 'end');
+    for (const node of own) {
+      if (leaves(node) && !ways('from', node.id)) connect(node.id, pick(ends).id, 'flow');
+      if (enters(node) && !ways('to', node.id)) connect(pick(starts).id, node.id, 'flow');
+    }
+    for (const gateway of own.filter(node => node.role === 'gateway')) {
+      if (ways('from', gateway.id) > 1 || ways('to', gateway.id) > 1) continue;
+      if (ends.some(end => connect(gateway.id, end.id, 'flow'))) continue;
+      const end: RandomNode = { id: `n${count++}`, role: 'end', words: 'end', label: label(2), parent: gateway.parent, pool };
+      nodes.push(end);
+      ends.push(end);
+      connect(gateway.id, end.id, 'flow');
+    }
+  }
   if (pools.length > 1) for (let i = int(2 * pools.length + 1); i > 0; i--) {
     const [a, b] = [int(pools.length), int(pools.length - 1)];
     const [from, to] = [pools[a], pools[b < a ? b : b + 1]];
@@ -165,8 +202,11 @@ export function randomBpmn(seed: number): RandomBpmn {
   for (const artifact of nodes.filter(node => node.role === 'artifact')) {
     const near = steps.filter(node => node.pool === artifact.pool);
     for (let i = near.length ? 1 + int(2) : 0; i > 0; i--) {
-      const [from, to] = random() < 0.5 ? [artifact.id, pick(near).id] : [pick(near).id, artifact.id];
-      connect(from, to, 'association', artifact.words !== 'note' && random() < 0.5 ? { directed: true } : {});
+      const step = pick(near);
+      // An arrow says where data goes: out of an input, into an output, and never to a gateway.
+      const directed = artifact.words !== 'note' && step.role !== 'gateway' && random() < 0.5;
+      const read = directed && artifact.words === 'data-input' ? true : directed && artifact.words === 'data-output' ? false : random() < 0.5;
+      connect(read ? artifact.id : step.id, read ? step.id : artifact.id, 'association', directed ? { directed } : {});
     }
   }
   return { ...write(nodes, groups, edges), nodes, groups, edges };

@@ -20,7 +20,7 @@ export interface DrawnNode {
   height: number;
   /** `box` when left out. */
   shape?: 'box' | 'circle' | 'diamond';
-  /** The innermost pool or lane around it. */
+  /** The innermost pool, lane or group around it. */
   parent?: string;
   /** Pinned to another node: on its border with a gap of 0, and beside it otherwise. */
   attach?: { host: string; side: Side; gap?: number };
@@ -28,8 +28,8 @@ export interface DrawnNode {
 
 export interface DrawnGroup {
   id: string;
-  role: 'pool' | 'lane';
-  /** The pool around a lane. */
+  role: 'pool' | 'lane' | 'group';
+  /** What is around it. */
   parent?: string;
   /** Upper left corner. */
   x: number;
@@ -60,7 +60,7 @@ export interface Finding { rule: Rule; message: string }
 export interface CheckOptions {
   /** Ids that the drawing has to have. */
   expected?: { nodes?: Iterable<string>; groups?: Iterable<string>; edges?: Iterable<string> };
-  /** Rules that this layout does not promise. */
+  /** Rules that this layout does not promise. `finite` always counts, since the others need it. */
   skip?: readonly Rule[];
   /** How far something may be off, in pixels. */
   slack?: number;
@@ -111,6 +111,27 @@ function offOutline(p: Point, outline: Point[]): number {
   return Math.min(...outline.map((q, i) => distance(p, q, outline[(i + 1) % outline.length])));
 }
 
+/** For how long two lines run in one: nearly parallel, and closer than 1.5 pixels. */
+function together(a: Point, b: Point, c: Point, d: Point): number {
+  const [ux, uy, vx, vy] = [b.x - a.x, b.y - a.y, d.x - c.x, d.y - c.y];
+  const [u, v] = [Math.hypot(ux, uy), Math.hypot(vx, vy)];
+  if (!u || !v || Math.abs(ux * vy - uy * vx) > 0.1 * u * v) return 0;
+  // Where c and d lie along the first line, and how far beside it.
+  const along = (p: Point) => ((p.x - a.x) * ux + (p.y - a.y) * uy) / u;
+  const beside = (p: Point) => ((p.x - a.x) * uy - (p.y - a.y) * ux) / u;
+  const [s, t, e, f] = [along(c), along(d), beside(c), beside(d)];
+  let [from, to] = [0, 1];
+  const keep = (start: number, end: number, low: number, high: number) => {
+    if (start === end) { if (start < low || start > high) to = -1; return; }
+    const [p, q] = [(low - start) / (end - start), (high - start) / (end - start)];
+    from = Math.max(from, Math.min(p, q));
+    to = Math.min(to, Math.max(p, q));
+  };
+  keep(s, t, 0, u);
+  keep(e, f, -1.5, 1.5);
+  return Math.max(0, to - from) * v;
+}
+
 /** Everything that is wrong with a drawing, or nothing. */
 export function checkDrawing({ nodes, groups, edges }: Drawing, { expected = {}, skip = [], slack = 1 }: CheckOptions = {}): Finding[] {
   const findings: Finding[] = [];
@@ -118,7 +139,7 @@ export function checkDrawing({ nodes, groups, edges }: Drawing, { expected = {},
 
   const bad = [...nodes, ...groups].filter(item => ![item.x, item.y, item.width, item.height].every(Number.isFinite)).map(item => item.id);
   bad.push(...edges.filter(edge => edge.points.length < 2 || !edge.points.every(p => Number.isFinite(p.x) && Number.isFinite(p.y))).map(edge => edge.id));
-  for (const id of bad) add('finite', `${id} has a coordinate that is not a number, or no line`);
+  for (const id of bad) findings.push({ rule: 'finite', message: `${id} has a coordinate that is not a number, or no line` });
   // Nothing below means anything without coordinates.
   if (bad.length) return findings;
 
@@ -129,6 +150,11 @@ export function checkDrawing({ nodes, groups, edges }: Drawing, { expected = {},
 
   const node = new Map(nodes.map(n => [n.id, n]));
   const group = new Map(groups.map(g => [g.id, g]));
+  for (const item of [...nodes, ...groups]) if (item.parent !== undefined && !group.has(item.parent)) add('missing', `${item.parent}, around ${item.id}, is not drawn`);
+  const around = (id: string, other: string): boolean => {
+    for (let at = group.get(id); at; at = group.get(at.parent ?? '')) if (at.id === other) return true;
+    return false;
+  };
   const poolOf = (id: string): string | undefined => {
     let at = group.get(id) ?? group.get(node.get(id)?.parent ?? '');
     while (at && at.role !== 'pool') at = group.get(at.parent ?? '');
@@ -154,21 +180,23 @@ export function checkDrawing({ nodes, groups, edges }: Drawing, { expected = {},
       const half = (upright ? n.width : n.height) / 2;
       // Centered on the border, or clear of it by the gap.
       const off = Math.abs((upright ? n.x : n.y) - line - (gap ? out * (gap + half) : 0));
-      const beside = upright ? n.y < r.y1 - slack || n.y > r.y2 + slack : n.x < r.x1 - slack || n.x > r.x2 + slack;
-      if (off > slack || (!gap && beside)) add('attach', `${n.id} is not at the ${side} of ${host.id}`);
+      // On the border, its center is on that side. Beside the host, it only has to face it.
+      const reach = gap ? (upright ? n.height : n.width) / 2 : 0;
+      const beside = upright ? n.y + reach < r.y1 - slack || n.y - reach > r.y2 + slack : n.x + reach < r.x1 - slack || n.x - reach > r.x2 + slack;
+      if (off > slack || beside) add('attach', `${n.id} is not at the ${side} of ${host.id}`);
       if (n.parent !== host.parent) add('attach-lane', `${n.id} is in another lane than ${host.id}`);
-    } else {
-      const around = group.get(n.parent ?? '');
-      if (around && !contains(groupRect(around), nodeRect(n), slack)) add('node-in-group', `${n.id} leaves ${around.id}`);
     }
+    // An event on the border of its activity may stand out of the lane with half its size.
+    const frame = group.get(n.parent ?? '');
+    if (frame && (!n.attach || n.attach.gap) && !contains(groupRect(frame), nodeRect(n), slack)) add('node-in-group', `${n.id} leaves ${frame.id}`);
   }
 
   // ── Pools and lanes ──
   groups.forEach((a, i) => {
-    const pool = group.get(a.parent ?? '');
-    if (a.role === 'lane' && pool && !contains(groupRect(pool), groupRect(a), slack)) add('lane-in-pool', `lane ${a.id} leaves pool ${pool.id}`);
+    const frame = group.get(a.parent ?? '');
+    if (a.role === 'lane' && frame && !contains(groupRect(frame), groupRect(a), slack)) add('lane-in-pool', `lane ${a.id} leaves ${frame.id}`);
     for (const b of groups.slice(i + 1)) {
-      if (a.role === b.role && overlaps(groupRect(a), groupRect(b), slack)) add(a.role === 'pool' ? 'pools-overlap' : 'lanes-overlap', `${a.id} overlaps ${b.id}`);
+      if (a.role === b.role && a.role !== 'group' && !around(a.id, b.id) && !around(b.id, a.id) && overlaps(groupRect(a), groupRect(b), slack)) add(a.role === 'pool' ? 'pools-overlap' : 'lanes-overlap', `${a.id} overlaps ${b.id}`);
     }
   });
 
@@ -198,20 +226,16 @@ export function checkDrawing({ nodes, groups, edges }: Drawing, { expected = {},
   for (const message of across) add('message-through-pool', message);
 
   // Edges of one kind may run together where they leave or reach the same end. Others may not.
-  const shared = new Set<string>();
-  lines.forEach((one, i) => {
-    const [dx, dy] = [one.b.x - one.a.x, one.b.y - one.a.y];
-    const length = Math.hypot(dx, dy);
-    if (length < 3) return;
-    const along = (p: Point) => ((p.x - one.a.x) * dx + (p.y - one.a.y) * dy) / length;
-    const beside = (p: Point) => Math.abs((p.x - one.a.x) * dy - (p.y - one.a.y) * dx) / length;
-    for (const two of lines.slice(i + 1)) {
-      if (one.edge === two.edge || beside(two.a) > 1.5 || beside(two.b) > 1.5) continue;
-      if (one.edge.kind === two.edge.kind && (one.edge.from === two.edge.from || one.edge.to === two.edge.to)) continue;
-      const [s, t] = [along(two.a), along(two.b)];
-      if (Math.min(length, Math.max(s, t)) - Math.max(0, Math.min(s, t)) >= 3) shared.add(`${one.edge.id} and ${two.edge.id} share a line`);
+  // The length is added up over all pieces, so that a curve counts like the line it follows.
+  edges.forEach((one, i) => {
+    for (const two of edges.slice(i + 1)) {
+      if (one.kind === two.kind && (one.from === two.from || one.to === two.to)) continue;
+      let length = 0;
+      for (let k = 1; k < one.points.length; k++) {
+        for (let m = 1; m < two.points.length; m++) length += together(one.points[k - 1], one.points[k], two.points[m - 1], two.points[m]);
+      }
+      if (length >= 3) add('shared-line', `${one.id} and ${two.id} share a line`);
     }
   });
-  for (const message of shared) add('shared-line', message);
   return findings;
 }
