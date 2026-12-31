@@ -14,7 +14,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-diagramming"
-  standards_refs: "BPMN 2.0.2 (OMG formal/2013-12-09), documented descriptive subset; Mermaid 13 DiagramPlugin contract; BPM CBOK v4 §6 (Process Modeling); BABOK v3 §7.2 (business analysis scope)"
+  standards_refs: "BPMN 2.0.2 (OMG formal/2013-12-09), documented descriptive subset; Mermaid 13 DiagramPlugin contract; BPM CBOK v4 §6 (Process Modeling); BABOK v3 §7.1 (Specify and Model Requirements)"
   produces: pns.yaml, pns.md
   consumes: bpmn-beta.mmd
   tags: "bpmn, mermaid, process-map, reverse-modeling, process-narrative, pns, provenance, reconstruction, diagram-to-narrative"
@@ -155,6 +155,8 @@ Version 0.2.2: `standards_refs` no longer names a BPMN conformance class. Classi
 Version 0.2.7 keeps roles of the same name in two pools apart, says what a compensation event undoes, records the type of a call and the link of an element, and gives a trace ID to one element only. Classified patch per the versioning table.
 
 Version 0.2.5 keeps labels such as `001`, `-` and `2026-12-30` as text in the YAML it writes. Classified patch per the versioning table.
+
+Version 0.2.6 keeps the repeat marker of an activity (`loop`, `sequential`, `parallel`) as `repeats`, and the lane of a gateway as `owner_role_id` when the step before it is in another lane. Both were dropped without a warning. Classified patch per the versioning table.
 
 ---
 

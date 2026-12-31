@@ -173,9 +173,9 @@ export function reverseBpmnBeta(source, opts = {}) {
   for (const pool of pools) {
     const own = nodes.filter((n) => n.poolId === pool.id);
     if (!own.length && !lanes.some((l) => l.poolId === pool.id)) {
-      addRole(pool.label, pool.id, { external: true, note: 'Participant whose process is not shown.' });
+      addRole(pool.label, pool.id, { external: true, note: 'Participant whose process is not shown.', source_element_id: pool.id });
     } else if (own.some((n) => !n.laneId)) {
-      addRole(pool.label, pool.id);
+      addRole(pool.label, pool.id, { source_element_id: pool.id });
     }
   }
   for (const lane of lanes) {
@@ -315,6 +315,8 @@ export function reverseBpmnBeta(source, opts = {}) {
         id: ref(g.id),
         description: g.label || (g.subtype === 'event' ? 'Whichever event happens first' : g.id),
         activity_id: upstream ? ref(upstream) : null,
+        // Only where the step before it does not say who decides: it is in another lane, or there is no such step.
+        ...(roleName(g) && (!upstream || roleForElement(g) !== roleForElement(byId.get(upstream))) ? { owner_role_id: roleForElement(g) } : {}),
         criteria: null,
         outcomes: outcomes.length ? outcomes : [{ label: '(no outgoing flows found)', next_activity: null }],
         gateway_type: { xor: 'exclusive', or: 'inclusive', event: 'event-based', complex: 'complex' }[g.subtype],

@@ -25,7 +25,7 @@ have not already — this document assumes it.
 | `subprocess` | an activity with `activity_type: subprocess`; steps inside braces carry `part_of` | Collapsed sub-process steps are in another diagram and are not recovered. |
 | `loop`, `sequential`, `parallel` on an activity | that activity's `repeats`, in words | Yes. What counts as one item is not shown. |
 | `call` | an activity with `activity_type: call_activity` | `task_type` for a call such as `call:user`. A process defined elsewhere is not recovered. |
-| `xor`, `or`, `complex`, `event-gateway` | `decision_points[]` | `outcomes[]` yes (`next_activity` names an activity; an outcome that leads to an event or another gateway has `next_activity: null` and a `next_step`; a default flow is marked `default: true`; event gateway outcomes are named by the events). `criteria` no. |
+| `xor`, `or`, `complex`, `event-gateway` | `decision_points[]` | `outcomes[]` yes (`next_activity` names an activity; an outcome that leads to an event or another gateway has `next_activity: null` and a `next_step`; a default flow is marked `default: true`; event gateway outcomes are named by the events). `owner_role_id` names the lane of the gateway when the step before it is in another lane. `criteria` no. |
 | `and`, and any joining gateway | not a decision point | A warning names each one; its flows are kept. |
 | Every flow (`-->`, `==>`, `~~>`, `---`, `..>`) | `activity_sequence.flows[]` with `kind` and `label` | Yes. An association has `directed`: true for `..>`, false for `---`. |
 | `data[:input\|output\|collection]`, `store` | `activity_sequence.data_objects[]`; `..>` fills activity `inputs`/`outputs`; `data:input`/`data:output` also appear in `process_box`; stores also in `systems_and_integrations[]` | Only what the author drew. |
@@ -59,36 +59,16 @@ never filled with invented content:
 `open_questions` is populated (not left empty) with one entry per gap above,
 plus one entry per ambiguity actually found in the parsed diagram (e.g.
 multiple start events). This is the intended use of that section per
-`docs/pns-schema.md` Section 12 / the narrative-authoring skill's own
+the narrative-authoring skill's own
 guidance to "record gaps: do not invent content."
 
 ## Which pns.yaml shape this skill targets
 
-This repository has at least three descriptions of "the PNS schema" that
-diverge from each other in field names and section count:
-
-1. `docs/pns-schema.md` — a 10-state lifecycle, prose-section (H2 headings
-   like "Process Identification", "Business Context") Markdown model.
-2. `../../okhp3-process-narrative-authoring/references/pns-schema.md` — a
-   shorter, 9-state-lifecycle variant.
-3. The field names actually documented in
-   `../../okhp3-process-narrative-authoring/SKILL.md` ("PNS Structure — 13
-   Required Sections": `process_box`, `activity_sequence`, `roles_and_raci`,
-   `business_rules`, `decision_points`, `exception_paths`, `kpis`,
-   `systems_and_integrations`, `controls_and_compliance`, `open_questions`,
-   `babok_core_concepts`, `revision_history`, `validation`) and used verbatim
-   in its own `assets/fixtures/pns-example.yaml`, and in the field names every
-   consuming skill's own fixtures already reference (`decision-model-authoring`,
-   `raci-governance-matrix`, `process-measures-controls`, etc.).
-
-This skill's reversal targets **(3)** — the shape the real fixtures and real
-downstream skills already parse — because the task this skill exists for is
-"produce something the other seven skills can consume today," not "produce
-something that matches an aspirational prose document nothing else reads."
-This divergence between (1)/(2) and (3) predates this skill and is not
-something it attempts to fix; a future schema-reconciliation pass is a
-project-level follow-up, not something to resolve unilaterally inside one
-reversal skill.
+The shape in `../../okhp3-process-narrative-authoring/references/pns-schema.md`:
+one YAML document with 13 required sections. It is the shape that the other
+skills read. The fields that only a diagram gives (`flows`, `events`,
+`structural_gateways`, `repeats`, `attached_to`) are extra. A reader that
+doesn't know them can leave them out.
 
 ## Recommended follow-up, not built here
 
