@@ -28,7 +28,7 @@ An external Mermaid diagram type for business process modeling. Text-first, vers
 
 ### Primary thesis
 
-Mermaid has a material diagram-type gap: BPMN 2.0 is not represented as a native syntax. The credible path is not to force BPMN through `flowchart`, but to create a dedicated Mermaid-compliant diagram type, starting as an external `process-map` plugin and later proposing upstream inclusion in Mermaid core.
+Mermaid has a material diagram-type gap: BPMN 2.0 is not represented as a native syntax. The credible path is not to force BPMN through `flowchart`, but to create a dedicated Mermaid-compliant diagram type, an external `process-map` plugin that stays a project of its own (DEC-041).
 
 ### Why this matters
 

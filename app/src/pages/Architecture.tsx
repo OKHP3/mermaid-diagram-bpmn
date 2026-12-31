@@ -259,7 +259,7 @@ export default function Architecture() {
           Mermaid 13 loads third-party diagrams registered with <code className="font-mono bg-muted px-1 py-0.5 rounded">mermaid.registerPlugins()</code>.
           The <code className="font-mono bg-muted px-1 py-0.5 rounded">process-map</code> plugin
           uses a separate model for each render. Mermaid 13 supplies the SVG writer and theme. The same drawing can also be made in plain characters, for places that show text only.
-          Upstream inclusion can be proposed after the syntax, renderer, and test suite are stable.
+          It stays a plugin of its own, and version 1.0 will freeze the syntax.
         </p>
         <div className="flex flex-wrap gap-2 mt-3 text-[10px] font-mono">
           <span className="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">

@@ -101,7 +101,7 @@ const VERSION_LADDER: VersionStep[] = [
     title: "Parser formalization",
     status: "current",
     deliverables: [
-      "Confirm syntax and distribution with the existing upstream BPMN effort before a parser migration",
+      "Confirm syntax and distribution with the existing upstream BPMN effort before a parser migration (done: this stays a plugin of its own)",
       "Error recovery: invalid lines produce a diagnostic, not a crash (done)",
       "Parser snapshot and visual regression tests (done)",
       "LSP support: hover, completion, and diagnostics in VS Code (done, with an extension of your own)",
@@ -140,12 +140,12 @@ const VERSION_LADDER: VersionStep[] = [
   },
   {
     version: "V1.0",
-    title: "Upstream Mermaid PR",
+    title: "A stable plugin of its own",
     status: "planned",
     deliverables: [
-      "Formal PR open at mermaid-js/mermaid proposing this syntax as a core diagram type",
+      "DSL spec v1.0 frozen: no breaking syntax changes without a new major version",
+      "Plugin 1.0.0 published to npm as a stable release",
       "BP-SKILL v1.0 published as standalone npm package (@okhp3/bp-skill)",
-      "DSL spec v1.0 frozen — no breaking syntax changes without a new major",
       "Full plugin documentation written for Mermaid maintainers (done)",
     ],
   },
@@ -302,9 +302,9 @@ const CONTRIBUTION_STEPS: { n: string; title: string; body: React.ReactNode; sta
   },
   {
     n: "09",
-    title: "Propose upstream inclusion",
+    title: "Release a stable 1.0",
     status: "pending",
-    body: "Coordinate with the first-party proposal in Mermaid #9252 (the earlier tracker #8160 is closed) on syntax and core-versus-external distribution before proposing a separate core contribution. Maintainer acceptance remains unverified.",
+    body: "Freeze the syntax and publish 1.0 to npm as a plugin of its own. The first-party proposal in Mermaid #9252 (the earlier tracker #8160 is closed) is led by somebody else and uses another keyword, so the two can exist side by side.",
   },
 ];
 
@@ -328,21 +328,21 @@ const READINESS_STEPS: ReadinessStep[] = [
     icon: Database,
     title: "DiagramDB",
     current: "BpmnDb class with typed add/get API: nodes, flows, pools, lanes, groups, accessibility metadata.",
-    target: "Stable public API surface, frozen before an upstream proposal.",
+    target: "Stable public API surface, frozen with version 1.0.",
     status: "experimental",
   },
   {
     icon: Puzzle,
     title: "Mermaid plugin API",
     current: "The plugin draws SVG and process text on Mermaid 13. Version 0.4.0 is on npm. Version 0.1.1 uses the legacy API and fails on Mermaid 13.",
-    target: "Upstream core inclusion — formal PR to mermaid-js/mermaid proposing this syntax as a native diagram type (V1.0 target).",
+    target: "A stable 1.0 on npm with a frozen syntax, as a plugin of its own (V1.0 target).",
     status: "done",
   },
   {
     icon: Palette,
     title: "Theme integration",
     current: "The plugin takes its colors from the Mermaid host theme. Verified in bpmn-plugin-integration.test.ts.",
-    target: "Full upstream theme contract — align token names with Mermaid's documented themeVariables API before upstream PR.",
+    target: "Token names aligned with Mermaid's documented themeVariables API before 1.0.",
     status: "done",
   },
   {

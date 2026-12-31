@@ -66,8 +66,8 @@ process-map text → detect → parse → layout → scene → SVG or text
 
 | Persona | Goal | How this helps |
 |---|---|---|
-| Mermaid contributor | Propose a credible process-map implementation | Working DSL + plugin + tests to build on |
-| Mermaid maintainer | Evaluate the DSL for upstream inclusion | Complete spec, tests, playground, compatibility doc |
+| Mermaid contributor | Reuse a tested implementation for other BPMN work | Working DSL + plugin + tests to build on |
+| Mermaid maintainer | See how a BPMN plugin uses the plugin contract | Complete spec, tests, playground, compatibility doc |
 | Developer/BA | Write BPMN as code in Markdown | Text-first, version-controllable process diagrams |
 | BPMN practitioner | Validate notation correctness | Playground for live feedback |
 

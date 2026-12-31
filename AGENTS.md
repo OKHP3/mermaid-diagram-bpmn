@@ -27,9 +27,9 @@ skills browser.
 **Inferred mission:** Make process diagrams and related process documentation
 easy to author, review, version, and reuse in Mermaid-oriented workflows.
 
-**Inferred vision:** Stabilize the DSL and its rendering contracts well enough
-to support a real Mermaid external diagram contribution. This is a direction,
-not a current production guarantee.
+**Confirmed direction (DEC-041):** Version 1.0 is a stable plugin of its own, with a
+frozen syntax and a stable npm release. It does not wait for a place in Mermaid's
+core. This is a direction, not a current production guarantee.
 
 ## Current status
 

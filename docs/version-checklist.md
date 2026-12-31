@@ -152,8 +152,8 @@ Langium remains supported for existing upstream diagrams. DEC-025 supersedes
 the earlier Langium assumption in DEC-013. See the
 [October 22 audit](external-review/2026-10-22-mermaid-compliance-closeout.md).
 
-- [ ] Confirm the core-versus-external path and syntax with the existing #8160/#7699 effort before scheduling a parser migration
-  _(2026-12-31: #8160 is closed, and the effort is in #9252. Its author agrees that this plugin stays separate, with the keyword `process-map` (DEC-039). No Mermaid maintainer has answered yet, so this stays open, and so do the two parser items that depend on it)_
+- [x] Confirm the core-versus-external path and syntax with the existing #8160/#7699 effort before scheduling a parser migration
+  _(2026-12-31: #8160 is closed, and the effort is in #9252. Its author agrees that this plugin stays separate, with the keyword `process-map` (DEC-039). The owner decided the same day that 1.0 is a plugin of its own (DEC-041). No Mermaid maintainer has answered. The formal parser and the parity branch below are only needed if a core contribution is ever agreed, and 1.0 does not wait for them)_
 - [ ] Formal parser covers all supported bpmn-beta syntax (nodes, flows, pools, lanes, directives), using current upstream guidance if a core contribution is agreed
 - [x] Error recovery: invalid lines produce a diagnostic, not a crash
   _(verified 2026-12-23: `bpmn-parser-language.test.ts`; DEC-028)_
@@ -217,20 +217,21 @@ Prepare for external contribution and Mermaid engagement.
 
 ---
 
-### V1.0 — Upstream Mermaid PR `[PLANNED]`
+### V1.0 - A stable plugin of its own `[PLANNED]`
 
-The first stable, contribution-ready release.
+The first stable release. BPMN for Mermaid stays a plugin of its own, next to Mermaid.
 
-> **2026-12-31: the first item below no longer fits.** Somebody else has proposed `bpmn-beta` as a first-party diagram in
-> [#9252](https://github.com/mermaid-js/mermaid/issues/9252), and this project gave that keyword up (DEC-039). What 1.0 should mean
-> instead is for the owner to decide. Until then the items stand as they were written.
+> **Decided by the owner on 2026-12-31 (DEC-041).** Until then the first item was a pull request that proposes `bpmn-beta` as a core
+> diagram type. Somebody else leads that proposal in [#9252](https://github.com/mermaid-js/mermaid/issues/9252), and this project gave
+> the keyword up (DEC-039). 1.0 does not wait for Mermaid's maintainers.
 
-- [ ] Formal PR open at `mermaid-js/mermaid` proposing `bpmn-beta` as a core diagram type
+- [ ] DSL spec v1.0 frozen: no breaking syntax changes without a new major version. The [draft release notes](release-notes-1.0-draft.md)
+      have the proposed wording of the promise, and the pages that say "may change before 1.0" change with it
+- [ ] Plugin 1.0.0 published to npm as a stable release, through the [release checklist](../app/docs/release-checklist.md)
 - [ ] BP-SKILL v1.0 published as standalone npm package (`@okhp3/bp-skill`)
-- [ ] DSL spec v1.0 frozen — no breaking syntax changes without a new major version
 - [x] Full plugin documentation written for Mermaid maintainers
   _(2026-12-31: [for-mermaid-maintainers.md](for-mermaid-maintainers.md))_
-- [ ] All v0.x completion criteria met
+- [ ] All v0.x completion criteria met, except the formal parser and the parity branch in V0.7. Those two belong to a core contribution
 
 ---
 

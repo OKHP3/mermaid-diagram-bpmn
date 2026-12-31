@@ -647,3 +647,24 @@ these for every type, and a version that only reads this project's diagrams does
 4. **A group is a step or a heading.** It is a heading when work leaves it and comes back further on.
 
 **Left out:** all other types, other languages, and a test with people who use a screen reader.
+
+---
+
+## DEC-041: Version 1.0 is a stable plugin of its own
+
+**Status:** Accepted (2026-12-31), by the owner
+
+Version 1.0 means a frozen syntax and a stable npm release of this plugin. It no longer means an open pull request for a
+core diagram in Mermaid.
+
+**Rationale:** The checklist for 1.0 asked for a pull request that proposes `bpmn-beta`. Somebody else leads that proposal in
+Mermaid issue 9252, and DEC-039 gave the keyword to it. A second pull request would compete with it, and 1.0 would wait for
+maintainers who have not answered.
+
+1. **1.0 waits for nobody upstream.** The formal parser and the parity branch in V0.7 are needed only for a core
+   contribution, so 1.0 does not depend on them.
+2. **The other criteria stay**, among them the benchmark, the screen reader session and the skill package on npm.
+3. **The exact promise about the syntax is still to be agreed.** The draft of the 1.0 release notes has a proposal.
+4. **Helping with 9252 stays possible**, with tests and examples, and does not count toward 1.0.
+
+This replaces the goal "upstream later" of the first product document. Records with a date keep their text.

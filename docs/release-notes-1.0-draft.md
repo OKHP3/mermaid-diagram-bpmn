@@ -5,8 +5,8 @@ decided first.
 
 ## Before these notes can be used
 
-- [ ] The owner decides what 1.0 stands for. The [version checklist](version-checklist.md) still asks for a pull request that proposes
-      `bpmn-beta` to Mermaid, and that keyword now belongs to a proposal by somebody else.
+- [x] The owner decides what 1.0 stands for. Decided 2026-12-31: a stable plugin of its own, with a frozen syntax and a stable npm
+      release (DEC-041).
 - [ ] The owner agrees to the promise about the syntax below.
 - [ ] The [benchmark](../benchmarks/process-map-generation/README.md) and one [screen reader session](experience-evaluation.md) are run, or
       the notes keep saying that they were not.
@@ -50,11 +50,13 @@ g1 --> t1: "no"
 | 0.2.0 | Mermaid 13. Events with triggers, data, notes, groups. Every line is read or reported. Layout across pools and lanes. A drawing in text characters. Editor support |
 | 0.3.0 | Levels of detail in one text, folding, links from a step to a page, numbered steps |
 | 0.4.0 | The first word is `process-map` |
-| 1.0.0 | Pool, lane and step outlines that can be seen in every theme. Element names that a screen reader may no longer skip |
+| 0.4.1 | Pool, lane and step outlines that can be seen in every theme. Element names that a screen reader may no longer skip |
+| 1.0.0 | The promise about the syntax above |
 
 ## If you upgrade
 
-- **From 0.4:** nothing to change in your diagrams. The root of the drawing has `role="graphics-document"` instead of `role="img"`, which can matter
+- **From 0.4.1:** nothing to change in your diagrams.
+- **From 0.4.0:** nothing to change in your diagrams. The root of the drawing has `role="graphics-document"` instead of `role="img"`, which can matter
   to tests and style sheets.
 - **From 0.2 or 0.3:** `npx @okhp3/mermaid-diagram-bpmn docs --new-keyword` changes the first word in a folder of files.
 - **From 0.1:** move to Mermaid 13 first.
