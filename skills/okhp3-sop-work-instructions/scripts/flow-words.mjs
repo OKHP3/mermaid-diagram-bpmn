@@ -190,6 +190,8 @@ export function flowWords(pns, { byId, number, code, role }) {
   const finish = (event, seen) => {
     const label = `${name(event) ? ` (${name(event)})` : ''}`;
     if (event.trigger === 'compensation' && undoing(event)) return `undo what was done: ${undoing(event)}. Then ${finish({ ...event, trigger: null }, seen)}`;
+    // A message that no arrow carries further is still sent.
+    if (event.trigger === 'message' && name(event) && !sends(event.id)) return `send this: ${name(event)}${other(event)}. Then ${finish({ ...event, trigger: null, description: null, name: null }, seen)}`;
     const whole = byId.get(event.part_of);
     if (whole && PROBLEMS.includes(event.trigger)) return caught(event, label, seen) + sent(event.id);
     const at = messages.length ? 'this side of the process ends' : 'the process ends';

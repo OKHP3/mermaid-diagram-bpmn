@@ -193,7 +193,7 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
     lines.push('', `### ${number(act.id)}. ${text(act.description || act.id)} (${code(act.id)})`, '', `- **Who:** ${role(act.actor_role_id)}`, ...view.onlyWhen(act).map((l) => `- **Only when:** ${text(l.replace(/^- \*\*Only when:\*\* /, ''))}`));
     const parts = steps.filter((a) => a.part_of === act.id);
     const begin = starts(act.id);
-    if (parts.length && !begin) lines.push(`- **Made up of:** ${several('step', parts.map((a) => number(a.id)))}. This is done when they are.`);
+    if (parts.length && !begin) lines.push(`- **Made up of:** ${several('step', parts.map((a) => number(a.id)))}. This is done when those that apply are.`);
     if (!parts.length && !begin && plain(act.note)) {
       lines.push(`- **Note:** ${sentence(act.note)}${['call_activity', 'subprocess'].includes(act.activity_type) ? ' Ask for those steps. They are not in this skill.' : ''}`);
     }

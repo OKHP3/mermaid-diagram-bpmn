@@ -152,7 +152,7 @@ test('a waiver is shown with its check, and steps inside a step are tied to it',
   });
   assert.match(skill, /Two people sign\. A waiver is recorded: Single operator site\. Ask whether it covers this case\./);
   assert.match(skill, /Keep a log\.\n/);
-  assert.match(skill, /Made up of:\*\* step 1\.1\. This is done when they are\./);
+  assert.match(skill, /Made up of:\*\* step 1\.1\. This is done when those that apply are\./);
   assert.match(skill, /9\. Step 2\.1 is inside step 2/);
 });
 
@@ -360,4 +360,9 @@ test('an escalation that does not stop the step still lets the process go on, an
     exceptions: [{ id: 'c', description: 'Large', trigger, attached_to: 'sp', interrupting }, { id: 'undo', trigger: 'compensation', attached_to: 'do', interrupting: true }] });
   assert.match(drawn(at('escalation', false)).step('do'), /At the same time: go to step 3, log\. When any other work in step 1 is done too, step 1 is done, then go to step 2, pay\./);
   assert.match(drawn(at('cancel', true)).step('do'), /step 1 stops \(Large\)\. Undo what was done: if step 1\.1 was done, do step 1\.2, take-back\. Then go to step 3, log\./);
+});
+
+test('an end that sends a message says so, also without an arrow to anybody', () => {
+  const { step } = drawn({ steps: [{ id: 'pay' }], flows: ['pay e'], events: [['e', 'ends', 'Refund confirmation', { trigger: 'message' }]] });
+  assert.match(step('pay'), /Then:\*\* send this: Refund confirmation\. Then the process ends\./);
 });
