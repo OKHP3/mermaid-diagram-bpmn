@@ -152,6 +152,8 @@ Version 0.2.4 says where a BPMN 2.0 XML file goes first. Classified patch per th
 
 Version 0.2.2: `standards_refs` no longer names a BPMN conformance class. Classified patch per the versioning table.
 
+Version 0.2.7 keeps roles of the same name in two pools apart, says what a compensation event undoes, records the type of a call and the link of an element, and gives a trace ID to one element only. Classified patch per the versioning table.
+
 Version 0.2.5 keeps labels such as `001`, `-` and `2026-12-30` as text in the YAML it writes. Classified patch per the versioning table.
 
 Version 0.2.6 keeps the repeat marker of an activity (`loop`, `sequential`, `parallel`) as `repeats`, and the lane of a gateway as `owner_role_id` when the step before it is in another lane. Both were dropped without a warning. Classified patch per the versioning table.

@@ -42,6 +42,34 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   then led the browser to the page, so readers got there, but link previews and search engines did not. Each page now has a
   file with its own title and description, and the check after each deployment opens them.
 
+### Fixed
+
+- **The numbered steps give work outside every role a heading of its own.** It read as work of the role before it. The label
+  of a link to a note, to data or to another step is written too, and so is a link between a note and data.
+- **A space before a pipe label is read**, as in `a --> |yes| b`. The skills read it, and the plugin gave an error.
+
+### Fixed in the process skills
+
+- **Opening and saving BPMN 2.0 files loses less, and reports the rest.**
+  - A group in a sub-process no longer takes in the sub-process and the steps beside it.
+  - Every link of a note or data to the steps of one folded sub-process is kept. Only one of them was.
+  - The description of the whole diagram becomes `accDescr`. One with HTML tags in its text, or with more than 2,000
+    characters, stays in the report.
+  - The report names a link event's second name, a data object's own name when its reference has another, and a step that
+    names the category of a group it stands outside of.
+  - An open sub-process with only empty lanes stays open, and a link event without a name gets none and pairs with
+    no other.
+  - An export names notes and data that it draws in a lane or pool the text puts them outside, inputs and outputs that
+    move out of a sub-process, and an `accTitle` that differs from the title.
+  - The report no longer lists the categories of steps in groups that were kept.
+- **The repair script no longer guesses.** `lane Credit Manager {` became a lane named "Manager", and a data link `...>`
+  could become a flow. It now quotes a name only when the word before it is used as an id elsewhere or looks
+  like `t1`, and leaves a line with a marker, a type or a second statement in it to a person. It also finds the place of
+  the header after a byte order mark.
+- **A drafted process record keeps apart what the diagram keeps apart.** Lanes with one name in two pools are two roles,
+  such as "Manager (Shop)" and "Manager (Supplier)". A trace comment that names nothing gives a warning. A
+  compensation event says what undoes the step. The type of a call and the link of an element are recorded.
+
 ---
 
 ## [0.4.1] - 2026-12-31

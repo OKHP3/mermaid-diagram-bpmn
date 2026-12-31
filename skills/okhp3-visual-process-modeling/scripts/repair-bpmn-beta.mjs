@@ -4,7 +4,7 @@
  * removes one, and never invents a step, an event or an id.
  *
  *   R1  Missing process-map header
- *   R2  Unquoted element label
+ *   R2  Unquoted element label, when the word before it is clearly the id
  *   R3  "# pns:" trace line, which is not a comment (use "%% pns:")
  *   R4  "-.->" and "..." (write "~~>" and "---")
  *   R5  "event:message" and "event:timer" (write "intermediate:...")
@@ -16,9 +16,25 @@
 import { readBpmnBeta } from './bpmn-beta-reader.mjs';
 import { validateBpmnBeta } from './validate-bpmn-beta.mjs';
 
-const UNQUOTED = /^(\s*(start|end|intermediate|throw|boundary|task|subprocess|call|xor|and|or|event-gateway|complex|note|data|store|pool|lane|group)(?::[\w-]+)?\s+([\p{L}\p{N}_-]+)\s+)([^"'[\](){}\n]+?)(\s+on\s+[\p{L}\p{N}_-]+(?:\s+non-interrupting)?)?(\s*\{)?(\s*%%.*)?$/u;
-/** `start message s1` is a spelling problem, not a missing pair of quotes. */
-const TRIGGER_WORDS = /^(none|message|timer|conditional|signal|error|escalation|link|terminate|cancel|compensation|multiple|parallel-multiple)$/;
+const UNQUOTED = /^(\s*(start|end|intermediate|throw|boundary|task|subprocess|call|xor|and|or|event-gateway|complex|note|data|store|pool|lane|group)(?::[\w-]+)?\s+([\p{L}\p{N}_-]+)\s+)([^"'[\](){}\n]+?)(\s*\{)?(\s*%%.*)?$/u;
+const HOST = /^(.+?)(\s+on\s+([\p{L}\p{N}_-]+)(?:\s+non-interrupting)?)$/u;
+/** The usual shapes of an id, such as t1, gw-12, step_1 or T1 for a task. */
+const isPlainId = (id, keyword) => /^[a-z]{1,4}-?\d+$/.test(id) || /^\w*[a-z\d]_[a-z\d]\w*$/i.test(id)
+  || new RegExp(`^${/^(xor|and|or|event-gateway|complex)$/.test(keyword) ? 'G' : keyword[0].toUpperCase()}\\d+$`).test(id);
+/** A marker or a type first, as in `task t1 user Review`, or more than one statement on the line. */
+const TWO_READINGS = [
+  [/^(task|subprocess|call)$/, /^(loop|parallel|sequential|compensation)\s/],
+  [/^(task|call)$/, /^(user|service|script|send|receive|manual|rule)\s+\p{Lu}/u],
+  [/^(start|end|intermediate|throw|boundary)$/, /^(message|timer|error|escalation|signal|conditional|link|compensation|cancel|terminate|multiple|parallel-multiple)$/],
+  [/./, /[-=~.]+>|-{3}|;\s*(start|end|intermediate|throw|boundary|task|subprocess|call|xor|and|or|note|data|store|pool|lane|group)\s/],
+];
+/** In `task t1 Check parallel` the last word can be a marker or part of the name. */
+const MARKER_LAST = /(^|\s)(loop|parallel|sequential|compensation)$/;
+
+/** The ids that flows, boundary events, links and views use, so `task Review the order` is not read as an id and a name. */
+function usedIds({ flows, nodes, links, views }) {
+  return new Set([...flows.flatMap((f) => [f.source, f.target]), ...nodes.map((n) => n.attachedTo), ...links.map((l) => l.id), ...views.map((v) => v.id)]);
+}
 
 /**
  * @param {string} source
@@ -36,28 +52,45 @@ export function repairBpmnBeta(source) {
 
   // Front matter, directives and accDescr { } hold the author's own text. The reader
   // reports nothing inside them, so only a line it reports is ever changed.
-  const reported = new Set(readBpmnBeta(lines.join('\n')).issues.map((issue) => issue.line - 1));
-  lines.forEach((line, i) => {
-    if (!reported.has(i)) return;
-    edit(i, line.replace(/^(\s*)#\s*(pns:\S+)\s*$/, '$1%% $2'), 'R3', 'wrote the trace line as a %% comment');
+  const eachReported = (change) => {
+    const reported = new Map();
+    for (const issue of readBpmnBeta(lines.join('\n')).issues) reported.set(issue.line - 1, [...(reported.get(issue.line - 1) ?? []), issue.code]);
+    for (const [i, codes] of [...reported].sort(([a], [b]) => a - b)) change(i, codes);
+  };
+  eachReported((i) => {
+    edit(i, lines[i].replace(/^(\s*)#\s*(pns:\S+)\s*$/, '$1%% $2'), 'R3', 'wrote the trace line as a %% comment');
     edit(i, lines[i].replace(/^(\s*)event:(message|timer)\b/, '$1intermediate:$2'), 'R5', 'wrote event:... as intermediate:...');
-    // Only between two ids at the start of a line, so label text is never touched.
-    edit(i, lines[i].replace(/^(\s*[\p{L}\p{N}_-]+\s*)-\.+->/u, '$1~~>').replace(/^(\s*[\p{L}\p{N}_-]+\s*)\.\.\.+/u, '$1---'), 'R4', 'wrote the flow operator the canonical way');
+  });
+  // Read again, since a flow is also reported when only its element was spelled wrong.
+  eachReported((i, codes) => {
+    if (!codes.includes('OTHER_SPELLING')) return;
+    // Only between two ids at the start of a line, so label text is never touched. "...>" is a data link.
+    edit(i, lines[i].replace(/^(\s*[\p{L}\p{N}_-]+\s*)-\.+->/u, '$1~~>').replace(/^(\s*[\p{L}\p{N}_-]+\s*)\.\.\.+(?![.>])/u, '$1---'), 'R4', 'wrote the flow operator the canonical way');
   });
 
-  for (const issue of readBpmnBeta(lines.join('\n')).issues) {
-    if (issue.code !== 'UNEXPECTED_TEXT') continue;
-    const i = issue.line - 1;
-    const found = lines[i].match(UNQUOTED);
-    if (!found || TRIGGER_WORDS.test(found[3])) continue;
-    const [, head, , , label, on = '', brace = '', comment = ''] = found;
+  const model = readBpmnBeta(lines.join('\n'));
+  const used = usedIds(model);
+  const declaredOn = new Map(model.nodes.map((n) => [n.id, n.line]));
+  eachReported((i, codes) => {
+    const found = codes.includes('UNEXPECTED_TEXT') && lines[i].match(UNQUOTED);
+    if (!found) return;
+    const [, head, keyword, id, words, brace = '', comment = ''] = found;
+    // A flow names steps and pools, so an id that another line declares says nothing about this one.
+    const named = used.has(id) && keyword !== 'lane' && (declaredOn.get(id) ?? i + 1) === i + 1;
+    if (!named && !isPlainId(id, keyword)) return;
+    const [, label, on, host] = (keyword === 'boundary' && words.match(HOST)) || [undefined, words, ''];
+    if (host && !declaredOn.has(host)) return;
+    if (keyword === 'boundary' && declaredOn.has(words.match(/^on\s+(\S+)/)?.[1])) return;
+    if (TWO_READINGS.some(([kinds, start]) => kinds.test(keyword) && start.test(label.trim()))) return;
+    if (/^(task|subprocess|call)$/.test(keyword) && MARKER_LAST.test(label)) return;
     edit(i, `${head}"${label.trim()}"${on}${brace}${comment}`, 'R2', `quoted the label "${label.trim()}"`);
-  }
+  });
 
   if (readBpmnBeta(lines.join('\n')).issues.some((i) => i.code === 'MISSING_HEADER')) {
     // Only front matter and %%{ } directives may stand above the header.
-    const before = lines.join('\n').match(/^(?:\s*\n)*(?:---\n[\s\S]*?\n---\n)?(?:\s*%%\{[\s\S]*?\}%%[ \t]*\n)*/)[0];
+    const before = lines.join('\n').match(/^\uFEFF?(?:\s*\n)*(?:---[ \t]*\n[\s\S]*?\n---[ \t]*\n)?(?:\s*%%\{[\s\S]*?\}%%[ \t]*\n)*/)[0];
     lines.splice(before.split('\n').length - 1, 0, 'process-map');
+    if (before === '\uFEFF') lines.splice(0, 2, '\uFEFFprocess-map', lines[1].slice(1));
     repairs.push('R1: added the missing process-map header');
   }
 

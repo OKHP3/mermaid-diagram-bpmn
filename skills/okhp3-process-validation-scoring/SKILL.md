@@ -182,6 +182,8 @@ Version 0.5.0 makes V9 compare the answers of each decision with the PNS. A set 
 
 Version 0.5.1 warns about a second `process-map LR` in the diagram instead of refusing it. Classified patch per the versioning table.
 
+Version 0.5.1 reads a trace comment above a flow as part of nothing, not of the next element. Classified patch per the versioning table.
+
 ---
 
 ## About
