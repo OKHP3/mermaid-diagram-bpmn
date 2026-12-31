@@ -196,7 +196,7 @@
     background: transparent;
   }
   .forge-mobile-nav-link--active {
-    color: var(--okh-header-active);
+    color: var(--okh-forge-amber);
     font-weight: 600;
     background: rgba(196, 106, 44, 0.12);
   }

@@ -412,7 +412,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       </main>
 
       {/* Forge footer */}
-      <footer className="forge-footer py-3 px-4">
+      <footer className="forge-footer py-3 sm:py-2 px-4">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
 
           {/* Left — copyright */}
@@ -430,12 +430,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
             . All rights reserved.
           </span>
 
-          {/* Centre — disclaimer */}
+          {/* Center: disclaimer */}
           <span className="forge-footer-slug text-center">
             Not affiliated with Mermaid, Mermaid Chart, or Mermaid.ai
           </span>
 
-          {/* Right — the same two links as Mermaid Theme Builder, then privacy */}
+          {/* Right: the same two links as Mermaid Theme Builder, then privacy */}
           <span className="forge-footer-slug flex items-center gap-2">
             <a
               href="https://replit.com/refer/overkillhillp3/"
