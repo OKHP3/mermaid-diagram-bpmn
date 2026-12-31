@@ -159,45 +159,119 @@ const layoutModel: NonNullable<Plugin['layout']> = (model, ctx) => {
 
 /**
  * Outlines carry the meaning of a BPMN diagram, and many themes keep them faint, because in a flowchart they are
- * decoration. A faint one is mixed with the text color, and gives way to the text color where the mix is still
- * faint. An author's own color stays as written.
+ * decoration. `poolBorder` and `stepBorder` are for authors. The others are what `outlineOf` chooses from, each
+ * behind the two names an author or a page can set, so a color of theirs is drawn as written.
  */
-const readable = (name: string) =>
-  `ifSet(${name}, contrast(background, ${name}, contrast(background, mix(${name}, textColor, 50%), textColor)))`;
+const candidates = (own: string, shared: string, alias: string) => {
+  const unlessSet = (rule: string) => `ifSet(${own}, ifSet(${shared}, ${rule}))`;
+  const mixed = `mix(${shared}, textColor, 50%)`;
+  const rules = {
+    // For `auto`, where the page chooses between two palettes after the drawing is made. The host writes at most four steps.
+    [own]: `ifSet(${shared}, contrast(background, ${shared}, contrast(background, ${mixed}, contrast(background, #000000, #ffffff))))`,
+    [`${own}Kept`]: `ifSet(${own}, ${shared})`,
+    [`${own}Mixed`]: unlessSet(mixed),
+    [`${own}Text`]: unlessSet('textColor'),
+    [`${own}Black`]: unlessSet('#000000'),
+    [`${own}White`]: unlessSet('#ffffff'),
+  };
+  const vars = Object.keys(rules).map((name, i) => [name, { alias: `${alias}${i || ''}`, kind: 'color' }] as const);
+  return { rules, vars: Object.fromEntries(vars) };
+};
+const POOL = candidates('poolBorder', 'clusterBorder', 'pmpb');
+const STEP = candidates('stepBorder', 'nodeBorder', 'pmsb');
+/** For the ring inside an event, on its fill. The first is for where `ringOf` cannot measure. */
+const RING = {
+  rules: { stepRing: 'contrast(mainBkg, stepBorder, contrast(mainBkg, nodeTextColor, contrast(mainBkg, #000000, #ffffff)))', stepRingBlack: '#000000', stepRingWhite: '#ffffff' },
+  vars: { stepRing: { alias: 'pmr', kind: 'color' }, stepRingBlack: { alias: 'pmr1', kind: 'color' }, stepRingWhite: { alias: 'pmr2', kind: 'color' } },
+} as const;
 const themeTable: NonNullable<Plugin['theme']> = {
-  vars: { poolBorder: { alias: 'pmpb', kind: 'color' }, stepBorder: { alias: 'pmsb', kind: 'color' } },
-  rules: {
-    light: { poolBorder: readable('clusterBorder'), stepBorder: readable('nodeBorder') },
-  },
+  vars: { ...POOL.vars, ...STEP.vars, ...RING.vars },
+  rules: { light: { ...POOL.rules, ...STEP.rules, ...RING.rules } },
 };
 
+type Channels = NonNullable<ReturnType<Theme['rgba']>>;
+const over = (top: Channels, under: Channels): Channels => {
+  const mixed = [0, 1, 2].map(i => top[i] * top[3] + under[i] * (1 - top[3]));
+  return [mixed[0], mixed[1], mixed[2], 1];
+};
 /** WCAG 2.2 relative luminance. */
-function luminance(channels: readonly number[]): number {
-  const [r, g, b] = channels.map(channel => channel / 255).map(value => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
+const luminance = (color: Channels) => {
+  const [r, g, b] = color.slice(0, 3).map(channel => channel / 255).map(value => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+/** Whether a line has 3:1 against what it is drawn on, as WCAG 2.2 asks of graphics (1.4.11), and a little to spare for rounding. */
+const isClear = (line: Channels | undefined, under: Channels) => {
+  if (!line) return true;
+  const [light, dark] = [luminance(over(line, under)), luminance(under)].sort((a, b) => b - a);
+  return (light + 0.05) / (dark + 0.05) >= 3.05;
+};
+/** The page behind the drawing. Where the theme leaves it open, it is taken to be as light or dark as the theme. */
+const pageOf = (theme: Theme): Channels => {
+  const page: Channels = theme.dark ? [0, 0, 0, 1] : [255, 255, 255, 1];
+  return over(theme.rgba('background') ?? page, page);
+};
+
+/** Whether the host could compute a color. For another, such as `oklch()`, it reports the theme's, and only a browser knows. */
+const isKnown = (theme: Theme, name: string) => /^(#|rgba?\(|hsla?\(|[a-z]+$)/i.test(theme.authorColor?.(name) ?? '#');
+
+/** Whether a live rule can measure against a surface. It takes one that lets the page through for solid. */
+const isSolid = (theme: Theme, name: string) => (theme.rgba(name)?.[3] ?? 0) === 1;
+
+/** The theme's own outline where it is easy to see, else the first of the plugin's that is. */
+function outlineOf(ctx: Context, shared: string, base: string, own: string): string {
+  const { theme } = ctx;
+  const set = (ctx.config.themeVariables ?? {}) as Record<string, unknown>;
+  // The border that the author wrote, under the name that the theme takes this outline from.
+  if (set[base] && theme.value(base) === String(set[base]).trim() && theme.value(base) === theme.value(shared)) return `${own}Kept`;
+  if (theme.autoDeclarations()) {
+    const open = (theme.rgba('background')?.[3] ?? 1) < 1;
+    // The two themes of `auto` have clear step borders, so these stay unless the author moved a color.
+    if (own === 'stepBorder' && !theme.authorColor?.(shared) && (open || !theme.authorColor?.('background'))) return `${own}Kept`;
+    // A rule cannot measure against an open page.
+    return open ? `${own}Mixed` : own;
+  }
+  // The live rule can still measure the page, and a drawing without variables keeps what the author sees elsewhere.
+  if (!isKnown(theme, 'background')) return theme.cssVariables ? own : `${own}Kept`;
+  // The rule ends in black or white too, and follows the CSS of the page. It needs a page to measure.
+  const solid = isSolid(theme, 'background');
+  const guessed = theme.cssVariables ? [shared, 'textColor'].filter(name => !isKnown(theme, name)) : [];
+  if (solid && guessed.length) return own;
+  const page = pageOf(theme);
+  const from: Record<string, string[]> = { Kept: [shared], Mixed: [shared, 'textColor'], Text: ['textColor'] };
+  const first = Object.keys(from).find(name => !from[name].some(source => guessed.includes(source)) && isClear(theme.rgba(`${own}${name}`), page));
+  if (first) return `${own}${first}`;
+  if (solid) return own;
+  return `${own}${luminance(page) > 0.179 ? 'Black' : 'White'}`;
 }
 
 /**
- * The theme's own outline where it has 3:1 against the page (WCAG 2.2, 1.4.11), else the plugin's.
- * The theme rules can only ask for the 4.5:1 of text, which would change outlines that are easy to see.
+ * The inner ring of an event. It is what makes an event an intermediate one, so it is drawn like the marks in a box:
+ * in the border's color where that is clear on the fill, else in the color of the text there.
  */
-function outlineOf(ctx: Context, shared: string, own: string) {
-  const { theme } = ctx;
-  const [line, page] = [theme.rgba(shared), theme.rgba('background')];
-  // `auto` has two palettes and this sees one, so there the rules decide. So they do about a color set for the plugin alone.
-  if (!line || !page || line[3] < 1 || page[3] < 1 || theme.autoDeclarations() || (ctx.config.themeVariables as Record<string, unknown> | undefined)?.[own]) return theme.color(own);
-  const [light, dark] = [luminance(line.slice(0, 3)), luminance(page.slice(0, 3))].sort((a, b) => b - a);
-  return theme.color((light + 0.05) / (dark + 0.05) >= 3 ? shared : own);
+function ringOf({ theme }: Context, border: string): string {
+  const known = isKnown(theme, 'mainBkg');
+  // In a box that shows the page, the ring lies on the page as the border does.
+  if (known && !isSolid(theme, 'mainBkg') && (theme.autoDeclarations() || !isKnown(theme, border))) return border;
+  if (theme.autoDeclarations()) return border === 'stepBorder' || theme.authorColor?.(border) || theme.authorColor?.('mainBkg') ? 'stepRing' : border;
+  if (!known || !isKnown(theme, border)) return theme.cssVariables ? 'stepRing' : border;
+  const fill = over(theme.rgba('mainBkg') ?? [255, 255, 255, 0], pageOf(theme));
+  // `stepBorder` itself is a live rule, whose color in the page can differ from the one measured here.
+  return [border === 'stepBorder' && isSolid(theme, 'mainBkg') ? 'stepRing' : border, 'nodeTextColor'].find(name => isClear(theme.rgba(name), fill)) ?? (luminance(fill) > 0.179 ? 'stepRingBlack' : 'stepRingWhite');
 }
 
 // ── Render ────────────────────────────────────────────────────────────────────
 
 /** The same theme variables that Mermaid's own flowcharts use, so BPMN looks native. Faint outlines are the exception. */
-const inksOf = (ctx: Context, { theme } = ctx) => ({
-  none: 'none' as const, node: theme.color('mainBkg'), border: outlineOf(ctx, 'nodeBorder', 'stepBorder'), accent: outlineOf(ctx, 'nodeBorder', 'stepBorder'),
-  ink: theme.color('nodeTextColor'), line: theme.color('lineColor'), text: theme.color('textColor'),
-  frame: outlineOf(ctx, 'clusterBorder', 'poolBorder'), header: theme.color('clusterBkg'), chip: theme.color('edgeLabelBackground'),
-}) satisfies Record<Ink, unknown>;
+function inksOf(ctx: Context) {
+  const { theme } = ctx;
+  const border = outlineOf(ctx, 'nodeBorder', 'primaryBorderColor', 'stepBorder');
+  const frame = outlineOf(ctx, 'clusterBorder', 'tertiaryBorderColor', 'poolBorder');
+  return {
+    none: 'none' as const, node: theme.color('mainBkg'), border: theme.color(border), accent: theme.color(border), ring: theme.color(ringOf(ctx, border)),
+    ink: theme.color('nodeTextColor'), line: theme.color('lineColor'), text: theme.color('textColor'),
+    frame: theme.color(frame), header: theme.color('clusterBkg'), chip: theme.color('edgeLabelBackground'),
+  } satisfies Record<Ink | 'ring', unknown>;
+}
 
 const ROLES: Readonly<Record<SceneItem['kind'], 'node' | 'group' | 'edge'>> = {
   title: 'node', pool: 'group', lane: 'group', group: 'group', flow: 'edge', node: 'node', link: 'node',
@@ -228,7 +302,7 @@ function draw(w: Writer, prim: Prim, inks: ReturnType<typeof inksOf>, k: number,
   const attributes: Attributes = {
     class: prim.cls,
     fill: inks[paint.fill ?? 'none'],
-    stroke: paint.stroke ? inks[paint.stroke] : undefined,
+    stroke: paint.stroke ? inks[/^bpmn-event-(waiting-)?inner$/.test(prim.cls) ? 'ring' : paint.stroke] : undefined,
     'stroke-width': paint.width ? paint.width * k : undefined,
     'stroke-dasharray': paint.dash?.split(' ').map(part => +(Number(part) * k).toFixed(2)).join(',') as Attributes['stroke-dasharray'],
     'stroke-linecap': paint.round ? 'round' : undefined,
