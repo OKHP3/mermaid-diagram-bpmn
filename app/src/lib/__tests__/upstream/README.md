@@ -61,4 +61,5 @@ Over seeds 0 to 2,999, 7 drawings of this project also have two edges on one lin
 - The models leave out link, cancel and compensation events, and the contents of sub-processes.
 - Labels are not checked. The checks this project uses for itself, in
   [`../support/layout-checks.ts`](../support/layout-checks.ts), do that for its own layout.
+- Sampled curves closer than 3 pixels may count as one line, and small curves rounded to whole pixels may be missed.
 - The text is always `LR`. The checks do not depend on the direction.
