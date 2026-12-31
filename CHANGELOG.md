@@ -14,6 +14,9 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **A check that opens every public download.** After each deployment it fetches the skills, templates, worksheets and
   plugin files from the site and compares them with the build. After each npm publication it fetches the package and the
   CDN files. A download that is missing from the build stops the deployment.
+- **A swapped yes and no is caught.** The validation suite follows each answer of a decision in the process record
+  through the diagram. An answer that leads where another one should fails V9 and names the line. A set that passed
+  before can fail now. Whatever can't be compared is listed with the reason. `compare-answers.mjs` runs the check alone.
 
 ### Fixed
 
