@@ -17,6 +17,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ### Fixed
 
+- **Comparing two versions of a process works when each has its own author.** Step IDs that both records start at
+  `act-001` no longer make every step a suspected rename, and "Not recorded" in both records is an open question instead of
+  a shared fact. A review file can also pair roles, controls, exceptions, decisions and measures. Each row now says which
+  parts agree, which differ and which one source leaves out.
 - **The repair script leaves front matter and `%%{init}%%` blocks alone.** A line there such as `Wait... for review` was
   rewritten as a flow. It now changes only lines that it reports as a problem, which also covers `accDescr { }`.
 - **Pool and lane outlines are easy to see in every Mermaid theme.** They took `clusterBorder`, which many themes keep
