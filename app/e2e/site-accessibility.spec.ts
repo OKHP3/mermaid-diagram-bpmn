@@ -62,3 +62,23 @@ test('no page scrolls sideways on a phone', async ({ page }) => {
   }
   expect(wide).toEqual([]);
 });
+
+test('the header fits on one line from the narrowest phone to a tablet', async ({ page }) => {
+  await page.goto('playground');
+  await page.locator('.forge-brand-title').waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  for (const width of [320, 375, 768, 900, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const boxes = await page.locator('.forge-header').evaluate(header => {
+      const shown = [...header.querySelectorAll<HTMLElement>('.forge-brand-title, .forge-nav-link, .forge-icon-btn')]
+        .filter(element => element.offsetWidth > 0)
+        .map(element => element.getBoundingClientRect());
+      return shown.map(({ left, right, height }) => ({ left, right, height }));
+    });
+    for (let i = 1; i < boxes.length; i++) {
+      expect(boxes[i].left, `item ${i} starts after the one before it at ${width} px`).toBeGreaterThanOrEqual(boxes[i - 1].right);
+      expect(boxes[i].height, `item ${i} is one line high at ${width} px`).toBeLessThan(40);
+    }
+    expect(boxes.at(-1)!.right, `the last button is inside ${width} px`).toBeLessThanOrEqual(width - 8);
+  }
+});

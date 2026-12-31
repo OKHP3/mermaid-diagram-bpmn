@@ -143,6 +143,25 @@ and text on a rust button is navy (`--primary-foreground`), because white on rus
 | Muted text           | `rgba(229, 231, 235, 0.7)` |
 | Border               | `rgba(255, 255, 255, 0.07)`|
 | Active accent        | `#c46a2c` (forge rust)     |
+| App name             | Alfa Slab One, 17 px, `--forge-header-title` (`#e8dcc8`) |
+| Icon buttons         | 28 px square, 14 px icon, 6 px radius, 1 px border in `rgba(255, 255, 255, 0.15)` |
+
+The app name is smaller where it would crowd the header: 14 px below 360 px, and 15 px from 768 to 899 px.
+
+### Footer Surface
+
+| Role                 | Value                      |
+|----------------------|----------------------------|
+| Background           | `--forge-footer-bg` (`#0f1a17`), darker than the header |
+| Text                 | `--forge-footer-fg`, DM Sans, 11 px |
+| Border               | `--forge-footer-border`    |
+| OverKill Hill P³ link | `--okh-forge-amber`       |
+| Replit link          | `#ff3c00`, 5.0:1 on the footer |
+| Mermaid.ai link      | `#ff3670`, 5.1:1 on the footer |
+
+### Blueprint Grid
+
+Lines of 1 px every `--forge-grid-size` (28 px), in `--forge-grid-light` or `--forge-grid-dark`.
 
 ### Radius
 

@@ -114,9 +114,11 @@
   }
 
   .forge-footer {
-    @apply border-t;
-    background: var(--okh-header-bg);
-    border-color: var(--okh-header-border);
+    background: var(--forge-footer-bg);
+    border-top: 1px solid var(--forge-footer-border);
+    color: var(--forge-footer-fg);
+    font-size: 11px;
+    line-height: 1.4;
   }
 
   /* ---- Rust as text --------------------------------------------- */
@@ -139,6 +141,11 @@
     background: var(--okh-header-hover);
     color: var(--okh-header-text);
   }
+  /* Between a phone and a laptop the links share one line with the title and the buttons. */
+  @media (min-width: 768px) and (max-width: 899px) {
+    .forge-header .forge-nav-link { padding-inline: 5px; font-size: 13px; white-space: nowrap; }
+    .forge-header .forge-brand-title { font-size: 15px; }
+  }
   .forge-nav-link--active {
     color: var(--okh-header-text);
     background: var(--okh-header-hover);
@@ -159,11 +166,15 @@
   /* ---- Header icon buttons (GitHub, theme toggle, menu) --------- */
 
   .forge-icon-btn {
+    padding: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: 6px;
     color: var(--okh-header-muted);
-    transition: background-color 150ms, color 150ms;
+    transition: background-color 150ms, border-color 150ms, color 150ms;
   }
   .forge-icon-btn:hover {
-    background: var(--okh-header-hover);
+    border-color: rgba(255, 255, 255, 0.3);
+    background: rgba(255, 255, 255, 0.08);
     color: var(--okh-header-text);
   }
 
@@ -204,7 +215,15 @@
   /* ---- Header brand title & badge ------------------------------ */
 
   .forge-brand-title {
-    color: var(--okh-header-text);
+    font-family: var(--app-font-display);
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--forge-header-title);
+  }
+  /* On the narrowest phones the full size would push the menu button off the screen. */
+  @media (max-width: 359px) {
+    .forge-brand-title { font-size: 14px; }
   }
 
   .forge-brand-badge {
@@ -223,35 +242,28 @@
   /* ---- Footer identity slug ------------------------------------- */
 
   .forge-footer-slug {
-    color: var(--okh-header-muted);
+    color: var(--forge-footer-fg);
   }
 
-  .forge-footer-slug code {
-    color: var(--okh-header-text);
-  }
+  /* ---- Footer brand links: each brand's own color, 5:1 or more on the footer.
+          The same three rules are in Mermaid Theme Builder. -------- */
 
-  /* ---- Footer Replit brand link (Replit orange, lightened to 5:1) */
+  .forge-footer-brand {
+    color: var(--okh-forge-amber);
+    font-weight: 600;
+  }
 
   .forge-footer-replit {
-    color: #ff8a3d;
-    font-weight: 500;
-    transition: opacity 150ms;
+    color: #ff3c00;
   }
-
-  .forge-footer-replit:hover {
-    opacity: 0.8;
-  }
-
-  /* ---- Footer Mermaid brand link (Mermaid pink, lightened to 5:1)  */
 
   .forge-footer-mermaid {
-    color: #ff7ba1;
-    font-weight: 500;
-    transition: opacity 150ms;
+    color: #ff3670;
   }
 
-  .forge-footer-mermaid:hover {
-    opacity: 0.8;
+  :is(.forge-footer-brand, .forge-footer-replit, .forge-footer-mermaid):hover {
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
 
   /* ---- Active-route underline indicator ------------------------- */
@@ -293,14 +305,14 @@
 
   .forge-grid {
     background-image:
-      linear-gradient(hsla(30, 30%, 38%, 0.055) 1px, transparent 1px),
-      linear-gradient(90deg, hsla(30, 30%, 38%, 0.055) 1px, transparent 1px);
+      linear-gradient(var(--forge-grid-light) 1px, transparent 1px),
+      linear-gradient(90deg, var(--forge-grid-light) 1px, transparent 1px);
     background-size: var(--forge-grid-size) var(--forge-grid-size);
   }
   .dark .forge-grid {
     background-image:
-      linear-gradient(hsla(90, 30%, 60%, 0.065) 1px, transparent 1px),
-      linear-gradient(90deg, hsla(90, 30%, 60%, 0.065) 1px, transparent 1px);
+      linear-gradient(var(--forge-grid-dark) 1px, transparent 1px),
+      linear-gradient(90deg, var(--forge-grid-dark) 1px, transparent 1px);
     background-size: var(--forge-grid-size) var(--forge-grid-size);
   }
 

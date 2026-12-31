@@ -240,7 +240,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
               className="w-7 h-7 rounded-md object-cover ring-1 ring-white/10"
             />
             <div className="flex flex-col leading-tight gap-px">
-              <span className="font-semibold text-sm forge-brand-title">
+              <span className="forge-brand-title">
                 BPMN for Mermaid
               </span>
               <code className="text-[10px] font-mono forge-brand-badge self-start px-1 py-px rounded">
@@ -292,40 +292,40 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </nav>
 
           {/* Right side controls */}
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1 lg:gap-3">
             {/* GitHub link */}
             <a
               href={GITHUB_REPO}
               target="_blank"
               rel="noopener noreferrer"
-              className="forge-icon-btn p-2 rounded"
+              className="forge-icon-btn"
               aria-label="GitHub repository"
               data-testid="link-github-header"
             >
-              <CodeXml size={15} />
+              <CodeXml size={14} />
             </a>
 
             {/* Theme toggle */}
             <button
               onClick={() => setDark(d => !d)}
-              className="forge-icon-btn p-2 rounded"
+              className="forge-icon-btn"
               aria-label="Toggle dark mode"
               data-testid="button-toggle-theme"
             >
-              {dark ? <Sun size={15} /> : <Moon size={15} />}
+              {dark ? <Sun size={14} /> : <Moon size={14} />}
             </button>
 
             {/* Mobile menu toggle */}
             <button
               ref={mobileMenuToggleRef}
-              className="md:hidden forge-icon-btn p-2 rounded"
+              className="md:hidden forge-icon-btn"
               onClick={() => setMenuOpen(o => !o)}
               aria-label="Toggle menu"
               aria-expanded={menuOpen}
               aria-controls="mobile-nav"
               data-testid="button-toggle-menu"
             >
-              {menuOpen ? <X size={17} aria-hidden="true" /> : <Menu size={17} aria-hidden="true" />}
+              {menuOpen ? <X size={14} aria-hidden="true" /> : <Menu size={14} aria-hidden="true" />}
             </button>
           </div>
         </div>
@@ -413,30 +413,30 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       {/* Forge footer */}
       <footer className="forge-footer py-3 px-4">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
+        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
 
           {/* Left — copyright */}
           <span className="forge-footer-slug">
-            © {new Date().getFullYear()} OverKill Hill P³™. All rights reserved.
+            © {new Date().getFullYear()}{" "}
+            <a
+              href="https://overkillhill.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="forge-footer-brand"
+              data-testid="link-overkill-hill"
+            >
+              OverKill Hill P³™
+            </a>
+            . All rights reserved.
           </span>
 
           {/* Centre — disclaimer */}
           <span className="forge-footer-slug text-center">
-            Not affiliated with Mermaid, Mermaid Chart, or{" "}
-            <a
-              href="https://mermaidchart.cello.so/UhVlNtC2MlS"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="forge-footer-mermaid"
-              data-testid="link-mermaid-ai"
-            >
-              Mermaid.ai
-            </a>
+            Not affiliated with Mermaid, Mermaid Chart, or Mermaid.ai
           </span>
 
-          {/* Right — built-with + privacy */}
-          <span className="forge-footer-slug flex items-center gap-3">
-            Built with{" "}
+          {/* Right — the same two links as Mermaid Theme Builder, then privacy */}
+          <span className="forge-footer-slug flex items-center gap-2">
             <a
               href="https://replit.com/refer/overkillhillp3/"
               target="_blank"
@@ -445,6 +445,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
               data-testid="link-built-with-replit"
             >
               Replit
+            </a>
+            <span aria-hidden="true">·</span>
+            <a
+              href="https://mermaidchart.cello.so/UhVlNtC2MlS"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="forge-footer-mermaid"
+              data-testid="link-mermaid-ai"
+            >
+              Mermaid.ai
             </a>
             <span aria-hidden="true">·</span>
             <Link
