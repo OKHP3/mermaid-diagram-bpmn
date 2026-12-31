@@ -172,6 +172,9 @@ jobs:
       - name: Test the score of the syntax proposed for Mermaid
         run: pnpm run score:proposed-syntax:test
 
+      - name: Test the count of public skills
+        run: pnpm run count:public-skills:test
+
       - name: Test Roadmap response classification
         run: pnpm run check:roadmap-live-evidence:test
 
