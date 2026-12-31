@@ -392,3 +392,31 @@ test('a section that is not a list of maps is refused, never left out without a 
   assert.ok(make({ controls_and_compliance: {}, kpis: null, exception_paths: 'none', open_questions: ['Who signs?', null] }).valid);
   assert.doesNotMatch(make({ open_questions: ['Who signs?', null] }).skill, /^- $/m);
 });
+
+test('whoever decides, or handles an exception at the step of somebody else, is listed with it', () => {
+  const { skill } = make({
+    decision_points: [{ ...record().decision_points[0], owner_role_id: 'boss' }],
+    exception_paths: [{ id: 'e1', trigger: 'No receipt', handling: 'Ask', activity_id: 'a', owner_role_id: 'lead' }, { id: 'e2', trigger: 'Damaged', handling: 'Replace it', activity_id: 'c', owner_role_id: 'clerk' }],
+  });
+  assert.match(skill, /- \*\*Clerk:\*\* steps 1, 3\n- \*\*Team lead:\*\* step 2; exception `e1`\n- \*\*boss:\*\* decision `d`\n/);
+  assert.match(header(skill).description, /For: Clerk, Team lead, boss\./);
+});
+
+test('a second responsible role is shown, and two decisions on one step are both answered', () => {
+  const { skill, warnings } = make({
+    roles_and_raci: { ...record().roles_and_raci, raci_matrix: [{ activity_id: 'c', responsible: ['clerk', 'lead'], accountable: 'clerk', consulted: 'lead; clerk' }] },
+    decision_points: [...record().decision_points, { id: 'd2', activity_id: 'b', description: 'In stock?', outcomes: [{ label: 'yes', next_activity: 'c' }, { label: 'no', next_activity: 'end' }] }],
+  });
+  assert.match(skill, /- \*\*Also responsible:\*\* Team lead\n- \*\*Consult:\*\* Team lead, Clerk\n/);
+  assert.match(skill, /- \*\*2 decisions:\*\* The record doesn't say which one comes first\. Get an answer to each before you go on\.[^]*`d`[^]*`d2`/);
+  assert.ok(warnings.some((w) => w.startsWith('Step "b" has 2 decisions')));
+  assert.doesNotMatch(make().skill, /Also responsible|decisions:\*\*/);
+});
+
+test('a note stays on a step that has smaller steps, and an exception without a way on is asked about', () => {
+  const [a, b, c] = record().activity_sequence.activities;
+  const noted = (note) => make({ decision_points: [], activity_sequence: { activities: [{ ...a, note }, { ...b, part_of: 'a' }, c] } }).skill;
+  assert.match(noted('Never call the vendor'), /\*\*Note:\*\* Never call the vendor\./);
+  assert.doesNotMatch(noted('Sub-process; its steps are listed with part_of set to this id.'), /\*\*Note:\*\*/);
+  assert.match(make().skill, /or an exception doesn't say whether the work goes on, stop and ask/);
+});
