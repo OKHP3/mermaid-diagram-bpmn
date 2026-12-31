@@ -34,13 +34,11 @@ export function repairBpmnBeta(source) {
     repairs.push(`${rule}: line ${i + 1}: ${what}`);
   };
 
-  let inDescription = false; // accDescr { } holds the author's own sentences
+  // Front matter, directives and accDescr { } hold the author's own text. The reader
+  // reports nothing inside them, so only a line it reports is ever changed.
+  const reported = new Set(readBpmnBeta(lines.join('\n')).issues.map((issue) => issue.line - 1));
   lines.forEach((line, i) => {
-    const described = inDescription || /^\s*accDescr\s*\{/.test(line);
-    if (described) {
-      inDescription = !line.includes('}');
-      return;
-    }
+    if (!reported.has(i)) return;
     edit(i, line.replace(/^(\s*)#\s*(pns:\S+)\s*$/, '$1%% $2'), 'R3', 'wrote the trace line as a %% comment');
     edit(i, lines[i].replace(/^(\s*)event:(message|timer)\b/, '$1intermediate:$2'), 'R5', 'wrote event:... as intermediate:...');
     // Only between two ids at the start of a line, so label text is never touched.
