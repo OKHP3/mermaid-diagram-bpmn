@@ -231,8 +231,9 @@ mermaid.initialize({ 'process-map': { rankSpacing: 60 } });
 Colors come from the Mermaid theme, from the same variables as flowcharts. Every built-in theme works,
 `theme: 'auto'` and the hand-drawn look included.
 
-Pool and lane outlines are made darker, or lighter on a dark page, where the theme keeps them faint. To choose their
-color, set `clusterBorder` in `themeVariables`, or `poolBorder` for pools and lanes alone.
+Outlines are made darker, or lighter on a dark page, where the theme keeps them faint. To choose their color, set
+`clusterBorder` (pools and lanes) or `nodeBorder` (steps) in `themeVariables`. `poolBorder` and `stepBorder` do the same
+for process maps alone.
 
 ## The language
 
