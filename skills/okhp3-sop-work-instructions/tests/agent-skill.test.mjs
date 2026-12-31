@@ -153,7 +153,7 @@ test('a waiver is shown with its check, and steps inside a step are tied to it',
     controls_and_compliance: [{ id: 'k1', description: 'Two people sign', activities_covered: ['b'], waiver: 'Single operator site' }, { id: 'k2', description: 'Keep a log', activities_covered: ['b'], waiver: 'none' }],
     activity_sequence: { activities: record().activity_sequence.activities.map((a) => (a.id === 'b' ? { ...a, part_of: 'a' } : a)) },
   });
-  assert.match(skill, /Two people sign\. A waiver is recorded: Single operator site\. Ask whether it covers this case\./);
+  assert.match(skill, /Two people sign\. A waiver is recorded: Single operator site\. Ask .+ whether it covers this case\./);
   assert.match(skill, /Keep a log\.\n/);
   assert.match(skill, /Made up of:\*\* step 1\.1\. This is done when those that apply are\./);
   assert.match(skill, /9\. Step 2\.1 is inside step 2/);
