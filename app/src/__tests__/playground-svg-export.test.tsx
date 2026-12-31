@@ -229,7 +229,7 @@ describe("Playground — SVG export download", () => {
     expect(capturedDownloadAttr!.endsWith(".svg")).toBe(true);
   });
 
-  it("carries the colors that the diagram brings along, and the site's palette for the rest", async () => {
+  it("carries the colors that the diagram brings along, and its theme's colors for the rest", async () => {
     render(<Playground />);
     await act(async () => {
       fireEvent.change(screen.getByTestId("textarea-bpmn-source"), {
@@ -238,9 +238,9 @@ describe("Playground — SVG export download", () => {
     });
     fireEvent.click(screen.getByTestId("button-export-svg"));
     const text = await capturedBlob!.text();
-    expect(text).toContain(".bpmn-task { fill: #ffcc00; stroke: #0f172a");
+    expect(text).toContain(".bpmn-task { fill: #ffcc00; stroke: #333333");
     expect(text).not.toContain("var(--card)");
-    expect(text).toMatch(/<rect[^>]* fill="#ffffff"/);
+    expect(text).toMatch(/<rect[^>]* fill="#f4f4f4"/);
   });
 
   it("download filename is derived from the active example name", () => {
