@@ -110,7 +110,7 @@ export function namedPackages(text) {
 
 /** The versions of the plugin that text says are on npm, such as "0.4.0 is on npm", but not "0.5.0 is not on npm". */
 export function versionsSaidToBeOnNpm(text) {
-  const claim = /(?<![\w.@-])v?(\d+\.\d+\.\d+)(?![\w-])((?:(?!\d+\.\d+\.\d+)[\s\S]){0,40}?)\b(?:on|from) npm\b/g;
+  const claim = /(?<![\w.@-])v?(\d+\.\d+\.\d+)(?![\w-])((?:(?!\d+\.\d+\.\d+)[\s\S]){0,40}?)\b(?:on|from)\s+npm\b/g;
   return [...text.matchAll(claim)]
     .filter(([, , between]) => !/\b(not|until|before|once|after|when)\b/i.test(between))
     .map(([, version]) => ({ name: PACKAGE_NAME, version }));

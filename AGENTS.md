@@ -296,11 +296,6 @@ errors, unresolved redirects, and network failures remain `UNVERIFIED` with
 exit code 2; definitive HTTP 404/410 responses remain `UNAVAILABLE` with exit
 code 1. A live probe is separate from these mocked regression tests.
 
-CI also runs `check:public-downloads --only npm`. It fails when an install command, package link
-or CDN address on a public page needs a version that npm does not have, or when any document
-outside `archive/` says such a version "is on npm". Only
-`lib/bpmn-plugin/README.md` may name the next version early, because it ships inside the package.
-
 `check:public-downloads` opens every file the site, the install commands and npm offer
 (PRD-06). Its list comes from the skill registry and the linked pages. A new file in
 `app/public/` outside `skills/` and `context/` must be added to `OTHER_SITE_FILES` in the
@@ -312,6 +307,11 @@ external-agent execution against a session result. It never invokes providers
 or agents. Require an explicit absolute artifact output and preserve existing
 files. Use observed fetch time, not conversion time. The UI and saved-session
 reader share `app/src/lib/session-bridge.ts` validation with this helper.
+
+CI also runs `check:public-downloads --only npm`. It fails when an install command, package link
+or CDN address on a public page needs a version that npm does not have, or when any document
+outside `archive/` says such a version "is on npm". Only
+`lib/bpmn-plugin/README.md` may name the next version early, because it ships inside the package.
 
 The optional delegation program is documented in `docs/delegation/README.md`.
 Its controller and regression checks use Node built-ins. Runtime registries,
