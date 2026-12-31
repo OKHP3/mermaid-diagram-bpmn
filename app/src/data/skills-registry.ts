@@ -319,7 +319,7 @@ export const SKILLS: Skill[] = [
     standardsRefs: ["ISO 9001:2015 §7.5.1–§7.5.3", "BPM CBOK v4.0 KA 4 (Process Design)"],
     tags: ["sop", "work-instructions", "documented-information", "iso9001", "procedure", "traceability", "operational"],
     compatibleWith: COMPATIBLE_PLATFORMS,
-    skillMdPreview: previewFrontmatter("okhp3-sop-work-instructions", "SOP & Work Instruction Generation", "core", "Operational", "sop.md, work-instructions.md, process-story.md", "pns.yaml, organization-profile.md, regional-context.md, role-dictionary.md", ["okhp3-process-narrative-authoring"]),
+    skillMdPreview: previewFrontmatter("okhp3-sop-work-instructions", "SOP & Work Instruction Generation", "core", "Operational", "sop.md, work-instructions.md, process-story.md, agent skill folder", "pns.yaml, organization-profile.md, regional-context.md, role-dictionary.md", ["okhp3-process-narrative-authoring"]),
   },
   {
     id: "okhp3-raci-governance-matrix",
