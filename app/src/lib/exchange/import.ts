@@ -441,6 +441,12 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
   const drawing = shapes.size > 0;
   const shapeOf = (el: XmlElement) => shapes.get(el.attrs.get('id') ?? '');
   const hasEdge = (el: XmlElement) => edges.has(el.attrs.get('id') ?? '');
+  /** No single drawing can hold a link between two drawings, so a missing line there does not mean that it was hidden. */
+  const spansDrawings = (el: XmlElement) => {
+    const ends = ['sourceRef', 'targetRef'].flatMap(ref => [attr(el, ref), ...kids(el, ref).map(({ text }) => text)]);
+    const planes = ends.flatMap(ref => shapes.get(find(ref)?.attrs.get('id') ?? '')?.plane ?? []);
+    return new Set(planes).size > 1;
+  };
 
   // ── Reading a process ───────────────────────────────────────────────────────
 
@@ -790,7 +796,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
         });
       } else if (item.name === 'association') {
         use(item);
-        if (drawing && !hasEdge(item)) {
+        if (drawing && !hasEdge(item) && !spansDrawings(item)) {
           lose('link-not-drawn', 'left-out', 'links between elements that the original does not draw', item);
           continue;
         }
@@ -1103,7 +1109,12 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     const id = value?.attrs.get('id');
     let members = shape
       ? allNodes.filter(
-          node => node.shape && node.shape.plane === shape.plane && mostly(shape.bounds, node.shape.bounds),
+          // A step as large as the group is the sub-process around it, not something in it.
+          node =>
+            node.shape &&
+            node.shape.plane === shape.plane &&
+            mostly(shape.bounds, node.shape.bounds) &&
+            area(node.shape.bounds) < area(shape.bounds),
         )
       : id === undefined
         ? []

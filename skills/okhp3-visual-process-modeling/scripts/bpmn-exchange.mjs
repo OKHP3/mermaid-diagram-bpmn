@@ -8,12 +8,12 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: f28eaf636a482b1c925eb6b34c99c2c7ef076bdb3f49d4bd798cf5eb6317c2f6
- * code:    b5826b237659ac3d223e610e21c932b448c765cca3212adfcdc9974348b2b531
+ * sources: d724eb2828d0f724ae7ea45c4b3e27bddd3c7dd040cbd9416c7fad2dde8b8dd1
+ * code:    9dc0357d10ea39738c9555c79a6fbb2976d4f6622fd32e8e64c3b086adee81c1
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
-// src/lib/bpmn-db.ts
+// app/src/lib/bpmn-db.ts
 /** A task, a sub-process or a call: what repeats, and what a boundary event sits on. */
 var isActivity = ({ kind }) => kind === "task" || kind === "subprocess" || kind === "call";
 /** An event, an activity or a gateway: what a flow runs through, and what can have a link. */
@@ -135,7 +135,7 @@ var BpmnDb = class {
 		this._diagramId = void 0;
 	}
 };
-// src/lib/bpmn-fold.ts
+// app/src/lib/bpmn-fold.ts
 /**
 * bpmn-fold.ts
 *
@@ -254,7 +254,7 @@ function fold(db, { depth, focus, views: heeded = true, reader } = {}) {
 	}
 	return out;
 }
-// src/lib/bpmn-router.ts
+// app/src/lib/bpmn-router.ts
 var DIRECTIONS = [
 	"E",
 	"W",
@@ -749,7 +749,7 @@ var TASK_WIDTHS = [
 ];
 /** Line height as a multiple of the font size. */
 var LINE_HEIGHT = 1.25;
-// src/lib/bpmn-text.ts
+// app/src/lib/bpmn-text.ts
 /** Advance widths for ASCII 32 to 126, in thousandths of an em. */
 var ADVANCE = "278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 500 278 556 500 722 500 500 500 334 260 334 584".split(" ").map(Number);
 /** Slack for fonts a little wider than the table, such as the workbench's DM Sans. */
@@ -838,7 +838,7 @@ function wrapText(text, limit, size, measure, bold = false) {
 		width: widest(best)
 	};
 }
-// src/lib/bpmn-layout.ts
+// app/src/lib/bpmn-layout.ts
 /**
 * bpmn-layout.ts
 *
@@ -2970,14 +2970,14 @@ function placeFlowLabels(layout, depth, labels, links, style) {
 		});
 	}
 }
-// src/lib/bpmn-detector.ts
+// app/src/lib/bpmn-detector.ts
 /** The diagram id that 'mermaid.detectType()' returns, and the first word of a diagram. */
 var DETECTOR_KEY = "process-map";
 /** The header statement: either word, a direction, a comment. Group 1 is the word, group 2 the direction. */
 var HEADER = /^(process-map|bpmn-beta)(?:\s+(LR|RL|TB|TD|BT))?\s*(?:%%.*)?$/s;
 /** A line that starts with either word, anywhere in a text. */
 var HEADER_LINE = /^[ \t]*(?:process-map|bpmn-beta)(?![\w-])/m;
-// src/lib/bpmn-links.ts
+// app/src/lib/bpmn-links.ts
 var LINK_TARGETS = [
 	"_self",
 	"_blank",
@@ -3038,7 +3038,7 @@ function safeHref(written, schemes = LINK_SCHEMES) {
 		form = next;
 	}
 }
-// src/lib/bpmn-parser.ts
+// app/src/lib/bpmn-parser.ts
 /**
 * bpmn-parser.ts
 *
@@ -4380,7 +4380,7 @@ function taskType(word) {
 	const name = TASK_ALIASES[word.toLowerCase()] ?? word;
 	return TASK_TYPES.includes(name) ? name : void 0;
 }
-// src/lib/bpmn-validate.ts
+// app/src/lib/bpmn-validate.ts
 /** Codes that are advice on style. The diagram is correct BPMN without following them. */
 var STYLE_ADVICE = /* @__PURE__ */ new Set(["ORPHAN_NODE", "UNBALANCED_GATEWAY"]);
 /** The flow kinds that form the primary process sequence. Message flows cross
@@ -4704,7 +4704,7 @@ function validate(db) {
 	} catch {}
 	return errors;
 }
-// src/lib/exchange/xml.ts
+// app/src/lib/exchange/xml.ts
 var XmlError = class extends Error {
 	line;
 	constructor(message, line) {
@@ -4942,7 +4942,7 @@ function escapeXml(text) {
 	}
 	return out;
 }
-// src/lib/exchange/export.ts
+// app/src/lib/exchange/export.ts
 /**
 * export.ts
 *
@@ -5466,6 +5466,8 @@ function exportBpmn(source, options = {}) {
 				...open,
 				...mark
 			}, label));
+			const around = ({ x, y, width, height }) => placed.x >= x && placed.x <= x + width && placed.y >= y && placed.y <= y + height;
+			if (!isFlowNode(node) && (node.laneId === void 0 && layout.lanes.some((lane) => lane.parentId === node.parentId && around(lane)) || node.poolId === void 0 && node.parentId === void 0 && layout.pools.some(around))) note("drawn-in-lane", "Notes and data written outside a lane or pool are drawn in the one they are connected to. A tool can read them as part of it.", node.id);
 			if (node.expanded) items.push(...laneShapes(node.id));
 		}
 		for (const group of layout.groups) items.push(shape(groupRef(group.id), bounds(group.x, group.y, group.width, group.height)));
@@ -5527,7 +5529,7 @@ function exportBpmn(source, options = {}) {
 		}
 	};
 }
-// src/lib/bpmn-analyze.ts
+// app/src/lib/bpmn-analyze.ts
 /**
 * bpmn-analyze.ts
 *
@@ -5608,7 +5610,7 @@ function analyze(source, bodyStart) {
 		}
 	};
 }
-// src/lib/exchange/import.ts
+// app/src/lib/exchange/import.ts
 /**
 * import.ts
 *
@@ -5909,6 +5911,11 @@ function importBpmn(source, options = {}) {
 	const drawing = shapes.size > 0;
 	const shapeOf = (el) => shapes.get(el.attrs.get("id") ?? "");
 	const hasEdge = (el) => edges.has(el.attrs.get("id") ?? "");
+	/** No single drawing can hold a link between two drawings, so a missing line there does not mean that it was hidden. */
+	const spansDrawings = (el) => {
+		const planes = ["sourceRef", "targetRef"].flatMap((ref) => [attr(el, ref), ...kids(el, ref).map(({ text }) => text)]).flatMap((ref) => shapes.get(find(ref)?.attrs.get("id") ?? "")?.plane ?? []);
+		return new Set(planes).size > 1;
+	};
 	const nodes = /* @__PURE__ */ new Map();
 	const allNodes = [];
 	const remember = (node) => {
@@ -6199,7 +6206,7 @@ function importBpmn(source, options = {}) {
 				});
 			} else if (item.name === "association") {
 				use(item);
-				if (drawing && !hasEdge(item)) {
+				if (drawing && !hasEdge(item) && !spansDrawings(item)) {
 					lose("link-not-drawn", "left-out", "links between elements that the original does not draw", item);
 					continue;
 				}
@@ -6419,7 +6426,7 @@ function importBpmn(source, options = {}) {
 		}
 		const label = (value?.attrs.get("value") ?? "").trim() || nameOf(el);
 		const id = value?.attrs.get("id");
-		let members = shape ? allNodes.filter((node) => node.shape && node.shape.plane === shape.plane && mostly(shape.bounds, node.shape.bounds)) : id === void 0 ? [] : allNodes.filter((node) => kids(node.el, "categoryValueRef").some((ref) => find(ref.text)?.attrs.get("id") === id));
+		let members = shape ? allNodes.filter((node) => node.shape && node.shape.plane === shape.plane && mostly(shape.bounds, node.shape.bounds) && area(node.shape.bounds) < area(shape.bounds)) : id === void 0 ? [] : allNodes.filter((node) => kids(node.el, "categoryValueRef").some((ref) => find(ref.text)?.attrs.get("id") === id));
 		const chosen = new Set(members);
 		const within = (node) => {
 			for (let at = node.parent; at; at = at.parent) if (chosen.has(at)) return true;
@@ -6715,7 +6722,7 @@ function importBpmn(source, options = {}) {
 		}
 	};
 }
-// src/lib/exchange/markdown.ts
+// app/src/lib/exchange/markdown.ts
 /** The process diagrams in a Markdown text: fenced with ''' or ~~~, or Azure DevOps' '::: mermaid'. */
 function findDiagrams(markdown) {
 	const lines = markdown.replace(/^\ufeff/, "").split(/\r\n?|\n/);
@@ -6738,7 +6745,7 @@ function findDiagrams(markdown) {
 	}
 	return found;
 }
-// src/lib/exchange/cli.ts
+// app/src/lib/exchange/cli.ts
 /**
 * bpmn-exchange.mjs
 *

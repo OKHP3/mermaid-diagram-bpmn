@@ -19,6 +19,7 @@ import { importBpmn, quote } from '../exchange/import';
 import { findDiagrams } from '../exchange/markdown';
 import { decodeXml, parseXml } from '../exchange/xml';
 import type { XmlElement } from '../exchange/xml';
+import { randomDiagram, randomLevels } from './support/random-diagram';
 // @ts-expect-error plain JavaScript shipped inside a portable skill
 import { validateBpmnBeta } from '../../../../skills/okhp3-visual-process-modeling/scripts/validate-bpmn-beta.mjs';
 
@@ -226,6 +227,40 @@ describe('a file for another BPMN tool', () => {
     const { xml, report } = exportBpmn('process-map\nxor g "Which?"\ntask a "A"\ntask b "B"\ng ==> a\ng ==> b\n');
     expect(report.notes.find(({ code }) => code === 'second-default')?.ids).toHaveLength(1);
     expect(everyTag(parseXml(xml)).filter(({ attrs }) => attrs.has('default'))).toHaveLength(1);
+  });
+
+  it('keeps a group in a sub-process apart from the sub-process around it', () => {
+    const text = 'process-map\nsubprocess a "A" {\n  group g "G" {\n    task b "B"\n    task c "C"\n    b --> c\n  }\n}\ntask d "D"\na --> d\n';
+    const { db } = parseSource(importBpmn(exportBpmn(text).xml, { ids: 'keep' }).text);
+    expect(db.getNodes().filter(({ groupId }) => groupId === 'g').map(({ id }) => id)).toEqual(['b', 'c']);
+  });
+
+  it('keeps the link of a note to a step in a folded sub-process', () => {
+    const text = 'process-map\nsubprocess a "A" {\n  task b "B"\n}\nnote n "Applies here"\nn --- b\na@{ view: collapsed }\n';
+    const { text: back, report } = importBpmn(exportBpmn(text).xml, { ids: 'keep' });
+    expect(back).toContain('n --- b');
+    expect(report.losses.map(({ code }) => code)).not.toContain('link-not-drawn');
+  });
+
+  it('loses no step, group or link of random diagrams, and reports what moves into a lane', () => {
+    for (let seed = 0; seed < 60; seed++) for (const make of [randomDiagram, randomLevels]) {
+      const text = make(seed);
+      const { xml, report } = exportBpmn(text);
+      const [before, after] = [text, importBpmn(xml, { ids: 'keep' }).text].map(source => parseSource(source).db);
+      const inside = (db: BpmnDb) => {
+        const groups = new Map(db.getGroups().map(({ id, label }) => [id, label.trim()]));
+        return db.getNodes().map(node => [node.id, node.kind, node.parentId, node.attachedTo, groups.get(node.groupId ?? '')].join(' ')).sort();
+      };
+      const links = (db: BpmnDb) => db.getFlows().map(({ source, target, kind, label }) =>
+        [source, target, /message|association/.test(kind) ? kind : 'sequence', label?.trim()].join(' ')).sort();
+      expect(inside(after), `seed ${seed}`).toEqual(inside(before));
+      expect(links(after), `seed ${seed}`).toEqual(links(before));
+      const place = new Map(after.getNodes().map(node => [node.id, node]));
+      const moved = before.getNodes().filter(({ id, laneId, poolId }) =>
+        (laneId === undefined && place.get(id)!.laneId !== undefined) || (poolId === undefined && place.get(id)!.poolId !== undefined));
+      const reported = report.notes.find(({ code }) => code === 'drawn-in-lane')?.ids ?? [];
+      expect(moved.map(({ id }) => id).filter(id => !reported.includes(id)), `seed ${seed}`).toEqual([]);
+    }
   });
 
   it('writes nothing for a text with an error', () => {

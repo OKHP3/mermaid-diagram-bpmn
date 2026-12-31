@@ -26,6 +26,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **Step borders are easy to see in the themes `base` and `neutral`**, where they had 1.4:1 and 2.9:1. The other built-in
   themes keep their step borders. `nodeBorder` in `themeVariables` is still drawn as written, and the new `stepBorder`
   changes events, activities, gateways and data in process maps alone.
+- **Opening and saving BPMN 2.0 files keeps groups and the links of notes.** A group in a sub-process took in the
+  sub-process and the steps beside it. The link of a note to a step in a folded sub-process was left out.
+- **The export report names notes and data that are drawn in a lane or pool** although the text puts them outside.
+- **The normalize script indents the contents of a `call` block.** The lines after it stood one level too far left.
 
 ### Changed
 

@@ -150,6 +150,12 @@ test('repair leaves front matter and directives that span lines alone', async ()
   }
 });
 
+test('normalize indents what stands in a call', async () => {
+  const { normalizeBpmnBeta } = await import('../scripts/normalize-bpmn-beta.mjs');
+  const source = 'process-map\npool p "P" {\n  start s\n  call c "Pay" {\n    task t "T"\n  }\n  s --> c\n}\n';
+  assert.equal(normalizeBpmnBeta(source.replace(/^ +/gm, '')).normalized, source);
+});
+
 test('validator warns about two default paths, and about a choice closed by a parallel join', async () => {
   const { validateBpmnBeta } = await import('../scripts/validate-bpmn-beta.mjs');
   const check = (split, ...flows) => validateBpmnBeta(['process-map', 'start s', split + ' g "Paid?"', 'task a "A"', 'task b "B"', 'and j "Both"', 'end e "E"', 's --> g', ...flows, 'a --> j', 'b --> j', 'j --> e'].join('\n')).warnings.map((w) => w.ruleId);
