@@ -26,7 +26,7 @@ import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { GITHUB_RAW_BASE, SKILLS, VARIABLE_FILES } from "../app/src/data/skills-registry.ts";
+import { GITHUB_RAW_BASE, SKILLS, SKILLS_ARCHIVE_URL, VARIABLE_FILES } from "../app/src/data/skills-registry.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const read = (file) => readFileSync(join(ROOT, file), "utf8");
@@ -84,6 +84,7 @@ export function linkedFiles() {
   const pages = ["README.md", "lib/bpmn-plugin/README.md", "docs/agent-skills-install.md", "app/public/llms.txt",
     "app/public/browser-cdn-example.html", INSTALL_PAGE, ...walk("docs/guide")];
   return [...new Set([
+    SKILLS_ARCHIVE_URL,
     ...skillFiles().map((file) => `${GITHUB_RAW_BASE}/${file}`),
     ...pages.flatMap((page) => writtenLinks(read(page))),
   ])];

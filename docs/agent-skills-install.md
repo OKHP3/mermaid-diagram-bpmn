@@ -25,6 +25,8 @@ mkdir -p .claude/skills
 cp -R /tmp/bpmn-for-mermaid/skills/okhp3-visual-process-modeling .claude/skills/
 ```
 
+Each page in the [skills browser](https://okhp3.github.io/mermaid-diagram-bpmn/skills) has a shorter command that does the same for one skill, without Git.
+
 Change `.claude/skills` to your agent's folder from the table below, and the skill name to any folder in [`skills/`](../skills).
 
 ### Where each agent looks

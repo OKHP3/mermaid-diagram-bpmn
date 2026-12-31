@@ -62,8 +62,17 @@ const COMPATIBLE_PLATFORMS = [
   "Gemini CLI", "Cursor", "VS Code",
 ];
 
-function installCmd(id: string): string {
-  return `# In your agent's skills/ directory:\nmkdir -p skills/${id} && \\\ncurl -o skills/${id}/SKILL.md \\\n  https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/skills/${id}/SKILL.md`;
+/** The repository as one file. scripts/check-public-downloads.mjs opens it after each deployment. */
+export const SKILLS_ARCHIVE_URL = "https://codeload.github.com/OKHP3/mermaid-diagram-bpmn/tar.gz/refs/heads/main";
+
+/** Copies the whole skill folder. The instructions call scripts and references, so SKILL.md alone is not enough. */
+export function installCommand(id: string, folder: string): string {
+  return [
+    "# Run from your project root. Downloads the repository (about 10 MB) and keeps one skill.",
+    `mkdir -p ${folder}`,
+    `curl -fsSL ${SKILLS_ARCHIVE_URL} \\`,
+    `  | tar -xz -C ${folder} --strip-components=2 mermaid-diagram-bpmn-main/skills/${id}`,
+  ].join("\n");
 }
 
 // Each value matches metadata.version in that skill's SKILL.md (checked by a test).

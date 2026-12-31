@@ -1,19 +1,18 @@
 import { useState } from "react";
 import { Copy, Check } from "lucide-react";
 import { AGENT_TARGETS } from "@/lib/process-handoff";
-import worksheets from "@/data/process-worksheets.json";
+import { installCommand } from "@/data/skills-registry";
 
 interface InstallTabsProps {
   skillId: string;
 }
-
-const GITHUB_RAW = "https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/skills";
 
 const PLATFORMS = [
   { id: "claude", label: "Claude Code", folder: AGENT_TARGETS.claude.directory },
   { id: "openai", label: "OpenAI Codex", folder: AGENT_TARGETS.codex.directory },
   { id: "copilot", label: "GitHub Copilot", folder: AGENT_TARGETS.copilot.directory },
   { id: "gemini", label: "Gemini CLI", folder: ".agents/skills" },
+  { id: "cursor", label: "Cursor", folder: ".cursor/skills" },
   { id: "manual", label: "Manual", folder: AGENT_TARGETS.portable.directory },
 ];
 
@@ -22,23 +21,12 @@ export function InstallTabs({ skillId }: InstallTabsProps) {
   const [copied, setCopied] = useState(false);
 
   const active = PLATFORMS.find((p) => p.id === activeTab) ?? PLATFORMS[0];
-  const folder = `${active.folder}/${skillId}`;
-  const references = Object.values(worksheets).filter(sheet => sheet.skill === skillId);
   const code = active.id === "manual"
     ? [
-        `# Save SKILL.md in ${folder}/`,
-        ...references.map(({ file }) => `# Save ${file} in ${folder}/references/`),
+        `# Copy the whole folder, not only SKILL.md, to your agent's skills folder:`,
+        `# https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/skills/${skillId}`,
       ].join("\n")
-    : [
-        references.length
-          ? "# Run from your project root for the skill guide and worksheets. Use the Guided intake ZIP for scripts."
-          : "# Run from your project root for the skill guide.",
-        `mkdir -p ${folder}${references.length ? "/references" : ""}`,
-        `curl -fsSL -o ${folder}/SKILL.md ${GITHUB_RAW}/${skillId}/SKILL.md`,
-        ...references.map(({ file }) =>
-          `curl -fsSL -o ${folder}/references/${file} ${GITHUB_RAW}/${skillId}/references/${file}`
-        ),
-      ].join("\n");
+    : installCommand(skillId, active.folder);
 
   async function handleCopy() {
     await navigator.clipboard.writeText(code);
@@ -88,16 +76,17 @@ export function InstallTabs({ skillId }: InstallTabsProps) {
       <div
         className="px-4 py-2.5 text-[10px] text-muted-foreground border-t border-border bg-muted/20"
       >
-        The agentskills.io open standard defines the SKILL.md format. Install paths vary by platform —{" "}
+        The command copies the whole folder, with the scripts and references that the instructions call. The scripts
+        need Node.js, and the command needs curl and tar, as in macOS, Linux and Git Bash.{" "}
         <a
-          href="https://agentskills.io"
+          href="https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/agent-skills-install.md"
           target="_blank"
           rel="noopener noreferrer"
           className="text-primary underline-offset-2 hover:underline"
         >
-          see agentskills.io
+          See the install guide
         </a>{" "}
-        for current guidance.
+        for other ways and for the folder each agent reads.
       </div>
     </div>
   );
