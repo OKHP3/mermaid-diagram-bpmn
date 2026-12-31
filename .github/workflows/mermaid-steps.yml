@@ -1,0 +1,47 @@
+name: Mermaid steps
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "lib/mermaid-steps/**"
+      - "app/package.json"
+      - ".github/workflows/mermaid-steps.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "lib/mermaid-steps/**"
+      - "app/package.json"
+      - ".github/workflows/mermaid-steps.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Type-check and test the steps of Mermaid's own diagrams
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type-check
+        run: pnpm exec tsc -p lib/mermaid-steps
+
+      - name: Test
+        run: node --test lib/mermaid-steps/test/*.test.ts

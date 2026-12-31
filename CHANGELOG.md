@@ -14,6 +14,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **A check that opens every public download.** After each deployment it fetches the skills, templates, worksheets and
   plugin files from the site and compares them with the build. After each npm publication it fetches the package and the
   CDN files. A download that is missing from the build stops the deployment.
+- **An experiment: numbered steps for Mermaid's own flowcharts, swimlanes, state and sequence diagrams**, in
+  `lib/mermaid-steps`. It isn't in the npm package or on the site (DEC-040).
 
 ### Fixed
 

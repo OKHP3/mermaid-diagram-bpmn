@@ -625,3 +625,23 @@ of the standard to Mermaid.
 This project's own diagrams, guides and skills moved right before 0.4.0, because 0.3.0 does not read `process-map` and
 people copy them. Records with a date keep the word in
 their text. Their diagrams have the new one, since the checks read those.
+
+---
+
+## DEC-040: The steps work for Mermaid's own diagrams too
+
+**Status:** Proposed (2026-12-31), an experiment outside the npm package
+
+`lib/mermaid-steps` writes flowcharts, swimlanes, state diagrams and sequence diagrams as numbered steps. It reads the
+model that `mermaid.prepare(text)` returns, so it needs no parser of its own and changes nothing in the drawing.
+
+**Rationale:** DEC-035 gave process maps their steps. Two open requests in Mermaid (2395 and 5632) ask for words like
+these for every type, and a version that only reads this project's diagrams doesn't answer them.
+
+1. **An experiment, not a feature.** It isn't in the npm package or on the site, so it can change or go without a
+   release. Publishing it is a decision of its own.
+2. **One writer for each type.** Types whose model is boxes and arrows share one that orders and numbers them.
+3. **The same shape as DEC-035**, with one optional field added, so a reader for one shows the other.
+4. **A group is a step or a heading.** It is a heading when work leaves it and comes back further on.
+
+**Left out:** all other types, other languages, and a test with people who use a screen reader.
