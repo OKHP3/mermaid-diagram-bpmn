@@ -256,8 +256,9 @@ the first of these that has 3:1:
 3. black or white
 
 A `background` that is transparent counts as white in a light theme and as black in a dark one. Under `theme: 'auto'` the
-page picks the palette after the drawing is made, so a rule decides about pools and lanes, with a limit of 4.5:1. Step
-borders stay as they are there, unless `themeVariables` change them or the background.
+page picks the palette after the drawing is made, so a rule decides about pools and lanes, with a limit of 4.5:1. On a
+transparent page it has nothing to measure and always takes the mix. Step borders stay as they are there, unless
+`themeVariables` change them or the background.
 
 These are drawn as written, faint or not:
 
@@ -272,8 +273,9 @@ A page can set the first four in CSS too, for example `--mermaid-poolBorder`.
 The inner ring of an event lies on the fill, and is a mark like the icons in a box. Where the border is under 3:1 there,
 also one that an author set, the ring is drawn in `nodeTextColor`, or in black or white where that is faint too.
 
-A `background` or `mainBkg` such as `oklch()`, which Mermaid cannot compute, is measured by the browser. Without CSS
-variables (`output.cssVariables: false`) nothing can measure it, and the theme's outline is kept.
+A color such as `oklch()`, which Mermaid cannot compute, is left to the browser, where the limit is 4.5:1 too. Without CSS
+variables (`output.cssVariables: false`) nothing can measure it, and the theme's outline is kept. A border that a
+page sets in CSS is not measured against the fill, so choose one that is clear on both.
 
 ### 5.2 CSS custom properties
 

@@ -181,7 +181,7 @@ const POOL = candidates('poolBorder', 'clusterBorder', 'pmpb');
 const STEP = candidates('stepBorder', 'nodeBorder', 'pmsb');
 /** For the ring inside an event, on its fill. The first is for where `ringOf` cannot measure. */
 const RING = {
-  rules: { stepRing: 'contrast(mainBkg, stepBorder, nodeTextColor)', stepRingBlack: '#000000', stepRingWhite: '#ffffff' },
+  rules: { stepRing: 'contrast(mainBkg, stepBorder, contrast(mainBkg, nodeTextColor, contrast(mainBkg, #000000, #ffffff)))', stepRingBlack: '#000000', stepRingWhite: '#ffffff' },
   vars: { stepRing: { alias: 'pmr', kind: 'color' }, stepRingBlack: { alias: 'pmr1', kind: 'color' }, stepRingWhite: { alias: 'pmr2', kind: 'color' } },
 } as const;
 const themeTable: NonNullable<Plugin['theme']> = {
@@ -229,6 +229,7 @@ function outlineOf(ctx: Context, shared: string, base: string, own: string): str
   }
   // The live rule can still measure the page, and a drawing without variables keeps what the author sees elsewhere.
   if (!isKnown(theme, 'background')) return theme.cssVariables ? own : `${own}Kept`;
+  if (theme.cssVariables && !(isKnown(theme, shared) && isKnown(theme, 'textColor'))) return own;
   const page = pageOf(theme);
   const first = ['Kept', 'Mixed', 'Text'].find(name => isClear(theme.rgba(`${own}${name}`), page));
   if (first) return `${own}${first}`;
@@ -242,7 +243,7 @@ function outlineOf(ctx: Context, shared: string, base: string, own: string): str
  * in the border's color where that is clear on the fill, else in the color of the text there.
  */
 function ringOf({ theme }: Context, border: string): string {
-  if (theme.autoDeclarations()) return border === 'stepBorder' || theme.authorColor?.('mainBkg') ? 'stepRing' : border;
+  if (theme.autoDeclarations()) return border === 'stepBorder' || theme.authorColor?.(border) || theme.authorColor?.('mainBkg') ? 'stepRing' : border;
   if (!isKnown(theme, 'mainBkg')) return theme.cssVariables ? 'stepRing' : border;
   const fill = over(theme.rgba('mainBkg') ?? [255, 255, 255, 0], pageOf(theme));
   // `stepBorder` itself is a live rule, whose color in the page can differ from the one measured here.

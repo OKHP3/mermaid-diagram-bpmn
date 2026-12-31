@@ -395,6 +395,11 @@ describe('Mermaid external host theme variables', () => {
       const { host } = await hostWith({});
       expect((await host.render('oklch', LANE, { config })).svg).toMatch(/class="bpmn-lane"[^>]* stroke="var\(--_pmpb\)"/);
       expect((await host.render('oklch', LANE, { config })).svg).toMatch(/class="bpmn-event-inner"[^>]* stroke="var\(--_pmr\)"/);
+      for (const themeVariables of [{ background: '#111827', primaryColor: 'oklch(0.3 0.03 260)', tertiaryColor: 'oklch(0.3 0.03 260)' }, { background: '#ffffff', textColor: 'oklch(0.95 0 0)' }]) {
+        const { svg } = await host.render('oklch-colors', LANE, { config: { theme: 'base', themeVariables } });
+        expect(svg).toMatch(/class="bpmn-lane"[^>]* stroke="var\(--_pmpb\)"/);
+        expect(svg).toMatch(/class="bpmn-task"[^>]* stroke="var\(--_pmsb\)"/);
+      }
       const box = { theme: 'base', themeVariables: { primaryColor: 'oklch(0.3 0.1 260)', primaryTextColor: '#ffffff' } } as const;
       expect((await host.render('oklch-box', LANE, { config: box })).svg).toMatch(/class="bpmn-event-inner"[^>]* stroke="var\(--_pmr\)"/);
     });
@@ -433,6 +438,8 @@ describe('Mermaid external host theme variables', () => {
         expect((await palettes('bpmn-task', { background: '#111827' })).alias).toBe('--_pmsb');
         expect((await palettes('bpmn-event-inner', { background: '#111827' })).alias).toBe('--_pmr');
         expect((await palettes('bpmn-event-inner', { mainBkg: '#1e3a8a' })).alias).toBe('--_pmr');
+        expect((await palettes('bpmn-task', { primaryBorderColor: '#eeeeee' })).alias).toBe('--_pmsb1');
+        expect((await palettes('bpmn-event-inner', { primaryBorderColor: '#eeeeee' })).alias).toBe('--_pmr');
       });
     });
 
