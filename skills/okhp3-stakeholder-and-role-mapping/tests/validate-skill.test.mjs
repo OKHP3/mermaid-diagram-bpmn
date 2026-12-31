@@ -89,3 +89,11 @@ test('the example register uses the same keys as the script, and says why each r
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
 });
+
+test('a process owner who is not an actor gets a warning', async () => {
+  const { generateStakeholderRegister } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/generate-stakeholder-register.mjs')).href);
+  const warned = (owner) => generateStakeholderRegister({ process_id: 'p', process_owner: owner, actors: [{ role_id: 'role-clerk', role_name: 'Clerk', type: 'performer' }] })
+    .warnings.some((w) => w.includes('process owner'));
+  assert.equal(warned('Library Manager'), true);
+  for (const owner of ['Clerk', 'role-clerk', undefined]) assert.equal(warned(owner), false, String(owner));
+});

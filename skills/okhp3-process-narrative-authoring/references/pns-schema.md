@@ -51,8 +51,8 @@ apqc_pcf_mapping: ""       # APQC PCF category code (e.g. "4.1.1")
 | `kpis` | ISO 9001 §9.1 | id, name, formula (non-empty), data_source (non-empty), target, frequency |
 | `systems_and_integrations` | BPM CBOK §4 | system_name, role, integration_type, activities_supported[] |
 | `controls_and_compliance` | COSO | id, type, description, standard_ref, activities_covered[] |
-| `open_questions` | BABOK §4 | id, question, owner_role_id, target_resolution_date; `must_resolve_before_publish` and `resolved` optional |
-| `babok_core_concepts` | BABOK v3 CCM | change, need, solution, stakeholders, value, context (≥4 populated, ≥20 chars each) |
+| `open_questions` | BABOK §4 | id, question, owner_role_id, target_resolution_date; `must_resolve_before_publish`, `resolved` and `answer` optional |
+| `babok_core_concepts` | BABOK v3 CCM | change, need, solution, stakeholders, value, context (≥4 populated, ≥20 chars each; a placeholder such as "Not recorded" counts as blank) |
 | `revision_history` | ISO 9001 §7.5.3 | version, date, author_role, summary |
 | `validation` | BP-SKILL computed, `{}` until validated | pns_quality_score, ready_for_publication, ready_for_bpmn_modeling |
 
@@ -128,7 +128,7 @@ open_questions:
     must_resolve_before_publish: true
 ```
 
-`ready_for_publication` stays `false` until the question has `resolved: true` or is removed. Write the answer into the section it changes before you mark it resolved. Until then `validate-pns.mjs` lists the question as a V1 warning, and the validation suite reports a V1 error. The record can still be drawn and compared with other versions. A question without the mark never blocks publication.
+`ready_for_publication` stays `false` until the question has `resolved: true` or is removed. Write the answer into the section it changes before you mark it resolved, and put it in the question's `answer` field with the role that gave it. Without an `answer` the validator warns. Until then `validate-pns.mjs` lists the question as a V1 warning, and the validation suite reports a V1 error. The record can still be drawn and compared with other versions. A question without the mark never blocks publication.
 
 ## Order of Steps
 

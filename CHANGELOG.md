@@ -40,7 +40,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   every skill: the Director has a step, a rejected request no longer leads to an order, the example report and manifest
   are what the scripts write, and the diagram passes their checks. Scripts no longer fill in what nobody said: the change plan derived effort and
   risk from severity, and the controls register put process record words where a COSO type belongs. `waiver: none` no
-  longer switches off the check for uncovered activities, a draft SOP no longer calls itself version 1.0, and BABOK
+  longer switches off the check for uncovered activities, "Not recorded" no longer earns points as an answer, a draft SOP no longer calls itself version 1.0, and BABOK
   section numbers match the BABOK Guide.
 
 ---

@@ -84,6 +84,13 @@ export function generateStakeholderRegister(pir) {
     });
   }
 
+  // The owner answers for the process, also when no step is theirs.
+  const plain = (value) => String(value ?? '').trim().toLowerCase();
+  const owner = plain(pir.process_owner);
+  if (owner && !stakeholders.some(s => [s.stakeholder_id, s.role_name].some(name => plain(name) === owner))) {
+    warnings.push('The process owner "' + pir.process_owner + '" is not in actors, so the register leaves this role out. Ask how the role takes part and add it to the PIR');
+  }
+
   // Warn if minimum composition is not met
   const hasInitiator = stakeholders.some(s => s.primary_role === 'initiator');
   const hasStrategy = (word) => stakeholders.some(s => s.engagement_strategy.startsWith(word));

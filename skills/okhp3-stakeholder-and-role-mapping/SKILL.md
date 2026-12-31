@@ -98,7 +98,7 @@ Every register must pass:
 - No stakeholder with empty `stakeholder_id`
 - `influence` values are one of: `high | medium | low`, or `not recorded`. Ask the user for a missing one; do not guess it. The script warns about any other value
 
-The script also warns when a register has no initiator, no `Collaborate` entry or no `Consult` entry. That is a question for the user, not a reason to add a role: some processes have no approver or reviewer.
+The script also warns when the PIR's `process_owner` is not among its actors, and when a register has no initiator, no `Collaborate` entry or no `Consult` entry. That is a question for the user, not a reason to add a role: some processes have no approver or reviewer.
 
 ---
 
@@ -145,7 +145,7 @@ Version 0.4.0 writes an interest or influence that the PIR does not hold as `not
 
 Version 0.5.0: an actor type or influence that is not in the tables gets a warning, and an unknown type is no longer given the Inform strategy. The script warns when no one is consulted, as the rules here ask, even if there is a performer. Grid positions come from recorded influence and interest, not from the actor type. Classified minor per the versioning table.
 
-Version 0.5.1 writes the engagement strategies without a dash, as in `Consult: involve in decision gates`, and corrects a BABOK section number. Classified patch per the versioning table.
+Version 0.5.1 writes the engagement strategies without a dash, as in `Consult: involve in decision gates`, warns when the process owner is missing from the register, and corrects a BABOK section number. Classified patch per the versioning table.
 
 ---
 

@@ -6,7 +6,7 @@ compatibility: "Drafting and reviewing the narrative needs no special runtime. s
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.5.2"
+  version: "0.6.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Authoring a Process Narrative Specification from a completed intake and stakeholder register."
@@ -97,11 +97,13 @@ A step without a decision is followed by the next one listed. Where that is not 
 
 ### 10. open_questions
 
-`{ id, question, owner_role_id, target_resolution_date }`. Record gaps: do not invent content. Add `must_resolve_before_publish: true` when the process cannot be published without the answer, and `resolved: true` once a named source has answered it.
+`{ id, question, owner_role_id, target_resolution_date }`. Record gaps: do not invent content. Add `must_resolve_before_publish: true` when the process cannot be published without the answer, and `resolved: true` with an `answer` that says what was decided and which role said so, once a named source has answered it.
 
 ### 11. babok_core_concepts
 
 Minimum 4 of 6 fields populated (≥20 chars each): `change`, `need`, `solution`, `stakeholders`, `value`, `context`.
+
+Leave a concept blank when nobody has stated it, and add an open question. Text such as "Not recorded in the notes" counts as blank in the validator and the score. In `process_box`, where every field needs text, such a placeholder is allowed: it gets a warning and earns no points.
 
 ### 12. revision_history
 
@@ -188,7 +190,7 @@ Execute in order:
 
 When validation passes and score ≥ 75, pass pns.yaml to:
 - `okhp3-visual-process-modeling`: for BPMN diagram generation
-- `okhp3-sop-work-instructions`: for SOP documents
+- `okhp3-sop-work-instructions`: for SOP documents. Run `okhp3-process-validation-scoring` first, because an SOP needs `ready_for_publication: true` and only that skill writes it
 - `okhp3-raci-governance-matrix`: for standalone RACI matrix
 - `okhp3-sipoc-generation`: for SIPOC table
 
@@ -238,7 +240,7 @@ Version 0.5.0 adds the optional `part_of` on an activity, the larger step it bel
 
 Version 0.5.1 corrects the example PNS, in which the Requester was both Responsible and Accountable for the first step but did not own the process. Classified patch per the versioning table.
 
-Version 0.5.2 makes the rules, the validator and the example agree. `waiver: none` no longer counts as a waiver, so V7 lists the activities that no control covers. The rule table names every V6 check, the RACI step says not to guess who is accountable, and in the example the Director decides on requests over the limit and a rejected request no longer leads to an order. Classified patch per the versioning table.
+Version 0.6.0 makes the rules, the validator and the example agree. `waiver: none` no longer counts as a waiver, so V7 lists the activities that no control covers. The rule table names every V6 check, the RACI step says not to guess who is accountable, and in the example the Director decides on requests over the limit and a rejected request no longer leads to an order. Text that only says a fact is missing no longer counts as a BABOK concept or earns points, and a question marked resolved without an answer gets a warning. Classified minor per the versioning table.
 
 ---
 
