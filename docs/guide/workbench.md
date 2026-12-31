@@ -113,7 +113,7 @@ The session remains in tab memory. Before closing or reloading, save the complet
 |---|---|
 | **Copy** | Editable diagram source on the clipboard |
 | **.mmd** | An editable text file. Paste its contents into **Source** to resume |
-| **SVG** | A scalable picture for a document or a host without the plugin |
+| **SVG** | A scalable picture for a document or a host without the plugin, in the colors of the diagram's own `themeVariables` when it has them |
 | **Text** | A text drawing for chat, a terminal or a code comment |
 | **Read as steps** | The process as a numbered list, for a reader who doesn't read diagrams or can't see one. **Copy steps** takes it along as text |
 | **Share** | A link that can contain the diagram source, and opens at the page and level you are looking at. It omits the intake brief and review evidence |
@@ -148,4 +148,4 @@ If you switch examples by accident, use **Undo example change**. In **Recover sa
 
 ### Where the other projects fit
 
-You can finish the exercise here. Use [Diagram Truth](https://overkillhill.com/projects/diagram-truth/) to practice challenging a first draft. The [Skillz catalog](https://github.com/OKHP3/skillz) helps you discover related skills. Use the skills in your downloaded handoff when returning a result to the app. [Mermaid Theme Builder](https://okhp3.github.io/mermaid-theme-builder/) helps you choose a visual style for supported diagrams. Its document editor can leave `process-map` blocks untouched. Review the original in this Workbench or a host with the matching plugin.
+You can finish the exercise here. Use [Diagram Truth](https://overkillhill.com/projects/diagram-truth/) to practice challenging a first draft. The [Skillz catalog](https://github.com/OKHP3/skillz) helps you discover related skills. Use the skills in your downloaded handoff when returning a result to the app. [Mermaid Theme Builder](https://okhp3.github.io/mermaid-theme-builder/) helps you choose a visual style for supported diagrams. Its document editor can leave `process-map` blocks untouched. Review the original in this Workbench or a host with the matching plugin. To see a palette on a process map, paste the header that Theme Builder writes, an `%%{init}%%` line or front matter, above `process-map`. The Workbench draws with the colors in `themeVariables`. It does not read fonts, and the name of a theme alone, such as `forest`, changes nothing here. Mermaid with the plugin reads all of it.

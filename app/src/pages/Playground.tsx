@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } fr
 import { BpmnRenderer } from "@/lib/bpmn-renderer";
 import { BPMN_EXAMPLES, DEFAULT_EXAMPLE_ID } from "@/lib/bpmn-examples";
 import { EXPORT_THEME, getStyles } from "@/lib/bpmn-styles";
+import { themeOf } from "@/lib/bpmn-source-theme";
 import {
   AlertCircle,
   TriangleAlert,
@@ -598,7 +599,7 @@ export default function Playground({ processSession }: { processSession?: { sour
 
     // Export a copy so the live renderer remains bound to its CSS-variable theme.
     // Vector editors do not resolve those variables, so replace all SVG styles
-    // with a concrete light-palette theme before serializing.
+    // with the diagram's own colors or a concrete light palette before serializing.
     const exportSvg = svgEl.cloneNode(true) as SVGSVGElement;
     exportSvg.querySelectorAll("style, .bpmn-fold-control, .bpmn-fold-ring").forEach(element => element.remove());
     // Nothing opens in a file, so nothing in it is a button.
@@ -613,7 +614,7 @@ export default function Playground({ processSession }: { processSession?: { sour
       exportSvg.insertBefore(defs, exportSvg.firstChild);
     }
     const style = document.createElementNS(svgNamespace, "style");
-    style.textContent = getStyles(EXPORT_THEME);
+    style.textContent = getStyles({ ...EXPORT_THEME, ...themeOf(drawn ?? source) });
     defs.insertBefore(style, defs.firstChild);
 
     const serializer = new XMLSerializer();
@@ -1206,7 +1207,7 @@ export default function Playground({ processSession }: { processSession?: { sour
 
             {/* Affordance hint — always visible; closes TD-016 */}
             <div
-              className="absolute bottom-2 right-3 text-xs text-muted-foreground font-mono pointer-events-none select-none"
+              className="absolute bottom-2 right-3 text-xs text-muted-foreground font-mono pointer-events-none select-none rounded bg-card/90 px-1.5"
               data-testid="canvas-hint"
             >
               {pages.length > 0 && "+ and − boxes open and close · "}scroll to zoom · drag or touch to pan · +/− keys

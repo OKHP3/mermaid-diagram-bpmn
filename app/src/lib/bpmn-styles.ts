@@ -17,6 +17,10 @@ export interface BpmnThemeOptions {
   /** Outlines of pools and lanes. */
   clusterBorder: string;
   textColor: string;
+  /** Text and markers inside a shape. Defaults to `textColor`. */
+  nodeTextColor?: string;
+  /** The ground behind a label on a connector. Defaults to `mainBkg`. */
+  edgeLabelBackground?: string;
   primaryColor: string;
   fontFamily?: string;
   monoFontFamily?: string;
@@ -27,8 +31,8 @@ export function getStyles(options: BpmnThemeOptions): string {
   const monoFontFamily = options.monoFontFamily ?? "var(--app-font-mono, 'JetBrains Mono', monospace)";
   const inks: Record<Ink, string> = {
     none: 'none', node: options.mainBkg, border: options.nodeBorder, accent: options.primaryColor,
-    ink: options.textColor, line: options.lineColor, text: options.textColor, frame: options.clusterBorder,
-    header: options.clusterBkg, chip: options.mainBkg,
+    ink: options.nodeTextColor ?? options.textColor, line: options.lineColor, text: options.textColor, frame: options.clusterBorder,
+    header: options.clusterBkg, chip: options.edgeLabelBackground ?? options.mainBkg,
   };
   const rules = Object.entries(PAINT).map(([name, paint]) => {
     const declarations = [`fill: ${inks[paint.fill ?? 'none']}`];

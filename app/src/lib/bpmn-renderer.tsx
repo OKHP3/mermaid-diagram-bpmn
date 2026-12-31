@@ -13,6 +13,7 @@ import { buildScene } from './bpmn-scene';
 import type { PathStep, Prim, SceneItem } from './bpmn-scene';
 import { FOLD_CLASS, TASK_RX, foldControl, foldName } from './bpmn-shapes';
 import { getFoldStyles, getStyles, LIGHT_THEME } from './bpmn-styles';
+import { themeOf } from './bpmn-source-theme';
 import { monospaceWidth } from './bpmn-text';
 
 const n = (value: number) => +value.toFixed(2);
@@ -82,6 +83,7 @@ function drawingOf(source: string, depth?: number, focus?: string, reader?: Read
     boxes: new Map<string, BpmnLayoutNode>(layout.nodes.map(node => [node.id, node])),
     kinds: new Map(db.getNodes().map(node => [node.id, node.kind])),
     scene: buildScene(db, layout),
+    theme: themeOf(source),
   };
 }
 
@@ -115,7 +117,7 @@ export function BpmnRenderer({ source, nodeLinks, nodeTooltips, interactivityHin
       </div>
     );
   }
-  const { empty, title, description, boxes, kinds, scene } = result.drawing;
+  const { empty, title, description, boxes, kinds, scene, theme } = result.drawing;
   if (empty) {
     return (
       <div className="w-full h-full flex items-center justify-center text-muted-foreground">
@@ -124,6 +126,7 @@ export function BpmnRenderer({ source, nodeLinks, nodeTooltips, interactivityHin
     );
   }
 
+  const colors = theme ?? LIGHT_THEME;
   const interactive = !!(nodeLinks || nodeTooltips);
   const tooltipText = hoveredNode ? nodeTooltips?.[hoveredNode] : undefined;
 
@@ -221,12 +224,13 @@ export function BpmnRenderer({ source, nodeLinks, nodeTooltips, interactivityHin
         className="w-full h-full"
         viewBox={[scene.x, scene.y, scene.width, scene.height].map(n).join(' ')}
         preserveAspectRatio="xMidYMid meet"
+        style={theme && { background: theme.background }}
         role="group"
         aria-labelledby={`${id}title ${id}desc`}
       >
         <title id={`${id}title`}>{title}</title>
         <desc id={`${id}desc`}>{description}</desc>
-        <defs><style>{getStyles(LIGHT_THEME) + (onFold ? getFoldStyles(LIGHT_THEME) : '')}</style></defs>
+        <defs><style>{getStyles(colors) + (onFold ? getFoldStyles(colors) : '')}</style></defs>
         {scene.items.map((item, i) => (item.kind === 'node' ? node(item) : item.kind === 'link' ? (
           <Fragment key={`link-${item.id}`}>{anchor(item.link!, item.name, item.prims.map(shape))}</Fragment>
         ) : (

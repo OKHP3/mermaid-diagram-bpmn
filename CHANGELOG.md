@@ -11,6 +11,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ### Added
 
+- **The Workbench draws in a diagram's own colors.** It ignored `themeVariables`, so a header from Mermaid Theme Builder
+  changed the drawing in Mermaid and nothing in the Workbench. The preview and the SVG download now use those colors,
+  from front matter or an `%%{init}%%` line, on the page color they are made for. A test compares the result with
+  Mermaid 13. Fonts and the names of built-in themes are still read by Mermaid only.
 - **A check that opens every public download.** After each deployment it fetches the skills, templates, worksheets and
   plugin files from the site and compares them with the build. After each npm publication it fetches the package and the
   CDN files. A download that is missing from the build stops the deployment.

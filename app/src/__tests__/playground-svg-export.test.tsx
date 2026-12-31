@@ -229,6 +229,19 @@ describe("Playground — SVG export download", () => {
     expect(capturedDownloadAttr!.endsWith(".svg")).toBe(true);
   });
 
+  it("carries the colors that the diagram brings along, and the site's palette for the rest", async () => {
+    render(<Playground />);
+    await act(async () => {
+      fireEvent.change(screen.getByTestId("textarea-bpmn-source"), {
+        target: { value: `%%{init: {"theme": "base", "themeVariables": {"mainBkg": "#ffcc00"}}}%%\nprocess-map\nstart s1\nend e1\ns1 --> e1` },
+      });
+    });
+    fireEvent.click(screen.getByTestId("button-export-svg"));
+    const text = await capturedBlob!.text();
+    expect(text).toContain(".bpmn-task { fill: #ffcc00; stroke: #0f172a");
+    expect(text).not.toContain("var(--card)");
+  });
+
   it("download filename is derived from the active example name", () => {
     render(<Playground />);
     const defaultExample =
