@@ -371,8 +371,8 @@ downloads and the first-visit browser tests after changing those paths.
 This repository owns the 15 core BP-SKILL packages, the two reverse-direction
 extensions, and `okhp3-process-version-comparison`. The comparison extension
 uses the shared PNS helpers and lives outside the 15-skill application catalog.
-Check ownership before editing supplemental packages. In particular,
-reconcile the extra files in `okhp3-recurring-task-capture` before syncing it.
+Check ownership before editing supplemental packages. After changing
+`okhp3-recurring-task-capture` here, copy it to Skillz, which owns it.
 `docs/skill-ownership.md` lists which repository owns which skills and how to
 compare the two with `pnpm run check:skill-mirror`. Add `--strict` to fail
 on differences in any existing copy, including changes confined to `SKILL.md`.
