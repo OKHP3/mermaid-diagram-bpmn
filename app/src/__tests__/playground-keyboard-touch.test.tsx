@@ -174,7 +174,7 @@ describe("Playground canvas — keyboard pan (arrow keys)", () => {
     const after = getTransform();
     // tx should have changed from 0 to 40
     expect(after).not.toBe(before);
-    expect(after).toContain("40px");
+    expect(after).toContain("translate(40px, 0px)");
   });
 
   it("ArrowRight pans the view (tx decreases)", async () => {
@@ -183,7 +183,7 @@ describe("Playground canvas — keyboard pan (arrow keys)", () => {
       fireEvent.keyDown(getCanvas(), { key: "ArrowRight" });
     });
     // tx = -40
-    expect(getTransform()).toContain("-40px");
+    expect(getTransform()).toContain("translate(-40px, 0px)");
   });
 
   it("ArrowUp pans the view (ty increases)", async () => {
@@ -192,7 +192,7 @@ describe("Playground canvas — keyboard pan (arrow keys)", () => {
       fireEvent.keyDown(getCanvas(), { key: "ArrowUp" });
     });
     // ty = 40
-    expect(getTransform()).toContain("40px");
+    expect(getTransform()).toContain("translate(0px, 40px)");
   });
 
   it("ArrowDown pans the view (ty decreases)", async () => {
@@ -201,7 +201,7 @@ describe("Playground canvas — keyboard pan (arrow keys)", () => {
       fireEvent.keyDown(getCanvas(), { key: "ArrowDown" });
     });
     // ty = -40
-    expect(getTransform()).toContain("-40px");
+    expect(getTransform()).toContain("translate(0px, -40px)");
   });
 });
 

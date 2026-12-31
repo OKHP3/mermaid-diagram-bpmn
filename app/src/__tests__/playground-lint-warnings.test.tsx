@@ -164,13 +164,8 @@ describe("Playground lint warnings — multiple warnings displayed", () => {
   it("all warnings are shown when multiple rules fire", () => {
     render(<Playground />);
     setSource(SOURCE_MULTIPLE_WARNINGS);
-    const panel = screen.getByTestId("div-lint-warnings");
-    // Should contain text from at least two different warnings
-    const text = panel.textContent ?? "";
-    // NO_START_EVENT mentions "start"; GATEWAY_SINGLE_OUTFLOW mentions "gateway" or the label
-    const hasMissingStart = text.toLowerCase().includes("start");
-    const hasMissingEnd = text.toLowerCase().includes("end");
-    expect(hasMissingStart || hasMissingEnd).toBe(true);
+    const shown = screen.getAllByTestId(/^lint-warning-[A-Z]/).map(item => item.dataset.testid?.split("-")[2]);
+    expect(shown.sort()).toEqual(["GATEWAY_SINGLE_OUTFLOW", "NO_END_EVENT", "NO_START_EVENT"]);
   });
 
   it("individual warning items are rendered", () => {

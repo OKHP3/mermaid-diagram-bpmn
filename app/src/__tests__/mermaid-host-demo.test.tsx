@@ -309,8 +309,8 @@ describe('MermaidHostDemo — error handling', () => {
     mockRender.mockResolvedValue({ svg: makeSvgStub('demo-linear') });
 
     render(<MermaidHostDemo />);
-    await waitFor(() =>
-      expect(screen.queryByTestId('registration-error')).toBeNull(),
-    );
+    await waitFor(() => expect(mockRender).toHaveBeenCalled());
+    await waitFor(() => expect(document.querySelector('[data-testid^="svg-output-"] svg')).not.toBeNull());
+    expect(screen.queryByTestId('registration-error')).toBeNull();
   });
 });

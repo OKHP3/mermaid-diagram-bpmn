@@ -1,4 +1,10 @@
+import { useMemo } from "react";
+import { parseSource } from "@/lib/bpmn-parser";
 import type { DraftSaveState, WorkbenchDraft } from "@/hooks/useWorkbenchDrafts";
+
+function DraftName({ source }: { source: string }) {
+  return useMemo(() => parseSource(source).db.getAccTitle(), [source]) || "Untitled process";
+}
 
 export function WorkbenchDrafts({ drafts, saveState, onRestore, onForget }: {
   drafts: WorkbenchDraft[];
@@ -19,7 +25,7 @@ export function WorkbenchDrafts({ drafts, saveState, onRestore, onForget }: {
       <p className="text-sm text-muted-foreground py-2">Each editing session keeps a separate draft. Restoring opens a copy; other tabs keep their work.</p>
       <ul>
         {drafts.map(draft => <li key={draft.id}>
-          <span><strong>{draft.source.match(/^accTitle:\s*(.+)$/m)?.[1] || "Untitled process"}</strong><br />
+          <span><strong><DraftName source={draft.source} /></strong><br />
             <time dateTime={new Date(draft.savedAt).toISOString()}>{new Date(draft.savedAt).toLocaleString()}</time></span>
           <div>
             <button type="button" className="workbench-action" onClick={() => onRestore(draft)}>Restore draft</button>

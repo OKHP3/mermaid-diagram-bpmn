@@ -175,24 +175,11 @@ element or a containing ancestor: `style={{ "--layer-color": layerColor } as CSS
 | `.forge-layer-dot` | Small circle indicator filled with layer color |
 | `.forge-layer-badge` | Tinted bg (13%) + layer color text — most common badge |
 | `.forge-layer-badge--soft` | Tinted bg (10%) + border (21%) + layer color text |
-| `.forge-layer-badge--filled` | Solid layer color bg + white text (CORE badge, pipeline highlight) |
+| `.forge-layer-badge--filled` | Darkened layer color bg + white text (CORE badge, pipeline highlight) |
 | `.forge-layer-badge--outlined` | Dashed border (35%) + layer color text (EXTENSION badge) |
 | `.forge-layer-border-top` | 4px top border in layer color (SkillDetail header accent) |
 | `.forge-layer-border-left` | 3px left border in layer color (mobile card accent) |
 | `.forge-layer-text` | Text colored with layer color |
-
----
-
-## Deprecated aliases
-
-The following old class names still work via CSS aliases, but should not be used in new code.
-
-| Old name | New canonical name |
-|----------|--------------------|
-| `.btn-forge` | `.forge-btn-primary` |
-| `.btn-forge-outline` | `.forge-btn-outline` |
-| `.code-panel` | `.forge-code-panel` |
-| `.code-panel-tab` | `.forge-code-panel-tab` |
 
 ---
 

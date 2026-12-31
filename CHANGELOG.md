@@ -28,6 +28,14 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   showed none. All now share one outline with at least 3:1 contrast. Text fields and menus got a darker border, and
   template file names wrap where they used to be cut off. A browser test tabs through eight page views in both themes.
 
+### Fixed
+
+- **A comment after `accTitle:` or `accDescr:` is no longer read out.** `accTitle: Order to cash %% draft` now gives the name
+  "Order to cash", as `title` already did. The Workbench heading and the names of saved drafts follow the same rule.
+- **A second `process-map LR` gives a warning, as a second `process-map` does.** It stopped the drawing.
+- **The guide and four reference documents say what the code does**, such as the configuration key, the error codes and how
+  the context files are read.
+
 ---
 
 ## [0.4.1] - 2026-12-31
