@@ -25,6 +25,7 @@ export interface Skill {
   skillMdPreview: string;
 }
 
+/** A template in context/. The required fields and the skills it serves are the ones it states itself (checked by a test). */
 export interface VariableFile {
   id: string;
   filename: string;
@@ -42,6 +43,8 @@ export interface PnsLifecycleState {
 
 export interface PnsSection {
   number: number;
+  /** The key of the section in pns.yaml. */
+  key: string;
   title: string;
   documents: string;
   standard: string;
@@ -360,7 +363,7 @@ export const SKILLS: Skill[] = [
     consumes: ["PNS.md [modeled]", "pir.yaml (early-stage use)"],
     produces: ["governance/<process-id>/SIPOC.md", "governance/<process-id>/SIPOC.yaml", "Five columns: S–I–P–O–C, 3–7 process steps, APQC IDs attached"],
     dependsOn: ["okhp3-process-narrative-authoring"],
-    standardsRefs: ["BABOK v3 Technique §10.42 (Scope Modelling)", "Six Sigma DMAIC Define phase", "ISO 9001:2015 §4.4"],
+    standardsRefs: ["BABOK v3 Technique §10.41 (Scope Modelling)", "Six Sigma DMAIC Define phase", "ISO 9001:2015 §4.4"],
     tags: ["sipoc", "process-summary", "executive", "six-sigma", "dmaic", "apqc", "process-boundary"],
     compatibleWith: COMPATIBLE_PLATFORMS,
     skillMdPreview: previewFrontmatter("okhp3-sipoc-generation", "SIPOC Generation", "core", "Governance", "sipoc.md", "pns.yaml, pir.yaml", ["okhp3-process-narrative-authoring"]),
@@ -391,73 +394,73 @@ export const VARIABLE_FILES: VariableFile[] = [
     id: "organization-profile",
     filename: "organization-profile.md",
     displayName: "Organization Profile",
-    description: "Company name, industry (NAICS), size tier, regulatory environment, process maturity level. Read by intake, validation, controls, and publication skills.",
-    requiredFields: ["company_name", "industry", "size_tier", "operating_regions", "regulatory_environment", "process_maturity_level"],
-    usedBy: ["okhp3-process-intake-and-scope", "okhp3-process-validation-scoring", "okhp3-process-measures-controls", "okhp3-sop-work-instructions", "okhp3-publication-handoff-packaging"],
+    description: "The organization's name, type, language and the title it uses for a process owner. Sets the defaults for intake, the process record and diagram titles.",
+    requiredFields: ["org_name", "org_type", "primary_language", "process_owner_title"],
+    usedBy: ["okhp3-process-intake-and-scope", "okhp3-process-narrative-authoring", "okhp3-visual-process-modeling"],
   },
   {
     id: "sector-context",
     filename: "sector-context.md",
     displayName: "Sector Context",
-    description: "Industry-specific vocabulary, regulatory standards, common process patterns, APQC PCF sector mapping. Normalises terminology for elicitation and narrative skills.",
-    requiredFields: ["sector_name", "domain_vocabulary", "applicable_standards", "common_process_patterns", "sector_apqc_mapping"],
-    usedBy: ["okhp3-elicitation-interviews", "okhp3-process-narrative-authoring", "okhp3-process-validation-scoring"],
+    description: "Industry sector, the matching APQC PCF category, regulators and typical processes.",
+    requiredFields: ["sector", "apqc_pcf_category"],
+    usedBy: ["okhp3-process-intake-and-scope", "okhp3-process-narrative-authoring", "okhp3-visual-process-modeling"],
   },
   {
     id: "regional-context",
     filename: "regional-context.md",
     displayName: "Regional Context",
-    description: "Jurisdiction, language, regulatory bodies, compliance frameworks, date/currency/measurement conventions. Required for any cross-border or regulated process.",
-    requiredFields: ["jurisdictions", "primary_language", "regulatory_bodies", "compliance_frameworks", "date_format", "currency_code", "measurement_system"],
-    usedBy: ["okhp3-sop-work-instructions", "okhp3-publication-handoff-packaging"],
+    description: "Jurisdiction, currency, date format, time zone and data privacy rules. Useful for any cross-border or regulated process.",
+    requiredFields: ["primary_jurisdiction", "currency", "date_format"],
+    usedBy: ["okhp3-process-intake-and-scope", "okhp3-process-narrative-authoring", "okhp3-visual-process-modeling"],
   },
   {
     id: "role-dictionary",
     filename: "role-dictionary.md",
     displayName: "Role Dictionary",
-    description: "Named roles with stable IDs, responsibilities, authority levels, RACI defaults, and system access profiles. The canonical source of truth for every role referenced across the suite.",
-    requiredFields: ["role_id", "display_name", "responsibilities", "authority_level", "raci_default", "system_access_profile"],
-    usedBy: ["okhp3-stakeholder-and-role-mapping", "okhp3-visual-process-modeling", "okhp3-sop-work-instructions", "okhp3-raci-governance-matrix", "okhp3-process-validation-scoring"],
+    description: "Named roles with stable IDs, departments, authority levels and RACI defaults, so every document uses the same role names.",
+    requiredFields: ["role_id", "display_name", "department"],
+    usedBy: ["okhp3-process-intake-and-scope", "okhp3-process-narrative-authoring", "okhp3-visual-process-modeling"],
   },
   {
     id: "process-taxonomy",
     filename: "process-taxonomy.md",
     displayName: "Process Taxonomy",
-    description: "APQC PCF hierarchy mapping with dual v7.4/v8.0 element IDs, internal naming conventions, process ownership structure. Enables benchmarking and cross-process reporting.",
-    requiredFields: ["taxonomy_name", "apqc_version", "hierarchy", "internal_naming_rules", "ownership_structure"],
-    usedBy: ["okhp3-process-intake-and-scope", "okhp3-sipoc-generation", "okhp3-publication-handoff-packaging"],
+    description: "Process families, known processes, their APQC PCF categories and how process IDs are numbered.",
+    requiredFields: ["taxonomy_version", "id_prefix", "next_id_sequence"],
+    usedBy: ["okhp3-process-intake-and-scope", "okhp3-process-narrative-authoring", "okhp3-visual-process-modeling"],
   },
   {
     id: "notation-preferences",
     filename: "notation-preferences.md",
     displayName: "Notation Preferences",
-    description: "Preferred diagram notation, renderer targets (process-map, bpmn.io, DrawIO), output formats, theme and palette defaults. Visual modeling and decision skills read this first.",
-    requiredFields: ["primary_notation", "renderer_targets", "output_formats", "theme_defaults"],
-    usedBy: ["okhp3-visual-process-modeling", "okhp3-decision-model-authoring"],
+    description: "How diagrams are drawn by default: pools or none, ID style, task type, label length and how conditions are worded.",
+    requiredFields: ["default_structure", "id_style"],
+    usedBy: ["okhp3-visual-process-modeling"],
   },
   {
     id: "compliance-controls-registry",
     filename: "compliance-controls-registry.md",
     displayName: "Compliance & Controls Registry",
-    description: "Control IDs, source frameworks (SOX, HIPAA, ISO 9001, GDPR, NIST), mandatory approval gates, evidence requirements, audit frequencies, and the publication quality threshold.",
-    requiredFields: ["control_id", "source_framework", "control_objective", "mandatory_approval_gate", "evidence_requirements", "audit_frequency", "publication_quality_threshold"],
-    usedBy: ["okhp3-process-gap-exception-analysis", "okhp3-process-measures-controls", "okhp3-sop-work-instructions", "okhp3-process-validation-scoring", "okhp3-publication-handoff-packaging"],
+    description: "Standard controls with their framework, evidence, review frequency and owner, ready to cite in a process record.",
+    requiredFields: ["control_id", "name", "framework", "description"],
+    usedBy: ["okhp3-process-narrative-authoring"],
   },
   {
     id: "integration-registry",
     filename: "integration-registry.md",
     displayName: "Integration Registry",
-    description: "Named systems with stable IDs, system types, vendors, owners, integration patterns (API sync/async, file batch, RPA, EDI). Keeps system references consistent across all skills.",
-    requiredFields: ["system_id", "display_name", "system_type", "vendor", "system_owner_role_id", "integration_patterns"],
-    usedBy: ["okhp3-as-is-process-capture", "okhp3-visual-process-modeling", "okhp3-future-state-change-strategy", "okhp3-publication-handoff-packaging"],
+    description: "Named systems with stable IDs, types, vendors, owners and integration styles, so system references stay consistent.",
+    requiredFields: ["system_id", "system_name", "system_type"],
+    usedBy: ["okhp3-process-narrative-authoring", "okhp3-visual-process-modeling"],
   },
   {
     id: "business-glossary-and-rulebook",
     filename: "business-glossary-and-rulebook.md",
     displayName: "Business Glossary & Rulebook",
-    description: "Controlled vocabulary (term IDs, definitions, sources, synonyms, prohibited terms) plus business rules (rule IDs, statements, authority, affected process areas). Prevents vocabulary drift across all skills.",
-    requiredFields: ["term_id", "term", "definition", "source", "rule_id", "statement", "source_authority", "affected_process_areas"],
-    usedBy: ["okhp3-process-narrative-authoring", "okhp3-decision-model-authoring", "okhp3-process-validation-scoring", "okhp3-publication-handoff-packaging"],
+    description: "Approved terms and definitions, and standing business rules with the authority behind each one.",
+    requiredFields: ["term", "definition", "id", "description", "source"],
+    usedBy: ["okhp3-process-intake-and-scope", "okhp3-process-narrative-authoring", "okhp3-visual-process-modeling"],
   },
 ];
 
@@ -474,102 +477,115 @@ export const PNS_LIFECYCLE: PnsLifecycleState[] = [
   { status: "deprecated",        setBy: "authorized role post-publication",         order: 10 },
 ];
 
+/** The 13 top-level sections of pns.yaml, in the order of the template and the schema reference. */
 export const PNS_SECTIONS: PnsSection[] = [
   {
     number: 1,
-    title: "Process Identification",
-    documents: "Process title, unique process ID, version, owner, classification (public/internal/confidential/restricted), APQC PCF element ID.",
-    standard: "ISO 9001:2015 §4.4.1 — process identification and ownership; APQC PCF v7.4 taxonomy alignment.",
+    key: "process_box",
+    title: "Process Box",
+    documents: "The trigger, inputs with their sources, outputs with their consumers, acceptance criteria, resources, responsibilities and risks.",
+    standard: "ISO 9001:2015 §4.4.1, processes and their interactions",
     naCondition: null,
   },
   {
     number: 2,
-    title: "Scope & Boundaries",
-    documents: "In-scope activities, out-of-scope exclusions, trigger conditions, termination conditions, handoff points.",
-    standard: "BABOK v3 §6.1 — Scope Modelling; IEEE/ISO/IEC 29148:2018 §6.4 — system boundary definition.",
+    key: "activity_sequence",
+    title: "Activity Sequence",
+    documents: "At least three steps in order, each with a stable act-NNN ID, one action and the role that does it. A step can belong to a larger step.",
+    standard: "IEEE/ISO/IEC 29148:2018, requirements engineering",
     naCondition: null,
   },
   {
     number: 3,
-    title: "Stakeholder & RACI Register",
-    documents: "All named stakeholders with role IDs, responsibilities, authority levels, and RACI assignments per process step.",
-    standard: "BABOK v3 §3.2 — Stakeholder Analysis; BPM CBOK v4.0 KA 8 — Process Management Organisation.",
+    key: "roles_and_raci",
+    title: "Roles and RACI",
+    documents: "Every role with its ID, and one RACI entry for each step with exactly one Accountable role.",
+    standard: "PMI PMBOK, responsibility assignment",
     naCondition: null,
   },
   {
     number: 4,
-    title: "Evidence & Sources",
-    documents: "Interview participants, document references, observation sessions, confidence scores, open questions, and contradiction log.",
-    standard: "BABOK v3 §4 — Elicitation and Collaboration; IEEE/ISO/IEC 29148:2018 §6.2 — stakeholder requirements sourcing.",
-    naCondition: "May be marked N/A only for processes documented entirely from pre-existing formal SOPs with no elicitation required.",
+    key: "business_rules",
+    title: "Business Rules",
+    documents: "Each rule with its ID, its source and the steps it applies to.",
+    standard: "BABOK v3 §10.9, business rules analysis",
+    naCondition: "Keep the section. Leave its list empty when the process has none, which costs 10 of the 100 quality points.",
   },
   {
     number: 5,
-    title: "As-Is Activity Sequence",
-    documents: "Step-by-step current-state process with stable act-NNN identifiers, actor roles, system touchpoints, inputs, outputs, and exception placeholders.",
-    standard: "BPM CBOK v4.0 KA 2 — Process Modelling; BPMN 2.0.2 §7.3 — activity sequence semantics.",
-    naCondition: null,
+    key: "decision_points",
+    title: "Decision Points",
+    documents: "Each decision with the step where it is made, its criteria, and at least two outcomes that name the next step.",
+    standard: "OMG DMN, decision tables",
+    naCondition: "Keep the section. Leave its list empty when the process has none, which costs 10 of the 100 quality points.",
   },
   {
     number: 6,
-    title: "Business Rules & Decision Points",
-    documents: "Named decision points with stable rule-NNN IDs, decision logic, approval criteria, policy statements, and gateway branch labels.",
-    standard: "BABOK v3 Technique §10.9 — Business Rules Analysis; OMG DMN 1.4 — Decision Model and Notation.",
-    naCondition: "May be marked N/A only if the process contains zero conditional branches or policy-gated approvals.",
+    key: "exception_paths",
+    title: "Exception Paths",
+    documents: "What can go wrong, what triggers it, how it is handled and the role that owns it.",
+    standard: "ISO 9001:2015 §10.2, nonconformity and corrective action",
+    naCondition: "Keep the section. Leave its list empty when the process has none, which costs 10 of the 100 quality points.",
   },
   {
     number: 7,
-    title: "System Touchpoints & Integrations",
-    documents: "All systems referenced with integration-registry IDs, interaction type (read/write/trigger), owner role, and SLA if applicable.",
-    standard: "BPM CBOK v4.0 KA 4 — Process Design; integration-registry.md schema alignment.",
-    naCondition: "May be marked N/A for fully manual processes with no system interactions.",
+    key: "kpis",
+    title: "KPIs",
+    documents: "Each measure with its formula, data source, target and frequency.",
+    standard: "ISO 9001:2015 §9.1, monitoring and measurement",
+    naCondition: "Keep the section. Leave its list empty when the process has none, which costs 10 of the 100 quality points.",
   },
   {
     number: 8,
-    title: "Risks, Gaps & Exception Paths",
-    documents: "Failure modes, undocumented variants, bottlenecks, policy conflicts, control weaknesses, and divergence between intended and actual practice.",
-    standard: "ISO 9001:2015 §10 — Nonconformity and corrective action; BPM CBOK v4.0 KA 6 — Process Risk Management.",
-    naCondition: "May be marked N/A for new processes not yet in operation (no as-is baseline to analyse).",
+    key: "systems_and_integrations",
+    title: "Systems and Integrations",
+    documents: "Each system, its part in the process, how it connects and the steps it supports.",
+    standard: "BPM CBOK, process design",
+    naCondition: "Keep the section. Leave its list empty when the process has none, which costs 5 of the 100 quality points.",
   },
   {
     number: 9,
-    title: "Key Performance Indicators",
-    documents: "KPI names, measurement units, baseline values, target thresholds, measurement frequency, and responsible owner.",
-    standard: "ISO 9001:2015 §9.1 — Monitoring, measurement, analysis and evaluation; BPM CBOK v4.0 KA 5.",
-    naCondition: "May be marked N/A for draft-stage processes where KPIs are deferred to a later lifecycle phase.",
+    key: "controls_and_compliance",
+    title: "Controls and Compliance",
+    documents: "Each control with its type, the standard it answers to and the steps it covers.",
+    standard: "COSO Internal Control Integrated Framework",
+    naCondition: "Keep the section. Leave its list empty when the process has none, which costs 5 of the 100 quality points.",
   },
   {
     number: 10,
-    title: "Controls & Compliance References",
-    documents: "Control IDs from compliance-controls-registry.md, mandatory approval gates, evidence retention requirements, audit frequencies.",
-    standard: "ISO 9001:2015 §4.4 and §7.5; COSO Internal Control Integrated Framework 2013.",
-    naCondition: "May be marked N/A only for internal-use processes with no regulatory or audit obligations.",
+    key: "open_questions",
+    title: "Open Questions",
+    documents: "What nobody has answered yet, who will find out and by when. A question can be marked as one that blocks publication.",
+    standard: "BABOK v3 §4, elicitation",
+    naCondition: "Keep the section. Leave its list empty when nothing is open.",
   },
   {
     number: 11,
-    title: "Handoff Conditions & Approval Gates",
-    documents: "Criteria that must be met before the process output is accepted, sign-off roles, approval mechanism, and rejection path.",
-    standard: "ISO 9001:2015 §7.5.3 — Control of documented information; agentskills.io packaging conventions.",
+    key: "babok_core_concepts",
+    title: "BABOK Core Concepts",
+    documents: "The change, need, solution, stakeholders, value and context. At least four of the six, 20 characters or more each.",
+    standard: "BABOK v3 Core Concept Model",
     naCondition: null,
   },
   {
     number: 12,
-    title: "Future-State Notes",
-    documents: "Target-state assumptions, change strategy summary, transition path, implementation dependencies. Populated by okhp3-future-state-change-strategy skill.",
-    standard: "BABOK v3 §6.2–6.4 — Solution Options and Future State; BPM CBOK v4.0 Phase 2.",
-    naCondition: "May be marked N/A for processes where no improvement or redesign is in scope.",
+    key: "revision_history",
+    title: "Revision History",
+    documents: "Each version with its date, the author's role and a summary of what changed.",
+    standard: "ISO 9001:2015 §7.5.3, control of documented information",
+    naCondition: null,
   },
   {
     number: 13,
-    title: "Document Control & Approvals",
-    documents: "Version history, approval signatures with timestamps, review schedule, next-review-due date, and retention policy.",
-    standard: "ISO 9001:2015 §7.5.2 — Creating and updating documented information; ISO 9001:2015 §7.5.3.",
+    key: "validation",
+    title: "Validation Results",
+    documents: "The quality score and the two readiness flags. The scoring scripts write this section, never a person. It stays empty until then.",
+    standard: "BP-SKILL validation rules V1 to V9",
     naCondition: null,
   },
 ];
 
-export const PNS_FRONTMATTER_SCHEMA = `---
-pns_version: "0.3.0"
+export const PNS_FRONTMATTER_SCHEMA = `pns_version: "0.3.0"
 process_id: ""
 process_name: ""
 process_owner: ""
@@ -584,6 +600,7 @@ apqc_pcf_mapping: "" # e.g. "1.1.0" (PCF v7.4 element)
 created_date: ""     # ISO 8601 date
 last_modified_date: ""# ISO 8601 date
 review_due: ""       # ISO 8601 date
+pir_ref: ""          # process_id of the source PIR, required
 approved_by: []      # list of role_ids from role-dictionary.md
 standards:
   primary: "ISO 9001:2015 §4.4.1"
@@ -591,8 +608,7 @@ standards:
     - "BABOK v3 Core Concept Model"
     - "BPM CBOK v4.0"
     - "IEEE/ISO/IEC 29148:2018"
-    - "APQC PCF v7.4"
----`;
+    - "APQC PCF v7.4"`;
 
 export const BP_SKILL_VERSION = "0.3.0";
 export const SUITE_DOWNLOAD_FILENAME = "bp-skill-suite-v0.3.zip";

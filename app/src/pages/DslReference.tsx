@@ -93,6 +93,11 @@ const DIRECTIVES: Row[] = [
   { syntax: "%% <comment>", description: "Comment, on its own line or after a statement." },
 ];
 
+const LEVEL_ROWS: Row[] = [
+  { syntax: "credit@{ view: collapsed }", description: "Draws the sub-process or call credit closed, with a plus. view: expanded opens one that an option folds.", example: undefined },
+  { syntax: 'click t1 href "process-story.md#act-001" "Why this step"', description: "Links an event, activity or gateway to a page. The second text is the tooltip, and is optional. Needs plugin 0.3.0 or later.", example: undefined },
+];
+
 const OTHER_SPELLING: [string, string][] = [
   ['start:message s1 "..."', 'start message s1 "..."'],
   ['task:user t1 "..."', 'user task t1 "..."'],
@@ -340,6 +345,15 @@ export default function DslReference() {
           outside every block with braces.
         </p>
         <CodeBlock title="pool-lane-collaboration.process-map" code={POOL_EXAMPLE} />
+      </section>
+
+      {/* Levels and links */}
+      <section className="mb-10">
+        <h2 className="text-base font-semibold text-foreground mb-3" data-testid="heading-levels">Levels of detail and links</h2>
+        <p className={`${NOTE} mb-3`}>
+          Each is a statement on a line of its own. Folding changes what is drawn, and the whole text is still checked.
+        </p>
+        <RefTable rows={LEVEL_ROWS} />
       </section>
 
       {/* Other spelling */}
