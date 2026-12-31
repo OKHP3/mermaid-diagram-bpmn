@@ -8,7 +8,7 @@
  *   clause       a clause cited down to its letter, which usually means its sentences were restated
  *   pcf-name     an APQC PCF number written with the published name of the element
  * It cannot see a paraphrase, copied text that names no source, or a PCF number and its name on separate lines.
- * It skips front matter and code blocks, and in code and data it reads only curly quotes. A reviewer still reads for those.
+ * For quotations it skips front matter and code blocks, and in code and data it reads only curly quotes. A reviewer still reads for those.
  *
  * Usage: node scripts/check-standards-licensing.mjs
  * Exports: findLicensingRisks(path, text), checkStandardsLicensing(root, files)
@@ -23,9 +23,11 @@ const STANDARD = /\bBABOK\b|\bBody of Knowledge\b|\bCBOK\b|\bAPQC\b|\bPCF\b|\bPM
 /** Laws and other documents that are free to read, and cite their sections with the same sign. */
 const FREE = /\bGDPR\b|\bHIPAA\b|\bSOX\b|\bC\.?F\.?R\b|\bU\.?S\.?C\b|\bNIST\b/;
 /** 7.5.3b, 7.5.3.b, 7.5.3 (b), and 7.5.3 b where the letter ends the phrase. In "§7.5 a document" it is a word. */
-const CLAUSE = /(?:§|\bclause) ?\d+(?:\.\d+)+(?:[a-z](?![\w-])|\.[a-z](?![\w-])| ?\([a-z]\)| [a-z](?=\s*(?:[),;:|\]]|\.(?:\s|$)|$)))/;
+const CLAUSE = /(?:§|\b[Cc]lauses?|\b9001(?::\d{4})?,?) ?\d+(?:\.\d+)+(?:[a-z](?![\w-])|\.[a-z](?![\w-])| ?\([a-z]\)| [a-z]\)| [a-z](?=\s*(?:[),;:|\]]|\.(?:\s|$)|$)))/;
 const PCF = /\bAPQC\b|\bPCF\b|\bapqc_/i;
 const MIN_QUOTE_WORDS = 12;
+/** Nobody writes a line this long. It is packed data, and the patterns are slow on it. */
+const MAX_LINE = 20_000;
 const EXTENSIONS = new Set(['.md', '.mdx', '.txt', '.yaml', '.yml', '.json', '.mjs', '.js', '.ts', '.tsx', '.html', '.mmd']);
 /** History keeps its wording, and generated copies repeat a source that is checked. */
 const SKIP = [
@@ -51,14 +53,15 @@ export function findLicensingRisks(path, source) {
   const add = (rule, line, excerpt) => found.push({ rule, line, excerpt: excerpt.trim().replace(/\s+/g, ' ').slice(0, 100) });
 
   text.split('\n').forEach((line, index) => {
+    if (line.length > MAX_LINE) return;
     if (CLAUSE.test(line) && (STANDARD.test(line) || (/§/.test(line) && !FREE.test(line)))) add('clause', index + 1, line);
     if (PCF.test(line)) {
       // "PCF 7.4 Cross Industry" is the name of an edition, and a section of another standard is not an element.
-      const named = line.replace(/[*`]/g, '').match(/(?<![\w.§v])(?<!\b(?:BABOK|CBOK|PMBOK|ISO)\b[^|]*)(?:\d{1,2}(?:\.\d{1,2}){1,4}|\d{5})(?:\s*[-:|\u2013\u2014]\s*|\s+|\)\s*)(?!Cross.Industry)[A-Z][a-z]+(?:,? (?:and|[A-Za-z]+)){1,8}/);
+      const named = line.replace(/[*`]/g, '').match(/(?<![\w.§v])(?<!\b(?:BABOK|CBOK|PMBOK|ISO)\b[^|]{0,60})(?<!\b(?:[Vv]ersion|[Pp]lugin|[Ss]ection) )(?!0\.)(?:\d{1,2}(?:\.\d{1,2}){1,4}|\d{5})(?:\s*[-:|\u2013\u2014]\s*|\s+\(?|\)\s*)(?!Cross.Industry)[A-Z][a-z]+(?:,? (?:and|[A-Za-z]+)){1,8}/);
       if (named) add('pcf-name', index + 1, named[0]);
     }
     if (/\bapqc_name\b/.test(line)) {
-      const name = line.match(/apqc_name\W+.*["'“]([A-Z][A-Za-z ,]+)["'”]/);
+      const name = line.match(/apqc_name\W{1,5}.{0,80}?["'“]([A-Z][A-Za-z ,]+)["'”]/);
       if (name) add('pcf-name', index + 1, name[1]);
     }
   });

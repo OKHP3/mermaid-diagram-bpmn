@@ -257,6 +257,7 @@ describe('what the procedure says about order', () => {
     ({ id, description: `${id}?`, activity_id, outcomes: outcomes.map(([label, next_activity]) => ({ label, next_activity })) });
   function sections(activities: object[], decision_points: object[]) {
     write('f.yaml', toYaml({ process_id: 'p', process_name: 'P', roles_and_raci: { roles: [{ role_id: 'role-a', role_name: 'A' }] }, activity_sequence: { activities }, decision_points }));
+    rmSync(join(dir, 'g.md'), { force: true }); // An existing file that differs is never replaced.
     const sop = ok('sop-work-instructions', 'generate-sop', ['f.yaml', '--work-instructions', 'g.md']);
     const of = (text: string) => Object.fromEntries(text.split(/^### /m).slice(1)
       .map((part) => [/act-\d/.exec(part)![0], /\*\*Only when:\*\* (.*)/.exec(part)?.[1] ?? '']));

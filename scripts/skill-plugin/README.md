@@ -20,7 +20,7 @@ A usual order is intake, narrative, diagram, then the documents you need. You ca
 
 ## What it runs
 
-Some skills run small Node.js scripts from their own folder. The scripts check a record, or write a document from it. They work on the files in your process folder. Two of them change a file in place, and only with a flag: `--mark-validated` updates the record's status, and `--write` repairs a diagram. They install nothing, need no account, and send nothing over the network. There are no hooks and no MCP servers.
+Some skills run small Node.js scripts from their own folder. The scripts check a record, or write a document from it. They work on the files in your process folder. Running a script again usually replaces the file it wrote before, but never work instructions that somebody edited. Two scripts can change your own file, and only with a flag: `--mark-validated` updates the record's status, and `--write` repairs a diagram. They install nothing, need no account, and send nothing over the network. There are no hooks and no MCP servers.
 
 Your agent still sees what you tell it. Leave out personal details and anything your organization wouldn't share with that agent.
 

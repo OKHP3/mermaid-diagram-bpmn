@@ -9,7 +9,7 @@
  * check-work-instructions.mjs checks that the work instructions still lead back to the SOP and the record.
  */
 
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { loadDocument } from './parse-yaml-minimal.mjs';
 import { END, normalizePns, pnsFlow } from './pns-shape.mjs';
 
@@ -319,6 +319,14 @@ if (process.argv[1]?.endsWith('generate-sop.mjs')) {
     for (const e of result.errors) console.error('ERROR:', e);
     process.exit(1);
   }
+  if (instructionsPath) {
+    // People add their own steps to this file, so an edited one is never replaced.
+    const text = generateWorkInstructions(pns);
+    if (existsSync(instructionsPath) && readFileSync(instructionsPath, 'utf8') !== text) {
+      console.error(`ERROR: ${instructionsPath} exists and is different. Give another file name, then bring your own steps over`);
+      process.exit(1);
+    }
+    writeFileSync(instructionsPath, text);
+  }
   console.log(result.sop);
-  if (instructionsPath) writeFileSync(instructionsPath, generateWorkInstructions(pns));
 }

@@ -162,7 +162,7 @@ BABOK (IIBA), BPM CBOK (ABPMP), and APQC PCF are paywalled, copyrighted standard
 | `clause` | A clause cited down to its letter, which usually means its sentences were restated one by one |
 | `pcf-name` | An APQC PCF number written with the element's published name |
 
-It carries no text from any standard, so it can't compare against one. It doesn't see a paraphrase, or a copy that names no source. Read for those by eye. It skips front matter and code blocks, and in code and YAML it reads only curly quotes. It also skips `docs/archive/`, which keeps its history.
+It carries no text from any standard, so it can't compare against one. It doesn't see a paraphrase, or a copy that names no source. Read for those by eye. For quotations, it skips front matter and code blocks, and in code and YAML it reads only curly quotes. It also skips `docs/archive/`, which keeps its history.
 
 ---
 

@@ -6,7 +6,7 @@ compatibility: "Drafting and reviewing the SOP needs no special runtime. scripts
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.5.0"
+  version: "0.6.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "SOPs and role-specific work instructions derived from a validated process narrative."
@@ -70,7 +70,7 @@ An SOP follows the workflow, L3: who does which step, and what happens at each d
 ### 2. Purpose and Scope
 
 One paragraph each:
-- **Purpose**: what this SOP achieves and why it exists (from `babok_core_concepts.need`, or `process_box.criteria` when there is none)
+- **Purpose**: what this SOP achieves and why it exists (from `babok_core_concepts.need`, or `process_box.trigger` when there is none)
 - **Scope**: the trigger, inputs, outputs and criteria as `pns.process_box` records them. The script does not read scope-statement.md; add exclusions from it by hand
 
 ### 3. Definitions
@@ -124,12 +124,14 @@ When work-instructions.md is requested, pass `--work-instructions work-instructi
 
 Each step names the step of the procedure that it details, such as `act-003`, and the SOP carries the same step ID. Keep those lines when you edit the file. They let a reader go from an instruction to its step in the SOP, and show which instructions to review when the procedure changes.
 
+The script never replaces a work instructions file that differs from what it would write. When the PNS changes, generate to a new file name and bring the added steps over.
+
 The generated file is a start. It holds what the PNS holds, which is L3. Ask each role how they do their steps, and write the single actions under the step. List what nobody could tell you as an open question.
 
 After generating or editing, run `node scripts/check-work-instructions.mjs work-instructions.md pns.yaml`. It fails when:
 - the link to the SOP, the process ID or a step's link is missing or wrong
 - a step's number is not its place in the PNS any more
-- a role is in the file without all the steps it performs
+- a role is in the file without all the steps it performs, or a step stands under a role that does not perform it
 
 A file for one role is fine: the steps of the other roles give a warning. Leave the level 2 headings to the role names, and use level 4 for parts of a step.
 
@@ -213,7 +215,7 @@ Version 0.4.0 adds the story page (`generate-story-page.mjs`). `tests/story-page
 
 Version 0.4.1 says which level of detail an SOP and work instructions describe. The scripts are unchanged. Classified patch per the versioning table.
 
-Version 0.5.0 links work instructions to their parent SOP, the process ID and the step they detail, and adds `check-work-instructions.mjs`. `tests/work-instructions.test.mjs` checks both. Work instructions also carry the inputs, outputs, systems and business rules of each step. The SOP shows each step's ID, says what to do in an exception at the step itself, and leaves out questions marked `resolved: true`. Documents made by an earlier version fail the check until both are generated again. Two lines on ISO 9001 §7.5 in the reference file are now in our own words. Classified minor per the versioning table.
+Version 0.6.0 links work instructions to their parent SOP, the process ID and the step they detail, and adds `check-work-instructions.mjs`. `tests/work-instructions.test.mjs` checks both. Work instructions also carry the inputs, outputs, systems and business rules of each step. The SOP shows each step's ID, says what to do in an exception at the step itself, and leaves out questions marked `resolved: true`. Documents made by an earlier version fail the check until both are generated again. Two lines on ISO 9001 §7.5 in the reference file are now in our own words. Classified minor per the versioning table.
 
 ---
 

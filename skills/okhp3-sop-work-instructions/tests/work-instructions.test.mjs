@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -78,6 +78,39 @@ test('an edit that hides a lost link does not pass', () => {
   assert.match(checkWorkInstructions(good, pns, generateSop(pns).sop.replace('act-002', '')).errors.join(), /Generate the SOP again/);
 });
 
+test('a changed role heading does not hide a lost or misplaced step', () => {
+  for (const heading of ['## Front desk', '## **Front Desk**', '## Front Desk (desk)']) {
+    const edited = good.replace('## Front Desk', heading);
+    assert.deepEqual(checkWorkInstructions(edited, pns).warnings, [], heading);
+    assert.equal(errorsOf(edited), '', heading);
+    assert.match(errorsOf(edited.replace(/### Step 2[\s\S]*/, '')), /act-002 has no instructions/, heading);
+  }
+  assert.match(errorsOf(good.replace('## Front Desk\n', '')), /stands under "Host", who does not perform act-002/);
+  assert.match(checkWorkInstructions(good.replace('## Front Desk', '## Reception'), pns).warnings.join(), /"Reception", which is not a role/);
+});
+
+test('a code block or a comment is not a heading', () => {
+  for (const extra of ['```bash\n# print it\n```', '<!--\n### Step 9 old\n-->']) assert.equal(errorsOf(good.replace('### Step 2', `${extra}\n\n### Step 2`)), '');
+});
+
+test('generating again does not erase what somebody wrote', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'wi-'));
+  try {
+    writeFileSync(join(dir, 'pns.yaml'), 'process_id: p\nactivity_sequence:\n  activities:\n    - id: a\n      description: Go\n');
+    const file = join(dir, 'wi.md');
+    const run = () => spawnSync(process.execPath, [join(SCRIPTS, 'generate-sop.mjs'), join(dir, 'pns.yaml'), '--work-instructions', file], { encoding: 'utf8' });
+    assert.equal(run().status, 0);
+    assert.equal(run().status, 0, 'the same text again');
+    writeFileSync(file, 'By hand');
+    const refused = run();
+    assert.equal(refused.status, 1);
+    assert.match(refused.stderr, /another file name/);
+    assert.equal(readFileSync(file, 'utf8'), 'By hand');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('ordinary edits and unusual names pass', () => {
   assert.equal(errorsOf(good.replace('### Step 2', '#### Step 1.1: open the door\n\nPush.\n\n### Step 2')), '');
   assert.equal(errorsOf(`${good}\n## Step-by-step photos\n\n### Tools you need\n`), '');
@@ -119,7 +152,7 @@ test('the command line follows the link to the SOP', () => {
     writeFileSync(join(dir, 'wi.md'), good);
     assert.match(run().stderr, /sop\.md, which is not there/);
     writeFileSync(join(dir, 'wi.md'), good.replace('(sop.md)', '(.)'));
-    assert.match(run().stderr, /^ERROR: .*cannot be read \(EISDIR\)/);
+    assert.match(run().stderr, /^ERROR: .*cannot be read \(EISDIR\)/m);
     writeFileSync(join(dir, 'wi.md'), good);
     writeFileSync(join(dir, 'sop.md'), '# Another procedure');
     assert.match(run().stderr, /does not carry the document ID/);
