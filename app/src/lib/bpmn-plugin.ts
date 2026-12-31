@@ -181,7 +181,7 @@ const POOL = candidates('poolBorder', 'clusterBorder', 'pmpb');
 const STEP = candidates('stepBorder', 'nodeBorder', 'pmsb');
 /** For the ring inside an event, on its fill. The first is for where `ringOf` cannot measure. */
 const RING = {
-  rules: { stepRing: 'contrast(mainBkg, stepBorder, nodeTextColor)', stepRingBlack: '#000000', stepRingWhite: '#ffffff' },
+  rules: { stepRing: 'contrast(mainBkg, stepBorder, contrast(mainBkg, nodeTextColor, contrast(mainBkg, #000000, #ffffff)))', stepRingBlack: '#000000', stepRingWhite: '#ffffff' },
   vars: { stepRing: { alias: 'pmr', kind: 'color' }, stepRingBlack: { alias: 'pmr1', kind: 'color' }, stepRingWhite: { alias: 'pmr2', kind: 'color' } },
 } as const;
 const themeTable: NonNullable<Plugin['theme']> = {
@@ -214,6 +214,9 @@ const pageOf = (theme: Theme): Channels => {
 /** Whether the host could compute a color. For another, such as `oklch()`, it reports the theme's, and only a browser knows. */
 const isKnown = (theme: Theme, name: string) => /^(#|rgba?\(|hsla?\(|[a-z]+$)/i.test(theme.authorColor?.(name) ?? '#');
 
+/** Whether a live rule can measure against a surface. It takes one that lets the page through for solid. */
+const isSolid = (theme: Theme, name: string) => (theme.rgba(name)?.[3] ?? 0) === 1;
+
 /** The theme's own outline where it is easy to see, else the first of the plugin's that is. */
 function outlineOf(ctx: Context, shared: string, base: string, own: string): string {
   const { theme } = ctx;
@@ -229,11 +232,15 @@ function outlineOf(ctx: Context, shared: string, base: string, own: string): str
   }
   // The live rule can still measure the page, and a drawing without variables keeps what the author sees elsewhere.
   if (!isKnown(theme, 'background')) return theme.cssVariables ? own : `${own}Kept`;
-  const page = pageOf(theme);
-  const first = ['Kept', 'Mixed', 'Text'].find(name => isClear(theme.rgba(`${own}${name}`), page));
-  if (first) return `${own}${first}`;
   // The rule ends in black or white too, and follows the CSS of the page. It needs a page to measure.
-  if ((theme.rgba('background')?.[3] ?? 0) === 1) return own;
+  const solid = isSolid(theme, 'background');
+  const guessed = theme.cssVariables ? [shared, 'textColor'].filter(name => !isKnown(theme, name)) : [];
+  if (solid && guessed.length) return own;
+  const page = pageOf(theme);
+  const from: Record<string, string[]> = { Kept: [shared], Mixed: [shared, 'textColor'], Text: ['textColor'] };
+  const first = Object.keys(from).find(name => !from[name].some(source => guessed.includes(source)) && isClear(theme.rgba(`${own}${name}`), page));
+  if (first) return `${own}${first}`;
+  if (solid) return own;
   return `${own}${luminance(page) > 0.179 ? 'Black' : 'White'}`;
 }
 
@@ -242,11 +249,14 @@ function outlineOf(ctx: Context, shared: string, base: string, own: string): str
  * in the border's color where that is clear on the fill, else in the color of the text there.
  */
 function ringOf({ theme }: Context, border: string): string {
-  if (theme.autoDeclarations()) return border === 'stepBorder' || theme.authorColor?.('mainBkg') ? 'stepRing' : border;
-  if (!isKnown(theme, 'mainBkg')) return theme.cssVariables ? 'stepRing' : border;
+  const known = isKnown(theme, 'mainBkg');
+  // In a box that shows the page, the ring lies on the page as the border does.
+  if (known && !isSolid(theme, 'mainBkg') && (theme.autoDeclarations() || !isKnown(theme, border))) return border;
+  if (theme.autoDeclarations()) return border === 'stepBorder' || theme.authorColor?.(border) || theme.authorColor?.('mainBkg') ? 'stepRing' : border;
+  if (!known || !isKnown(theme, border)) return theme.cssVariables ? 'stepRing' : border;
   const fill = over(theme.rgba('mainBkg') ?? [255, 255, 255, 0], pageOf(theme));
   // `stepBorder` itself is a live rule, whose color in the page can differ from the one measured here.
-  return [border === 'stepBorder' ? 'stepRing' : border, 'nodeTextColor'].find(name => isClear(theme.rgba(name), fill)) ?? (luminance(fill) > 0.179 ? 'stepRingBlack' : 'stepRingWhite');
+  return [border === 'stepBorder' && isSolid(theme, 'mainBkg') ? 'stepRing' : border, 'nodeTextColor'].find(name => isClear(theme.rgba(name), fill)) ?? (luminance(fill) > 0.179 ? 'stepRingBlack' : 'stepRingWhite');
 }
 
 // ── Render ────────────────────────────────────────────────────────────────────

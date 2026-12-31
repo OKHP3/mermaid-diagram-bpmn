@@ -45,7 +45,7 @@
     {
       "id": "bundle-size",
       "claim": "Script-tag and CommonJS builds < 50 kB gzip",
-      "evidence": "Script-tag file 49.3 kB, index.cjs 48.0 kB, lazy entry 0.6 kB; plugin build on December 31, 2026. index.mjs is 55.0 kB, because it ships with its spaces and line breaks. All gzip",
+      "evidence": "Script-tag file 49.4 kB, index.cjs 48.1 kB, lazy entry 0.6 kB; plugin build on December 31, 2026. index.mjs is 55.1 kB, because it ships with its spaces and line breaks. All gzip",
       "tier": "supported"
     },
     {
