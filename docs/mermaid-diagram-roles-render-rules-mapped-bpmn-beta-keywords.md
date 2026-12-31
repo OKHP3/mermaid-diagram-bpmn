@@ -247,7 +247,7 @@ Use one form of configuration, not both. If a host needs the directive, the dire
 
 ## Open questions and limits
 
-- The tests cover the engine at two versions. No particular host, such as a wiki or an office suite, was tried.
+- Most tests cover the engine at two versions, and the semicolon tests cover four. No particular host, such as a wiki or an office suite, was tried.
 - The table of planned work rests on searches of each main branch. Work under another name or on another branch would be missed.
 - The three details about the registry were corrected in ReFolDec on December 31.
 
@@ -268,6 +268,6 @@ Use one form of configuration, not both. If a host needs the directive, the dire
 
 - **Capture boundary:** one conversation of 18 messages and one attached document, read in full
 - **Completeness:** partial, because the five build prompts weren't supplied
-- **Source time context:** June 18 to 20, 2026; tests and repository checks on December 30, 2026
+- **Source time context:** June 18 to 20, 2026; tests and repository checks on December 30, 2026; semicolon tests and the last actions on December 31, 2026
 - **Retention decision:** redacted
 - **Source caveats:** the conversation and the kit are private. The kit's wording and colors aren't reproduced
