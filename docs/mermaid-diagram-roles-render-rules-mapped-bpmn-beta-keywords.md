@@ -23,7 +23,7 @@ artifact_type: thread-context-extract
 
 A prompt kit kept AI-drawn Mermaid diagrams in one house style with three layers: fixed configuration, a fixed list of node roles, and fixed styles for groups. A June review of that kit concluded that the list of roles was its best idea, because color rules say how a diagram looks and roles say what its parts mean. This extract keeps the method, tests its rendering rules on Mermaid 13, and shows how the ten process roles are written in `bpmn-beta`, where none of them needs a style line.
 
-It also reports what happened next. The registry that the review asked for exists in ReFolDec. No other project uses it yet. On December 30, 2026, after the review was compared with today's repositories, the project owner decided that ReFolDec's role names win over Theme Builder's.
+It also reports what happened next. The registry that the review asked for exists in ReFolDec. When this extract was written, on December 30, 2026, no other project used it. That day the project owner decided that ReFolDec's role names win over Theme Builder's, and [Theme Builder now uses them](https://github.com/OKHP3/mermaid-theme-builder/pull/182).
 
 ## Extraction profile
 
@@ -84,7 +84,7 @@ The review compared the kit with BPMN for Mermaid, Mermaid Theme Builder and the
 |---|---|---|---|
 | Purpose | Stop AI-drawn diagrams from changing style each time | stated | E001 |
 | Reasoning | Color and meaning are two separate sets of rules | stated | T005 |
-| Outcome | The role registry was built in ReFolDec, and nothing else uses it | stated | [Registry](https://github.com/OKHP3/refoldec/blob/b0ba5401f42c9b87da89d7ad192ac99db1cc4d5a/semantic-class-registry/semantic-classes.json), searched December 30 |
+| Outcome | The role registry was built in ReFolDec. Nothing else used it when this was checked | stated | [Registry](https://github.com/OKHP3/refoldec/blob/b0ba5401f42c9b87da89d7ad192ac99db1cc4d5a/semantic-class-registry/semantic-classes.json), searched December 30 |
 | Correction | A directive beats front matter, not the other way round | stated | Tested below |
 | Reusable asset | Render rules with results, and a role map for `bpmn-beta` | stated | Tested below |
 
@@ -184,12 +184,14 @@ Checked on December 30, 2026, on the main branch of each repository.
 | Repository | Planned | Found |
 |---|---|---|
 | ReFolDec | Fold contract, role registry, scope rules, no engine | Done. The [registry decision](https://github.com/OKHP3/refoldec/blob/b0ba5401f42c9b87da89d7ad192ac99db1cc4d5a/docs/adr/0002-semantic-class-registry-design.md) is dated June 20 |
-| Theme Builder | Use a copy of the registry | Not done. It has [its own 16 classes](https://github.com/OKHP3/mermaid-theme-builder/blob/033967b9d3ac2ee117f7ad7ab157e2647c2a7b09/src/lib/theme-engine.ts#L581) |
+| Theme Builder | Use a copy of the registry | Not done. It has [its own 16 classes](https://github.com/OKHP3/mermaid-theme-builder/blob/033967b9d3ac2ee117f7ad7ab157e2647c2a7b09/src/lib/theme-engine.ts#L581). Done later that day in [PR 182](https://github.com/OKHP3/mermaid-theme-builder/pull/182) |
 | BPMN for Mermaid | Follow Mermaid's theme, share the vocabulary, point to the ancestry | Done, in the plugin and in [strategy.md](strategy.md) |
 | Skillz | A skill that writes the five diagram types | No skill by that name. The architecture, BPMN and data skills cover part of it |
 | Public site | A ReFolDec page, and the ancestry on the BPMN page | Not found. PathScrib-R has its own page |
 
-### The registry has not reached its users
+### The registry had not reached its users
+
+**Update, December 30, 2026:** [Theme Builder PR 182](https://github.com/OKHP3/mermaid-theme-builder/pull/182) closed this gap. Theme Builder offers the registry's 19 names and keeps its own colors, and its governance template uses the same names. The rest of this section describes the state before that change.
 
 The registry defines 22 entries under 19 names. Theme Builder's 16 classes share six of them: `actor`, `boundary`, `control`, `log`, `question` and `scope`. The governance skill's [profile template](https://github.com/OKHP3/mermaid-theme-builder/blob/033967b9d3ac2ee117f7ad7ab157e2647c2a7b09/skills/okhp3-mermaid-governance/references/profile-template.md) lists six names and shares two, `decision` and `external`. A branch is `decision` in one, `gate` in another. This is the drift the plan was meant to prevent.
 
@@ -215,14 +217,15 @@ The owner's order was ReFolDec, Theme Builder, BPMN for Mermaid, Skillz, then th
 
 ## Actionable handoff
 
-- **Current state:** method and tests recorded. No code or skill was changed
-- **Resume point:** map Theme Builder's 16 classes to the registry's names, and decide how diagrams that use the old names keep working
+- **Current state:** method and tests recorded. Theme Builder and its governance template use the registry's names
+- **Resume point:** bring the Skillz copies of the Theme Builder skills up to date, then take the proposed rows below
 - **Required context:** this document and the registry
 
 | Action | Owner | Status | Dependencies | Evidence or acceptance condition |
 |---|---|---|---|---|
 | Choose one list of role names | project owner | done, December 30 | none | ReFolDec's names were chosen |
-| Move Theme Builder and the governance template to those names | unknown | open | a name mapping the owner has seen | The registry, Theme Builder and the governance template agree, and diagrams with the old names still draw |
+| Move Theme Builder and the governance template to those names | project owner | done, December 30 | none | [PR 182](https://github.com/OKHP3/mermaid-theme-builder/pull/182). Three old names were renamed and seven style names retired. Saved diagrams keep their old names and look until someone renames them |
+| Bring the Skillz copies of the Theme Builder skills up to date | unknown | open | none | The copies use the registry's names |
 | Correct the fallback claim and the `bpmn-beta` statement in ReFolDec | unknown | proposed | none | Both match the tests above |
 | Give `question` its own token | unknown | proposed | none | `alert` is the only role with the alert token |
 | Add the repeated id to the Mermaid repair skill, and drop its advice to remove semicolons | unknown | proposed | none | The skill names the lost label. It already covers undefined classes |
@@ -246,7 +249,7 @@ Use one form of configuration, not both. If a host needs the directive, the dire
 
 - The tests cover the engine at two versions. No particular host, such as a wiki or an office suite, was tried.
 - The table of planned work rests on searches of each main branch. Work under another name or on another branch would be missed.
-- The three details about the registry are recorded here only. Nothing was changed in that repository.
+- The three details about the registry are recorded here only. Nothing was changed in ReFolDec.
 
 ## Rehydration test
 
