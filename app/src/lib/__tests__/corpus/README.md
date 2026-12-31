@@ -1,7 +1,7 @@
 # Test corpus
 
-The corpus fixture files live in `examples/` at the artifact root
-(`artifacts/mermaid-diagram-bpmn/examples/`). The test runner reads them from
+The corpus fixture files live in `examples/` at the root of the
+application package (`app/examples/`). The test runner reads them from
 there at runtime.
 
 ## Two layers of corpus tests

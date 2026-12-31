@@ -223,3 +223,8 @@ The Mermaid source target, packed fixture, and pinned CDN example move together
 and retain the complete integration and three-browser checks. Earlier tables
 above remain the dated September 18 inventory. This does not publish a new npm
 plugin version or adopt Mermaid 12.
+
+## Addendum: December 31, 2026
+
+The Google Analytics row above no longer applies. The page shell stopped loading gtag.js. Google Fonts is the only
+outside service it contacts, and `app/src/__tests__/privacy-claims.test.ts` checks that.
