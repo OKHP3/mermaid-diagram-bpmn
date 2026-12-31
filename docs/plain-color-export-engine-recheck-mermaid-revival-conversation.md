@@ -21,7 +21,7 @@ artifact_type: thread-context-extract
 
 ## Introduction
 
-On December 23 and 24, 2026, one conversation rebuilt this project's drawing engine, answered six months of upstream comments and sorted out which repository owns which skill. It also left one question open: exported diagrams turned solid black outside a browser, and nobody had looked for a setting that fixes it. There is one. Mermaid 13 can write plain colors, and with that setting the same diagram converts correctly. This extract records that answer, two public statements the code has since outgrown, a fresh stress test of the current engine, and the working methods worth keeping.
+On December 23 and 24, 2026, one conversation rebuilt this project's drawing engine, answered six months of upstream comments and sorted out which repository owns which skill. It also left one question open: exported diagrams turned solid black outside a browser, and nobody had looked for a setting that fixes it. There is one. Mermaid 13 can write plain colors, and with that setting the same diagram converts correctly. This extract records that answer, two public statements that needed correcting, a fresh stress test of the current engine, and the working methods worth keeping.
 
 It adds to [The claim that outlived its correction](project-decisions-stale-claims-found-in-bpmn-mermaid-conversations.md), which covers the project's conversations as a group. Anything recorded there isn't repeated here.
 
