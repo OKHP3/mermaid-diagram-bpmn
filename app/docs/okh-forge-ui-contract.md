@@ -225,9 +225,7 @@ should be visually indistinguishable at the token level.
 
 This project has no affiliation with any employer, client, or commercial organization.
 
-- No BFS content
-- No Builders FirstSource content
-- No employer references, client names, or employer color examples
+- No employer content or references, client names, or employer color examples
 - No examples drawn from professional or client work
 - All BPMN process examples are generic or openly published standards examples
 

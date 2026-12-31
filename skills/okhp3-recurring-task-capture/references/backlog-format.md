@@ -1,7 +1,8 @@
 # BACKLOG.md entry format
 
-Format this skill writes to `docs/BACKLOG.md` (step 2 of the process in
-`SKILL.md`) when a recurring pattern has been observed but has not yet
+Format this skill writes to the backlog file of the project (step 2 of the
+process in `SKILL.md`), which is `docs/BACKLOG.md` unless the project names
+another file, when a recurring pattern has been observed but has not yet
 stabilized enough to skeleton.
 
 ## Fields

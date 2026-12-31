@@ -380,7 +380,7 @@ process-map
 
 Colors come from the Mermaid theme, from the same variables as flowcharts. Outlines are made darker, or
 lighter on a dark page, where the theme keeps them faint. Set `clusterBorder` (pools and lanes) or `nodeBorder` (steps)
-in `themeVariables` to choose their color.
+in `themeVariables` to choose their color, or `poolBorder` and `stepBorder` to choose it for process maps alone.
 
 ---
 

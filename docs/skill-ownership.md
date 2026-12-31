@@ -11,7 +11,7 @@ The [ReFolDec family map](https://github.com/OKHP3/refoldec/blob/main/ECOSYSTEM.
 | Skills | Edited in | Mirrored to | Notes |
 |---|---|---|---|
 | The 15 core BP-SKILL packages | This repository, `skills/` | `OKHP3/skillz`, `process-capture/` | The tests, validators and evaluation suites for these packages live here. |
-| `okhp3-recurring-task-capture` | `OKHP3/skillz` per registry | This repository, `skills/` | Reconcile the extra files here before replacing either copy. |
+| `okhp3-recurring-task-capture` | `OKHP3/skillz` per registry | This repository, `skills/` | Both copies hold the same files. See the section below. |
 | `okhp3-bpmn-recoverability-audit`, `okhp3-bpmn-to-process-narrative` | This repository, `skills/` | `OKHP3/skillz`, `process-capture/`, from the first copy after 2026-12-23 | Recommended reverse-direction extensions. |
 | `okhp3-process-version-comparison` | This repository, `skills/` | No mirror is required for the initial review. | The comparison extension uses the shared PNS reader and validator. |
 | `okhp3-skill-promotion` | `OKHP3/skillz`, `universal/` | This repository, `skills/` | A supplemental package. Change it in `skillz`. |
@@ -31,10 +31,14 @@ This guide previously assigned `okhp3-recurring-task-capture` to BPMN.
 The [local package](../skills/okhp3-recurring-task-capture/SKILL.md),
 the [Skillz package](https://github.com/OKHP3/skillz/blob/461fe764b8c9116d8c6c7ac6cf7037f5a8b0b144/process-capture/okhp3-recurring-task-capture/SKILL.md)
 and the [Skillz registry](https://github.com/OKHP3/skillz/blob/461fe764b8c9116d8c6c7ac6cf7037f5a8b0b144/docs/skill-surfaces.baseline.json)
-all identify Skillz as the owner. Both packages reported 1.1.0 at review.
-Only the BPMN copy included assets, references, evaluations and a
+all identify Skillz as the owner. At that review only the BPMN copy included
+assets, references, evaluations and a
 [test](../skills/okhp3-recurring-task-capture/tests/validate-skill.test.mjs).
-Review these additions with the owning project before syncing either way.
+
+That is settled. On 2026-12-31 the two packages matched file for file at
+version 1.1.0 (Skillz `bd50701`). Version 1.1.1 was written here, so Skillz
+needs a copy of it. Until then `check:skill-mirror` reports the package as
+`drifted`.
 
 ## Rules
 
@@ -81,11 +85,8 @@ The comparison folds CRLF to LF in UTF-8 text. Files containing NUL bytes
 or invalid UTF-8 are compared byte for byte. Use `--family <dir>` to select
 another family and `--json` for machine-readable output.
 
-## State on 2026-12-23
+## State on 2026-12-31
 
-Before this change, compared with `OKHP3/skillz` at `17e4a13`: 15 packages
-differed in `SKILL.md` only, `okhp3-recurring-task-capture` lacked its assets,
-references, test and evaluation file in the mirror, and the two reverse-direction
-extensions had never been copied. The skills here have moved on since (version
-0.3.0 and later), so every package counts as `drifted` until the mirror takes the
-next copy.
+Compared with `OKHP3/skillz` at `bd50701`: of 20 packages, 18 match and none differ. The other two,
+`okhp3-process-version-comparison` and `okhp3-skill-promotion`, have no copy in `process-capture/`, as the
+table above expects.
