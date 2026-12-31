@@ -60,7 +60,7 @@ Practitioners who encounter this repository through the [live playground](https:
 
 **11 okhp3-process-measures-controls** [extension] — Defines KPIs, SLAs, and internal controls for each process activity.
 
-**12 okhp3-sop-work-instructions** [core] — Generates SOPs and role-level work instructions from the validated pns.yaml, and a page that shows each step with the reasons and stories behind it.
+**12 okhp3-sop-work-instructions** [core] — Generates SOPs and role-level work instructions from the validated pns.yaml, and a page that shows each step with the reasons and stories behind it. It can also write the process as an agent skill.
 
 ### Layer 5 — Governance
 
