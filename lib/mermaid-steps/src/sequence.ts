@@ -73,8 +73,9 @@ export function writeSequence(model: SequenceModel, options: StepsOptions = {}):
         steps.push(line(named(`Note ${statement.placement === 'over' ? (statement.participants.length > 1 ? 'for' : 'on') : 'beside'} ${who}`, plain(statement.text)), prefix, next()));
       } else if (statement.kind === 'rect') steps.push(...write(statement.statements, prefix, deep, next()));
       else if (statement.kind === 'autonumber') {
-        counter.at = statement.start ?? counter.at;
-        counter.by = statement.step ?? (statement.start === undefined ? counter.by : 1);
+        // Mermaid keeps the number it has where the author gives 0.
+        counter.at = statement.start || counter.at;
+        counter.by = statement.step || (statement.start === undefined ? counter.by : 1);
         counter.shown = statement.visible;
       }
       else if (statement.kind === 'fragment') steps.push(fragment(statement, prefix, next(), deep));

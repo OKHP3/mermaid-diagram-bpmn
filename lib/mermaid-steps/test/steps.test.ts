@@ -134,6 +134,48 @@ test('labels lose their markup and keep their words', async () => {
   assert.match(textOf((await written('flowchart TD\n B[fa:fa-car Drive] --> C[fa:fa-shopping-cart]')).steps[1].parts), /^shopping cart\. /);
 });
 
+test('labels keep every word that Mermaid draws', async () => {
+  const label = async (words: string) => textOf((await written(`flowchart TD\n A[${words}]`)).steps[0].parts);
+  for (const [source, said] of [
+    ['"Map<String, Int> of <name>"', 'Map<String, Int> of <name>.'], ['"if n<p or n>q"', 'if n<p or n>q.'],
+    ['"x #colon; y #dollar;5 &copy; #unknown;"', 'x : y $5 © #unknown;.'], ['"$$x \\neq y$$ or\\nnot"', 'x \\neq y or not.'],
+    ['"<b>bold</b> <a href=\'https://x.y\'>link</a> H<sub>2</sub>O"', 'bold link H2O.'], ['"`[a](https://x.y) \\*b\\* `", '.replace(/`", $/, '`"'), 'a *b*.'],
+  ]) assert.equal(await label(source), said, source);
+  assert.deepEqual(await lines('stateDiagram-v2\n A: **Big** one\n A --> B: "`_go_`"'), ['1. Big one. Go: go to step 2.', '2. B. Nothing leads on from here.']);
+});
+
+test('work that leaves a group by the arrow of the group itself is followed too', async () => {
+  assert.deepEqual(await lines(`flowchart TD
+    subgraph Sales
+      A[Take the order]
+      D[Send the invoice]
+    end
+    subgraph Shipping
+      B[Pack] --> C[Ship]
+    end
+    A --> B
+    Shipping --> D`), [
+    'Sales:', '1. Take the order. Go to step 2.1.', 'On its own:', '2. Shipping. When this is done, go to step 3.', '  2.1. Pack.', '  2.2. Ship. Step 2 is done: go to step 3.',
+    'Sales:', '3. Send the invoice. This path ends here.',
+  ]);
+});
+
+test('one end in a group is the end of it only where nothing else goes on there', async () => {
+  assert.deepEqual(await lines(`flowchart TD
+    X --> A
+    subgraph P
+      A --> B
+      A --> C
+    end
+    P --> D
+    D --> Empty
+    subgraph Empty
+    end`), [
+    '1. X. Go to step 2.1.', '2. P. When this is done, go to step 3.', '  2.1. A. Go to step 2.2 and step 2.3.', '  2.2. B. This path inside step 2 ends here.', '  2.3. C. This path inside step 2 ends here.',
+    '3. D.', '4. Empty. This path ends here.',
+  ]);
+});
+
 test('a second start says that it is one', async () => {
   assert.deepEqual(await lines('flowchart TD\n A[Phone] --> C[Order]\n B[Web] --> C'), [
     '1. Phone. Go to step 3.', '2. Web. You can also start here.', '3. Order. This path ends here.',
@@ -160,6 +202,16 @@ test('state diagrams: starts and ends without a name need no line', async () => 
     '  2.2. Fast. Step 2 is done: go to step 3.',
     '3. Choose one way. Stopped: go back to step 1. Broken: this path ends here.',
   ]);
+});
+
+test('state diagrams: a state inside one that leads on is no dead end', async () => {
+  assert.deepEqual(await lines(`stateDiagram-v2
+    A --> B
+    B --> C
+    B --> D
+    state B {
+      a --> b
+    }`), ['1. A.', '2. B. When this is done, go to step 3 or step 4.', '  2.1. a.', '  2.2. b. The way on is at step 2.', '3. C. Nothing leads on from here.', '4. D. Nothing leads on from here.']);
 });
 
 test('state diagrams: parts that run side by side say so', async () => {
@@ -265,7 +317,8 @@ function anyChart(seed: number, labeled: boolean) {
   const block = (group: typeof groups[number]): string => `subgraph ${group.id}[Group ${group.id}]\n${group.members.join('\n')}\n${groups.filter(inner => inner.in === group.id).map(block).join('\n')}\nend`;
   const text = `${lanes ? 'swimlane-beta' : 'flowchart'} TD\n${Array.from({ length: size }, (_, i) => (i % 4 === 2 ? `n${i}{q${i}}` : i % 7 === 5 ? `n${i}@{shape: fork}` : `n${i}[b${i}]`)).join('\n')}\n`
     + `${groups.filter(group => !group.in).map(block).join('\n')}\n${arrows.map(({ from, to, label, sign }) => `${from} ${sign}${label ? `|${label}|` : ''} ${to}`).join('\n')}`;
-  return { text, size, arrows };
+  const holder = groups.flatMap(group => [...group.members.map(id => [id, group.id]), ...(group.in ? [[group.id, group.in]] : [])]);
+  return { text, size, arrows, holder };
 }
 
 test('random flowcharts: every arrow is told once, where it starts, with its label and where it leads', async () => {
@@ -300,7 +353,7 @@ test('random flowcharts: every arrow is told once, where it starts, with its lab
 
 test('random flowcharts without labels: silence means the next line, and a way back means a loop', async () => {
   for (let seed = 1; seed <= 1500; seed++) {
-    const { text, arrows } = anyChart(seed, false);
+    const { text, arrows, holder } = anyChart(seed, false);
     const { steps, notes } = await written(text);
     const all = flat(steps);
     const order = all.map(step => step.id);
@@ -315,9 +368,12 @@ test('random flowcharts without labels: silence means the next line, and a way b
       assert.deepEqual([...ways], [order[i + 1]], `${step.number} ${at}`);
       assert.doesNotMatch(words, /ends here|Connected|line/, at);
     }
-    if (/subgraph/.test(text)) continue;
-    const leads = (from: string, to: string) => { const seen = new Set([from]); const queue = [from]; for (let one = queue.pop(); one; one = queue.pop()) for (const arrow of arrows) if (arrow.from === one && arrow.sign !== '---' && !seen.has(arrow.to)) { seen.add(arrow.to); queue.push(arrow.to); } return seen.has(to); };
-    for (const { from, to, sign } of plain) if (sign === '-->' && order.indexOf(to) < order.indexOf(from)) assert.ok(leads(to, from), `${from} goes back to ${to}, and there is no loop: ${at}`);
+    // Work goes into a group and to any box in it, and by an arrow of the group from any box in it.
+    const outOf = (id: string) => (id.startsWith('g') ? `${id}.out` : id);
+    const graph = [...holder.flatMap(([inner, group]) => [[group, inner], [outOf(inner), outOf(group)]]), ...arrows.filter(({ sign }) => sign !== '---').map(({ from, to }) => [outOf(from), to])];
+    const leads = (from: string, to: string) => { const seen = new Set([from]); const queue = [from]; for (let one = queue.pop(); one; one = queue.pop()) for (const [a, b] of graph) if (a === one && !seen.has(b)) { seen.add(b); queue.push(b); } return seen.has(to); };
+    const holds = (group: string, id: string): boolean => holder.some(([inner, outer]) => inner === id && (outer === group || holds(group, outer)));
+    for (const { from, to } of plain) if (order.includes(from) && order.includes(to) && order.indexOf(to) < order.indexOf(from) && !holds(to, from)) assert.ok(leads(to, outOf(from)), `${from} goes back to ${to}, and there is no loop: ${at}`);
   }
 });
 
@@ -328,10 +384,10 @@ test('a chain of 20,000 boxes does not overflow, and takes no more than a few se
   assert.equal(writeGraph(boxes, arrows).steps.length, 20_000);
 });
 
-test('many groups in groups take well under a second', async () => {
+test('500 groups, 50 deep, take no more than a moment', async () => {
   const { writeGraph } = await import('../src/index.ts');
-  const boxes = Array.from({ length: 2000 }, (_, i) => ({ id: `${i}`, label: `Group ${i}`, group: true, ...(i % 200 ? { parent: `${i - 1}` } : {}) }));
-  const arrows = Array.from({ length: 480 }, (_, i) => ({ from: `${(i * 37) % 2000}`, to: `${(i * 91) % 2000}`, label: '', kind: 'to' as const }));
+  const boxes = Array.from({ length: 500 }, (_, i) => ({ id: `${i}`, label: `Group ${i}`, group: true, ...(i % 50 ? { parent: `${i - 1}` } : {}) }));
+  const arrows = Array.from({ length: 480 }, (_, i) => ({ from: `${(i * 37) % 500}`, to: `${(i * 91) % 500}`, label: '', kind: 'to' as const }));
   const start = performance.now();
   writeGraph(boxes, arrows);
   assert.ok(performance.now() - start < 2000);

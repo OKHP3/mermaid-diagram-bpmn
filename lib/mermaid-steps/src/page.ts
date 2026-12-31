@@ -19,6 +19,8 @@ export interface PageOptions extends Pick<StepsOptions, 'depth'> {
 export function stepsBelow(mermaid: Parser, { label = 'Read as steps', onError, ...options }: PageOptions = {}) {
   /** Whether the reader had the steps of an element open, for when it is drawn again. */
   const opened = new WeakMap<Element, boolean>();
+  /** Takes away what stands below an element now. Mermaid calls the hook again for a drawing that stays. */
+  const clear = new WeakMap<Element, () => void>();
   return {
     id: 'read-as-steps',
     afterMount(element: Element, _result: unknown, _state: Record<string, unknown>, mount?: { source: string }): void {
@@ -34,16 +36,19 @@ export function stepsBelow(mermaid: Parser, { label = 'Read as steps', onError, 
         // Text of the author's reaches the page only through stepsHtml, which escapes it.
         details.innerHTML = `<summary></summary>${stepsHtml(written, element.id || svg.id)}`;
         details.querySelector('summary')!.textContent = `${label}: ${written.title}`;
+        clear.get(element)?.();
         details.open = opened.get(element) ?? false;
         element.after(details);
         // The steps go with the drawing they were made from.
-        const watch = new page.MutationObserver(() => {
-          if (svg.isConnected) return;
+        const watch = new page.MutationObserver(() => { if (!svg.isConnected) clear.get(element)?.(); });
+        watch.observe(element, { childList: true, subtree: true });
+        watch.observe(element.parentNode, { childList: true });
+        clear.set(element, () => {
           watch.disconnect();
           opened.set(element, details.open);
           details.remove();
+          clear.delete(element);
         });
-        watch.observe(element, { childList: true, subtree: true });
       };
       show().catch(error => onError?.(error));
     },

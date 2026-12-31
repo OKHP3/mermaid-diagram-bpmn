@@ -86,22 +86,23 @@ A new type takes one function that turns its model into steps. State diagrams to
 Four rules carry most of it:
 
 1. **Order follows the arrows.** A step comes after what leads to it. Only a loop goes back, and it says so.
-2. **A subgraph is a step with steps in it.** If work leaves it and comes back further on, its name becomes a heading instead, as with a lane. Otherwise the reader would jump back and forth.
+2. **A subgraph is a step with steps in it.** If work leaves it and comes in again further on, its name becomes a heading instead, as with a lane. Otherwise the reader would jump back and forth.
 3. **A step is silent only when it leads to the next line** and there is nothing else to say about its arrows.
 4. **Very little is inferred.** A shape gets a word only where Mermaid's own list of shapes has one, and a dotted line is mentioned only where the author mixes line styles. The one exception is a dotted message in a sequence diagram: it reads as "replies to" when the other side asked something before it.
 
 ## What it leaves out
 
-- Colors, classes, icons beside words, animations and positions.
+- Colors, classes, icons beside words, tooltips of links inside a label, animations and positions.
 - When a participant of a sequence diagram is active.
 - Every other diagram type. A nested diagram of such a type is named but not told.
-- Line breaks in a label, which read as a space.
+- Line breaks in a label, which read as a space, and pictures in a label without an `alt` text.
+- Sequence numbers that are turned on in the settings and not by `autonumber`, and the menus of participants.
 - Other languages. All the words are English.
 
 ## What was tested
 
-- **3,000 random flowcharts**, with lanes, groups in groups, arrows to groups and every kind of line. Each arrow has to be told where it starts, with its label and the step it leads to, and no step may say "go back" without a loop.
-- **Mermaid's own examples:** all 1,178 flowcharts, swimlanes, state and sequence diagrams under `e2e/diagrams` at commit [8816152](https://github.com/mermaid-js/mermaid/tree/88161523). No box, message, group or label was lost. `test/examples.mjs` repeats this with a copy of that repository.
+- **1,500 random flowcharts**, once with labels and once without, with lanes, groups in groups, arrows to groups and every kind of line. Each arrow has to be told where it starts, with its label and the step it leads to. A step may be silent only when the next line is where it leads, and no step may say "go back" without a loop.
+- **Mermaid's own examples:** the 1,178 flowcharts, swimlanes, state and sequence diagrams under `e2e/diagrams` at commit [8816152](https://github.com/mermaid-js/mermaid/tree/88161523). Every word that Mermaid draws is looked for in the steps. In 1,172 of them all were there. The other six lack parts of an icon's name, a link's tooltip or an animation number, which are left out on purpose. `test/examples.mjs` repeats this with a copy of that repository.
 - **Hostile labels and addresses**, and a page where the drawing changes while its steps are being written. That page is simulated, not a browser.
 
 **Nobody has tried it with a screen reader yet**, so it isn't proof that a page meets an accessibility standard.

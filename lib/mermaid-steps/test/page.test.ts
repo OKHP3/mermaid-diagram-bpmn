@@ -20,7 +20,7 @@ async function page() {
   let drawing = 0;
   const draw = (source: string) => { element.innerHTML = `<svg id="svg${++drawing}"></svg>`; extension.afterMount(element, {}, {}, { source }); };
   const settled = async () => { for (let i = 0; i < 5; i++) await new Promise(resolve => setTimeout(resolve, 10)); };
-  return { document, element, draw, settled, errors, panels: () => [...document.querySelectorAll('details.mermaid-steps')] as HTMLDetailsElement[] };
+  return { document, element, extension, draw, settled, errors, panels: () => [...document.querySelectorAll('details.mermaid-steps')] as HTMLDetailsElement[] };
 }
 
 test('the steps stand below the drawing, and follow it when it is drawn again', async () => {
@@ -45,6 +45,16 @@ test('two drawings in a row leave the steps of the last one', async () => {
   draw('flowchart TD\n A[New] --> B');
   await settled();
   assert.deepEqual(panels().map(panel => /Old|New/.exec(panel.textContent!)?.[0]), ['New']);
+});
+
+test('a drawing that Mermaid mounts again without a change keeps one panel, and it goes with the element', async () => {
+  const { element, extension, settled, panels } = await page();
+  element.innerHTML = '<svg id="same"></svg>';
+  for (let i = 0; i < 3; i++) { extension.afterMount(element, {}, {}, { source: 'flowchart TD\n A --> B' }); await settled(); }
+  assert.equal(panels().length, 1);
+  element.remove();
+  await settled();
+  assert.equal(panels().length, 0);
 });
 
 test('steps go with their drawing, when an error or nothing takes its place', async () => {
