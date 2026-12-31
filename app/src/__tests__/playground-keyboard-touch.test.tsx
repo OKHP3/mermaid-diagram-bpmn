@@ -86,6 +86,15 @@ describe("Playground canvas — keyboard zoom in (+ / =)", () => {
     expect(getZoomPct()).toBeGreaterThan(100);
   });
 
+  it.each(["ctrlKey", "metaKey", "altKey"])("leaves keys with %s to the browser", async (modifier) => {
+    render(<Playground />);
+    for (const key of ["+", "-", "0", "ArrowLeft"]) {
+      // fireEvent returns false when the page has prevented the default action.
+      await act(async () => { expect(fireEvent.keyDown(getCanvas(), { key, [modifier]: true })).toBe(true); });
+    }
+    expect(getZoomPct()).toBe(100);
+  });
+
   it("pressing = also increases zoom", async () => {
     render(<Playground />);
     await act(async () => {
