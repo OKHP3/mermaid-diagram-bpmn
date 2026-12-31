@@ -464,7 +464,8 @@ pool p1 "Single Pool" {
     const errs = errorsWithCode(CROSS_POOL_SEQ, 'CROSS_POOL_SEQUENCE_FLOW');
     expect(errs.length).toBeGreaterThan(0);
     const msg = errs[0].message;
-    // Should mention source, target, and the cross-pool concept
+    expect(msg).toContain('Task A');
+    expect(msg).toContain('Task B');
     expect(msg).toMatch(/pool/i);
   });
 

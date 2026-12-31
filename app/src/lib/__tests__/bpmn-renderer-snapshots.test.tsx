@@ -8,7 +8,7 @@
  * rendering will fail the snapshot — making regressions visible before they ship.
  *
  * When an intentional change is made to the renderer:
- *   1. Run: pnpm --filter @workspace/mermaid-diagram-bpmn run test -- --update-snapshots
+ *   1. Run: pnpm --filter @workspace/mermaid-diagram-bpmn run test -u
  *   2. Review the diff to confirm only expected elements changed.
  *   3. Commit the updated snapshot.
  *

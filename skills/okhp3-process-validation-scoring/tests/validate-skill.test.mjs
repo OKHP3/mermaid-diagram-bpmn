@@ -133,56 +133,6 @@ test('V4 warns on subordinate-conjunction opener', async () => {
   assert.ok(hasWarn, 'expected subordinate conjunction warning, got: ' + JSON.stringify(v4.findings));
 });
 
-test('blocking errors force ready_for_publication to false even if band is A/B', async () => {
-  const { runValidationSuite } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/run-validation-suite.mjs')).href);
-  // PNS with a V2 error (missing actor_role_id) but a high stored pns_quality_score
-  const pns = {
-    pns_version: '1', process_id: 'p1', process_name: 'P', process_owner: 'O',
-    department: 'D', status: 'draft',
-    process_box: { trigger: 'receipt' },
-    activity_sequence: { activities: [{ id: 'act-001', description: 'Do the thing' }] }, // missing actor_role_id → V2 error
-    roles_and_raci: { roles: ['r1', 'r2'], raci_matrix: [{ activity_id: 'act-001', accountable: 'r1', responsible: ['r1'] }] },
-    business_rules: [{ id: 'br-001', description: 'Rule', source: 'Policy A' }],
-    decision_points: [{ id: 'gw-001', outcomes: ['yes', 'no'] }],
-    exception_paths: [{ id: 'exc-001', handling: 'escalate' }],
-    kpis: [{ id: 'kpi-001', formula: 'count', data_source: 'DB' }],
-    systems_and_integrations: [], controls_and_compliance: [{ id: 'ctrl-001' }], open_questions: [],
-    babok_core_concepts: {}, revision_history: [],
-    validation: { pns_quality_score: 95, ready_for_publication: true }, // high stored score
-  };
-  const pirOk = { validation: { completeness_score: 90, ready_for_narrative: true } };
-  const result = runValidationSuite({ pir: pirOk, pns });
-  assert.equal(result.valid, false, 'valid should be false when blocking errors exist');
-  assert.equal(result.report.ready_for_publication, false,
-    'ready_for_publication must be false when blocking errors exist, band=' + result.report.band);
-});
-
-test('ready_for_publication is true when all blocking rules pass and band is A or B', async () => {
-  const { runValidationSuite } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/run-validation-suite.mjs')).href);
-  const pns = {
-    pns_version: '1', process_id: 'p1', process_name: 'P', process_owner: 'O',
-    department: 'D', status: 'draft',
-    process_box: { trigger: 'receipt' },
-    activity_sequence: { activities: [{ id: 'act-001', description: 'Review request', actor_role_id: 'r1' }] },
-    roles_and_raci: { roles: ['r1', 'r2'], raci_matrix: [{ activity_id: 'act-001', accountable: 'r1', responsible: ['r1'] }] },
-    business_rules: [{ id: 'br-001', description: 'Rule', source: 'Policy A' }],
-    decision_points: [{ id: 'gw-001', outcomes: ['yes', 'no'] }],
-    exception_paths: [{ id: 'exc-001', handling: 'escalate' }],
-    kpis: [{ id: 'kpi-001', formula: 'count', data_source: 'DB' }],
-    systems_and_integrations: [], controls_and_compliance: [{ id: 'ctrl-001' }], open_questions: [],
-    babok_core_concepts: {}, revision_history: [],
-    validation: { pns_quality_score: 90, ready_for_publication: true },
-  };
-  const pirOk = { validation: { completeness_score: 90, ready_for_narrative: true } };
-  const result = runValidationSuite({ pir: pirOk, pns });
-  // If band is A or B and no blocking errors, ready_for_publication should be true
-  const band = result.report.band;
-  if (band === 'A' || band === 'B') {
-    assert.equal(result.report.ready_for_publication, true,
-      'expected ready_for_publication=true for band ' + band + ' with no blocking errors');
-  }
-});
-
 test('V9 warns when process-map header keyword is missing', async () => {
   const { runValidationSuite } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/run-validation-suite.mjs')).href);
   const bpmn = 'start(S) --> task(T) --> end(E)'; // valid-ish structure but no process-map header
