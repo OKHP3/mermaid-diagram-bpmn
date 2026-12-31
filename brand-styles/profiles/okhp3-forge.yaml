@@ -105,7 +105,7 @@ style:
       confidence: high
       notes: Used for code, pre, and textarea.code-area elements.
     - claim: Base border radius is 0.75rem (12px)
-      source: app/src/styles/forge-tokens.css — --radius
+      source: app/src/styles/forge-tokens.css, --radius
       authority: declared
       confidence: high
       notes: Components derive --radius-sm/md/lg/xl offsets from this value.

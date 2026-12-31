@@ -105,6 +105,15 @@ test("check reports, write updates, and a bad source never touches the copy", ()
     assert.equal(readFileSync(target, "utf8"), block);
     assert.equal(run([...args, "--check"], quiet), 0);
 
+    const more = sheet(block.replace(darkRule, `${darkRule}.dark {\n  --extra: 1;\n}\n`));
+    writeFileSync(source, more);
+    assert.equal(run([...args, "--write"], quiet), 0);
+    writeFileSync(source, sheet(block));
+    assert.equal(run([...args, "--write"], quiet), 2, "a removed token needs a person");
+    assert.match(readFileSync(target, "utf8"), /--extra/);
+    assert.equal(run([...args, "--write", "--allow-removed"], quiet), 0);
+    assert.equal(readFileSync(target, "utf8"), block);
+
     writeFileSync(source, "body {}\n");
     assert.equal(run([...args, "--write"], quiet), 2);
     assert.equal(readFileSync(target, "utf8"), block);
