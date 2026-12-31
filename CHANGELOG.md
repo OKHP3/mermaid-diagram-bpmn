@@ -36,6 +36,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   made one. Sessions saved earlier still open.
 - **The employee offboarding example shows IT waiting for the leaver to be confirmed**, and its two pools exchange
   messages that match the text.
+- **The publication bundle sees every rejected approval.** An approval written on one line was missed, and a note that
+  only mentioned a rejection stopped the bundle. An approvals file that can't be read now stops it too.
 - **Skill scripts:** the diagram normalizer indents `call` blocks, and the SOP and story page leave out open questions
   that are marked as resolved.
 - **The Skills page describes the real files.** Its list of process record sections, and the fields it named for the nine
@@ -76,6 +78,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **The numbered steps give work outside every role a heading of its own.** It read as work of the role before it. The label
   of a link to a note, to data or to another step is written too, and so is a link between a note and data.
 - **A space before a pipe label is read**, as in `a --> |yes| b`. The skills read it, and the plugin gave an error.
+- **The lazy entry writes text from the start.** `mermaid.render(id, text, { format: 'ascii' })` was refused until the page
+  had drawn a process map once.
 
 ### Changed
 
@@ -88,6 +92,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   own the process is both Responsible and Accountable, and the example process record no longer does that. The stakeholder
   script gives no strategy to an actor type it doesn't know, and warns when nobody is consulted. The reference pages and
   READMEs now describe what the scripts write.
+- **The numbered steps say how to read them.** A step that is silent about where to go leads to the next one, and the text
+  now says so at the top (`about` in the result of `bpmnSteps`). Messages are whole sentences: "Sends a message to
+  Supplier (step 8)", "Can get messages from Vendor (step 11 and step 12)". Work that undoes a step says that its path
+  ends, a jump without a landing says so, and a start named "Start" is told once.
 
 ---
 
