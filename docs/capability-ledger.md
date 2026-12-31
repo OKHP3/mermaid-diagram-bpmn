@@ -392,8 +392,8 @@ Baseline images are stored in `app/e2e/__snapshots__/`. File names include the p
 ### CI job
 
 `visual-regression` job in `.github/workflows/ci.yml`:
-- **Main pushes:** runs `test:e2e:update-snapshots`, commits updated PNGs with `[skip ci]`
-- **Pull requests:** runs `test:e2e:visual` (comparison); fails on diff above threshold
+- Runs `test:e2e:visual` (comparison) on pull requests and on `main`; fails on diff above threshold
+- For an intended change, `.github/workflows/update-visual-baselines.yml` commits new PNGs to the pull request's branch. Nothing commits to `main`
 - Uploads `playwright-report/` + `__snapshots__/` as CI artifacts on failure (14-day retention)
 
 ### Capability claims

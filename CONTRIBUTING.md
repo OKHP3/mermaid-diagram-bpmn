@@ -20,6 +20,22 @@ Both should pass before submitting a PR. Both CI (pull requests) and the
 deploy workflow enforce these checks as a gate. Run them locally before
 opening a PR to catch issues early.
 
+## Merging into `main`
+
+`main` takes changes only when these five CI checks have passed on the newest commit:
+
+- Type-check, test, and brand / generated-data checks
+- Real-browser E2E in Chromium, Firefox and WebKit (three checks)
+- Visual regression
+
+This is a GitHub rule on the repository, and it applies to the owner too. If you rename one of these jobs in
+`.github/workflows/ci.yml`, change the rule at the same time. Otherwise GitHub waits for a check that never comes.
+
+- **Your change is meant to look different.** Run the workflow **Update visual baselines** on your branch. It commits
+  new screenshots there and starts CI again. Don't commit screenshots from your own computer, because its fonts differ.
+- **No checks start.** This happens when a pull request first pointed at another branch, or when a workflow made the last
+  commit. Run the workflow **CI** on your branch.
+
 ## Optional pre-commit public-claims check
 
 Before committing changes to public-facing copy, contributors can opt in to
