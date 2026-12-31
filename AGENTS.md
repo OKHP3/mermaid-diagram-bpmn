@@ -5,6 +5,12 @@ editing files. `CLAUDE.md` and `.github/copilot-instructions.md` point here.
 `replit.md` contains Replit-specific notes and is useful context, but this file
 is authoritative when the two disagree.
 
+When this guide is silent on language, file naming, stray files, `.gitignore` or
+general guardrails, follow Sections 0, 1, 2.1, 3, 4 and 7 of
+[OverKill Hill's `AGENTS.md`](https://github.com/OKHP3/OverKill-Hill/blob/main/AGENTS.md).
+This guide wins where the two differ. When you add a deliberate difference, call it
+an override and give the reason.
+
 ## Project identity
 
 **Confirmed:** This is the `OKHP3/mermaid-diagram-bpmn` Git repository. It is a
