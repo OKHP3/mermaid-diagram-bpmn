@@ -98,19 +98,7 @@ If a skill does not activate, check:
 
 ## Populating the variable layer
 
-The 9 variable files in `context/` tailor the skill outputs to your organisation. Complete them in this order:
-
-1. `organization-profile.md` — company name, industry, maturity level, process owner title, primary language
-2. `role-dictionary.md` — named roles with stable IDs and RACI defaults
-3. `process-taxonomy.md` — APQC PCF hierarchy mapped to your internal process names
-4. `sector-context.md` — industry-specific vocabulary and regulatory standards
-5. `regional-context.md` — jurisdiction, language variants, compliance frameworks
-6. `compliance-controls-registry.md` — internal control IDs and GRC framework mappings
-7. `integration-registry.md` — named systems with stable IDs referenced in process steps
-8. `notation-preferences.md` — diagram notation, renderer target (process-map by default), palette
-9. `business-glossary-and-rulebook.md` — controlled vocabulary and business rules
-
-**Minimum viable configuration:** Files 1 and 2. The remaining 7 are optional until the skills that specifically consume them are triggered. See [docs/variable-layer-guide.md](./variable-layer-guide.md) for field-level documentation.
+The 9 files in `context/` hold your organization's own names for roles, systems, processes, controls and terms. Fill in the ones you need, starting with `organization-profile.md` and `role-dictionary.md`, and tell your agent to read them. The [variable layer guide](./variable-layer-guide.md) lists the fields and the order.
 
 Download all 9 templates from the [skills browser](https://okhp3.github.io/mermaid-diagram-bpmn/skills) (Variable Layer tab).
 
@@ -132,4 +120,4 @@ If your agent runtime reports a parse error on a SKILL.md file, check that:
 
 **Missing variable file reference**
 
-If a skill output contains placeholder text like `[see organization-profile.md]` or `[role not defined]`, the referenced variable file either does not exist or is incomplete. Check which file is referenced in the skill's `metadata.consumes` field (visible on the skill detail page) and populate the missing fields. The skill will produce generic output when variable files are absent — it will not fail.
+If the output uses general names such as "Process Owner" instead of yours, the agent hasn't read your context files. Name them in the request: "Use the files in `context/` for role and system names." A skill runs without them and does not fail.

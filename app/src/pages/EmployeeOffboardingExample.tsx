@@ -20,6 +20,7 @@ import { ExampleStepTimeline } from "@/components/skills/ExampleStepTimeline";
  *   t8  – service task    → Process Measures & Controls (access revocation is a control step)
  *   t9  – user task       → Publication & Handoff      (closing the record = final package)
  *   e1  – end event       → Publication & Handoff      (completed offboarding outcome)
+ *   s2, i1 and e2 carry the hand-over between HR and IT and have no page of their own.
  */
 export const OFFBOARDING_NODE_LINKS: Record<string, string> = {
   s1: "/skills/okhp3-process-intake-and-scope",
@@ -44,6 +45,7 @@ pool hr "HR & Management" {
     start s1 "Resignation Confirmed"
     task:user t1 "Open Offboarding Case"
     task:user t6 "Conduct Exit Interview"
+    intermediate:message i1 "IT Access Removed"
     task:user t9 "Close Employee Record"
     end e1 "Offboarding Complete"
   }
@@ -57,20 +59,25 @@ pool hr "HR & Management" {
   t2 --> t3
   t3 --> t4
   t4 --> t6
-  t6 --> t9
+  t6 --> i1
+  i1 --> t9
   t9 --> e1
 }
 
 pool it "IT Services" {
+  start:message s2 "Leaver Confirmed"
   task:service t5 "Suspend System Accounts"
   task:user t7 "Collect Equipment"
   task:service t8 "Revoke All Access"
+  end e2 "Leaver Closed in IT"
+  s2 --> t5
   t5 --> t7
   t7 --> t8
+  t8 --> e2
 }
 
-t1 ~~> t5
-t4 ~~> t8`;
+t4 ~~> s2
+t8 ~~> i1`;
 
 export default function EmployeeOffboardingExample() {
   useEffect(() => {
@@ -105,8 +112,8 @@ export default function EmployeeOffboardingExample() {
         </p>
         <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl mb-8">
           The <code className="font-mono text-xs bg-muted px-1 rounded">process-map</code> diagram
-          at Skill 06 uses a pool/lane layout — HR, management, and IT as separate pools with
-          cross-pool message flows. Skills 09 features two DMN decision tables.
+          at Skill 06 uses a pool/lane layout: HR and management are two lanes of one pool, IT has a pool of its own,
+          and messages pass between the pools. Skill 09 features two DMN decision tables.
         </p>
 
         {/* Scenario strip */}

@@ -122,3 +122,10 @@ test('fails when no incomplete version is marked [CURRENT]', () => {
   assert.equal(exitCode, 1, `expected exit 1; output:\n${output}`);
   assert.match(output, /Expected exactly one \[CURRENT\] version.*V0\.2/s);
 });
+
+test('passes when every version is done and none is current', () => {
+  const done = '### V0.1 - First `[DONE]`\n\n- [x] Shipped\n';
+  const { exitCode, output } = runValidator(writeFixture(done));
+  assert.equal(exitCode, 0, output);
+  assert.match(output, /every version is \[DONE\]/);
+});
