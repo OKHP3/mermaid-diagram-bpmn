@@ -445,7 +445,7 @@ export function parseSource(source: string): ParsedSource {
   }
 
   /** The words of a title or description line from `start`, without a comment at its end. */
-  const nameOf = (body: string, start: number, span: SourceBlock): string => {
+  const nameOf = (body: string, start: number, span: Piece): string => {
     const value = body.slice(start);
     const comment = value.search(/(?<!\S)%%/);
     const words = (comment < 0 ? value : value.slice(0, comment)).trimEnd();
