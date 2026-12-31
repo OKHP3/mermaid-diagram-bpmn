@@ -247,6 +247,9 @@ pnpm run skill:validate
 pnpm run skill:test
 pnpm run check:generated
 pnpm run eval:run
+pnpm run skill:plugin
+pnpm run skill:plugin:check
+pnpm run skill:plugin:test
 pnpm run check:standards-licensing
 pnpm run check:standards-licensing:test
 pnpm run technology:check
@@ -302,6 +305,10 @@ code 1. A live probe is separate from these mocked regression tests.
 (PRD-06). Its list comes from the skill registry and the linked pages. A new file in
 `app/public/` outside `skills/` and `context/` must be added to `OTHER_SITE_FILES` in the
 script, or the build check in CI fails. Use `--only site,github` until a new version is on npm.
+
+`skill:plugin` packs 18 of the skills as one plugin folder in `dist/bp-skill`, for the Claude and Copilot directories.
+It is build output, so never commit it to main. Its name, version, README and left-out skills are in `scripts/skill-plugin/`.
+Submitting it is the owner's step. See `docs/skill-catalog-listings.md`.
 
 `check:standards-licensing` looks for signs that text from a paid standard was copied: long quotations,
 lettered clauses and named APQC PCF elements. It can't see a paraphrase. See `docs/bp-skill-contributing.md`.

@@ -140,7 +140,7 @@ This is a complete manifest:
 
 A fixture is an ordinary record or diagram, with no extra front matter. Give each category at least one `pass` and one `fail` fixture, and break one thing in each `fail` fixture, so that the failure proves the rule you meant. Use an invented process.
 
-To add a fixture, put the file beside the manifest and list it there. A file that isn't listed doesn't run. Then run `pnpm run eval:run`. CI runs it too.
+To add a fixture, put the file beside the manifest and list it there. A file that isn't listed doesn't run. Then run `pnpm run eval:run`.
 
 ---
 
@@ -187,6 +187,7 @@ Before submitting a pull request:
 - [ ] `pnpm run typecheck` passes
 - [ ] `pnpm build` passes
 - [ ] `pnpm run skill:test` passes, and a new skill's tests are listed in it
+- [ ] `pnpm run skill:plugin:check` passes. A new skill joins the plugin unless `scripts/skill-plugin/plugin.json` leaves it out
 - [ ] `pnpm run eval:run` passes, with a pass and a fail fixture for any new quality rule
 - [ ] `pnpm run check:standards-licensing` passes, and no standards text is paraphrased
 - [ ] No employer references appear anywhere in the contribution

@@ -6,7 +6,7 @@ Rules were read on December 31, 2026, some from copies up to ten weeks old. They
 
 ## Recommendation
 
-1. **Start with the [Claude directory](https://claude.com/docs/directory/publish).** It has no popularity requirement, one listing reaches Claude's apps, and a person reviews it. It needs the skills packaged as a plugin first.
+1. **Start with the [Claude directory](https://claude.com/docs/directory/publish).** It has no popularity requirement, one listing reaches Claude's apps, and a person reviews it. The plugin package it needs is built by a script.
 2. **Reuse that package for [Awesome Copilot](https://github.com/github/awesome-copilot/blob/main/CONTRIBUTING.md)**, which takes outside plugins through an issue form.
 3. **Leave the community lists until people use the skills.** They ask for stars or proven use, and this repository had 11 stars on December 31, 2026.
 4. **Skip paid listings.** The fee buys a review, not a place.
@@ -18,16 +18,16 @@ Rules were read on December 31, 2026, some from copies up to ten weeks old. They
 | Stars | 11 | Two lists set a floor of 10 and 20 |
 | First created | May 6, 2026 | Past every minimum age found |
 | License | MIT, found by GitHub | Every catalog asks for one |
-| Skill packages | 20 in `skills/`: 15 core and five more | A listing should say 15 process skills |
-| Plugin manifest | none | The Claude, Copilot and OpenAI directories take plugins, not loose skills |
+| Skill packages | 20 in `skills/`: 15 core and five more | A listing should say 15 process skills, or 18 for the plugin |
+| Plugin package | built by `pnpm run skill:plugin` | The Claude, Copilot and OpenAI directories take plugins, not loose skills |
 
 ## Catalogs and their rules
 
 | Catalog | How to get in | What it asks for | Fit today |
 |---|---|---|---|
-| [Claude directory](https://claude.com/docs/plugins/submit) | Developer portal | A paid Claude plan, a public GitHub repository, a plugin folder with a README of 40 words or more and a license, then a security scan | **Yes**, after packaging |
-| [Awesome Copilot](https://github.com/github/awesome-copilot/blob/main/CONTRIBUTING.md) | Issue form for outside plugins. A pull request that edits its plugin list is refused | A root `plugin.json` in the Agent Plugins format, a release tag, a full commit SHA, and a passing lint of every skill | **Yes**, after packaging |
-| [OpenAI plugin directory](https://developers.openai.com/plugins/deploy/submission) | ZIP upload | An organization owner or a member with the right permission, a verified identity, and a passing skill scan | Possible, after packaging |
+| [Claude directory](https://claude.com/docs/plugins/submit) | Developer portal | A paid Claude plan, a public GitHub repository, a plugin folder with a README of 40 words or more and a license, then a security scan | **Yes**, package ready |
+| [Awesome Copilot](https://github.com/github/awesome-copilot/blob/main/CONTRIBUTING.md) | Issue form for outside plugins. A pull request that edits its plugin list is refused | A root `plugin.json` in the Agent Plugins format, a release tag, a full commit SHA, and a passing lint of every skill | **Yes**, package ready |
+| [OpenAI plugin directory](https://developers.openai.com/plugins/deploy/submission) | ZIP upload | An organization owner or a member with the right permission, a verified identity, and a passing skill scan | Possible, with more listing fields |
 | [skills.sh](https://skills.sh/docs/faq) | No submission. A skill appears after somebody installs it with `npx skills add` | A public repository | Open now. Installing our own skills to move the count would be gaming it |
 | [SkillsMP](https://skillsmp.com) | It says it indexes public GitHub repositories | Not stated on the page we read | Nothing to send. It promises neither a place nor a schedule |
 | [travisvn/awesome-claude-skills](https://github.com/travisvn/awesome-claude-skills/blob/main/CONTRIBUTING.md) | Pull request | At least 10 stars, one item per request, and a request that is **not** written or sent with AI help | Just over the floor. A person must write it |
@@ -39,21 +39,46 @@ Rules were read on December 31, 2026, some from copies up to ten weeks old. They
 
 Two of these catalogs want a person's own words. This page gives facts for them and no draft.
 
+## The plugin package
+
+`pnpm run skill:plugin` packs the skills as one plugin folder, `dist/bp-skill`. CI builds and checks it on every pull request.
+
+- **What goes in:** 18 skills, copied byte for byte. `okhp3-skill-promotion` and `okhp3-recurring-task-capture` stay out, because they are for people who write skills.
+- **What it adds:** a README with example requests, the license, the project icon, and two manifests. The Claude directory reads `.claude-plugin/plugin.json`, and Copilot reads the root `plugin.json`.
+- **Where its words live:** the name, version, description and README are in `scripts/skill-plugin/`. Send the same words to a catalog that asks for them.
+- **Not committed to main.** A second copy of 18 skills would have to change in every pull request that touches one. The folder goes on a branch of its own, made at release time.
+
+Checked on December 31, 2026: `claude plugin validate --strict` passes with Claude Code 2.1.358, and Awesome Copilot's linter, `vally` 0.20.0, passes all 18 skills. The Claude portal runs more checks than either, including whether the name `bp-skill` is free. The plugin hasn't been used in a signed-in Claude session.
+
+One file will be held. `bpmn-exchange.mjs` in the visual modeling skill is 262,838 bytes, and the directory holds a text file of 256 KiB (262,144 bytes) or more for a person to read. A person reads a new listing anyway, so this should cost no extra step the first time.
+
+## How to submit
+
+Each step that publishes something needs the project owner's yes.
+
+1. Raise `version` in `scripts/skill-plugin/plugin.json` if an earlier version was published.
+2. Put the package on its own branch, from an up-to-date `main`:
+
+   ```bash
+   pnpm run skill:plugin
+   git worktree add --detach /tmp/bp-skill-release
+   cd /tmp/bp-skill-release
+   git switch bp-skill-plugin 2>/dev/null || git switch --orphan bp-skill-plugin
+   git rm -rq --ignore-unmatch .
+   cp -R <this repository>/dist/bp-skill/. .
+   git add -A
+   git commit -m "BP-SKILL plugin 0.3.0"
+   git push -u origin bp-skill-plugin
+   ```
+
+3. **Claude directory:** open the [developer portal](https://claude.ai/directory/manage), choose **Submit new**, then **Plugin bundle**. Enter `OKHP3/mermaid-diagram-bpmn`, leave the path empty, and give the branch `bp-skill-plugin`. Select **Validate** before anything else.
+4. **Data handling questions:** the scripts collect nothing, send nothing and store nothing outside the process folder. The skills do ask who does which work, so a record can hold role names, and names of people if somebody types them. The skill isn't meant for people under 18. Read each question and answer for yourself.
+5. **Awesome Copilot, if wanted:** tag the commit on that branch `bp-skill-v0.3.0`, push the tag, and fill in the external plugin form with the tag and the full commit SHA.
+6. **OpenAI, if wanted:** the ZIP has to be made from the same folder. Its extra listing fields aren't prepared.
+
+The icon matters the first time. Claude's validator says the directory may read it only when the plugin is first saved or submitted.
+
 ## Ready to use
-
-**Name:** `bp-skill`
-
-**Short description:**
-
-> Capture a business process from interviews or notes, then produce the process record, a BPMN-style diagram, SOP, RACI, SIPOC and controls.
-
-**README text for the plugin, and the answer to "what does it do":**
-
-> BP-SKILL is 15 agent skills for documenting a business process. The agent interviews you or reads your notes, asks about what is missing, and writes one structured process record. The other skills turn that record into a diagram, a standard operating procedure, work instructions, a RACI matrix, a SIPOC table, decision tables and a list of controls. Each document keeps the record's step numbers, so a reader can trace a line back to its source.
->
-> Diagrams use `process-map`, a text format for a documented BPMN 2.0 descriptive subset. The skills do not run a process, certify compliance or replace a review by the people who do the work.
->
-> Some skills run small Node.js scripts from their own folder to check and generate files. The scripts work on the files in your process folder. They need no account and send nothing over the network. The skills cite standards such as BABOK and ISO 9001 by section and contain none of their text.
 
 **Line for a community list, once its floor is met.** The first is within the 100 characters heilcheng allows, and the second within VoltAgent's 10 words:
 
@@ -62,21 +87,9 @@ Two of these catalogs want a person's own words. This page gives facts for them 
 - **[OKHP3/bp-skill](https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/skills)** - Document business processes from interview to diagram, SOP and RACI
 ```
 
-**Facts for a person who writes their own entry:** 15 skills, MIT license, Node.js scripts, no account, no paid service, each skill has tests, first published May 2026.
+**Facts for a person who writes their own entry:** 15 core skills and three that read or compare existing records, MIT license, Node.js scripts, no account, no paid service, each skill has tests, first published May 2026.
 
 **Do not claim** full BPMN 2.0 support, ISO compliance, endorsement by any standards body, a number of users, or that nobody else has skills like these.
-
-## Packaging, the step before any directory
-
-A plugin is a folder that holds the skills and a manifest. Decide these before building it:
-
-| Question | Recommendation | Reason |
-|---|---|---|
-| Which skills go in? | The 15 core skills, `okhp3-process-version-comparison` and the two that read an existing diagram | `okhp3-skill-promotion` and `okhp3-recurring-task-capture` are for skill authors |
-| Where does it live? | A generated folder of its own, with a check that it matches `skills/` | People get the whole plugin folder. The repository root would send them the application too, and has more than the 512 files that the Claude directory accepts without a hold |
-| Which manifests? | `.claude-plugin/plugin.json` for Claude, and a root `plugin.json` for Copilot | Each directory reads its own |
-
-One known snag: `bpmn-exchange.mjs` in the visual modeling skill is 262,838 bytes, and the Claude directory holds a file of 256 KiB (262,144 bytes) or more for a reviewer. That is a delay and not a refusal. Its bundled code may be held for the same reason.
 
 ## Not read
 
