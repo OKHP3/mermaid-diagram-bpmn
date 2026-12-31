@@ -82,6 +82,7 @@ function normalize(file) {
   ];
   if (parsed.fields.license) lines.push(`license: ${quote(parsed.fields.license)}`);
   if (parsed.fields.compatibility) lines.push(`compatibility: ${quote(parsed.fields.compatibility)}`);
+  if (parsed.fields['allowed-tools']) lines.push(`allowed-tools: ${quote(parsed.fields['allowed-tools'])}`);
   if (orderedKeys.length > 0) {
     lines.push('metadata:');
     for (const key of orderedKeys) lines.push(`  ${key}: ${quote(metadata[key])}`);

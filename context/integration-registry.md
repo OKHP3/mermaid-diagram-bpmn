@@ -3,7 +3,7 @@ document_type: integration-registry
 schema_version: "0.2.0"
 owner: ""
 last_reviewed: ""
-applies_to: "okhp3-process-narrative, okhp3-bpmn-for-mermaid"
+applies_to: "okhp3-process-narrative-authoring, okhp3-visual-process-modeling"
 applicability: []
 ---
 
@@ -35,8 +35,8 @@ Each entry in `systems` must include:
 ### Usage Contract
 
 When this registry is loaded:
-- `okhp3-process-narrative` pre-populates `systems_and_integrations[]` with systems referenced by name in the PIR elicitation notes
-- `okhp3-bpmn-for-mermaid` uses `system_type` to select the appropriate task keyword:
+- `okhp3-process-narrative-authoring` pre-populates `systems_and_integrations[]` with systems referenced by name in the PIR elicitation notes
+- `okhp3-visual-process-modeling` uses `system_type` to select the appropriate task keyword:
   - `erp`, `crm`, `wms`, `mes`, `iam` → `task:service`
   - `messaging`, `api-gateway` → `task:send` or `task:receive` depending on direction
   - `rpa` → `task:script`
@@ -58,7 +58,7 @@ document_type: integration-registry
 schema_version: "0.2.0"
 last_reviewed: "2026-05-25"
 owner: "Enterprise Architecture"
-applies_to: "okhp3-process-narrative, okhp3-bpmn-for-mermaid"
+applies_to: "okhp3-process-narrative-authoring, okhp3-visual-process-modeling"
 
 systems:
   - system_id: erp-sap

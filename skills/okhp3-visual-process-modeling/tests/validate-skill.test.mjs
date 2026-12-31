@@ -96,6 +96,8 @@ test('normalize changes whitespace only and keeps CRLF', async () => {
   const { normalizeBpmnBeta } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/normalize-bpmn-beta.mjs')).href);
   const { normalized } = normalizeBpmnBeta('process-map\r\nsubprocess s-1 "A {" {\r\ntask t-1\r\n}\r\n\r\n\r\n');
   assert.equal(normalized, 'process-map\r\nsubprocess s-1 "A {" {\r\n  task t-1\r\n}\r\n');
+  const call = 'process-map\npool p "P" {\n  call c "Pay" {\n    task t "Work"\n  }\n  task u "Next"\n}\n';
+  assert.equal(normalizeBpmnBeta(call.replace(/^ +/gm, '')).normalized, call);
 });
 
 test('validator accepts every element and flow the parser reads', async () => {

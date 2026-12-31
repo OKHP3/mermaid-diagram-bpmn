@@ -3,7 +3,7 @@ document_type: process-taxonomy
 schema_version: "0.2.0"
 owner: ""
 last_reviewed: ""
-applies_to: "okhp3-process-discovery, okhp3-process-narrative, okhp3-bpmn-for-mermaid"
+applies_to: "okhp3-process-intake-and-scope, okhp3-process-narrative-authoring, okhp3-visual-process-modeling"
 applicability: []
 ---
 
@@ -59,7 +59,7 @@ document_type: process-taxonomy
 schema_version: "0.2.0"
 last_reviewed: "2026-05-25"
 owner: "Process Excellence COE"
-applies_to: "okhp3-process-discovery, okhp3-process-narrative, okhp3-bpmn-for-mermaid"
+applies_to: "okhp3-process-intake-and-scope, okhp3-process-narrative-authoring, okhp3-visual-process-modeling"
 
 taxonomy_version: "1.0.0"
 id_prefix: "proc-"

@@ -3,7 +3,7 @@ document_type: role-dictionary
 schema_version: "0.2.0"
 owner: ""
 last_reviewed: ""
-applies_to: "okhp3-process-discovery, okhp3-process-narrative, okhp3-bpmn-for-mermaid"
+applies_to: "okhp3-process-intake-and-scope, okhp3-process-narrative-authoring, okhp3-visual-process-modeling"
 applicability: []
 ---
 
@@ -17,7 +17,7 @@ Each entry in `roles` must include:
 
 | Field | Type | Description |
 |---|---|---|
-| `role_id` | string | Stable kebab-case identifier used in PNS and BPMN (e.g. `finance_mgr`) |
+| `role_id` | string | Stable lowercase identifier used in PNS and BPMN (e.g. `role-finance-manager` or `finance_mgr`) |
 | `display_name` | string | Human-readable title shown in diagrams and documents (e.g. "Finance Manager") |
 | `department` | string | Organizational department or function (e.g. "Finance", "Operations") |
 
@@ -42,7 +42,7 @@ Skills must not invent role_ids not in this dictionary for formal PNS documents.
 ### Validation Rules
 
 1. All `role_id` values must be unique within the file
-2. `role_id` must match `[a-z][a-z0-9_]*` (lowercase, underscores allowed, no hyphens)
+2. `role_id` must match `[a-z][a-z0-9_-]*` (lowercase, hyphens and underscores allowed). Use one style throughout
 3. `display_name` must be non-empty and ≤ 80 characters
 4. `persona_type` if present must be one of the four enumerated values
 5. `authority_level` if present must be one of the five enumerated values
@@ -54,7 +54,7 @@ document_type: role-dictionary
 schema_version: "0.2.0"
 last_reviewed: "2026-05-25"
 owner: "Enterprise Architecture"
-applies_to: "okhp3-process-discovery, okhp3-process-narrative, okhp3-bpmn-for-mermaid"
+applies_to: "okhp3-process-intake-and-scope, okhp3-process-narrative-authoring, okhp3-visual-process-modeling"
 
 roles:
   - role_id: procurement_specialist
