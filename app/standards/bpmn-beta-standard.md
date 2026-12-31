@@ -123,8 +123,7 @@ All parsing, layout, and rendering must run in the browser with no server round-
 export const bpmnPlugin: Plugin = {
   kind: 'diagram',
   id: DETECTOR_KEY,          // 'process-map'
-  configSection: 'bpmn',
-  configDefaults: { useMaxWidth: true },
+  configDefaults: {},        // options go in the section named after the id
   detector: detect,
   layoutKind: 'custom',
   formats: ['svg', 'ascii'],

@@ -357,10 +357,10 @@ export default function SkillDetail() {
       {usedContextFiles.length > 0 && (
         <div className="border-t border-border">
           <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-10">
-            <h2 className="text-lg font-bold text-foreground mb-4">Variable Files Used</h2>
+            <h2 className="text-lg font-bold text-foreground mb-4">Context Files for This Skill</h2>
             <p className="text-xs text-muted-foreground mb-4">
-              This skill reads the following context files from your{" "}
-              <code className="font-mono bg-muted px-1 rounded">context/</code> directory.
+              These templates hold your own terms for this skill. Fill in the ones you need and give them
+              to your agent with your request.
             </p>
             <div className="flex flex-col gap-2">
               {usedContextFiles.map((f) => (

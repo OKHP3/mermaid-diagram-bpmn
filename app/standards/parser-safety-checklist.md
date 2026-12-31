@@ -1,106 +1,73 @@
-# Parser Safety Checklist — process-map
+# Parser Safety Checklist
 
-**Version:** 0.1
+**Version:** 0.2
 **Owner:** OverKill Hill P³ / Jamie Hill
 
-Use this checklist when modifying `bpmn-parser.ts` or adding new DSL constructs.
+Use this checklist when you change `app/src/lib/bpmn-parser.ts` or add a statement to the language. The parser reads
+each line into tokens and reports what it can't read. It never throws and never skips a line in silence (DEC-028).
 
 ---
 
-## Before modifying the parser
+## Before you start
 
-- [ ] Read the current `bpmn-beta-standard.md` — especially sections 3 (DSL standard) and 6 (testing standard)
-- [ ] Understand the context stack — `pool` and `lane` blocks use a LIFO stack; closing `}` pops the stack
-- [ ] Understand flow counter — `flowCounter` is module-scoped; ensure it resets via `db.clear()` before each parse
-- [ ] Read the corpus test fixtures (`examples/*.mmd`) — changes must not break any existing example
-
----
-
-## Adding a new node type
-
-- [ ] The node type keyword is not a substring of an existing keyword (prevents regex ambiguity)
-- [ ] The regex captures: `typeStr`, `nodeId`, `label`
-- [ ] `nodeId` validates as `[a-zA-Z][a-zA-Z0-9_]*` — reject silently or throw descriptive error
-- [ ] Duplicate `nodeId` within a diagram: define and test the correct behavior (currently: last wins)
-- [ ] The new type is added to `BpmnNode['kind']` or `BpmnNode['subtype']` union in `bpmn-db.ts`
-- [ ] The new type is rendered in `bpmn-renderer.tsx` (React component)
-- [ ] The new type is rendered in `bpmn-plugin.ts` draw function (SVG string)
-- [ ] The new type is dimensioned in `bpmn-layout.ts` `nodeDimensions()`
-- [ ] At least one unit test covers the new syntax
-- [ ] At least one corpus test covers the new type (add example or update existing)
+- [ ] Read sections 3 and 6 of [`bpmn-beta-standard.md`](./bpmn-beta-standard.md) and the [DSL specification](../docs/dsl-spec.md)
+- [ ] A new statement or a new meaning has an entry in [`decisions.md`](../docs/decisions.md)
+- [ ] Know the entry points: `parseSource` returns the model, issues, symbols and tokens. `parse` returns the model alone and throws the first error
 
 ---
 
-## Adding a new flow type
+## New element
 
-- [ ] The flow operator is visually distinct from all existing operators (`-->`, `-->|...|`, `==>`, `~~>`)
-- [ ] The regex does not partially match existing operators (test boundary conditions)
-- [ ] The flow kind is added to `BpmnFlow['kind']` union in `bpmn-db.ts`
-- [ ] The flow is rendered in `bpmn-renderer.tsx`
-- [ ] The flow is rendered in `bpmn-plugin.ts` draw function
-- [ ] Applicable constraints are documented (e.g., which flows are valid inside vs. outside pool blocks)
-- [ ] A parser error is thrown when a constraint is violated (not a silent skip)
-
----
-
-## Adding or changing block syntax (pool / lane / future)
-
-- [ ] The block uses `{` and `}` delimiters on their own lines (not inline)
-- [ ] The context stack correctly pushes on open `{` and pops on `}`
-- [ ] Mismatched braces produce a descriptive error (e.g., `Line N: unexpected '}' — no open block`)
-- [ ] Nested depth is validated — currently max 1 level of lanes, inside a pool or a sub-process; deeper nesting throws an error
-- [ ] Nodes declared inside a block carry the correct `poolId` / `laneId` on the `BpmnNode`
-- [ ] Cross-block flows are valid only at the top level (message flows enforced; sequence flows allowed)
-- [ ] Context stack is empty at end of parse — if not, throw `Line N: unclosed block '...'`
+- [ ] The keyword can't be mistaken for an id or for another keyword
+- [ ] The id is claimed through `claim`, so a second use is reported as `DUPLICATE_ID`
+- [ ] The model fields are in `bpmn-db.ts`, and rules about BPMN are in `bpmn-validate.ts`
+- [ ] The size and place are in `bpmn-layout.ts`. The shape is in `bpmn-scene.ts`, once, with its classes in `PAINT`
+- [ ] The text drawing in `bpmn-ascii.ts` and the phrase in `bpmn-steps.ts` cover it
+- [ ] The editor facet in `bpmn-language.ts` completes the keyword
+- [ ] The BPMN file exchange in `app/src/lib/exchange/` reads and writes it, or names it as left out
 
 ---
 
-## Error message standards
+## New flow operator
 
-All thrown errors must follow this format:
-```
-Line <N>: <clear, actionable message>
-```
-
-Good examples:
-- `Line 7: message flows (~~>) must be declared at the top level, not inside a pool or lane block`
-- `Line 12: A lane must be inside a pool block or a sub-process`
-- `Line 15: nested lanes are not supported`
-- `Line 20: unknown node type 'subprocess' — supported types: start, end, task, xor, and, or`
-
-Bad examples (do not use):
-- `Parse error`
-- `Unexpected token`
-- `Invalid syntax at line 7`
+- [ ] It can't be read as the start of `-->`, `==>`, `~~>`, `---` or `..>`
+- [ ] It works in a chain, with a label after the colon, and with an arrow inside a quoted label
+- [ ] Rules about where it may stand are reported, not ignored
 
 ---
 
-## Regex safety
+## Block syntax
 
-- [ ] No catastrophic backtracking — test all regex patterns against: empty string, very long string (1000+ chars), all-whitespace, deeply nested braces
-- [ ] Every regex has a named capture group or positional group for each extracted value
-- [ ] The catch-all at the bottom of the parse loop (unknown line) either throws or silently skips — document which and test both paths
-- [ ] Regex patterns are defined as module-level constants (`const PATTERN = /regex/`), not inline in the parse loop
-
----
-
-## Post-change verification
-
-- [ ] `pnpm --filter @workspace/mermaid-diagram-bpmn run test` — all tests pass
-- [ ] `pnpm --filter @workspace/mermaid-diagram-bpmn run typecheck` — zero errors
-- [ ] All 5 corpus examples still parse without error
-- [ ] Manual playground test: load each example, verify SVG renders
-- [ ] If the change affects error output: manually test the error path (type invalid syntax in playground)
+- [ ] An open block without `}` is reported as `UNCLOSED_BLOCK`, and a `}` without a block as `UNEXPECTED_CLOSE_BRACE`
+- [ ] Nesting stops at `MAX_NESTING` with an error
+- [ ] A mistake inside a block doesn't hide mistakes after it
+- [ ] The scope of ids and lanes still holds in folded, focused and open sub-processes
 
 ---
 
-## Regression risk by change type
+## Messages
 
-| Change | Risk | Mitigation |
-|---|---|---|
-| Add new node type keyword | Low | Regex isolation; new tests |
-| Add new flow operator | Medium | Operator boundary tests; corpus re-run |
-| Modify context stack logic | High | All corpus tests + pool/lane manual test |
-| Change flow counter reset behavior | High | All flow-related parser tests |
-| Change directive parsing (accTitle/accDescr) | Medium | Accessibility tests |
-| Modify closing `}` handling | High | Context stack leak test; all block examples |
+- [ ] Every issue has a code from `ParseErrorCode`, a line, and a span that covers the wrong words only
+- [ ] The message says what to write instead. "Invalid syntax" isn't enough
+- [ ] A line that can't be drawn is an error. A line that can be drawn but breaks a rule of BPMN is a warning
+- [ ] The code is listed in section 9 of the DSL specification, and a common one also in [troubleshooting](../../docs/guide/troubleshooting.md)
+
+Good: `Line 3: "taks" is not a process-map keyword. Did you mean task?`
+
+---
+
+## Untrusted text
+
+- [ ] Patterns can't backtrack without limit. Try an empty line, a line of 100,000 characters, only spaces, and an unclosed quote
+- [ ] Ids and labels work in any script, and with combining marks
+- [ ] A link address goes through the same check as `click ... href`
+- [ ] Label text reaches the page through the host's SVG writer or React, never as markup
+
+---
+
+## Before you commit
+
+- [ ] Parser, language, corpus and layout tests pass, with new tests for the new line and for its mistakes
+- [ ] `app/examples/` has the construct, and `app/docs/dsl-spec.md`, the guide and the skill's syntax reference describe it
+- [ ] `pnpm run regen:generated` was run, because the skill's exchange script contains this parser
+- [ ] `pnpm run typecheck`, the application tests and `pnpm run check:generated` pass
