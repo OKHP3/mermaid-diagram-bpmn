@@ -1,28 +1,46 @@
 process-map
-accTitle: Purchase request
-accDescr: A requester submits a request. The finance manager reviews and decides on it. Procurement issues the order, and the requester hears the outcome.
+accTitle: Purchase Order Approval
+accDescr: A purchase request is reviewed, approved by the Finance Manager or the Director, and ordered.
 
-pool purchase "Purchase request" {
+pool finance "Purchase Approval" {
   lane requester "Requester" {
-    start s1 "Goods or services needed"
+    start s1 "Purchase request"
+    %% pns:act-001
     task:user t1 "Submit purchase request form with vendor quote attached"
   }
-  lane finance "Finance Manager" {
+  lane manager "Finance Manager" {
+    %% pns:act-002
     task:user t2 "Review purchase request for completeness and policy compliance"
+    %% pns:gw-001
+    xor g1 "Purchase Amount Approval Routing"
+    %% pns:act-003
     task:user t3 "Approve or reject the purchase request"
-    xor g1 "Approved?"
-    task:service t5 "Notify requester of approval or rejection outcome"
+    %% pns:gw-002
+    xor g2 "Approved by Finance Manager?"
+    xor j1 "Decision made"
+    %% pns:act-005
+    task:user t5 "Notify requester of approval or rejection outcome"
     end e1 "Requester notified"
   }
+  lane director "Director" {
+    %% pns:act-006
+    task:user t6 "Approve or reject a purchase request over $10,000"
+    %% pns:gw-003
+    xor g3 "Approved by Director?"
+  }
   lane procurement "Procurement Officer" {
+    xor j2 "Approved"
+    %% pns:act-004
     task:user t4 "Issue approved purchase order to vendor"
   }
-  s1 --> t1
-  t1 --> t2
-  t2 --> t3
-  t3 --> g1
-  g1 --> t4: "yes"
-  g1 --> t5: "no"
-  t4 --> t5
-  t5 --> e1
+  s1 --> t1 --> t2 --> g1
+  g1 --> t3: "Within limit"
+  g1 --> t6: "Exceeds limit"
+  t3 --> g2
+  t6 --> g3
+  g2 --> j2: "Approved"
+  g2 --> j1: "Rejected"
+  g3 --> j2: "Approved"
+  g3 --> j1: "Rejected"
+  j2 --> t4 --> j1 --> t5 --> e1
 }
