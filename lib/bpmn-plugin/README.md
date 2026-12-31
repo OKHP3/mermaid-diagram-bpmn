@@ -74,7 +74,7 @@ Add the plugin before or after Mermaid's own script. There is nothing to registe
 
 ```html
 <script src="https://cdn.jsdelivr.net/npm/mermaid@13.0.0/dist/mermaid.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@okhp3/mermaid-diagram-bpmn@0.4.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/@okhp3/mermaid-diagram-bpmn@0.4.1"></script>
 <pre class="mermaid">
 process-map
 start s1 "Begin"
@@ -231,9 +231,9 @@ mermaid.initialize({ 'process-map': { rankSpacing: 60 } });
 Colors come from the Mermaid theme, from the same variables as flowcharts. Every built-in theme works,
 `theme: 'auto'` and the hand-drawn look included.
 
-Outlines are made darker, or lighter on a dark page, where the theme keeps them faint. To choose their color, set
-`clusterBorder` (pools and lanes) or `nodeBorder` (steps) in `themeVariables`. `poolBorder` and `stepBorder` do the same
-for process maps alone.
+Since 0.4.1, outlines are made darker, or lighter on a dark page, where the theme keeps them faint. To choose their
+color, set `clusterBorder` (pools and lanes) or `nodeBorder` (steps) in `themeVariables`. `poolBorder` and `stepBorder`
+do the same for process maps alone.
 
 ## The language
 
@@ -280,7 +280,7 @@ pnpm --dir lib/bpmn-plugin pack
 Then, in your project, with the path of that tarball:
 
 ```sh
-npm install --save-exact mermaid@13.0.0 /path/to/okhp3-mermaid-diagram-bpmn-0.4.0.tgz
+npm install --save-exact mermaid@13.0.0 /path/to/okhp3-mermaid-diagram-bpmn-0.4.1.tgz
 ```
 
 `MERMAID_VERSION_TARGET` is the Mermaid version that a build was tested with:

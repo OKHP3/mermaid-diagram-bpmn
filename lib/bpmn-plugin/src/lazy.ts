@@ -8,6 +8,8 @@ import { DETECTOR_KEY, detect } from '../../../app/src/lib/bpmn-detector';
 export const bpmnLazy = {
   id: DETECTOR_KEY,
   detector: detect,
+  // Said here too, or Mermaid refuses text output until it has loaded the rest for a drawing.
+  formats: ['svg', 'ascii'] as const,
   // The main entry beside this file in `dist/`, so a bundler makes one chunk of it.
   loader: async (): Promise<typeof bpmnPlugin> => {
     // @ts-expect-error It exists once the package is built.

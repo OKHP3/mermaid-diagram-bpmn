@@ -6,18 +6,20 @@
  *
  * Usage: node scripts/package-skills.mjs [--dry-run]
  *
- * Individual skill archives (one per skill):
- *   dist/bp-skill-<slug>-v0.1.zip   (19 skills total)
+ * Individual skill archives, one for each folder in skills/:
+ *   dist/bp-skill-<slug>-v<version in its SKILL.md>.zip
  *
- * Complete suite archive:
- *   dist/bp-skill-suite-complete-v0.2.zip
- *     — all 19 skills/ + context/ + evals/ (BP-SKILL v0.2 spec)
+ * Complete suite archive, with the suite version from the skill registry:
+ *   dist/bp-skill-suite-complete-v<suite version>.zip
+ *     All of skills/, context/ and evals/. The site's own suite download is
+ *     built in the browser and holds the 15 core skills.
  */
 
 import { ZipArchive } from 'archiver';
-import { mkdirSync, existsSync, readdirSync, statSync, createWriteStream } from 'node:fs';
-import { resolve, join, dirname, basename } from 'node:path';
+import { mkdirSync, existsSync, readFileSync, readdirSync, createWriteStream } from 'node:fs';
+import { resolve, join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { BP_SKILL_VERSION } from '../app/src/data/skills-registry.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = resolve(__dirname, '..');
@@ -81,6 +83,13 @@ function countFiles(dir) {
   return count;
 }
 
+function skillVersion(skillName) {
+  const text = readFileSync(join(skillsDir, skillName, 'SKILL.md'), 'utf8');
+  const version = text.match(/^\s*version:\s*["']?(\d+\.\d+\.\d+)/m)?.[1];
+  if (!version) throw new Error(`No version found in skills/${skillName}/SKILL.md`);
+  return version;
+}
+
 function fmt(bytes) {
   if (bytes === 0) return 'dry-run';
   return `${(bytes / 1024).toFixed(1)} KB`;
@@ -100,7 +109,7 @@ const skillDirs = readdirSync(skillsDir, { withFileTypes: true })
   .sort();
 
 for (const skillName of skillDirs) {
-  const outName = `bp-skill-${skillName}-v0.1.zip`;
+  const outName = `bp-skill-${skillName}-v${skillVersion(skillName)}.zip`;
   const outPath = join(distDir, outName);
   const srcDir = join(skillsDir, skillName);
 
@@ -116,7 +125,7 @@ for (const skillName of skillDirs) {
 
 // ─── Complete BP-SKILL suite ZIP (all skills + context/ + evals/) ─────────────
 
-const suiteZipName = 'bp-skill-suite-complete-v0.2.zip';
+const suiteZipName = `bp-skill-suite-complete-v${BP_SKILL_VERSION.replace(/\.0$/, '')}.zip`;
 const suiteZipPath = join(distDir, suiteZipName);
 const contextDir   = join(repoRoot, 'context');
 const evalsDir     = join(repoRoot, 'evals');
