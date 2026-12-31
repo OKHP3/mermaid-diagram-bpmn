@@ -84,7 +84,7 @@ function checkV9(bpmn, pns) {
   const names = compareNames(pns, nodes);
   if (names.none) errors.push('V9: no PNS activity has a task of the same name in the diagram, so it draws another process');
   warnings.push(...names.findings);
-  return outcome('V9', errors, warnings, errors.length ? 'error' : 'warning');
+  return outcome('V9', errors, warnings);
 }
 
 // ─── Main export ──────────────────────────────────────────────────────────────

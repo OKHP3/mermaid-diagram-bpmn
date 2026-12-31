@@ -66,7 +66,7 @@ const REQUIRED_FILES = [
 ];
 
 for (const f of REQUIRED_FILES) {
-  test(`file exists: ${f}`, () => assert.ok(exists(f), `${f} must exist`));
+  test('file exists: ' + f, () => assert.ok(exists(f), f + ' must exist'));
 }
 
 test('scripts have no React/DOM imports', () => {
@@ -74,7 +74,7 @@ test('scripts have no React/DOM imports', () => {
   for (const f of ['scripts/generate-pir.mjs']) {
     if (!exists(f)) continue;
     const src = read(f);
-    for (const fb of FORBIDDEN) assert.ok(!src.includes(fb), `${f} must not use "${fb}"`);
+    for (const fb of FORBIDDEN) assert.ok(!src.includes(fb), f + ' must not use "' + fb + '"');
   }
 });
 
@@ -95,4 +95,11 @@ test('generatePir returns { valid, errors, warnings, pir }', async () => {
 test('package.json has correct test script', () => {
   const pkg = JSON.parse(read('package.json'));
   assert.equal(pkg.scripts?.test, 'node --test tests/*.test.mjs');
+});
+
+test('a missing elicitation date or analyst role is a warning, not an error', async () => {
+  const { validatePir } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/validate-pir.mjs')).href);
+  const { errors, warnings } = validatePir({ elicited_by: 'Analyst' });
+  assert.ok(warnings.includes('elicitation_date is not recorded'));
+  assert.ok(![...errors, ...warnings].some((text) => text.includes('elicited_by')));
 });

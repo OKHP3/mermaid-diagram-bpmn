@@ -69,3 +69,10 @@ test('SKILL.md is status recommended-extension', () => {
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
 });
+
+test('the scaffold does not guess effort, risk or an owner', async () => {
+  const { generateFutureState } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/generate-future-state.mjs')).href);
+  const { futureState } = generateFutureState({ gaps: [{ gap_id: 'g', severity: 'critical', description: 'x' }] });
+  const [{ effort, risk, owner_role }] = futureState.change_items;
+  assert.deepEqual([effort, risk, owner_role], ['not recorded', 'not recorded', 'not recorded']);
+});

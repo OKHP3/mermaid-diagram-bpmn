@@ -21,7 +21,7 @@ The SIPOC is a Define-phase tool. Its primary purpose is to scope the process cl
 
 ## Formatting Rules
 
-1. **Process steps** — show the top 5–9 core activities only; omit sub-steps and decision notes. Steps that have `part_of` in the PNS are left out for you
+1. **Process steps** — aim for 5 to 9 core activities; omit sub-steps and decision notes. Steps that have `part_of` in the PNS are left out for you
 2. **Suppliers and Customers** — one per row; deduplicate; do not list the same entity twice
 3. **Long lists** — for processes with many inputs, group related inputs under a common category label
 4. **Empty cells** — leave blank; do not write "N/A" or "—"
@@ -33,7 +33,7 @@ The SIPOC is a Define-phase tool. Its primary purpose is to scope the process cl
 - `process_box.outputs[]` has at least 1 entry with non-empty `name` and `consumer`
 - `activity_sequence.activities[]` has at least 3 entries
 
-If any check fails, return an error and request the user to complete the PNS before generating SIPOC.
+The script warns when a check fails and stops only when there are no activities. Ask the user to complete the PNS before the SIPOC is handed on.
 
 ## Common Uses
 

@@ -72,3 +72,13 @@ test('the Process column has the stages, not the steps inside them', async () =>
   const { process } = generateSipoc({ activity_sequence: { activities } }).sipoc;
   assert.deepEqual(process.map(({ step, id }) => [step, id]), [[1, 'act-001'], [2, 'act-002'], [3, 'act-004']]);
 });
+
+test('the quality checks warn and still give a table', async () => {
+  const { generateSipoc } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/generate-sipoc.mjs')).href);
+  const { valid, warnings } = generateSipoc({
+    process_box: { inputs: [{ name: 'Order' }], outputs: [{ name: 'Parcel', consumer: ' ' }] },
+    activity_sequence: { activities: [{ id: 'act-001', description: 'Ship' }] },
+  });
+  assert.equal(valid, true);
+  for (const text of ['inputs[0] has no source', 'outputs[0] has no consumer', '1 of the 3 activities']) assert.ok(warnings.some((w) => w.includes(text)), text);
+});

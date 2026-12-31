@@ -6,7 +6,7 @@ compatibility: "Reading the report and its recoverability table needs no special
 metadata:
   bp_skill_version: 0.3.0
   status: "recommended-extension"
-  version: "0.3.1"
+  version: "0.3.2"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Review of an existing process-map diagram for what a reader can and cannot recover from it."
@@ -34,7 +34,7 @@ metadata:
 
 Consume a pns.yaml that was reconstructed from a bpmn-beta.mmd diagram — most commonly the output of `okhp3-bpmn-to-process-narrative` — or, more generally, any pns.yaml that lacks a companion pir.yaml elicitation record, and produce an explicit, disclosed recoverability report. The report states which sections of that PNS have real diagram-grammar evidence behind them and which are structurally impossible for any diagram to have supplied, no matter how good the parser is.
 
-This is **not** a duplicate of `okhp3-process-validation-scoring`. That skill's V8 rule is a hard, error-severity gate requiring `pir.yaml completeness_score >= 70` and `ready_for_narrative: true` — a bar that assumes elicitation happened. A diagram-only reconstruction was never meant to clear that gate, and running V1-V9 against one produces a misleadingly low (or, worse, silently patched-up) score rather than an honest account of what actually happened: nobody interviewed anyone, a diagram stood in for that work, and specific fields are genuinely unsupported as a result. This skill exists to give that situation its own, correctly-shaped assessment instead.
+This is **not** a duplicate of `okhp3-process-validation-scoring`. That skill's V8 rule is a hard, error-severity gate: the intake record must pass its validator, score at least 70 when the suite computes the score, and be about the same process. That bar assumes elicitation happened. A diagram-only reconstruction was never meant to clear that gate, and running V1-V9 against one produces a misleadingly low (or, worse, silently patched-up) score rather than an honest account of what actually happened: nobody interviewed anyone, a diagram stood in for that work, and specific fields are genuinely unsupported as a result. This skill exists to give that situation its own, correctly-shaped assessment instead.
 
 ---
 
@@ -93,7 +93,7 @@ fidelity-report.yaml contains, at minimum:
 ## Workflow
 
 1. **Read the PNS.** Load pns.yaml. Note `narrative_provenance` and any `unrecoverable_fields` markers the producing skill already attached.
-2. **Check for a real PIR.** If a pir.yaml exists and qualifies (`completeness_score >= 70`, `ready_for_narrative: true`), this PNS is not diagram-only: set `completeness_verdict: full` and redirect to `okhp3-process-validation-scoring` rather than continuing this audit.
+2. **Check for a real PIR.** If a pir.yaml exists and qualifies (`completeness_score >= 70`, `ready_for_narrative: true`), this PNS is not diagram-only (this skill reads the two stored values and does not compute them): set `completeness_verdict: full` and redirect to `okhp3-process-validation-scoring` rather than continuing this audit.
 3. **Classify every section against the boundary table.** For each row in `references/recoverability-boundary.md`, decide whether the field is populated in this PNS and bucket it into `recoverable_from_diagram` or `unrecoverable_from_diagram` accordingly. Honor any `unrecoverable_fields` the producing skill already declared; flag any that don't match the known table for review.
 4. **Flag contradictions, don't resolve them silently.** A diagram-derived tag alongside a qualifying PIR, or a nominally unrecoverable field that's populated anyway, is a warning to surface — not a discrepancy to quietly patch over.
 5. **Set the verdict and the next action.** Use `insufficient` when the diagram itself gave too little to work with, `partial-diagram-derived` for the normal case, `full` only when a real PIR makes this audit moot. Name the specific gaps in `recommended_next_action`.
@@ -134,11 +134,13 @@ When `completeness_verdict: partial-diagram-derived`, pass `recommended_next_act
 
 The package includes `evals/evals.json` with development cases for ordinary diagram-derived input, the PIR boundary, and populated-but-unrecoverable fields. The maintainer-facing `tests/validate-skill.test.mjs` also checks the worked fixture's shape and enum values. These are structural and design-level checks, not an independently benchmarked task-quality result against a held-out set of real `process-map` diagrams and elicited counterparts. Evidence status: `not-run` for task quality and skill uplift; external holdout evaluation remains required before promotion.
 
-Version 0.2.0 updates the recoverability boundary for data, data stores and boundary events, which `process-map` now has. Classified minor per the versioning table. It was authored against the flat pns.yaml shape that `okhp3-bpmn-to-process-narrative` writes and `okhp3-process-validation-scoring` reads, not against docs/pns-schema.md's separate PNS.md-with-Markdown-sections description, which this repository's own validators and fixtures do not follow. That discrepancy between the two schema descriptions is disclosed here rather than silently resolved. The package has no external regression benchmark yet; that limitation is disclosed, not implied away.
+Version 0.2.0 updates the recoverability boundary for data, data stores and boundary events, which `process-map` now has. Classified minor per the versioning table. It reads the pns.yaml shape that `okhp3-bpmn-to-process-narrative` writes and `okhp3-process-validation-scoring` reads. The package has no external regression benchmark yet; that limitation is disclosed, not implied away.
 
 Version 0.3.0: the command line prints YAML, and sections that hold only empty values are no longer called populated. Classified minor per the versioning table.
 
 Version 0.3.1: `standards_refs` no longer names a BPMN conformance class. Classified patch per the versioning table.
+
+Version 0.3.2 describes the V8 rule as the validation suite applies it now, and drops a note about two schema descriptions that have since become one. The script is unchanged. Classified patch per the versioning table.
 
 ---
 

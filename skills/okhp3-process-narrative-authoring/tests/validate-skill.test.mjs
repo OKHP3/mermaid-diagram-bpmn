@@ -69,3 +69,13 @@ test('scorePnsQuality exports named function', async () => {
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
 });
+
+test('only a waiver with a reason switches the V7 coverage check off', async () => {
+  const { validatePns } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/validate-pns.mjs')).href);
+  const uncovered = (waiver) => validatePns({
+    activity_sequence: { activities: [{ id: 'act-001', description: 'Ship' }] },
+    controls_and_compliance: [{ id: 'c1', activities_covered: [], waiver }],
+  }).warnings.some((w) => w.includes('not covered by any control'));
+  for (const none of [undefined, null, '', 'none', 'None', 'N/A', false]) assert.equal(uncovered(none), true, String(none));
+  assert.equal(uncovered('One person runs this process'), false);
+});

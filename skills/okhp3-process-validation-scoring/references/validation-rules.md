@@ -73,7 +73,8 @@
 **Artifact:** pns.yaml
 
 **Checks:**
-- Every `decision_points[]` entry has at least 2 entries in `outcomes[]`
+- Every `decision_points[]` entry has at least 2 entries in `outcomes[]`, and each says where it goes
+- A process with `decision_points[]` has at least one `exception_paths[]` entry
 - Every `exception_paths[]` entry has a non-empty `handling`
 
 **Remediation:** Add missing outcomes to decision points; provide handling procedures for all exception paths.
@@ -86,7 +87,7 @@
 
 **Checks:**
 - `controls_and_compliance` is non-empty
-- All activities appear in at least one `activities_covered[]` array across the controls
+- All activities appear in at least one `activities_covered[]` array across the controls. A `waiver` that gives a reason switches this check off. A blank or `none` does not
 
 **Remediation:** Add at least one control; ensure all activities are covered by a control.
 

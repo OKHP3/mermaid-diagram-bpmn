@@ -36,6 +36,13 @@ matrix:
     consulted: [role-director]
     informed: [role-requester]
 
+  - activity_id: act-006
+    description: Approve or reject a purchase request over $10,000
+    responsible: [role-director]
+    accountable: role-finance-manager
+    consulted: []
+    informed: [role-requester]
+
   - activity_id: act-004
     description: Issue approved purchase order to vendor
     responsible: [role-procurement]

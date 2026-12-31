@@ -4,7 +4,7 @@ description: "Compare two or more process records side by side across sites, tea
 license: MIT
 metadata:
   author: "Jamie Hill (OverKill Hill P³)"
-  version: "0.1.1"
+  version: "0.1.2"
   bp_skill_version: "0.3.0"
   compatibility: "Any Agent Skills client can follow the review procedure. The optional CLI requires Node.js with ES modules. It uses only bundled scripts and built-in modules."
   status: "recommended-extension"

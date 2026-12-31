@@ -36,6 +36,12 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   own the process is both Responsible and Accountable, and the example process record no longer does that. The stakeholder
   script gives no strategy to an actor type it doesn't know, and warns when nobody is consulted. The reference pages and
   READMEs now describe what the scripts write.
+- **The other process skills agree with their own scripts and examples.** The purchase approval example now runs through
+  every skill: the Director has a step, a rejected request no longer leads to an order, and the example report, manifest
+  and diagram are what the scripts write. Scripts no longer fill in what nobody said: the change plan derived effort and
+  risk from severity, and the controls register put process record words where a COSO type belongs. `waiver: none` no
+  longer switches off the check for uncovered activities, a draft SOP no longer calls itself version 1.0, and BABOK
+  section numbers match the BABOK Guide.
 
 ---
 

@@ -186,7 +186,7 @@ function sourceSkillFor(filename) {
   if (filename === 'pir.yaml') return 'okhp3-process-intake-and-scope';
   if (filename === 'pns.yaml' || filename === 'pns.md') return 'okhp3-process-narrative-authoring';
   if (filename === 'bpmn-beta.mmd') return 'okhp3-visual-process-modeling';
-  if (filename === 'sop.md' || filename === 'work-instructions.md') return 'okhp3-sop-work-instructions';
+  if (['sop.md', 'work-instructions.md', 'process-story.md'].includes(filename)) return 'okhp3-sop-work-instructions';
   if (filename === 'validation-report.yaml') return 'okhp3-process-validation-scoring';
   if (filename === 'stakeholder-register.yaml') return 'okhp3-stakeholder-and-role-mapping';
   if (filename === 'raci.md' || filename === 'governance-matrix.md') return 'okhp3-raci-governance-matrix';

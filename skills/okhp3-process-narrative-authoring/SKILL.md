@@ -6,7 +6,7 @@ compatibility: "Drafting and reviewing the narrative needs no special runtime. s
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.5.1"
+  version: "0.5.2"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Authoring a Process Narrative Specification from a completed intake and stakeholder register."
@@ -14,7 +14,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-documentation"
-  standards_refs: "ISO 9001:2015 §4.4.1 (Quality Management System and its processes); BABOK v3 §7 (Solution Evaluation); BABOK v3 Core Concept Model; BPM CBOK v4 §5 (Process Analysis)"
+  standards_refs: "ISO 9001:2015 §4.4.1 (Quality Management System and its processes); BABOK v3 §7 (Requirements Analysis and Design Definition); BABOK v3 Core Concept Model; BPM CBOK v4 §5 (Process Analysis)"
   produces: pns.yaml, pns.md
   consumes: pir.yaml, stakeholder-register.yaml
   depends_on: "okhp3-process-intake-and-scope; okhp3-stakeholder-and-role-mapping"
@@ -93,7 +93,7 @@ A step without a decision is followed by the next one listed. Where that is not 
 
 ### 9. controls_and_compliance
 
-`{ id, type, description, standard_ref, activities_covered[], waiver }`. Empty triggers a V7 warning.
+`{ id, type, description, standard_ref, activities_covered[], waiver }`. Empty triggers a V7 warning. `waiver` holds the reason why the control does not have to cover every activity; leave it blank or write `none` when there is no waiver.
 
 ### 10. open_questions
 
@@ -136,8 +136,8 @@ One YAML document with every section as a top-level key, beside `pns_version`, `
 | V3 | error | Every RACI entry has exactly one Accountable and at least one Responsible; every activity has one RACI entry; every activity and role that any section references exists |
 | V4 | warning | Activity descriptions containing semicolons, >200 chars, or starting with subordinate conjunctions |
 | V5 | error | Every KPI must have non-empty formula and data_source |
-| V6 | error | Every decision_point must have ≥2 outcomes; every exception_path must have non-empty handling |
-| V7 | warning | controls_and_compliance is empty; activities not covered by any control |
+| V6 | error | Every decision_point must have ≥2 outcomes, each saying where it goes; a process with decision points has at least one exception_path; every exception_path must have non-empty handling |
+| V7 | warning | controls_and_compliance is empty; activities not covered by any control. A `waiver` that gives a reason switches the second check off. `none` or a blank does not |
 
 Run: `node scripts/validate-pns.mjs <pns.yaml>`
 
@@ -173,7 +173,7 @@ Execute in order:
 2. Map inputs: PIR actors → roles, steps → activities, rules → business_rules
 3. Complete `process_box` with the trigger, inputs, outputs, criteria, resources, responsibilities and risks.
 4. Expand activities: enrich each step with preconditions, postconditions, system assignments
-5. Build RACI: assign R/A/C/I for each activity from PIR actor types
+5. Build RACI: the PIR step names who performs it (R). The stakeholder register suggests who is consulted and informed. Ask who is accountable: an actor type does not say, so record an open question instead of guessing
 6. Document rules and decisions: expand business_rules with source citations; derive decision points
 7. Define KPIs: at least one KPI with formula and data_source per core process objective
 8. Add controls: map applicable compliance standards to activities
@@ -237,6 +237,8 @@ Version 0.4.0 adds the optional `step_stories` section and an optional `activity
 Version 0.5.0 adds the optional `part_of` on an activity, the larger step it belongs to. validate-pns.mjs checks it. A record without it gives the same result as before. Classified minor per the versioning table.
 
 Version 0.5.1 corrects the example PNS, in which the Requester was both Responsible and Accountable for the first step but did not own the process. Classified patch per the versioning table.
+
+Version 0.5.2 makes the rules, the validator and the example agree. `waiver: none` no longer counts as a waiver, so V7 lists the activities that no control covers. The rule table names every V6 check, the RACI step says not to guess who is accountable, and in the example the Director decides on requests over the limit and a rejected request no longer leads to an order. Classified patch per the versioning table.
 
 ---
 

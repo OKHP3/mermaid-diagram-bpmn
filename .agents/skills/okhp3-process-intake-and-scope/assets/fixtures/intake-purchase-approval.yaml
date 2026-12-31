@@ -71,6 +71,10 @@ steps:
     description: Approve or reject the purchase request
     actor_role_id: role-finance-manager
     system: ERP Portal
+  - id: step-006
+    description: Approve or reject a purchase request over $10,000
+    actor_role_id: role-director
+    system: ERP Portal
   - id: step-004
     description: Issue approved purchase order to vendor
     actor_role_id: role-procurement
@@ -91,9 +95,14 @@ exceptions:
     trigger: Purchase amount exceeds $10,000
     handling: Escalate to Director for approval
 
+  - id: exc-003
+    description: The person who would approve the request also submitted it
+    trigger: The requester is the Finance Manager or the Director
+    handling: Send the request to the Director, or to the Board when the Director submitted it
+
 business_rules:
   - id: rule-001
-    description: Purchases under $1,000 may be auto-approved by the Finance Manager without Director sign-off
+    description: Purchases of $10,000 or less may be approved by the Finance Manager without Director sign-off
     source: policy
   - id: rule-002
     description: Purchases over $10,000 require Director approval
@@ -113,7 +122,7 @@ systems:
 controls:
   - id: ctrl-001
     type: approval
-    description: Finance Manager approval required for all purchases
+    description: Every purchase needs a recorded approval, by the Finance Manager up to $10,000 and by the Director above that
     enforced_by: ERP Portal workflow
   - id: ctrl-002
     type: segregation
@@ -123,5 +132,5 @@ controls:
 open_questions: []
 
 validation:
-  completeness_score: 95
+  completeness_score: 100
   ready_for_narrative: true

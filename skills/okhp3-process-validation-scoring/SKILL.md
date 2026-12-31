@@ -6,7 +6,7 @@ compatibility: "Interpreting the result needs no special runtime. scripts/run-va
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.3.1"
+  version: "0.3.2"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "V1 to V9 validation and quality scoring across a complete process documentation set."
@@ -59,8 +59,8 @@ Orchestrate the full validation suite across all BP-SKILL process artifacts and 
 | V3 | error | pns.yaml | Every RACI entry has exactly one Accountable and ≥1 Responsible; every activity has a RACI entry |
 | V4 | warning | pns.yaml | Activity descriptions containing semicolons, >200 chars, or starting with subordinate conjunctions |
 | V5 | error | pns.yaml | Every KPI must have non-empty formula and data_source |
-| V6 | error | pns.yaml | Every decision_point must have ≥2 outcomes; every exception_path must have non-empty handling |
-| V7 | warning | pns.yaml | controls_and_compliance is empty; activities not covered by any control |
+| V6 | error | pns.yaml | Every decision_point must have ≥2 outcomes, each saying where it goes; a process with decision points has at least one exception_path; every exception_path must have non-empty handling |
+| V7 | warning | pns.yaml | controls_and_compliance is empty; activities not covered by any control, unless a control's `waiver` gives a reason |
 | V8 | error | pir.yaml | The PIR passes validate-pir.mjs, its computed completeness score is ≥ 70, and its `process_id` is the PNS's. A score stored in the file is not read |
 | V9 | error | bpmn-beta.mmd | A diagram is given, reads without errors and has elements and flows. Connection warnings and a missing pool or lane are warnings |
 
@@ -173,6 +173,8 @@ The repository evaluation suites exercise the PIR and PNS validators. The bundle
 Version 0.2.0 (this pass) added the `compatibility` declaration, the orchestrator fallback instruction, and a sharper discovery-time boundary against single-artifact validation. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
 Version 0.3.0 changes V9 to read the diagram with the same reader as `okhp3-visual-process-modeling`, so unreadable lines are reported. The suite runs the PIR and PNS checks itself, needs a diagram without errors before it says ready, and writes the report with `--out`. The report records which files were checked, V9 compares activity names with the diagram, and `--mark-validated` records the result in the PNS. Classified minor per the versioning table.
+
+Version 0.3.2 rates V9 as an error rule in every report, as the rule table does. `waiver: none` no longer counts as a waiver for V7, and a missing `elicitation_date` or `elicited_by` in the PIR is a warning. The example report is now what the script writes for the example records. Before, its scores did not add up. Classified patch per the versioning table.
 
 ---
 

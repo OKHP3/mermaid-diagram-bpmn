@@ -23,7 +23,7 @@ Execution gaps occur when the process is structurally defined but inconsistently
 |---|---|---|
 | `capture_quality: low` on step | Poorly understood activity | major |
 | Step notes contain "usually", "sometimes", "depends on" | Inconsistent execution | minor |
-| Single person as sole performer across >50% of steps | Key-person dependency | major |
+| Single role as sole performer across >50% of steps | Key-person dependency | major |
 | Step with no system documented in a digitised process | Missing system touchpoint | observation |
 
 ### Type 3 — Exception Gaps

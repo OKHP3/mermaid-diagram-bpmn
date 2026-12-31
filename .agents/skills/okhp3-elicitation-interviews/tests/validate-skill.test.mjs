@@ -52,7 +52,7 @@ test('the interview and open questions worksheets preserve a disputed question a
   const interview = 'references/process-capture-interview-prompt.md';
   const questions = 'references/ambiguity-open-questions-template.md';
   for (const path of [interview, questions]) {
-    assert.ok(read('SKILL.md').includes(`](${path})`));
+    assert.ok(read('SKILL.md').includes('](' + path + ')'));
     assert.match(read(path), /Fictional example . Return R17/);
   }
   const question = read(questions).match(/^> (Q1 .*\?)$/m)?.[1];
@@ -88,4 +88,11 @@ test('generateQuestionPlan returns { valid, errors, warnings, plan }', async () 
 
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
+});
+
+test('missing outputs are asked about', async () => {
+  const { generateQuestionPlan } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/generate-question-plan.mjs')).href);
+  const asked = (pir) => generateQuestionPlan(pir).plan.questions.some((q) => q.section === 'outputs');
+  assert.equal(asked({ process_id: 'p' }), true);
+  assert.equal(asked({ process_id: 'p', outputs: [{ id: 'o', name: 'Parcel' }] }), false);
 });

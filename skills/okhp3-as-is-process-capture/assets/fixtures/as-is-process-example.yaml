@@ -81,14 +81,14 @@ steps:
 identified_gaps:
   - gap_id: gap-001
     gap_type: execution
-    affected_step: act-004
+    affected_steps: [act-004]
     description: Escalation SLA to Director is not defined — varies by individual
     severity: major
     capture_quality_flag: medium
 
   - gap_id: gap-002
     gap_type: execution
-    affected_step: act-006
+    affected_steps: [act-006]
     description: Requester notification is a manual email with no SLA or template
     severity: minor
     capture_quality_flag: medium
@@ -96,4 +96,4 @@ identified_gaps:
 open_questions:
   - id: oq-001
     question: What is the defined SLA for Director approval of purchases over $10,000?
-    owner: role-director
+    owner_role_id: role-director

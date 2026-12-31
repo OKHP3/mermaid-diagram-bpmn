@@ -66,7 +66,9 @@ export function generateWorkInstructions(input) {
   const view = reader(pns);
   const lines = [heading(1, `Work Instructions: ${pns.process_name || 'Unnamed Process'}`), ''];
   for (const role of view.roles) {
-    const own = view.activities.filter(a => a.actor_role_id === role.role_id);
+    const responsible = new Set(listOf(pns.roles_and_raci?.raci_matrix)
+      .filter(entry => listOf(entry.responsible).includes(role.role_id)).map(entry => entry.activity_id));
+    const own = view.activities.filter(a => a.actor_role_id === role.role_id || responsible.has(a.id));
     const owned = view.exceptions.filter(e => e.owner_role_id === role.role_id);
     if (!own.length && !owned.length) continue;
     lines.push(heading(2, role.role_name || role.role_id), '');
@@ -107,6 +109,8 @@ export function generateSop(input) {
   if (!processId) warnings.push('pns.process_id is empty');
   if (!['validated', 'packaged', 'published'].includes(status)) warnings.push(`pns.status is "${status}": an SOP should be generated from a validated PNS`);
 
+  warnings.push('The document ID starts with the placeholder ORG and the version is a draft: set both by hand');
+
   const view = reader(pns);
   const lines = [];
 
@@ -116,8 +120,8 @@ export function generateSop(input) {
   lines.push(table(
     ['Field', 'Value'],
     [
-      ['Document ID', `SOP-${processId}-v1.0`],
-      ['Version', '1.0'],
+      ['Document ID', `ORG-SOP-${processId}-v0.1`],
+      ['Version', '0.1 (draft)'],
       ['Status', status],
       ['Process Owner', processOwner ? view.roleName(processOwner) : 'Not recorded'],
       ['Department', department],

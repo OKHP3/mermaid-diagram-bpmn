@@ -553,7 +553,7 @@ describe('AgentSkills page — PNS section rows', () => {
     expect(byTitle('Process Identification').number).toBe(1);
 
     // Section 2 — Scope & Boundaries
-    expect(byTitle('Scope & Boundaries').standard).toContain('BABOK v3 §6.1');
+    expect(byTitle('Scope & Boundaries').standard).toContain('BABOK v3 Technique §10.41');
     expect(byTitle('Scope & Boundaries').number).toBe(2);
 
     // Section 5 — As-Is Activity Sequence (exercises BPM CBOK)

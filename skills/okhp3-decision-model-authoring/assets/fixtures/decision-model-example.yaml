@@ -3,17 +3,15 @@ process_id: proc-purchase-approval
 generated_from: pns.yaml
 generated_date: "2026-05-10"
 
+# gw-002 and gw-003 are plain yes or no decisions by a person, so they need no table.
 decisions:
   - decision_id: gw-001
     decision_name: Purchase Amount Approval Routing
-    activity_id: act-003
+    activity_id: act-002
     hit_policy: U
     inputs:
       - name: Purchase Amount
         type: number
-      - name: Requester Level
-        type: string
-        values: [staff, manager]
     outputs:
       - name: Routing Outcome
         type: string
@@ -22,7 +20,6 @@ decisions:
       - rule_id: rule-001
         conditions:
           purchase_amount: "<= 10000"
-          requester_level: any
         output:
           routing_outcome: Within limit
         annotation: "Purchases up to $10,000 approved by Finance Manager per Finance Policy FP-003 §3.2"
@@ -30,7 +27,6 @@ decisions:
       - rule_id: rule-002
         conditions:
           purchase_amount: "> 10000"
-          requester_level: any
         output:
           routing_outcome: Exceeds limit
         annotation: "Purchases over $10,000 escalated to Director per Finance Policy FP-003 §3.3"
@@ -38,4 +34,3 @@ decisions:
 traceability:
   all_decision_ids_match_pns: true
   all_outputs_match_pns_outcomes: true
-  gateway_labels_match_bpmn: true

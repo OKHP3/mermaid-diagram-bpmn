@@ -76,3 +76,19 @@ test('sop-structure-rules.md documents all required SOP sections', () => {
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
 });
+
+test('an SOP starts as a draft, and a Responsible role gets the step in its work instructions', async () => {
+  const { generateSop, generateWorkInstructions } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/generate-sop.mjs')).href);
+  const pns = {
+    process_id: 'proc-x', process_name: 'X',
+    activity_sequence: { activities: [{ id: 'a', description: 'Pack the order', actor_role_id: 'clerk' }] },
+    roles_and_raci: {
+      roles: [{ role_id: 'clerk', role_name: 'Clerk' }, { role_id: 'helper', role_name: 'Helper' }, { role_id: 'boss', role_name: 'Boss' }],
+      raci_matrix: [{ activity_id: 'a', responsible: ['clerk', 'helper'], accountable: 'boss' }],
+    },
+  };
+  assert.match(generateSop(pns).sop, /ORG-SOP-proc-x-v0\.1/);
+  const text = generateWorkInstructions(pns);
+  assert.match(text, /## Helper\n\n### Step 1 \(Pack the order\)/);
+  assert.doesNotMatch(text, /## Boss/);
+});

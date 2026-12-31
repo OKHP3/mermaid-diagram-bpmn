@@ -52,7 +52,7 @@ export function analyzeGaps(asIs) {
         'structural', 'major', step.id,
         `Step "${step.id}" has no actor_role_id`,
         'Role not captured during elicitation',
-        'Activity has no owner — cannot assign RACI',
+        'Activity has no owner, so it cannot be assigned in the RACI',
         'Identify the role responsible for this step'
       );
     }
@@ -61,7 +61,7 @@ export function analyzeGaps(asIs) {
         'structural', 'critical', step.id,
         `Step "${step.id}" has no description`,
         'Step captured without description',
-        'Activity semantics unknown — cannot author narrative or SOP',
+        'Activity semantics unknown, so nobody can author a narrative or SOP',
         'Provide a single imperative statement describing this step'
       );
     }
@@ -119,7 +119,7 @@ export function analyzeGaps(asIs) {
       'compliance', 'major', null,
       'controls' in asIs ? 'No controls defined for this process' : 'The as-is record has no controls[]: copy them from the PIR, or record that there are none',
       'Controls were not captured during intake',
-      'Process has no governance controls — cannot satisfy ISO 9001 §9.1',
+      'Process has no governance controls, so it cannot satisfy ISO 9001 §9.1',
       'Record at least one control, of type approval, audit, segregation or validation'
     );
   }
@@ -130,7 +130,7 @@ export function analyzeGaps(asIs) {
     const entry = typeof found === 'object' && found ? found : { description: String(found) };
     const severity = String(entry.severity ?? '').toLowerCase();
     if (entry.severity && !SEVERITIES.includes(severity)) warnings.push(`identified gap has unknown severity "${entry.severity}"; counted as major`);
-    const steps = entry.affected_steps ?? entry.step_id ?? entry.step ?? [];
+    const steps = entry.affected_steps ?? entry.affected_step ?? entry.step_id ?? entry.step ?? [];
     addGap(
       entry.gap_type || entry.type || 'execution', SEVERITIES.includes(severity) ? severity : 'major', null,
       entry.description || entry.gap || JSON.stringify(entry),
@@ -166,7 +166,7 @@ export function analyzeGaps(asIs) {
 
 // ─── CLI entrypoint ──────────────────────────────────────────────────────────
 if (process.argv[1]?.endsWith('analyze-gaps.mjs')) {
-  const { basename } = await import('node:path');
+  const path = await import('node:path');
   const [filePath, flag, catalogPath] = process.argv.slice(2);
   if (!filePath || (flag && (flag !== '--exception-catalog' || !catalogPath))) {
     console.error('Usage: node analyze-gaps.mjs <as-is-process.yaml> [--exception-catalog exception-catalog.yaml]');
@@ -184,7 +184,7 @@ if (process.argv[1]?.endsWith('analyze-gaps.mjs')) {
     process.stdout.write(toYaml({
       gap_analysis_version: '0.1',
       process_id: asIs.process_id || '',
-      source_artifact: basename(filePath),
+      source_artifact: path.basename(filePath),
       gaps: result.gaps,
       exception_catalog: result.exceptionCatalog,
       open_questions: result.openQuestions,

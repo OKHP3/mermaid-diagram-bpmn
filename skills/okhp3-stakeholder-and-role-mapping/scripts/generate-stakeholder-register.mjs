@@ -16,12 +16,12 @@ const NOT_RECORDED = 'not recorded';
 // ─── Engagement strategy derivation ──────────────────────────────────────────
 
 const ENGAGEMENT_STRATEGIES = {
-  initiator:  'Collaborate — include in process design sessions',
-  performer:  'Collaborate — include in process design sessions',
-  approver:   'Consult — involve in decision gates',
-  reviewer:   'Consult — include in review cycles',
-  notified:   'Inform — keep updated on outcomes',
-  system:     'Monitor — track integration points and error conditions',
+  initiator:  'Collaborate: include in process design sessions',
+  performer:  'Collaborate: include in process design sessions',
+  approver:   'Consult: involve in decision gates',
+  reviewer:   'Consult: include in review cycles',
+  notified:   'Inform: keep updated on outcomes',
+  system:     'Monitor: track integration points and error conditions',
 };
 
 const INFLUENCE_LEVELS = ['high', 'medium', 'low', NOT_RECORDED];
@@ -89,7 +89,7 @@ export function generateStakeholderRegister(pir) {
   const hasStrategy = (word) => stakeholders.some(s => s.engagement_strategy.startsWith(word));
 
   if (!hasInitiator) {
-    warnings.push('No initiator role in actors — stakeholder register may be incomplete');
+    warnings.push('No initiator role in actors: the stakeholder register may be incomplete');
   }
   if (!hasStrategy('Collaborate')) {
     warnings.push('No initiator or performer in actors, so nobody has the Collaborate strategy. Ask who does the work');

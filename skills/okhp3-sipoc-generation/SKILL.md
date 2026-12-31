@@ -6,7 +6,7 @@ compatibility: "Reviewing and presenting the table needs no special runtime. scr
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.4.0"
+  version: "0.5.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "SIPOC process summaries derived from a validated process narrative."
@@ -14,7 +14,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-documentation"
-  standards_refs: "Six Sigma DMAIC — Define phase; BPM CBOK v4 §4.1 (Process Context); BABOK v3 §10.46 (Value Stream Mapping)"
+  standards_refs: "Six Sigma DMAIC — Define phase; BPM CBOK v4 §4.1 (Process Context); BABOK v3 §10.41 (Scope Modelling)"
   produces: sipoc.md
   consumes: pns.yaml
   depends_on: "okhp3-process-narrative-authoring"
@@ -78,17 +78,19 @@ A SIPOC describes one whole process, L1, and its steps are the stages, L2. If th
 
 | Suppliers | Inputs | Process Steps | Outputs | Customers |
 |---|---|---|---|---|
-| Requester | Purchase request form | 1. Submit PO Request | Approved PO | Vendor |
-| Finance policy | Vendor quote | 2. Review PO | Rejection notice | Requester |
-| Vendor | Budget data | 3. Approve or Reject PO | | Finance records |
-| | | 4. Issue to Vendor | | |
+| Requester | Purchase Request Form | 1. Submit purchase request form with vendor quote attached | Approved Purchase Order | Vendor |
+| Vendor | Vendor Quote | 2. Review purchase request for completeness and policy compliance | Rejection Notice | Requester |
+| | | 3. Approve or reject the purchase request | | |
+| | | 4. Approve or reject a purchase request over $10,000 | | |
+| | | 5. Issue approved purchase order to vendor | | |
+| | | 6. Notify requester of approval or rejection outcome | | |
 ```
 
 ### Formatting rules
 
 - Suppliers and Customers: deduplicated, one per row
 - Process column: numbered in sequence order, each step a single imperative statement
-- Long step lists: the script lists every step. If the page needs 7 to 9 core activities, shorten the table by hand and note the total step count below it
+- Long step lists: the script lists every step. If it lists more than 9, group the steps with `part_of`, or shorten the table by hand and note the total step count below it
 - Empty cells: leave blank (do not write "N/A")
 
 ---
@@ -99,6 +101,8 @@ Before generating, verify:
 - `process_box.inputs[]` has at least 1 entry with `name` and `source`
 - `process_box.outputs[]` has at least 1 entry with `name` and `consumer`
 - `activity_sequence.activities[]` has at least 3 entries
+
+The script warns when one of these fails and still prints the table. It stops only when there are no activities. Complete the PNS and run it again before handing the table on.
 
 ---
 
@@ -144,6 +148,8 @@ Version 0.2.0 (this pass) added the `compatibility` declaration, the script fall
 Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read); the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. The command line prints the Markdown table and refuses a PNS with no activities. Classified minor per the versioning table.
 
 Version 0.4.0 says which level a SIPOC describes, and leaves the steps that have `part_of` out of the Process column. The table of a PNS without `part_of` does not change. Classified minor per the versioning table.
+
+Version 0.5.0 warns about an input without a source, an output without a consumer and fewer than three activities, which the quality checks already asked for. The text says when the script warns and when it stops, and the example table is what the script prints. Classified minor per the versioning table.
 
 ---
 

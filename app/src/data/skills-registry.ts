@@ -68,21 +68,21 @@ function installCmd(id: string): string {
 
 // Each value matches metadata.version in that skill's SKILL.md (checked by a test).
 const SKILL_VERSIONS: Record<string, string> = {
-  "okhp3-process-intake-and-scope": "0.5.1",
-  "okhp3-stakeholder-and-role-mapping": "0.5.0",
-  "okhp3-elicitation-interviews": "0.7.0",
-  "okhp3-as-is-process-capture": "0.3.0",
-  "okhp3-process-narrative-authoring": "0.5.1",
-  "okhp3-visual-process-modeling": "0.7.3",
-  "okhp3-process-gap-exception-analysis": "0.3.0",
-  "okhp3-future-state-change-strategy": "0.3.0",
-  "okhp3-decision-model-authoring": "0.3.2",
-  "okhp3-process-validation-scoring": "0.3.1",
-  "okhp3-process-measures-controls": "0.3.0",
-  "okhp3-sop-work-instructions": "0.4.1",
-  "okhp3-raci-governance-matrix": "0.4.0",
-  "okhp3-sipoc-generation": "0.4.0",
-  "okhp3-publication-handoff-packaging": "0.3.0",
+  "okhp3-process-intake-and-scope": "0.5.2",
+  "okhp3-stakeholder-and-role-mapping": "0.5.1",
+  "okhp3-elicitation-interviews": "0.8.0",
+  "okhp3-as-is-process-capture": "0.3.1",
+  "okhp3-process-narrative-authoring": "0.5.2",
+  "okhp3-visual-process-modeling": "0.7.4",
+  "okhp3-process-gap-exception-analysis": "0.3.1",
+  "okhp3-future-state-change-strategy": "0.4.0",
+  "okhp3-decision-model-authoring": "0.3.3",
+  "okhp3-process-validation-scoring": "0.3.2",
+  "okhp3-process-measures-controls": "0.4.0",
+  "okhp3-sop-work-instructions": "0.6.0",
+  "okhp3-raci-governance-matrix": "0.4.1",
+  "okhp3-sipoc-generation": "0.5.0",
+  "okhp3-publication-handoff-packaging": "0.3.1",
 };
 
 function previewFrontmatter(id: string, displayName: string, status: string, layer: string, produces: string, consumes: string, dependsOn: string[]): string {
@@ -351,7 +351,7 @@ export const SKILLS: Skill[] = [
     consumes: ["PNS.md [modeled]", "pir.yaml (early-stage use)"],
     produces: ["governance/<process-id>/SIPOC.md", "governance/<process-id>/SIPOC.yaml", "Five columns: S–I–P–O–C, 3–7 process steps, APQC IDs attached"],
     dependsOn: ["okhp3-process-narrative-authoring"],
-    standardsRefs: ["BABOK v3 Technique §10.42 (Scope Modelling)", "Six Sigma DMAIC Define phase", "ISO 9001:2015 §4.4"],
+    standardsRefs: ["BABOK v3 Technique §10.41 (Scope Modelling)", "Six Sigma DMAIC Define phase", "ISO 9001:2015 §4.4"],
     tags: ["sipoc", "process-summary", "executive", "six-sigma", "dmaic", "apqc", "process-boundary"],
     compatibleWith: COMPATIBLE_PLATFORMS,
     skillMdPreview: previewFrontmatter("okhp3-sipoc-generation", "SIPOC Generation", "core", "Governance", "sipoc.md", "pns.yaml, pir.yaml", ["okhp3-process-narrative-authoring"]),
@@ -477,7 +477,7 @@ export const PNS_SECTIONS: PnsSection[] = [
     number: 2,
     title: "Scope & Boundaries",
     documents: "In-scope activities, out-of-scope exclusions, trigger conditions, termination conditions, handoff points.",
-    standard: "BABOK v3 §6.1 — Scope Modelling; IEEE/ISO/IEC 29148:2018 §6.4 — system boundary definition.",
+    standard: "BABOK v3 Technique §10.41 — Scope Modelling; IEEE/ISO/IEC 29148:2018 §6.4 — system boundary definition.",
     naCondition: null,
   },
   {
@@ -547,7 +547,7 @@ export const PNS_SECTIONS: PnsSection[] = [
     number: 12,
     title: "Future-State Notes",
     documents: "Target-state assumptions, change strategy summary, transition path, implementation dependencies. Populated by okhp3-future-state-change-strategy skill.",
-    standard: "BABOK v3 §6.2–6.4 — Solution Options and Future State; BPM CBOK v4.0 Phase 2.",
+    standard: "BABOK v3 §6.2–6.4 — Future State, Risks and Change Strategy; BPM CBOK v4.0 Phase 2.",
     naCondition: "May be marked N/A for processes where no improvement or redesign is in scope.",
   },
   {
