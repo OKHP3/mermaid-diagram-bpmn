@@ -140,7 +140,7 @@ This is a complete manifest:
 
 A fixture is an ordinary record or diagram, with no extra front matter. Give each category at least one `pass` and one `fail` fixture, and break one thing in each `fail` fixture, so that the failure proves the rule you meant. Use an invented process.
 
-To add a fixture, put the file beside the manifest and list it there. A file that isn't listed doesn't run. Then run `pnpm run eval:run`.
+To add a fixture, put the file beside the manifest and list it there. A file that isn't listed doesn't run. Then run `pnpm run eval:run`. CI runs it too.
 
 ---
 
