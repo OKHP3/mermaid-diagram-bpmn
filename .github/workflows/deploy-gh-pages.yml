@@ -39,8 +39,8 @@ jobs:
       - name: Safety and portability release gate
         run: pnpm run check:release-gates -- --output release-gate-report.json
 
-      - name: Upload release gate report on failure
-        if: failure()
+      - name: Keep the release gate report
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7.0.2
         with:
           name: release-gate-report-pages
@@ -64,6 +64,9 @@ jobs:
       - name: Skill tests
         run: pnpm run skill:test
 
+      - name: Run the five evaluation suites
+        run: pnpm run eval:run
+
       - name: Check generated data files are up to date
         run: pnpm run check:generated
 
@@ -72,6 +75,9 @@ jobs:
 
       - name: Validate skill frontmatter
         run: pnpm run skill:validate
+
+      - name: Check that no restricted name, abbreviation or color is in the repository
+        run: pnpm run check:scope
 
       - name: Test skill:validate failure-mode detection (exits 1 on bad frontmatter)
         run: pnpm run skill:validate:test
