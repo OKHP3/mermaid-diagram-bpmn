@@ -16,12 +16,13 @@
  *
  * Usage:
  *   node scripts/check-skill-mirror.mjs --mirror <path> [--family <dir>]
- *                                       [--skills <dir>] [--json] [--strict]
+ *                                       [--skills <dir>] [--owned] [--json] [--strict]
  *
  *   --mirror   root of the mirror checkout (required)
  *   --family   folder in the mirror that holds the packages
  *              (default: process-capture)
  *   --skills   folder of owned packages (default: skills/ in this repository)
+ *   --owned    leave out packages whose origin field names another repository
  *   --json     print the report as JSON
  *   --strict   exit 1 when any existing mirror differs, including SKILL.md
  *
@@ -33,15 +34,18 @@ import { isUtf8 } from 'node:buffer';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { getSkillField, parseSkillFrontmatter } from './skill-frontmatter.mjs';
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const THIS_REPOSITORY = 'okhp3/mermaid-diagram-bpmn';
 
 function parseArgs(argv) {
-  const args = { family: 'process-capture', skills: join(REPO_ROOT, 'skills'), json: false, strict: false };
+  const args = { family: 'process-capture', skills: join(REPO_ROOT, 'skills'), owned: false, json: false, strict: false };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--json') args.json = true;
     else if (arg === '--strict') args.strict = true;
+    else if (arg === '--owned') args.owned = true;
     else if (arg === '--mirror' || arg === '--family' || arg === '--skills') {
       const value = argv[++i];
       if (value === undefined) throw new Error(`${arg} needs a value`);
@@ -107,6 +111,13 @@ export function compareAll(skillsDir, mirrorFamilyDir) {
     .map((name) => ({ name, ...compareSkill(join(skillsDir, name), join(mirrorFamilyDir, name)) }));
 }
 
+/** A package with no origin field counts as owned, so losing the field cannot hide drift. */
+export function isOwned(skillDir) {
+  const fm = parseSkillFrontmatter(readFileSync(join(skillDir, 'SKILL.md'), 'utf8'));
+  const origin = fm ? getSkillField(fm, 'origin') : '';
+  return !origin || origin.toLowerCase() === THIS_REPOSITORY;
+}
+
 function main() {
   let args;
   try {
@@ -120,7 +131,9 @@ function main() {
     console.error(`Mirror folder not found: ${familyDir}`);
     process.exit(2);
   }
-  const results = compareAll(resolve(args.skills), familyDir);
+  const skillsDir = resolve(args.skills);
+  const results = compareAll(skillsDir, familyDir)
+    .filter(({ name }) => !args.owned || isOwned(join(skillsDir, name)));
   const hasDrift = results.some(({ status }) => status === 'drifted' || status === 'skill-md-only');
 
   if (args.json) {
