@@ -19,14 +19,14 @@ are not in the npm package.
 
 ### Fixed
 
-- **Pool and lane outlines are easy to see in every Mermaid theme.** They took `clusterBorder`, which many themes keep
-  faint. Nine of the 13 themes were under 3:1 against the page, and now none is. The same goes for palettes on
-  `base` that leave this color to Mermaid. A `clusterBorder` in `themeVariables` is still drawn as written, and the new
-  `poolBorder` changes pools and lanes alone.
-- **Step borders are easy to see in the themes `base` and `neutral`**, where they had 1.4:1 and 2.9:1. With
-  `auto` they also get darker on a light page. The other built-in themes keep their step borders. `nodeBorder` in
-  `themeVariables` is still drawn as written, and the new `stepBorder` changes events, activities, gateways and data in
-  process maps alone.
+- **Outlines are easy to see in every Mermaid theme.** Pools and lanes took `clusterBorder`, which many themes keep faint:
+  nine of the 13 themes were under 3:1 against the page. Step borders were under it in `base` and `neutral`. Now a faint
+  outline gets the first color that has 3:1: its own mixed with the text color, the text color, or black or white. This
+  also covers your own palettes and a transparent background. An outline that was easy to see keeps its color.
+- **A border color you set is drawn as written**: `clusterBorder`, `nodeBorder`, or the `primaryBorderColor` and
+  `tertiaryBorderColor` they come from. The new `poolBorder` and `stepBorder` change process maps alone.
+- **The inner ring of an intermediate event is easy to see on a dark fill.** Where the border is faint there, the ring
+  takes the color of the text in the box.
 
 ### Fixed in the process skills
 

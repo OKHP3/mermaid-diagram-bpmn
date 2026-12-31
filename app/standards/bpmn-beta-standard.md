@@ -248,10 +248,29 @@ Inside Mermaid, colors come from the host theme, from the same variables as flow
 
 `fontFamily` and `fontSize` also come from the theme.
 
-An outline with a contrast of 3:1 or more with `background` keeps the theme's color. A fainter one is mixed half and half
-with `textColor`, and `textColor` itself is used where the mix is under 4.5:1. `theme: 'auto'` has two palettes, so there
-the limit is 4.5:1 throughout. A `clusterBorder`, `nodeBorder`, `poolBorder` or `stepBorder` in `themeVariables` is drawn
-as written.
+An outline with a contrast of 3:1 or more with `background` keeps the theme's color. For a fainter one the plugin takes
+the first of these that has 3:1:
+
+1. the theme's color mixed half and half with `textColor`
+2. `textColor`
+3. black or white
+
+A `background` that is transparent counts as white in a light theme and as black in a dark one. Under `theme: 'auto'` the
+page picks the palette after the drawing is made, so a rule decides about pools and lanes, with a limit of 4.5:1. Step
+borders stay as they are there, unless `themeVariables` change them or the background.
+
+These are drawn as written, faint or not:
+
+| Set in `themeVariables` | Colors |
+|---|---|
+| `poolBorder`, `stepBorder` | Pools and lanes, or steps, in process maps alone |
+| `clusterBorder`, `nodeBorder` | The same outlines, and those of other diagrams |
+| `tertiaryBorderColor`, `primaryBorderColor` | The same, in themes that take the outline from them, such as `base` |
+
+A page can set the first four in CSS too, for example `--mermaid-poolBorder`.
+
+The inner ring of an intermediate event lies on the fill. Where the border is under 3:1 there, the ring is drawn in
+`nodeTextColor`.
 
 ### 5.2 CSS custom properties
 
