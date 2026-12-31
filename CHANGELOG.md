@@ -13,9 +13,9 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [0.4.1] - 2026-12-31
 
-Needs Mermaid 13, like 0.4.0. The package has one change: outlines that were hard to see are drawn stronger. Diagrams read
-the same and keep their layout. The other entries are about the process skills and this repository. Those are not in the
-npm package.
+Needs Mermaid 13, like 0.4.0. The package has one change: outlines are drawn stronger where a theme keeps them faint.
+Diagrams read the same and keep their layout. The other entries are about the process skills and this repository. Those
+are not in the npm package.
 
 ### Fixed
 
@@ -23,9 +23,10 @@ npm package.
   faint. Nine of the 13 themes were under 3:1 against the page, and now none is. The same goes for palettes on
   `base` that leave this color to Mermaid. A `clusterBorder` in `themeVariables` is still drawn as written, and the new
   `poolBorder` changes pools and lanes alone.
-- **Step borders are easy to see in the themes `base` and `neutral`**, where they had 1.4:1 and 2.9:1. The other built-in
-  themes keep their step borders. `nodeBorder` in `themeVariables` is still drawn as written, and the new `stepBorder`
-  changes events, activities, gateways and data in process maps alone.
+- **Step borders are easy to see in the themes `base` and `neutral`**, where they had 1.4:1 and 2.9:1. With
+  `auto` they also get darker on a light page. The other built-in themes keep their step borders. `nodeBorder` in
+  `themeVariables` is still drawn as written, and the new `stepBorder` changes events, activities, gateways and data in
+  process maps alone.
 
 ### Fixed in the process skills
 

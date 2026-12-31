@@ -125,7 +125,8 @@ The npm part needs the new version on npm, so it belongs to step 6 below.
    The "Open the published package" job of the publish workflow must be green. By hand: `pnpm run check:public-downloads --only npm`.
 7. Tell people on an older version what to do:
    `npm deprecate "@okhp3/mermaid-diagram-bpmn@<0.2.0" "For Mermaid 12.4.1 and earlier only. With Mermaid 13, use 0.2.0 or later."`
-8. Correct the pages that name the version on npm: search the repository for "on npm".
+8. Correct the pages that name the version on npm: search the repository for the old version number, not only
+   for "on npm". Dated records and lines such as "since 0.4.0" stay.
 
 ### Once: let this workflow publish
 
