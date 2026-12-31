@@ -136,7 +136,7 @@ fixtures/plugin-smoke/       clean-install consumer of the packed plugin
 standards/                   pointer page to app/standards/
 brand-styles/                Forge style profiles that brand:check reads
 artifacts/mockup-sandbox/    design mockups; not built, tested or deployed
-.agents/skills/              48 skills for agents working in this repository
+.agents/skills/              47 skills for agents working in this repository
 .agents/memory/              dated lessons from earlier agent sessions
 .agents/prompts/             reusable audit prompts, run only when asked
 .github/workflows/           GitHub Pages deployment workflow
@@ -403,17 +403,14 @@ Check missing packages separately against the intended distribution list.
 
 ### Agent skills, memory and prompts in `.agents/`
 
-This guide wins over anything in `.agents/`. Two things to know before using it:
+This guide wins over anything in `.agents/`.
 
-- Seven packages there are copies of the BP-SKILL packages in `skills/`:
-  as-is capture, decision models, elicitation, future state, gap analysis,
-  intake and publication handoff. Edit `skills/`, copy the package over, then
-  run `pnpm run check:agent-skill-copies`. CI runs it and fails when a copy
-  differs. `okhp3-recurring-task-capture` and `okhp3-skill-promotion` belong
-  to Skillz, so the check leaves them out.
-- `okhp3-vite-github-pages` describes a different application (npm,
-  `HashRouter`, `static.yml` and another base path). Do not follow it here.
-  This site uses pnpm, wouter and `deploy-gh-pages.yml`.
+Seven packages there are copies of the BP-SKILL packages in `skills/`: as-is
+capture, decision models, elicitation, future state, gap analysis, intake and
+publication handoff. Edit `skills/`, copy the package over, then run
+`pnpm run check:agent-skill-copies`. CI runs it and fails when a copy differs.
+`okhp3-recurring-task-capture` and `okhp3-skill-promotion` belong to Skillz, so
+the check leaves them out.
 
 After adding or changing a package there, refresh its catalog with
 `python3 .agents/skills/okhp3-skill-cataloger/scripts/gen-skills-readme.py --skills-dir .agents/skills --mode project`.
