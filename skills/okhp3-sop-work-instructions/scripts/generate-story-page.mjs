@@ -24,7 +24,7 @@ export const sentence = (value) => { const s = text(value); return !s || /[.!?â€
 const anchor = (id) => encodeURIComponent(plain(id)).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16)}`);
 
 /** The entries of a section that belong to one step, and those that belong to none in particular. */
-export const byStep = (pns, known) => (section, key) => {
+export const byStep = (pns, known, section, key) => {
   const entries = list(pns[section]).filter((e) => e && typeof e === 'object');
   return {
     of: (id) => entries.filter((e) => list(e[key]).includes(id)),
@@ -49,11 +49,10 @@ export function generateStoryPage(input, { picture } = {}) {
   const number = (id) => steps.findIndex((a) => a.id === id) + 1;
   const link = (id) => `[step ${number(id)}](#${anchor(id)})`;
   const role = (id) => text(view.roleName(id));
-  const split = byStep(pns, known);
-  const rules = split('business_rules', 'applies_to');
-  const checks = split('controls_and_compliance', 'activities_covered');
-  const exceptions = split('exception_paths', 'activity_id');
-  const decisions = split('decision_points', 'activity_id');
+  const rules = byStep(pns, known, 'business_rules', 'applies_to');
+  const checks = byStep(pns, known, 'controls_and_compliance', 'activities_covered');
+  const exceptions = byStep(pns, known, 'exception_paths', 'activity_id');
+  const decisions = byStep(pns, known, 'decision_points', 'activity_id');
 
   // Only what its teller agreed to share is shown. validate-pns.mjs reports the rest as errors.
   const stories = list(pns.step_stories).filter((s, i) => {

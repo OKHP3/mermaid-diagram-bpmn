@@ -6,7 +6,7 @@
  * step listed can be another branch, and a flow can lead to an event or a gateway, which has
  * no step number. A record without flows leads by `next_activity` only.
  *
- * Named export: flowWords(pns, tools) → see the return value. It has no command line.
+ * Named export: flowWords(pns, steps) → see the return value. It has no command line.
  */
 
 import { list, plain, text } from './generate-story-page.mjs';
@@ -17,6 +17,9 @@ export const UNKNOWN = 'not recorded. Stop and ask';
 const SEQUENCE = ['sequence', 'conditional', 'default'];
 /** The role that a record made from a diagram gives to a step without a pool or lane. */
 export const NOBODY = 'role-unassigned-lane';
+/** An id as code. A backtick in it would end the code early. */
+export const code = (id) => '`' + plain(id).replace(/`/g, "'") + '`';
+export const roleWords = (view, id) => (!plain(id) || id === NOBODY ? 'not recorded' : text(view.roleName(id)));
 /** End events that report a problem instead of a result. */
 const PROBLEMS = ['error', 'escalation', 'cancel'];
 /** More words than this for one arrow helps nobody, and a tangle of gateways can go on for ever. */
@@ -24,9 +27,11 @@ const LIMIT = 60;
 
 /**
  * @param {object} pns - The record, in its current shape
- * @param {{ byId: Map<string, object>, number: (id: string) => string, code: (id: string) => string, role: (id: string) => string }} tools
+ * @param {{ byId: Map<string, object>, numbers: Map<string, string>, view: object }} steps - The steps and their numbers by id, and what reader(pns) gives
  */
-export function flowWords(pns, { byId, number, code, role }) {
+export function flowWords(pns, { byId, numbers, view }) {
+  const number = (id) => numbers.get(id);
+  const role = (id) => roleWords(view, id);
   const sequence = pns.activity_sequence;
   const known = (id) => byId.has(id);
   const all = Array.isArray(sequence.flows) ? sequence.flows.filter(Boolean) : null;
@@ -223,7 +228,8 @@ export function flowWords(pns, { byId, number, code, role }) {
 
   /** A step that undoes another one: the diagram ties it to a compensation event, not to a flow. */
   const undoes = (id) => (all ?? []).find((f) => f.kind === 'association' && f.to === id && exceptions.some((e) => e.id === f.from));
-  const fresh = (work, by) => { budget = LIMIT; current = by; return work(); };
+  /** Each phrase starts with a full budget, and is said to the role that does the step. */
+  const begin = (stepId) => { budget = LIMIT; current = byId.get(stepId)?.actor_role_id; };
   function leadsTo(entry) {
     return entry?.next_activity === END ? 'the process ends' : follow(entry?.next_activity || entry?.next_step);
   }
@@ -232,15 +238,20 @@ export function flowWords(pns, { byId, number, code, role }) {
     decisions,
     /** Is the order kept in flows? */
     drawn: !!all,
-    sends: (id) => fresh(() => sends(id), byId.get(id)?.actor_role_id),
-    receives: (id) => fresh(() => receives(id), byId.get(id)?.actor_role_id),
+    sends: (id) => { begin(id); return sends(id); },
+    receives: (id) => { begin(id); return receives(id); },
     /** Does a decision wait for other work first? */
     waits: (d) => joins(d.id),
     /** Where an outcome of a decision leads. A choice between events mostly has the event as its label already. */
-    outcome: (d, o) => fresh(() => (plain(d.gateway_type) === 'event-based' && events.get(o?.next_step)?.behavior === 'waits_for'
-      && plain(o.label) === plain(events.get(o.next_step).description) ? out(o.next_step, [o.next_step]) : leadsTo(o)), byId.get(d.activity_id)?.actor_role_id),
+    outcome: (d, o) => {
+      begin(d.activity_id);
+      const same = plain(d.gateway_type) === 'event-based' && events.get(o?.next_step)?.behavior === 'waits_for'
+        && plain(o.label) === plain(events.get(o.next_step).description);
+      return same ? out(o.next_step, [o.next_step]) : leadsTo(o);
+    },
     /** What comes after a step, apart from its own decisions. Empty where the next step listed is meant. */
-    then: (act) => fresh(() => {
+    then: (act) => {
+      begin(act.id);
       const own = decisions.filter((d) => d.activity_id === act.id && !d.extra && list(d.outcomes).length);
       if (own.length) {
         const rest = from(act.id).filter((f) => !own.some((d) => d.id === f.to));
@@ -248,14 +259,15 @@ export function flowWords(pns, { byId, number, code, role }) {
           ? `besides the decision, ${rest.map((f) => along(f, [])).join('; ')}` : '';
       }
       return act.next_activity ? leadsTo(act) : all ? (undoes(act.id) && !from(act.id).length ? 'the undoing is done. Go on from where it was asked for' : out(act.id, [])) : wrap(act);
-    }, act.actor_role_id),
+    },
     /** Where the work begins: every start event of a step, or of the whole process with no step given. */
     begins: (parent = '') => [...events.values()].filter((e) => e.behavior === 'starts' && plain(e.part_of) === parent)
-      .map((e) => ({ when: name(e), way: fresh(() => out(e.id, [])) })).filter(({ way }) => way !== UNKNOWN),
+      .map((e) => { begin(); return { when: name(e), way: out(e.id, []) }; }).filter(({ way }) => way !== UNKNOWN),
     /** Where the flow that leaves a boundary event goes, or nothing. */
     escape: (e) => {
       const undo = (all ?? []).find((f) => f.from === e.id && known(f.to) && undoes(f.to) === f);
-      return fresh(() => (from(e.id).length ? out(e.id, []) : undo ? `to undo this step, ${follow(undo.to)}` : ''), byId.get(e.activity_id)?.actor_role_id);
+      begin(e.activity_id);
+      return from(e.id).length ? out(e.id, []) : undo ? `to undo this step, ${follow(undo.to)}` : '';
     },
     /** End events that report a problem are told where they happen, not in the list of exceptions. */
     told: (e) => events.has(e.id),

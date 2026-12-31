@@ -64,13 +64,14 @@ function matchSteps(activities, nodes) {
 /** The way that carries each answer. The same text comes first, then the same words, if only one answer and one way have them. */
 function matchAnswers(outcomes, ways) {
   const labels = ways.map((w) => w.answer);
-  const only = (texts, key, make) => { const at = texts.flatMap((t, i) => (t && make(t) === key ? [i] : [])); return at.length === 1 ? at[0] : -1; };
+  /** Where a text stands in a list, if it stands there once. */
+  const only = (texts, key) => (texts.filter((t) => t === key).length === 1 ? texts.indexOf(key) : -1);
   const own = outcomes.map((o) => word(o?.label));
   const matched = own.map((label) => {
     if (!label) return undefined;
-    if (labels.some((l) => l && plain(l) === plain(label))) return ways[only(labels, plain(label), plain)];
+    if (labels.some((l) => l && plain(l) === plain(label))) return ways[only(labels.map(plain), plain(label))];
     const key = answerKey(label);
-    return key && only(own, key, answerKey) >= 0 ? ways[only(labels, key, answerKey)] : undefined;
+    return key && only(own.map(answerKey), key) >= 0 ? ways[only(labels.map(answerKey), key)] : undefined;
   });
   // One answer and one way left over belong together: a default way often has no label.
   const spare = ways.filter((w) => !matched.includes(w));
@@ -196,11 +197,14 @@ export function compareAnswers(record, diagram) {
   };
 
   const questionOf = (d) => nameKey(d.description);
-  /** The choices that are this decision. `sure` says if one asks in the same words, because "refused?" turns yes and no around. */
+  /** The choices that are this decision. `sure` holds the ones that ask in the same words, because "refused?" turns yes and no around. */
   const choicesOf = (decision) => {
     const traced = nodes.filter((n) => n.kind === 'gateway' && n.trace === decision.id && out(n.id).length > 1);
     const asks = ({ node }) => node.kind !== 'gateway' || !nameKey(node.label) || !questionOf(decision) || nameKey(node.label) === questionOf(decision);
-    if (traced.length) return { sure: asks, choices: traced.map(choiceAt) };
+    if (traced.length) {
+      const choices = traced.map(choiceAt);
+      return { sure: choices.filter(asks), choices };
+    }
     if (!drawnSteps.has(decision.activity_id)) return { reason: `no step in the diagram matches ${decision.activity_id || 'its activity'}` };
     const rivals = decisions.filter((d) => d !== decision && d.activity_id === decision.activity_id);
     const perStep = [...stepOf].filter(([, act]) => act === decision.activity_id).map(([id]) => choicesAfter(id));
@@ -214,10 +218,11 @@ export function compareAnswers(record, diagram) {
     if (named.length && !rivals.some((d) => questionOf(d) === questionOf(decision))) {
       // Another gateway there without a name, or with the same one, may be the one that is meant.
       const other = perStep.some((some) => some.filter((c) => isFree(c) && (isNamed(c) || !nameKey(c.node.label))).length > 1);
-      return { sure: () => !other, choices: [...new Map(named.map((c) => [c.node.id, c])).values()] };
+      const choices = [...new Map(named.map((c) => [c.node.id, c])).values()];
+      return { sure: other ? [] : choices, choices };
     }
     if (after.length > 1 || free.length < 1 || rivals.length) return { reason: `more than one choice or decision follows ${decision.activity_id}, and none is marked as this one. Give the gateway the name of the decision, or a line %% pns:${decision.id}` };
-    return { sure: asks, choices: free };
+    return { sure: free.filter(asks), choices: free };
   };
 
   for (const decision of decisions) {
@@ -261,9 +266,9 @@ export function compareAnswers(record, diagram) {
         const stages = nodes.filter((n) => stepOf.get(n.id) === target).flatMap((n) => { const up = []; for (let at = byId.get(n.parentId); at; at = byId.get(at.parentId)) up.push(stepOf.get(at.id)); return up; });
         if (!other && stages.some((stage) => steps.has(stage))) { open.add(`"${o.label}" leads into the stage that holds ${target}, and other steps come before it`); return; }
         compared += 1;
-        const text = `line ${way.line}: decision ${title}: "${o.label}" leads to ${nameOf(target)} in the record, and to ${[...steps].map(nameOf).join(' and ') || 'nothing'} in the diagram`;
-        if (other && sure(choice)) errors.push(`${text}. There ${other.answer ? `"${other.answer}"` : 'another answer'} leads to ${nameOf(target)}`);
-        else warnings.push(text);
+        const message = `line ${way.line}: decision ${title}: "${o.label}" leads to ${nameOf(target)} in the record, and to ${[...steps].map(nameOf).join(' and ') || 'nothing'} in the diagram`;
+        if (other && sure.includes(choice)) errors.push(`${message}. There ${other.answer ? `"${other.answer}"` : 'another answer'} leads to ${nameOf(target)}`);
+        else warnings.push(message);
       });
     }
     checks.push({ decision_id: id, compared: compared > 0, ...(open.size ? { reason: [...open].join('; ') } : {}) });

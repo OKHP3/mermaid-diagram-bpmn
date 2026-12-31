@@ -3,10 +3,14 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { checkSkillMap, compareMap, findMap } from '../scripts/check-skill-map.mjs';
+import { normalizeBpmnBeta } from '../scripts/normalize-bpmn-beta.mjs';
+import { repairBpmnBeta } from '../scripts/repair-bpmn-beta.mjs';
+import { validateBpmnBeta } from '../scripts/validate-bpmn-beta.mjs';
 import { runCli } from './run-cli.mjs';
 
 const __dir = dirname(fileURLToPath(import.meta.url));
@@ -55,7 +59,6 @@ const FILES = [
 for (const f of FILES) test('exists: ' + f, () => assert.ok(exists(f)));
 
 test('the diagram picker keeps the disputed R17 assignment outside the BPMN model', async () => {
-  const { validateBpmnBeta } = await import('../scripts/validate-bpmn-beta.mjs');
   const checklist = 'references/diagram-readiness-checklist.md';
   const picker = 'references/mermaid-diagram-type-picker-prompt.md';
   for (const path of [checklist, picker]) {
@@ -81,19 +84,16 @@ test('SKILL.md documents the PNS representation trace convention', () => {
 });
 
 test('validateBpmnBeta exports named function', async () => {
-  const mod = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/validate-bpmn-beta.mjs')).href);
-  assert.equal(typeof mod.validateBpmnBeta, 'function');
+  assert.equal(typeof validateBpmnBeta, 'function');
 });
 
 test('repair fixes safe errors without inventing or dropping anything', async () => {
-  const { repairBpmnBeta } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/repair-bpmn-beta.mjs')).href);
   const result = repairBpmnBeta('# pns:act-001\ntask t1 Review request\nevent:timer i1 "a ... b"\nt1 --> i1');
   assert.equal(result.repaired, 'process-map\n%% pns:act-001\ntask t1 "Review request"\nintermediate:timer i1 "a ... b"\nt1 --> i1');
   assert.ok(result.valid);
 });
 
 test('normalize changes whitespace only and keeps CRLF', async () => {
-  const { normalizeBpmnBeta } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/normalize-bpmn-beta.mjs')).href);
   const { normalized } = normalizeBpmnBeta('process-map\r\nsubprocess s-1 "A {" {\r\ntask t-1\r\n}\r\n\r\n\r\n');
   assert.equal(normalized, 'process-map\r\nsubprocess s-1 "A {" {\r\n  task t-1\r\n}\r\n');
   const call = 'process-map\npool p "P" {\n  call c "Pay" {\n    task t "Work"\n  }\n  task u "Next"\n}\n';
@@ -101,7 +101,6 @@ test('normalize changes whitespace only and keeps CRLF', async () => {
 });
 
 test('validator accepts every element and flow the parser reads', async () => {
-  const mod = await import('../scripts/validate-bpmn-beta.mjs');
   const source = [
     'process-map',
     'start s1 "Start"',
@@ -123,19 +122,17 @@ test('validator accepts every element and flow the parser reads', async () => {
     't3 --> e1',
     'n1 --- t1',
   ].join('\n');
-  const result = mod.validateBpmnBeta(source);
+  const result = validateBpmnBeta(source);
   assert.deepEqual(result.errors, []);
 });
 
 test('validator warns about a branch without a name at an exclusive gateway', async () => {
-  const mod = await import('../scripts/validate-bpmn-beta.mjs');
   const source = ['process-map', 'start s1 "S"', 'xor g1 "Q?"', 'end e1 "A"', 'end e2 "B"', 's1 --> g1', 'g1 --> e1', 'g1 ==> e2'].join('\n');
-  const { errors, warnings } = mod.validateBpmnBeta(source);
+  const { errors, warnings } = validateBpmnBeta(source);
   assert.deepEqual([errors.length, warnings.map(warning => warning.ruleId)], [0, ['UNLABELED_BRANCH']]);
 });
 
 test('repair leaves the sentences of an accessible description alone', async () => {
-  const { repairBpmnBeta } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/repair-bpmn-beta.mjs')).href);
   const description = 'accDescr {\nWait... the manager decides.\nevent:timer is a word\n# pns:act-001\na -.-> b\n}';
   const source = 'process-map\n' + description + '\naccDescr { one line }\nevent:timer i1 "T"\ntask t1 "A"\ni1 --> t1';
   const { repaired, repairs_applied } = repairBpmnBeta(source);
@@ -144,7 +141,6 @@ test('repair leaves the sentences of an accessible description alone', async () 
 });
 
 test('repair leaves front matter and directives that span lines alone', async () => {
-  const { repairBpmnBeta } = await import('../scripts/repair-bpmn-beta.mjs');
   const head = '---\ntitle: Refunds\nWait... for review\nevent:timer note\n---\n%%{init: {\nWait... x\n}}%%\n';
   for (const header of ['process-map\n', '']) {
     const { repaired } = repairBpmnBeta(head + header + 'start s\ntask a "A"\nend e\ns -.-> a\na ... e');
@@ -153,7 +149,6 @@ test('repair leaves front matter and directives that span lines alone', async ()
 });
 
 test('repair leaves a line alone when it can be read in two ways', async () => {
-  const { repairBpmnBeta } = await import('../scripts/repair-bpmn-beta.mjs');
   const kept = ['task Review the order', 'task user t1 Review', 'pool p "P" {\n  lane Credit Manager {\n  }\n}', 'task t1 Check each line parallel'];
   for (const line of kept) {
     const { repaired, valid } = repairBpmnBeta('process-map\n' + line);
@@ -166,20 +161,18 @@ test('repair leaves a line alone when it can be read in two ways', async () => {
 });
 
 test('repair quotes a name only behind an id, and a host only when it is there', async () => {
-  const { repairBpmnBeta } = await import('../scripts/repair-bpmn-beta.mjs');
   const same = (source) => assert.equal(repairBpmnBeta(source).repaired, source);
   same('process-map\ntask 3rd party review');
   same('process-map\ntask t1\nboundary:timer b1 Two days on hold');
   for (const line of ['task t1 loop Check order', 'start s1 timer', 'task t1 user Review', 'task t1 Review; task t2 Ship', 'task t1 Review -> t2',
     'pool p "P" {\nlane review Team {\n}\n}\ntask review "Review"\nstart s\ns --> review', 'task t1 "A"\nboundary:timer b1 on t1 Timeout']) same('process-map\n' + line);
   for (const [line, label] of [['task T1 ', 'Review'], ['task step_1 ', 'Review order'], ['task gw-1 ', 'Check'], ['xor G1 ', 'OK?'], ['task t1 ', 'send invoice'], ['start s1 ', 'message received']])
-    assert.equal(repairBpmnBeta('process-map\n' + line + label).repaired, `process-map\n${line}"${label}"`);
+    assert.equal(repairBpmnBeta('process-map\n' + line + label).repaired, 'process-map\n' + line + '"' + label + '"');
   const link = 'process-map\ntask pay "Pay it"\nclick pay href "a.md"';
   assert.equal(repairBpmnBeta(link.replace('"Pay it"', 'Pay it')).repaired, link);
 });
 
 test('repair keeps a data link that has three dots, and finds the place of the header', async () => {
-  const { repairBpmnBeta } = await import('../scripts/repair-bpmn-beta.mjs');
   const flow = 'start s1\nintermediate:message m1 "Order arrives"\ndata d1 "Order"\nend e1\ns1 --> m1 --> e1\nm1 ...> d1';
   assert.equal(repairBpmnBeta('process-map\n' + flow.replace('intermediate', 'event')).repaired, 'process-map\n' + flow);
   assert.equal(repairBpmnBeta('\uFEFFstart s').repaired, '\uFEFFprocess-map\nstart s');
@@ -188,13 +181,11 @@ test('repair keeps a data link that has three dots, and finds the place of the h
 });
 
 test('normalize indents what stands in a call', async () => {
-  const { normalizeBpmnBeta } = await import('../scripts/normalize-bpmn-beta.mjs');
   const source = 'process-map\npool p "P" {\n  start s\n  call c "Pay" {\n    task t "T"\n  }\n  s --> c\n}\n';
   assert.equal(normalizeBpmnBeta(source.replace(/^ +/gm, '')).normalized, source);
 });
 
 test('validator warns about two default paths, and about a choice closed by a parallel join', async () => {
-  const { validateBpmnBeta } = await import('../scripts/validate-bpmn-beta.mjs');
   const check = (split, ...flows) => validateBpmnBeta(['process-map', 'start s', split + ' g "Paid?"', 'task a "A"', 'task b "B"', 'and j "Both"', 'end e "E"', 's --> g', ...flows, 'a --> j', 'b --> j', 'j --> e'].join('\n')).warnings.map((w) => w.ruleId);
   assert.deepEqual(check('or', 'g ==> a', 'g ==> b'), ['DEFAULT_FLOW_TWICE']);
   assert.deepEqual(check('xor', 'g --> a: "yes"', 'g --> b: "no"'), ['JOIN_NEVER_COMPLETES']);
@@ -207,7 +198,6 @@ test('package.json test script correct', () => {
 
 // ── The map of an agent skill ──
 
-const { checkSkillMap, compareMap, findMap } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/check-skill-map.mjs')));
 const MAP = 'process-map\nstart s1\ncall read-request "Read the Request"\ntask pay "Pay"\ncall reply "Write the Reply" loop\nend e1\ns1 --> read-request --> pay --> reply --> e1';
 
 test('a map agrees with one step file for each call', () => {
@@ -235,8 +225,6 @@ test('the map is the first process-map block of the Markdown', () => {
   assert.equal(findMap('```mermaid\nflowchart LR\n```'), undefined);
 });
 test('a skill folder is checked from its SKILL.md', async () => {
-  const { mkdtempSync, mkdirSync, rmSync, writeFileSync } = await import('node:fs');
-  const { tmpdir } = await import('node:os');
   const folder = mkdtempSync(join(tmpdir(), 'skill-map-'));
   try {
     writeFileSync(join(folder, 'SKILL.md'), '# Refund\n\n\x60\x60\x60mermaid\n' + MAP + '\n\x60\x60\x60\n');
@@ -250,7 +238,6 @@ test('a skill folder is checked from its SKILL.md', async () => {
 });
 
 test('the file exchange opens a BPMN file, saves it again, and its text passes the validator', async () => {
-  const { validateBpmnBeta } = await import('../scripts/validate-bpmn-beta.mjs');
   const folder = mkdtempSync(join(tmpdir(), 'bpmn-exchange-'));
   const run = (...args) => runCli(join(SKILL_ROOT, 'scripts/bpmn-exchange.mjs'), ...args.map(name => name.startsWith('--') ? name : join(folder, name)));
   try {

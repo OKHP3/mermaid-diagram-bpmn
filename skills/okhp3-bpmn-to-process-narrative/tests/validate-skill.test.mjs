@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
+import { parseBpmnBeta, reverseBpmnBeta, toMarkdown, toYaml } from '../scripts/reverse-bpmn-beta.mjs';
 
 const __dir = dirname(fileURLToPath(import.meta.url));
 const SKILL_ROOT = join(__dir, '..');
@@ -77,15 +78,13 @@ test('SKILL.md About footer matches the four-line brand-standard verbatim', () =
 });
 
 test('reverseBpmnBeta exports named function', async () => {
-  const mod = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/reverse-bpmn-beta.mjs')).href);
-  assert.equal(typeof mod.reverseBpmnBeta, 'function');
-  assert.equal(typeof mod.parseBpmnBeta, 'function');
-  assert.equal(typeof mod.toYaml, 'function');
-  assert.equal(typeof mod.toMarkdown, 'function');
+  assert.equal(typeof reverseBpmnBeta, 'function');
+  assert.equal(typeof parseBpmnBeta, 'function');
+  assert.equal(typeof toYaml, 'function');
+  assert.equal(typeof toMarkdown, 'function');
 });
 
 test('reverseBpmnBeta round-trips a real process-map fixture into a pns.yaml-shaped object', async () => {
-  const mod = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/reverse-bpmn-beta.mjs')).href);
   const source = [
     'process-map',
     'pool proc "Test Process" {',
@@ -107,7 +106,7 @@ test('reverseBpmnBeta round-trips a real process-map fixture into a pns.yaml-sha
     '}',
   ].join('\n');
 
-  const { pns, warnings } = mod.reverseBpmnBeta(source, { date: '2026-01-01' });
+  const { pns, warnings } = reverseBpmnBeta(source, { date: '2026-01-01' });
 
   assert.equal(pns.narrative_provenance, 'diagram-derived');
   assert.equal(pns.process_box.trigger, 'Request Submitted');
@@ -120,15 +119,14 @@ test('reverseBpmnBeta round-trips a real process-map fixture into a pns.yaml-sha
   assert.equal(pns.kpis_unrecoverable_from_diagram, true);
   assert.ok(Array.isArray(warnings));
 
-  const yaml = mod.toYaml(pns);
+  const yaml = toYaml(pns);
   assert.ok(yaml.includes('narrative_provenance: diagram-derived'));
 
-  const md = mod.toMarkdown(pns);
+  const md = toMarkdown(pns);
   assert.ok(md.includes('diagram-derived'));
 });
 
 test('parallel (and) gateways are not emitted as decision_points', async () => {
-  const mod = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/reverse-bpmn-beta.mjs')).href);
   const source = [
     'process-map',
     'start s1 "Start"',
@@ -145,7 +143,7 @@ test('parallel (and) gateways are not emitted as decision_points', async () => {
     't3 --> e1',
   ].join('\n');
 
-  const { pns, warnings } = mod.reverseBpmnBeta(source, { date: '2026-01-01' });
+  const { pns, warnings } = reverseBpmnBeta(source, { date: '2026-01-01' });
   assert.equal(pns.decision_points.length, 0);
   assert.ok(warnings.some((w) => w.includes('parallel')));
 });
@@ -169,7 +167,6 @@ test('fixture reversed-pns-example.yaml carries all 13 canonical PNS section key
 });
 
 test('labels that look like numbers, dates or lists stay text in the YAML', async () => {
-  const { reverseBpmnBeta, toYaml } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/reverse-bpmn-beta.mjs')).href);
   const labels = ['001', '-', '--', '1e3', '0x1F', '.5', '.inf', '1.0', '2026-12-30', 'null', 'Review', 'a-1_b.c'];
   const source = ['process-map', ...labels.map((label, i) => 'task t' + i + ' "' + label + '"'), ...labels.slice(1).map((_, i) => 't' + i + ' --> t' + (i + 1))].join('\n');
   const yaml = toYaml(reverseBpmnBeta(source, { date: '2026-01-01' }).pns);
@@ -178,7 +175,6 @@ test('labels that look like numbers, dates or lists stay text in the YAML', asyn
 });
 
 test('roles, compensation, call types, links and traces come through as drawn', async () => {
-  const { reverseBpmnBeta, toMarkdown, toYaml } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/reverse-bpmn-beta.mjs')).href);
   const source = ['process-map', 'pool shop "Shop" {', 'lane a "Team C++" {', '%% pns:act-9', 'task t1 "Charge"', 'boundary:compensation b1 "Undo" on t1', 'task t2 "Refund" compensation', '}',
     'lane b "Team C#" {', '%% pns:act-9', 'task t3 "Pack"', '}', 'lane m "Manager" {', 'call:user t4 "Sign"', '}', '}', 'pool sup "Supplier" {', 'lane m "Manager" {', 'task t5 "Approve"', '}', '}',
     '%% pns:act-lost', 't1 --> t3 --> t4', 'b1 ..> t2', 'end e1 "Bell#127;"', 'click t3 href "pack.md" "How to pack"'].join('\n');
@@ -197,7 +193,6 @@ test('roles, compensation, call types, links and traces come through as drawn', 
 });
 
 test('a trace that is the id of another element is refused, and only a compensation step undoes', async () => {
-  const { reverseBpmnBeta } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/reverse-bpmn-beta.mjs')).href);
   const { pns, warnings } = reverseBpmnBeta(['process-map', '%% pns:t2', 'task t1 "Pay"', 'task t2 "Ship"', 'boundary:compensation b1 "Undo" on t1', 'b1 ..> t2', 't1 --> t2'].join('\n'), { date: '2026-01-01' });
   assert.deepEqual(pns.activity_sequence.activities.map((a) => a.id), ['t1', 't2']);
   assert.equal(warnings.filter((w) => w.includes('is the id of another element')).length, 1);
@@ -207,8 +202,7 @@ test('a trace that is the id of another element is refused, and only a compensat
 });
 
 test('every role has a name of its own, and repeats, directions and lost traces are recorded', async () => {
-  const { reverseBpmnBeta } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/reverse-bpmn-beta.mjs')).href);
-  const pool = (id, label, lane, task) => `pool ${id} "${label}" {\n${lane === null ? '' : `lane m "${lane}" {\n`}task ${task}\n${lane === null ? '' : '}\n'}}`;
+  const pool = (id, label, lane, task) => 'pool ' + id + ' "' + label + '" {\n' + (lane === null ? '' : 'lane m "' + lane + '" {\n') + 'task ' + task + '\n' + (lane === null ? '' : '}\n') + '}';
   const { pns, warnings } = reverseBpmnBeta(['process-map', '%% pns:lost-1', pool('a', 'Shop', 'Manager', 't1 "A" loop'), pool('b', 'Shop', 'Manager', 't2 "B"'), pool('c', 'Bank', null, 't3 "C"'), pool('d', 'Bank', null, 't4 "D"'),
     pool('e', 'Store', 'Bank', 't5 "E"'), pool('f', 'Cafe', '', 't6 "F"'), 'note n1 "N"', '%% pns:c', 'task t7 "G"', '%% pns:lost-2', 't1 --> t7', 't7 ..> n1'].join('\n'), { date: '2026-01-01' });
   const { roles } = pns.roles_and_raci;
@@ -224,23 +218,20 @@ test('package.json test script correct', () => {
 });
 
 test('a gateway that joins keeps its type, so waiting for every path stays visible', async () => {
-  const { reverseBpmnBeta, toMarkdown } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/reverse-bpmn-beta.mjs')).href);
-  const code = (join) => ['process-map', 'start s', 'and split', 'task a "A"', 'task b "B"', join + ' meet', 'end e', 's --> split', 'split --> a', 'split --> b', 'a --> meet', 'b --> meet', 'meet --> e'].join('\n');
-  const gateways = (join) => reverseBpmnBeta(code(join)).pns.activity_sequence.structural_gateways.map((g) => g.gateway_type + ' ' + g.behavior);
+  const code = (kind) => ['process-map', 'start s', 'and split', 'task a "A"', 'task b "B"', kind + ' meet', 'end e', 's --> split', 'split --> a', 'split --> b', 'a --> meet', 'b --> meet', 'meet --> e'].join('\n');
+  const gateways = (kind) => reverseBpmnBeta(code(kind)).pns.activity_sequence.structural_gateways.map((g) => g.gateway_type + ' ' + g.behavior);
   assert.deepEqual(gateways('and'), ['parallel split', 'parallel join']);
   assert.deepEqual(gateways('xor'), ['parallel split', 'exclusive join']);
   assert.match(toMarkdown(reverseBpmnBeta(code('and')).pns), /parallel join/);
 });
 
 test('a repeat marker is kept in words, and an activity without one has no such field', async () => {
-  const { reverseBpmnBeta } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/reverse-bpmn-beta.mjs')).href);
   const { pns } = reverseBpmnBeta('process-map\nstart s\ntask a "Eat it" loop\ntask b "Pack a box" sequential\ntask c "Wash up"\nend e\ns --> a --> b --> c --> e', { date: '2026-01-01' });
   assert.deepEqual(pns.activity_sequence.activities.map((a) => a.repeats), ['As often as needed', 'Once for each item, one after another', undefined]);
   assert.ok(!('repeats' in pns.activity_sequence.activities[2]));
 });
 
 test('a decision in another lane than the step before it names the role that decides', async () => {
-  const { reverseBpmnBeta } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/reverse-bpmn-beta.mjs')).href);
   const { pns } = reverseBpmnBeta('process-map\npool p "Shop" {\nlane a "Clerk" {\nstart s\ntask t "Write quote"\nxor g2 "Sent?"\n}\nlane b "Manager" {\nxor g "Discount fine?"\ntask u "Sign it"\nend e\n}\n}\ns --> t --> g\ng --> u: "yes"\ng ==> g2: "no"\ng2 --> u: "yes"\ng2 ==> t: "no"\nu --> e', { date: '2026-01-01' });
   assert.equal(pns.decision_points.find((d) => d.id === 'g').owner_role_id, 'role-manager');
   // No step leads straight to g2, so nothing else says whose it is.
