@@ -101,7 +101,7 @@ jobs:
       - name: Skill tests
         run: pnpm run skill:test
 
-      - name: Run the five evaluation suites
+      - name: Run the six evaluation suites
         run: pnpm run eval:run
 
       - name: Test the process folder scaffold
