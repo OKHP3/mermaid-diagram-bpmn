@@ -37,7 +37,7 @@ The findings below are the record of December 30. This is what has happened to t
 | Repeat the count of skill files | Done with a new, pinned list: [How often public agent skills draw a process](public-skill-count.md) |
 | Note on recurring task capture | In [#230](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/230) |
 | Move Replit off Nix channel `stable-25_05` | Blocked. See [Vendor maintenance](vendor-maintenance.md#replits-nix-channel) |
-| Require CI on `main` | Waits for the owner's decision |
+| Require CI on `main` | Decided: yes. CI is ready for it, and the rule is a repository setting: [Merging into `main`](../CONTRIBUTING.md#merging-into-main) |
 | Deprecate old versions on npm | Waits for the owner's npm login |
 
 ## Extraction profile

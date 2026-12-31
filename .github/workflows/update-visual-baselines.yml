@@ -1,0 +1,65 @@
+# Redraws the screenshots in app/e2e/__snapshots__/ on a pull request's branch.
+#
+# Run it when a change is meant to look different and the visual check fails:
+# Actions > Update visual baselines > Run workflow > choose the branch.
+# It commits the new images to that branch and starts CI again. It never writes to main.
+
+name: Update visual baselines
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write # starts CI on the new commit
+  contents: write
+
+concurrency:
+  group: update-visual-baselines-${{ github.ref }}
+
+jobs:
+  update:
+    if: github.ref_type == 'branch' && github.ref_name != github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright Chromium browser
+        run: pnpm --filter @workspace/mermaid-diagram-bpmn exec playwright install --with-deps chromium
+
+      - name: Build app (required before vite preview)
+        env:
+          VITE_COMMIT_SHA: ${{ github.sha }}
+        run: pnpm --filter @workspace/mermaid-diagram-bpmn run build
+
+      - name: Redraw the screenshots that differ
+        run: pnpm --filter @workspace/mermaid-diagram-bpmn run test:e2e:update-snapshots
+
+      - name: Commit them to this branch and start CI
+        env:
+          BRANCH: ${{ github.ref_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add app/e2e/__snapshots__/
+          if git diff --cached --quiet; then
+            echo "The screenshots already match." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update visual regression baselines"
+          git push origin "HEAD:refs/heads/$BRANCH"
+          # GitHub starts no checks for a commit pushed with the built-in token.
+          gh workflow run ci.yml --repo "$GITHUB_REPOSITORY" --ref "$BRANCH"

@@ -459,6 +459,8 @@ validation and skill test commands and report any pre-existing failures.
 
 ## Security and operations
 
+- `main` accepts a change only after the five CI checks pass. Never push to it directly.
+  See `CONTRIBUTING.md`, "Merging into `main`", also for new screenshots.
 - Never invent or commit credentials, tokens, or private configuration.
 - `scripts/push-notion-diagram.mjs` requires a `NOTION_TOKEN` secret and a
   `NOTION_PAGE_ID` setting, and is a development-only integration. Stop and ask
