@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Troubleshooting
+    url: https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide/troubleshooting.md
+    about: The messages the plugin gives, and what to do about each one.
+  - name: Try your process in the playground
+    url: https://okhp3.github.io/mermaid-diagram-bpmn/playground
+    about: It draws while you type and names the line that it can't read.
