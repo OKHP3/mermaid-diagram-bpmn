@@ -59,7 +59,7 @@ export const getFoldStyles = (options: BpmnThemeOptions) => `
   `;
 
 // The outlines carry the meaning of a BPMN diagram, so they need the contrast of text
-// (WCAG 2.2, 1.4.11 asks for 3:1). The site's own border color has 1.4:1.
+// (WCAG 2.2, 1.4.11 asks for 3:1). The site's own border color has less than 1.2:1.
 // Used by the playground (CSS custom properties are resolved by Tailwind in the browser DOM).
 export const LIGHT_THEME: BpmnThemeOptions = {
   lineColor: 'hsl(var(--foreground))',
@@ -77,8 +77,8 @@ export const EXPORT_THEME: BpmnThemeOptions = {
   lineColor: '#0f172a',
   mainBkg: '#f6f2ee',
   nodeBorder: '#0f172a',
-  clusterBkg: '#e9e4dd',
-  clusterBorder: '#84735b',
+  clusterBkg: '#eee9e2',
+  clusterBorder: '#515761',
   textColor: '#0f172a',
   primaryColor: '#c46a2c',
   // Exports must not depend on the app's bundled DM Sans / JetBrains Mono

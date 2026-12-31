@@ -2,7 +2,7 @@ schema_version: "1.0"
 style:
   id: okhp3-forge
   display_name: OKH Forge UI System
-  version: "1.0.2"
+  version: "1.0.3"
   status: active
   purpose: >
     A warm-industrial design language for OverKill Hill P³ tools — structured
@@ -29,11 +29,10 @@ style:
       authority: declared
       sampled_on: "2026-08-03"
       locator_detail: >
-        Semantic tokens this app sets differently, both grid sizes, shadow
+        Two tokens for small colored text, the diagram grid size, shadow
         scale, header tokens, and all forge-* utility classes.
       notes: >
-        Imported last, so its tokens win over the shared ones. Defines the
-        grid sizes and the shadow scale, and provides canonical utility classes for layout, content, buttons,
+        Imported last. Adds tokens and changes no shared one. Provides canonical utility classes for layout, content, buttons,
         tabs, and code surfaces.
 
   evidence_summary:
@@ -110,7 +109,7 @@ style:
       authority: declared
       confidence: high
       notes: Components derive --radius-sm/md/lg/xl offsets from this value.
-    - claim: Blueprint grid texture is a subtle 32px grid overlay
+    - claim: Blueprint grid texture is a subtle 28px grid overlay
       source: app/src/index.css — .forge-grid
       authority: declared
       confidence: high
@@ -137,11 +136,11 @@ style:
         background:         "hsl(33 18% 94%)"   # forge-bg in light mode
         foreground:         "hsl(222 47% 11%)"  # forge-ink
         card:               "hsl(34 35% 95%)"   # forge-paper
-        card-border:        "hsl(38 28% 80%)"
+        card-border:        "hsl(30 20% 88%)"
         primary:            "hsl(25 63% 47%)"   # forge-rust (light mode)
         primary-dark:       "hsl(25 63% 58%)"   # forge-rust lightened (dark mode)
-        accent:             "hsl(36 70% 91%)"   # amber tint
-        accent-foreground:  "hsl(19 60% 22%)"   # dark rust
+        accent:             "hsl(25 40% 92%)"   # light rust tint
+        accent-foreground:  "hsl(25 63% 35%)"   # dark rust
         header-bg:          "#1c3a34"           # always-dark, not theme-responsive
         header-text:        "#e5e7eb"
         header-muted:       "rgba(229, 231, 235, 0.52)"
@@ -175,12 +174,12 @@ style:
         md: "0 2px 8px rgba(15, 23, 42, 0.10)"
         lg: "0 4px 16px rgba(15, 23, 42, 0.14)"
       grid:
-        size: "32px"
+        size: "28px"
         pattern: "blueprint crosshatch"
         notes: >
           Light mode — warm brown tint (hsla 30 30% 38% 0.055).
           Dark mode — green tint (hsla 90 30% 60% 0.065).
-          --forge-grid-size (32px, set in index.css) is consumed by
+          --forge-grid-size (28px, in forge-tokens.css) is consumed by
           .forge-grid via background-size: var(--forge-grid-size) var(--forge-grid-size)
           there. Variable and rendered size are in agreement.
 
@@ -195,7 +194,7 @@ style:
     components:
       - "Sticky always-dark teal header (.forge-header) — never theme-responsive"
       - "Cards with rounded-xl corners, warm paper bg, subtle sm shadow"
-      - "Pill-shaped buttons: filled rust-orange primary, outlined warm-paper secondary, amber-tinted accent"
+      - "Pill-shaped buttons: filled rust-orange primary, outlined warm-paper secondary, rust-tinted accent"
       - "Pill-shaped filter/tab chips with border → filled transition on active"
       - "Dark code-panel surface (#0f1f1c) with warm parchment text (#d4c9b5)"
       - "Blueprint crosshatch grid overlay on main content areas"
@@ -229,11 +228,12 @@ style:
         card:               "hsl(224 25% 11%)"   # #131b2e dark navy card
         card-border:        "hsl(224 20% 18%)"
         primary:            "hsl(25 63% 58%)"    # rust lightened
-        accent:             "hsl(224 20% 18%)"
-        accent-foreground:  "hsl(25 63% 70%)"
+        accent:             "hsl(25 25% 18%)"
+        accent-foreground:  "hsl(25 50% 75%)"
       notes: >
         Header and footer remain forge-teal and forge-footer — unchanged in
-        dark mode. Only the page/card/accent surfaces shift to dark navy.
+        dark mode. The page and card surfaces shift to dark
+        navy, and the accent to a dark rust tint.
     - id: code-panel
       applies_to: ".forge-code-panel, .forge-code-panel-tab"
       token_overrides:

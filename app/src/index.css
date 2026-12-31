@@ -28,7 +28,6 @@
   --okh-header-hover:  rgba(255, 255, 255, 0.07);
 
   /* ---- Grids ---------------------------------------------------- */
-  --forge-grid-size:   32px;   /* shared value is 28px */
   --diagram-grid-size: 24px;   /* dots behind a diagram preview */
 
   /* ---- Shadow scale --------------------------------------------- */
@@ -37,38 +36,15 @@
   --forge-shadow-lg: 0 4px 16px rgba(15, 23, 42, 0.14);
 }
 
-/* Light mode. The :not(.dark) keeps these from beating the shared dark values. */
+/* Small colored text. The shared file has no token for it. */
 :root:not(.dark) {
   --primary-text:            25 63% 35%;   /* rust for small text on paper, 5:1 */
-  --popover:                 34 35% 95%;
-  --secondary:               38 22% 88%;
-  --secondary-foreground:   222 47% 11%;
-  --muted:                   38 20% 89%;
-  --muted-foreground:        33 18% 35%;   /* 5:1 on every light surface */
-  --accent:                  36 70% 91%;   /* amber tint  #f7ecce */
-  --accent-foreground:       19 60% 22%;   /* dark rust             */
-  --accent-border:           36 50% 78%;
-  --destructive:              0 78% 55%;
   --destructive-text:         0 72% 42%;
-  --border:                  38 28% 80%;
-  --card-border:             38 28% 80%;
-  --input:                   38 28% 80%;
 }
 
 .dark {
   --primary-text:            25 63% 58%;
-  --secondary:              224 20% 15%;
-  --secondary-foreground:   220 14% 92%;
-  --muted-foreground:       220 10% 56%;
-  --accent:                 224 20% 18%;
-  --accent-foreground:       25 63% 70%;
-  --accent-border:          224 20% 24%;
-  --destructive:              0 62% 45%;
   --destructive-text:         0 80% 70%;
-}
-
-@theme inline {
-  --color-accent-border: hsl(var(--accent-border));   /* channels here, a full color in the shared file */
 }
 
 /* ================================================================== *
@@ -107,7 +83,7 @@
    Buttons
      .forge-btn-primary   rust-orange filled pill button
      .forge-btn-outline   warm-paper bordered pill button
-     .forge-btn-accent    amber-tinted subtle button
+     .forge-btn-accent    rust-tinted subtle button
 
    Tab navigation
      .forge-tabs          horizontal tab row
