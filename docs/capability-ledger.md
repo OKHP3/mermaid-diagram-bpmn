@@ -74,8 +74,8 @@ A one-off run of the current layout engine at `ff02eeb` (source 0.4.0). It used 
 | Mixed elements | 40,000 | 0 | 0 | 1,859 (4.6%) |
 | Conversations between pools | 40,000 | 0 | 0 | 1,134 (2.8%) |
 
-A defect is something lost, cut off or hidden. A flaw is untidy but readable. Most flaws are a label that covers part of
-another flow. Two flows shared a line 219 times. The run of 2026-12-23 used another engine, generator and set of
+A defect is something missing, cut off, hidden, or drawn where it says something else. A flaw is untidy but readable.
+Most flaws are a label that covers part of another flow. 219 pairs of flows shared a line. The run of 2026-12-23 used another engine, generator and set of
 checks, so the figures are not comparable.
 
 ## Current maturity verdict — 2026-08-22

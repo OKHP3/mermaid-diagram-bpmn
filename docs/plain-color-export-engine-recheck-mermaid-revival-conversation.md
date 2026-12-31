@@ -43,7 +43,7 @@ It adds to [The claim that outlived its correction](project-decisions-stale-clai
 | Material class | Assessed | Retained | Compressed | Omitted with reason | Missing or unavailable | Notes |
 |---|---:|---:|---:|---:|---:|---|
 | Turns | 40 | 14 | 15 | 0 | 11 | Ten arrived with no text. One long reply was cut short. |
-| Attached files | 125 | 0 | 0 | 2 | 123 | One brief and one screenshot were opened. The other 123 were not. |
+| Attached files | 125 | 0 | 0 | 24 | 101 | One brief and 23 pictures were opened, at least one from every message that has files. The other 101 were not. |
 | Findings checked against code or public pages | 5 | 5 | 0 | 0 | 0 | See the value inventory |
 
 ## Source synopsis
@@ -71,13 +71,13 @@ T003 also has no text.
 | Element | Turn | Type | Owner | Fidelity | Source locator | Destination reference | Catalog action |
 |---|---|---|---|---|---|---|---|
 | E001 | T000 | file | user | text-extracted | not supplied | Source synopsis | omit-with-reason: an earlier brief for work already done |
-| E002 | T001, T002 | generated_file | assistant | referenced-not-supplied | 37 files | none | flag-missing |
+| E002 | T001, T002 | image | assistant | metadata-only | 37 pictures, eight opened: drawings from before and after the new engine | none | omit-with-reason: checks of drawings that have since changed |
 | E003 | T007 | generated_file | assistant | text-extracted | Full drafts are in private notes | Findings 1 and 2 | retain |
 | E004 | T017 | citation | assistant | text-extracted | Public pages | Finding 5 | retain |
-| E005 | T023, T026 | generated_file | assistant | referenced-not-supplied | 3 files | none | flag-missing |
-| E006 | T028 to T038 | image | assistant | metadata-only | 83 files, one opened | none | flag-missing |
+| E005 | T023, T026 | image | assistant | metadata-only | 3 pictures, all opened: two guide figures and a comment being written | none | omit-with-reason: the results are published |
+| E006 | T028 to T038 | image | assistant | metadata-only | 83 pictures, 11 opened: workspace screens during the cleanup | none | omit-with-reason: account details |
 
-The remaining file belongs to T007. Its text survives through the drafts in E003.
+The remaining file belongs to T007. It is a picture that shows only black.
 
 ## Normalization exceptions
 
@@ -89,7 +89,7 @@ The remaining file belongs to T007. Its text survives through the drafts in E003
 | Finding | Extracted value | Claim class | Source support |
 |---|---|---|---|
 | 1 | A Mermaid setting makes exported diagrams work outside a browser | stated, then tested | T007 raised it, answered here |
-| 2 | A reply describes a dashed line workaround the plugin no longer uses | stated, then checked | T007 against `bpmn-plugin.ts` |
+| 2 | A reply is wrong about dashed lines, both in Mermaid and in the plugin | stated, then checked | T007 against `bpmn-plugin.ts` |
 | 3 | The current engine draws 80,000 random diagrams without a defect | tested here | Replaces the figure in T002 |
 | 4 | The Mermaid skill copies match their originals again | stated, then checked | T019, T023, T029 |
 | 5 | Microsoft's written process skills were missing from the strategy table | stated, then checked | T017 |
@@ -111,23 +111,23 @@ mermaid.initialize({ startOnLoad: false, output: { cssVariables: false } });
 | Mermaid flowchart, default | 32 | Black shapes, no connectors | Converts, picture not inspected |
 | Same, `cssVariables: false` | 0 | Correct | Converts, picture not inspected |
 
-"Correct" means the picture was opened and looked at. The purchase order rows gave the same result with the published 0.2.0 and with the 0.3.0 source.
+"Correct" means the picture was opened and looked at. The purchase order rows gave the same result with the published 0.2.0, with the 0.3.0 source and, on 2026-12-31, with the published 0.4.0.
 
 Three things to know:
 
 - The flowchart fails the same way, so the cause is Mermaid's output and not this plugin.
-- The setting is ignored as a render option, and ignored outside `output`. Both were tried. Neither gives a warning.
+- `render` takes the setting too, inside `config`: `{ config: { output: { cssVariables: false } } }`. Without `config` it is ignored and nothing says so. Outside `output`, or in front matter, it is ignored with a warning. An earlier version of this page said that no render option works.
 - The `mermaid render` command has no flag for it in 13.0.0, so a script has to call the library.
 
 **Changed here:** the [embedding](guide/embedding.md#make-a-png-without-a-browser) and [troubleshooting](guide/troubleshooting.md) guides now give the setting. A test added on 2026-12-31 renders every example with the setting and fails if a CSS variable remains.
 
-### Finding 2: the dashed line note describes older code
+### Finding 2: the dashed line note is wrong twice
 
 The final draft for Mermaid's version 13 feedback thread says the plugin draws message flow dashes as separate path segments, because Mermaid offers outside authors no checked way to build a dash list.
 
-The gap is still there. In 13.0.0 the `stroke-dasharray` attribute takes a `SafeValue`, and `@mermaid-js/core/svg` exports no function that makes one from a dash list. The workaround isn't. [`bpmn-plugin.ts`](../app/src/lib/bpmn-plugin.ts) now writes a real `stroke-dasharray` and casts the string to Mermaid's type, which is what the note says outside authors are told not to do. The values come from a fixed table in `bpmn-scene.ts`, so no diagram text reaches them.
+Neither half of that holds. In 13.0.0 the `stroke-dasharray` attribute takes a `SafeValue`, and `checkStyle(['stroke-dasharray:6 4']).shape` from `@mermaid-js/core/svg` returns a checked one. No export is made for dash lists alone, which may be why the conversation missed it. The first version of this page missed it too. The path segments are gone too. [`bpmn-plugin.ts`](../app/src/lib/bpmn-plugin.ts) now writes a real `stroke-dasharray` and casts the string to Mermaid's type, which is what the note says outside authors are told not to do. The values come from a fixed table in `bpmn-scene.ts`, so no diagram text reaches them.
 
-The [posted note](https://github.com/orgs/mermaid-js/discussions/8685) was read on 2026-12-31 and matches the draft, so it is out of date. It also says that nobody had looked for an option that writes plain values, which finding 1 answers. The request for a checked constructor still stands, and the cast is a better example of why.
+The [posted note](https://github.com/orgs/mermaid-js/discussions/8685) was read on 2026-12-31 and matches the draft, so it needs a correction on both points. It also says that nobody had looked for an option that writes plain values, which finding 1 answers. The plugin could use `checkStyle` in place of the cast. That would add a runtime import from Mermaid's core, and its effect on the package size wasn't measured.
 
 ### Finding 3: the stress test, run again on today's engine
 
@@ -146,7 +146,7 @@ To repeat it, raise `SEEDS` from 400 to 40,000 in `bpmn-layout-invariants.test.t
 
 On December 24 the copies of the Mermaid skills in Skillz were older than the originals in Theme Builder, and refreshing them was left undone. On December 30 all eight packages matched file for file. Skillz was read at `08fdfb4` and Theme Builder at `033967b`. **Changed here:** [skill ownership](skill-ownership.md) has the later date.
 
-The process skills went the other way. Work in this repository on December 29 and 30 moved them ahead of their copies. `check:skill-mirror` shows which ones, but it is a manual command and nothing triggers the copy.
+The process skills went the other way. Work in this repository on December 29 and 30 moved them ahead of their copies. They were level again on December 31, when 18 of 18 shared packages matched. `check:skill-mirror` shows any difference, but it is a manual command and nothing triggers the copy.
 
 ### Finding 5: the missing neighbor
 
@@ -186,7 +186,7 @@ The process skills went the other way. Work in this repository on December 29 an
 
 - The live upstream threads couldn't be read on 2026-12-30. The version 13 feedback thread was read a day later.
 - Nobody outside the project has compared the converted pictures with a browser's. They were checked by eye.
-- 123 attached files were not opened. Most appear to be screenshots of steps described in the text.
+- 101 attached pictures were not opened. The 23 that were show drawings and steps described in the text.
 
 ## Rehydration test
 

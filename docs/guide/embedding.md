@@ -122,8 +122,9 @@ mermaid.initialize({ startOnLoad: false, output: { cssVariables: false } });
 ```
 
 The SVG then works in librsvg, which `sharp` uses, and in resvg. Both were checked on 2026-12-31 with plugin 0.4.0 and
-Mermaid 13.0.0. The setting has to go in `initialize`. As a render option, or outside `output`, it does nothing. Leave it out
-for a page, where the variables let the drawing follow the page's theme.
+Mermaid 13.0.0. For one drawing, pass
+`{ config: { output: { cssVariables: false } } }` to `render` instead. The setting has no effect in front matter or
+outside `output`. Leave it out for a page, where the variables let the drawing follow the page's theme.
 
 ## What you can rely on
 
