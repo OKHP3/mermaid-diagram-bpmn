@@ -35,6 +35,8 @@ BPMN has a sign for the seam between the first two: the plus on an activity mean
 | [Dataverse business skills](https://learn.microsoft.com/power-apps/maker/data-platform/data-platform-business-skill-overview) by Microsoft (read 2026-12-30) | No | No | Written process instructions that agents find and follow. No diagram |
 | This project | Yes | A documented descriptive subset | From the first interview to the published page |
 
+**How rare it is:** of 8,739 skill files in 50 popular repositories, 80% contain numbered steps, 30 draw a Mermaid diagram, five name BPMN and none do both. See [the count](public-skill-count.md).
+
 **What nobody else in this list does:** start with the people who do the work, and end with a diagram and a document that can be checked against each other.
 
 **What would change this plan:** Mermaid ships its own BPMN diagram. This plugin gave up the `bpmn-beta` keyword for that in 0.4.0. The method and the skills stay.

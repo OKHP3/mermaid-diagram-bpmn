@@ -134,7 +134,7 @@ The v0.3 spec names four public repos as evidence for the "white-space" claim. F
 pnpm skill:validate  →  249/249 passed (C10: employer name firewall — all clean)
 ```
 
-Zero occurrences of BFS, "Builders FirstSource," employer colors, or employer-owned examples found in any skill package. ✅
+Zero occurrences of the employer name or abbreviation, employer colors, or employer-owned examples found in any skill package. ✅
 
 The new `check-standards-licensing.mjs` script (Phase 2 deliverable) will add C14 to enforce that BABOK/CBOK/APQC content is only cited by section reference, never embedded.
 
@@ -255,7 +255,7 @@ artifacts/mermaid-diagram-bpmn/           ✅ (React app unaffected per universa
 | SIPOC 5-col + 3–7 step ceiling enforced | ⚠ (generate-sipoc exists; validation check absent) | G20, G13 |
 | WI→SOP→PNS chain validated | ❌ (validate-wi.mjs absent) | G03 + G04 |
 | check-standards-licensing.mjs passes | ❌ (script absent) | G05 |
-| Zero employer/BFS refs | ✅ | No change |
+| Zero employer refs | ✅ | No change |
 | README all 4 sections incl. adoption blockers | ⚠ (§D absent; §A/C need rewrite) | G19–G22 |
 | PNS 10-state lifecycle | ⚠ (9 states; `deprecated` missing) | G01 |
 | APQC dual-tagging in process-taxonomy.md | ❌ (fields absent) | G15 |
