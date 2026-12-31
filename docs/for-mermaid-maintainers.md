@@ -1,7 +1,7 @@
 # BPMN for Mermaid, for Mermaid maintainers
 
 What this plugin is, how it uses the plugin contract, and what could be reused. It asks for nothing. Written December 31, 2026,
-for the source after version 0.4.0, with Mermaid 13.0.0.
+for version 0.4.1, with Mermaid 13.0.0.
 
 ## In short
 

@@ -13,7 +13,7 @@ This section replaces every earlier draft, date and status in this file and in P
 
 | Step from the August plan | State | Evidence |
 |---|---|---|
-| Publish to npm | Done | 0.4.0 is `latest`. A clean install with Mermaid 13.0.0 drew the launch image on 2026-12-31 |
+| Publish to npm | Done | 0.4.1 is `latest`. A clean install with Mermaid 13.0.0 drew all 16 examples on 2026-12-31 |
 | Check #7699, #2623 and #660 for replies | Done | Read on 2026-12-31. See below |
 | Retire the BABOK coverage claim | Done | 2026-08-07 |
 | Add real-world examples | Done | 16 Workbench examples, among them onboarding, order to cash, an insurance claim and cookies |
@@ -45,7 +45,7 @@ holiday week is a poor time to ask for replies.
 >
 > Somebody still has to ask the people who do the work what they do, in what order, and what happens when it goes wrong. Then they have to write it down so others can check it. That's the part I know best, so the project also carries 15 agent skills for it, from the first interview to the published record.
 >
-> Where it stands, plainly: version 0.4.0 is on npm and needs Mermaid 13. It covers a documented BPMN 2.0 descriptive subset, and the syntax can still change before 1.0. GitHub won't draw it inside a README today, so there's a playground that runs in your browser with no account.
+> Where it stands, plainly: version 0.4.1 is on npm and needs Mermaid 13. It covers a documented BPMN 2.0 descriptive subset, and the syntax can still change before 1.0. GitHub won't draw it inside a README today, so there's a playground that runs in your browser with no account.
 >
 > I'm not alone in this. Andreas Emrich, Filip Sajdak, Arian Treffer and others are working on BPMN for Mermaid in the open, and a first-party version is under discussion. My plugin used the same keyword as that proposal. In 0.4.0 I moved mine, so theirs has a clear path.
 >
@@ -98,11 +98,11 @@ Facts to write from:
 - [ ] Show HN URL and time, with nothing else posted that day
 - [ ] Show HN replies after 12 hours
 
-## npm release: 2026-12-30
+## npm release: 2026-12-31
 
-[Plugin 0.4.0 shipped on npm](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn/v/0.4.0).
+[Plugin 0.4.1 shipped on npm](https://www.npmjs.com/package/@okhp3/mermaid-diagram-bpmn/v/0.4.1).
 For current install commands, use the [embedding guide](guide/embedding.md#which-version-to-use).
-It pairs 0.4.0 with Mermaid 13 and 0.1.1 with Mermaid 12.4.1.
+It pairs 0.4.1 with Mermaid 13 and 0.1.1 with Mermaid 12.4.1.
 
 ## Update: 2026-12-23
 

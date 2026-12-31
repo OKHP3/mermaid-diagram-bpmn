@@ -2,7 +2,7 @@
 
 **Project:** BPMN for Mermaid (`mermaid-diagram-bpmn`)
 **Owner:** Jamie Hill / OverKill Hill P³
-**Status:** Contributor prototype. Version 0.4.0 is on npm, for Mermaid 13
+**Status:** Contributor prototype. Version 0.4.1 is on npm, for Mermaid 13
 **Last updated:** 2026-12-23
 
 ---
@@ -80,7 +80,7 @@ process-map text → detect → parse → layout → scene → SVG or text
 - A Mermaid 13 `DiagramPlugin`, tested with a real host in the app test suite
 - A playground and documentation site on GitHub Pages
 - Canonical examples in `app/examples/`
-- Version 0.4.0 on npm, for Mermaid 13. Version 0.1.1 uses the earlier Mermaid API and does not work there
+- Version 0.4.1 on npm, for Mermaid 13. Version 0.1.1 uses the earlier Mermaid API and does not work there
 
 ## What is still missing
 

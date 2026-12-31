@@ -39,4 +39,4 @@ body:
     id: versions
     attributes:
       label: Versions, if you install it yourself
-      placeholder: "@okhp3/mermaid-diagram-bpmn 0.4.0 with mermaid 13.0.0"
+      placeholder: "@okhp3/mermaid-diagram-bpmn 0.4.1 with mermaid 13.0.0"

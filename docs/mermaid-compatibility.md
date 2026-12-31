@@ -9,7 +9,7 @@ Current CDN target: `mermaid@13.0.0` with the local `bpmn-plugin.mjs` and `bpmn-
 
 | Distribution | Host | What to use |
 | --- | --- | --- |
-| npm 0.4.0 | 13.0.0 | `npm install mermaid@13 @okhp3/mermaid-diagram-bpmn`, or the [browser example](../app/public/browser-cdn-example.html) with its neighboring generated module. |
+| npm 0.4.1 | 13.0.0 | `npm install mermaid@13 @okhp3/mermaid-diagram-bpmn`, or the [browser example](../app/public/browser-cdn-example.html) with its neighboring generated module. |
 | npm 0.1.1 | 12.4.1 | Pin the legacy pair. The published peer range predates the API change and permits an incompatible major. |
 
 The [v13 migration guide](https://mermaid.ai/open-source/config/migration.html) replaces the v12 parser and renderer contract. The [failed update](https://github.com/OKHP3/mermaid-diagram-bpmn/actions/runs/51116539067/job/157850625765) identified the missing plugin parse function. Updating a version constant alone leaves the old loader unusable.

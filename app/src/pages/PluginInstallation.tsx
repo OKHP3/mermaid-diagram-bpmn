@@ -6,7 +6,7 @@ import releaseManifest from "../../public/release-manifest.json";
 
 // ── npm publication status ────────────────────────────────────────────────────
 const PUBLISHED_MERMAID_VERSION = "13.0.0";
-const PUBLISHED_NPM_VERSION = "0.4.0";
+const PUBLISHED_NPM_VERSION = "0.4.1";
 const LEGACY_NPM_VERSION = "0.1.1";
 const LEGACY_MERMAID_VERSION = "12.4.1";
 const LEGACY_PACKAGES = `@okhp3/mermaid-diagram-bpmn@${LEGACY_NPM_VERSION} mermaid@${LEGACY_MERMAID_VERSION}`;

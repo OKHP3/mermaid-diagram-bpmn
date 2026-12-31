@@ -40,7 +40,7 @@ advice), `bpmn-links.ts` (`click` addresses), `bpmn-fold.ts` (what a folded or f
 
 The npm package source is in `lib/bpmn-plugin/`. It builds `app/src/lib/bpmn-plugin.ts`.
 The package also has `lazy`, `folding`, `steps`, `detector`, `language` and script-tag entries.
-Version 0.4.0 is on npm, for Mermaid 13. Version 0.1.1 uses the earlier Mermaid API.
+Version 0.4.1 is on npm, for Mermaid 13. Version 0.1.1 uses the earlier Mermaid API.
 
 ---
 

@@ -102,7 +102,7 @@ const EVIDENCE_TIERS = [
   },
   {
     id: 'npm-published',
-    claim: 'Version 0.4.0 is on npm, for Mermaid 13',
+    claim: 'Version 0.4.1 is on npm, for Mermaid 13',
     evidence:
       'publish-npm.yml installs the packed package in an empty project and draws with it before it publishes. The older 0.1.1 installs next to Mermaid 13 without a warning, and every diagram then fails with "plugin.parse is not a function" (reproduced on December 23, 2026)',
     tier: 'supported',
