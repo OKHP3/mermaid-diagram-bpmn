@@ -190,7 +190,7 @@ describe('AgentSkills page — PNS Schema accordion', () => {
 
     // The content should not be visible before expanding
     expect(
-      queryByText(/Every skill in BP-SKILL either reads or writes/i)
+      queryByText(/PNS Lifecycle: \d+ States/)
     ).toBeNull();
 
     // Find the toggle via the h2 heading inside it
@@ -200,7 +200,7 @@ describe('AgentSkills page — PNS Schema accordion', () => {
     fireEvent.click(toggle);
 
     expect(
-      queryByText(/Every skill in BP-SKILL either reads or writes/i)
+      queryByText(/PNS Lifecycle: \d+ States/)
     ).not.toBeNull();
   });
 
@@ -219,7 +219,7 @@ describe('AgentSkills page — PNS Schema accordion', () => {
     fireEvent.click(getByText(/Expand PNS schema viewer/i));
 
     expect(
-      queryByText(/Every skill in BP-SKILL either reads or writes/i)
+      queryByText(/PNS Lifecycle: \d+ States/)
     ).not.toBeNull();
   });
 
@@ -232,7 +232,7 @@ describe('AgentSkills page — PNS Schema accordion', () => {
     fireEvent.click(toggle); // collapse
 
     expect(
-      queryByText(/Every skill in BP-SKILL either reads or writes/i)
+      queryByText(/PNS Lifecycle: \d+ States/)
     ).toBeNull();
   });
 });
@@ -411,7 +411,7 @@ describe('AgentSkills page — PNS section rows', () => {
 
   it('clicking a section row reveals the Documents, Standard, and Not Applicable? column headings', () => {
     const { getByRole, getByText } = renderAndOpenPns();
-    fireEvent.click(getByRole('button', { name: /Process Identification/i }));
+    fireEvent.click(getByRole('button', { name: /Process Box/i }));
 
     expect(getByText('Documents')).not.toBeNull();
     expect(getByText('Standard')).not.toBeNull();
@@ -420,7 +420,7 @@ describe('AgentSkills page — PNS section rows', () => {
 
   it('clicking a section row shows that section\'s actual content', () => {
     const { getByRole, getByText } = renderAndOpenPns();
-    const sec = PNS_SECTIONS[0]; // Process Identification
+    const sec = PNS_SECTIONS[0]; // Process Box
     fireEvent.click(getByRole('button', { name: new RegExp(sec.title, 'i') }));
 
     // The documents text is rendered verbatim in a <p> inside the expanded panel.
@@ -441,8 +441,8 @@ describe('AgentSkills page — PNS section rows', () => {
 
   it('opening a second row closes the first — only one row is open at a time', () => {
     const { getByRole, queryByText } = renderAndOpenPns();
-    const first  = PNS_SECTIONS[0]; // Process Identification
-    const second = PNS_SECTIONS[1]; // Scope & Boundaries
+    const first  = PNS_SECTIONS[0]; // Process Box
+    const second = PNS_SECTIONS[1]; // Activity Sequence
 
     fireEvent.click(getByRole('button', { name: new RegExp(first.title,  'i') }));
     expect(queryByText(first.documents)).not.toBeNull();
@@ -548,25 +548,17 @@ describe('AgentSkills page — PNS section rows', () => {
       return s;
     };
 
-    // Section 1 — Process Identification
-    expect(byTitle('Process Identification').standard).toContain('ISO 9001:2015 §4.4.1');
-    expect(byTitle('Process Identification').number).toBe(1);
-
-    // Section 2 — Scope & Boundaries
-    expect(byTitle('Scope & Boundaries').standard).toContain('BABOK v3 Technique §10.41');
-    expect(byTitle('Scope & Boundaries').number).toBe(2);
-
-    // Section 5 — As-Is Activity Sequence (exercises BPM CBOK)
-    expect(byTitle('As-Is Activity Sequence').standard).toContain('BPM CBOK v4.0 KA 2');
-    expect(byTitle('As-Is Activity Sequence').number).toBe(5);
-
-    // Section 8 — Risks, Gaps & Exception Paths (exercises ISO 9001 §10)
-    expect(byTitle('Risks, Gaps & Exception Paths').standard).toContain('ISO 9001:2015 §10');
-    expect(byTitle('Risks, Gaps & Exception Paths').number).toBe(8);
-
-    // Section 13 — Document Control & Approvals (last section, anchors the count)
-    expect(byTitle('Document Control & Approvals').standard).toContain('ISO 9001:2015 §7.5.2');
-    expect(byTitle('Document Control & Approvals').number).toBe(13);
+    const anchors: Array<[number, string, string]> = [
+      [1, 'Process Box', 'ISO 9001:2015 §4.4.1'],
+      [2, 'Activity Sequence', 'IEEE/ISO/IEC 29148:2018'],
+      [6, 'Exception Paths', 'ISO 9001:2015 §10.2'],
+      [9, 'Controls and Compliance', 'COSO'],
+      [12, 'Revision History', 'ISO 9001:2015 §7.5.3'],
+    ];
+    for (const [number, title, standard] of anchors) {
+      expect(byTitle(title).number).toBe(number);
+      expect(byTitle(title).standard).toContain(standard);
+    }
 
     // Count guard — adding or removing a section without updating tests is visible
     expect(PNS_SECTIONS).toHaveLength(13);

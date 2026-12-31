@@ -238,8 +238,8 @@ s1 --> t1</pre>
           <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">registerPlugins</code>{" "}
           once, then call <code>mermaid.run()</code> to render{" "}
           <code className="font-mono text-xs bg-muted px-1.5 py-0.5 rounded">process-map</code> source
-          in elements with the <code>mermaid</code> class. Mermaid may ship its own diagram with this keyword.
-          Before it does, this plugin will move to a keyword of its own.
+          in elements with the <code>mermaid</code> class. Since version 0.4.0 the keyword is
+          <code>process-map</code>, which leaves <code>bpmn-beta</code> free for a diagram that Mermaid may ship itself.
         </p>
         <CodeBlock
           language="typescript"

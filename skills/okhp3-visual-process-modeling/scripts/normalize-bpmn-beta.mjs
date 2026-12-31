@@ -43,7 +43,7 @@ export function normalizeBpmnBeta(bpmnBetaCode) {
     const code = line.replace(/(["'\u201c]).*?["'\u201d]/g, '""').replace(/\s*%%.*$/, '');
     if (code === '}') depth = Math.max(0, depth - 1);
     out.push('  '.repeat(depth) + line);
-    if (code === '{' || /^(pool|lane|group|subprocess)\b.*\{$/.test(code)) depth++;
+    if (code === '{' || /^(pool|lane|group|subprocess|call)\b.*\{$/.test(code)) depth++;
   }
   while (out.at(-1) === '') out.pop();
   const normalized = out.join(eol) + eol;

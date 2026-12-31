@@ -272,7 +272,8 @@ export function generateSop(input) {
   }
   lines.push('');
 
-  const questions = listOf(pns.open_questions);
+  // validate-pns.mjs reads the same two words as an answer.
+  const questions = listOf(pns.open_questions).filter(q => !['true', 'yes'].includes(String(q?.resolved ?? '').trim().toLowerCase()));
   if (questions.length) {
     lines.push(heading(2, '10. Open Questions'), 'Not yet settled. Ask the process owner before relying on a step that one of these touches.', '');
     for (const q of questions) lines.push(`- ${typeof q === 'string' ? q : `${q.id ? `**${q.id}**: ` : ''}${q.question || q.description || ''}`}`);
