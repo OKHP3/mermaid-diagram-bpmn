@@ -2,7 +2,7 @@ schema_version: "1.0"
 style:
   id: okhp3-forge
   display_name: OKH Forge UI System
-  version: "1.0.2"
+  version: "1.0.3"
   status: active
   purpose: >
     A warm-industrial design language for OverKill Hill P³ tools — structured
