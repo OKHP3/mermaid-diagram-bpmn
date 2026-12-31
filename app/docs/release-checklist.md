@@ -38,7 +38,6 @@ Use this checklist before tagging and deploying any release.
 - [ ] Every new element type added since last release has unit tests
 - [ ] DSL Reference page (`DslReference.tsx`) matches `docs/dsl-spec.md`
 - [ ] Support matrix on Home page is accurate (implemented / experimental / planned)
-- [ ] Experimental examples carry visible badge in playground
 
 ---
 
@@ -98,10 +97,9 @@ The npm part needs the new version on npm, so it belongs to step 6 below.
 - [ ] SVG renders correctly with proper BPMN notation
 - [ ] Pan and zoom work
 
-### Test B — Pools and lanes (experimental)
+### Test B — Pools and lanes
 - [ ] Load the pools/lanes example from the example selector
 - [ ] Pool headers and lane labels render
-- [ ] Experimental badge is visible
 
 ### Test C — Error handling
 - [ ] Type invalid syntax into playground
