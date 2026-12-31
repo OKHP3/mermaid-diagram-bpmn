@@ -18,7 +18,7 @@ BP-SKILL packages the full business process documentation lifecycle as 15 core S
 
 **Process Narrative Specification (PNS).** The machine handoff is `pns.yaml`, a single document with top-level fields and sections.
 
-**Variable Layer** — 9 context files that sit in your repository's `context/` directory. They encode organisation-specific vocabulary, role names, process taxonomy, and compliance requirements so that every skill produces output calibrated to your organisation, not generic boilerplate.
+**Variable Layer:** 9 context files that sit in your repository's `context/` directory. They encode organization-specific vocabulary, role names, process taxonomy, and compliance requirements for the skills to use in place of general terms. You fill them in and point your agent to them.
 
 ---
 
@@ -103,16 +103,16 @@ human decision.
 
 Without the variable layer, BP-SKILL produces generic output: role names like "Process Owner" and "Subject Matter Expert", APQC process IDs for cross-industry benchmarking, and notation preferences set to process-map defaults.
 
-With the variable layer populated, every skill personalises its output. `role-dictionary.md` replaces generic role names with your organisation's actual titles. `process-taxonomy.md` maps your internal process names to APQC PCF codes. `compliance-controls-registry.md` links process activities to your GRC control inventory. `business-glossary-and-rulebook.md` enforces your organisation's controlled vocabulary throughout every output document.
+With it, and with your agent told to read it, the output uses your terms. `role-dictionary.md` has your titles for roles. `process-taxonomy.md` has your process names and their APQC PCF codes. `compliance-controls-registry.md` has your controls. `business-glossary-and-rulebook.md` has your approved terms and rules.
 
-The minimum viable configuration is `organization-profile.md` (company name, industry, regulatory environment) and `role-dictionary.md` (role names and RACI defaults). The remaining 7 files add depth but are optional until the skills that specifically consume them are used.
+Start with `organization-profile.md` and `role-dictionary.md`. The other 7 files are optional. No script reads them, so the quality checks don't compare a process record with them.
 
 ---
 
 ## Where to go next
 
-- **Install the skills:** [docs/agent-skills-install.md](./agent-skills-install.md) — platform-specific install commands for all 6 compatible platforms
+- **Install the skills:** [docs/agent-skills-install.md](./agent-skills-install.md): where each agent looks for skills, and how to copy one there
 - **Understand the PNS:** [schema and worked example](./pns-schema.md)
-- **Configure the variable layer:** [docs/variable-layer-guide.md](./variable-layer-guide.md) — recommended completion order and field-level reference for all 9 files
+- **Configure the variable layer:** [docs/variable-layer-guide.md](./variable-layer-guide.md): the order to fill them in, and the required fields of all 9 files
 - **Browse the skills:** [okhp3.github.io/mermaid-diagram-bpmn/skills](https://okhp3.github.io/mermaid-diagram-bpmn/skills) — interactive browser with downloads
 - **Agent Skills standard:** [agentskills.io](https://agentskills.io) — the open format used for BP-SKILL packages
