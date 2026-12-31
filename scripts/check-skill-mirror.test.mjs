@@ -125,3 +125,22 @@ test('the command exits 1 on drift only with --strict, and 2 without --mirror', 
   const json = spawnSync(process.execPath, [SCRIPT, ...base, '--json'], { encoding: 'utf8' });
   assert.equal(JSON.parse(json.stdout).results.length, 4);
 });
+
+test('--owned leaves out packages another repository owns, and nothing else', (t) => {
+  const { skills, mirror } = fixture(t);
+  const args = [SCRIPT, '--mirror', mirror, '--family', 'family', '--skills', skills, '--owned', '--strict', '--json'];
+  const names = () => {
+    const result = spawnSync(process.execPath, args, { encoding: 'utf8' });
+    return { status: result.status, names: JSON.parse(result.stdout).results.map((row) => row.name) };
+  };
+  const withOrigin = (name, origin) =>
+    write(skills, { [name + '/SKILL.md']: '---\nname: ' + name + '\nmetadata:\n  origin: ' + origin + '\n---\nBody\n' });
+
+  // No origin field: still compared.
+  assert.deepEqual(names(), { status: 1, names: ['drift', 'local', 'meta', 'same'] });
+  withOrigin('drift', 'okhp3/skillz');
+  withOrigin('meta', 'okhp3/skillz');
+  assert.deepEqual(names(), { status: 0, names: ['local', 'same'] });
+  withOrigin('same', '"OKHP3/mermaid-diagram-bpmn"');
+  assert.deepEqual(names(), { status: 1, names: ['local', 'same'] });
+});
