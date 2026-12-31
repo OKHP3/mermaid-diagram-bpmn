@@ -1,0 +1,29 @@
+name: How do I draw this?
+description: A question about writing a process, its levels, or what to show to whom
+labels: [question]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        You don't need to know BPMN to ask. Issues are public, so change real names, customers and amounts first.
+  - type: textarea
+    id: process
+    attributes:
+      label: What happens in the process
+      description: Plain sentences are fine. Say who does each step, and what can go differently.
+      placeholder: An order comes in. A clerk checks the credit. If it's refused, sales calls the customer.
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: What you want to show, and to whom
+      placeholder: Managers should see four boxes. Clerks should be able to open the credit check.
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What you have so far
+      description: The diagram text, if you started one
+      render: text

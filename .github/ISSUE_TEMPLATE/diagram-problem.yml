@@ -1,0 +1,42 @@
+name: My process doesn't draw right
+description: A diagram that gives an error, draws wrong or looks wrong
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Change real names, customers and amounts before you paste a process from work.
+  - type: textarea
+    id: diagram
+    attributes:
+      label: The diagram text
+      description: The shortest text that still shows the problem helps the most.
+      render: text
+      placeholder: |
+        process-map
+        start s1 "Order received"
+        task t1 "Check the credit"
+        end e1 "Done"
+        s1 --> t1 --> e1
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected, and what you got
+      description: Paste the error message if there is one. You can drop a picture here.
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where you drew it
+      description: The playground, your own page, or a tool such as an editor or a wiki
+      placeholder: Playground, in Firefox
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions, if you install it yourself
+      placeholder: "@okhp3/mermaid-diagram-bpmn 0.4.0 with mermaid 13.0.0"
