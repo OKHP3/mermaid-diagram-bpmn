@@ -79,7 +79,7 @@ Run `pnpm run check:roadmap-evidence` to confirm that
   the install commands name can be downloaded, with the right kind of content. `UNVERIFIED` is not a pass: run it again
 
 The new version itself is not on npm yet, so it belongs to step 6 below. Name it on the site and in the guides only
-after that: CI fails when an install command, package link or CDN address needs a version npm does not have. `lib/bpmn-plugin/README.md` is the exception,
+after that: CI fails when an install command, package link, CDN address or "0.X.Y is on npm" names a version npm does not have. `lib/bpmn-plugin/README.md` is the exception,
 because it ships inside the package.
 
 ---

@@ -6,7 +6,8 @@ import { dirname, join } from "node:path";
 import test from "node:test";
 import {
   PACKAGE_NAME, SITE_BASE, checkDownloads, contentProblem, exitCode, deadRepositoryLinks,
-  inspectBuild, linkedFiles, listDownloads, namedPackages, siteFiles, sourceVersion, writtenLinks,
+  inspectBuild, linkedFiles, listDownloads, namedPackages, siteFiles, sourceVersion,
+  versionsSaidToBeOnNpm, writtenLinks,
 } from "./check-public-downloads.mjs";
 
 const answer = (body, type = "text/plain", status = 200) => new Response(body, { status, headers: { "content-type": type } });
@@ -19,7 +20,7 @@ test("lists what the download buttons and install commands use", () => {
   assert.equal(files.filter((file) => file.includes("/references/")).length, 4);
   assert.equal(files.filter((file) => file.startsWith("context/")).length, 9);
   assert.equal(new Set(files).size, files.length);
-  const links = linkedFiles().map(({ url }) => url);
+  const links = linkedFiles();
   assert.ok(links.some((url) => url.endsWith("/docs/guide/agent-tasks.json")));
   assert.ok(links.some((url) => url.startsWith(`https://cdn.jsdelivr.net/npm/${PACKAGE_NAME}@`)));
   assert.ok(links.every((url) => URL.canParse(url) && !/[${}]/.test(url)));
@@ -38,13 +39,19 @@ test("finds the packages in install commands", () => {
   assert.deepEqual(found("npm install mermaid@13 @okhp3/mermaid-diagram-bpmn"), ["mermaid 13", `${PACKAGE_NAME} latest`]);
   assert.deepEqual(found('const A = "0.1.1";\nconst ALL = `@okhp3/mermaid-diagram-bpmn@${A} mermaid@12.4.1`;\n`npm install ${ALL}`')
     .slice(-2), [`${PACKAGE_NAME} 0.1.1`, "mermaid 12.4.1"]);
-  assert.deepEqual(found("Use mermaid@13.0.0. Or @mermaid-js/language-server"), ["mermaid 13.0.0", "@mermaid-js/language-server latest"]);
+  assert.deepEqual(found("<code>mermaid@13.0.0</code>. Or @mermaid-js/language-server"), ["mermaid 13.0.0", "@mermaid-js/language-server latest"]);
   assert.deepEqual(found("https://x.test/mermaid-js/mermaid okhp3-mermaid-diagram-bpmn-0.4.0.tgz"), []);
   assert.deepEqual(found(`https://www.npmjs.com/package/${PACKAGE_NAME}/v/0.4.0) https://unpkg.com/${PACKAGE_NAME}@0.3.0/dist/x.js`),
     [`${PACKAGE_NAME} 0.4.0`, `${PACKAGE_NAME} 0.3.0`]);
-  for (const version of ["^0.9.0", "~0.9.0", "v0.9.0", "next", "${SOMEWHERE_ELSE}"]) {
+  for (const version of ["^0.9.0", "~0.9.0", "v0.9.0", "next", ">=0.9", "<version>", "${SOMEWHERE_ELSE}"]) {
     assert.throws(() => namedPackages(`npm install ${PACKAGE_NAME}@${version}`), /which version/, version);
   }
+});
+
+test("reads claims that a version is on npm", () => {
+  const versions = (text) => versionsSaidToBeOnNpm(text).map(({ version }) => version);
+  assert.deepEqual(versions("Version 0.2.0 is on\nnpm. From npm: 9.9.9. Get v0.3.0 from npm."), ["0.2.0", "0.3.0"]);
+  assert.deepEqual(versions("0.5.0 is not on npm. Wait until 0.5.0, once it is on npm. 1.0.0 and 0.4.0 are on npm"), ["0.4.0"]);
 });
 
 test("the version to be released is checked only as a release", () => {

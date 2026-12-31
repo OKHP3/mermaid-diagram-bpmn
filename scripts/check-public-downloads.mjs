@@ -7,7 +7,8 @@
  *
  *   site    files served by GitHub Pages
  *   github  raw files that install commands, llms.txt and the guides link to
- *   npm     the package versions and CDN files in install commands and package links
+ *   npm     the package versions and CDN files in install commands and package links, and
+ *           every plugin version that a page says is on npm
  *   release the version in lib/bpmn-plugin/package.json: package, archive, "latest" and CDN file
  *
  * Usage (from the repository root):
@@ -99,18 +100,27 @@ export function writtenLinks(text) {
  * Without a version npm installs "latest". Any version that cannot be looked up is an error.
  */
 export function namedPackages(text) {
-  const names = /(@okhp3\/mermaid-diagram-bpmn|(?<![\w/.@-])(?:@mermaid-js\/[\w-]+|mermaid))(?:(?:@|\/v\/)(\$\{[^}]*\}|[^\s"'`<>()[\]|,;*/]+))?/g;
+  const names = /(@okhp3\/mermaid-diagram-bpmn|(?<![\w/.@-])(?:@mermaid-js\/[\w-]+|mermaid))(?:(?:@|\/v\/)(\$\{[^}]*\}|[^\s"'`()[\]|,;*/]*))?/g;
   return [...fillConstants(text).matchAll(names)].map(([whole, name, written = "latest"]) => {
-    const version = written.replace(/[.:!?]+$/, "");
+    const version = written.replace(/<.*|[.:!?]+$/g, "");
     if (!/^(latest|\d+(\.\d+)*(-[\w.-]+)?)$/.test(version)) throw new Error(`Cannot tell which version this installs: ${whole}`);
     return { name, version };
   });
 }
 
-/** Every result of `find` in the public pages, with the page it is on. */
-function fromPages(find) {
-  const pages = ["README.md", PACKAGE_README, "docs/agent-skills-install.md", "app/public/llms.txt",
-    "app/public/browser-cdn-example.html", "app/src/pages/PluginInstallation.tsx", ...walk("docs/guide")];
+/** The versions of the plugin that text says are on npm, such as "0.4.0 is on npm", but not "0.5.0 is not on npm". */
+export function versionsSaidToBeOnNpm(text) {
+  const claim = /(?<![\w.@-])v?(\d+\.\d+\.\d+)(?![\w-])((?:(?!\d+\.\d+\.\d+)[\s\S]){0,40}?)\b(?:on|from) npm\b/g;
+  return [...text.matchAll(claim)]
+    .filter(([, , between]) => !/\b(not|until|before|once|after|when)\b/i.test(between))
+    .map(([, version]) => ({ name: PACKAGE_NAME, version }));
+}
+
+const LINKED_PAGES = ["README.md", PACKAGE_README, "docs/agent-skills-install.md", "app/public/llms.txt",
+  "app/public/browser-cdn-example.html", "app/src/pages/PluginInstallation.tsx", ...walk("docs/guide")];
+
+/** Every result of `find` in the pages, with the page it is on. */
+function fromPages(find, pages = LINKED_PAGES) {
   return pages.flatMap((page) => {
     try {
       return find(read(page)).map((found) => ({ ...found, page }));
@@ -120,16 +130,22 @@ function fromPages(find) {
   });
 }
 
+function pagesWithClaims() {
+  return [...readdirSync(ROOT).filter((file) => file.endsWith(".md")), PACKAGE_README, "scripts/generate-manifest.mjs",
+    ...["docs", "app/docs", "app/src"].flatMap((folder) => walk(folder, /\.(md|tsx?)$/))]
+    .filter((file) => !/__tests__|archive/.test(file));
+}
+
 export const sourceVersion = () => JSON.parse(read("lib/bpmn-plugin/package.json")).version;
 
-/** The raw GitHub files and CDN files that pages and install commands link to. */
+const pageLinks = () => fromPages((text) => writtenLinks(text).map((url) => ({ url })))
+  .filter(({ url, page }) => page !== PACKAGE_README || !url.startsWith(`${CDN}/${PACKAGE_NAME}@${sourceVersion()}`));
+
 export function linkedFiles() {
-  const next = `${CDN}/${PACKAGE_NAME}@${sourceVersion()}`;
-  return [
-    ...skillFiles().map((file) => ({ url: `${GITHUB_RAW_BASE}/${file}`, page: "app/src/data/skills-registry.ts" })),
-    ...fromPages((text) => writtenLinks(text).map((url) => ({ url })))
-      .filter(({ url, page }) => page !== PACKAGE_README || !url.startsWith(next)),
-  ].map((link) => ({ group: link.url.startsWith(CDN) ? "npm" : "github", ...link }));
+  return [...new Set([
+    ...skillFiles().map((file) => `${GITHUB_RAW_BASE}/${file}`),
+    ...pageLinks().map(({ url }) => url),
+  ])];
 }
 
 /** `version` is what the registry has to answer, or null for a tag or a range. */
@@ -145,7 +161,7 @@ function packageItems() {
     packageItem({ ...release, version: next }),
     packageItem({ ...release, version: "latest" }, next),
     { group: "release", page: release.page, url: `${CDN}/${PACKAGE_NAME}@${next}` },
-    ...fromPages(namedPackages)
+    ...[...fromPages(namedPackages), ...fromPages(versionsSaidToBeOnNpm, pagesWithClaims())]
       .filter(({ name, version, page }) => page !== PACKAGE_README || name !== PACKAGE_NAME || version !== next)
       .map((found) => packageItem({ group: "npm", ...found })),
   ];
@@ -172,7 +188,8 @@ export function deadRepositoryLinks(texts = ["README.md", PACKAGE_README, "docs/
 /** `built` is a record written with --write. Without it the site list has no hashes. */
 export function listDownloads({ only = GROUPS, built } = {}) {
   const site = built ?? siteFiles().map((path) => ({ path }));
-  const links = linkedFiles();
+  const pageOf = Object.fromEntries(pageLinks().toReversed().map(({ url, page }) => [url, page]));
+  const links = linkedFiles().map((url) => ({ group: url.startsWith(CDN) ? "npm" : "github", url, page: pageOf[url] }));
   const items = [
     ...site.map(({ path, sha256 }) => ({ group: "site", url: new URL(path, SITE_BASE).href, sha256 })),
     ...links,

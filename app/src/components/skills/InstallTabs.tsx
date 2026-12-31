@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { Copy, Check } from "lucide-react";
 import { AGENT_TARGETS } from "@/lib/process-handoff";
-import { GITHUB_RAW_BASE } from "@/data/skills-registry";
 import worksheets from "@/data/process-worksheets.json";
 
 interface InstallTabsProps {
   skillId: string;
 }
+
+const GITHUB_RAW = "https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/skills";
 
 const PLATFORMS = [
   { id: "claude", label: "Claude Code", folder: AGENT_TARGETS.claude.directory },
@@ -33,9 +34,9 @@ export function InstallTabs({ skillId }: InstallTabsProps) {
           ? "# Run from your project root for the skill guide and worksheets. Use the Guided intake ZIP for scripts."
           : "# Run from your project root for the skill guide.",
         `mkdir -p ${folder}${references.length ? "/references" : ""}`,
-        `curl -fsSL -o ${folder}/SKILL.md ${GITHUB_RAW_BASE}/${skillId}/SKILL.md`,
+        `curl -fsSL -o ${folder}/SKILL.md ${GITHUB_RAW}/${skillId}/SKILL.md`,
         ...references.map(({ file }) =>
-          `curl -fsSL -o ${folder}/references/${file} ${GITHUB_RAW_BASE}/${skillId}/references/${file}`
+          `curl -fsSL -o ${folder}/references/${file} ${GITHUB_RAW}/${skillId}/references/${file}`
         ),
       ].join("\n");
 

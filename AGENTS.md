@@ -297,7 +297,8 @@ exit code 2; definitive HTTP 404/410 responses remain `UNAVAILABLE` with exit
 code 1. A live probe is separate from these mocked regression tests.
 
 CI also runs `check:public-downloads --only npm`. It fails when an install command, package link
-or CDN address on a public page needs a version that npm does not have. Only
+or CDN address on a public page needs a version that npm does not have, or when any document
+outside `archive/` says such a version "is on npm". Only
 `lib/bpmn-plugin/README.md` may name the next version early, because it ships inside the package.
 
 `check:public-downloads` opens every file the site, the install commands and npm offer
