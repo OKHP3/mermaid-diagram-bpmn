@@ -45,6 +45,7 @@ const ARTIFACTS = ['data', 'store', 'note'];
 const PART = '[\\p{L}\\p{N}_][\\p{L}\\p{M}\\p{N}_\\u200c\\u200d]*';
 const WORD = new RegExp(`${PART}(?:-${PART})*`, 'uy');
 /** `id@{ view: collapsed }` draws a sub-process folded. An id, its `@{ }`, and the rest of the line. */
+const HEADER = /^(process-map|bpmn-beta)(?:\s+(LR|RL|TB|TD|BT))?\s*(?:%%.*)?$/;
 const VIEW = new RegExp(`^(${PART}(?:-${PART})*)(@\\{[^}]*\\}?)(.*)$`, 'su');
 /** An arrow in a label that has no quotes is the next flow, not text. */
 const ARROW = /--+>|==+>|~~+>|\.\.+>|-\.+->|---/;
@@ -479,7 +480,7 @@ export function readBpmnBeta(source) {
     }
     if (!headerSeen) {
       headerSeen = true;
-      const header = body.match(/^(process-map|bpmn-beta)(?:\s+(LR|RL|TB|TD|BT))?\s*(?:%%.*)?$/);
+      const header = body.match(HEADER);
       if (header) {
         if (header[1] === 'bpmn-beta') warn('OLD_KEYWORD', 'Start the diagram with process-map, which draws the same. The word bpmn-beta is proposed for Mermaid\'s own BPMN diagram.');
         if (header[2] && header[2] !== 'LR') warn('DIRECTION_IGNORED', `Only left to right is drawn. ${header[2]} is ignored.`);
@@ -487,7 +488,7 @@ export function readBpmnBeta(source) {
       }
       report('MISSING_HEADER', 'The first line must be process-map.');
       if (/^bpmn\b/i.test(body)) continue;
-    } else if (body === 'process-map' || body === 'bpmn-beta') { warn('REPEATED_LINE', 'The diagram has already started, so this line is ignored. Put a second diagram in a file of its own.'); continue; }
+    } else if (body.match(HEADER)) { warn('REPEATED_LINE', 'The diagram has already started, so this line is ignored. Put a second diagram in a file of its own.'); continue; }
 
     const hashTrace = body.match(/^#\s*pns:(\S+)$/);
     if (hashTrace) {
@@ -496,7 +497,7 @@ export function readBpmnBeta(source) {
       continue;
     }
     const directive = body.match(/^(accTitle|accDescr)\s*:\s*(.*)$/);
-    if (directive) { once(directive[1]); meta[directive[1]] = decode(directive[2]); continue; }
+    if (directive) { once(directive[1]); meta[directive[1]] = decode(directive[2].replace(/(^|\s)%%.*$/, '').trim()); continue; }
     const block = body.match(/^accDescr\s*\{\s*(.*)$/);
     if (block) {
       once('accDescr');

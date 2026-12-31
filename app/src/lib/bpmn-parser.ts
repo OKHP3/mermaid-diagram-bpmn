@@ -867,15 +867,19 @@ export function parseSource(source: string): ParsedSource {
       headerMissing = true;
       report('MISSING_HEADER', 'The first line must be process-map.', span);
       if (/^bpmn\b/i.test(body)) continue;
-    } else if (body === DETECTOR_KEY || body === OLD_KEYWORD) { report('REPEATED_LINE', 'The diagram has already started, so this line is ignored. Put a second diagram in a file of its own.', span, 'warning'); continue; }
+    } else if (HEADER.test(body)) { report('REPEATED_LINE', 'The diagram has already started, so this line is ignored. Put a second diagram in a file of its own.', span, 'warning'); continue; }
 
-    const directive = /^(accTitle|accDescr)\s*:\s*(.*)$/s.exec(body);
+    const directive = /^((accTitle|accDescr)\s*:\s*)(.*?)((?<=\s)%%.*)?$/s.exec(body);
     if (directive) {
-      paint('keyword', { start: span.start, end: span.start + directive[1].length });
-      once(directive[1], span);
-      if (directive[2]) paint('text', { start: span.end - directive[2].length, end: span.end });
-      if (directive[1] === 'accTitle') db.setAccTitle(decode(directive[2]));
-      else db.setAccDescription(decode(directive[2]));
+      const [, prefix, name, value, comment] = directive;
+      const words = value.trimEnd();
+      const start = span.start + prefix.length;
+      paint('keyword', { start: span.start, end: span.start + name.length });
+      once(name, span);
+      if (words) paint('text', { start, end: start + words.length });
+      if (comment) paint('comment', { start: span.end - comment.length, end: span.end });
+      if (name === 'accTitle') db.setAccTitle(decode(words));
+      else db.setAccDescription(decode(words));
       continue;
     }
     const block = /^accDescr\s*\{\s*(.*)$/s.exec(body);

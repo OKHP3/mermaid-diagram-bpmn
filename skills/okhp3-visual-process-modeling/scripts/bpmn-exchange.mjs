@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: f28eaf636a482b1c925eb6b34c99c2c7ef076bdb3f49d4bd798cf5eb6317c2f6
- * code:    50b019a8bc4bad624913a63f6c2c337df8ea997ebc0a88736acdcc787272863c
+ * sources: 4c5c9b239798d4dc22cb0b8b94b6ae452a330657b886612bdbdf76377a285e5b
+ * code:    1eb312de7d7838f7b95b261c68c3a2aac5ffa103c2166b438680448b80503bb5
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -4199,23 +4199,30 @@ function parseSource(source) {
 			headerMissing = true;
 			report("MISSING_HEADER", "The first line must be process-map.", span);
 			if (/^bpmn\b/i.test(body)) continue;
-		} else if (body === "process-map" || body === "bpmn-beta") {
+		} else if (HEADER.test(body)) {
 			report("REPEATED_LINE", "The diagram has already started, so this line is ignored. Put a second diagram in a file of its own.", span, "warning");
 			continue;
 		}
-		const directive = /^(accTitle|accDescr)\s*:\s*(.*)$/s.exec(body);
+		const directive = /^((accTitle|accDescr)\s*:\s*)(.*?)((?<=\s)%%.*)?$/s.exec(body);
 		if (directive) {
+			const [, prefix, name, value, comment] = directive;
+			const words = value.trimEnd();
+			const start = span.start + prefix.length;
 			paint("keyword", {
 				start: span.start,
-				end: span.start + directive[1].length
+				end: span.start + name.length
 			});
-			once(directive[1], span);
-			if (directive[2]) paint("text", {
-				start: span.end - directive[2].length,
+			once(name, span);
+			if (words) paint("text", {
+				start,
+				end: start + words.length
+			});
+			if (comment) paint("comment", {
+				start: span.end - comment.length,
 				end: span.end
 			});
-			if (directive[1] === "accTitle") db.setAccTitle(decode(directive[2]));
-			else db.setAccDescription(decode(directive[2]));
+			if (name === "accTitle") db.setAccTitle(decode(words));
+			else db.setAccDescription(decode(words));
 			continue;
 		}
 		const block = /^accDescr\s*\{\s*(.*)$/s.exec(body);
