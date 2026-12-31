@@ -9,7 +9,7 @@ import { render } from '@testing-library/react';
 import { createMermaid } from 'mermaid';
 import { bpmnPlugin } from '../bpmn-plugin';
 import { BpmnRenderer } from '../bpmn-renderer';
-import { themeOf } from '../bpmn-source-theme';
+import { THEMES, themeOf } from '../bpmn-source-theme';
 
 const PROCESS = `process-map
 pool p1 "Office"
@@ -31,62 +31,57 @@ const PALETTES = {
 } as const;
 const directive = (themeVariables: object) =>
   `%%{init: ${JSON.stringify({ theme: 'base', fontFamily: 'DM Sans, system-ui, sans-serif', themeVariables })}}%%\n${PROCESS}`;
+const neo = (themeVariables: object) => directive(themeVariables).replace('"theme":"base"', '"theme":"neo"');
 const frontMatter = (themeVariables: object) =>
   `---\nconfig:\n  theme: base\n  themeVariables:\n${Object.entries(themeVariables).map(([name, value]) => `    ${name}: "${value}"`).join('\n')}\n---\n${PROCESS}`;
 
 const mermaid = createMermaid();
+type Host = Parameters<typeof bpmnPlugin.render>[2]['theme'];
+let host: Host;
 beforeAll(async () => {
   mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
-  await mermaid.registerPlugins([bpmnPlugin]);
+  // The plugin as it is, with a look at the colors that Mermaid hands to it.
+  await mermaid.registerPlugins([{ ...bpmnPlugin, render: (model, layout, ctx, writer) => { host = ctx.theme; return bpmnPlugin.render(model, layout, ctx, writer); } }]);
 });
 
-const luminance = (hex: string) => [1, 3, 5].map(at => parseInt(hex.slice(at, at + 2), 16) / 255)
-  .map(value => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
-  .reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0);
+const channels = (color: string) => [1, 3, 5].map(at => parseInt(color.slice(at, at + 2), 16));
+const contrast = (one: number[], two: number[]) => {
+  const [light, dark] = [one, two].map(color => color.map(value => value / 255)
+    .map(value => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, value, i) => sum + value * [0.2126, 0.7152, 0.0722][i], 0)).sort((a, b) => b - a);
+  return (light + 0.05) / (dark + 0.05);
+};
 
-const DRAWN = ['bpmn-task', 'bpmn-event', 'bpmn-event-end', 'bpmn-gateway', 'bpmn-gateway-marker', 'bpmn-pool-header', 'bpmn-flow-sequence', 'bpmn-arrow', 'bpmn-chip', 'bpmn-text', 'bpmn-text-outer', 'bpmn-text-muted'];
-/** Pool and lane outlines: Theme Builder leaves them to the host, which mixes one of its own. */
-const OUTLINED_BY_HOST = new Set(['bpmn-pool-header']);
+/** Every color that differs by more than rounding from what the plugin draws with in Mermaid. */
+async function differences(source: string) {
+  await mermaid.render('themed', source);
+  const theme = themeOf(source)!;
+  const rgb = (name: string) => [...host.rgba(name)!].slice(0, 3);
+  // `outlineOf` in the plugin: the theme's outline where it can be seen, else the plugin's own.
+  const outline = (shared: string, own: string) => rgb(contrast(rgb(shared), rgb('background')) >= 3 ? shared : own);
+  const drawn = {
+    ...Object.fromEntries((['background', 'mainBkg', 'nodeTextColor', 'textColor', 'lineColor', 'clusterBkg', 'edgeLabelBackground'] as const).map(name => [name, rgb(name)])),
+    nodeBorder: outline('nodeBorder', 'stepBorder'), clusterBorder: outline('clusterBorder', 'poolBorder'),
+  };
+  return Object.entries(drawn).flatMap(([name, wanted]) => {
+    const color = theme[name as keyof typeof theme]!;
+    return channels(color).some((value, i) => Math.abs(value - wanted[i]) > 1) ? [`${name}: ${color}, in Mermaid rgb(${wanted.map(Math.round)})`] : [];
+  });
+}
 
-describe.each(Object.entries(PALETTES))('the workbench draws %s as Mermaid does', (_name, palette) => {
-  it.each([['directive', directive], ['front matter', frontMatter]])('from %s', async (_form, write) => {
-    const source = write(palette);
-    const { svg } = await mermaid.render('themed', source);
-    const root = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
-    const variables = new Map((root.getAttribute('style') ?? '').split(';').map(entry => entry.split(/:(.*)/s).slice(0, 2).map(part => part.trim()) as [string, string]));
-    /** The host declares a short variable for each color, which falls back from its public name to the value. */
-    const resolved = (value: string | null | undefined): string => {
-      const text = value ?? '';
-      // Text on a shape is the text color or the page color, whichever is clearer. The host writes that as a formula.
-      const pick = /- ([\d.]+)\)\*1e9.* srgb (.*)\)$/.exec(text);
-      if (pick) {
-        const step = luminance(palette.mainBkg) > Number(pick[1]) ? 1 : 0;
-        return `#${[...pick[2].matchAll(/calc\(([\d.]+) \+ (-?[\d.]+)\*r\)/g)]
-          .map(([, from, by]) => Math.round((Number(from) + Number(by) * step) * 255).toString(16).padStart(2, '0')).join('')}`;
-      }
-      const inner = /^var\((--[\w-]+)(?:,(.*))?\)$/.exec(text);
-      return inner ? resolved(variables.get(inner[1]) ?? inner[2]) : text.toLowerCase();
-    };
+describe('the workbench has the colors of Mermaid', () => {
+  it.each(Object.entries(PALETTES))('for the palette %s, in each form that Theme Builder writes', async (_name, palette) => {
+    for (const write of [directive, frontMatter, neo]) expect(await differences(write(palette))).toEqual([]);
+  });
 
-    const css = render(<BpmnRenderer source={source} />).container.querySelector('style')!.textContent!;
-    let compared = 0;
-    for (const cls of DRAWN) {
-      const element = root.querySelector(`.${cls}`);
-      if (!element) continue;
-      const rule = new RegExp(`\\.${cls} \\{([^}]*)\\}`).exec(css)![1];
-      for (const ink of ['fill', 'stroke']) {
-        if (!element.getAttribute(ink) || (ink === 'stroke' && OUTLINED_BY_HOST.has(cls))) continue;
-        expect(new RegExp(`(?:^|;) ?${ink}: ([^;]+)`).exec(rule)?.[1].trim(), `${ink} of ${cls}`).toBe(resolved(element.getAttribute(ink)));
-        compared++;
-      }
-    }
-    expect(compared).toBeGreaterThan(15);
+  it.each(Object.keys(THEMES))('for the theme %s', async theme => {
+    expect(await differences(`%%{init: {"theme": "${theme}"}}%%\n${PROCESS}`)).toEqual([]);
   });
 });
 
 describe('themeOf', () => {
   it('leaves a diagram without colors of its own to the site', () => {
-    for (const source of [PROCESS, `%%{init: {"theme": "forest"}}%%\n${PROCESS}`, `---\ntitle: Color\n---\n${PROCESS}`, directive({ fontSize: '20px' })]) {
+    for (const source of [PROCESS, `%%{init: {"theme": "toString"}}%%\n${PROCESS}`, `---\ntitle: Color\n---\n${PROCESS}`, `%%{init: {"themeVariables": {"fontSize": "20px"}}}%%\n${PROCESS}`]) {
       expect(themeOf(source)).toBeUndefined();
     }
   });
@@ -108,23 +103,36 @@ describe('themeOf', () => {
   });
 
   it('keeps labels readable where only some colors are written', () => {
-    expect(themeOf(directive({ primaryColor: '#102030' }))).toMatchObject({ mainBkg: '#102030', nodeTextColor: '#ffffff', background: '#ffffff' });
-    expect(themeOf(directive({ background: '#111827' }))).toMatchObject({ textColor: '#ffffff', lineColor: '#ffffff', nodeBorder: '#ffffff', nodeTextColor: '#ffffff' });
+    expect(themeOf(directive({ primaryColor: '#102030' }))).toMatchObject({ mainBkg: '#102030', nodeTextColor: '#f4f4f4', background: '#f4f4f4' });
+    expect(themeOf(directive({ background: '#111827' }))).toMatchObject({ textColor: '#ffffff', lineColor: '#ffffff', mainBkg: '#111827' });
     // White text is meant for the shapes. On a white page it would take the pool and its name with it.
     expect(themeOf(directive({ primaryColor: '#1a4f8a', primaryTextColor: '#ffffff' })))
-      .toMatchObject({ nodeTextColor: '#ffffff', textColor: '#0f172a', clusterBorder: '#0f172a' });
-    expect(themeOf(directive({ primaryBorderColor: '#eeeeee', tertiaryBorderColor: '#eeeeee' }))).toMatchObject({ nodeBorder: '#0f172a', clusterBorder: '#0f172a' });
+      .toMatchObject({ nodeTextColor: '#ffffff', textColor: '#0f172a' });
+    expect(themeOf(directive({ primaryBorderColor: '#eeeeee', tertiaryBorderColor: '#eeeeee' }))).toMatchObject({ nodeBorder: '#333333', clusterBorder: '#333333' });
     expect(themeOf(directive({ nodeBorder: '#eeeeee' }))?.nodeBorder).toBe('#eeeeee');
     for (const dark of ['navy', 'rgb(10, 20, 30)', 'rgb(10 20 30 / 0.9)', '#102030ff', '#123', 'hsl(210, 50%, 12%)']) {
-      expect(themeOf(directive({ mainBkg: dark }))?.nodeTextColor, dark).toBe('#ffffff');
+      expect(themeOf(directive({ mainBkg: dark }))?.nodeTextColor, dark).toBe('#f4f4f4');
       expect(themeOf(directive({ background: dark }))?.textColor, dark).toBe('#ffffff');
     }
   });
 
-  it('works colors out from the primary ones for the theme base only, as Mermaid does', () => {
+  it('stays readable with one color on a dark theme, and with a fill that lets the page through', () => {
     const header = (theme: string, variables: object) => `%%{init: ${JSON.stringify({ theme, themeVariables: variables })}}%%\n${PROCESS}`;
-    expect(themeOf(header('dark', { primaryColor: '#ffcc00' }))).toBeUndefined();
-    expect(themeOf(header('neo', { primaryColor: '#ffcc00', mainBkg: '#dbeafe' }))?.mainBkg).toBe('#dbeafe');
+    expect(themeOf(header('dark', { lineColor: '#f8fafc' }))).toMatchObject({ background: '#13141f', lineColor: '#f8fafc' });
+    expect(themeOf(header('dark', { primaryColor: '#ffcc00' }))?.mainBkg).toBe('#23254a');
+    const page = { background: '#111827', primaryTextColor: '#f8fafc' };
+    for (const mainBkg of ['rgba(255, 255, 255, 0.1)', '#ffffff1a', 'rgb(255 255 255 / 10%)']) {
+      expect(themeOf(header('base', { ...page, mainBkg }))?.nodeTextColor, mainBkg).toBe('#f8fafc');
+    }
+    // The text color gave way to the page, so a dark ground behind it does too.
+    expect(themeOf(header('base', { background: '#ffffff', primaryTextColor: '#ffffff', clusterBkg: '#1f2937', edgeLabelBackground: '#1f2937' })))
+      .toMatchObject({ textColor: '#0f172a', clusterBkg: '#ffffff', edgeLabelBackground: '#ffffff' });
+  });
+
+  it('leaves out what is commented out, and reads a map over several lines', () => {
+    expect(themeOf(`---\nconfig:\n  theme: base\n  # themeVariables: {mainBkg: "#ff0000"}\n---\n${PROCESS}`)?.mainBkg).toBe('#fff4dd');
+    expect(themeOf(`---\nconfig: {\n  theme: base,\n  themeVariables: {\n    primaryColor: "#ff0000",\n    lineColor: "#00ff00"\n  }\n}\n---\n${PROCESS}`))
+      .toMatchObject({ mainBkg: '#ff0000', lineColor: '#00ff00' });
   });
 
   it('reads front matter that is written as one map', () => {
@@ -137,12 +145,13 @@ describe('themeOf', () => {
   it('reads a long text with many open directives quickly', () => {
     const started = performance.now();
     themeOf('%%{init: {\n'.repeat(20_000));
+    themeOf(`---\nconfig:\n  themeVariables: {${'a'.repeat(20_000)}}${'\n'.repeat(20_000)}---\n`);
     expect(performance.now() - started).toBeLessThan(500);
   });
 
   it('takes plain colors only, because the value goes into a stylesheet', () => {
     for (const mainBkg of ['red; } * { display: none', 'url(https://example.com/x)', '#fff</style><script>', 'var(--x)', 'rgb(1,2,3);}', 'notacolor', 'inherit', 'rgb(,,,,,,)', 'rgb(300, 0, 0)', 'constructor', 7, null]) {
-      expect(themeOf(directive({ mainBkg })), String(mainBkg)).toBeUndefined();
+      expect(themeOf(directive({ mainBkg }))?.mainBkg, String(mainBkg)).toBe('#fff4dd');
     }
     for (const mainBkg of ['red', '#fc0', '#ffcc0080', 'rgb(255, 204, 0)', 'hsl(48 100% 50% / 0.5)']) {
       expect(themeOf(directive({ mainBkg }))?.mainBkg).toBe(mainBkg);
