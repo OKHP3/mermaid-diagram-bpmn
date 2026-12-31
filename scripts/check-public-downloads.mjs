@@ -73,10 +73,10 @@ const walk = (folder, type = /\.(md|json)$/) => readdirSync(join(ROOT, folder), 
   .filter((entry) => entry.isFile() && type.test(entry.name))
   .map((entry) => relative(ROOT, join(entry.parentPath, entry.name)));
 
-/** Text with `${CONSTANT}`, or `{CONSTANT}` in JSX, filled in from the same file. */
+/** Text with `${CONSTANT}`, or `{CONSTANT}` in JSX, filled in from the same file or the plugin source. */
 function fillConstants(text) {
   const constants = Object.fromEntries(
-    [...text.matchAll(/const (\w+) = (["'`])(.*?)\2;/g)].map(([, name, , value]) => [name, value]),
+    [...`${read("app/src/lib/bpmn-plugin.ts")}\n${text}`.matchAll(/const (\w+) = (["'`])(.*?)\2;/g)].map(([, name, , value]) => [name, value]),
   );
   // A constant can use another one.
   for (let depth = 0; depth < 3; depth += 1) {
@@ -85,7 +85,7 @@ function fillConstants(text) {
   return text;
 }
 
-/** Download addresses written out in text. Fails when a constant is not in the same file, so no address drops out unseen. */
+/** Download addresses written out in text. Fails on a constant it does not know, so no address drops out unseen. */
 export function writtenLinks(text) {
   const links = [...fillConstants(text).matchAll(/https:\/\/(?:raw\.githubusercontent\.com|cdn\.jsdelivr\.net)\/(?:\$\{[^}]*\}|[^\s"'`<>()\\])+/g)]
     .map(([url]) => url);
