@@ -412,6 +412,7 @@ description: >-
   Build, audit, and improve OpenAI Custom GPTs with production-grade methodology.
   Use this skill when the user asks to create, configure, test, or package a Custom GPT.
 license: MIT
+allowed-tools: Read Grep
 ---
 
 # Preserve this body
@@ -429,6 +430,7 @@ The body must remain intact after normalization.
     originalDescription,
     'normalization must preserve the joined folded description',
   );
+  assert.equal(parseSkillFrontmatter(normalized)?.fields['allowed-tools'], 'Read Grep', 'the limit on tools must stay');
   assert.match(
     normalized,
     /# Preserve this body\n\nThe body must remain intact after normalization\./,
@@ -532,4 +534,21 @@ Metadata and body must both remain intact.
     /# Metadata body\n\nMetadata and body must both remain intact\./,
     'normalization must preserve the skill body',
   );
+});
+
+test('run-eval-suite fails when a category could not be run', () => {
+  const run = manifest => {
+    const root = mkdtempSync(join(tmpdir(), 'evals-'));
+    mkdirSync(join(root, 'broken'));
+    if (manifest !== undefined) writeFileSync(join(root, 'broken', 'manifest.json'), manifest);
+    return spawnSync(process.execPath, [resolve(__dirname, 'run-eval-suite.mjs')], {
+      encoding: 'utf8',
+      env: { ...process.env, EVALS_DIR_OVERRIDE: root },
+    });
+  };
+  for (const manifest of [undefined, '{ not json', '{ "fixtures": [] }']) {
+    const { status, stdout } = run(manifest);
+    assert.equal(status, 1, stdout);
+    assert.match(stdout, /broken.*not run/);
+  }
 });

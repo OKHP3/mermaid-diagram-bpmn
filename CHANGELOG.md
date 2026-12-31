@@ -14,8 +14,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 ## [0.4.1] - 2026-12-31
 
 Needs Mermaid 13, like 0.4.0. The package has one change: outlines are drawn stronger where a theme keeps them faint.
-Diagrams read the same and keep their layout. The other entries are about the process skills and this repository. Those
-are not in the npm package.
+Diagrams read the same and keep their layout. The other entries are about the process skills, the site and this
+repository. Those are not in the npm package.
 
 ### Fixed
 
@@ -29,11 +29,14 @@ are not in the npm package.
   `tertiaryBorderColor` they come from in themes such as `base`. The new `poolBorder` and `stepBorder` change process
   maps alone.
 - **The inner ring of an intermediate event is easy to see on its fill.** Where the border is faint there, also one you
-  set, the ring takes the color of the text in the box, as the icons do. Without the ring the event would read as a
-  start.
+  set, the ring takes the color of the text in the box, or black or white where that is faint too. Without the ring the
+  event would read as a start.
 
 ### Fixed in the process skills
 
+- **Skill scripts:** the diagram normalizer indents `call` blocks, and the SOP and story page leave out open questions
+  that are marked as resolved.
+- **The context templates name the current skills**, and `docs/variable-layer-guide.md` describes what they really do.
 - **The repair script leaves front matter and `%%{init}%%` blocks alone.** A line there such as `Wait... for review` was
   rewritten as a flow. It now changes only lines that it reports as a problem, which also covers `accDescr { }`.
 - **The report on a `.bpmn` file names every process name that is lost.** It stayed silent when another pool or call had
@@ -49,11 +52,31 @@ are not in the npm package.
   script gives no strategy to an actor type it doesn't know, and warns when nobody is consulted. The reference pages and
   READMEs now describe what the scripts write.
 
+### Changed on the site
+
+- **Links on the site land where they point.** A link to a section, such as the variables on the Skills page, opened the
+  page at the top, and a link to a new page could open it halfway down. Both now open at the right place, below the header.
+  Back and Forward still return to where you were. The links on the not-found and comparison pages also work on the
+  published site, where they had left the project's folder.
+- **The playground says when a link can't be opened.** A cut-off shared link or an unknown example name opened the default
+  diagram without a word. Share reports a failed copy, and the canvas no longer takes browser shortcuts such as Ctrl+0.
+- **A time or a web address in a transcript is no longer read as a speaker.** "10:30" and "https://" at the start of a line
+  made one. Sessions saved earlier still open.
+- **The employee offboarding example shows IT waiting for the leaver to be confirmed**, and its two pools exchange
+  messages that match the text.
+- **The Skills page describes the real files.** Its list of process record sections, and the fields it named for the nine
+  context templates, matched neither the skills nor the downloads. A test now compares the page with the templates. The
+  three walkthroughs score against the real sections and rules, and use only real lifecycle states.
+- **The site no longer loads Google Analytics.** The privacy page says that it uses no cookies and no tracking, and now that
+  is true of every page.
+
 ### Added to this repository
 
 - **A check that opens every public download.** After each deployment it fetches the skills, templates, worksheets and
   plugin files from the site and compares them with the build. After each npm publication it fetches the package and the
   CDN files. A download that is missing from the build stops the deployment.
+- **Three repository checks report honestly.** An evaluation category that can't be read now fails instead of passing, a
+  finished version list no longer fails, and the skill header formatter keeps `allowed-tools`.
 
 ---
 

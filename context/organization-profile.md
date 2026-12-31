@@ -3,7 +3,7 @@ document_type: organization-profile
 schema_version: "0.2.0"
 owner: ""
 last_reviewed: ""
-applies_to: "okhp3-process-discovery, okhp3-process-narrative, okhp3-bpmn-for-mermaid"
+applies_to: "okhp3-process-intake-and-scope, okhp3-process-narrative-authoring, okhp3-visual-process-modeling"
 applicability: []
 ---
 
@@ -33,8 +33,8 @@ Provides the organizational context that skills use to tailor PIR intake questio
 ### Usage Contract
 
 Skills read this file at session initialization. Values are substituted into:
-- PIR `process_owner_role_id` defaults
-- PNS document headers and `process_owner_role_id` field hints
+- The default for `process_owner` in the PIR
+- PNS document headers and the `process_owner` field
 - BPMN diagram `accTitle` pool labels when actor names are not explicit
 
 Skills must not hallucinate org-specific details if this file is absent. Proceed with generic defaults and note the absence.
@@ -53,7 +53,7 @@ document_type: organization-profile
 schema_version: "0.2.0"
 last_reviewed: "2026-05-25"
 owner: "Operations Excellence Team"
-applies_to: "okhp3-process-discovery, okhp3-process-narrative, okhp3-bpmn-for-mermaid"
+applies_to: "okhp3-process-intake-and-scope, okhp3-process-narrative-authoring, okhp3-visual-process-modeling"
 
 org_name: "Meridian Supply Co."
 org_short_name: "Meridian"

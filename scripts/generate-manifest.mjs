@@ -55,7 +55,7 @@ const EVIDENCE_TIERS = [
     id: 'playground-renders',
     claim: 'The playground draws every documented element',
     evidence:
-      '2,067 unit and integration tests in 82 files passed on Linux on December 31, 2026',
+      '2,097 unit and integration tests in 85 files passed on Linux on December 31, 2026',
     tier: 'confirmed',
   },
   {
