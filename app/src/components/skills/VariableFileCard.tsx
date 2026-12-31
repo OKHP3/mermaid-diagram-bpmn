@@ -24,7 +24,7 @@ export function VariableFileCard({ file }: VariableFileCardProps) {
         <span
           className="forge-status-pill shrink-0 text-[9px] border-primary/30 text-primary bg-primary/8"
         >
-          Used by {file.usedBy.length}
+          {file.usedBy.length === 1 ? "For 1 skill" : `For ${file.usedBy.length} skills`}
         </span>
       </div>
 

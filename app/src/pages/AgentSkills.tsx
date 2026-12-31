@@ -234,7 +234,7 @@ export default function AgentSkills() {
             A coherent methodology, not a collection of prompts.
           </h2>
           <p className="text-sm text-muted-foreground mb-6 max-w-2xl leading-relaxed">
-            All 15 skills connect through a single handoff artifact — PNS.md. Each skill either
+            All 15 skills connect through a single handoff artifact, pns.yaml. Each skill either
             reads or advances its lifecycle status, from <code className="font-mono text-xs bg-muted px-1 rounded">draft-intake</code> to <code className="font-mono text-xs bg-muted px-1 rounded">published</code>.
             Click any skill to view its full specification.
           </p>
@@ -384,11 +384,9 @@ export default function AgentSkills() {
             9 Configuration Files That Tailor the Suite
           </h2>
           <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl mb-8">
-            The 15 skills operate on shared process knowledge, but every organisation has different
-            terminology, roles, systems, regulations, and taxonomies. The Variable Layer is a set of 9
-            context files that live alongside the skills and tell them how to interpret your world. They
-            are not SKILL.md files — they are structured Markdown documents with YAML frontmatter that
-            skills read to adapt their behaviour.
+            Every organization has its own terms, roles, systems and regulations. The Variable Layer is a
+            set of 9 context files for writing yours down once. They are Markdown templates, not skills.
+            Fill in the ones you need and give them to your agent together with your request.
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
@@ -441,16 +439,16 @@ export default function AgentSkills() {
           {pnsExpanded && (
             <div className="mt-8">
               <p className="text-sm text-muted-foreground leading-relaxed max-w-3xl mb-8">
-                Every skill in BP-SKILL either reads or writes a single central document: PNS.md. It
-                is not a template — it is a schema-enforced structured document aligned to ISO 9001
-                §4.4.1, BABOK Core Concept Model, and IEEE/ISO/IEC 29148. It is what makes BP-SKILL
-                a pipeline rather than a pile of disconnected prompts.
+                The skills hand work on through one document, pns.yaml. It is a single YAML file with 13
+                required sections, and a script checks it. The sections are organized around ISO 9001
+                §4.4.1, the BABOK Core Concept Model and IEEE/ISO/IEC 29148. A Markdown version, PNS.md,
+                can go with it for people to read.
               </p>
 
               {/* Lifecycle tracker */}
               <div className="mb-10">
                 <h3 className="text-sm font-semibold text-foreground mb-4">
-                  PNS.md Lifecycle — {PNS_LIFECYCLE.length} States
+                  PNS Lifecycle: {PNS_LIFECYCLE.length} States
                 </h3>
                 <div className="forge-card overflow-x-auto">
                   <PnsLifecycleTracker />
@@ -477,6 +475,7 @@ export default function AgentSkills() {
                             {String(sec.number).padStart(2, "0")}
                           </span>
                           <span className="text-sm font-medium text-foreground">{sec.title}</span>
+                          <code className="hidden sm:inline text-[10px] text-muted-foreground">{sec.key}</code>
                         </div>
                         {pnsSectionOpen === sec.number ? (
                           <ChevronUp size={14} className="text-muted-foreground shrink-0" />
@@ -513,7 +512,7 @@ export default function AgentSkills() {
               {/* Frontmatter schema */}
               <div className="mb-8">
                 <h3 className="text-sm font-semibold text-foreground mb-4">
-                  PNS.md YAML Frontmatter Schema
+                  Top-Level Fields of pns.yaml
                 </h3>
                 <SkillFrontmatterPreview content={PNS_FRONTMATTER_SCHEMA} collapsedLines={30} />
               </div>
@@ -522,7 +521,7 @@ export default function AgentSkills() {
               <DownloadButton
                 url={`${import.meta.env.BASE_URL}pns-template.yaml`}
                 filename="pns-template.yaml"
-                label="Download PNS.md Template"
+                label="Download pns.yaml Template"
                 variant="primary"
               />
             </div>

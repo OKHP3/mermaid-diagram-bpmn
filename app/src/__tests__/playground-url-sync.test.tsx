@@ -83,6 +83,29 @@ describe("Playground — debounced address-bar sharing", () => {
     });
   });
 
+  it.each([
+    ["a source that was cut off", "?src=AQAAAP", /cut off/],
+    ["an example that is not here", "?example=99-gone", /not here/],
+  ])("says so when the link holds %s, until the author does something", async (_, search, message) => {
+    window.history.replaceState(null, "", `/playground${search}`);
+    render(<Playground />);
+    expect((await screen.findByTestId("text-link-problem")).textContent).toMatch(message);
+    changeSource(SOURCE_A);
+    expect(screen.queryByTestId("text-link-problem")).toBeNull();
+  });
+
+  it("names the page after the title when there is no accessible title", () => {
+    render(<Playground />);
+    changeSource(`---\ntitle: Shipping\n---\n${SOURCE_A}`);
+    expect(screen.getByTestId("heading-playground").textContent).toBe("Shipping");
+  });
+
+  it("says nothing about a link that works", async () => {
+    render(<Playground />);
+    await act(async () => { await new Promise((done) => setTimeout(done, 20)); });
+    expect(screen.queryByTestId("text-link-problem")).toBeNull();
+  });
+
   it("writes only the latest source when typing continues within the debounce", async () => {
     vi.useFakeTimers();
     const replaceState = vi.spyOn(window.history, "replaceState");

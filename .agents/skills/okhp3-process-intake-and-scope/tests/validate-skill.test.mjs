@@ -66,7 +66,7 @@ const REQUIRED_FILES = [
 ];
 
 for (const f of REQUIRED_FILES) {
-  test(`file exists: ${f}`, () => assert.ok(exists(f), `${f} must exist`));
+  test('file exists: ' + f, () => assert.ok(exists(f), f + ' must exist'));
 }
 
 test('scripts have no React/DOM imports', () => {
@@ -74,7 +74,7 @@ test('scripts have no React/DOM imports', () => {
   for (const f of ['scripts/generate-pir.mjs']) {
     if (!exists(f)) continue;
     const src = read(f);
-    for (const fb of FORBIDDEN) assert.ok(!src.includes(fb), `${f} must not use "${fb}"`);
+    for (const fb of FORBIDDEN) assert.ok(!src.includes(fb), f + ' must not use "' + fb + '"');
   }
 });
 

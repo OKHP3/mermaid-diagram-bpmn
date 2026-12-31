@@ -8,7 +8,7 @@ Checked against `main` at `ff02eeb` and the live project page.
 
 - All five items left open on September 20 are closed, except the part of accessibility that needs a person with a screen reader.
 - The top nine steps of the August roadmap are done, with one exception: there is still no usage number.
-- The live site contradicts its own privacy page. [Pull request 234](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/234) fixes that.
+- The live site contradicted its own privacy page. [Pull request 234](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/234), merged on December 31, fixes that.
 
 ## The five items open on September 20
 
@@ -73,10 +73,9 @@ is removed.
 
 The August audit said the app had no analytics. It did: the page shell has loaded Google Analytics since June 26. On
 December 31 the live privacy page, which says "No cookies", loaded the tag, sent two requests to Google and had two
-`_ga` cookies readable. Pull request 234 removes the tag and corrects the page.
+`_ga` cookies readable. Pull request 234, merged later that day, removes the tag and corrects the page.
 
 ## Still open
 
-1. Merge pull request 234.
-2. Hold one screen reader session.
-3. Decide whether a usage number is wanted at all. npm's public download count would need no code on the site.
+1. Hold one screen reader session.
+2. Decide whether a usage number is wanted at all. npm's public download count would need no code on the site.

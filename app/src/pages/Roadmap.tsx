@@ -75,8 +75,8 @@ const VERSION_LADDER: VersionStep[] = [
     title: "Validation tooling",
     status: "planned",
     deliverables: [
-      "skill:validate CLI — conformance checks for SKILL.md frontmatter and required sections",
-      "validate-pns.mjs — schema-enforced PNS completeness checker",
+      "skill:validate CLI — conformance checks for SKILL.md frontmatter and required sections (done)",
+      "validate-pns.mjs — schema-enforced PNS completeness checker (done)",
       "Eval suite with pass/fail fixtures for all 15 skills (pnpm eval:run)",
       "Completeness scoring scripts for all 15 skill output types",
     ],

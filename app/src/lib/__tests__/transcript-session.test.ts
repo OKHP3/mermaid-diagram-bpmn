@@ -93,6 +93,34 @@ describe("source boundaries and trigger behavior", () => {
   ])("rejects invalid source %s (%s)", (text, name) =>
     expect(() => transcriptSegments(text, name)).toThrow(),
   );
+  it.each([
+    "Meet at 10:30 tomorrow",
+    "See https://example.com/minutes for the list",
+  ])("keeps the whole line when a colon names no speaker: %s", (line) => {
+    expect(transcriptSegments(line, "notes.md")).toMatchObject([
+      { speaker: "", text: line },
+    ]);
+    expect(transcriptSegments(`Alex: ${line}`, "notes.md")).toMatchObject([
+      { speaker: "Alex", text: line },
+    ]);
+  });
+  it("opens a session saved when such a colon still named a speaker", async () => {
+    const session = await addTranscript(
+      emptySession(),
+      "Meet at 10:30 tomorrow",
+      "notes.md",
+      "unknown",
+    );
+    Object.assign(session.revisions[0].segments[0], {
+      speaker: "Meet at 10",
+      text: "30 tomorrow",
+    });
+    const saved = serializeSession(session);
+    expect(await readSession(saved)).toEqual(session);
+    await expect(
+      readSession(saved.replace("30 tomorrow\"", "31 tomorrow\"")),
+    ).rejects.toThrow("passage references");
+  });
   it("keeps markup inert as source text", () => {
     expect(
       transcriptSegments("Alex: <script>attack()</script>", "source.md")[0]

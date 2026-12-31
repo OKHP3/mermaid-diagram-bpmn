@@ -117,6 +117,7 @@ export default function Playground({ processSession }: { processSession?: { sour
   const [activeLintWarningLine, setActiveLintWarningLine] = useState<number | null>(null);
 
   const { errors, warnings, labels, pages, levels } = useMemo(() => diagnose(source), [source]);
+  const heading = useMemo(() => source.match(/^accTitle:\s*(.+)$/m)?.[1] || parseSource(source).db.getDiagramTitle() || "Your process diagram", [source]);
   const hasErrors = errors.length > 0;
   // The last source without errors stays on the canvas while the author is typing.
   const [drawn, setDrawn] = useState<string | null>(null);
@@ -131,6 +132,15 @@ export default function Playground({ processSession }: { processSession?: { sour
   const [views, setViews] = useState(linked.views);
   // The address of a link that was clicked and has no page here.
   const [linkNote, setLinkNote] = useState<string | null>(null);
+  // Why the address did not open the diagram that it promises.
+  const [linkProblem, setLinkProblem] = useState<string | null>(() => {
+    if (processSession) return null;
+    const params = new URLSearchParams(window.location.search);
+    const example = params.get("example");
+    return !params.get("src") && example && !BPMN_EXAMPLES.some(({ id }) => id === example)
+      ? "This link names an example that is not here. A different example is shown instead."
+      : null;
+  });
   const page = pages.find(({ id }) => id === pageId);
   const deepest = page ? page.levels : levels;
   const focus = page?.id;
@@ -155,8 +165,8 @@ export default function Playground({ processSession }: { processSession?: { sour
   const [textState, setTextState] = useState<"idle" | "copied" | "error">("idle");
   const textTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Share state: 'idle' | 'copied' | 'toolong'
-  const [shareState, setShareState] = useState<"idle" | "copied" | "toolong">("idle");
+  // Share state: 'idle' | 'copied' | 'toolong' | 'error'
+  const [shareState, setShareState] = useState<"idle" | "copied" | "toolong" | "error">("idle");
   const shareTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sourceUrlSyncTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sourceUrlSyncVersionRef = useRef(0);
@@ -211,7 +221,13 @@ export default function Playground({ processSession }: { processSession?: { sour
     const search = window.location.search;
 
     void parseShareParams(search).then(shared => {
-      if (disposed || userChangedSourceRef.current || shared?.kind !== 'source') return;
+      if (disposed || userChangedSourceRef.current) return;
+      if (shared?.kind !== 'source') {
+        if (new URLSearchParams(search).get('src')) {
+          setLinkProblem("The diagram in this link could not be read. The link may have been cut off when it was sent. An example is shown instead.");
+        }
+        return;
+      }
       setDrawn(null);
       setSource(shared.source);
       setActiveExample(null);
@@ -417,7 +433,9 @@ export default function Playground({ processSession }: { processSession?: { sour
   //   -         → zoom out
   //   0         → reset view
   //   Arrow keys → pan 40 px in the corresponding direction
+  // With Ctrl, Command or Alt these keys belong to the browser, for example to zoom the page.
   function handleCanvasKeyDown(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     switch (e.key) {
       case "+":
       case "=":
@@ -524,6 +542,7 @@ export default function Playground({ processSession }: { processSession?: { sour
       drafts.start();
       userChangedSourceRef.current = true;
       cancelPendingSourceUrlSync();
+      setLinkProblem(null);
       setDrawn(null);
       setSource(ex.source);
       setActiveExample(ex.id);
@@ -542,6 +561,7 @@ export default function Playground({ processSession }: { processSession?: { sour
   function handleSourceChange(val: string) {
     drafts.save(val);
     setPreviousWork(null);
+    setLinkProblem(null);
     userChangedSourceRef.current = true;
     setSource(val);
     setActiveExample(null);
@@ -669,6 +689,11 @@ export default function Playground({ processSession }: { processSession?: { sour
   }
 
   // ── Share handler ────────────────────────────────────────────────────────────
+  function shareFailed() {
+    setShareState("error");
+    shareTimeoutRef.current = setTimeout(() => setShareState("idle"), 3_500);
+  }
+
   async function handleShare() {
     if (shareTimeoutRef.current) clearTimeout(shareTimeoutRef.current);
 
@@ -690,7 +715,7 @@ export default function Playground({ processSession }: { processSession?: { sour
         url.searchParams.set('src', await encodeSource(source));
         url.searchParams.delete('example');
       } catch {
-        setShareState("idle");
+        shareFailed();
         return;
       }
     }
@@ -701,8 +726,7 @@ export default function Playground({ processSession }: { processSession?: { sour
       setShareState("copied");
       shareTimeoutRef.current = setTimeout(() => setShareState("idle"), 2_000);
     } catch {
-      // Clipboard access denied — silent fallback
-      setShareState("idle");
+      shareFailed(); // The browser refused access to the clipboard.
     }
   }
 
@@ -726,7 +750,7 @@ export default function Playground({ processSession }: { processSession?: { sour
       <div className="workbench-heading">
         <div>
           <p className="workbench-eyebrow">BPMN for Mermaid / Workbench</p>
-          <h1 data-testid="heading-playground">{source.match(/^accTitle:\s*(.+)$/m)?.[1] || "Your process diagram"}</h1>
+          <h1 data-testid="heading-playground">{heading}</h1>
           <p className="workbench-subtitle">Understand the process. Edit its source. Take the result with you.</p>
         </div>
         {!processSession && <label className="workbench-example-label">Try an example
@@ -736,6 +760,11 @@ export default function Playground({ processSession }: { processSession?: { sour
           </select>
         </label>}
       </div>
+      {linkProblem !== null && (
+        <p role="alert" data-testid="text-link-problem" className="flex items-center gap-2 mx-6 mb-3 text-sm text-amber-800 dark:text-amber-300">
+          <TriangleAlert size={14} aria-hidden="true" className="shrink-0" /> {linkProblem}
+        </p>
+      )}
       <div className="workbench-controls">
         <div className="workbench-view-tabs" role="tablist" aria-label="Workspace view">
           {(["diagram", "source", "split"] as const).map((view, index, views) => <button
@@ -797,6 +826,8 @@ export default function Playground({ processSession }: { processSession?: { sour
                     ? "Shareable link copied to clipboard"
                     : shareState === "toolong"
                       ? "Source is too large to share via URL — download the .mmd file instead"
+                      : shareState === "error"
+                        ? "The link could not be copied. Copy it from the address bar instead"
                       : "Share: copy a link to the clipboard"
                 }
                 data-testid="button-share-url"
@@ -806,7 +837,9 @@ export default function Playground({ processSession }: { processSession?: { sour
                     ? "text-emerald-800 dark:text-emerald-400"
                     : shareState === "toolong"
                       ? "text-amber-800 dark:text-amber-400"
-                      : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
+                      : shareState === "error"
+                        ? "text-red-700 dark:text-red-400"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/70"
                 }`}
               >
                 {shareState === "copied" ? <Check size={11} /> : <Link size={11} />}
@@ -815,7 +848,9 @@ export default function Playground({ processSession }: { processSession?: { sour
                     ? "Copied!"
                     : shareState === "toolong"
                       ? "Too long"
-                      : "Share"}
+                      : shareState === "error"
+                        ? "Failed"
+                        : "Share"}
                 </span>
               </button>
 
@@ -881,7 +916,7 @@ export default function Playground({ processSession }: { processSession?: { sour
             </span>
 
 
-        <span role="status" aria-live="polite" className="sr-only">{[svgExportState === "done" && "SVG downloaded.", shareState === "copied" && "Shareable link copied.", textState === "copied" && "Drawing copied as text.", textState === "error" && "The drawing could not be copied."].filter(Boolean).join(" ")}</span>
+        <span role="status" aria-live="polite" className="sr-only">{[svgExportState === "done" && "SVG downloaded.", shareState === "copied" && "Shareable link copied.", shareState === "error" && "The link could not be copied.", textState === "copied" && "Drawing copied as text.", textState === "error" && "The drawing could not be copied."].filter(Boolean).join(" ")}</span>
       </div>
       <WorkbenchDrafts drafts={drafts.drafts} saveState={drafts.saveState} onRestore={restoreDraft} onForget={drafts.forget} />
       {previousWork && <div className="workbench-notice" role="status">Previous work is available.
