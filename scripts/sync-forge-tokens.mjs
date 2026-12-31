@@ -30,21 +30,47 @@ export const START = "/* @forge-tokens:start */";
 export const END = "/* @forge-tokens:end */";
 export const MIN_BYTES = 8000;
 
-const REQUIRED = [
-  "--okh-forge-bg:",
-  "--okh-forge-rust:",
-  "--forge-header-bg:",
-  "--mermaid-line-color:",
-  "--background:",
-  "--primary:",
-  "--radius:",
-  "--app-font-sans:",
-  "--app-font-display:",
-  "--app-font-mono:",
-  "@theme inline {",
-  ".dark {",
+const PALETTE = [
+  "--background",
+  "--foreground",
+  "--border",
+  "--card",
+  "--card-foreground",
+  "--popover",
+  "--primary",
+  "--primary-foreground",
+  "--secondary",
+  "--muted",
+  "--muted-foreground",
+  "--accent",
+  "--accent-foreground",
+  "--destructive",
+  "--input",
+  "--ring",
 ];
-const ALLOWED_RULES = new Set([":root", ".dark", "@theme inline"]);
+/** The only rules the block may hold, and the tokens each must set. */
+const REQUIRED = {
+  ":root": [
+    ...PALETTE,
+    "--okh-forge-bg",
+    "--okh-forge-paper",
+    "--okh-forge-ink",
+    "--okh-forge-teal",
+    "--okh-forge-rust",
+    "--okh-forge-amber",
+    "--okh-forge-code-bg",
+    "--okh-forge-code-fg",
+    "--forge-header-bg",
+    "--forge-footer-bg",
+    "--mermaid-line-color",
+    "--radius",
+    "--app-font-sans",
+    "--app-font-display",
+    "--app-font-mono",
+  ],
+  ".dark": PALETTE,
+  "@theme inline": ["--color-background", "--color-primary", "--font-sans", "--radius-lg"],
+};
 
 /** Return the token block, or throw an Error that says what is wrong with it. */
 export function extractForgeTokens(source) {
@@ -67,15 +93,25 @@ export function extractForgeTokens(source) {
 
   const css = block.replace(/\/\*[\s\S]*?\*\//g, "");
   if (css.includes("/*") || css.includes("*/")) throw new Error("the block cuts a comment in half");
-  const missing = REQUIRED.filter((text) => !css.includes(text));
-  if (missing.length) throw new Error(`the block has lost ${missing.join(" ")}`);
-
-  const rest = css.replace(/([^{}]+)\{[^{}]*\}/g, (_, selector) => {
+  const found = Object.fromEntries(Object.keys(REQUIRED).map((name) => [name, new Set()]));
+  const rest = css.replace(/([^{}]+)\{([^{}]*)\}/g, (_, selector, body) => {
     const name = selector.trim().replace(/\s+/g, " ");
-    if (!ALLOWED_RULES.has(name)) throw new Error(`the block styles "${name}", not only tokens`);
+    if (!Object.hasOwn(REQUIRED, name)) {
+      throw new Error(`the block styles "${name}", not only tokens`);
+    }
+    for (const line of body.split(";").map((text) => text.trim())) {
+      if (!line) continue;
+      const token = /^(--[\w-]+)\s*:\s*([^:]+)$/.exec(line);
+      if (!token) throw new Error(`"${line.replace(/\s+/g, " ")}" is not one token with a value`);
+      found[name].add(token[1]);
+    }
     return "";
   });
   if (rest.trim()) throw new Error("the block has unbalanced braces or loose text");
+  for (const [name, tokens] of Object.entries(REQUIRED)) {
+    const missing = tokens.filter((token) => !found[name].has(token));
+    if (missing.length) throw new Error(`"${name}" has lost ${missing.join(" ")}`);
+  }
   return block;
 }
 

@@ -13,6 +13,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: write # starts the checks on the pull request
   contents: write
   pull-requests: write
 
@@ -51,6 +52,7 @@ jobs:
 
       # Does nothing when the copy already matches.
       - name: Open a pull request when the copy changed
+        id: pr
         uses: peter-evans/create-pull-request@v8.1.5
         with:
           branch: chore/sync-forge-tokens
@@ -70,3 +72,13 @@ jobs:
             automated
           add-paths: ${{ env.LOCAL_PATH }}
           delete-branch: true
+
+      # GitHub starts no checks for a pull request made with the built-in token.
+      - name: Start the checks on the pull request
+        if: steps.pr.outputs.pull-request-operation == 'created' || steps.pr.outputs.pull-request-operation == 'updated'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for workflow in ci.yml; do
+            gh workflow run "$workflow" --ref chore/sync-forge-tokens
+          done

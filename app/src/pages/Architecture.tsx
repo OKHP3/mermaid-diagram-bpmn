@@ -124,7 +124,7 @@ const MODULES: Module[] = [
 ];
 
 const STATUS_COLORS: Record<Status, string> = {
-  planned: "text-muted-foreground bg-muted border-muted-border",
+  planned: "text-muted-foreground bg-muted border-border",
   prototype: "text-accent-foreground bg-accent border-accent-border",
   "in-progress": "text-primary bg-primary/10 border-primary/30",
 };

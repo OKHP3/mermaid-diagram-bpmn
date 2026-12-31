@@ -87,16 +87,19 @@ shared value in OverKill Hill, check both apps, then delete the line here.
 | `--primary`            | `25 63% 47%`  | same          |
 | `--primary-foreground` | `222 47% 11%` | same          |
 | `--secondary`          | `38 22% 88%`  | `33 28% 92%`  |
+| `--secondary-foreground` | `222 47% 11%` | `222 30% 20%` |
 | `--muted`              | `38 20% 89%`  | `33 25% 91%`  |
 | `--muted-foreground`   | `33 18% 35%`  | `220 9% 35%`  |
 | `--accent`             | `36 70% 91%`  | `25 40% 92%`  |
 | `--accent-foreground`  | `19 60% 22%`  | `25 63% 35%`  |
+| `--accent-border`      | `36 50% 78%`  | from `--accent` |
 | `--destructive`        | `0 78% 55%`   | `0 72% 51%`   |
 | `--input`              | `38 28% 80%`  | `30 20% 85%`  |
 | `--ring`               | `25 63% 47%`  | same          |
 | `--primary-text`       | `25 63% 35%`  | none          |
 | `--destructive-text`   | `0 72% 42%`   | none          |
 | `--radius`             | `0.75rem`     | same          |
+| `--forge-grid-size`    | `32px`        | `28px`        |
 
 ### Dark Semantic Tokens
 
@@ -113,10 +116,12 @@ shared value in OverKill Hill, check both apps, then delete the line here.
 | `--primary`            | `25 63% 58%`  | same          |
 | `--primary-foreground` | `222 47% 11%` | same          |
 | `--secondary`          | `224 20% 15%` | `224 20% 16%` |
+| `--secondary-foreground` | `220 14% 92%` | `220 14% 88%` |
 | `--muted`              | `224 20% 14%` | same          |
 | `--muted-foreground`   | `220 10% 56%` | `220 12% 56%` |
 | `--accent`             | `224 20% 18%` | `25 25% 18%`  |
 | `--accent-foreground`  | `25 63% 70%`  | `25 50% 75%`  |
+| `--accent-border`      | `224 20% 24%` | from `--accent` |
 | `--destructive`        | `0 62% 45%`   | `0 72% 58%`   |
 | `--input`              | `224 20% 18%` | same          |
 | `--ring`               | `25 63% 58%`  | same          |
