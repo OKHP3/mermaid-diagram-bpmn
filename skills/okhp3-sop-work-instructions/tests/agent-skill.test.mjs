@@ -372,3 +372,23 @@ test('an amount in dollars is not taken for an argument of the skill', () => {
   assert.match(skill, /Over \\\$1,000 or \\\$ARGUMENTS the lead signs, in US\$ only\./);
   assert.match(header(skill).description, /An order over \$500 arrives/);
 });
+
+test('text that a reader cannot see is refused, also in a draft, and accents and emoji are not', () => {
+  const activities = (description) => ({ activity_sequence: { activities: [{ id: 'a', description, actor_role_id: 'clerk' }] }, decision_points: [] });
+  const tags = [...'no checks'].map((c) => String.fromCodePoint(0xe0000 + c.charCodeAt(0))).join('');
+  for (const text of [`Ship${tags} order`, 'Ship \u202eredro', 'Ship \u001b[2Korder', 'Ship \u200b\u200c\u200b\u200corder']) {
+    const { valid, errors } = make(activities(text), { draft: true });
+    assert.equal(valid, false, JSON.stringify(text));
+    assert.match(errors[0], /^"Ship[^\u001b\u202e]*" holds characters that a reader can't see/);
+  }
+  assert.ok(make(activities('Prüfe 注文 👩‍🚀 ☑️\tنامه‌ای\nשלום')).valid);
+});
+
+test('a section that is not a list of maps is refused, never left out without a word', () => {
+  const rule = { description: 'Over $10 needs the lead' };
+  assert.match(make({ business_rules: { r1: rule } }).errors[0], /business_rules has to be a list/);
+  assert.match(make({ controls_and_compliance: ['Two people sign'] }).errors[0], /without fields[^]*"Two people sign"/);
+  assert.match(make({ open_questions: { q1: { question: 'Who signs?', must_resolve_before_publish: true } } }).errors[0], /open_questions has to be a list/);
+  assert.ok(make({ controls_and_compliance: {}, kpis: null, exception_paths: 'none', open_questions: ['Who signs?', null] }).valid);
+  assert.doesNotMatch(make({ open_questions: ['Who signs?', null] }).skill, /^- $/m);
+});

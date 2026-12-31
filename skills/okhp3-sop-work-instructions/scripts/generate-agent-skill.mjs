@@ -41,6 +41,20 @@ const several = (label, items) => `${label}${items.length > 1 ? 's' : ''} ${item
 const tag = (id) => (plain(id) ? ` (${code(id)})` : '');
 /** Some hosts put a word that the user typed in place of $1, also in "$1,000". With a backslash it stays an amount. */
 const literal = (lines) => lines.map((line, i) => (i > lines.indexOf('---', 1) ? line.replace(/\$(?=\d|ARGUMENTS)/g, '\\$&') : line));
+/** Characters that change or hide what a reader sees, and long runs of zero-width ones, which can spell a message. */
+const HIDDEN = /[\x00-\x08\x0e-\x1f\x7f-\x9f\u202d\u202e\u{e0000}-\u{e007f}]|[\u200b-\u200f\u2060-\u2064\ufe00-\ufe0f\u{e0100}-\u{e01ef}]{3,}/gu;
+const texts = (value) => (typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.entries(value).flat().flatMap(texts) : []);
+/** Entries of a section that no step could show, because they are not written as a list of maps. */
+const SECTIONS = ['business_rules', 'decision_points', 'exception_paths', 'controls_and_compliance', 'kpis', 'open_questions'];
+const misshapen = (pns) => SECTIONS.flatMap((section) => {
+  const value = pns[section];
+  const isMap = (entry) => typeof entry === 'object' && !Array.isArray(entry);
+  if (!plain(value) || (isMap(value) && !Object.keys(value).length) || /^(none|n\/a)$/.test(word(value))) return [];
+  if (!Array.isArray(value)) return [`${section} has to be a list. Its entries would be left out of the skill`];
+  // An open question can be a line of text. The skill shows it as it is.
+  const lost = value.filter((entry) => plain(entry) && !isMap(entry) && section !== 'open_questions');
+  return lost.map((entry) => `${section} has an entry without fields, which would be left out of the skill: "${cut(entry, 80)}"`);
+});
 const slug = (value) => plain(value).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, '-').slice(0, 64).replace(/^-+|-+$/g, '');
 
@@ -66,6 +80,11 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
   const pns = normalizePns(input);
   const fail = (...errors) => ({ valid: false, errors, warnings: [], name: '', skill: '', record: '' });
   if (!pns || typeof pns !== 'object' || Array.isArray(pns)) return fail('pns must be a non-null object');
+  // Stories were told for a purpose their teller agreed to. An agent's instructions are not that purpose.
+  const { step_stories: stories, ...rest } = pns;
+  const hidden = texts(rest).find((s) => s.search(HIDDEN) >= 0);
+  if (hidden) return fail(`"${cut(hidden.replace(HIDDEN, ''), 80)}" holds characters that a reader can't see but an agent can. Remove them from the record`);
+  problems = [...problems, ...misshapen(pns)];
   const view = reader(pns);
   const steps = nested(view.activities.filter((a) => a?.id));
   if (!steps.length) return fail('activity_sequence.activities is empty, so there are no steps to follow');
@@ -235,14 +254,12 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
   const open = list(pns.open_questions).filter((q) => !settled(q));
   if (open.length) {
     lines.push('', '## Not settled yet', '', `Ask ${owner} before relying on a step that one of these touches.`, '',
-      ...open.map((q) => `- ${sentence(typeof q === 'object' ? q?.question || q?.description || q?.id : q)}`));
+      ...open.filter((q) => q !== null).map((q) => `- ${sentence(typeof q === 'object' ? q?.question || q?.description || q?.id : q)}`));
     warnings.push(`${open.length} open question(s) are listed in the skill`);
   }
   lines.push('', '## Where this comes from', '',
     'This skill was written from `references/process-record.yaml`. When the process changes, write the skill again from the new record. Don\'t edit the steps here.');
 
-  // Stories were told for a purpose their teller agreed to. An agent's instructions are not that purpose.
-  const { step_stories: stories, ...rest } = pns;
   if (list(stories).length) warnings.push(`${list(stories).length} step stories are left out of the skill and its copy of the record`);
   const length = lines.join('\n').split('\n').length;
   if (length > 500) warnings.push(`The skill has ${length} lines. An agent works better with 500 at most, so consider a record for each phase`);
