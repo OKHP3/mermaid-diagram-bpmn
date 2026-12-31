@@ -52,9 +52,15 @@ the process skills, the site and this repository are not in the npm package.
   record made from a diagram. It refuses a record that is not validated, has a validation error or has a question open
   that blocks publication. Where the record doesn't say where a path leads, the agent is told to
   stop and ask.
+- **An experiment: numbered steps for Mermaid's own flowcharts, swimlanes, state and sequence diagrams**, in
+  `lib/mermaid-steps`. It isn't in the npm package or on the site (DEC-040).
 
 ### Fixed in the process skills
 
+- **Comparing two versions of a process works when each has its own author.** Step IDs that both records start at
+  `act-001` no longer make every step a suspected rename, and "Not recorded" in both records is an open question instead of
+  a shared fact. A review file can also pair roles, controls, exceptions, decisions and measures. Each row now says which
+  parts agree, which differ and which one source leaves out.
 - **The publication bundle sees every rejected approval.** An approval written on one line was missed, and a note that
   only mentioned a rejection stopped the bundle. An approvals file that can't be read now stops it too.
 - **A record made from a diagram keeps repeat markers.** `loop`, `sequential` and `parallel` on an activity were dropped

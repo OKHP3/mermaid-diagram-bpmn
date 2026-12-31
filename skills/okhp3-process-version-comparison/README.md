@@ -21,6 +21,12 @@ sign-off with no waiver. West records a waiver. South leaves the control
 undocumented. Ask South who signs off and when. The 48 elapsed hours at
 South cannot be equated to two business days without calendar evidence.
 
+Records by separate authors need two more inputs: `--scope`, which says why
+their boundaries are the same, and `--review`, a file that pairs the steps,
+roles and controls each author named differently. [Comparison rules](references/comparison.md#optional-decisions-from-the-analyst)
+has the format. Without `--scope` the command stops, and without `--review` most
+rows show one record at a time.
+
 The outputs describe the records. They do not establish what actually happens
 at a site, choose a preferred version or update a source. The fixtures test
 observable behavior. They do not establish live agent performance.

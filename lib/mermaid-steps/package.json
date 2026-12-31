@@ -1,0 +1,15 @@
+{
+  "name": "@okhp3/mermaid-steps",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mermaid flowcharts, state diagrams and sequence diagrams as numbered steps, for readers who can't use the picture",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./page": "./src/page.ts"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts"
+  },
+  "license": "MIT"
+}
