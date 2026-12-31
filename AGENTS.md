@@ -291,7 +291,8 @@ code 1. A live probe is separate from these mocked regression tests.
 `check:public-downloads` opens every file the site, the install commands and npm offer
 (PRD-06). Its list comes from the skill registry and the linked pages. A new file in
 `app/public/` outside `skills/` and `context/` must be added to `OTHER_SITE_FILES` in the
-script, or the build check in CI fails. Use `--only site,github` until a new version is on npm.
+script, or the build check in CI fails. CI also fails when a page names a package version that
+is not on npm. Use `--only site,github,npm` until the version in `lib/bpmn-plugin/package.json` is published.
 
 `scripts/session-bridge.mjs` uses Node 24+ and no dependencies to prepare one
 Notion snapshot from a complete connector fetch result, or record a reported

@@ -132,7 +132,8 @@ jobs:
         uses: actions/deploy-pages@v5.0.1
 
   # Runs after the site is live, so a failure here reports a broken download.
-  # It cannot undo the deployment.
+  # It cannot undo the deployment. To try again, run the whole workflow on main:
+  # this job alone compares the site with its own build, which can be an old one.
   verify-downloads:
     name: Open every public download
     runs-on: ubuntu-latest

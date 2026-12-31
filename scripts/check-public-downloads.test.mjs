@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
 import {
-  PACKAGE_NAME, SITE_BASE, checkDownloads, contentProblem, exitCode, inspectBuild,
-  linkedFiles, listDownloads, packageVersions, siteFiles, writtenLinks,
+  PACKAGE_NAME, SITE_BASE, checkDownloads, contentProblem, exitCode, deadRepositoryLinks,
+  inspectBuild, linkedFiles, listDownloads, namedPackages, siteFiles, sourceVersion, writtenLinks,
 } from "./check-public-downloads.mjs";
 
 const answer = (body, type = "text/plain", status = 200) => new Response(body, { status, headers: { "content-type": type } });
@@ -21,20 +21,47 @@ test("lists what the download buttons and install commands use", () => {
   assert.equal(new Set(files).size, files.length);
   const links = linkedFiles();
   assert.ok(links.some((url) => url.endsWith("/docs/guide/agent-tasks.json")));
-  assert.ok(links.includes(`https://cdn.jsdelivr.net/npm/${PACKAGE_NAME}@${packageVersions().at(-1)}`));
+  assert.ok(links.some((url) => url.startsWith(`https://cdn.jsdelivr.net/npm/${PACKAGE_NAME}@`)));
   assert.ok(links.every((url) => URL.canParse(url) && !/[${}]/.test(url)));
 });
 
-test("fills in versions and leaves addresses it cannot complete", () => {
+test("fills in versions, and refuses an address it cannot complete", () => {
   assert.deepEqual(
-    writtenLinks('const V = "1.2.3";\n`https://cdn.jsdelivr.net/npm/a@${V}/x.js` `https://cdn.jsdelivr.net/npm/b@${OTHER}`'),
+    writtenLinks('const V = "1.2.3";\n`https://cdn.jsdelivr.net/npm/a@${V}/x.js`'),
     ["https://cdn.jsdelivr.net/npm/a@1.2.3/x.js"],
   );
+  assert.throws(() => writtenLinks("`https://cdn.jsdelivr.net/npm/b@${OTHER}/x.js`"), /b@\$\{OTHER\}\/x\.js/);
 });
 
-test("--only leaves out the version that is not on npm yet", () => {
-  const groups = new Set(listDownloads({ only: ["site", "github"] }).map(({ group }) => group));
-  assert.deepEqual([...groups].sort(), ["github", "site"]);
+test("finds the packages in install commands", () => {
+  const found = (text) => namedPackages(text).map(({ name, version }) => `${name} ${version}`);
+  assert.deepEqual(found("npm install mermaid@13 @okhp3/mermaid-diagram-bpmn"), ["mermaid 13", `${PACKAGE_NAME} latest`]);
+  assert.deepEqual(found('const A = "0.1.1";\nconst ALL = `@okhp3/mermaid-diagram-bpmn@${A} mermaid@12.4.1`;\n`npm install ${ALL}`')
+    .slice(-2), [`${PACKAGE_NAME} 0.1.1`, "mermaid 12.4.1"]);
+  assert.deepEqual(found("Use mermaid@13.0.0. Or @mermaid-js/language-server"), ["mermaid 13.0.0", "@mermaid-js/language-server latest"]);
+  assert.deepEqual(found("https://x.test/mermaid-js/mermaid okhp3-mermaid-diagram-bpmn-0.4.0.tgz"), []);
+  assert.throws(() => namedPackages("mermaid@${SOMEWHERE_ELSE}"), /which version/);
+});
+
+test("the version to be released is checked only as a release", () => {
+  const release = listDownloads({ only: ["release"] });
+  assert.deepEqual(release.map(({ version }) => version), [sourceVersion(), sourceVersion(), undefined]);
+  assert.ok(release.some(({ url }) => url.endsWith("/latest")));
+  assert.ok(release.some(({ url }) => url === `https://cdn.jsdelivr.net/npm/${PACKAGE_NAME}@${sourceVersion()}`));
+  const all = listDownloads();
+  assert.equal(new Set(all.map(({ url }) => url)).size, all.length);
+  assert.deepEqual([...new Set(listDownloads({ only: ["site", "github"] }).map(({ group }) => group))].sort(), ["github", "site"]);
+});
+
+test("finds links to files that are not in the repository", () => {
+  assert.deepEqual(deadRepositoryLinks(), []);
+  const base = "https://github.com/OKHP3/mermaid-diagram-bpmn";
+  const problems = deadRepositoryLinks([["page.tsx", [
+    `${base}/blob/main/README.md#use.`, `${base}/tree/main/skills/\${id}`, `${base}/blob/main/docs/gone.md`,
+    "https://raw.githubusercontent.com/OKHP3/mermaid-diagram-bpmn/main/lost.md",
+  ].join(" ")]]);
+  assert.equal(problems.length, 2);
+  assert.match(problems.join(), /docs\/gone\.md.*lost\.md/);
 });
 
 test("a missing file is broken, and a server or network failure is not verified", async () => {
@@ -82,18 +109,25 @@ test("tries again only what failed", async () => {
   assert.deepEqual(calls, { [page.url]: 3, [other.url]: 1 });
 });
 
-test("opens the npm archive and compares its hash", async () => {
-  const item = { group: "npm", version: "1.0.0", url: "https://registry.npmjs.org/x/1.0.0" };
-  const registry = (archive, version = "1.0.0") => async (url) => url.endsWith(".tgz")
+test("compares the version and the archive that npm gives", async () => {
+  const registry = (archive, { version = "1.0.0", name = PACKAGE_NAME } = {}) => async (url) => url.endsWith(".tgz")
     ? archive()
     : answer(JSON.stringify({
-      name: PACKAGE_NAME, version,
+      name, version, versions: { "13.0.0": {}, "1.0.0": {} },
       dist: { tarball: "https://registry.npmjs.org/x.tgz", integrity: `sha512-${createHash("sha512").update("good").digest("base64")}` },
     }), "application/json");
-  assert.equal((await one(item, registry(() => answer("good")))).status, "ok");
+  const good = () => answer("good");
+  const item = { group: "release", name: PACKAGE_NAME, version: "1.0.0", url: "https://registry.npmjs.org/x/1.0.0" };
+  assert.equal((await one(item, registry(good))).status, "ok");
   assert.match((await one(item, registry(() => answer("bad")))).reason, /published hash/);
   assert.equal((await one(item, registry(() => answer("", "", 404)))).status, "broken");
-  assert.equal((await one(item, registry(() => answer("good"), "2.0.0"))).status, "broken");
+  assert.match((await one(item, registry(good, { version: "0.9.0" }))).reason, /gives version 0\.9\.0, expected 1\.0\.0/);
+  assert.equal((await one(item, registry(good, { name: "other" }))).status, "broken");
+
+  const named = { ...item, group: "npm" };
+  assert.equal((await one(named, registry(() => { throw new Error("not opened"); }))).status, "ok");
+  assert.equal((await one({ ...named, version: null, range: "13" }, registry(good))).status, "ok");
+  assert.match((await one({ ...named, version: null, range: "1.1" }, registry(good))).reason, /no version 1\.1/);
 });
 
 test("exit codes: broken wins over not verified, and nothing checked is a failure", () => {
