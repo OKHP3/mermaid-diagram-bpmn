@@ -50,6 +50,10 @@ npm package.
   plugin files from the site and compares them with the build. After each npm publication it fetches the package and the
   CDN files. A download that is missing from the build stops the deployment.
 
+### Fixed in this repository
+
+- **`pnpm run skill:package` names its suite ZIP v0.3**, like the site's download. It said v0.2.
+
 ---
 
 ## [0.4.0] - 2026-12-30
