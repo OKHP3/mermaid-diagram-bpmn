@@ -2,7 +2,7 @@ schema_version: "1.0"
 style:
   id: okhp3-forge-diagram
   display_name: OKH Forge Diagram Surface
-  version: "1.0.1"
+  version: "1.0.2"
   status: active
   purpose: >
     The always-dark diagram and code-panel sub-system of the OKH Forge UI.
@@ -13,7 +13,7 @@ style:
   owner_context: owned
   tags: [dark, diagram, mermaid, bpmn, code-panel, forge, okhp3, always-dark]
   created_on: "2026-08-03"
-  updated_on: "2026-08-04"
+  updated_on: "2026-12-31"
 
   parent_profile: okhp3-forge
   parent_notes: >
@@ -29,7 +29,7 @@ style:
       sampled_on: "2026-08-03"
       locator_detail: >
         :root — --mermaid-* canonical render tokens and --okh-forge-code-*
-        panel primitives. Lines 55–70.
+        panel primitives.
       notes: >
         All diagram and code-panel hex values are declared here. The
         --mermaid-* tokens are described as "Canonical Mermaid render tokens"
@@ -41,7 +41,7 @@ style:
       sampled_on: "2026-08-03"
       locator_detail: >
         .forge-code-panel, .forge-code-panel-tab, .diagram-grid utility
-        classes and Playground-specific error surface tokens. Lines 361–450.
+        classes and Playground-specific error surface tokens.
       notes: >
         Semantic utility classes that apply the raw palette tokens to the
         actual DOM elements. Covers placeholder opacity, tab border color,

@@ -139,19 +139,19 @@ test('exits 1 when .forge-parse-error-text color drifts from the diagram profile
   );
 });
 
-// ─── 5. Drift in forge-tokens.css (diagram-grid-size) ───────────────────────
+// ─── 5. Drift in index.css (diagram-grid-size) ───────────────────────
 // Inject a wrong value for --diagram-grid-size (real value is 24px).
 
 test('exits 1 when --diagram-grid-size drifts from the diagram profile', () => {
-  const original = readFileSync(REAL_FORGE_TOKENS, 'utf-8');
+  const original = readFileSync(REAL_INDEX_CSS, 'utf-8');
   const drifted  = original.replace(
     /--diagram-grid-size\s*:\s*24px\s*;/,
     '--diagram-grid-size: 99px;',
   );
   assert.notEqual(original, drifted, 'fixture mutation must change the file content');
 
-  const forgeFixture = writeTmp(drifted);
-  const { exitCode, stdout } = runCheck({ FORGE_TOKENS_CSS_OVERRIDE: forgeFixture });
+  const indexFixture = writeTmp(drifted);
+  const { exitCode, stdout } = runCheck({ INDEX_CSS_OVERRIDE: indexFixture });
 
   assert.equal(exitCode, 1, 'brand:check should exit 1 when --diagram-grid-size drifts');
   assert.ok(
@@ -265,19 +265,15 @@ test('exits 1 when .forge-parse-error-bar border-color drifts from the diagram p
     `failure output should name the drifted token; got:\n${stdout}`,
   );
 });
-// ─── 11. Drift in forge-tokens.css (forge-grid-size) ─────────────────────────
-// Inject a wrong value for --forge-grid-size (real value is 32px).
+// ─── 11. Drift in index.css (forge-grid-size) ─────────────────────────
+// Override the shared --forge-grid-size (28px) with a wrong value.
 
 test('exits 1 when --forge-grid-size drifts from the forge profile', () => {
-  const original = readFileSync(REAL_FORGE_TOKENS, 'utf-8');
-  const drifted  = original.replace(
-    /--forge-grid-size\s*:\s*32px\s*;/,
-    '--forge-grid-size: 99px;',
-  );
-  assert.notEqual(original, drifted, 'fixture mutation must change the file content');
+  const original = readFileSync(REAL_INDEX_CSS, 'utf-8');
+  const drifted  = `:root { --forge-grid-size: 99px; }\n${original}`;
 
-  const forgeFixture = writeTmp(drifted);
-  const { exitCode, stdout } = runCheck({ FORGE_TOKENS_CSS_OVERRIDE: forgeFixture });
+  const indexFixture = writeTmp(drifted);
+  const { exitCode, stdout } = runCheck({ INDEX_CSS_OVERRIDE: indexFixture });
 
   assert.equal(exitCode, 1, 'brand:check should exit 1 when --forge-grid-size drifts');
   assert.ok(
@@ -287,7 +283,7 @@ test('exits 1 when --forge-grid-size drifts from the forge profile', () => {
 });
 // ─── 12. Drift in index.css (.forge-grid background-size) ────────────────────
 // Replace the first background-size in the .forge-grid block with a wrong
-// literal value so the resolved size no longer matches the profile's 32px.
+// literal value so the resolved size no longer matches the profile's 28px.
 
 test('exits 1 when .forge-grid background-size drifts from the forge profile', () => {
   const original = readFileSync(REAL_INDEX_CSS, 'utf-8');
@@ -307,4 +303,26 @@ test('exits 1 when .forge-grid background-size drifts from the forge profile', (
     stdout.includes('forge-grid') || stdout.includes('grid.size') || stdout.includes('background-size'),
     `failure output should name the drifted token; got:\n${stdout}`,
   );
+});
+
+// ─── Repeats: a shared token copied into index.css ───────────────────────────
+// Same value as forge-tokens.css, so nothing looks wrong today. It would hide
+// the next change that the sync brings in.
+
+test('exits 1 when index.css repeats a shared token with the same value', () => {
+  const radius = readFileSync(REAL_FORGE_TOKENS, 'utf-8').match(/--radius\s*:\s*([^;]+);/)[1];
+  const index  = readFileSync(REAL_INDEX_CSS, 'utf-8');
+  const fixture = writeTmp(`${index}\n:root { --radius: ${radius}; }\n`);
+  const { exitCode, stdout } = runCheck({ INDEX_CSS_OVERRIDE: fixture });
+
+  assert.equal(exitCode, 1);
+  assert.match(stdout, /delete from index\.css: :root --radius/);
+});
+
+test('allows index.css to set a shared token to a different value the profile accepts', () => {
+  const index   = readFileSync(REAL_INDEX_CSS, 'utf-8');
+  const fixture = writeTmp(`${index}\n:root { --popover: 0 0% 98%; }\n`);
+  const { exitCode, stdout } = runCheck({ INDEX_CSS_OVERRIDE: fixture });
+
+  assert.equal(exitCode, 0, stdout);
 });

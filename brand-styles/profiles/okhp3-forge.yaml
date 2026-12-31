@@ -2,7 +2,7 @@ schema_version: "1.0"
 style:
   id: okhp3-forge
   display_name: OKH Forge UI System
-  version: "1.0.1"
+  version: "1.0.3"
   status: active
   purpose: >
     A warm-industrial design language for OverKill Hill P³ tools — structured
@@ -11,30 +11,28 @@ style:
   owner_context: owned
   tags: [industrial, warm, technical, forge, okhp3, dark-header, dual-mode]
   created_on: "2026-08-03"
-  updated_on: "2026-08-04"
+  updated_on: "2026-12-31"
 
   sources:
     - type: css
       locator: app/src/styles/forge-tokens.css
       authority: declared
       sampled_on: "2026-08-03"
-      locator_detail: ":root CSS custom properties — raw palette layer, v0.1.0"
+      locator_detail: "Sections A to D: raw palette, light and dark semantic tokens, Tailwind bridge, v0.2.0"
       notes: >
         Canonical raw palette. Declares all --okh-forge-* hex primitives, font
-        families, header/footer surface tokens, blueprint grid sizes, and
-        Mermaid render tokens. Labeled as a local copy of the upstream source at
-        github.com/OKHP3/mermaid-theme-builder/src/styles/forge-tokens.css.
+        families, base radius, header/footer surface tokens, the shared semantic
+        HSL tokens for both modes, and Mermaid render tokens. A generated copy of
+        the @forge-tokens block in OKHP3/OverKill-Hill, assets/css/theme.css.
     - type: css
       locator: app/src/index.css
       authority: declared
       sampled_on: "2026-08-03"
       locator_detail: >
-        :root and .dark semantic HSL tokens, @theme Tailwind bridge, shadow
-        scale, header/footer overrides, and all forge-* utility classes.
+        Two tokens for small colored text, the diagram grid size, shadow
+        scale, header tokens, and all forge-* utility classes.
       notes: >
-        Maps raw palette into semantic HSL custom properties (light and dark
-        modes), registers Tailwind color tokens, defines the shadow scale,
-        and provides canonical utility classes for layout, content, buttons,
+        Imported last. Adds tokens and changes no shared one. Provides canonical utility classes for layout, content, buttons,
         tabs, and code surfaces.
 
   evidence_summary:
@@ -55,17 +53,17 @@ style:
       source: app/src/styles/forge-tokens.css — --okh-forge-bg
       authority: declared
       confidence: high
-      notes: Labeled "warm paper page background". HSL 33 18% 94% in index.css.
+      notes: Labeled "warm paper page background". HSL 33 18% 94% in forge-tokens.css.
     - claim: Card surface is a lighter warm paper (#f6f2ee)
       source: app/src/styles/forge-tokens.css — --okh-forge-paper
       authority: declared
       confidence: high
-      notes: Labeled "lighter card surface". HSL 34 35% 95% in index.css.
+      notes: Labeled "lighter card surface". HSL 34 35% 95% in forge-tokens.css.
     - claim: Primary text is deep navy (#0f172a)
       source: app/src/styles/forge-tokens.css — --okh-forge-ink
       authority: declared
       confidence: high
-      notes: Labeled "primary text / deep navy". HSL 222 47% 11% in index.css.
+      notes: Labeled "primary text / deep navy". HSL 222 47% 11% in forge-tokens.css.
     - claim: Structural accent and always-dark header/footer is forge teal (#1c3a34)
       source: app/src/styles/forge-tokens.css — --okh-forge-teal / --forge-header-bg
       authority: declared
@@ -75,7 +73,7 @@ style:
       source: app/src/styles/forge-tokens.css — --okh-forge-rust
       authority: declared
       confidence: high
-      notes: HSL 25 62% 47% in index.css. Lightened to HSL 25 63% 58% in dark mode.
+      notes: HSL 25 63% 47% in forge-tokens.css. Lightened to HSL 25 63% 58% in dark mode.
     - claim: Secondary accent is warm amber (#e6a03c)
       source: app/src/styles/forge-tokens.css — --okh-forge-amber
       authority: declared
@@ -107,11 +105,11 @@ style:
       confidence: high
       notes: Used for code, pre, and textarea.code-area elements.
     - claim: Base border radius is 0.75rem (12px)
-      source: app/src/index.css — --radius
+      source: app/src/styles/forge-tokens.css, --radius
       authority: declared
       confidence: high
       notes: Components derive --radius-sm/md/lg/xl offsets from this value.
-    - claim: Blueprint grid texture is a subtle 32px grid overlay
+    - claim: Blueprint grid texture is a subtle 28px grid overlay
       source: app/src/index.css — .forge-grid
       authority: declared
       confidence: high
@@ -138,11 +136,11 @@ style:
         background:         "hsl(33 18% 94%)"   # forge-bg in light mode
         foreground:         "hsl(222 47% 11%)"  # forge-ink
         card:               "hsl(34 35% 95%)"   # forge-paper
-        card-border:        "hsl(38 28% 80%)"
-        primary:            "hsl(25 62% 47%)"   # forge-rust (light mode)
+        card-border:        "hsl(30 20% 88%)"
+        primary:            "hsl(25 63% 47%)"   # forge-rust (light mode)
         primary-dark:       "hsl(25 63% 58%)"   # forge-rust lightened (dark mode)
-        accent:             "hsl(36 70% 91%)"   # amber tint
-        accent-foreground:  "hsl(19 60% 22%)"   # dark rust
+        accent:             "hsl(25 40% 92%)"   # light rust tint
+        accent-foreground:  "hsl(25 63% 35%)"   # dark rust
         header-bg:          "#1c3a34"           # always-dark, not theme-responsive
         header-text:        "#e5e7eb"
         header-muted:       "rgba(229, 231, 235, 0.52)"
@@ -176,14 +174,14 @@ style:
         md: "0 2px 8px rgba(15, 23, 42, 0.10)"
         lg: "0 4px 16px rgba(15, 23, 42, 0.14)"
       grid:
-        size: "32px"
+        size: "28px"
         pattern: "blueprint crosshatch"
         notes: >
           Light mode — warm brown tint (hsla 30 30% 38% 0.055).
           Dark mode — green tint (hsla 90 30% 60% 0.065).
-          --forge-grid-size (32px in forge-tokens.css) is consumed by
+          --forge-grid-size (28px, in forge-tokens.css) is consumed by
           .forge-grid via background-size: var(--forge-grid-size) var(--forge-grid-size)
-          in index.css. Variable and rendered size are in agreement.
+          there. Variable and rendered size are in agreement.
 
   direction:
     visual_narrative: >
@@ -196,7 +194,7 @@ style:
     components:
       - "Sticky always-dark teal header (.forge-header) — never theme-responsive"
       - "Cards with rounded-xl corners, warm paper bg, subtle sm shadow"
-      - "Pill-shaped buttons: filled rust-orange primary, outlined warm-paper secondary, amber-tinted accent"
+      - "Pill-shaped buttons: filled rust-orange primary, outlined warm-paper secondary, rust-tinted accent"
       - "Pill-shaped filter/tab chips with border → filled transition on active"
       - "Dark code-panel surface (#0f1f1c) with warm parchment text (#d4c9b5)"
       - "Blueprint crosshatch grid overlay on main content areas"
@@ -230,11 +228,12 @@ style:
         card:               "hsl(224 25% 11%)"   # #131b2e dark navy card
         card-border:        "hsl(224 20% 18%)"
         primary:            "hsl(25 63% 58%)"    # rust lightened
-        accent:             "hsl(224 20% 18%)"
-        accent-foreground:  "hsl(25 63% 70%)"
+        accent:             "hsl(25 25% 18%)"
+        accent-foreground:  "hsl(25 50% 75%)"
       notes: >
         Header and footer remain forge-teal and forge-footer — unchanged in
-        dark mode. Only the page/card/accent surfaces shift to dark navy.
+        dark mode. The page and card surfaces shift to dark
+        navy, and the accent to a dark rust tint.
     - id: code-panel
       applies_to: ".forge-code-panel, .forge-code-panel-tab"
       token_overrides:
@@ -264,7 +263,7 @@ style:
       - "Primary rust on forge-paper (#f6f2ee): verify contrast before use at small text sizes"
       - "Header text (#e5e7eb) on teal (#1c3a34): 8.5:1 — passes AA and AAA"
       - "Code fg (#d4c9b5) on code bg (#0f1f1c): high contrast, verify with tooling"
-      - "Ensure focus rings use --ring (hsl 25 62% 47%) at sufficient offset"
+      - "Ensure focus rings use --ring (hsl 25 63% 47%) at sufficient offset"
     target_constraints:
       - "Tailwind CSS v4 with @theme inline bridge required for semantic token classes"
       - "Google Fonts dependency: Alfa Slab One, DM Sans, JetBrains Mono"

@@ -23,9 +23,12 @@
  *
  * What it checks — okhp3-forge.yaml
  * ──────────────────────────────────
+ * A token set in index.css wins over the same token in forge-tokens.css, as in
+ * the app. The check also fails when index.css repeats a shared token.
+ *
  * Palette  (forge-tokens.css):  --okh-forge-bg/paper/ink/teal/rust/amber/
  *                                code-bg/code-fg + --forge-footer-bg
- * Radius   (index.css):         --radius  ← tokens.geometry.radius.base
+ * Radius   (forge-tokens.css):  --radius  ← tokens.geometry.radius.base
  * Fonts    (forge-tokens.css):  --app-font-display/sans/mono (partial match)
  * Grid     (index.css):         .forge-grid background-size ← tokens.geometry.grid.size
  *
@@ -97,6 +100,28 @@ function cssVar(css, varName) {
   return m ? m[1].trim() : null;
 }
 
+/**
+ * The value the app ends up with. index.css is imported last, so a token it
+ * sets wins over the shared value in forge-tokens.css.
+ */
+function tokenValue(varName) {
+  return cssVar(indexCss, varName) ?? cssVar(forgeCss, varName);
+}
+
+/** Custom properties by selector, for the token blocks only. Comments are ignored. */
+function tokenBlocks(css) {
+  const blocks = {};
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  for (const [, selector, body] of text.matchAll(/(:root(?::not\(\.dark\))?|\.dark|@theme inline)\s*\{([^{}]*)\}/g)) {
+    const key = selector.startsWith(':root') ? ':root' : selector;
+    blocks[key] ??= {};
+    for (const [, name, value] of body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)) {
+      blocks[key][name] = value.replace(/\s+/g, ' ').trim();
+    }
+  }
+  return blocks;
+}
+
 /** Extract background-size from the first .forge-grid { } block in CSS. */
 function forgeGridBgSize(css) {
   const m = css.match(/\.forge-grid\s*\{([^}]+)\}/s);
@@ -149,7 +174,6 @@ const diagUpdatedOn  = diagUpdatedOnMatch ? diagUpdatedOnMatch[1] : '(not found)
 // ─── Check definitions ────────────────────────────────────────────────────────
 //
 // Each entry maps a CSS token to a profile value.
-//   cssFile         — which CSS source to search ('forge' or 'index')
 //   cssVar          — CSS custom property name
 //   profileExtract  — fn(profileText) → expected value string from the profile
 //   profileField    — YAML path shown in failure output so reviewers know what
@@ -159,70 +183,70 @@ const diagUpdatedOn  = diagUpdatedOnMatch ? diagUpdatedOnMatch[1] : '(not found)
 const PALETTE_CHECKS = [
   {
     label: '--okh-forge-bg',
-    cssFile: 'forge', cssVarName: '--okh-forge-bg',
+    cssVarName: '--okh-forge-bg',
     profileExtract: t => yamlScalar(t, 'forge-bg'),
     profileField: 'tokens.color.foundation.forge-bg',
     compare: 'exact',
   },
   {
     label: '--okh-forge-paper',
-    cssFile: 'forge', cssVarName: '--okh-forge-paper',
+    cssVarName: '--okh-forge-paper',
     profileExtract: t => yamlScalar(t, 'forge-paper'),
     profileField: 'tokens.color.foundation.forge-paper',
     compare: 'exact',
   },
   {
     label: '--okh-forge-ink',
-    cssFile: 'forge', cssVarName: '--okh-forge-ink',
+    cssVarName: '--okh-forge-ink',
     profileExtract: t => yamlScalar(t, 'forge-ink'),
     profileField: 'tokens.color.foundation.forge-ink',
     compare: 'exact',
   },
   {
     label: '--okh-forge-teal',
-    cssFile: 'forge', cssVarName: '--okh-forge-teal',
+    cssVarName: '--okh-forge-teal',
     profileExtract: t => yamlScalar(t, 'forge-teal'),
     profileField: 'tokens.color.foundation.forge-teal',
     compare: 'exact',
   },
   {
     label: '--okh-forge-rust',
-    cssFile: 'forge', cssVarName: '--okh-forge-rust',
+    cssVarName: '--okh-forge-rust',
     profileExtract: t => yamlScalar(t, 'forge-rust'),
     profileField: 'tokens.color.foundation.forge-rust',
     compare: 'exact',
   },
   {
     label: '--okh-forge-amber',
-    cssFile: 'forge', cssVarName: '--okh-forge-amber',
+    cssVarName: '--okh-forge-amber',
     profileExtract: t => yamlScalar(t, 'forge-amber'),
     profileField: 'tokens.color.foundation.forge-amber',
     compare: 'exact',
   },
   {
     label: '--okh-forge-code-bg',
-    cssFile: 'forge', cssVarName: '--okh-forge-code-bg',
+    cssVarName: '--okh-forge-code-bg',
     profileExtract: t => yamlScalar(t, 'forge-code-bg'),
     profileField: 'tokens.color.foundation.forge-code-bg',
     compare: 'exact',
   },
   {
     label: '--okh-forge-code-fg',
-    cssFile: 'forge', cssVarName: '--okh-forge-code-fg',
+    cssVarName: '--okh-forge-code-fg',
     profileExtract: t => yamlScalar(t, 'forge-code-fg'),
     profileField: 'tokens.color.foundation.forge-code-fg',
     compare: 'exact',
   },
   {
     label: '--forge-footer-bg',
-    cssFile: 'forge', cssVarName: '--forge-footer-bg',
+    cssVarName: '--forge-footer-bg',
     profileExtract: t => yamlScalar(t, 'forge-footer'),
     profileField: 'tokens.color.foundation.forge-footer',
     compare: 'exact',
   },
   {
     label: '--radius (base border radius)',
-    cssFile: 'index', cssVarName: '--radius',
+    cssVarName: '--radius',
     profileExtract: t => {
       // 'base' key appears in multiple places; look for it after 'radius:'
       const radiusSection = t.match(/radius:\s*\n((?:[ \t]+.+\n)*)/m);
@@ -235,7 +259,7 @@ const PALETTE_CHECKS = [
   },
   {
     label: '--forge-grid-size (blueprint grid cell size)',
-    cssFile: 'forge', cssVarName: '--forge-grid-size',
+    cssVarName: '--forge-grid-size',
     profileExtract: t => {
       // Narrow to the grid: block so we don't match 'size' from other sections
       const gridBlock = t.match(/grid:\s*\n((?:[ \t]+.+\n)*)/m);
@@ -468,15 +492,13 @@ function runCheck(label, cssActual, profileExpected, compareMode, profileField) 
 }
 
 for (const c of PALETTE_CHECKS) {
-  const css = c.cssFile === 'forge' ? forgeCss : indexCss;
-  const cssActual = cssVar(css, c.cssVarName);
+  const cssActual = tokenValue(c.cssVarName);
   const profileExpected = c.profileExtract(profileText);
   runCheck(c.label, cssActual, profileExpected, c.compare, c.profileField);
 }
 
 for (const f of FONT_CHECKS) {
-  // Font vars may be in either file; prefer forge-tokens.css
-  const cssActual = cssVar(forgeCss, f.cssVarName) ?? cssVar(indexCss, f.cssVarName);
+  const cssActual = tokenValue(f.cssVarName);
   const profileExpected = f.profileExtract(profileText);
   runCheck(f.label, cssActual, profileExpected, 'contains', f.profileField);
 }
@@ -500,8 +522,7 @@ for (const f of FONT_CHECKS) {
   if (cssNorm) {
     const varRef = cssNorm.match(/^var\(\s*(--[^,\s)]+)/);
     if (varRef) {
-      // Resolve the referenced variable from forge-tokens.css, then index.css.
-      const resolved = cssVar(forgeCss, varRef[1]) ?? cssVar(indexCss, varRef[1]);
+      const resolved = tokenValue(varRef[1]);
       cssNorm = resolved ? resolved.trim() : cssNorm;
     }
   }
@@ -510,19 +531,18 @@ for (const f of FONT_CHECKS) {
 
 // ─── Diagram profile checks ───────────────────────────────────────────────────
 //
-// All diagram token values come from forge-tokens.css (same source as the main
-// profile).  Any --mermaid-* or --okh-forge-code-* change in forge-tokens.css
+// Diagram token values come from forge-tokens.css unless index.css sets them.  Any --mermaid-* or --okh-forge-code-* change in forge-tokens.css
 // that alters a value declared in okhp3-forge-diagram.yaml must be reflected in
 // the diagram profile (+ version bump) before the check will pass.
 
 for (const c of DIAGRAM_MERMAID_CHECKS) {
-  const cssActual = cssVar(forgeCss, c.cssVarName);
+  const cssActual = tokenValue(c.cssVarName);
   const profileExpected = c.profileExtract(diagProfileText);
   runCheck(c.label, cssActual, profileExpected, c.compare, c.profileField);
 }
 
 for (const c of DIAGRAM_PANEL_CHECKS) {
-  const cssActual = cssVar(forgeCss, c.cssVarName);
+  const cssActual = tokenValue(c.cssVarName);
   const profileExpected = c.profileExtract(diagProfileText);
   runCheck(c.label, cssActual, profileExpected, c.compare, c.profileField);
 }
@@ -533,6 +553,26 @@ for (const c of DIAGRAM_INDEX_CHECKS) {
   const profileExpected = c.profileExtract(diagProfileText);
   runCheck(c.label, cssActual, profileExpected, c.compare, c.profileField);
 }
+
+// Shared tokens belong in forge-tokens.css only. A repeat in index.css would
+// hide the next change that arrives from the shared file.
+(function checkRepeats() {
+  const shared = tokenBlocks(forgeCss);
+  const local = tokenBlocks(indexCss);
+  const repeats = Object.entries(local).flatMap(([selector, tokens]) =>
+    Object.entries(tokens)
+      .filter(([name, value]) => shared[selector]?.[name] === value)
+      .map(([name]) => `${selector} ${name}`));
+  if (repeats.length === 0) {
+    passes.push('index.css repeats no shared token');
+  } else {
+    failures.push({
+      label: 'index.css repeats shared tokens',
+      issue: `delete from index.css: ${repeats.join(', ')}`,
+      profileField: 'app/src/styles/forge-tokens.css',
+    });
+  }
+})();
 
 // ─── Report ──────────────────────────────────────────────────────────────────
 

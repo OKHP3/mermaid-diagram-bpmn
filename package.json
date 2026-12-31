@@ -20,6 +20,7 @@
     "session:bridge:test": "node --test scripts/session-bridge.test.mjs",
     "brand:check": "node scripts/check-forge-profile.mjs",
     "brand:check:test": "node --test scripts/check-forge-profile.test.mjs",
+    "forge-tokens:test": "node --test scripts/sync-forge-tokens.test.mjs",
     "check:generated:test": "node --test scripts/check-generated.test.mjs",
     "skill:validate:test": "node --test scripts/validate-skills.test.mjs scripts/check-skill-mirror.test.mjs scripts/restricted-terms.test.mjs",
     "check:skill-mirror": "node scripts/check-skill-mirror.mjs",

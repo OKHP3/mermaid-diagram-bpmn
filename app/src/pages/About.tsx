@@ -22,7 +22,7 @@ const RISKS: Risk[] = [
 const SEVERITY_COLORS: Record<string, string> = {
   High: "text-destructive bg-destructive/10 border-destructive/30",
   Medium: "text-yellow-700 dark:text-yellow-400 bg-yellow-50 dark:bg-yellow-900/20 border-yellow-200 dark:border-yellow-800",
-  Low: "text-muted-foreground bg-muted border-muted-border",
+  Low: "text-muted-foreground bg-muted border-border",
 };
 
 const CONTRIBUTE_LINKS = [

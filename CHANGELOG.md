@@ -9,6 +9,14 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
+### Changed on the site
+
+- **The shared design tokens have one source.** `app/src/styles/forge-tokens.css` is now the full copy of the token
+  block in OverKill Hill's `theme.css`. A weekly workflow brings changes in as a pull request and fails when the block is
+  missing or damaged. `app/src/index.css` keeps only the tokens this app adds, and `brand:check` rejects repeats.
+- **The site has the same colors as Mermaid Theme Builder.** Light borders are fainter, secondary text is slate gray, muted
+  surfaces are a little warmer, the background grid is 28 px instead of 32, and the fallback fonts match.
+
 ---
 
 ## [0.4.1] - 2026-12-31

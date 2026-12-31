@@ -260,6 +260,9 @@ pnpm run vendor:update
 pnpm run vendor:check
 pnpm run vendor:test
 pnpm run vendor:watch
+pnpm run brand:check
+pnpm run brand:check:test
+pnpm run forge-tokens:test
 pnpm run plugin:smoke
 pnpm run session:bridge:test
 pnpm run check:roadmap-live-evidence:test
@@ -350,8 +353,11 @@ The deployment workflow uses this sequence:
 - Do not add dependencies unless the user explicitly requests them.
 - Use US English in new user-facing copy, documentation, comments, and
   identifiers. Do not use em dashes in new content.
-- Use existing Forge theme tokens and utility classes for new UI. Do not hand
-  edit `app/src/styles/forge-tokens.css` as part of an unrelated change.
+- Use existing Forge theme tokens and utility classes for new UI. Never edit
+  `app/src/styles/forge-tokens.css` by hand. It is a copy of the `@forge-tokens`
+  block in OverKill Hill's `assets/css/theme.css`, brought in by
+  `.github/workflows/sync-forge-tokens.yml`. Put tokens that only this app needs
+  in `app/src/index.css`, and do not repeat a shared value there.
 - Use PascalCase filenames for React components, camelCase filenames for React
   hooks, and kebab-case for other authored files unless a tool requires another
   name.
@@ -376,6 +382,7 @@ Canonical sources that may be edited intentionally:
 
 Generated or derived files that must not be hand-edited:
 
+- `app/src/styles/forge-tokens.css`
 - `app/public/skills/`
 - `app/public/context/`
 - `app/src/data/pns-transitions-auto.ts`

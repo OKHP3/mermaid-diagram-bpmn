@@ -134,6 +134,9 @@ jobs:
       - name: Test brand:check drift detection (exits 1 on injected mismatch)
         run: pnpm run brand:check:test
 
+      - name: Test the shared token sync (exits 2 on a missing or damaged block)
+        run: pnpm run forge-tokens:test
+
       - name: Build plugin package
         run: pnpm --filter @okhp3/mermaid-diagram-bpmn run build
 
