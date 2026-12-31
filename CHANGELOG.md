@@ -9,6 +9,11 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
+### Fixed
+
+- **The repair script leaves front matter and `%%{init}%%` blocks alone.** A line there such as `Wait... for review` was
+  rewritten as a flow. It now changes only lines that it reports as a problem, which also covers `accDescr { }`.
+
 ### Changed
 
 - **The security scan of Skillz can read every skill script to the end.** Scripts and tests are written so that both
