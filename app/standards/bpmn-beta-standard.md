@@ -247,10 +247,42 @@ Inside Mermaid, colors come from the host theme, from the same variables as flow
 
 `fontFamily` and `fontSize` also come from the theme.
 
-An outline with a contrast of 3:1 or more with `background` keeps the theme's color. A fainter one is mixed half and half
-with `textColor`, and `textColor` itself is used where the mix is under 4.5:1. `theme: 'auto'` has two palettes, so there
-the limit is 4.5:1 throughout. A `clusterBorder`, `nodeBorder`, `poolBorder` or `stepBorder` in `themeVariables` is drawn
-as written.
+An outline with a contrast of 3:1 or more with `background` keeps the theme's color, apart from `theme: 'auto'` and
+colors such as `oklch()`, both below. For a fainter one the plugin takes
+the first of these that has 3:1:
+
+1. the theme's color mixed half and half with `textColor`
+2. `textColor`
+3. black or white
+
+A `background` that is transparent counts as white in a light theme and as black in a dark one. Under `theme: 'auto'` the
+page picks the palette after the drawing is made, so a rule decides about pools and lanes, with a limit of 4.5:1. On a
+transparent page it has nothing to measure and always takes the mix. Step borders stay as they are there, unless
+`themeVariables` change them or the background.
+
+These are drawn as written, faint or not:
+
+| Set in `themeVariables` | Colors |
+|---|---|
+| `poolBorder`, `stepBorder` | Pools and lanes, or steps, in process maps alone |
+| `clusterBorder`, `nodeBorder` | The same outlines, and those of other diagrams |
+| `tertiaryBorderColor`, `primaryBorderColor` | The same, in themes that take the outline from them, such as `base` |
+
+A page can set the first four in CSS too, for example `--mermaid-poolBorder`.
+
+The inner ring of an event lies on the fill, and is a mark like the icons in a box. Where the border is under 3:1 there,
+also one that an author set, the ring is drawn in `nodeTextColor`, or in black or white where that is faint too.
+
+Mermaid cannot compute some colors, such as `oklch()`:
+
+- On a solid page they are left to the browser, where the limit is 4.5:1.
+- On a transparent page the browser cannot measure either. An outline that depends on such a color then takes `textColor`
+  where that is known and clear, else black or white.
+- Without CSS variables (`output.cssVariables: false`) nothing can measure them. With such a `background` the theme's
+  outline is kept, and another such color is taken to be the theme's own.
+
+Most outlines are measured once, when the diagram is drawn. A page that changes a background, a fill or a border in CSS
+should set `--mermaid-poolBorder` and `--mermaid-stepBorder` to colors that are clear there.
 
 ### 5.2 CSS custom properties
 
