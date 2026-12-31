@@ -75,6 +75,12 @@ jobs:
       - name: Build app (produces the manifest for the bundle-size gate)
         run: pnpm --filter @workspace/mermaid-diagram-bpmn run build
 
+      - name: Check that every public download is in the build
+        run: node scripts/check-public-downloads.mjs --dist app/dist/public
+
+      - name: Test the public download check
+        run: pnpm run check:public-downloads:test
+
       - name: Check initial JavaScript bundle size
         run: pnpm run check:bundle-size
 

@@ -158,26 +158,45 @@ const layoutModel: NonNullable<Plugin['layout']> = (model, ctx) => {
 // ── Theme ─────────────────────────────────────────────────────────────────────
 
 /**
- * Pool and lane outlines say who does the work, so they need the contrast of text. Many themes keep
- * `clusterBorder` faint, because around a flowchart it is decoration. A faint one is mixed with the text
- * color, and gives way to the text color where the mix is still faint. An author's own color stays as written.
+ * Outlines carry the meaning of a BPMN diagram, and many themes keep them faint, because in a flowchart they are
+ * decoration. A faint one is mixed with the text color, and gives way to the text color where the mix is still
+ * faint. An author's own color stays as written.
  */
+const readable = (name: string) =>
+  `ifSet(${name}, contrast(background, ${name}, contrast(background, mix(${name}, textColor, 50%), textColor)))`;
 const themeTable: NonNullable<Plugin['theme']> = {
-  vars: { poolBorder: { alias: 'pmpb', kind: 'color' } },
+  vars: { poolBorder: { alias: 'pmpb', kind: 'color' }, stepBorder: { alias: 'pmsb', kind: 'color' } },
   rules: {
-    light: {
-      poolBorder: 'ifSet(clusterBorder, contrast(background, clusterBorder, contrast(background, mix(clusterBorder, textColor, 50%), textColor)))',
-    },
+    light: { poolBorder: readable('clusterBorder'), stepBorder: readable('nodeBorder') },
   },
 };
 
+/** WCAG 2.2 relative luminance. */
+function luminance(channels: readonly number[]): number {
+  const [r, g, b] = channels.map(channel => channel / 255).map(value => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/**
+ * The theme's own outline where it has 3:1 against the page (WCAG 2.2, 1.4.11), else the plugin's.
+ * The theme rules can only ask for the 4.5:1 of text, which would change outlines that are easy to see.
+ */
+function outlineOf(ctx: Context, shared: string, own: string) {
+  const { theme } = ctx;
+  const [line, page] = [theme.rgba(shared), theme.rgba('background')];
+  // `auto` has two palettes and this sees one, so there the rules decide. So they do about a color set for the plugin alone.
+  if (!line || !page || line[3] < 1 || page[3] < 1 || theme.autoDeclarations() || (ctx.config.themeVariables as Record<string, unknown> | undefined)?.[own]) return theme.color(own);
+  const [light, dark] = [luminance(line.slice(0, 3)), luminance(page.slice(0, 3))].sort((a, b) => b - a);
+  return theme.color((light + 0.05) / (dark + 0.05) >= 3 ? shared : own);
+}
+
 // ── Render ────────────────────────────────────────────────────────────────────
 
-/** The same theme variables that Mermaid's own flowcharts use, so BPMN looks native. Only the frames have their own. */
-const inksOf = (theme: Theme) => ({
-  none: 'none' as const, node: theme.color('mainBkg'), border: theme.color('nodeBorder'), accent: theme.color('nodeBorder'),
+/** The same theme variables that Mermaid's own flowcharts use, so BPMN looks native. Faint outlines are the exception. */
+const inksOf = (ctx: Context, { theme } = ctx) => ({
+  none: 'none' as const, node: theme.color('mainBkg'), border: outlineOf(ctx, 'nodeBorder', 'stepBorder'), accent: outlineOf(ctx, 'nodeBorder', 'stepBorder'),
   ink: theme.color('nodeTextColor'), line: theme.color('lineColor'), text: theme.color('textColor'),
-  frame: theme.color('poolBorder'), header: theme.color('clusterBkg'), chip: theme.color('edgeLabelBackground'),
+  frame: outlineOf(ctx, 'clusterBorder', 'poolBorder'), header: theme.color('clusterBkg'), chip: theme.color('edgeLabelBackground'),
 }) satisfies Record<Ink, unknown>;
 
 const ROLES: Readonly<Record<SceneItem['kind'], 'node' | 'group' | 'edge'>> = {
@@ -262,7 +281,7 @@ const render: Plugin['render'] = (full, layout, ctx, w) => {
   const model = modelOf(db);
   const options = configOf(ctx, full);
   // The root declares the theme variables read before it opens.
-  const inks = inksOf(ctx.theme);
+  const inks = inksOf(ctx);
   const font = ctx.theme.font();
   const fontSize = fontSizeOf(ctx, full);
   const scene = buildScene(db, layout, fontSize);

@@ -9,12 +9,23 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
+### Added
+
+- **A check that opens every public download.** After each deployment it fetches the skills, templates, worksheets and
+  plugin files from the site and compares them with the build. After each npm publication it fetches the package and the
+  CDN files. A download that is missing from the build stops the deployment.
+
 ### Fixed
 
+- **The repair script leaves front matter and `%%{init}%%` blocks alone.** A line there such as `Wait... for review` was
+  rewritten as a flow. It now changes only lines that it reports as a problem, which also covers `accDescr { }`.
 - **Pool and lane outlines are easy to see in every Mermaid theme.** They took `clusterBorder`, which many themes keep
-  faint. Nine of the 13 themes were under 3:1 against the page, and now all have at least 4.5:1. The same goes for palettes on
+  faint. Nine of the 13 themes were under 3:1 against the page, and now none is. The same goes for palettes on
   `base` that leave this color to Mermaid. A `clusterBorder` in `themeVariables` is still drawn as written, and the new
   `poolBorder` changes pools and lanes alone.
+- **Step borders are easy to see in the themes `base` and `neutral`**, where they had 1.4:1 and 2.9:1. The other built-in
+  themes keep their step borders. `nodeBorder` in `themeVariables` is still drawn as written, and the new `stepBorder`
+  changes events, activities, gateways and data in process maps alone.
 
 ### Changed
 

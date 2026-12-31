@@ -25,6 +25,8 @@ Mermaid's BPMN proposal has moved since this repository last described it. Its a
 
 It adds to [The claim that outlived its correction](project-decisions-stale-claims-found-in-bpmn-mermaid-conversations.md) and [Two defaults, one survivor](bpmn-engine-skill-defects-found-by-reading-eight-mermaid-repositories.md). Nothing from those two is repeated here.
 
+**Since this was written:** Finding 2 is fixed, in 0.4.0. The text below describes the commit that was read.
+
 ## Extraction profile
 
 - **Requested depth:** not specified
