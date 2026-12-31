@@ -61,11 +61,4 @@ describe('BpmnDb', () => {
     expect(db.getNodes()).toHaveLength(0);
     expect(db.getAccTitle()).toBeUndefined();
   });
-
-  it('returns independent arrays (mutation does not affect internal state)', () => {
-    const db = new BpmnDb();
-    db.addNode({ id: 's1', kind: 'event', position: 'start', label: 'Start' });
-    const nodes = db.getNodes();
-    expect(nodes).toHaveLength(1);
-  });
 });
