@@ -32,7 +32,7 @@ The findings below are the record of December 30. This is what has happened to t
 | Step | State |
 |---|---|
 | Check the version named on the pages against npm | In [#245](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/245) |
-| Bring the interface rules of both sites back together | In [#244](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/244), which gives both sites one source, and a follow-up for the values |
+| Bring the interface rules of both sites back together | In [#244](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/244), which gives both sites one source, and [#249](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/249), which removes the local differences |
 | Home page wording | Done |
 | Repeat the count of skill files | Done with a new, pinned list: [How often public agent skills draw a process](public-skill-count.md) |
 | Note on recurring task capture | In [#230](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/230) |
