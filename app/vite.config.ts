@@ -3,8 +3,9 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import { createRequire } from "node:module";
-import { readFileSync } from "node:fs";
+import { copyFileSync, readFileSync } from "node:fs";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
+import { pageNames } from "./scripts/page-files.mjs";
 
 /** The plugin and its folding extension, as files that a page can load without a bundler. */
 const browserModules: Record<string, () => ReturnType<typeof build>> = {
@@ -98,6 +99,13 @@ export default defineConfig(async ({ command }) => {
       ...(command === "serve" ? [runtimeErrorOverlay()] : []),
       ...replitPlugins,
       browserPluginAsset(),
+      {
+        name: "bpmn-page-files",
+        apply: "build",
+        writeBundle({ dir }) {
+          for (const name of pageNames()) copyFileSync(path.join(dir!, "index.html"), path.join(dir!, `${name}.html`));
+        },
+      },
       {
         name: "mermaid-bundled-license-notices",
         apply: "build",
