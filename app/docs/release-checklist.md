@@ -121,6 +121,8 @@ The npm part needs the new version on npm, so it belongs to step 6 below.
    then deploys the site to GitHub Pages.
 4. Start "Publish to npm" by hand with "Dry run" on. It runs all checks and publishes nothing. Merge nothing else until
    the release is out. When something is merged anyway, start the dry run again: what goes out has to be what was tested.
+   Its log has to name the new version. "There are no new packages that should be published" means that npm already has
+   the number in `lib/bpmn-plugin/package.json`, and the run stays green all the same.
 5. Create a GitHub Release with the tag `v0.X.Y` on `main` and the changelog entry as its text. Publishing the
    release starts the same workflow, and it publishes the package.
 6. Run `npm view @okhp3/mermaid-diagram-bpmn version`, then install the package in an empty folder and draw an example.
@@ -158,6 +160,8 @@ and the same run went through once the settings above were in place.
 |---|---|
 | "Not found", or an error about sign-in or permission, in the publish step | npm took nothing, so the version number is still free. Compare the Trusted Publisher settings with the table above, then run the failed job again, once |
 | The same error again | Stop and write down the exact message. Don't use a token instead |
+| A timeout or a server error in the publish step | npm may have taken it. Wait five minutes and run `npm view @okhp3/mermaid-diagram-bpmn version`. Run the failed job again only if the new version isn't there |
+| The publish step is green, but its log says "There are no new packages that should be published" | npm already has the version in `lib/bpmn-plugin/package.json`. If that is an old number, nothing went out, and the maintainer decides what comes next |
 | "Open the published package" fails, and the publish step passed | npm has the version. Don't publish again. Run `pnpm run check:public-downloads --only npm` a few minutes later |
-| npm says that the version already exists | Run `npm view @okhp3/mermaid-diagram-bpmn version`. If it shows the new version, go on with step 6 |
+| npm says that the version already exists | Don't publish again. Wait five minutes and run `npm view @okhp3/mermaid-diagram-bpmn version`. If it shows the new version, go on with step 6. If not, stop and write down the message |
 | Anything earlier fails, such as a test or the install | Network trouble: run it again. A fault in the code: the maintainer decides, because the tag is already public and a published number can't be used twice |
