@@ -129,6 +129,8 @@
   .group:hover .group-hover\:text-primary { color: hsl(var(--primary-text)); }
   .forge-code-panel .text-primary { color: hsl(25 63% 58%); }
   .text-destructive { color: hsl(var(--destructive-text)); }
+  /* A link inside a sentence needs more than its color to stand out. */
+  :is(p, li) .text-primary.hover\:underline { text-decoration-line: underline; text-underline-offset: 2px; }
 
   /* ---- Header nav links ----------------------------------------- */
 
@@ -418,7 +420,7 @@
   }
 
   .forge-section-tab--active {
-    color: hsl(var(--primary));
+    color: hsl(var(--primary-text));
     border-bottom: 2px solid hsl(var(--primary));
   }
 

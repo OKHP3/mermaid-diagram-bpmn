@@ -16,8 +16,9 @@ const ROUTES = [
 test.skip(({ browserName }) => browserName !== 'chromium', 'The rules read the page, not the browser.');
 
 async function expectAccessible(page: Page) {
-  // Measure the colors of each theme, not those halfway between the two.
-  await page.addStyleTag({ content: '* { transition: none !important; animation: none !important; }' });
+  // Measure the colors of each theme, not those halfway between the two. axe can't judge text on
+  // a gradient, so take the grid lines away.
+  await page.addStyleTag({ content: '* { transition: none !important; animation: none !important; } .forge-grid { background-image: none !important; }' });
   await page.addScriptTag({ content: axe.source });
   for (const [width, dark] of [[1280, false], [1280, true], [390, false]] as const) {
     await page.setViewportSize({ width, height: 900 });

@@ -17,6 +17,9 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ### Fixed
 
+- **Small text and links are easier to read.** The accessibility checks could not judge text on the
+  background grid, so they skipped it. They now look without the grid lines. Links inside sentences are underlined, and
+  the layer names and the current tab on the skills page have enough contrast.
 - **The repair script leaves front matter and `%%{init}%%` blocks alone.** A line there such as `Wait... for review` was
   rewritten as a flow. It now changes only lines that it reports as a problem, which also covers `accDescr { }`.
 - **Pool and lane outlines are easy to see in every Mermaid theme.** They took `clusterBorder`, which many themes keep

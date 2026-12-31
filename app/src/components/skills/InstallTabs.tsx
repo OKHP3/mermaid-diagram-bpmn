@@ -93,7 +93,7 @@ export function InstallTabs({ skillId }: InstallTabsProps) {
           href="https://agentskills.io"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-primary underline-offset-2 hover:underline"
+          className="text-primary underline-offset-2 underline"
         >
           see agentskills.io
         </a>{" "}
