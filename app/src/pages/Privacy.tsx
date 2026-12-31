@@ -101,9 +101,10 @@ export default function Privacy() {
           ))}
         </ul>
         <p className="text-sm text-muted-foreground leading-relaxed mt-4">
-          Opening a page still contacts two services. GitHub Pages hosts this site, and Google Fonts supplies its typefaces.
-          As with any web request, each receives your IP address and browser details. This site does not send them your diagrams,
-          with one exception: opening a shared link asks GitHub Pages for that address, and the diagram source is part of it.
+          Every page still contacts two services. GitHub Pages hosts this site, and Google Fonts supplies its typefaces.
+          The About page also loads two status badges, from GitHub and shields.io, and the browser example page loads Mermaid from
+          jsDelivr. As with any web request, each receives your IP address and browser details. This site does not send them your
+          diagrams, with one exception: opening a shared link asks GitHub Pages for that address, and the diagram source is part of it.
         </p>
       </section>
 

@@ -581,7 +581,7 @@ process_id: ""
 process_name: ""
 process_owner: ""
 department: ""
-version: "0.3.1"
+version: "0.1.0"
 status: "draft-intake"
   # Valid values:
   # draft-intake | scoped | elicited | documented-as-is
