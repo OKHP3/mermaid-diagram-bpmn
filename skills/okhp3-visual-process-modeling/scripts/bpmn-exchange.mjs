@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: 6c9e15a788919480a240ba7cd68328ad10c0d9254422a013595635c21c4d7cf2
- * code:    1193b56dccd47f93135772f415ab0ec989536fad4040abb2a97bc9ac4f786c7d
+ * sources: bb43c24000ff9b5152a34aa714bb80aa8c9d9451fb65093f308fddfab31941bc
+ * code:    82617287563726ea3125d4970b8ccedbd326e6692819c4262d2a1f54d6c28277
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
