@@ -32,8 +32,19 @@ repository. Those are not in the npm package.
   set, the ring takes the color of the text in the box, or black or white where that is faint too. Without the ring the
   event would read as a start.
 
+### Added to the process skills
+
+- **An agent skill from a process record.** `generate-agent-skill.mjs` in `okhp3-sop-work-instructions` 0.5.0 writes a
+  `SKILL.md` that an AI agent follows, for one role at a time, with a copy of the record beside it. It also reads a
+  record made from a diagram. It refuses a record that is not validated, has a validation error or has a question open
+  that blocks publication. Where the record doesn't say where a path leads, the agent is told to
+  stop and ask.
+
 ### Fixed in the process skills
 
+- **A record made from a diagram keeps repeat markers.** `loop`, `sequential` and `parallel` on an activity were dropped
+  without a warning. `okhp3-bpmn-to-process-narrative` 0.2.6 writes them as `repeats`. It also names the role when a
+  gateway sits in another lane than the step before it.
 - **Skill scripts:** the diagram normalizer indents `call` blocks, and the SOP and story page leave out open questions
   that are marked as resolved.
 - **The context templates name the current skills**, and `docs/variable-layer-guide.md` describes what they really do.
