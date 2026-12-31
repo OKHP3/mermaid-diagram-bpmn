@@ -70,6 +70,7 @@ confirm the process it describes.
 | "Turn this process record into a diagram" | Load the skill `okhp3-visual-process-modeling` |
 | "Open this .bpmn file" or "Save this for Camunda" | The same skill, section "Open and save BPMN 2.0 files" |
 | "Draw how this skill works" | The same skill, section "An agent skill as a process" |
+| "Turn this process record into an agent skill" | Load the skill `okhp3-sop-work-instructions`, section "The Agent Skill". The record has to be validated first. |
 | "Show a diagram in a web page or script" | Follow [Embedding the plugin](embedding.md) |
 
 ## Grammar
@@ -225,6 +226,7 @@ not machine-checked.
 | Draw the record, or a skill's own workflow | `okhp3-visual-process-modeling` |
 | Find gaps and exceptions | `okhp3-process-gap-exception-analysis` |
 | Check quality before publishing | `okhp3-process-validation-scoring` |
+| Write an SOP, or turn the process into an agent skill | `okhp3-sop-work-instructions` |
 | Go from a diagram back to a record | `okhp3-bpmn-to-process-narrative` |
 
 Each skill's `SKILL.md` says what it reads, what it produces and which skill
