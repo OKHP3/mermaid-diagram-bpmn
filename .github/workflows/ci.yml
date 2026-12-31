@@ -116,6 +116,9 @@ jobs:
       - name: Test skill:validate failure-mode detection (exits 1 on bad frontmatter)
         run: pnpm run skill:validate:test
 
+      - name: Check that no restricted name, abbreviation or color is in the repository
+        run: pnpm run check:scope
+
       - name: Validate agent skill frontmatter
         run: pnpm run skill:validate:agents
 
