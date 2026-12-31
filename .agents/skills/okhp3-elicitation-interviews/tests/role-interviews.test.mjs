@@ -1,14 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { generateQuestionPlan } from '../scripts/generate-question-plan.mjs';
 import { loadFile, parseYaml } from '../scripts/parse-yaml-minimal.mjs';
+import { runCli } from './run-cli.mjs';
 
 const fixture = fileURLToPath(new URL('../assets/fixtures/interview-pir.yaml', import.meta.url));
 const script = fileURLToPath(new URL('../scripts/generate-question-plan.mjs', import.meta.url));
 const pir = await loadFile(fixture);
-const run = (...args) => spawnSync(process.execPath, [script, fixture, ...args], { encoding: 'utf8' });
+const run = (...args) => runCli(script, fixture, ...args);
 
 test('without a target the existing gap plan stays focused on unresolved questions', () => {
   const { plan } = generateQuestionPlan(pir);
@@ -28,7 +28,7 @@ for (const [type, focus, probe] of [
   ['notified', /learn the outcome/, /update/],
   ['system', /operator/, /failed/],
 ]) {
-  test(`${type} interviews use the recorded responsibility and only that actor's steps`, () => {
+  test(type + ' interviews use the recorded responsibility and only that actor\'s steps', () => {
     const actor = pir.actors.find(a => a.type === type);
     const roleId = actor.role_id;
     const { valid, plan } = generateQuestionPlan(pir, { roleId });
@@ -41,7 +41,7 @@ for (const [type, focus, probe] of [
     const [first] = plan.questions;
     assert.match(first.question, focus);
     assert.match(first.probe, probe);
-    assert.equal(first.source_field, `actors[${pir.actors.indexOf(actor)}]`);
+    assert.equal(first.source_field, 'actors[' + pir.actors.indexOf(actor) + ']');
     const steps = pir.steps.filter(s => s.actor_role_id === roleId);
     const linked = plan.questions.filter(q => q.step_id);
     assert.deepEqual(linked.map(q => q.step_id), steps.map(s => s.id));
@@ -78,7 +78,7 @@ test('each target gets one optional evidence question without renumbering the pl
     const steps = actor ? pir.steps.filter(s => s.actor_role_id === actor.role_id) : [];
     assert.equal(plan.question_count, 1 + steps.length + pir.open_questions.length);
     assert.deepEqual(plan.questions.map(q => q.id),
-      Array.from({ length: plan.question_count }, (_, i) => `q-${String(i + 1).padStart(3, '0')}`));
+      Array.from({ length: plan.question_count }, (_, i) => 'q-' + String(i + 1).padStart(3, '0')));
   }
   assert.deepEqual(pir, before);
 });
@@ -121,20 +121,20 @@ test('unknown, duplicate or malformed targets never fall back to a general inter
   }
 });
 
-test('role and owner CLI plans round-trip as YAML and include the original open questions', () => {
+test('role and owner CLI plans round-trip as YAML and include the original open questions', async () => {
   for (const [args, options] of [
     [['--role', 'role-lead'], { roleId: 'role-lead' }],
     [['--owner'], { owner: true }],
   ]) {
-    const { status, stderr, stdout } = run(...args);
+    const { status, stderr, stdout } = await run(...args);
     assert.equal(status, 0, stderr);
     assert.deepEqual(parseYaml(stdout), generateQuestionPlan(pir, options).plan);
   }
 });
 
-test('the CLI rejects missing, conflicting, misspelled and unknown role arguments', () => {
+test('the CLI rejects missing, conflicting, misspelled and unknown role arguments', async () => {
   for (const args of [['--role'], ['--role', 'role-host', '--owner'], ['--rol'], ['--role', 'missing']]) {
-    const { status, stderr, stdout } = run(...args);
+    const { status, stderr, stdout } = await run(...args);
     assert.notEqual(status, 0);
     assert.match(stderr, /Usage|role_id/);
     assert.equal(stdout, '');

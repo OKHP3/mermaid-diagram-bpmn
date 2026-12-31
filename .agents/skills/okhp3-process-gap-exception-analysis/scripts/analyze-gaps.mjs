@@ -166,7 +166,7 @@ export function analyzeGaps(asIs) {
 
 // ─── CLI entrypoint ──────────────────────────────────────────────────────────
 if (process.argv[1]?.endsWith('analyze-gaps.mjs')) {
-  const { basename } = await import('node:path');
+  const path = await import('node:path');
   const [filePath, flag, catalogPath] = process.argv.slice(2);
   if (!filePath || (flag && (flag !== '--exception-catalog' || !catalogPath))) {
     console.error('Usage: node analyze-gaps.mjs <as-is-process.yaml> [--exception-catalog exception-catalog.yaml]');
@@ -184,7 +184,7 @@ if (process.argv[1]?.endsWith('analyze-gaps.mjs')) {
     process.stdout.write(toYaml({
       gap_analysis_version: '0.1',
       process_id: asIs.process_id || '',
-      source_artifact: basename(filePath),
+      source_artifact: path.basename(filePath),
       gaps: result.gaps,
       exception_catalog: result.exceptionCatalog,
       open_questions: result.openQuestions,
