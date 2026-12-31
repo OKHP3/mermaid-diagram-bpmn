@@ -120,7 +120,9 @@ The gap has cost something twice. In August the README told people to run an `np
 
 **Closed December 30:** `scripts/check-public-downloads.mjs` opens every public download. It runs after each deployment and each npm publication, and [the release checklist](../app/docs/release-checklist.md) asks for it.
 
-A smaller mismatch sits nearby. The site builds `bp-skill-suite-v0.3.zip`, while `scripts/package-skills.mjs` writes `bp-skill-suite-complete-v0.2.zip`.
+A smaller mismatch sat nearby. The site builds `bp-skill-suite-v0.3.zip`, while `scripts/package-skills.mjs` wrote `bp-skill-suite-complete-v0.2.zip`.
+
+**Fixed December 31:** the script takes the suite version from the skill registry and each skill's version from its `SKILL.md`.
 
 ### Finding 3: the bridge from record to skill is missing
 

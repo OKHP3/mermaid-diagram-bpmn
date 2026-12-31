@@ -7,7 +7,7 @@ This document is the authoritative definition of what constitutes a complete, re
 See the [release checklist](../app/docs/release-checklist.md) for the maintained application test count. Earlier evidence describes the versions tested at that time.
 
 **Authority scope.** This file supersedes all per-PRD release-state claims. The PRD lineage is:
-PRD-03 (audit directive, archived) → PRD-04 (plugin convergence, archived) → PRD-05 (Phase A executed; Phases B–E remain as forward guidance) → **PRD-06 (product convergence, current active cycle)**.
+PRD-03 (audit directive, archived) → PRD-04 (plugin convergence, archived) → PRD-05 (Phase A executed; Phases B–E remain as forward guidance) → **PRD-06 (product convergence, build directive complete 2026-12-31; its first-time user measures are still untested)**.
 When `app/docs/roadmap.md`, `app/src/pages/About.tsx`, `README.md`, or any PRD states that a version is complete, planned, or current, this file is the ground truth. Update this file first; everything else is a derived view.
 
 ---
