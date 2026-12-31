@@ -12,7 +12,7 @@ recognize the same studio hand without any visual discontinuity.
 ## 2. Authority Order
 
 The first item wins. A later item may set a token differently only when this app needs it,
-and section 3 lists every token where it does.
+and section 3 lists every color where it does. Since 2026-12-31 there is none.
 
 1. **OverKill Hill stylesheet**
    `https://github.com/OKHP3/OverKill-Hill/blob/main/assets/css/theme.css`
@@ -71,62 +71,61 @@ https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=DM+Sans:wght@400;5
 
 ### Light Semantic Tokens
 
-"This site" is what the app ends up with. "Shared" is `app/src/styles/forge-tokens.css`. Where they differ,
-the value is set in `app/src/index.css`, mostly for the contrast ratios below. To drop a difference, change the
-shared value in OverKill Hill, check both apps, then delete the line here.
+These are the shared values in `app/src/styles/forge-tokens.css`. This site uses them unchanged. "Here only" marks a token
+for small colored text, set in `app/src/index.css`.
 
-| Token                  | This site     | Shared        |
-|------------------------|---------------|---------------|
-| `--background`         | `33 18% 94%`  | same          |
-| `--foreground`         | `222 47% 11%` | same          |
-| `--border`             | `38 28% 80%`  | `30 20% 88%`  |
-| `--card`               | `34 35% 95%`  | same          |
-| `--card-foreground`    | `222 47% 11%` | same          |
-| `--card-border`        | `38 28% 80%`  | `30 20% 88%`  |
-| `--popover`            | `34 35% 95%`  | `34 35% 97%`  |
-| `--primary`            | `25 63% 47%`  | same          |
-| `--primary-foreground` | `222 47% 11%` | same          |
-| `--secondary`          | `38 22% 88%`  | `33 28% 92%`  |
-| `--secondary-foreground` | `222 47% 11%` | `222 30% 20%` |
-| `--muted`              | `38 20% 89%`  | `33 25% 91%`  |
-| `--muted-foreground`   | `33 18% 35%`  | `220 9% 35%`  |
-| `--accent`             | `36 70% 91%`  | `25 40% 92%`  |
-| `--accent-foreground`  | `19 60% 22%`  | `25 63% 35%`  |
-| `--accent-border`      | `36 50% 78%`  | from `--accent` |
-| `--destructive`        | `0 78% 55%`   | `0 72% 51%`   |
-| `--input`              | `38 28% 80%`  | `30 20% 85%`  |
-| `--ring`               | `25 63% 47%`  | same          |
-| `--primary-text`       | `25 63% 35%`  | none          |
-| `--destructive-text`   | `0 72% 42%`   | none          |
-| `--radius`             | `0.75rem`     | same          |
-| `--forge-grid-size`    | `32px`        | `28px`        |
+| Token                  | Value         | Shared         |
+|------------------------|---------------|----------------|
+| `--background`         | `33 18% 94%`  | yes            |
+| `--foreground`         | `222 47% 11%` | yes            |
+| `--border`             | `30 20% 88%`  | yes            |
+| `--card`               | `34 35% 95%`  | yes            |
+| `--card-foreground`    | `222 47% 11%` | yes            |
+| `--card-border`        | `30 20% 88%`  | yes            |
+| `--popover`            | `34 35% 97%`  | yes            |
+| `--primary`            | `25 63% 47%`  | yes            |
+| `--primary-foreground` | `222 47% 11%` | yes            |
+| `--secondary`          | `33 28% 92%`  | yes            |
+| `--secondary-foreground` | `222 30% 20%` | yes            |
+| `--muted`              | `33 25% 91%`  | yes            |
+| `--muted-foreground`   | `220 9% 35%`  | yes            |
+| `--accent`             | `25 40% 92%`  | yes            |
+| `--accent-foreground`  | `25 63% 35%`  | yes            |
+| `--accent-border`      | from `--accent` | yes            |
+| `--destructive`        | `0 72% 51%`   | yes            |
+| `--input`              | `30 20% 85%`  | yes            |
+| `--ring`               | `25 63% 47%`  | yes            |
+| `--primary-text`       | `25 63% 35%`  | no, here only  |
+| `--destructive-text`   | `0 72% 42%`   | no, here only  |
+| `--radius`             | `0.75rem`     | yes            |
+| `--forge-grid-size`    | `28px`        | yes            |
 
 ### Dark Semantic Tokens
 
-| Token                  | This site     | Shared        |
-|------------------------|---------------|---------------|
-| `--background`         | `224 30% 8%`  | same          |
-| `--foreground`         | `220 14% 92%` | same          |
-| `--border`             | `224 20% 18%` | same          |
-| `--card`               | `224 25% 11%` | same          |
-| `--card-foreground`    | `220 14% 92%` | same          |
-| `--card-border`        | `224 20% 18%` | same          |
-| `--popover`            | `224 25% 11%` | same          |
-| `--popover-foreground` | `220 14% 92%` | same          |
-| `--primary`            | `25 63% 58%`  | same          |
-| `--primary-foreground` | `222 47% 11%` | same          |
-| `--secondary`          | `224 20% 15%` | `224 20% 16%` |
-| `--secondary-foreground` | `220 14% 92%` | `220 14% 88%` |
-| `--muted`              | `224 20% 14%` | same          |
-| `--muted-foreground`   | `220 10% 56%` | `220 12% 56%` |
-| `--accent`             | `224 20% 18%` | `25 25% 18%`  |
-| `--accent-foreground`  | `25 63% 70%`  | `25 50% 75%`  |
-| `--accent-border`      | `224 20% 24%` | from `--accent` |
-| `--destructive`        | `0 62% 45%`   | `0 72% 58%`   |
-| `--input`              | `224 20% 18%` | same          |
-| `--ring`               | `25 63% 58%`  | same          |
-| `--primary-text`       | `25 63% 58%`  | none          |
-| `--destructive-text`   | `0 80% 70%`   | none          |
+| Token                  | Value         | Shared         |
+|------------------------|---------------|----------------|
+| `--background`         | `224 30% 8%`  | yes            |
+| `--foreground`         | `220 14% 92%` | yes            |
+| `--border`             | `224 20% 18%` | yes            |
+| `--card`               | `224 25% 11%` | yes            |
+| `--card-foreground`    | `220 14% 92%` | yes            |
+| `--card-border`        | `224 20% 18%` | yes            |
+| `--popover`            | `224 25% 11%` | yes            |
+| `--popover-foreground` | `220 14% 92%` | yes            |
+| `--primary`            | `25 63% 58%`  | yes            |
+| `--primary-foreground` | `222 47% 11%` | yes            |
+| `--secondary`          | `224 20% 16%` | yes            |
+| `--secondary-foreground` | `220 14% 88%` | yes            |
+| `--muted`              | `224 20% 14%` | yes            |
+| `--muted-foreground`   | `220 12% 56%` | yes            |
+| `--accent`             | `25 25% 18%`  | yes            |
+| `--accent-foreground`  | `25 50% 75%`  | yes            |
+| `--accent-border`      | from `--accent` | yes            |
+| `--destructive`        | `0 72% 58%`   | yes            |
+| `--input`              | `224 20% 18%` | yes            |
+| `--ring`               | `25 63% 58%`  | yes            |
+| `--primary-text`       | `25 63% 58%`  | no, here only  |
+| `--destructive-text`   | `0 80% 70%`   | no, here only  |
 
 ### Contrast
 

@@ -266,15 +266,11 @@ test('exits 1 when .forge-parse-error-bar border-color drifts from the diagram p
   );
 });
 // ─── 11. Drift in index.css (forge-grid-size) ─────────────────────────
-// Inject a wrong value for --forge-grid-size (real value is 32px).
+// Override the shared --forge-grid-size (28px) with a wrong value.
 
 test('exits 1 when --forge-grid-size drifts from the forge profile', () => {
   const original = readFileSync(REAL_INDEX_CSS, 'utf-8');
-  const drifted  = original.replace(
-    /--forge-grid-size\s*:\s*32px\s*;/,
-    '--forge-grid-size: 99px;',
-  );
-  assert.notEqual(original, drifted, 'fixture mutation must change the file content');
+  const drifted  = `:root { --forge-grid-size: 99px; }\n${original}`;
 
   const indexFixture = writeTmp(drifted);
   const { exitCode, stdout } = runCheck({ INDEX_CSS_OVERRIDE: indexFixture });
@@ -287,7 +283,7 @@ test('exits 1 when --forge-grid-size drifts from the forge profile', () => {
 });
 // ─── 12. Drift in index.css (.forge-grid background-size) ────────────────────
 // Replace the first background-size in the .forge-grid block with a wrong
-// literal value so the resolved size no longer matches the profile's 32px.
+// literal value so the resolved size no longer matches the profile's 28px.
 
 test('exits 1 when .forge-grid background-size drifts from the forge profile', () => {
   const original = readFileSync(REAL_INDEX_CSS, 'utf-8');
