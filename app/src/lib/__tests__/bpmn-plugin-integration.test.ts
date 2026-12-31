@@ -403,8 +403,16 @@ describe('Mermaid external host theme variables', () => {
       // The rule cannot measure a page that shows through.
       for (const theme of ['base', 'neo', 'redux', 'forest']) {
         const themeVariables = { background: 'transparent', textColor: 'oklch(0.25 0.03 260)', primaryTextColor: 'oklch(0.25 0.03 260)' };
-        expect((await host.render('oklch-open', LANE, { config: { theme, themeVariables } })).svg).not.toMatch(/stroke="var\(--_pm[ps]b\)"/);
+        const { svg } = await host.render('oklch-open', LANE, { config: { theme, themeVariables } });
+        // Neither the rule nor a color mixed with the text, which was not measured.
+        expect(svg).toMatch(/class="bpmn-lane"[^>]* stroke="var\(--_pmpb[14]\)"/);
+        expect(svg).toMatch(/class="bpmn-task"[^>]* stroke="var\(--_pmsb[14]\)"/);
       }
+      // Nor a box that shows the page.
+      const ringOn = async (theme: string, themeVariables: object) => /class="bpmn-event-inner"[^>]* stroke="var\((--_\w+)\)"/.exec((await host.render('clear-box', LANE, { config: { theme, themeVariables } })).svg)![1];
+      expect(await ringOn('default', { mainBkg: 'transparent', stepBorder: 'oklch(0.35 0.1 260)' })).toMatch(/^--_pmsb/);
+      expect(await ringOn('base', { mainBkg: 'transparent', background: '#808080', nodeBorder: '#7f7f7f', textColor: '#818181' })).not.toBe('--_pmr');
+      expect(await ringOn('auto', { mainBkg: 'transparent' })).toBe('--_pmsb1');
       for (const [theme, border] of [['default', 'oklch(0.9 0.05 260)'], ['forest', 'oklch(0.75 0.12 130)']]) {
         const { svg } = await host.render('oklch-border', LANE, { config: { theme, themeVariables: { stepBorder: border } } });
         expect(svg).toMatch(/class="bpmn-event-inner"[^>]* stroke="var\(--_pmr\)"/);

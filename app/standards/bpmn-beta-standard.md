@@ -274,7 +274,8 @@ A page can set the first four in CSS too, for example `--mermaid-poolBorder`.
 The inner ring of an event lies on the fill, and is a mark like the icons in a box. Where the border is under 3:1 there,
 also one that an author set, the ring is drawn in `nodeTextColor`, or in black or white where that is faint too.
 
-A color such as `oklch()`, which Mermaid cannot compute, is left to the browser, where the limit is 4.5:1 too. Without CSS
+A color such as `oklch()`, which Mermaid cannot compute, is left to the browser, where the limit is 4.5:1 too. On
+a transparent page the browser cannot measure either, so a faint outline there turns black or white. Without CSS
 variables (`output.cssVariables: false`) nothing can measure it: with such a `background` the theme's
 outline is kept, and another such color is taken to be the theme's own. A border that a
 page sets in CSS is not measured against the fill, so choose one that is clear on both.
