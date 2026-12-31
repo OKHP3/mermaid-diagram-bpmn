@@ -25,6 +25,21 @@ On December 24, 2026, the pull request that announced version 0.2.0 said in its 
 
 It covers one conversation and leaves out what the repository already records. Two companions hold the rest: [Two defaults, one survivor](bpmn-engine-skill-defects-found-by-reading-eight-mermaid-repositories.md) reads the code, and [The claim that outlived its correction](project-decisions-stale-claims-found-in-bpmn-mermaid-conversations.md) reads the project's other conversations.
 
+## Update, December 31, 2026
+
+The findings below are the record of December 30. This is what has happened to the open steps since.
+
+| Step | State |
+|---|---|
+| Check the version named on the pages against npm | In [#245](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/245) |
+| Bring the interface rules of both sites back together | In [#244](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/244), which gives both sites one source, and [#249](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/249), which removes the local differences |
+| Home page wording | Done |
+| Repeat the count of skill files | Done with a new, pinned list: [How often public agent skills draw a process](public-skill-count.md) |
+| Note on recurring task capture | In [#230](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/230) |
+| Move Replit off Nix channel `stable-25_05` | Blocked. See [Vendor maintenance](vendor-maintenance.md#replits-nix-channel) |
+| Require CI on `main` | Waits for the owner's decision |
+| Deprecate old versions on npm | Waits for the owner's npm login |
+
 ## Extraction profile
 
 - **Requested depth:** context and content extraction of the whole conversation
