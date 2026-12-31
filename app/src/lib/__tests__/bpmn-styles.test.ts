@@ -149,12 +149,21 @@ describe('outlines are easy to see', () => {
     const k = (n + h / 30) % 12;
     return l / 100 - (s / 100) * Math.min(l / 100, 1 - l / 100) * Math.max(-1, Math.min(k - 3, 9 - k, 1));
   });
-  const css = readFileSync(resolve(__dirname, '../../index.css'), 'utf-8');
+  // The shared tokens first, then this app's own, as index.css imports them.
+  const css = ['../../styles/forge-tokens.css', '../../index.css']
+    .map(file => readFileSync(resolve(__dirname, file), 'utf-8').replace(/\/\*[\s\S]*?\*\//g, '')).join('\n');
+  /** The last value a palette gives a custom property, as RGB. */
+  const inPalette = (selector: RegExp, name: string) => {
+    const blocks = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, at]) => selector.test(at.trim()));
+    const values = blocks.flatMap(([, , body]) =>
+      [...body.matchAll(new RegExp(`(?:^|\\s)${name}:\\s*([\\d.]+)\\s+([\\d.]+)%\\s+([\\d.]+)%`, 'g'))]);
+    const [, h, s, l] = values.at(-1)!;
+    return fromHsl(Number(h), Number(s), Number(l));
+  };
   /** The values of a custom property, first for the light palette and then for the dark one. */
   const palettes = (value: string) => {
     const name = /var\((--[\w-]+)\)/.exec(value)![1];
-    return [...css.matchAll(new RegExp(`^\\s*${name}:\\s*([\\d.]+)\\s+([\\d.]+)%\\s+([\\d.]+)%`, 'gm'))].slice(0, 2)
-      .map(match => fromHsl(Number(match[1]), Number(match[2]), Number(match[3])));
+    return [inPalette(/(^|\n):root(:not\(\.dark\))?$/, name), inPalette(/(^|\n)\.dark$/, name)];
   };
 
   it('on the site, in light and dark mode (3:1)', () => {

@@ -29,6 +29,11 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ### Changed
 
+- **The shared design tokens have one source.** `app/src/styles/forge-tokens.css` is now the full copy of the token
+  block in OverKill Hill's `theme.css`. A weekly workflow brings changes in as a pull request and fails when the block is
+  missing or damaged. `app/src/index.css` keeps only what this app sets differently, and `brand:check` rejects repeats.
+  On screen, the rust color moves by at most two steps in 255, closer to `#c46a2c`, and the fallback fonts match
+  Mermaid Theme Builder.
 - **The security scan of Skillz can read every skill script to the end.** Scripts and tests are written so that both
   scanners finish: no test starts a program, and the generated file converter has no template strings. What the scripts do
   is the same. The old and new converter gave the same files for all 1,010 models of the BPMN interchange test suite.

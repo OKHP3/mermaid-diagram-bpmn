@@ -18,7 +18,8 @@ between raw Tailwind utilities and app-specific layouts.
 
 | File | Role |
 |------|------|
-| `src/index.css` | Single source of truth for all design tokens and forge-* utility classes |
+| `src/styles/forge-tokens.css` | Shared design tokens, copied from OverKill Hill's `theme.css`. Generated, so never edit it by hand |
+| `src/index.css` | Tokens this app adds or sets differently, and the forge-* utility classes |
 | `src/components/Layout.tsx` | Structural shell: forge-header, forge-main, forge-footer |
 | `src/pages/*.tsx` | Consumers of forge-* classes; no one-off color values |
 
@@ -26,7 +27,7 @@ between raw Tailwind utilities and app-specific layouts.
 
 ## Brand primitives
 
-Defined in `:root` inside `src/index.css`. These are raw hex values that describe the
+Defined in `:root` inside `src/styles/forge-tokens.css`. These are raw hex values that describe the
 OKH Forge brand palette. Do not scatter these hex values across component files — always
 reference via CSS variable.
 
@@ -41,7 +42,7 @@ reference via CSS variable.
 --okh-forge-code-fg: #d4c9b5;   /* warm parchment — code text     */
 ```
 
-**Safe to change:** any `--okh-forge-*` value to retheme globally.
+**To change a value:** edit the `@forge-tokens` block in OverKill Hill's `theme.css`. The sync brings it here.
 **Do not change:** the variable names themselves — other CSS rules reference them.
 
 ---
@@ -197,7 +198,7 @@ The following old class names still work via CSS aliases, but should not be used
 
 When building a new OKH P³ companion app:
 
-1. Copy the `OKH FORGE UI SYSTEM v0.1.0` section from `src/index.css` into the new app's global CSS.
+1. Copy `scripts/sync-forge-tokens.mjs`, its test and `.github/workflows/sync-forge-tokens.yml`, set `LOCAL_PATH`, and import the token file after Tailwind.
 2. Do not change brand primitive values — change only app-specific accent layers on top.
 3. Use `.forge-header` / `.forge-main` / `.forge-footer` for the shell.
 4. Use `.forge-btn-primary` and `.forge-btn-outline` for all CTAs.

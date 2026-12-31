@@ -92,8 +92,8 @@ sync with them:
 
 | Source file | What it declares |
 |---|---|
-| `app/src/styles/forge-tokens.css` | Raw palette hex values, header/footer surfaces, font families, Mermaid render tokens |
-| `app/src/index.css` | Base radius (`--radius`), rendered grid size (`.forge-grid` `background-size`) |
+| `app/src/styles/forge-tokens.css` | Raw palette hex values, base radius (`--radius`), header/footer surfaces, font families, Mermaid render tokens. Generated: it is copied from OverKill Hill's `theme.css` by `.github/workflows/sync-forge-tokens.yml`, so change shared values there |
+| `app/src/index.css` | Only the tokens this app adds or sets differently, such as both grid sizes, and the rendered grid size (`.forge-grid` `background-size`) |
 
 **When you change either source file, you must also:**
 

@@ -11,26 +11,33 @@ recognize the same studio hand without any visual discontinuity.
 
 ## 2. Authority Order
 
-Token decisions resolve in this order. A lower-level definition overrides only when
-a specific BPMN-product concern requires it, never for general divergence.
+The first item wins. A later item may set a token differently only when this app needs it,
+and section 3 lists every token where it does.
 
-1. **OverKill-Hill canonical stylesheet**
+1. **OverKill Hill stylesheet**
    `https://github.com/OKHP3/OverKill-Hill/blob/main/assets/css/theme.css`
-   Authoritative source for the raw OKH Forge palette and brand identity.
+   The only place where shared Forge tokens are edited. They sit between the lines
+   `@forge-tokens:start` and `@forge-tokens:end`.
 
-2. **Mermaid Theme Builder token file**
-   `https://github.com/OKHP3/mermaid-theme-builder/blob/main/src/styles/forge-tokens.css`
-   Shared Forge token layer consumed by both sibling Mermaid tools.
-
-3. **BPMN local copy**
+2. **Copy of that block**
    `app/src/styles/forge-tokens.css`
-   Path-adopted local copy of the sibling token file. Do not invent BPMN-specific
-   raw palette values here. Keep it in sync with the sibling.
+   A generated file. `.github/workflows/sync-forge-tokens.yml` copies the block here every Monday, or
+   on demand, and opens a pull request when it changed. Never edit it by hand. Mermaid Theme Builder keeps
+   the same copy at `src/styles/forge-tokens.css`.
 
-4. **Local component styles**
-   `app/src/index.css` and component CSS.
-   Maps Forge raw vars into Tailwind semantic tokens; contains BPMN-specific utility
-   classes such as `.forge-eyebrow`, `.forge-code-panel`, `.forge-grid`.
+3. **This app's own tokens and styles**
+   `app/src/index.css`
+   Only the tokens this app adds or sets differently, and utility classes such as `.forge-eyebrow`,
+   `.forge-code-panel` and `.forge-grid`. `pnpm run brand:check` fails when it repeats a shared value.
+
+To copy the block by hand, download `theme.css` and run:
+
+```bash
+node scripts/sync-forge-tokens.mjs --source path/to/theme.css \
+  --target app/src/styles/forge-tokens.css --write
+```
+
+Use `--check` in place of `--write` to compare only. The script fails when the block is missing, repeated or damaged.
 
 ---
 
@@ -64,11 +71,11 @@ https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=DM+Sans:wght@400;5
 
 ### Light Semantic Tokens
 
-"This site" is `app/src/index.css`. "Theme Builder" is its `src/styles/forge-tokens.css` at `3b1a819`,
-read on 2026-12-23. The two have drifted apart in several values. Bring them together in one
-change to both projects, and keep the contrast ratios below.
+"This site" is what the app ends up with. "Shared" is `app/src/styles/forge-tokens.css`. Where they differ,
+the value is set in `app/src/index.css`, mostly for the contrast ratios below. To drop a difference, change the
+shared value in OverKill Hill, check both apps, then delete the line here.
 
-| Token                  | This site     | Theme Builder |
+| Token                  | This site     | Shared        |
 |------------------------|---------------|---------------|
 | `--background`         | `33 18% 94%`  | same          |
 | `--foreground`         | `222 47% 11%` | same          |
@@ -77,7 +84,7 @@ change to both projects, and keep the contrast ratios below.
 | `--card-foreground`    | `222 47% 11%` | same          |
 | `--card-border`        | `38 28% 80%`  | `30 20% 88%`  |
 | `--popover`            | `34 35% 95%`  | `34 35% 97%`  |
-| `--primary`            | `25 62% 47%`  | `25 63% 47%`  |
+| `--primary`            | `25 63% 47%`  | same          |
 | `--primary-foreground` | `222 47% 11%` | same          |
 | `--secondary`          | `38 22% 88%`  | `33 28% 92%`  |
 | `--muted`              | `38 20% 89%`  | `33 25% 91%`  |
@@ -86,14 +93,14 @@ change to both projects, and keep the contrast ratios below.
 | `--accent-foreground`  | `19 60% 22%`  | `25 63% 35%`  |
 | `--destructive`        | `0 78% 55%`   | `0 72% 51%`   |
 | `--input`              | `38 28% 80%`  | `30 20% 85%`  |
-| `--ring`               | `25 62% 47%`  | `25 63% 47%`  |
+| `--ring`               | `25 63% 47%`  | same          |
 | `--primary-text`       | `25 63% 35%`  | none          |
 | `--destructive-text`   | `0 72% 42%`   | none          |
 | `--radius`             | `0.75rem`     | same          |
 
 ### Dark Semantic Tokens
 
-| Token                  | This site     | Theme Builder |
+| Token                  | This site     | Shared        |
 |------------------------|---------------|---------------|
 | `--background`         | `224 30% 8%`  | same          |
 | `--foreground`         | `220 14% 92%` | same          |
@@ -183,7 +190,7 @@ BPMN for Mermaid may not differ from Mermaid Theme Builder in:
 The parent OverKill Hill website (`overkillhill.com`) cannot style this app through the
 iframe boundary. CSS variables, custom properties, and stylesheets do not cross iframe
 origins. The app must carry its own complete local token copy in
-`src/styles/forge-tokens.css` and apply all Forge styles independently. Do not rely on
+`app/src/styles/forge-tokens.css` and apply all Forge styles independently. Do not rely on
 the parent page for any visual contract item.
 
 ---

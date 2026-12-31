@@ -1,164 +1,74 @@
 @import url('https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-@import "./styles/forge-tokens.css";
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./styles/forge-tokens.css";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
 
-/* ------------------------------------------------------------------ *
-   Tailwind color bridge — maps semantic HSL vars into Tailwind tokens
- * ------------------------------------------------------------------ */
-@theme inline {
-  --color-background:         hsl(var(--background));
-  --color-foreground:         hsl(var(--foreground));
-  --color-border:             hsl(var(--border));
-  --color-input:              hsl(var(--input));
-  --color-ring:               hsl(var(--ring));
-
-  --color-card:               hsl(var(--card));
-  --color-card-foreground:    hsl(var(--card-foreground));
-  --color-card-border:        hsl(var(--card-border));
-
-  --color-popover:            hsl(var(--popover));
-  --color-popover-foreground: hsl(var(--popover-foreground));
-
-  --color-primary:            hsl(var(--primary));
-  --color-primary-foreground: hsl(var(--primary-foreground));
-
-  --color-secondary:          hsl(var(--secondary));
-  --color-secondary-foreground: hsl(var(--secondary-foreground));
-
-  --color-muted:              hsl(var(--muted));
-  --color-muted-foreground:   hsl(var(--muted-foreground));
-
-  --color-accent:             hsl(var(--accent));
-  --color-accent-foreground:  hsl(var(--accent-foreground));
-  --color-accent-border:      hsl(var(--accent-border));
-
-  --color-destructive:        hsl(var(--destructive));
-  --color-destructive-foreground: hsl(var(--destructive-foreground));
-
-  --font-sans:    var(--app-font-sans);
-  --font-mono:    var(--app-font-mono);
-  --font-display: var(--app-font-display);
-
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-}
-
 /* ================================================================== *
-   OKH FORGE UI SYSTEM v0.1.0
-   Canonical design tokens shared across all OverKill Hill P³ apps.
+   Tokens
    ------------------------------------------------------------------ *
-   Brand primitives:  --okh-forge-*        (raw hex, app-agnostic)
-   Header tokens:     --okh-header-*       (always-dark surface)
-   Semantic tokens:   --background et al.  (light / dark via HSL)
-   Shadow scale:      --forge-shadow-*
-   Typography:        --app-font-*
+   The shared Forge tokens, light and dark, and their Tailwind bridge
+   come from ./styles/forge-tokens.css. That file is a copy of the
+   @forge-tokens block in OverKill Hill's theme.css. Never edit it here.
+
+   Below are only the tokens this app adds or sets differently. Do not
+   repeat a shared value: app/docs/okh-forge-ui-contract.md lists each
+   difference, and scripts/check-forge-profile.mjs rejects repeats.
    ================================================================== */
 
 :root {
-  /* ---- Brand primitives ----------------------------------------- */
-  --okh-forge-bg:      #f0ebe5;   /* warm field — page background   */
-  --okh-forge-paper:   #f6f2ee;   /* warm paper — card surface      */
-  --okh-forge-ink:     #0f172a;   /* deep ink — body text           */
-  --okh-forge-teal:    #1c3a34;   /* forge teal — structural accent */
-  --okh-forge-rust:    #c46a2c;   /* rust-orange — primary action   */
-  --okh-forge-amber:   #e6a03c;   /* amber — secondary accent       */
-  --okh-forge-code-bg: #0f1f1c;   /* dark workbench — code panels   */
-  --okh-forge-code-fg: #d4c9b5;   /* warm parchment — code text     */
+  /* ---- Header: always dark, the same in both modes -------------- */
+  --okh-header-bg:     var(--forge-header-bg);
+  --okh-header-text:   var(--forge-header-fg);
+  --okh-header-muted:  rgba(229, 231, 235, 0.7);   /* 5:1 on the header and on badges */
+  --okh-header-border: var(--forge-header-border);
+  --okh-header-active: var(--okh-forge-rust);
+  --okh-header-hover:  rgba(255, 255, 255, 0.07);
 
-  /* ---- Typography ----------------------------------------------- */
-  --app-font-sans:    'DM Sans', system-ui, sans-serif;
-  --app-font-display: 'Alfa Slab One', system-ui, sans-serif;
-  --app-font-mono:    'JetBrains Mono', 'Menlo', monospace;
-
-  /* ---- Radius ---------------------------------------------------- */
-  --radius: 0.75rem;
+  /* ---- Grids ---------------------------------------------------- */
+  --forge-grid-size:   32px;   /* shared value is 28px */
+  --diagram-grid-size: 24px;   /* dots behind a diagram preview */
 
   /* ---- Shadow scale --------------------------------------------- */
   --forge-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
   --forge-shadow-md: 0 2px 8px rgba(15, 23, 42, 0.10);
   --forge-shadow-lg: 0 4px 16px rgba(15, 23, 42, 0.14);
+}
 
-  /* ---- Header — always-dark, never theme-responsive ------------- */
-  --okh-header-bg:     #1c3a34;                    /* forge teal — was dark olive   */
-  --okh-header-text:   #e5e7eb;                    /* neutral near-white            */
-  --okh-header-muted:  rgba(229, 231, 235, 0.7);   /* 5:1 on the header and on badges */
-  --okh-header-border: rgba(255, 255, 255, 0.07);  /* was solid #2a3124             */
-  --okh-header-active: var(--okh-forge-rust);
-  --okh-header-hover:  rgba(255, 255, 255, 0.07);
-
-  /* ---- Semantic tokens — light mode ----------------------------- */
-  --background:              33 18% 94%;   /* warm field  #f0ebe5 */
-  --foreground:             222 47% 11%;   /* navy ink    #0f172a */
-
-  --card:                    34 35% 95%;   /* warm paper  #f6f2ee */
-  --card-foreground:        222 47% 11%;
-  --card-border:             38 28% 80%;
-
-  --popover:                 34 35% 95%;
-  --popover-foreground:     222 47% 11%;
-
-  --primary:                 25 62% 47%;   /* rust-orange #c46a2c */
-  --primary-foreground:     222 47% 11%;   /* as in Mermaid Theme Builder; white would only reach 3.9:1 */
+/* Light mode. The :not(.dark) keeps these from beating the shared dark values. */
+:root:not(.dark) {
   --primary-text:            25 63% 35%;   /* rust for small text on paper, 5:1 */
-
+  --popover:                 34 35% 95%;
   --secondary:               38 22% 88%;
   --secondary-foreground:   222 47% 11%;
-
   --muted:                   38 20% 89%;
   --muted-foreground:        33 18% 35%;   /* 5:1 on every light surface */
-
   --accent:                  36 70% 91%;   /* amber tint  #f7ecce */
   --accent-foreground:       19 60% 22%;   /* dark rust             */
   --accent-border:           36 50% 78%;
-
   --destructive:              0 78% 55%;
   --destructive-text:         0 72% 42%;
-  --destructive-foreground:   0  0% 100%;
-
   --border:                  38 28% 80%;
+  --card-border:             38 28% 80%;
   --input:                   38 28% 80%;
-  --ring:                    25 62% 47%;
 }
 
 .dark {
-  /* ---- Semantic tokens — dark mode (slate-blue hue 224/220) ----- */
-  --background:             224 30%  8%;   /* #0c1120 deep navy      */
-  --foreground:             220 14% 92%;   /* #e5e7eb near-white     */
-
-  --card:                   224 25% 11%;   /* #131b2e dark navy card  */
-  --card-foreground:        220 14% 92%;
-  --card-border:            224 20% 18%;   /* #222f4a border          */
-
-  --popover:                224 25% 11%;
-  --popover-foreground:     220 14% 92%;
-
-  --primary:                 25 63% 58%;   /* #d4803a rust lightened  */
-  --primary-foreground:     222 47% 11%;
   --primary-text:            25 63% 58%;
-
   --secondary:              224 20% 15%;
   --secondary-foreground:   220 14% 92%;
-
-  --muted:                  224 20% 14%;
   --muted-foreground:       220 10% 56%;
-
   --accent:                 224 20% 18%;
   --accent-foreground:       25 63% 70%;
   --accent-border:          224 20% 24%;
-
   --destructive:              0 62% 45%;
   --destructive-text:         0 80% 70%;
-  --destructive-foreground:   0  0% 100%;
+}
 
-  --border:                 224 20% 18%;
-  --input:                  224 20% 18%;
-  --ring:                    25 63% 58%;
+@theme inline {
+  --color-accent-border: hsl(var(--accent-border));   /* channels here, a full color in the shared file */
 }
 
 /* ================================================================== *
