@@ -96,9 +96,11 @@ Sources: [Mermaid releases](https://github.com/mermaid-js/mermaid/releases),
 | Channel | Security updates end | On Replit |
 | --- | --- | --- |
 | 25.05 | December 31, 2025 | Yes, in use |
-| 25.11 | [June 30, 2026](https://nixos.org/blog/announcements/2025/nixos-2511/) | Named in public Replit projects |
-| 26.05 | [December 31, 2026](https://nixos.org/blog/announcements/2026/nixos-2611/) | [Missing from the list on October 1, 2026](https://github.com/Esteve32/GreenElephantorg/pull/40) |
+| 25.11 | [June 30, 2026](https://nixos.org/blog/announcements/2025/nixos-2511/) | Named in public Replit projects, not confirmed |
+| 26.05 | [December 31, 2026](https://nixos.org/blog/announcements/2026/nixos-2611/) | [Reported missing on October 1, 2026](https://github.com/Esteve32/GreenElephantorg/pull/40) |
 | 26.11 | [June 30, 2027](https://nixos.org/blog/announcements/2026/nixos-2611/) | Not seen yet |
+
+The last column comes from other projects on GitHub, not from Replit. Before a change, check the list in Replit itself.
 
 Moving to 25.11 would swap one unsupported channel for another, so the setting stays until Replit offers 26.11.
 The channel supplies only the system libraries that Chromium needs for local browser checks. Node and Python come from

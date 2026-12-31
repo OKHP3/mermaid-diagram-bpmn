@@ -1,7 +1,7 @@
 # How often public agent skills draw a process
 
-On 2026-12-31, 50 public repositories held 8,739 different `SKILL.md` files. Four in five are written as steps. Almost none
-draw them, and none do it in a file that also names BPMN.
+On 2026-12-31, 50 public repositories held 8,739 different `SKILL.md` files. Four in five contain three or more numbered
+steps. Almost none draw a diagram, and none does so in a file that also names BPMN.
 
 | In the file | Files | Share |
 |---|---|---|
@@ -16,14 +16,16 @@ The shape is the same: 79% had steps there too, and no file had both.
 ## What was counted
 
 - **Repositories:** the 50 with the most stars and the GitHub topic `agent-skills`, without archived ones and without this owner's own.
-  Each is pinned to a commit in [`public-skill-count.json`](public-skill-count.json).
+  Each is pinned to a commit in [`public-skill-count.json`](public-skill-count.json). Four of the 50 hold no skill file.
 - **Files:** every file named `SKILL.md`, 17,249 in all. Exact copies count once.
 - **Steps:** at least three lines that start with a number, or numbered headings.
 - **Diagram:** a code block marked `mermaid`.
 
 ## What it doesn't show
 
-- One collection holds 12,729 of the 17,249 files, so it weighs heavily.
+- One collection, `sickn33/agentic-awesome-skills`, holds about half of the different files. Without it the shape is the same: 4,330
+  files, 81% with steps, 18 with a Mermaid diagram, four naming BPMN, none with both.
+- Three of the five files that name BPMN come from one repository.
 - Stars and a topic don't make a fair sample. Say "in these 50 repositories", not "in all public skills".
 - Only the skill file itself was read. A diagram in a reference file next to it isn't counted.
 - A numbered list isn't always a process.

@@ -10,7 +10,7 @@
  *   node scripts/count-public-skills.mjs --write    count the pinned list and store the totals
  *   node scripts/count-public-skills.mjs --select   choose a new list first (needs `gh`), then store
  *
- * Exit codes: 0 same totals, 1 other totals, 2 a repository could not be read.
+ * Exit codes: 0 same totals, 1 other totals, 2 the count could not be made.
  */
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -159,6 +159,6 @@ async function main() {
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   main().catch((error) => {
     console.error(`[count-public-skills] FAIL: ${error.message}`);
-    process.exitCode = 1;
+    process.exitCode = 2;
   });
 }
