@@ -6,7 +6,7 @@ compatibility: "Reading the as-is capture and classifying gaps needs no special 
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.3.1"
+  version: "0.3.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Evidence-based identification of process gaps, deviations, and undefined exception paths."
@@ -14,7 +14,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-analysis"
-  standards_refs: "BPM CBOK v4 §5.2 (Process Analysis Techniques); BABOK v3 §10.9 (Business Rules Analysis); ISO 9001:2015 §10.2 (Nonconformity and corrective action); Six Sigma DMAIC — Analyse phase"
+  standards_refs: "BPM CBOK v4 §5.2 (Process Analysis Techniques); BABOK v3 §10.11 (Business Rules Analysis); ISO 9001:2015 §10.2 (Nonconformity and corrective action); Six Sigma DMAIC — Analyse phase"
   produces: gap-analysis.yaml, exception-catalog.yaml
   consumes: as-is-process.yaml
   depends_on: "okhp3-as-is-process-capture"

@@ -6,7 +6,7 @@ compatibility: "Reading a bpmn-beta.mmd file and reconstructing the PNS sections
 metadata:
   bp_skill_version: 0.3.0
   status: "recommended-extension"
-  version: "0.2.6"
+  version: "0.2.5"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Drafting a Process Narrative Specification from an existing process-map diagram, with every gap marked."
@@ -14,7 +14,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-diagramming"
-  standards_refs: "BPMN 2.0.2 (OMG formal/2013-12-09), documented descriptive subset; Mermaid 13 DiagramPlugin contract; BPM CBOK v4 §6 (Process Modeling); BABOK v3 §10.35 (Process Modelling)"
+  standards_refs: "BPMN 2.0.2 (OMG formal/2013-12-09), documented descriptive subset; Mermaid 13 DiagramPlugin contract; BPM CBOK v4 §6 (Process Modeling); BABOK v3 §7.2 (business analysis scope)"
   produces: pns.yaml, pns.md
   consumes: bpmn-beta.mmd
   tags: "bpmn, mermaid, process-map, reverse-modeling, process-narrative, pns, provenance, reconstruction, diagram-to-narrative"

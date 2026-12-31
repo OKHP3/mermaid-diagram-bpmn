@@ -6,7 +6,7 @@ compatibility: "Drafting and reviewing the narrative needs no special runtime. s
 metadata:
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.5.2"
+  version: "0.5.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Authoring a Process Narrative Specification from a completed intake and stakeholder register."
@@ -14,7 +14,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-documentation"
-  standards_refs: "ISO 9001:2015 §4.4.1 (Quality Management System and its processes); BABOK v3 §7 (Requirements Analysis and Design Definition); BABOK v3 Core Concept Model; BPM CBOK v4 §5 (Process Analysis)"
+  standards_refs: "ISO 9001:2015 §4.4.1 (Quality Management System and its processes); BABOK v3 §7 (Solution Evaluation); BABOK v3 Core Concept Model; BPM CBOK v4 §5 (Process Analysis)"
   produces: pns.yaml, pns.md
   consumes: pir.yaml, stakeholder-register.yaml
   depends_on: "okhp3-process-intake-and-scope; okhp3-stakeholder-and-role-mapping"

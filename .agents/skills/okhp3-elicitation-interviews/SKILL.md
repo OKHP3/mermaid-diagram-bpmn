@@ -6,7 +6,7 @@ metadata:
   compatibility: "Facilitation and note-taking need no special runtime. scripts/generate-question-plan.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, build the question plan by hand from the PIR gaps using the technique tables in references/babok-elicitation-techniques.md and say so in your output rather than presenting the result as machine-generated."
   bp_skill_version: 0.3.0
   status: "core"
-  version: "0.7.1"
+  version: "0.7.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Interview and workshop plans for checking role responsibilities and filling gaps in an existing process intake."
@@ -14,7 +14,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-analysis"
-  standards_refs: "BABOK v3 §4 (Elicitation and Collaboration); BABOK v3 §10.25 (Interviews); BABOK v3 §10.50 (Workshops); BABOK v3 §10.18 (Document Analysis); BPM CBOK v4 §4.3 (Process Discovery Techniques)"
+  standards_refs: "BABOK v3 §4 (Elicitation and Collaboration); BABOK v3 §10.25 (Interviews); BABOK v3 §10.50 (Workshops); BABOK v3 §10.14 (Document Analysis); BPM CBOK v4 §4.3 (Process Discovery Techniques)"
   produces: question-plan.yaml, elicitation-notes.md
   consumes: pir.yaml, scope-statement.md
   depends_on: "okhp3-process-intake-and-scope"
@@ -191,7 +191,7 @@ If the script cannot run, use the interview table above and `references/babok-el
 ## References
 
 Load on demand:
-- `references/babok-elicitation-techniques.md`: BABOK v3 §4, §10.18, §10.25, §10.50 technique summaries and question frameworks
+- `references/babok-elicitation-techniques.md`: BABOK v3 §4, §10.14, §10.25, §10.50 technique summaries and question frameworks
 
 ## Scripts
 

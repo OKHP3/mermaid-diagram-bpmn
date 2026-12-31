@@ -33,8 +33,6 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   context templates, matched neither the skills nor the downloads. A test now compares the page with the templates. The
   three walkthroughs score against the real sections and rules, and use only real lifecycle states.
 - **The context templates name the current skills**, and `docs/variable-layer-guide.md` describes what they really do.
-- **Section numbers of the BABOK Guide v3 are right** in the skills and on the Skills page. Document analysis is 10.18,
-  not 10.14, for example, and several others were wrong too.
 - **Three repository checks report honestly.** An evaluation category that can't be read now fails instead of passing, a
   finished version list no longer fails, and the skill header formatter keeps `allowed-tools`.
 - **The repair script leaves front matter and `%%{init}%%` blocks alone.** A line there such as `Wait... for review` was

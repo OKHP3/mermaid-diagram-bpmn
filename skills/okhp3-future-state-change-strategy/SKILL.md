@@ -6,7 +6,7 @@ compatibility: "Prioritising gaps and drafting the change strategy need no speci
 metadata:
   bp_skill_version: 0.3.0
   status: "recommended-extension"
-  version: "0.3.1"
+  version: "0.3.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Future-state process design and change strategy grounded in an as-is process and documented gap analysis."
@@ -14,7 +14,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-improvement"
-  standards_refs: "BPM CBOK v4 §7 (Process Transformation); BABOK v3 §8.5 (Recommend Actions to Increase Solution Value); Kotter 8-Step Change Model; ADKAR Change Management Model"
+  standards_refs: "BPM CBOK v4 §7 (Process Transformation); BABOK v3 §7.5 (Recommend Actions to Increase Solution Value); Kotter 8-Step Change Model; ADKAR Change Management Model"
   produces: future-state.yaml, change-strategy.md
   consumes: gap-analysis.yaml
   depends_on: "okhp3-process-gap-exception-analysis"

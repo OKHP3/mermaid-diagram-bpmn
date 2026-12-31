@@ -45,7 +45,7 @@ apqc_pcf_mapping: ""       # APQC PCF category code (e.g. "4.1.1")
 | `process_box` | ISO 9001 §4.4.1 | trigger, inputs[], outputs[], criteria, resources, responsibilities, risks |
 | `activity_sequence` | IEEE 29148 | activities[] (≥3, each with id, description, actor_role_id; `next_activity` and `part_of` optional) |
 | `roles_and_raci` | PMI PMBOK | roles[], raci_matrix[] (each with accountable exactly once) |
-| `business_rules` | BABOK §10.9 | id, description, source, applies_to (each entry) |
+| `business_rules` | BABOK §10.11 | id, description, source, applies_to (each entry) |
 | `decision_points` | OMG DMN | id, description, activity_id, criteria, outcomes[] (≥2 per entry) |
 | `exception_paths` | ISO 9001 §10.2 | id, description, trigger, handling (non-empty), owner_role_id |
 | `kpis` | ISO 9001 §9.1 | id, name, formula (non-empty), data_source (non-empty), target, frequency |

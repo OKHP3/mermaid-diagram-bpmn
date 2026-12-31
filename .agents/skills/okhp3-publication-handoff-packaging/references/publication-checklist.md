@@ -9,7 +9,7 @@ Before running `build-publication-bundle.mjs`, confirm all gates are met:
 | Validation report exists | `validation-report.yaml` present | yes |
 | Publication ready | `validation-report.ready_for_publication: true` | yes |
 | Quality band | Band A (90–100) or Band B (75–89) | yes |
-| No V1/V2/V3/V5/V6/V8/V9 errors | All error-severity rules pass | yes |
+| No V1/V2/V3/V5/V6 errors | All error-severity rules pass | yes |
 | PIR present | `pir.yaml` present | yes |
 | PNS present | `pns.yaml` present | yes |
 | BPMN diagram present | `bpmn-beta.mmd` present | yes |

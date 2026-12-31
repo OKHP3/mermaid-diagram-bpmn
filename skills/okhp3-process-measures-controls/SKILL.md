@@ -6,7 +6,7 @@ compatibility: "Drafting KPIs and controls needs no special runtime. scripts/gen
 metadata:
   bp_skill_version: 0.3.0
   status: "recommended-extension"
-  version: "0.3.1"
+  version: "0.3.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Process performance measures, KPIs, targets, and compliance controls derived from a validated process narrative."
@@ -14,7 +14,7 @@ metadata:
   author: "OverKill Hill P³"
   project: "BP-SKILL: Business Process Agent Skill Suite"
   category: "process-governance"
-  standards_refs: "ISO 9001:2015 §9.1 (Monitoring, measurement, analysis and evaluation); COSO Internal Control Integrated Framework 2013; BABOK v3 §8.3 (Assess Solution Limitations); BPM CBOK v4 §8 (Process Performance Management)"
+  standards_refs: "ISO 9001:2015 §9.1 (Monitoring, measurement, analysis and evaluation); COSO Internal Control Integrated Framework 2013; BABOK v3 §7.4 (Assess Solution Limitations); BPM CBOK v4 §8 (Process Performance Management)"
   produces: measures-register.yaml, controls-register.yaml
   consumes: pns.yaml
   depends_on: "okhp3-process-narrative-authoring"
