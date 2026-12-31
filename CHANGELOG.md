@@ -24,6 +24,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **The site has the same colors as Mermaid Theme Builder.** Light borders are fainter, secondary text is slate gray, muted
   surfaces are a little warmer, the background grid is 28 px instead of 32, and the fallback fonts match.
 
+- **Keyboard focus is easy to see on every page.** Links and buttons used the browser's own mark, and the source editor
+  showed none. All now share one outline with at least 3:1 contrast. Text fields and menus got a darker border, and
+  template file names wrap where they used to be cut off. A browser test tabs through eight page views in both themes.
+
 ---
 
 ## [0.4.1] - 2026-12-31

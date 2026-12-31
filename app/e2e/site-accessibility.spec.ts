@@ -53,7 +53,7 @@ for (const [state, source, sign] of [
 }
 
 test('no page scrolls sideways on a phone', async ({ page }) => {
-  await page.setViewportSize({ width: 360, height: 780 });
+  await page.setViewportSize({ width: 320, height: 780 });
   const wide: string[] = [];
   for (const route of ROUTES) {
     await page.goto(route);

@@ -170,6 +170,7 @@ Hardening before community exposure.
 - [x] Coverage of the BPMN 2.0.2 Descriptive sub-class published element by element (`app/docs/conformance.md`)
   _(2026-12-23: `app/docs/conformance.md`. It is a coverage table, not a conformance claim)_
 - [ ] Accessibility audit — WCAG 2.1 AA on all rendered SVG output
+  _(2026-12-31: the automated part passes in Chromium: axe on the site and the host demo, and `app/e2e/keyboard-focus.spec.ts`. Across the 16 examples and both site themes, 482 of 486 labels could be measured, and all of those have at least 4.5:1. This stays open until someone runs the [manual session](experience-evaluation.md#manual-accessibility-session) with a screen reader)_
 - [x] Bundle size baseline documented (< 50 kB gzip target): the plugin build was under the target on 2026-12-23; `pnpm run plugin:build` prints the current sizes
   _(2026-12-29: `index.cjs` and the script-tag file are 45 kB. `index.mjs`, which ships with its spaces and line breaks, is 51.9 kB and over the target. 2026-12-31, for 0.4.1: `index.cjs` 48.9 kB, the script-tag file 50.2 kB and `index.mjs` 55.9 kB)_
 - [x] Dependency audit: no critical CVEs, license compatibility verified

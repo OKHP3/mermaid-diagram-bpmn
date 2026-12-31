@@ -16,7 +16,7 @@ export function VariableFileCard({ file }: VariableFileCardProps) {
       <div className="flex items-start gap-2">
         <FileText size={14} className="text-primary shrink-0 mt-0.5" />
         <div className="flex flex-col gap-0.5 flex-1 min-w-0">
-          <code className="text-xs font-mono font-semibold text-foreground truncate">
+          <code className="text-xs font-mono font-semibold text-foreground break-words">
             {file.filename}
           </code>
           <p className="text-[11px] text-muted-foreground">{file.displayName}</p>
