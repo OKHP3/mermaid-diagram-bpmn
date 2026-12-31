@@ -5,11 +5,12 @@
  * The hashes keep the words out of the repository text. They are not a secret.
  *
  * Kinds:
- *   name          letters and digits only, any case. Spaces, hyphens and
- *                 underscores between the letters are ignored, so every spacing
- *                 of a name matches the same hash.
- *   abbreviation  capital letters, matched inside longer words too.
- *   color         a six-digit hex color, any case.
+ *   name          letters and digits, any case. Spaces, hyphens, underscores,
+ *                 markup, escapes and invisible characters between the letters
+ *                 are ignored, so a name split by formatting still matches.
+ *   abbreviation  capitals, matched inside longer words too. Any case matches
+ *                 when no letter or digit touches it.
+ *   color         a six-digit hex color, any case, with or without alpha digits.
  */
 import { createHash } from 'node:crypto';
 
@@ -21,12 +22,21 @@ export const RESTRICTED_TERMS = [
 ];
 
 const ALPHANUMERIC = /[A-Za-z0-9]/;
-const SEPARATOR = /[\s\-_\u00ae\u2122\u2010-\u2015]/;
+const SEPARATOR = /[\s\-_\u00ae\u2010-\u2015\u2122]/;
 // A name can start at the beginning of a word or at a capital inside one.
 const NAME_START = /(?<![A-Za-z0-9])[A-Za-z0-9]|[A-Z]/g;
+// Formatting that can sit inside a name: entities, tags, link targets, URL and
+// string escapes, invisible characters, emphasis marks, and the prefix of a
+// wrapped quote, comment or heading line.
+const FORMATTING = /&(?:nbsp|reg|trade|shy|#\d+|#x[0-9a-f]+);|<\/?[a-z][^<>\n]{0,200}>|\]\([^()\n]{0,300}\)|%[0-9a-f]{2}|\\u[0-9a-f]{4}|\\[nrt]|[\u00ad\u200b-\u200d\u2060\ufeff*~`[\]+]|(?<=\n[ \t]{0,40})(?:>|\/\/|#+)/gi;
 
 export function hashTerm(term) {
   return createHash('sha256').update(term).digest('hex');
+}
+
+/** Replace formatting with separators of the same length, so offsets hold. */
+function blankFormatting(text) {
+  return text.replace(FORMATTING, (found) => '-'.repeat(found.length));
 }
 
 /** Collect `length` letters and digits from `start`, skipping separators. */
@@ -41,14 +51,29 @@ function lettersFrom(text, start, length) {
 
 function* candidates(text, { kind, length }) {
   if (kind === 'name') {
-    for (const match of text.matchAll(NAME_START)) {
-      const value = lettersFrom(text, match.index, length);
-      if (value) yield { value, index: match.index };
+    // The plain text is read too: a tag or link target can hold a name itself.
+    const blanked = blankFormatting(text);
+    const seen = new Set();
+    for (const version of blanked === text ? [text] : [text, blanked]) {
+      for (const match of version.matchAll(NAME_START)) {
+        if (seen.has(match.index)) continue;
+        const value = lettersFrom(version, match.index, length);
+        if (!value) continue;
+        const matched = yield { value, index: match.index };
+        if (matched) seen.add(match.index);
+      }
     }
   } else if (kind === 'abbreviation') {
-    for (const match of text.matchAll(/[A-Z]+/g)) {
-      for (let i = 0; i + length <= match[0].length; i++) {
-        yield { value: match[0].slice(i, i + length), index: match.index + i };
+    for (const match of text.matchAll(/[A-Za-z0-9]+/g)) {
+      const word = match[0];
+      if (word.length === length) {
+        yield { value: word.toUpperCase(), index: match.index };
+        continue;
+      }
+      for (const capitals of word.matchAll(/[A-Z]+/g)) {
+        for (let i = 0; i + length <= capitals[0].length; i++) {
+          yield { value: capitals[0].slice(i, i + length), index: match.index + capitals.index + i };
+        }
       }
     }
   } else if (kind === 'color') {
@@ -60,21 +85,45 @@ function* candidates(text, { kind, length }) {
   }
 }
 
+/** Turn offsets into line numbers in one pass over the text. */
+function lineNumbers(text, offsets) {
+  const lines = new Map();
+  let line = 1;
+  let at = 0;
+  for (const offset of [...new Set(offsets)].sort((a, b) => a - b)) {
+    for (let next = text.indexOf('\n', at); next !== -1 && next < offset; next = text.indexOf('\n', at)) {
+      line++;
+      at = next + 1;
+    }
+    lines.set(offset, line);
+  }
+  return lines;
+}
+
 /**
  * @param {string} text
  * @param {typeof RESTRICTED_TERMS} [terms]
  * @returns {{ label: string, line: number }[]} one entry per match, by term
  */
 export function findRestrictedTerms(text, terms = RESTRICTED_TERMS) {
-  const found = [];
+  const matches = [];
   for (const term of terms) {
     const checked = new Map();
-    for (const { value, index } of candidates(text, term)) {
-      if (!checked.has(value)) checked.set(value, hashTerm(value) === term.hash);
-      if (checked.get(value)) {
-        found.push({ label: term.label, line: text.slice(0, index).split('\n').length });
+    const search = candidates(text, term);
+    let step = search.next();
+    while (!step.done) {
+      const { value, index } = step.value;
+      let matched = checked.get(value);
+      if (matched === undefined) {
+        matched = hashTerm(value) === term.hash;
+        // Large files hold many distinct candidates. Keep the memory flat.
+        if (checked.size >= 50_000) checked.clear();
+        checked.set(value, matched);
       }
+      if (matched) matches.push({ label: term.label, index });
+      step = search.next(matched);
     }
   }
-  return found;
+  const lines = lineNumbers(text, matches.map(({ index }) => index));
+  return matches.map(({ label, index }) => ({ label, line: lines.get(index) }));
 }
