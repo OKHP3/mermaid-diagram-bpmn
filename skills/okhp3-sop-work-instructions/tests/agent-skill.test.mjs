@@ -385,11 +385,29 @@ test('text that a reader cannot see is refused, also in a draft, and accents and
     assert.match(errors[0], /^"Ship[^\u001b\u202e]*" holds characters that a reader can't see/);
   }
   assert.ok(make(activities('Prüfe 注文 👩‍🚀 ☑️\tنامه‌ای\nשלום')).valid);
+  // A blank that looks like a space, a byte order mark and a soft hyphen can spell a message too.
+  for (const run of ['\u3164\u115f', '\ufeff\u00ad', '\u206a\u206b']) assert.equal(make(activities(`Ship${run.repeat(8)}order`)).valid, false);
+});
+
+test('a refusal of hidden text says which characters and where, and flags and joined scripts pass', () => {
+  const { errors } = make({ business_rules: [{ id: 'r1', description: 'Over 10 \u202eneeds the lead', applies_to: 'b' }] });
+  assert.match(errors[0], /: U\+202E in business_rules\[0\]\.description\. Remove them from the record$/);
+  const flag = (letters) => `\u{1f3f4}${[...letters].map((c) => String.fromCodePoint(0xe0000 + c.charCodeAt(0))).join('')}\u{e007f}`;
+  const rule = (description) => make({ business_rules: [{ id: 'r1', description, applies_to: 'b' }] }).valid;
+  for (const good of [flag('gbeng'), flag('gbsct'), flag('gbwls'), '👨‍👩‍👧‍👦 👁️‍🗨️ ❤️‍🔥', 'क्‍ष', '10\u00a0000 €', 'co\u00adoperate', 'e\u0301\u0302\u0303', '\u2067שלום\u2069 \u202bשלום\u202c\u202c\u202c', '\ufeffShip']) {
+    assert.ok(rule(`Ship ${good} now`), JSON.stringify(good));
+  }
+  assert.equal(rule(`Ship ${flag('paybob')}`), false);
 });
 
 test('a section that is not a list of maps is refused, never left out without a word', () => {
   const rule = { description: 'Over $10 needs the lead' };
   assert.match(make({ business_rules: { r1: rule } }).errors[0], /business_rules has to be a list/);
+  // A draft is written, and says what is wrong.
+  const draft = make({ business_rules: { r1: rule } }, { draft: true });
+  assert.ok(draft.valid && draft.warnings.some((w) => /business_rules has to be a list/.test(w)));
+  assert.match(draft.skill, /\*\*Draft\.\*\*/);
+  for (const nothing of ['None.', 'Not applicable', 'none recorded']) assert.ok(make({ exception_paths: nothing }).valid, nothing);
   assert.match(make({ controls_and_compliance: ['Two people sign'] }).errors[0], /without fields[^]*"Two people sign"/);
   assert.match(make({ open_questions: { q1: { question: 'Who signs?', must_resolve_before_publish: true } } }).errors[0], /open_questions has to be a list/);
   assert.ok(make({ controls_and_compliance: {}, kpis: null, exception_paths: 'none', open_questions: ['Who signs?', null] }).valid);
@@ -422,6 +440,15 @@ test('a note stays on a step that has smaller steps, and an exception without a 
   assert.match(noted('Never call the vendor'), /\*\*Note:\*\* Never call the vendor\./);
   assert.doesNotMatch(noted('Sub-process; its steps are listed with part_of set to this id.'), /\*\*Note:\*\*/);
   assert.match(make().skill, /or an exception doesn't say whether the work goes on, stop and ask/);
+});
+
+test('nobody is told to ask an owner that the record does not have', () => {
+  const waived = { controls_and_compliance: [{ id: 'k1', description: 'Two people sign', activities_covered: ['b'], waiver: 'Single operator site' }] };
+  for (const process_owner of ['role-unassigned-lane', 'Not recorded', undefined]) {
+    const { skill } = make({ ...waived, process_owner });
+    assert.match(skill, /Ask the process owner whether it covers this case\./);
+    assert.match(skill, /stop and ask the process owner\. If/);
+  }
 });
 
 test('the header stays text that every host can read', () => {

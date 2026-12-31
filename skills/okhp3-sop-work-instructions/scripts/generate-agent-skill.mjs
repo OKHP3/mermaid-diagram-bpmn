@@ -41,16 +41,37 @@ const several = (label, items) => `${label}${items.length > 1 ? 's' : ''} ${item
 const tag = (id) => (plain(id) ? ` (${code(id)})` : '');
 /** Some hosts put a word that the user typed in place of $1, also in "$1,000". With a backslash it stays an amount. */
 const literal = (lines) => lines.map((line, i) => (i > lines.indexOf('---', 1) ? line.replace(/\$(?=\d|ARGUMENTS)/g, '\\$&') : line));
-/** Characters that change or hide what a reader sees, and long runs of zero-width ones, which can spell a message. */
-const HIDDEN = /[\x00-\x08\x0e-\x1f\x7f-\x9f\u202d\u202e\u{e0000}-\u{e007f}]|[\u200b-\u200f\u2060-\u2064\ufe00-\ufe0f\u{e0100}-\u{e01ef}]{3,}/gu;
-const texts = (value) => (typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.entries(value).flat().flatMap(texts) : []);
+/**
+ * Characters that change or hide what a reader sees, and three or more zero-width or blank ones in a row, which can
+ * spell a message. One or two in a row stay: emoji, Persian and many other scripts are written with them.
+ */
+const HIDDEN = /[\x00-\x08\x0e-\x1f\x7f-\x9f\u202d\u202e\u{e0000}-\u{e007f}]|[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u2060-\u2064\u206a-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff9-\ufffb\u{e0100}-\u{e01ef}]{3,}/gu;
+/** The flags of England, Scotland and Wales are a black flag and letters that nobody sees. */
+const FLAG = /\u{1f3f4}\u{e0067}\u{e0062}(?:\u{e0065}\u{e006e}\u{e0067}|\u{e0073}\u{e0063}\u{e0074}|\u{e0077}\u{e006c}\u{e0073})\u{e007f}/gu;
+/** Every text in the record with the place where it stands. The name of a field is text too. */
+const texts = (value, at = '') => (typeof value === 'string' ? [[at, value]] : value && typeof value === 'object'
+  ? Object.entries(value).flatMap(([key, entry]) => {
+    const place = Array.isArray(value) ? `${at}[${key}]` : at ? `${at}.${key}` : key;
+    return [...(Array.isArray(value) ? [] : [[place, key]]), ...texts(entry, place)];
+  }) : []);
+const hiddenIn = (pns) => {
+  for (const [place, value] of texts(pns)) {
+    const found = value.replace(FLAG, '').match(HIDDEN);
+    if (!found) continue;
+    const codes = [...new Set(found.join(''))].map((c) => `U+${c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0')}`);
+    return `"${cut(value.replace(HIDDEN, ''), 80)}" holds characters that a reader can't see but an agent can: ${codes.slice(0, 5).join(', ')}${codes.length > 5 ? ' and more' : ''} in ${place.replace(HIDDEN, '')}. Remove them from the record`;
+  }
+  return '';
+};
+/** Words that a person writes where a source says nothing. */
+const NOTHING = /^(?:none|n\/a|not applicable|(?:none|not) recorded)\.?$/;
 /** Entries of a section that no step could show, because they are not written as a list of maps. */
 const SECTIONS = ['business_rules', 'decision_points', 'exception_paths', 'controls_and_compliance', 'kpis', 'open_questions'];
 const misshapen = (pns) => SECTIONS.flatMap((section) => {
   const value = pns[section];
   const isMap = (entry) => typeof entry === 'object' && !Array.isArray(entry);
-  if (!plain(value) || (isMap(value) && !Object.keys(value).length) || /^(none|n\/a)$/.test(word(value))) return [];
-  if (!Array.isArray(value)) return [`${section} has to be a list. Its entries would be left out of the skill`];
+  if (!plain(value) || (isMap(value) && !Object.keys(value).length) || NOTHING.test(word(value))) return [];
+  if (!Array.isArray(value)) return [`${section} has to be a list of entries with fields, or [] when there are none. As it is, nothing checks it and the skill can leave it out`];
   // An open question can be a line of text. The skill shows it as it is.
   const lost = value.filter((entry) => plain(entry) && !isMap(entry) && section !== 'open_questions');
   return lost.map((entry) => `${section} has an entry without fields, which would be left out of the skill: "${cut(entry, 80)}"`);
@@ -82,8 +103,8 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
   if (!pns || typeof pns !== 'object' || Array.isArray(pns)) return fail('pns must be a non-null object');
   // Stories were told for a purpose their teller agreed to. An agent's instructions are not that purpose.
   const { step_stories: stories, ...rest } = pns;
-  const hidden = texts(rest).find((s) => s.search(HIDDEN) >= 0);
-  if (hidden) return fail(`"${cut(hidden.replace(HIDDEN, ''), 80)}" holds characters that a reader can't see but an agent can. Remove them from the record`);
+  const hidden = hiddenIn(rest);
+  if (hidden) return fail(hidden);
   problems = [...problems, ...misshapen(pns)];
   const view = reader(pns);
   const steps = nested(view.activities.filter((a) => a?.id));
@@ -168,7 +189,9 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
 
   const title = plain(pns.process_name) || 'Unnamed process';
   const trigger = plain(pns.process_box?.trigger);
-  const owner = pns.process_owner ? role(pns.process_owner) : 'the process owner';
+  // "Ask not recorded" would send nobody anywhere.
+  const named = pns.process_owner ? role(pns.process_owner) : '';
+  const owner = !named || NOTHING.test(named.toLowerCase()) ? 'the process owner' : named;
   if (!trigger) warnings.push('process_box.trigger is empty, so the description names no moment to use the skill');
   /** Does a role have the step, or one of the steps, that this belongs to? Then its step number says enough. */
   const at = (id, ids) => list(ids).some((step) => byId.get(step)?.actor_role_id === id);
@@ -178,7 +201,7 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
   const settles = (id) => decided.filter((d) => d.owner_role_id === id && !at(id, d.activity_id)).map((d) => code(d.id));
   const does = (id) => steps.filter((a) => a.actor_role_id === id && !(byId.get(a.part_of)?.actor_role_id === id)).map((a) => number(a.id));
   /** Things that a role does without a step of its own. */
-  const emits = (id) => list(pns.activity_sequence.events).filter((e) => e?.behavior === 'emits' && e.actor_role_id === id ).map((e) => (plain(e.description) ? `"${text(e.description)}"` : code(e.id)));
+  const emits = (id) => list(pns.activity_sequence.events).filter((e) => e?.behavior === 'emits' && e.actor_role_id === id).map((e) => (plain(e.description) ? `"${text(e.description)}"` : code(e.id)));
   const who = [...new Set([...steps.map((a) => a.actor_role_id), ...paths.map((e) => e.owner_role_id), ...decided.map((d) => d.owner_role_id),
     ...list(pns.activity_sequence.events).filter((e) => e?.behavior === 'emits').map((e) => e.actor_role_id)])].filter((id) => plain(id));
   const people = who.filter((id) => id !== NOBODY);
@@ -209,8 +232,8 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
     '1. Find out which role you are helping and which step they are at. Ask if you can\'t tell.',
     '2. Do only the steps of that role, and the exceptions it handles. For a step that belongs to another role, prepare what they need and hand it over.',
     '3. A decision belongs to the role named beside it. Show the facts and the rule that applies, and let that person decide.',
-    '4. Before anything that approves, pays, sends, submits or deletes, show exactly what will happen and get a yes to that from the person whose step it is. If the step belongs to an agent or a system, get the yes from the person you work for. Handing work to one of the roles below is not sending.',
-    `5. Where the steps don't cover the case, or an exception doesn't say whether the work goes on, stop and ask ${pns.process_owner ? `the process owner (${owner})` : owner}. If that is who you are helping, say that the record has no answer. Don't fill the gap with what is usual elsewhere. You can still warn about a danger, if you say that the warning isn't from the record.`,
+    '4. Before anything that approves, pays, sends, submits or deletes, show exactly what will happen and get a yes to that from the person whose step it is. If the step belongs to an agent or a system, get the yes from the person you work for. Handing work to one of the roles below is not sending, unless that role is outside the organization, such as a customer or a supplier.',
+    `5. Where the steps don't cover the case, or an exception doesn't say whether the work goes on, stop and ask ${owner === named ? `the process owner (${owner})` : owner}. If that is who you are helping, say that the record has no answer. Don't fill the gap with what is usual elsewhere. You can still warn about a danger, if you say that the warning isn't from the record.`,
     '6. Go through every check of a step before you finish it. If one fails, or you can\'t tell, stop and ask.',
     '7. When you finish a step, name it by its id and say what came out of it.',
     ...(flow.drawn ? [] : ['8. Take the steps in order, unless a line says where to go. After the last step, the process ends.']),
