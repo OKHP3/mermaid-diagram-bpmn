@@ -13,6 +13,8 @@ import { readBpmnBeta } from './bpmn-beta-reader.mjs';
 
 const ACTIVITY_KINDS = ['task', 'subprocess', 'call'];
 const SEQUENCE_KINDS = ['sequence', 'conditional', 'default'];
+/** What a repeat marker on an activity says, in words. */
+const REPEATS = { loop: 'As often as needed', sequential: 'Once for each item, one after another', parallel: 'Once for each item, all at the same time' };
 /** End events that report a failure rather than a result. */
 const FAILURE_ENDS = ['error', 'escalation', 'cancel'];
 
@@ -217,6 +219,7 @@ export function reverseBpmnBeta(source, opts = {}) {
       note: t.kind === 'call' ? 'Runs a process that is defined elsewhere.'
         : t.kind === 'subprocess' ? (t.expanded ? 'Sub-process; its steps are listed with part_of set to this id.' : 'Sub-process; its steps are in another diagram.')
           : null,
+      ...(REPEATS[t.repeat] ? { repeats: REPEATS[t.repeat] } : {}),
       actor_role_id: roleForElement(t),
       inputs: touching('used_by'),
       outputs: touching('produced_by'),

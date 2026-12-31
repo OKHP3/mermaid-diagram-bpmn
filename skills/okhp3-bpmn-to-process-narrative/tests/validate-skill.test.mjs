@@ -189,3 +189,10 @@ test('a gateway that joins keeps its type, so waiting for every path stays visib
   assert.deepEqual(gateways('xor'), ['parallel split', 'exclusive join']);
   assert.match(toMarkdown(reverseBpmnBeta(code('and')).pns), /parallel join/);
 });
+
+test('a repeat marker is kept in words, and an activity without one has no such field', async () => {
+  const { reverseBpmnBeta } = await import(pathToFileURL(join(SKILL_ROOT, 'scripts/reverse-bpmn-beta.mjs')).href);
+  const { pns } = reverseBpmnBeta('process-map\nstart s\ntask a "Eat it" loop\ntask b "Pack a box" sequential\ntask c "Wash up"\nend e\ns --> a --> b --> c --> e', { date: '2026-01-01' });
+  assert.deepEqual(pns.activity_sequence.activities.map((a) => a.repeats), ['As often as needed', 'Once for each item, one after another', undefined]);
+  assert.ok(!('repeats' in pns.activity_sequence.activities[2]));
+});

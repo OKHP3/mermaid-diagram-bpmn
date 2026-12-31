@@ -37,7 +37,7 @@ test('every step, decision, rule and exception is in the skill, with its id', ()
   assert.deepEqual([header(skill).name, header(skill).metadata['process-record-version']], ['order-check', '1.0']);
   assert.match(header(skill).description, /Order Check.*Use when: An order arrives\./);
   for (const id of ['a', 'b', 'c', 'r1', 'r2', 'e1']) assert.ok(skill.includes('`' + id + '`'), id);
-  assert.match(skill, /\*\*Decide:\*\* Within the limit\? Team lead decides\.\n {2}- yes: go to step 3\.\n {2}- no: the process ends\./);
+  assert.match(skill, /\*\*Decide\*\* \(`d`\): Within the limit\? Team lead decides\.\n {2}- yes: go to step 3\.\n {2}- no: the process ends\./);
   assert.match(skill, /No receipt\. Send it back\. Handled by: Clerk\./);
   assert.match(skill, /## For the whole process\n\n- \*\*Rule\*\* \(`r2`\): Keep receipts\./);
   assert.match(skill, /stop and ask Team lead/);
@@ -100,16 +100,48 @@ test('a question that blocks publication refuses a validated record, until it is
 });
 
 test('in a record made from a diagram, a step leads where its flow does, not to the next one listed', () => {
-  const sequence = record().activity_sequence;
-  const step = (skill, n) => skill.split(/^### /m)[n];
-  const flows = [{ from: 'a', to: 'c', kind: 'sequence' }, { from: 'c', to: 'e', kind: 'sequence' }, { from: 'c', to: 'x', kind: 'message' }];
-  const { skill } = make({ activity_sequence: { ...sequence, flows, events: [{ id: 'e', behavior: 'ends' }] } });
-  assert.match(step(skill, 1), /\*\*Then:\*\* go to step 3\./);
-  assert.match(step(skill, 3), /\*\*Then:\*\* this path ends\./);
-  const gate = make({ activity_sequence: { ...sequence, flows: [{ from: 'a', to: 'g1', kind: 'sequence' }] } });
-  assert.match(step(gate.skill, 1), /leads to `g1`, which is not a step here\. Stop and ask\./);
-  assert.match(step(gate.skill, 3), /\*\*Then:\*\* not recorded\. Stop and ask\./);
-  assert.equal(gate.warnings.length, 2);
+  const flow = (line) => { const [from, to] = line.split(' '); return { from, to, kind: 'sequence' }; };
+  const steps = (skill) => skill.split(/^### /m);
+  const { skill, warnings } = make({
+    activity_sequence: {
+      activities: [...record().activity_sequence.activities, { id: 'p', description: 'Pack it', actor_role_id: 'clerk', part_of: 'c', systems: ['(diagram hint only, not a resolved system: task type "user")'], repeats: 'Once for each item' }],
+      flows: [...['s a', 'a split', 'split c', 'split b', 'c join', 'join wait', 'wait e', 's2 p', 'p e2', 'late c'].map(flow), { from: 'a', to: 'b', kind: 'message' }],
+      events: [{ id: 's', behavior: 'starts' }, { id: 's2', behavior: 'starts', part_of: 'c' }, { id: 'wait', behavior: 'waits_for', description: 'Two days pass' },
+        { id: 'e', behavior: 'ends', description: 'Shipped' }, { id: 'e2', behavior: 'ends', description: 'end event', part_of: 'c' }],
+      structural_gateways: [{ id: 'split', gateway_type: 'parallel', behavior: 'split' }, { id: 'join', gateway_type: 'parallel', behavior: 'join' }],
+    },
+    decision_points: [{ id: 'd', activity_id: 'b', description: 'Within the limit?', outcomes: [{ label: 'yes', next_step: 'd2' }, { label: 'no', next_step: 'e' }] },
+      { id: 'd2', activity_id: null, description: 'In stock?', gateway_type: 'inclusive', outcomes: [{ label: 'yes', next_activity: 'c' }] }],
+    exception_paths: [{ id: 'late', description: 'Too late', trigger: 'timer', attached_to: 'a', handling: 'Continues with: Ship order' }],
+  });
+  assert.deepEqual(warnings, []);
+  assert.match(skill, /## Steps\n\n\*\*Begin:\*\* go to step 1\./);
+  assert.match(steps(skill)[1], /\*\*If\*\* \(`late`\): Too late\. Go to step 3\./);
+  assert.match(steps(skill)[1], /\*\*Then:\*\* do all of these, side by side: go to step 3; go to step 2\./);
+  assert.match(steps(skill)[2], /yes: answer "In stock\?" \(`d2`, under Decisions without a step\)\.\n {2}- no: the process ends \(Shipped\)\./);
+  assert.match(steps(skill)[3], /\*\*Begin:\*\* go to step 4\./);
+  assert.match(steps(skill)[3], /\*\*Then:\*\* wait until the work side by side is done, then wait for this: Two days pass\. Then the process ends \(Shipped\)\./);
+  assert.match(steps(skill)[4], /\*\*Repeat:\*\* Once for each item\.\n- \*\*Then:\*\* step 3 is done\./);
+  assert.match(skill, /In stock\? More than one answer can apply\./);
+  assert.doesNotMatch(skill, /diagram hint/);
+});
+
+test('a flow that goes nowhere, or round in a circle, becomes a stop', () => {
+  const flows = [{ from: 'a', to: 'x', kind: 'sequence' }, { from: 'b', to: 'g', kind: 'sequence' }, { from: 'g', to: 'h', kind: 'sequence' }, { from: 'h', to: 'g', kind: 'sequence' }];
+  const { skill, warnings } = make({ decision_points: [], activity_sequence: { ...record().activity_sequence, flows, structural_gateways: [{ id: 'g' }, { id: 'h' }] } });
+  assert.equal(skill.match(/\*\*Then:\*\* not recorded\. Stop and ask\./g).length, 3);
+  assert.equal(warnings.length, 3);
+});
+
+test('the parts of a step follow it, whatever the order in the record', () => {
+  const [a, b, c] = record().activity_sequence.activities;
+  const { skill } = make({ decision_points: [], activity_sequence: { activities: [a, b, { ...c, part_of: 'a' }] } });
+  assert.match(skill, /### 1\. [^]*### 2\. Ship order[^]*### 3\. Approve order/);
+});
+
+test('a long skill gives a warning', () => {
+  const activities = Array.from({ length: 130 }, (_, i) => ({ id: `s${i}`, description: `Do thing ${i}`, actor_role_id: 'clerk' }));
+  assert.ok(make({ activity_sequence: { activities } }).warnings.some((w) => /500 at most/.test(w)));
 });
 
 test('a waiver is shown with its check, and steps inside a step are tied to it', () => {

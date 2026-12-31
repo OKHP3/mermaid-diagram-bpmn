@@ -52,7 +52,7 @@ The organisation needs to prevent unauthorised spending while enabling timely pr
 - **Needs:** Reviewed Request
 - **Produces:** Approval Decision
 - **Where:** ERP Portal
-- **Decide:** Is the purchase amount within Finance Manager approval limit? Finance Manager decides. Basis: Purchase amount compared against $10,000 threshold.
+- **Decide** (`gw-001`): Is the purchase amount within Finance Manager approval limit? Finance Manager decides. Basis: Purchase amount compared against $10,000 threshold.
   - Within limit: go to step 4.
   - Exceeds limit: go to step 5.
 - **Rule** (`rule-001`): Purchases under $1,000 may be approved by Finance Manager without Director sign-off.

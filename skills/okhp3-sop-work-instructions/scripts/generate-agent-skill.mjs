@@ -34,6 +34,20 @@ const blocks = (q) => !['', 'false', 'no'].includes(word(q?.must_resolve_before_
 const slug = (value) => plain(value).normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
   .replace(/[^a-z0-9]+/g, '-').slice(0, 64).replace(/^-+|-+$/g, '');
 
+/** Each step followed by the steps inside it, so that a part is never far from its whole. */
+const nested = (steps) => {
+  const ids = new Set(steps.map((a) => a.id));
+  const out = [];
+  const add = (act) => {
+    if (out.includes(act)) return;
+    out.push(act);
+    steps.filter((a) => a.part_of === act.id).forEach(add);
+  };
+  steps.filter((a) => !ids.has(a.part_of)).forEach(add);
+  steps.forEach(add);
+  return out;
+};
+
 /**
  * @param {object} input - Parsed pns.yaml object
  * @param {{ name?: string, draft?: boolean }} [options]
@@ -43,7 +57,7 @@ export function generateAgentSkill(input, { name, draft = false } = {}) {
   const fail = (...errors) => ({ valid: false, errors, warnings: [], name: '', skill: '', record: '' });
   if (!pns || typeof pns !== 'object' || Array.isArray(pns)) return fail('pns must be a non-null object');
   const view = reader(pns);
-  const steps = view.activities.filter((a) => a?.id);
+  const steps = nested(view.activities.filter((a) => a?.id));
   if (!steps.length) return fail('activity_sequence.activities is empty, so there are no steps to follow');
   const blocking = list(pns.open_questions).filter(blocks);
   const confirmed = CONFIRMED.includes(pns.status) && !blocking.length;
@@ -65,28 +79,55 @@ export function generateAgentSkill(input, { name, draft = false } = {}) {
   const split = byStep(pns, known);
   const rules = split('business_rules', 'applies_to');
   const checks = split('controls_and_compliance', 'activities_covered');
-  const exceptions = split('exception_paths', 'activity_id');
+  // A record made from a diagram names the step in attached_to, and the kind of event in trigger.
+  const exceptions = byStep({ exception_paths: list(pns.exception_paths).map((e) => (e?.attached_to && !e.activity_id ? { ...e, activity_id: e.attached_to, trigger: e.description || e.trigger } : e)) }, known)('exception_paths', 'activity_id');
   const decisions = split('decision_points', 'activity_id');
 
-  const leadsTo = (from) => (known.has(from?.next_activity) ? `go to step ${number(from.next_activity)}`
-    : from?.next_activity === END ? 'the process ends' : text(view.leadsTo(from)));
-  // A record made from a diagram keeps its order in flows. There, the next step listed can be another branch.
-  const flows = Array.isArray(pns.activity_sequence.flows) ? pns.activity_sequence.flows : null;
-  const ends = new Set(list(pns.activity_sequence.events).filter((e) => e?.behavior === 'ends').map((e) => e.id));
+  // A record made from a diagram keeps its order in flows. There, the next step listed can be another branch,
+  // and a flow can lead to an event or a gateway, which has no step number.
+  const sequence = pns.activity_sequence;
+  const flows = Array.isArray(sequence.flows) ? sequence.flows.filter((f) => ['sequence', 'conditional', 'default'].includes(f?.kind)) : null;
+  const find = (section, id) => list(section).find((e) => e?.id === id);
+  const UNKNOWN = 'not recorded. Stop and ask';
+  const out = (id, seen) => {
+    const to = (flows ?? []).filter((f) => f.from === id).map((f) => follow(f.to, seen));
+    return to.length > 1 ? `do all of these, side by side: ${to.join('; ')}` : to[0] ?? UNKNOWN;
+  };
+  /** What a flow leads to, in words. `seen` stops at a loop that has no step in it. */
+  const follow = (id, seen = []) => {
+    if (known.has(id)) return `go to step ${number(id)}`;
+    if (!id || seen.includes(id)) return UNKNOWN;
+    const past = [...seen, id];
+    const event = find(sequence.events, id);
+    const name = event && text(event.description || event.name);
+    if (event?.behavior === 'ends' || event?.type === 'end') {
+      const label = name && name !== 'end event' ? ` (${name})` : '';
+      return known.has(event.part_of) ? `step ${number(event.part_of)} is done${label}` : `the process ends${label}`;
+    }
+    if (event) return `${event.behavior === 'emits' ? 'this happens' : 'wait for this'}: ${name || code(id)}. Then ${out(id, past)}`;
+    const gate = find(sequence.structural_gateways, id);
+    if (gate) return `${gate.behavior === 'join' && gate.gateway_type === 'parallel' ? 'wait until the work side by side is done, then ' : ''}${out(id, past)}`;
+    const d = find(pns.decision_points, id);
+    if (d) return `answer "${text(view.question(d))}" (${code(id)}, ${known.has(d.activity_id) ? `at step ${number(d.activity_id)}` : 'under Decisions without a step'})`;
+    return UNKNOWN;
+  };
+  /** Where the work begins: the first start event inside a step, or of the whole process. */
+  const begins = (parent) => {
+    const start = flows && list(sequence.events).find((e) => e?.behavior === 'starts' && plain(e.part_of) === parent);
+    const way = start && out(start.id, []);
+    return way && !way.includes(UNKNOWN) ? `${way}.` : '';
+  };
+  const leadsTo = (from) => (from?.next_activity === END ? 'the process ends' : follow(from?.next_activity || from?.next_step));
   const then = (act) => {
-    if (act.next_activity) return `${leadsTo(act)}.`;
-    if (!flows) return '';
-    const next = flows.filter((f) => f?.from === act.id && ['sequence', 'conditional', 'default'].includes(f.kind));
-    if (next.length === 1 && known.has(next[0].to)) return `go to step ${number(next[0].to)}.`;
-    if (next.length === 1 && ends.has(next[0].to)) return 'this path ends.';
-    warnings.push(`Step "${plain(act.id)}": the record doesn't say in words what comes next, so the skill says to stop and ask`);
-    return `${next.length ? `the diagram leads to ${next.map((f) => code(f.to)).join(' and ')}, which is not a step here` : 'not recorded'}. Stop and ask.`;
+    const way = act.next_activity ? leadsTo(act) : flows ? out(act.id, []) : '';
+    if (way.includes(UNKNOWN)) warnings.push(`Step "${plain(act.id)}": the record doesn't say what comes next, so the skill says to stop and ask`);
+    return way && `${way}.`;
   };
   const decide = (act, d) => {
-    const ways = list(d.outcomes);
-    for (const o of ways) if (leadsTo(o) === 'not recorded') warnings.push(`Decision "${plain(d.id)}": the record doesn't say where "${plain(o?.label) || 'an outcome'}" leads`);
-    return [`- **Decide:** ${sentence(view.question(d))}${act ? ` ${role(act.actor_role_id)} decides.` : ''}${plain(d.criteria) ? ` Basis: ${sentence(d.criteria)}` : ''}`,
-      ...ways.map((o) => `  - ${text(o?.label ?? 'unlabeled')}: ${leadsTo(o) === 'not recorded' ? 'not recorded. Stop and ask.' : `${leadsTo(o)}.`}`)];
+    const ways = list(d.outcomes).map((o) => [o, leadsTo(o)]);
+    for (const [o, way] of ways) if (way.includes(UNKNOWN)) warnings.push(`Decision "${plain(d.id)}": the record doesn't say where "${plain(o?.label) || 'an outcome'}" leads`);
+    return [`- **Decide** (${code(d.id)}): ${sentence(view.question(d))}${act ? ` ${role(act.actor_role_id)} decides.` : ''}${word(d.gateway_type) === 'inclusive' ? ' More than one answer can apply.' : ''}${plain(d.criteria) ? ` Basis: ${sentence(d.criteria)}` : ''}`,
+      ...ways.map(([o, way]) => `  - ${text(o?.label ?? 'unlabeled')}: ${way}.`)];
   };
   const rule = (r) => `- **Rule** (${code(r.id)}): ${sentence(r.description || r.id)}`;
   const check = (c) => {
@@ -94,9 +135,12 @@ export function generateAgentSkill(input, { name, draft = false } = {}) {
     return `- **Check** (${code(c.id)}): ${sentence(c.description || c.id)}${waiver}`;
   };
   const exception = (e) => {
-    if (!plain(e.handling)) warnings.push(`Exception "${plain(e.id)}" has no handling, so the skill says to stop and ask`);
+    // The flow that leaves a boundary event says where to go. The words beside it only name the place.
+    const way = flows?.some((f) => f.from === e.id) ? out(e.id, []) : UNKNOWN;
+    const handling = way.includes(UNKNOWN) ? sentence(e.handling) : `${way[0].toUpperCase()}${way.slice(1)}.`;
+    if (!handling) warnings.push(`Exception "${plain(e.id)}" has no handling, so the skill says to stop and ask`);
     return [`- **If** (${code(e.id)}): ${sentence(e.trigger || e.description || e.id)}`,
-      plain(e.handling) ? sentence(e.handling) : 'The record says nothing about what to do. Stop and ask.',
+      handling || 'The record says nothing about what to do. Stop and ask.',
       e.owner_role_id && `Handled by: ${role(e.owner_role_id)}.`, e.escalation_path && `Escalation: ${sentence(e.escalation_path)}`].filter(Boolean).join(' ');
   };
 
@@ -128,14 +172,18 @@ export function generateAgentSkill(input, { name, draft = false } = {}) {
     '4. Get a yes before anything that approves, pays, sends, submits or deletes.',
     `5. Where the steps don't cover the case, stop and ask ${owner}. Don't fill the gap with what companies usually do.`,
     '6. When you finish a step, name it by its id and say what came out of it.', '', '## Steps');
+  if (begins('')) lines.push('', `**Begin:** ${begins('')}`);
   for (const act of steps) {
     lines.push('', `### ${number(act.id)}. ${text(act.description || act.id)} (${code(act.id)})`, '', `- **Who:** ${role(act.actor_role_id)}`, ...view.onlyWhen(act).map((l) => `- **Only when:** ${text(l.replace(/^- \*\*Only when:\*\* /, ''))}`));
     const parts = steps.filter((a) => a.part_of === act.id);
     if (known.has(act.part_of)) lines.push(`- **Part of:** step ${number(act.part_of)}`);
-    if (parts.length) lines.push(`- **Made up of:** ${parts.map((a) => `step ${number(a.id)}`).join(', ')}. This is done when they are.`);
+    if (parts.length) lines.push(`- **Made up of:** ${parts.map((a) => `step ${number(a.id)}`).join(', ')}. ${flows ? 'Follow them from the first one. A path can leave some out.' : 'This is done when they are.'}`);
+    if (begins(act.id)) lines.push(`- **Begin:** ${begins(act.id)}`);
+    if (plain(act.repeats)) lines.push(`- **Repeat:** ${sentence(act.repeats)}`);
     if (plain(act.preconditions)) lines.push(`- **Before you start:** ${sentence(act.preconditions)}`);
     for (const [label, key] of [['Needs', 'inputs'], ['Produces', 'outputs'], ['Where', 'systems']]) {
-      if (list(act[key]).length) lines.push(`- **${label}:** ${list(act[key]).map(text).join(', ')}`);
+      const items = list(act[key]).filter((item) => !plain(item).startsWith('(diagram hint only'));
+      if (items.length) lines.push(`- **${label}:** ${items.map(text).join(', ')}`);
     }
     const own = decisions.of(act.id);
     lines.push(...own.flatMap((d) => decide(act, d)), ...rules.of(act.id).map(rule), ...checks.of(act.id).map(check), ...exceptions.of(act.id).map(exception));
@@ -158,6 +206,8 @@ export function generateAgentSkill(input, { name, draft = false } = {}) {
   // Stories were told for a purpose their teller agreed to. An agent's instructions are not that purpose.
   const { step_stories: stories, ...rest } = pns;
   if (list(stories).length) warnings.push(`${list(stories).length} step stories are left out of the skill and its copy of the record`);
+  const length = lines.join('\n').split('\n').length;
+  if (length > 500) warnings.push(`The skill has ${length} lines. An agent works better with 500 at most, so consider a record for each phase`);
   return { valid: true, errors: [], warnings: [...new Set(warnings)], name: skillName, skill: `${lines.join('\n')}\n`, record: toYaml(rest) };
 }
 
