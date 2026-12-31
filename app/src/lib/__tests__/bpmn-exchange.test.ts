@@ -132,9 +132,22 @@ describe('a file that a BPMN tool wrote', () => {
     expect(back.map(({ attrs, children }) => [attrs.get('name'), children.map(child => child.attrs.get('id'))])).toEqual([['Sales', ['a']], ['Support', ['b']]]);
   });
 
-  it('names a process that the text has no place for, also when a step has the same name', () => {
-    const names = (body: string) => importBpmn(wrap(body)).report.losses.filter(({ code }) => code === 'process-name').flatMap(({ items }) => items.map(({ name }) => name));
-    expect(names('<collaboration id="C"><participant id="S" name="Company" processRef="P"/></collaboration><process id="P" name="Sales"><task id="a" name="Sales"/></process>')).toEqual(['Sales']);
+  it('checks each process name against its own pool, call or title', () => {
+    const missing = (body: string) => importBpmn(wrap(body)).report.losses
+      .filter(({ code }) => code === 'process-name')
+      .flatMap(({ items }) => items.map(({ id, name }) => [id, name]));
+    const company = '<participant id="S" name="Company" processRef="P"/>';
+    const sales = '<process id="P" name="Sales"><task id="a" name="Sales"/></process>';
+    const lost = [['P', 'Sales']];
+    expect(missing(`<collaboration id="C">${company}</collaboration>${sales}`)).toEqual(lost);
+    expect(missing(`<collaboration id="C">${company}<participant id="X" name="Sales"/></collaboration>${sales}`)).toEqual(lost);
+    expect(missing(`<collaboration id="C" name="Sales">${company}</collaboration>${sales}`)).toEqual(lost);
+    expect(missing(`<collaboration id="C"><participant id="S" name="Sales" processRef="P"/></collaboration>${sales}`)).toEqual([]);
+
+    // The call preserves Q's name. P has the same name, but its pool says Company.
+    const caller = '<process id="P" name="Sales"><callActivity id="a" name="Sales" calledElement="Q"/></process>';
+    const called = '<process id="Q" name="Sales"><task id="b" name="Sell"/></process>';
+    expect(missing(`<collaboration id="C">${company}</collaboration>${caller}${called}`)).toEqual(lost);
     // The name of a process on its own is the title, so nothing is lost.
     expect(importBpmn(wrap('<process id="P" name="Sales"><task id="a" name="Sell"/></process>')).report.losses).toEqual([]);
   });
