@@ -11,22 +11,7 @@
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-
-const FORBIDDEN_PATTERNS = [
-  { pattern: 'BFS', label: 'employer abbreviation BFS' },
-  {
-    pattern: ['B', 'u', 'i', 'l', 'd', 'e', 'r', 's', ' ', 'F', 'i', 'r', 's', 't', ' ', 'S', 'o', 'u', 'r', 'c', 'e'].join(''),
-    label: 'employer full name'
-  },
-  {
-    pattern: ['B', 'u', 'i', 'l', 'd', 'e', 'r', 's', 'F', 'i', 'r', 's', 't', 'S', 'o', 'u', 'r', 'c', 'e'].join(''),
-    label: 'employer name (no space)'
-  },
-  { pattern: '#E8611A', label: 'employer brand colour #E8611A (orange)' },
-  { pattern: '#e8611a', label: 'employer brand colour #e8611a (orange, lowercase)' },
-  { pattern: '#003865', label: 'employer brand colour #003865 (navy)' },
-  { pattern: '#003865'.toLowerCase(), label: 'employer brand colour (navy, lowercase)' },
-];
+import { RESTRICTED_TERMS, findRestrictedTerms } from './restricted-terms.mjs';
 
 const SKIP_DIRS = new Set(['node_modules', '.git', 'dist', '.local', 'coverage']);
 const TEXT_EXTENSIONS = new Set([
@@ -35,17 +20,18 @@ const TEXT_EXTENSIONS = new Set([
 ]);
 
 /**
- * Scan a directory recursively for forbidden patterns.
+ * Scan a directory recursively for restricted terms.
  * @param {string} targetDir  Absolute or relative path to scan
+ * @param {typeof RESTRICTED_TERMS} [terms]
  * @returns {{ valid: boolean, errors: string[], warnings: string[], scan_summary: object }}
  */
-export function checkScopeFirewall(targetDir) {
+export function checkScopeFirewall(targetDir, terms = RESTRICTED_TERMS) {
   const errors = [];
   const warnings = [];
   let filesScanned = 0;
   let filesSkipped = 0;
   const matchesByPattern = {};
-  for (const { label } of FORBIDDEN_PATTERNS) matchesByPattern[label] = 0;
+  for (const { label } of terms) matchesByPattern[label] = 0;
 
   if (!existsSync(targetDir)) {
     errors.push(`Target directory "${targetDir}" does not exist`);
@@ -85,17 +71,9 @@ export function checkScopeFirewall(targetDir) {
       }
       filesScanned++;
 
-      const lines = content.split('\n');
-      for (const { pattern, label } of FORBIDDEN_PATTERNS) {
-        for (let i = 0; i < lines.length; i++) {
-          if (lines[i].includes(pattern)) {
-            const relPath = relative(targetDir, full);
-            errors.push(
-              `${relPath}:${i + 1}: contains forbidden ${label} — remove before publishing`
-            );
-            matchesByPattern[label] = (matchesByPattern[label] || 0) + 1;
-          }
-        }
+      for (const { label, line } of findRestrictedTerms(content, terms)) {
+        errors.push(`${relative(targetDir, full)}:${line}: contains ${label}, remove before publishing`);
+        matchesByPattern[label]++;
       }
     }
   }
