@@ -42,7 +42,7 @@ inventing requirements.
 
 ## Required SPA skill roster
 
-The following six skills are the only orchestration surface for this prompt.
+The following five skills are the only orchestration surface for this prompt.
 Locate each at `.agents/skills/<skill-name>/SKILL.md` and read its
 instructions before using it. Activate or assess every listed skill during this
 run. A conditional skill still receives an explicit status of `USED`,
@@ -53,7 +53,6 @@ run. A conditional skill still receives an explicit status of `USED`,
 3. `vercel-react-best-practices`
 4. `web-design-guidelines`
 5. `architecture-decision-records`
-6. `okhp3-vite-github-pages`
 
 Do not pretend that a missing package was activated. Report its path and
 continue with the available skills.
@@ -103,7 +102,8 @@ perform unrelated work.
 4. **React best practices:** when React or Next.js is confirmed, inspect data
    fetching, bundle boundaries, async waterfalls, state subscriptions, effects,
    and rendering patterns. Do not apply React guidance to an unrelated stack.
-5. **Vite and GitHub Pages:** when Vite and GitHub Pages are confirmed or
+5. **Vite and GitHub Pages (no skill; read the Pages workflow and
+   `AGENTS.md`):** when Vite and GitHub Pages are confirmed or
    explicitly planned, inspect base paths, router refresh behavior, assets,
    build output, Actions, and Pages environment assumptions. Do not publish or
    change repository settings from this prompt.
@@ -163,7 +163,7 @@ Return a concise report containing:
 1. repository root, branch, dirty-state boundary, and project classification;
 2. confirmed, inferred, proposed, and unknown context claims;
 3. detected stack, frontend status, branding status, and deployment status;
-4. one status row for all six required SPA skills;
+4. one status row for all five required SPA skills;
 5. artifacts created or updated, with exact paths;
 6. checks run with actual results, plus checks not run;
 7. blockers, risks, and unresolved decisions;
