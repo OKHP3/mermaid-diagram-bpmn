@@ -328,17 +328,18 @@ export function readBpmnBeta(source) {
         else if (!pool) report(brace ? 'LANE_OUTSIDE_POOL' : 'OTHER_SPELLING', 'A lane must be inside a pool block or a sub-process: pool p1 "Name" { lane l1 "Role" { ... } }.');
       }
       const outer = keyword === 'group' && stack.findLast((block) => block.type === 'group' || block.type === 'subprocess');
-      const nested = outer && outer.type === 'group';
+      // A block on a task is read as a group too, and that one is reported already.
+      const nested = outer && outer.type === 'group' && groups.find((group) => group.id === outer.id);
       if (nested) {
         report('NESTED_GROUP', 'A group cannot hold another group.');
-        groups.find((group) => group.id === outer.id).nested = true;
+        nested.nested = true;
       }
       const name = id ?? generatedId(keyword);
       if (id) claim(keyword === 'lane' ? `lane:${parentId === undefined ? pool?.id : `inside ${parentId}`}` : keyword === 'pool' ? 'pool' : 'node', id);
       const entry = { id: name, label: label ?? id ?? '', line };
       if (keyword === 'pool') pools.push(entry);
       else if (keyword === 'lane') lanes.push({ ...entry, poolId: pool?.id, parentId });
-      else groups.push({ ...entry, parentId: inside('subprocess')?.id, nested: nested || undefined });
+      else groups.push({ ...entry, parentId: inside('subprocess')?.id, nested: nested ? true : undefined });
       if (!brace) bare = { indent, keyword };
       else if (!closed) open(keyword, name);
       previous = brace ? null : { type: keyword, id: name };

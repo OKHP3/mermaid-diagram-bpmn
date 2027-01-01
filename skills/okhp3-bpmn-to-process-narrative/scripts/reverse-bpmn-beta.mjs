@@ -123,6 +123,8 @@ export function reverseBpmnBeta(source, opts = {}) {
     const link = pages.findLast((l) => l.id === id && l.href);
     return link ? { link: { href: link.href, ...(link.tip ? { about: link.tip } : {}) } } : {};
   };
+  /** The sub-process or call around an element, where an activity or event does not already say it. */
+  const partOf = (n) => (n.parentId ? { part_of: ref(n.parentId) } : {});
   const poolName = (id) => pools.find((p) => p.id === id)?.label;
   const nameOf = (id) => byId.get(id)?.label || poolName(id) || id;
 
@@ -219,6 +221,7 @@ export function reverseBpmnBeta(source, opts = {}) {
       name: d.label,
       type: d.kind === 'store' ? 'data store' : 'data object',
       role: d.subtype || null,
+      ...partOf(d),
       used_by: associations.filter((f) => f.directed && f.source === d.id).map((f) => ref(f.target)),
       produced_by: associations.filter((f) => f.directed && f.target === d.id).map((f) => ref(f.source)),
       related_to: associations.filter((f) => !f.directed).map((f) => ref(f.source === d.id ? f.target : f.source)),
@@ -227,6 +230,7 @@ export function reverseBpmnBeta(source, opts = {}) {
   const annotations = notes.map((n) => ({
     id: ref(n.id),
     text: n.label,
+    ...partOf(n),
     about: links(n.id, ['association']).map((f) => ref(f.source === n.id ? f.target : f.source)),
   }));
   const group_list = groups.map((g) => ({
@@ -314,6 +318,7 @@ export function reverseBpmnBeta(source, opts = {}) {
       return {
         id: ref(g.id),
         description: g.label || (g.subtype === 'event' ? 'Whichever event happens first' : g.id),
+        ...partOf(g),
         activity_id: upstream ? ref(upstream) : null,
         // Only where the step before it does not say who decides: it is in another lane, or there is no such step.
         ...(roleName(g) && (!upstream || roleForElement(g) !== roleForElement(byId.get(upstream))) ? { owner_role_id: roleForElement(g) } : {}),
@@ -333,6 +338,7 @@ export function reverseBpmnBeta(source, opts = {}) {
       gateway_type: { and: 'parallel', xor: 'exclusive', or: 'inclusive', event: 'event-based', complex: 'complex' }[g.subtype],
       behavior: isJoin(g) ? 'join' : 'split',
       label: g.label || null,
+      ...partOf(g),
       ...linkOf(g.id),
     });
     warnings.push(`${g.subtype === 'and' ? 'A parallel ("and") gateway' : 'A joining gateway'} "${g.label || g.id}" splits or joins paths without choosing one, so it is not a decision point; it is in activity_sequence.structural_gateways and its flows in activity_sequence.flows.`);
@@ -625,6 +631,7 @@ export function toMarkdown(pns) {
   lines.push('> Diagram-derived reconstruction. Sections below marked `unrecoverable_from_diagram` were not encoded in the source `process-map` file and were left explicitly empty rather than invented. See `open_questions` for what still needs elicitation.');
   lines.push('');
 
+  const within = (e) => (e.part_of ? ` [part of \`${e.part_of}\`]` : '');
   const one = (text) => String(text ?? '').replace(/\s*\n\s*/g, ' ');
   const section = (heading, items) => {
     lines.push(`## ${heading}`);
@@ -644,21 +651,21 @@ export function toMarkdown(pns) {
   section('activity_sequence', seq.activities.map((a) => [
     `1. \`${a.id}\`: ${a.description} (actor_role_id: ${a.actor_role_id})`,
     a.activity_type !== 'task' ? ` [${a.activity_type}: ${a.note}]` : '',
-    a.part_of ? ` [part of \`${a.part_of}\`]` : '',
+    within(a),
     a.inputs.length ? ` [uses: ${a.inputs.join(', ')}]` : '',
     a.outputs.length ? ` [produces: ${a.outputs.join(', ')}]` : '',
     a.repeats ? ` [repeats: ${a.repeats}]` : '',
     a.compensation ? ' [only runs to undo another activity]' : '',
   ].join('')));
 
-  section('events', seq.events.map((e) => `- \`${e.id}\`: ${e.behavior.replace('_', ' ')}: ${e.description}${e.trigger ? ` (${e.trigger})` : ''}${e.part_of ? ` [part of \`${e.part_of}\`]` : ''}`));
+  section('events', seq.events.map((e) => `- \`${e.id}\`: ${e.behavior.replace('_', ' ')}: ${e.description}${e.trigger ? ` (${e.trigger})` : ''}${within(e)}`));
 
   section('flows', seq.flows.map((f) => `- \`${f.from}\` → \`${f.to}\` (${f.kind}${f.label ? `: ${f.label}` : ''})`));
 
-  section('structural_gateways', seq.structural_gateways.map((g) => `- \`${g.id}\`: ${g.gateway_type} ${g.behavior}${g.label ? `: ${one(g.label)}` : ''}`));
+  section('structural_gateways', seq.structural_gateways.map((g) => `- \`${g.id}\`: ${g.gateway_type} ${g.behavior}${g.label ? `: ${one(g.label)}` : ''}${within(g)}`));
 
   section('decision_points', pns.decision_points.map((d) => [
-    `- \`${d.id}\`: ${one(d.description)} (${d.gateway_type})`,
+    `- \`${d.id}\`: ${one(d.description)} (${d.gateway_type})${within(d)}`,
     ...d.outcomes.map((o) => `  - ${one(o.label)} → ${o.next_activity ?? o.next_step ?? '(unresolved)'}`),
   ].join('\u0000')));
   // Outcomes are kept on their own lines.
@@ -667,8 +674,8 @@ export function toMarkdown(pns) {
   section('exception_paths', pns.exception_paths.map((e) => `- \`${e.id}\`: ${e.description}${e.attached_to ? ` (on \`${e.attached_to}\`, ${e.interrupting === null ? 'when it has to be undone' : e.interrupting ? 'stops the activity' : 'the activity continues'})` : ''}. ${e.handling ?? 'Handling not shown.'}`));
 
   section('data_and_annotations', [
-    ...seq.data_objects.map((d) => `- \`${d.id}\`: ${d.type}: ${d.name}`),
-    ...seq.annotations.map((n) => `- \`${n.id}\`: note: ${n.text}`),
+    ...seq.data_objects.map((d) => `- \`${d.id}\`: ${d.type}: ${d.name}${within(d)}`),
+    ...seq.annotations.map((n) => `- \`${n.id}\`: note: ${n.text}${within(n)}`),
     ...seq.groups.map((g) => `- group "${g.name}": ${g.members.join(', ')}`),
   ]);
 

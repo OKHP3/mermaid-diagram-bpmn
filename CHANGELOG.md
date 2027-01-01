@@ -31,6 +31,21 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **A question can't be closed without its answer.** In a process record, `resolved: true` with no `answer` now blocks
   publication. Before, it gave a warning and the record could be marked as validated.
 
+### Fixed in the process skills
+
+The npm package is unchanged. A new test sends random diagrams with every element of the language through each converter, and it found these.
+
+- **Saving a BPMN file keeps a group whose first element is an input or output in a sub-process.** BPMN moves such data out to the
+  whole process, and the group with its other steps was lost when the file was opened again. A group that has nothing left is named in the report.
+- **Opening a file that these skills wrote keeps a step out of a group whose frame is only drawn over it.** The steps in the file
+  name their group, and the report lists a step where the name and the drawing differ. In files from other tools the drawing still decides.
+- **The export report names every default path that BPMN does not allow.** It named the first one out of a step. It also names
+  notes and data that are drawn in a lane or group that the text does not put them in.
+- **A saved `title` is a `title` when the file is opened again.** It came back as `accTitle`, which is not shown.
+- **A group inside a block on a task is reported.** `task a "A" {` with a group in it stopped the validator, the repair script and
+  the narrative script with an internal error.
+- **A drafted process record says which sub-process a decision belongs to.** So do joining gateways, data and notes (`part_of`).
+
 ### Changed on the site
 
 - **A screen reader is told about a mistake once.** The Workbench announced an error while you were still typing the line. It now
