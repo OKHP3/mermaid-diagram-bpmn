@@ -13,12 +13,15 @@ export function WorkbenchDrafts({ drafts, saveState, onRestore, onForget }: {
   onForget: (draft: WorkbenchDraft) => void;
 }) {
   return <div className="workbench-drafts">
-    <p role="status" aria-live="polite" data-testid="draft-save-status">
+    {/* A screen reader announces a draft that is not saved. Saving is automatic, so it is not announced. */}
+    <p data-testid="draft-save-status">
       {saveState === "saved" ? "Draft saved in this browser. Download source for a durable backup."
-        : saveState === "removed" ? "This draft's saved copy changed in another tab. Download source or edit to save a new copy."
+        : saveState === "idle" ? "Edits are saved in this browser only. Download source to keep a backup." : ""}
+      <span role="status">
+        {saveState === "removed" ? "This draft's saved copy changed in another tab. Download source or edit to save a new copy."
           : saveState === "unavailable" ? "Browser storage is unavailable. Download source before leaving."
-          : saveState === "too-large" ? "This draft is too large for browser recovery. Download source before leaving."
-            : "Edits are saved in this browser only. Download source to keep a backup."}
+            : saveState === "too-large" ? "This draft is too large for browser recovery. Download source before leaving." : ""}
+      </span>
     </p>
     {drafts.length > 0 && <details className="workbench-recovery" data-testid="draft-recovery">
       <summary>Recover saved work ({drafts.length})</summary>

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import { Moon, Sun, Menu, X, CodeXml, ChevronDown } from "lucide-react";
 import { useScrollOnNavigate } from "@/hooks/useScrollOnNavigate";
+import { PageAnnouncer } from "@/components/PageAnnouncer";
 import { loadMermaidHostDemo } from "@/lib/route-loaders";
 
 // ── Nav structure (two-tier) ─────────────────────────────────────────────────
@@ -405,6 +406,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </nav>
         )}
       </header>
+
+      <PageAnnouncer />
 
       {/* Page body — forge blueprint grid texture */}
       <main id="main-content" className="forge-main forge-grid">

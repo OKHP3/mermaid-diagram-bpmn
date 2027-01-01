@@ -2,6 +2,7 @@ import React from "react";
 import { Link } from "wouter";
 import { CheckCheck, FlaskConical, Clock, Wrench, GitBranch, Database, Puzzle, Palette, Shield, AlignVerticalJustifyStart, CircleDot } from "lucide-react";
 import { ExternalLinkAnchor, ExternalLinkRow } from "@/components/ExternalLinkAnchor";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 // ─── Version Ladder ────────────────────────────────────────────────────────────
 
@@ -380,6 +381,7 @@ const STATUS_CONFIG = {
 };
 
 export default function Roadmap() {
+  usePageTitle("Roadmap");
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
       <div className="mb-10">

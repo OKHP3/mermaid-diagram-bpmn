@@ -1,6 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import { Link } from "wouter";
 import sourceBaseline from "../../../docs/dfki-7699-source-baseline.json";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 // ── Syntax examples ──────────────────────────────────────────────────────────
 
@@ -336,7 +337,7 @@ function CodeBlock({ label, tag, tagClass, code, lineCount, charCount }: {
         </div>
         <span className={`text-xs px-1.5 py-0.5 rounded border font-mono ${tagClass}`}>{tag}</span>
       </div>
-      <pre tabIndex={0} className="p-4 text-xs font-mono text-foreground bg-card overflow-x-auto leading-relaxed whitespace-pre flex-1">
+      <pre tabIndex={0} role="group" aria-label={`Code: ${label}`} className="p-4 text-xs font-mono text-foreground bg-card overflow-x-auto leading-relaxed whitespace-pre flex-1">
         {code}
       </pre>
       <div className="flex gap-4 px-4 py-2 border-t border-border bg-muted/30 text-xs text-muted-foreground font-mono">
@@ -350,6 +351,7 @@ function CodeBlock({ label, tag, tagClass, code, lineCount, charCount }: {
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function SyntaxComparison() {
+  usePageTitle("Syntax comparison");
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
 
@@ -482,7 +484,7 @@ export default function SyntaxComparison() {
 
       {/* Capability matrix */}
       <section className="mb-12">
-        <h2 className="text-base font-semibold text-foreground mb-1" data-testid="heading-matrix">
+        <h2 className="text-base font-semibold text-foreground mb-1" id="capability-matrix" data-testid="heading-matrix">
           Capability matrix
         </h2>
         <p className="text-xs text-muted-foreground mb-6 max-w-2xl leading-relaxed">
@@ -490,22 +492,22 @@ export default function SyntaxComparison() {
           ✓ = supported. ✗ = not supported. All other cells describe the level or caveat.
         </p>
         <div className="rounded-lg border border-border overflow-hidden">
-          <div tabIndex={0} className="overflow-x-auto">
-            <table className="w-full text-xs">
+          <div tabIndex={0} role="group" aria-label="Scrolling table" className="overflow-x-auto">
+            <table aria-labelledby="capability-matrix" className="w-full text-xs">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
-                  <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide min-w-[180px]">Capability</th>
-                  <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide min-w-[140px]">process-map</th>
-                  <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide min-w-[140px]">DFKI #7699</th>
-                  <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide min-w-[140px]">@derari</th>
-                  <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide min-w-[140px]">PlantUML</th>
-                  <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide min-w-[140px]">Mermaid flowchart</th>
+                  <th scope="col" className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide min-w-[180px]">Capability</th>
+                  <th scope="col" className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide min-w-[140px]">process-map</th>
+                  <th scope="col" className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide min-w-[140px]">DFKI #7699</th>
+                  <th scope="col" className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide min-w-[140px]">@derari</th>
+                  <th scope="col" className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide min-w-[140px]">PlantUML</th>
+                  <th scope="col" className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide min-w-[140px]">Mermaid flowchart</th>
                 </tr>
               </thead>
               <tbody>
                 {CAPABILITY_MATRIX.map((row, i) => (
                   <tr key={i} className={`border-b border-border last:border-0 ${i % 2 === 0 ? "bg-card" : "bg-muted/10"}`}>
-                    <td className="px-4 py-3 font-semibold text-foreground align-top leading-relaxed">{row.capability}</td>
+                    <th scope="row" className="px-4 py-3 text-left font-semibold text-foreground align-top leading-relaxed">{row.capability}</th>
                     <td className="px-4 py-3 text-muted-foreground align-top leading-relaxed">{row.notes["process-map"]}</td>
                     <td className="px-4 py-3 text-muted-foreground align-top leading-relaxed">{row.notes["dfki-7699"]}</td>
                     <td className="px-4 py-3 text-muted-foreground align-top leading-relaxed">{row.notes["derari"]}</td>

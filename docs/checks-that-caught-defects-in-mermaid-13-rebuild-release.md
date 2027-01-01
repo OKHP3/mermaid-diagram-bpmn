@@ -25,20 +25,20 @@ On December 24, 2026, the pull request that announced version 0.2.0 said in its 
 
 It covers one conversation and leaves out what the repository already records. Two companions hold the rest: [Two defaults, one survivor](bpmn-engine-skill-defects-found-by-reading-eight-mermaid-repositories.md) reads the code, and [The claim that outlived its correction](project-decisions-stale-claims-found-in-bpmn-mermaid-conversations.md) reads the project's other conversations.
 
-## Update, December 31, 2026
+## Update, January 1, 2027
 
 The findings below are the record of December 30. This is what has happened to the open steps since.
 
 | Step | State |
 |---|---|
-| Check the version named on the pages against npm | In [#245](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/245) |
-| Bring the interface rules of both sites back together | In [#244](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/244), which gives both sites one source, and [#249](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/249), which removes the local differences |
+| Check the version named on the pages against npm | Done in [#245](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/245) |
+| Bring the interface rules of both sites back together | Done in [#244](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/244), which gives both sites one source, and [#249](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/249), which removes the local differences |
 | Home page wording | Done |
 | Repeat the count of skill files | Done with a new, pinned list: [How often public agent skills draw a process](public-skill-count.md) |
-| Note on recurring task capture | In [#230](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/230) |
+| Note on recurring task capture | Done in [#230](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/230) |
 | Move Replit off Nix channel `stable-25_05` | Blocked. See [Vendor maintenance](vendor-maintenance.md#replits-nix-channel) |
-| Require CI on `main` | Decided: yes. CI is ready for it, and the rule is a repository setting: [Merging into `main`](../CONTRIBUTING.md#merging-into-main) |
-| Deprecate old versions on npm | Waits for the owner's npm login |
+| Require CI on `main` | Decided: yes. CI is ready for it. The rule is a repository setting, and it was not on yet on January 1: [Merging into `main`](../CONTRIBUTING.md#merging-into-main) |
+| Deprecate old versions on npm | Done. npm shows the notice on 0.1.0 and 0.1.1 |
 
 ## Extraction profile
 
@@ -152,7 +152,9 @@ The research counted 11,759 distinct skill files in 26 public repositories, leav
 
 If it holds, it is the best evidence for the position in [the strategy](strategy.md): people write procedures for agents all the time and almost never draw them. The list of repositories and the counting script weren't kept, so nobody can repeat it. **Don't publish these numbers** until a script in this repository reproduces them.
 
-The same research found no measurement of whether a process diagram makes an agent work better. That question is still open too.
+The same research found no measurement of whether a process diagram makes an agent work better. **That was wrong** (corrected January 1, 2027).
+[FlowBench](https://arxiv.org/abs/2406.14884) measured it in 2024 for Mermaid flowcharts: turn by turn, a better choice of tools than text or code, and no clear gain in finished tasks.
+It didn't test who does each step, and it had no BPMN. [Our own benchmark](../benchmarks/process-following/results.md) did that and found no reliable difference.
 
 ### Finding 5: an ownership note that no longer holds
 

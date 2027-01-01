@@ -8,10 +8,12 @@ or browser test does not demonstrate successful adoption by a person.
 
 ## Current evidence boundary
 
-As of November 3, 2026, the five-analyst study and real assistive technology
+As of January 1, 2027, the five-analyst study and real assistive technology
 sessions have not been conducted. The protocol below is ready to use. The
 technical preflight covers page identity, keyboard focus, bundle round trips
 and repeatable local performance measurements. It cannot close the human study.
+On January 1, 2027 a script also read what Chromium passes to a screen reader. See
+[what the script covers](#what-a-script-already-checks).
 The earlier [first-visit evaluation](first-visit-outcome-evaluation-2026-08-24.md)
 also used automated browser tasks and must not be counted as participants.
 
@@ -101,6 +103,37 @@ Use an actual screen reader with its normal browser, operated by someone
 familiar with it. Record exact versions and spoken output or a permitted
 transcript. An accessibility tree, axe result or scripted key press is not
 screen reader evidence. Leave unobserved items pending.
+
+### What a script already checks
+
+`app/e2e/screen-reader.spec.ts` runs these in CI, in Chromium, Firefox and WebKit:
+
+- An error or warning in the Workbench is announced one second after the last key press, and so is "No errors or warnings."
+- Automatic saving is not announced. The notice that a draft can't be saved is a separate live region; the test doesn't listen for it.
+- A refused download or share link says why.
+- A followed link changes the page title, and the new title is announced, also when the page loads slowly.
+- Every table has a name, column headings and row headings. Every scrolling area has a name.
+
+`keyboard-focus.spec.ts` and `diagram-accessibility.spec.ts` cover focus marks, text spacing and the names of the
+parts of a drawing. None of this shows how it sounds.
+
+### What only a person can check
+
+Allow about 20 minutes. On a Mac, Cmd+F5 starts and stops VoiceOver. On Windows, use NVDA with Chrome or Firefox.
+Leave the mouse alone. Listen for these first, because a script can't judge them:
+
+1. On the home page, follow Workbench. You hear the new page title once, and not in the middle of the link's own name.
+2. In the Workbench, choose Source and go to the end of the text. Type a new line, `x --> y`, and stop. You hear the number of errors, the line and
+   the reason once. While you type, no message interrupts you. One second of silence feels right, not too long or too short.
+3. Delete that line. You hear "No errors or warnings."
+4. Choose Diagram and read through the drawing with the reading keys. You can reach the steps and arrows, and leave again.
+   The drawing is a group now, not an application. Say if the arrow keys still do what you expect.
+5. Open Read as steps. Decide which explains the process better, the drawing or the steps.
+6. On DSL Reference, move through the Event triggers table. You hear the trigger and the position with each cell.
+   An empty cell means no. Say if that is clear.
+7. In Guided intake, fill in a process name and go through the stages. You hear each stage heading, and nothing about saving.
+
+Then go through the rest of the session:
 
 - Page and stage identity: navigate from Process skills to Guided intake,
   then through each intake stage. Confirm the page title, heading order,
