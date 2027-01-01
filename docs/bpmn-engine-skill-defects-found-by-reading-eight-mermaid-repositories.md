@@ -295,7 +295,7 @@ Still unread here: most test files, the decision log past its first part, the pr
 
 - Several BABOK Guide v3 section numbers in the skills are wrong, such as 10.14 for document analysis, which is 10.18 in the [technique list](https://www.slideshare.net/slideshow/babok-v3-chapter-10-techniques/76561034). [PR 242](https://github.com/OKHP3/mermaid-diagram-bpmn/pull/242) corrects them.
 - Only the intake skill names the context files in its instructions. The other 14 don't tell an agent to read them. The site and the guide now say so.
-- `app/src/hooks/usePageTracking.ts` has no caller left. Deleting it is a separate decision.
+- `app/src/hooks/usePageTracking.ts` had no caller left. It was deleted on 2027-01-01.
 
 ### The other repositories since the first reading
 
