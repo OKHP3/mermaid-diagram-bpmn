@@ -105,6 +105,32 @@ test('the header, footer and grid look like Mermaid Theme Builder', async ({ pag
   await expect(grid).toHaveCSS('background-image', /rgba\(255, 255, 255, 0\.0[12]\d*\)/);
 });
 
+test('buttons and the selected view look like Mermaid Theme Builder', async ({ page }) => {
+  const rust = 'rgb(195, 107, 44)';
+  // Links on reading pages stay pills.
+  await page.goto('');
+  expect(await page.locator('main .forge-btn-primary').first().evaluate(e => parseFloat(getComputedStyle(e).borderRadius))).toBeGreaterThan(100);
+  await page.goto('sessions');
+  await expect(page.locator('.session-workspace .forge-btn-primary').first()).toHaveCSS('background-color', rust);
+  const other = page.locator('.session-workspace .forge-btn-outline').first();
+  await expect(other).toHaveCSS('border-radius', '6px');
+  await other.hover();
+  await expect(other).toHaveCSS('border-color', rust);
+  await page.goto('intake');
+  const main = page.locator('.intake-page .forge-btn-primary').first();
+  await expect(main).toHaveCSS('border-radius', '6px');
+  await expect(main).toHaveCSS('background-color', rust);
+  await page.goto('playground');
+  const selected = page.locator('.workbench-view-tabs [aria-selected="true"]');
+  await expect(selected).toHaveCSS('border-radius', '6px');
+  await expect(selected).toHaveCSS('background-color', rust);
+  await expect(page.getByTestId('button-toggle-theme')).toHaveAccessibleName(/^Light theme/);
+  await expect(page.locator('[data-testid="button-toggle-theme"] svg.lucide-sun')).toBeVisible();
+  await page.getByTestId('button-toggle-theme').click();
+  await expect(page.getByTestId('button-toggle-theme')).toHaveAccessibleName(/^Dark theme/);
+  await expect(page.locator('[data-testid="button-toggle-theme"] svg.lucide-moon')).toBeVisible();
+});
+
 test('the open phone menu passes the automated accessibility rules', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto('privacy');

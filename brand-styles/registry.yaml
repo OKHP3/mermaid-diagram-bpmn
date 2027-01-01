@@ -6,7 +6,7 @@ library:
       display_name: OKH Forge UI System
       path: profiles/okhp3-forge.yaml
       status: active
-      version: "1.0.4"
+      version: "1.0.5"
       tags: [industrial, warm, technical, forge, okhp3]
     - id: okhp3-forge-diagram
       display_name: OKH Forge Diagram Surface
