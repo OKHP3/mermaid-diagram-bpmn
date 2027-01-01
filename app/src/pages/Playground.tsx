@@ -1280,7 +1280,7 @@ export default function Playground({ processSession }: { processSession?: { sour
       <div className="workbench-finish">
         <p>A rendered diagram is a starting point for review. Confirm owners, decisions, and exceptions with the people doing the work.</p>
         <p>Download .mmd to edit later or SVG for documents. Text copies the drawing for code comments, terminals and chats. Share links include your diagram source.</p>
-        {!embedded && <p>To change the colors, paste your source into <ThemeBuilderLink className="text-primary underline underline-offset-2" />, pick a palette and choose Copy code. Then open Source here and paste over the text.</p>}
+        {!embedded && <p>To change the colors, copy your source and open <ThemeBuilderLink className="text-primary underline underline-offset-2" />. Choose Paste next diagram, paste, pick a palette and choose Copy code. It can’t preview a process map, but the colors carry over. Then open Source here and paste over the text.</p>}
         {labels.length > 0 && <details><summary>Read all diagram labels ({labels.length})</summary>
           <ul>{labels.map(node => <li key={node.id}><code>{node.id}</code> {node.label}</li>)}</ul>
         </details>}

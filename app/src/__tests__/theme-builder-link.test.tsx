@@ -4,7 +4,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { Router } from "wouter";
 import { memoryLocation } from "wouter/memory-location";
-import { THEME_BUILDER_URL } from "@/components/ThemeBuilderLink";
 import About from "@/pages/About";
 import Playground from "@/pages/Playground";
 import UserGuide from "@/pages/UserGuide";
@@ -22,7 +21,7 @@ describe("the way to Mermaid Theme Builder", () => {
   ])("is on the %s", (_name, page) => {
     show(page);
     const link = screen.getByRole("link", { name: "Mermaid Theme Builder" });
-    expect(link.getAttribute("href")).toBe(THEME_BUILDER_URL);
+    expect(link.getAttribute("href")).toBe("https://okhp3.github.io/mermaid-theme-builder/#apply");
     expect(link.getAttribute("rel")).toBe("noopener noreferrer");
   });
 
