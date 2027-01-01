@@ -295,7 +295,7 @@ const holds = (outer: Bounds, inner: Bounds) => {
   return x >= outer.x && x <= outer.x + outer.width && y >= outer.y && y <= outer.y + outer.height;
 };
 /** Whether a shape belongs to a frame: more than half of it lies inside. Its center alone would put a large sub-process in a group that stands in it. */
-const mostly = (outer: Bounds, inner: Bounds) => {
+export const mostly = (outer: Bounds, inner: Bounds) => {
   const over = (a: number, size: number, b: number, other: number) =>
     Math.max(0, Math.min(a + size, b + other) - Math.max(a, b));
   return (
@@ -304,6 +304,11 @@ const mostly = (outer: Bounds, inner: Bounds) => {
   );
 };
 const area = ({ width, height }: Bounds) => width * height;
+
+/** What `export.ts` calls itself in the files it writes. */
+export const EXPORTER = 'BPMN for Mermaid';
+/** Elements that BPMN gives no category. */
+const UNNAMED: ReadonlySet<string> = new Set(['textAnnotation', 'dataInput', 'dataOutput']);
 
 /** A label as a quoted string of the language, on one line, that reads back as the same text. */
 export function quote(text: string): string {
@@ -448,6 +453,8 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     }
   }
   const drawing = shapes.size > 0;
+  /** Written by `export.ts`. A tool that changed the file since may have left this name in it, so differences are reported. */
+  const ours = attr(root, 'exporter') === EXPORTER;
   const shapeOf = (el: XmlElement) => shapes.get(el.attrs.get('id') ?? '');
   const hasEdge = (el: XmlElement) => edges.has(el.attrs.get('id') ?? '');
   /** No drawing can hold a link between elements that never stand in one together, so a missing line there hides nothing. */
@@ -1123,6 +1130,11 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
           for (let outer: Node | undefined = node; outer; outer = outer.parent) found.add(outer);
     return found;
   };
+  /** The process, sub-process or collaboration around an element. */
+  const holder = (el: XmlElement) => {
+    const parent = parentOf.get(el);
+    return parent?.name === 'ioSpecification' ? parentOf.get(parent) : parent;
+  };
   for (const { el, shape } of boxed) {
     const value = find(attr(el, 'categoryValueRef'));
     if (value) {
@@ -1132,25 +1144,51 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     const label = (value?.attrs.get('value') ?? '').trim() || nameOf(el);
     const id = value?.attrs.get('id');
     const around = holders(el);
-    let members = shape
-      ? allNodes.filter(
-          node =>
-            node.shape &&
-            node.shape.plane === shape.plane &&
-            !around.has(node) &&
-            mostly(shape.bounds, node.shape.bounds),
-        )
-      : id === undefined
-        ? []
-        : allNodes.filter(node =>
-            kids(node.el, 'categoryValueRef').some(ref => find(ref.text)?.attrs.get('id') === id),
-          );
+    const names = (node: Node) =>
+      id !== undefined && kids(node.el, 'categoryValueRef').some(ref => find(ref.text)?.attrs.get('id') === id);
+    const drawnIn = (node: Node) =>
+      shape &&
+      node.shape &&
+      node.shape.plane === shape.plane &&
+      !around.has(node) &&
+      mostly(shape.bounds, node.shape.bounds);
+    // In a file of our own every step names its group, so a frame that is drawn over another step takes nothing in.
+    // A group that nothing names was added or renamed in another tool.
+    // Files from elsewhere can have names that went stale when a step was moved, so there the drawing decides.
+    const top = allNodes.find(node => names(node) && !(node.parent && names(node.parent)));
+    const namesOther = (node: Node) =>
+      kids(node.el, 'categoryValueRef').some(ref => boxed.some(other => other.el !== el && find(attr(other.el, 'categoryValueRef')) === find(ref.text)));
+    const byName = ours && !!shape && (!!top || allNodes.filter(drawnIn).every(node => UNNAMED.has(node.el.name) || namesOther(node)));
+    const free = (node: Node) => !!drawnIn(node) && !node.group;
+    const first =
+      top ??
+      allNodes.find(node => free(node) && holder(node.el) === holder(el)) ??
+      allNodes.find(node => free(node) && !node.parent);
+    let members = allNodes.filter(node =>
+      !shape
+        ? names(node)
+        : !byName
+          ? drawnIn(node)
+          : UNNAMED.has(node.el.name)
+            ? free(node) && node.home === first?.home && node.lane === first.lane
+            : names(node),
+    );
     const chosen = new Set(members);
     const within = (node: Node) => {
       for (let at = node.parent; at; at = at.parent) if (chosen.has(at)) return true;
       return false;
     };
     members = members.filter(node => !within(node) && !node.host);
+    if (byName)
+      for (const node of allNodes)
+        if (node.shape && !node.host && !UNNAMED.has(node.el.name) && !within(node) && !!drawnIn(node) !== chosen.has(node))
+          lose(
+            'group-frame',
+            'changed',
+            'elements stand in the frame of a group that they do not name, or name one from outside its frame. The text goes by the name',
+            node.el,
+            label,
+          );
     if (!members.length) {
       lose('group-empty', 'left-out', 'groups with nothing in them', el, label);
       continue;
@@ -1387,7 +1425,10 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
   const title = (collaborations.length === 1 && nameOf(collaborations[0])) || only || nameOf(root);
   if (only) keepName(main[0], title);
   if (title) checkBreak(title, main[0]);
-  if (title) lines.push(`accTitle: ${quote(title).slice(1, -1).replace(/\\n/g, ' ')}`);
+  // `export.ts` names the drawing only after a title that is shown.
+  const diagram = root.children.find(child => child.name === 'BPMNDiagram' && DIAGRAM.test(child.ns));
+  const shown = ours && !!diagram && nameOf(diagram) === title;
+  if (title) lines.push(`${shown ? 'title' : 'accTitle:'} ${quote(title).slice(1, -1).replace(/\\n/g, ' ')}`);
   // What the file says of the whole diagram. Every other description is in the report.
   const whole = collaborations.length === 1 ? collaborations[0] : !collaborations.length && main.length === 1 ? main[0] : undefined;
   const about = whole && kids(whole, 'documentation').length === 1 ? kids(whole, 'documentation')[0] : undefined;

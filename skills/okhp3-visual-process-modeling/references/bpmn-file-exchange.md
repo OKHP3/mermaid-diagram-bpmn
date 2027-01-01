@@ -23,6 +23,9 @@ The script replaces an existing file only with `--force`. Use that only when the
 - Several processes that stand in no pool each get a pool with their name (`pool-added`). Saved again, each is still a process of its own.
 - BPMN allows one default path out of a step. Of two `==>`, the first is kept and the second becomes an ordinary path (`second-default`). Ask the user which one is right.
 - The file does not say which lane a note or a data object belongs to. Opened again, it may stand in the lane it is drawn over.
+- The file does not say which group a note, an input or an output belongs to either (`drawn-in-group`). Every other element names its
+  group. In a file this script wrote, the name decides, and `group-frame` lists the elements where the drawing differs. In other files the drawing decides.
+- BPMN has one name for a diagram. `title` is kept, and `accTitle` is left out when both are there (`second-title`).
 - Links from steps to pages (`click ... href`) are not written to a file. The script names the steps that had one.
 - Bizagi's `.bpm` and Visio files are other formats. Ask for an export as "BPMN 2.0 XML".
 - This is a documented BPMN 2.0 descriptive subset, not a claim of conformance.

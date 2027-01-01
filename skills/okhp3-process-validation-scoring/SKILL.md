@@ -6,7 +6,7 @@ compatibility: "Interpreting the result needs no special runtime. scripts/run-va
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.7.1"
+  version: "0.7.2"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "V1 to V9 validation and quality scoring across a complete process documentation set."
@@ -193,6 +193,8 @@ Version 0.6.2 makes `compare-answers.mjs` easier to read for people and for secu
 Version 0.7.0 holds back `ready_for_publication` while a decision is not fully compared with the diagram, or leads somewhere else there. `--compared-by-hand` records that a person compared it. A set that was ready before can be held back now. Classified minor per the versioning table.
 
 Version 0.7.1 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. A question marked `resolved: true` needs an `answer`; without one it still blocks publication. Before, `--mark-validated` only warned. Classified patch per the versioning table.
+
+Version 0.7.2 carries the corrected reader of process-map text. It no longer stops with an internal error at a group inside a block on a task, such as `task a "A" {`. It reports the line. Classified patch per the versioning table.
 
 ---
 
