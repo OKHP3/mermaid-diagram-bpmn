@@ -6,7 +6,7 @@ metadata:
   compatibility: "Facilitation and note-taking need no special runtime. scripts/generate-question-plan.mjs needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, build the question plan by hand from the PIR gaps using the technique tables in references/babok-elicitation-techniques.md and say so in your output rather than presenting the result as machine-generated."
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.8.0"
+  version: "0.8.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Interview and workshop plans for checking role responsibilities and filling gaps in an existing process intake."
@@ -59,7 +59,8 @@ Generate a structured elicitation question plan and facilitate evidence-based pr
 
 Choose the role with the facilitator. For an actor, copy the exact `role_id`
 from `actors[]` in the PIR. Ask about the process owner separately, even if
-that title also appears in the actor list.
+that title also appears in the actor list. This example uses a record inside
+the skill, so run it from the skill folder.
 
 ```bash
 node scripts/generate-question-plan.mjs assets/fixtures/interview-pir.yaml --role role-lead
@@ -197,6 +198,8 @@ Load on demand:
 
 ## Scripts
 
+The commands here write `scripts/` for the folder inside this skill. Run them from the folder that holds your process files, and put this skill's full path before `scripts/`. Reports and documents then land beside your files and not in the skill.
+
 - `scripts/generate-question-plan.mjs` prepares a general or role-specific plan.
 - `scripts/interview-roles.mjs` selects the role and supplies the opening question and probes.
 
@@ -222,6 +225,8 @@ Version 0.3.0: the command line reads the whole PIR. Before, it kept only the pr
 Version 0.7.0 adds how to ask for the story behind a step and for permission to share it. The question plan and its format are unchanged.
 
 Version 0.8.0 asks about missing outputs, which it skipped although a PIR without them fails validation. The text says which gaps the script asks about, and quoting follows one rule everywhere. Three BABOK section numbers are corrected. Classified minor per the versioning table.
+
+Version 0.8.1 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. The scripts are unchanged. Classified patch per the versioning table.
 
 ---
 

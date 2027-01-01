@@ -6,7 +6,7 @@ compatibility: "Interviewing and drafting need no special runtime. scripts/assig
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.3.1"
+  version: "0.3.2"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Current-state process capture and normalization into the documented as-is process artifact."
@@ -133,6 +133,8 @@ Load on demand:
 
 ## Scripts
 
+The commands here write `scripts/` for the folder inside this skill. Run them from the folder that holds your process files, and put this skill's full path before `scripts/`. Reports and documents then land beside your files and not in the skill.
+
 - `scripts/assign-step-ids.mjs`: normalises a step list into stable act-NNN / gw-NNN / evt-NNN identifiers
 
 ## Assets
@@ -150,6 +152,8 @@ Version 0.2.1: the script starts on Windows and in folders with a space in the n
 Version 0.3.0: the command line reads and writes YAML, types a step by whole words and keeps valid IDs. `--pir` carries the intake's controls and exceptions into the as-is file. Classified minor per the versioning table.
 
 Version 0.3.1 names the step of a recorded gap `affected_steps`, the field that gap analysis reads, and lists the fields that the example already had. The example uses the step IDs of the example process record. The BABOK section number is corrected. The script is unchanged. Classified patch per the versioning table.
+
+Version 0.3.2 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. The scripts are unchanged. Classified patch per the versioning table.
 
 ---
 

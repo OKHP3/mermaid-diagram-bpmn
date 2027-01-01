@@ -293,7 +293,13 @@ LAYER 6: PUBLICATION
   15 okhp3-publication-handoff-packaging
 ```
 
-See [docs/agent-skills-install.md](./docs/agent-skills-install.md) for platform-specific install instructions and full suite download.
+To install them in Claude Code, type this in a session:
+
+```text
+/plugin install bp-skill --marketplace OKHP3/mermaid-diagram-bpmn
+```
+
+It brings the 15 skills and three that read or compare existing records. See [docs/agent-skills-install.md](./docs/agent-skills-install.md) for GitHub Copilot, Codex, Gemini CLI and Cursor, for single skills, and for the full suite download.
 
 The repository also contains support/meta skills and two recommended, not-yet-core extensions for the reverse direction: `okhp3-bpmn-to-process-narrative` reconstructs a draft PNS from process-map text, and `okhp3-bpmn-recoverability-audit` reports which narrative fields the diagram can and cannot support. They remain outside the 15-skill public application catalog until independent holdout evidence and a catalog decision are complete.
 

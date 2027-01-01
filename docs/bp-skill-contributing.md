@@ -146,6 +146,8 @@ To add a fixture, put the file beside the manifest and list it there. A file tha
 
 ### A case for each core skill
 
+[`benchmarks/skill-benefit`](../benchmarks/skill-benefit/README.md) compares what an agent writes with and without each skill.
+
 The category for whole skills is [`evals/skill-outputs`](../evals/skill-outputs/rubric.md). Each of the 15 core skills has at
 least two entries in its manifest:
 

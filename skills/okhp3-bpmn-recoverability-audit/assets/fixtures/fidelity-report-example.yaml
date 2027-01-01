@@ -24,10 +24,16 @@ recoverable_from_diagram:
     populated_in_this_pns: true
 
   - section: process_box
-    field: "outputs[].name / .consumer"
-    diagram_signal: "End event node label; message-flow target when present"
-    caveat: ".consumer is only recoverable when an explicit message flow names an external pool/lane."
+    field: "outputs[].name"
+    diagram_signal: End event node label
+    caveat: "Names how the process ends, which is not always a thing that somebody receives."
     populated_in_this_pns: true
+
+  - section: process_box
+    field: "outputs[].consumer"
+    diagram_signal: Message-flow target when present
+    caveat: "Only recoverable when an explicit message flow names an external pool/lane."
+    populated_in_this_pns: false
 
   - section: activity_sequence
     field: activities[].description

@@ -83,21 +83,21 @@ export const BP_SKILL_VERSION = "0.4.0";
 
 // Each value matches metadata.version in that skill's SKILL.md (checked by a test).
 const SKILL_VERSIONS: Record<string, string> = {
-  "okhp3-process-intake-and-scope": "0.5.2",
-  "okhp3-stakeholder-and-role-mapping": "0.5.1",
-  "okhp3-elicitation-interviews": "0.8.0",
-  "okhp3-as-is-process-capture": "0.3.1",
-  "okhp3-process-narrative-authoring": "0.6.0",
-  "okhp3-visual-process-modeling": "0.7.7",
-  "okhp3-process-gap-exception-analysis": "0.3.1",
-  "okhp3-future-state-change-strategy": "0.4.0",
-  "okhp3-decision-model-authoring": "0.3.3",
-  "okhp3-process-validation-scoring": "0.6.2",
-  "okhp3-process-measures-controls": "0.4.0",
-  "okhp3-sop-work-instructions": "0.7.3",
-  "okhp3-raci-governance-matrix": "0.4.1",
-  "okhp3-sipoc-generation": "0.5.0",
-  "okhp3-publication-handoff-packaging": "0.3.1",
+  "okhp3-process-intake-and-scope": "0.5.3",
+  "okhp3-stakeholder-and-role-mapping": "0.5.2",
+  "okhp3-elicitation-interviews": "0.8.1",
+  "okhp3-as-is-process-capture": "0.3.2",
+  "okhp3-process-narrative-authoring": "0.6.1",
+  "okhp3-visual-process-modeling": "0.7.8",
+  "okhp3-process-gap-exception-analysis": "0.3.2",
+  "okhp3-future-state-change-strategy": "0.4.1",
+  "okhp3-decision-model-authoring": "0.3.4",
+  "okhp3-process-validation-scoring": "0.7.1",
+  "okhp3-process-measures-controls": "0.4.1",
+  "okhp3-sop-work-instructions": "0.7.5",
+  "okhp3-raci-governance-matrix": "0.4.2",
+  "okhp3-sipoc-generation": "0.5.1",
+  "okhp3-publication-handoff-packaging": "0.3.2",
 };
 
 function previewFrontmatter(id: string, displayName: string, status: string, layer: string, produces: string, consumes: string, dependsOn: string[]): string {

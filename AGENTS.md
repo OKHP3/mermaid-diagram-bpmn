@@ -136,13 +136,15 @@ scripts/                     root validation and packaging scripts package
 skills/                      15 core BP-SKILL packages plus supplemental ones
 context/                     nine source variable-layer templates
 evals/                       six evaluation suites; skill-outputs covers all 15 core skills
-benchmarks/                  prompts and method for language models that write process-map
+benchmarks/                  prompts and method for language models that write process-map,
+                             and a comparison of answers with and without the process skills
 docs/                        repository-level documentation
 lib/bpmn-plugin/             the npm package, built from app/src/lib/
 fixtures/plugin-smoke/       clean-install consumer of the packed plugin
 standards/                   pointer page to app/standards/
 brand-styles/                Forge style profiles that brand:check reads
 artifacts/mockup-sandbox/    design mockups; not built, tested or deployed
+.claude-plugin/              marketplace file that installs the process skills as one plugin
 .agents/skills/              47 skills for agents working in this repository
 .agents/memory/              dated lessons from earlier agent sessions
 .agents/prompts/             reusable audit prompts, run only when asked
@@ -327,7 +329,9 @@ The check after each deployment opens every one of them.
 script, or the build check in CI fails. Use `--only site,github` until a new version is on npm.
 
 `skill:plugin` packs 18 of the skills as one plugin folder in `dist/bp-skill`, for the Claude and Copilot directories.
-It is build output, so never commit it to main. Its name, version, README and left-out skills are in `scripts/skill-plugin/`.
+It is build output, so never commit it to main. `.claude-plugin/marketplace.json` and `skills/.claude-plugin/plugin.json` are the other way in: they let Claude Code and
+Copilot CLI install the same skills straight from `skills/` on `main`. Don't edit them by hand. After adding a skill, run `node scripts/build-skill-plugin.mjs --marketplace`;
+`skill:plugin:check` fails until then. The marketplace name, `bpmn-for-mermaid`, is part of every install, so don't change it. The package's name, version, README and left-out skills are in `scripts/skill-plugin/`.
 Submitting it is the owner's step. See `docs/skill-catalog-listings.md`.
 
 `check:standards-licensing` looks for signs that text from a paid standard was copied: long quotations,
@@ -409,6 +413,7 @@ Generated or derived files that must not be hand-edited:
 - `app/src/data/skill-deps-auto.ts`
 - `skills/okhp3-visual-process-modeling/scripts/bpmn-exchange.mjs`
 - `app/public/pns-template.yaml`
+- `.claude-plugin/marketplace.json` and `skills/.claude-plugin/plugin.json`
 - `app/public/bp-skill-readme.md`
 - `app/public/skill-dependency-flow.md`
 - `app/dist/`

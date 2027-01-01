@@ -6,7 +6,7 @@ compatibility: "Reviewing and distributing the bundle needs no special runtime. 
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.3.1"
+  version: "0.3.2"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Packaging validated process artifacts with manifests, approvals records, and completeness checks."
@@ -174,6 +174,8 @@ Load on demand:
 
 ## Scripts
 
+Here `scripts/` means the folder inside this skill. Run them from the folder that holds your process files, and put this skill's full path before `scripts/`. Reports and documents then land beside your files and not in the skill.
+
 - `scripts/build-publication-bundle.mjs`: assembles MANIFEST.yaml + APPROVALS.yaml stub and validates bundle completeness
 
 ## Assets
@@ -189,6 +191,8 @@ Version 0.2.0 (this pass) added the `compatibility` declaration and the script f
 Version 0.3.0: the command line writes MANIFEST.yaml and the APPROVALS.yaml stub. Before, it only printed a count. A release needs a report that says `ready_for_publication: true`, no empty files and matching process IDs. A changed PIR, PNS or diagram is refused. The report does not cover the SOP or the other documents: generate them from the validated PNS. A PIR, PNS or diagram that changed after validation is refused. Classified minor per the versioning table.
 
 Version 0.3.1 lists the same files in the text, the checklist and the script, names V8 and V9 among the rules that block publication, and says which conditions the script leaves to you. The example manifest is now what the script wrote. Before, every file in it had the hash of an empty file. Classified patch per the versioning table.
+
+Version 0.3.2 says where to run the scripts from: your process folder, with this skill's full path before `scripts/`. The scripts are unchanged. Classified patch per the versioning table.
 
 ---
 

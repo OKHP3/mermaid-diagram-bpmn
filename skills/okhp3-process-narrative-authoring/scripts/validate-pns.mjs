@@ -54,10 +54,13 @@ export function publicationBlockers(input) {
   if (!Array.isArray(questions)) return [];
   const word = (value) => String(value ?? '').trim().toLowerCase();
   return questions.flatMap((item, index) => {
-    // An unclear mark holds the record back. Only a plain yes releases it.
+    // An unclear mark holds the record back. Only a plain yes with an answer releases it.
     if (['', 'false', 'no'].includes(word(item?.must_resolve_before_publish))) return [];
-    if (['true', 'yes'].includes(word(item.resolved))) return [];
     const text = word(item.question) ? `: ${String(item.question).trim()}` : '';
+    if (['true', 'yes'].includes(word(item.resolved))) {
+      if (word(item.answer) && !isPlaceholder(item.answer)) return [];
+      return [`[V1] Open question "${word(item.id) ? item.id : index}" is marked resolved without an answer${text}. Add the answer and the role that gave it`];
+    }
     return [`[V1] Open question "${word(item.id) ? item.id : index}" must be resolved before publication${text}`];
   });
 }
@@ -168,12 +171,6 @@ export function validatePns(input) {
   for (const [section, fields] of [['process_box', ['trigger', 'criteria', 'resources', 'responsibilities', 'risks']], ['babok_core_concepts', BABOK_FIELDS]]) {
     for (const field of fields) {
       if (isPlaceholder(pns[section]?.[field])) warnings.push(`[V1] ${section}.${field} only says that the fact is missing: ask for it, and keep an open question until it is answered`);
-    }
-  }
-  for (const item of Array.isArray(pns.open_questions) ? pns.open_questions : []) {
-    const yes = (value) => ['true', 'yes'].includes(String(value ?? '').trim().toLowerCase());
-    if (yes(item?.must_resolve_before_publish) && yes(item.resolved) && (!String(item.answer ?? '').trim() || isPlaceholder(item.answer))) {
-      warnings.push(`[V1] Open question "${item.id || item.question || '(no id)'}" is marked resolved without an answer: add the answer and the role that gave it`);
     }
   }
 
