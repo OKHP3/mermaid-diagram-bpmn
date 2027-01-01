@@ -37,8 +37,8 @@ This section replaces every earlier draft, date and status in this file and in P
 ### LinkedIn post
 
 Attach the image of the 17 lines and their diagram. Post the comment right after the post goes live.
-Tuesday, January 5, 2027, in the morning, is the suggested time: the
-holiday week is a poor time to ask for replies.
+Wednesday, January 6, 2027, at 8 AM Central, is the suggested time. The holiday week is a poor time to ask for replies,
+and January 5 and 12 are taken by other posts.
 
 > People have been asking for BPMN in Mermaid since 2018. I saw the gap, and in May I started building it.
 >
@@ -71,7 +71,7 @@ The [guidelines](https://news.ycombinator.com/newsguidelines.html) say not to pu
 AI-edited comments. The earlier draft was written with an AI, so it has been removed. Jamie writes the title, the text and every reply.
 The [Show HN rules](https://news.ycombinator.com/showhn.html) also ask for something people can try without signing up, and forbid asking friends for votes.
 
-Suggested time: Thursday, January 7, 2027, 8 to 10 AM Pacific, two days after LinkedIn. Submit the playground or the repository, not the project page.
+Suggested time: Thursday, January 7, 2027, 8 to 10 AM Pacific, the day after LinkedIn. Submit the playground or the repository, not the project page.
 
 Facts to write from:
 
@@ -97,17 +97,23 @@ Facts to write from:
 ### What comes next
 
 The steps above get people to the door. These find out whether the project helps somebody who has a process to explain,
-and make each later post lead to one useful thing. In this order:
+and make each later post lead to one useful thing. In order of value:
 
-| # | Task | Why it matters | Done when | By |
-|---|---|---|---|---|
-| 1 | Link the two issue forms from the Workbench and the README | The post asks for "the first thing that reads wrong", and the page gives no place to say it | A visitor gets from a diagram to the right form in one click, with a reminder to remove real names | January 5, before the post |
-| 2 | Give each Workbench example its own address, text and preview picture | A shared cookie link previews as "Workbench", which tells a reader nothing | The 16 examples answer 200 and preview with their own diagram | January 11 |
-| 3 | Write the three teaching posts from the backlog: cookies, "sent is not signed", the keyword | Each one teaches something that a reader can use without installing anything | Text, image and alt text are ready for Jamie, one post a week | January 12, 19 and 26 |
-| 4 | Watch five people document a process they know | No first-time user has been observed yet. The [protocol](experience-evaluation.md#five-person-formative-study) is ready | Five sessions, and a fix or a reason for each problem seen twice | January 31 |
-| 5 | Decide from what happened, on one page | Without a date to decide, promotion goes on out of habit | Issues, questions, stars, npm downloads and session findings, each against its value on January 1, and one decision: continue, change or stop | February 2 |
+| # | Task | Who it helps, and why now | Effort | Done when | By |
+|---|---|---|---|---|---|
+| 1 | Link the two issue forms from the Workbench and the README | First visitors. The post asks for "the first thing that reads wrong", and the page gave no place to say it | Built with the change that carries this line | A visitor gets from a diagram to the right form in one click, with a reminder to change real names | January 5, before the post |
+| 2 | Give each Workbench example its own address, text and preview picture | Whoever gets a link to one example. It previews as "Workbench" today, and task 3 links to examples | Medium. One pull request | The 16 examples answer 200 and preview with their own diagram | January 18 |
+| 3 | Write two teaching posts from the backlog: cookies, and "sent is not signed" | People who document processes and won't install anything | Small. One sitting | Text, image and alt text are ready for Jamie | January 20 and 27 |
+| 4 | Decide from what happened, on one page | Jamie. Without a date to decide, promotion goes on out of habit | Small | Issues, questions, stars, npm downloads and session findings against their values on January 1, and one decision: continue, change or stop | February 2 |
 
-Task 4 needs people whom Jamie invites. Task 5 uses the numbers that GitHub and npm already publish to the owner. The site gets no counter.
+Task 4 uses the numbers that GitHub and npm already publish to the owner. The site gets no counter.
+
+Left out on purpose:
+
+- **Watching five people document a process they know.** It matters more than tasks 2 to 4, and its preparation is separate work on
+  the [study protocol](experience-evaluation.md#five-person-formative-study). It waits for people whom Jamie invites.
+- **A post about the keyword.** The launch post already tells it.
+- **Skill directories.** See [skill catalog listings](skill-catalog-listings.md).
 
 ### After posting
 
