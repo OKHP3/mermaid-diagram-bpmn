@@ -278,12 +278,12 @@ The next phase should be judged by whether it converts existing technical proof 
 
 ## 11. Completion record
 
-Checked 2026-12-31 against the source, the tests and the live site. Sections 1 to 10 keep their original text.
+Checked 2026-12-31 and again 2027-01-01 against the source, the tests and the live site. Sections 1 to 10 keep their original text.
 
 | Section 9 item | State | Evidence |
 | --- | --- | --- |
 | 1. One capability source | Done | `app/src/data/capability-registry.ts`; `pnpm run check:content` stops retired claims |
-| 2. Three task cards on the home page | Done | `app/e2e/first-visit-outcomes.spec.ts` walks all three paths |
+| 2. Three task cards on the home page | Done 2027-01-01, as links | The November 3, 2026 redesign for analysts moved the cards into a closed section, so only the diagram path was left on the first screen. Two links under the main buttons now bring back the Mermaid and agent paths. `app/e2e/first-visit-outcomes.spec.ts` checks that both links are on the first screen and follows all three paths |
 | 3. Copy source, `.mmd` and SVG downloads, error recovery | Done | `playground-copy-download.test.tsx`, `playground-svg-export.test.tsx`, `playground-error-panel.test.tsx` |
 | 4. Start Here and starter pack | Done | `agent-skills-start-here.test.tsx`, `starter-pack-assets.test.ts` |
 | 5. Integration status and host proof | Done | `plugin-installation.test.tsx`, `app/e2e/host-demo.spec.ts` |
@@ -292,5 +292,5 @@ Checked 2026-12-31 against the source, the tests and the live site. Sections 1 t
 | 8. Build baseline and route-level loading | Done | `pnpm run check:bundle-size` in CI; every route but the home page loads on demand |
 | 9. Release gate | Done 2026-12-31 | `scripts/check-public-downloads.mjs` opens every public download after each deployment and npm publication. The evaluation suites now run in CI and before deployment, and every gate report is kept |
 
-Not proven: the moderated first-time evaluator measures in section 6.9. No study has run. The protocol is in
-[experience-evaluation.md](../../docs/experience-evaluation.md).
+Not proven: the moderated first-time evaluator measures in section 6.9. No study has run. The script, the
+tasks and the scoring are ready in the [first visit session kit](../../docs/first-visit-session-kit.md). It needs five people.

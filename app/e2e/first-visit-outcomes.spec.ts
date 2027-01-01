@@ -98,8 +98,9 @@ test.describe('First-visit outcome evaluation — desktop', () => {
   test('Use with Mermaid: verify host proof and find integration guidance', async ({ page }) => {
     await openHome(page);
     await timedTask(page, 'use with Mermaid', async () => {
-      await page.getByText('Project details, capabilities, and developer resources', { exact: true }).click();
-      await page.getByTestId('button-plugin-demo').click();
+      const path = page.getByTestId('link-path-mermaid');
+      await expect(path).toBeInViewport();
+      await path.click();
       await expect(page).toHaveURL(/mermaid-host-demo/);
       const installLink = page.getByTestId('host-demo-install').getByRole('link', { name: 'Plugin installation' });
       await expect(installLink).toBeVisible();
@@ -121,7 +122,9 @@ test.describe('First-visit outcome evaluation — desktop', () => {
   }) => {
     await openHome(page);
     await timedTask(page, 'start a process workflow', async () => {
-      await page.getByRole('link', { name: 'Explore process skills', exact: true }).click();
+      const path = page.getByTestId('link-path-skills');
+      await expect(path).toBeInViewport();
+      await path.click();
       await expect(page).toHaveURL(/skills/);
       await expect(page.getByTestId('start-here-panel')).toBeVisible();
       await expect(page.getByTestId('start-here-env-notice')).toContainText(

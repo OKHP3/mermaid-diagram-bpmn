@@ -206,6 +206,10 @@ export default function Home() {
             <Link href="/playground?example=08-purchase-order-approval&view=diagram" className="forge-btn-primary" data-testid="button-open-playground">Try purchase approval <ArrowRight size={17} /></Link>
             <Link href="/playground?view=split" className="forge-btn-outline">Open editor</Link>
           </div>
+          <ul className="analyst-hero-paths" data-testid="home-other-paths">
+            <li>Already use Mermaid? <Link href="/mermaid-host-demo" data-testid="link-path-mermaid">See BPMN drawn in Mermaid</Link></li>
+            <li>Work with an AI agent? <Link href="/skills" data-testid="link-path-skills">Start with the process skills</Link></li>
+          </ul>
           <p className="analyst-reassurance">No account required. Works in your browser. Keep your source and SVG.</p>
         </div>
         <figure className="analyst-example">
