@@ -6,7 +6,7 @@ compatibility: "Drafting KPIs and controls needs no special runtime. scripts/gen
 metadata:
   bp_skill_version: 0.4.0
   status: "recommended-extension"
-  version: "0.4.0"
+  version: "0.4.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Process performance measures, KPIs, targets, and compliance controls derived from a validated process narrative."
@@ -136,6 +136,8 @@ Load on demand:
 
 ## Scripts
 
+The commands here write `scripts/` for the folder inside this skill. Run them from the folder that holds your process files, and put this skill's full path before `scripts/`. Reports and documents then land beside your files and not in the skill.
+
 - `scripts/generate-measures-register.mjs`: scaffolds measures and controls registers from PNS kpis and controls sections
 
 ## Assets
@@ -153,6 +155,8 @@ Version 0.2.1 corrects the description of the root-level eval categories. Classi
 Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spellings are still read), and the command line now reads the whole file; the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. The command line writes the two YAML files with `--out-dir` and refuses a PNS with nothing to register. The script no longer makes up a category, control type or frequency. Classified minor per the versioning table.
 
 Version 0.4.0 keeps the PNS control type in `pns_type` and leaves the COSO `type` as `not recorded` until somebody chooses it. Before, words that are not COSO types were written there. A missing owner or evidence is `not recorded` too. Classified minor per the versioning table.
+
+Version 0.4.1 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. `--out-dir` makes the folder when it is missing. Classified patch per the versioning table.
 
 ---
 

@@ -34,6 +34,7 @@ if (!existsSync(skillsDir)) {
   console.warn(`[skill:generate] skills/ dir not found at ${skillsDir} — skipping SKILL.md copy`);
 } else {
   const skillIds = readdirSync(skillsDir).filter((d) => {
+    if (d.startsWith('.')) return false;
     const p = join(skillsDir, d);
     try { return statSync(p).isDirectory(); } catch { return true; }
   });

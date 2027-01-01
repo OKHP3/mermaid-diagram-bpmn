@@ -6,7 +6,7 @@ compatibility: "An image-capable agent can inspect a photo or sketch. Other host
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.5.2"
+  version: "0.5.3"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "First-pass process intake, boundary definition, business-rule capture, and Process Intake Record creation."
@@ -198,6 +198,8 @@ Load on demand:
 
 ## Scripts
 
+Here `scripts/` means the folder inside this skill. Run them from the folder that holds your process files, and put this skill's full path before `scripts/`. Reports and documents then land beside your files and not in the skill.
+
 - `scripts/generate-pir.mjs`: scaffolds a blank PIR YAML; `--out pir.yaml` writes it to a file and never overwrites one
 - `scripts/validate-pir.mjs`: schema completeness and type validation
 - `scripts/score-intake-completeness.mjs`: 0–100 weighted completeness score
@@ -226,6 +228,8 @@ Version 0.2.1 corrects the description of the root-level eval categories. Classi
 Version 0.3.0: the bundled YAML reader reads inline lists and block text and stops with a line number on YAML it cannot read. `generate-pir.mjs --out` writes the file, and the score explains which steps and fields earned no points. The scorer says why each point was lost and does not say ready while validate-pir.mjs fails; the schema lists input, output and control fields. Classified minor per the versioning table.
 
 Version 0.5.2 makes the schema, the validator and the example agree. A missing `elicitation_date` or `elicited_by` is now a warning, the text says that the scorer prints its result and does not write it, the example holds the score that the scorer gives, and its rules leave no amount without an approver. Classified patch per the versioning table.
+
+Version 0.5.3 says where to run the scripts from: your process folder, with this skill's full path before `scripts/`. The scripts are unchanged. Classified patch per the versioning table.
 
 ---
 

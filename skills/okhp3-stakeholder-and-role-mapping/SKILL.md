@@ -6,7 +6,7 @@ compatibility: "Interpreting and presenting the register needs no special runtim
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.5.1"
+  version: "0.5.2"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Stakeholder identification, role classification, influence and interest assessment, and engagement planning from a completed intake."
@@ -127,6 +127,8 @@ Load on demand:
 
 ## Scripts
 
+The commands here write `scripts/` for the folder inside this skill. Run them from the folder that holds your process files, and put this skill's full path before `scripts/`. Reports and documents then land beside your files and not in the skill.
+
 - `scripts/generate-stakeholder-register.mjs`: derives register from PIR actors array
 
 ## Assets
@@ -146,6 +148,8 @@ Version 0.4.0 writes an interest or influence that the PIR does not hold as `not
 Version 0.5.0: an actor type or influence that is not in the tables gets a warning, and an unknown type is no longer given the Inform strategy. The script warns when no one is consulted, as the rules here ask, even if there is a performer. Grid positions come from recorded influence and interest, not from the actor type. Classified minor per the versioning table.
 
 Version 0.5.1 writes the engagement strategies without a dash, as in `Consult: involve in decision gates`, warns when the process owner is missing from the register, and corrects a BABOK section number. Classified patch per the versioning table.
+
+Version 0.5.2 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. The scripts are unchanged. Classified patch per the versioning table.
 
 ---
 

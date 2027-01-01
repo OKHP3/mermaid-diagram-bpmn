@@ -272,3 +272,27 @@ test('an intake of another process does not count', async () => {
   const same = auditDiagramFidelity({ pns: { process_id: 'proc-a' }, pir: pir('proc-a') });
   assert.equal(same.report?.completeness_verdict ?? same.completeness_verdict, 'full');
 });
+
+test('blank consumers and the reversal\'s own entries are not shown as content', async () => {
+  const { auditDiagramFidelity } = await import('../scripts/audit-diagram-fidelity.mjs');
+  const pns = {
+    process_id: 'p', narrative_provenance: 'diagram-derived',
+    process_box: { outputs: [{ name: 'Tool retired', consumer: null }] },
+    open_questions: [{ id: 'oq-diagram-001', question: 'Who approves?' }],
+    revision_history: [{ version: '0.1', author_role: 'okhp3-bpmn-to-process-narrative (automated)' }],
+  };
+  const rows = ({ report }) => new Map([...report.recoverable_from_diagram, ...report.unrecoverable_from_diagram].map((row) => [row.field, row]));
+  const before = rows(auditDiagramFidelity({ pns }));
+  assert.equal(before.get('outputs[].name').populated_in_this_pns, true);
+  assert.equal(before.get('outputs[].consumer').populated_in_this_pns, false);
+  for (const field of ['open_questions[]', 'revision_history[]']) {
+    assert.equal(before.get(field).populated_in_this_pns, false);
+    assert.match(before.get(field).note, /^Holds 1 entry that the diagram reversal wrote/);
+  }
+  pns.process_box.outputs[0].consumer = 'Recycling center';
+  pns.open_questions.push({ id: 'oq-001', question: 'What if parts are late?' });
+  const after = rows(auditDiagramFidelity({ pns }));
+  assert.equal(after.get('outputs[].consumer').populated_in_this_pns, true);
+  assert.equal(after.get('open_questions[]').populated_in_this_pns, true);
+  assert.equal(after.get('open_questions[]').note, undefined);
+});

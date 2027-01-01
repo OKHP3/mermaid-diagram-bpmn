@@ -6,7 +6,7 @@ compatibility: "Extracting decision points and drafting the table needs no speci
 metadata:
   bp_skill_version: 0.4.0
   status: "recommended-extension"
-  version: "0.3.3"
+  version: "0.3.4"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "DMN-aligned decision tables and explicit business rules for process decision points."
@@ -146,6 +146,8 @@ Load on demand:
 
 ## Scripts
 
+The commands here write `scripts/` for the folder inside this skill. Run them from the folder that holds your process files, and put this skill's full path before `scripts/`. Reports and documents then land beside your files and not in the skill.
+
 - `scripts/validate-decision-model.mjs`: validates decision model structure, rules that overlap under hit policy U or A, and PNS traceability when the PNS file is given as the second argument
 
 ## Assets
@@ -165,6 +167,8 @@ Version 0.3.1 corrects the example table, in which an amount over 10,000 matched
 Version 0.3.2 makes this file agree with its reference and script: all six hit policies and five input types are listed, a rule's identifier is `rule_id`, the example table has the annotation that every rule needs, and a gateway is labeled with the `decision_name`, not the `decision_id`. The script is unchanged. Classified patch per the versioning table.
 
 Version 0.3.3 brings the example in line with the example process record: the limit is checked after the review, and the table has only the input its rules use. The sample table in the text is now that example. The BABOK section number is corrected. The script is unchanged. Classified patch per the versioning table.
+
+Version 0.3.4 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. The scripts are unchanged. Classified patch per the versioning table.
 
 ---
 
