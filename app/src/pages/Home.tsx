@@ -208,7 +208,7 @@ export default function Home() {
           </div>
           <ul className="analyst-hero-paths" data-testid="home-other-paths">
             <li>Already use Mermaid? <Link href="/mermaid-host-demo" data-testid="link-path-mermaid">See BPMN drawn in Mermaid</Link></li>
-            <li>Work with an AI agent? <Link href="/skills" data-testid="link-path-skills">Start with the process skills</Link></li>
+            <li>Work with an AI agent? <Link href="/skills" data-testid="link-path-skills">Get the first process skill</Link></li>
           </ul>
           <p className="analyst-reassurance">No account required. Works in your browser. Keep your source and SVG.</p>
         </div>

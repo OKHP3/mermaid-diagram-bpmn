@@ -35,7 +35,7 @@ wording, what counts, and how to report it.
 
 The recruiting, consent and privacy rules below apply to both parts. In Part A, nobody
 may have seen the site before. When one person does both parts, run Part A first, allow
-45 minutes, and record in Part B that they had already used the site. Report the two
+55 minutes, and record in Part B that they had already used the site. Report the two
 parts separately.
 
 ## Part B: five-person formative study

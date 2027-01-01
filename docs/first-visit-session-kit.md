@@ -14,7 +14,8 @@ is the goal. Don't send participants this page, because it holds the answers.
 
 1. Run `node scripts/check-public-downloads.mjs --only site`, or check that the latest Pages deployment passed.
    A broken download would fail people for no fault of theirs.
-2. Note the commit on the site's release page. Keep to that version for all five people. If the home page,
+2. The site is <https://okhp3.github.io/mermaid-diagram-bpmn/>. Note the commit on its
+   [release page](https://okhp3.github.io/mermaid-diagram-bpmn/release). Keep to that version for all five people. If the home page,
    the Workbench or the skills page changes in between, write it down and report the sessions separately.
 3. Do one trial run with somebody who won't count. Fix the script, not the person.
 4. Prepare one private note sheet for each person, P01 to P05. Names and notes never go in this repository.
@@ -25,19 +26,18 @@ Meet in person or share a screen.
 
 ## Before each person starts
 
-Ask these two questions before they open the site, and write down the answers:
+Ask this before they open the site, and write down the answer in their words:
 
-1. "How do you draw or write down a process today?"
-2. "Which is closest to you right now: you have a process to draw, you already use Mermaid, or you want an AI
-   agent to help you document a process?"
+> How do you draw or write down a process today, and what would you want help with?
 
-The second answer decides what counts as right in task A1. Don't change it later.
+Then put them in one group yourself. Don't read the groups aloud, because the home page uses similar words.
+Choose the group before task A1 and don't change it later.
 
-| Their answer | Right starting point on the home page |
-| --- | --- |
-| A process to draw | **Try purchase approval**, **Open editor**, or **Workbench** in the menu |
-| Already uses Mermaid | **See BPMN drawn in Mermaid**, or **For developers** in the menu |
-| Wants help from an AI agent | **Start with the process skills**, or **Process skills** or **Guided intake** in the menu |
+| Group | They told you | Where they should start |
+| --- | --- | --- |
+| Drawing | They have a process to draw or explain, with any tool or none | The Workbench, with or without an example, or Guided intake |
+| Mermaid | They already write Mermaid and want BPMN in it | The Mermaid host demo, or any page under **For developers** |
+| Agent | They want an AI agent to do the documenting | Process skills, a walkthrough, or Guided intake |
 
 ## What to say
 
@@ -62,18 +62,20 @@ from the home page. Start the clock when you finish reading the task aloud.
 > Look at this page, but don't click yet. Given what you told me you want to do, where would you start? Point
 > to it and tell me what you expect to happen.
 
-- **Counts:** the first thing they settle on is in the table row for their answer, with no help. Scrolling is fine.
+- **Counts:** the first thing they settle on leads to a page in their group's row, with no help. Any link or button
+  that goes there counts, wherever it is on the page. Scrolling is fine.
 - **No time limit in the measure.** Move on after one minute and mark it "No".
 - Write down their words for what they expect, even when they point to the right place.
 
 ### A2. Keep a diagram
 
-> Someone asks you how a purchase gets approved. Use this site to get a diagram of that on your screen, then
-> keep a copy you could send them.
+> A new colleague asks how your team buys things: who asks, who says yes, who places the order. Use this site
+> to get a diagram like that on your screen, then keep a copy you could send them. It doesn't have to match
+> your team.
 
-- **Counts:** a diagram is on the screen, and they saved an SVG or `.mmd` file or copied the text, within
-  **five minutes** and with no help. Ask them to show you the file, or to paste what they copied.
-- **Doesn't count:** a screenshot, or a link they can't find again. Write down that they tried it.
+- **Counts:** a diagram is on the screen, and they saved an SVG or `.mmd` file, or copied the text or the
+  Share link, within **five minutes** and with no help. Ask them to open the file, or to paste what they copied.
+- **Doesn't count:** a screenshot, or the page address copied by hand. Write down that they tried it.
 
 ### A3. Start with an agent
 
@@ -112,7 +114,8 @@ Someone who stops early stays in the count.
 | A2. Keeps a diagram in five minutes | At least 80% | 4 of 5 |
 | A3. Names the first step and has the starter pack in three minutes | At least 80% | 4 of 5 |
 
-Report counts, such as "4 of 5", and never a percentage. Five people show where the site fails. They don't
+Report counts, such as "4 of 5", and never a percentage. Give the A1 count for each group too: if four of the
+five draw processes, A1 says little about the other two paths. Five people show where the site fails. They don't
 show how often it would fail for everybody. With fewer than five sessions, write the count and "not decided".
 
 ## After the sessions
@@ -122,5 +125,5 @@ show how often it would fail for everybody. With fewer than five sessions, write
   shows only that they remember.
 - Put a short summary without names or quotations in PRD-06, section 11. Publish a quotation only if the
   person said yes to it.
-- To continue with the three longer analyst tasks, do them after Part A and allow 45 minutes in all. Write down
+- To continue with the three longer analyst tasks, do them after Part A and allow 55 minutes in all. Write down
   that these people had already spent some minutes on the site.

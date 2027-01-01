@@ -179,7 +179,7 @@ check who somebody is, so keep approvals in the system that can.
 
 | Way | How |
 |---|---|
-| First use | Open the [skill browser](https://okhp3.github.io/mermaid-diagram-bpmn/skills). **Download Starter Pack** includes the intake instructions, organization profile, process taxonomy and setup notes. |
+| First use | Open the [skill browser](https://okhp3.github.io/mermaid-diagram-bpmn/skills). **Download Starter Pack** includes the whole intake skill folder, organization profile, process taxonomy and setup notes. |
 | Browser | Choose **Download the Suite** for the listed skill instructions, four Markdown worksheets, context templates and PNS template. **Download SKILL.md** saves only one skill's instructions. |
 | One skill's instructions | `curl --create-dirs -o <agent-folder>/<name>/SKILL.md https://okhp3.github.io/mermaid-diagram-bpmn/skills/<name>/SKILL.md` |
 | Skills with their scripts | Clone this repository and copy the folders you need from `skills/` |
