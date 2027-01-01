@@ -1,0 +1,8 @@
+validation_report_version: "0.1"
+process_id: proc-tool-repair
+validation_date: "2026-11-26"
+composite_score: 58
+quality_band: C
+ready_for_publication: false
+rules_run:
+  - {rule_id: V3, severity: error, status: fail, findings: ["act-005 has no accountable role"]}

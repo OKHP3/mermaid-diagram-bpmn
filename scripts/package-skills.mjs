@@ -104,7 +104,7 @@ const created = [];
 // ─── Individual skill zips ────────────────────────────────────────────────────
 
 const skillDirs = readdirSync(skillsDir, { withFileTypes: true })
-  .filter(e => e.isDirectory())
+  .filter(e => e.isDirectory() && !e.name.startsWith('.'))
   .map(e => e.name)
   .sort();
 

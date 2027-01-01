@@ -1,0 +1,42 @@
+pir_version: "0.1"
+process_id: proc-tool-repair
+process_name: Tool repair
+department: Tool library
+process_owner: role-coordinator
+status: draft
+elicitation_method: interview
+created_date: "2026-11-20"
+trigger: {description: A damaged tool is returned or found at the desk, event_type: message, frequency: about 6 a week}
+outcome: {description: The tool is lendable again or has been retired, success_criteria: "Tool tested and marked available, or removed from the catalog"}
+inputs:
+  - {id: inp-001, name: Damaged tool, source: Member, format: physical}
+  - {id: inp-002, name: Repair tag, source: Desk volunteer, format: paper}
+outputs:
+  - {id: out-001, name: Repaired tool, consumer: Member, format: physical}
+  - {id: out-002, name: Waiting list email, consumer: Member, format: email}
+actors:
+  - {role_id: role-desk, role_name: Desk volunteer, type: initiator, responsibilities: [Logs damage, Updates LendBase, Emails members]}
+  - {role_id: role-repair, role_name: Repair volunteer, type: performer, responsibilities: [Inspects, Estimates, Repairs]}
+  - {role_id: role-coordinator, role_name: Workshop coordinator, type: approver, responsibilities: [Decides on repairs over $50]}
+  - {role_id: role-tester, role_name: Tester, type: performer, responsibilities: [Tests a tool that somebody else repaired]}
+steps:
+  - {id: act-001, description: Log the damage on a repair tag and mark the tool unavailable, actor_role_id: role-desk}
+  - {id: act-002, description: Inspect the tool and estimate the cost of parts, actor_role_id: role-repair}
+  - {id: act-003, description: Decide whether a repair over $50 goes ahead, actor_role_id: role-coordinator}
+  - {id: act-004, description: Repair the tool, actor_role_id: role-repair}
+  - {id: act-005, description: Test the repaired tool, actor_role_id: role-tester}
+  - {id: act-006, description: Mark the tool available and email the waiting list, actor_role_id: role-desk}
+  - {id: act-007, description: Remove a tool that won't be repaired from the catalog, actor_role_id: role-desk}
+business_rules:
+  - {id: rule-001, description: Parts of $50 or less need no approval, source: policy, applies_to: act-002}
+  - {id: rule-002, description: The person who repaired a tool may not test it, source: policy, applies_to: act-005}
+exceptions:
+  - {id: exc-001, description: The repaired tool fails its test, trigger: Failed test, handling: Back to the repair volunteer}
+  - {id: exc-002, description: Parts do not arrive, trigger: Parts are missing, handling: unknown}
+systems:
+  - {name: LendBase, role: catalog}
+controls:
+  - {id: ctrl-001, type: segregation, description: Repair and test are done by different people}
+open_questions:
+  - {id: oq-001, question: What happens when parts do not arrive?, owner_role_id: role-coordinator}
+  - {id: oq-002, question: Do power tools always need the coordinator's approval?, owner_role_id: role-coordinator}

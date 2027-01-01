@@ -1,0 +1,8 @@
+process_id: proc-tool-repair
+gaps:
+  - {gap_id: gap-001, gap_type: control, severity: critical, affected_steps: [act-005], description: The person who repaired a tool often tests it, root_cause: Too few trained testers}
+  - {gap_id: gap-002, gap_type: execution, severity: major, affected_steps: [act-001], description: The tool stays reservable until it is inspected, root_cause: The desk does not mark it unavailable}
+  - {gap_id: gap-003, gap_type: structural, severity: major, affected_steps: [act-006], description: Nobody owns marking the tool available, root_cause: Never assigned}
+  - {gap_id: gap-004, gap_type: execution, severity: minor, affected_steps: [act-002], description: Inspections mostly happen on Saturday, root_cause: Volunteer schedules}
+exception_catalog:
+  - {exception_id: exc-001, description: Parts do not arrive, trigger_condition: Parts are missing, affected_steps: [act-004], current_handling: none, severity: major}
