@@ -118,6 +118,18 @@ The session remains in tab memory. Before closing or reloading, save the complet
 | **Read as steps** | The process as a numbered list, for a reader who doesn't read diagrams or can't see one. **Copy steps** takes it along as text |
 | **Share** | A link that can contain the diagram source, and opens at the page and level you are looking at. It omits the intake brief and review evidence |
 
+### Change the colors
+
+1. Choose **Copy** to take the source.
+2. Open [Mermaid Theme Builder](https://okhp3.github.io/mermaid-theme-builder/#apply), choose **Paste next diagram**, paste the
+   source over the text there and pick a palette. It can't preview a process map, so it shows a note, but the colors
+   carry over.
+3. Choose **Copy code** there. Then open **Source** here and paste over the text.
+
+The drawing and the **SVG** now use that palette. The colors sit in a header above `process-map`, so they stay with the
+`.mmd` file and the shared link. To take only the colors, choose **Copy header** there and paste it above `process-map`.
+To go back to the plain look, delete the `%%{init}%%` line, or `theme` and `themeVariables` in the front matter.
+
 ### One link for each reader
 
 A process with sub-processes has a page and a level for each reader. Pick them under **Show** and **Open**, or open the
@@ -148,4 +160,4 @@ If you switch examples by accident, use **Undo example change**. In **Recover sa
 
 ### Where the other projects fit
 
-You can finish the exercise here. Use [Diagram Truth](https://overkillhill.com/projects/diagram-truth/) to practice challenging a first draft. The [Skillz catalog](https://github.com/OKHP3/skillz) helps you discover related skills. Use the skills in your downloaded handoff when returning a result to the app. [Mermaid Theme Builder](https://okhp3.github.io/mermaid-theme-builder/) helps you choose a visual style for supported diagrams. Its document editor can leave `process-map` blocks untouched. Review the original in this Workbench or a host with the matching plugin. To see a palette on a process map, paste the header that Theme Builder writes, an `%%{init}%%` line or front matter, above `process-map`. The Workbench draws in the header's `theme`, such as `forest`, and the colors in its `themeVariables`, written as hex, `rgb()`, `hsl()` or a basic name such as `navy`. When a hand-written header sets only a few colors, Mermaid works out shades for the rest and the Workbench uses plain, readable ones, so the two can differ. Fonts and other settings change nothing here. Mermaid with the plugin reads all of it.
+You can finish the exercise here. Use [Diagram Truth](https://overkillhill.com/projects/diagram-truth/) to practice challenging a first draft. The [Skillz catalog](https://github.com/OKHP3/skillz) helps you discover related skills. Use the skills in your downloaded handoff when returning a result to the app. [Mermaid Theme Builder](https://okhp3.github.io/mermaid-theme-builder/) helps you choose a visual style for supported diagrams. Its document editor can leave `process-map` blocks untouched. Review the original in this Workbench or a host with the matching plugin. To see a palette on a process map, follow [Change the colors](#change-the-colors). The Workbench draws in the header's `theme`, such as `forest`, and the colors in its `themeVariables`, written as hex, `rgb()`, `hsl()` or a basic name such as `navy`. When a hand-written header sets only a few colors, Mermaid works out shades for the rest and the Workbench uses plain, readable ones, so the two can differ. Fonts and other settings change nothing here. Mermaid with the plugin reads all of it.

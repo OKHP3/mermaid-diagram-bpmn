@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { AlertTriangle, ArrowRight } from "lucide-react";
 import { ExternalLinkAnchor } from "@/components/ExternalLinkAnchor";
+import { ThemeBuilderLink } from "@/components/ThemeBuilderLink";
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 interface Risk {
@@ -153,13 +154,13 @@ export default function About() {
             <ol className="text-xs text-muted-foreground leading-relaxed space-y-1 list-none">
               {[
                 "Raw process idea",
-                "Guided capture — skillz elicitation",
-                "Process narrative — PNS.md",
-                "Structured model — BpmnDb",
+                "Guided capture: skillz elicitation",
+                "Process narrative: PNS.md",
+                "Structured model: BpmnDb",
                 "process-map syntax",
-                "Mermaid diagram — SVG output",
-                "Visual governance — Mermaid Theme Builder",
-                "Publication — skillz packaging",
+                "Mermaid diagram: SVG output",
+                <>Visual governance: <ThemeBuilderLink className="text-primary underline underline-offset-2" /></>,
+                "Publication: skillz packaging",
               ].map((step, i) => (
                 <li key={i} className="flex gap-2">
                   <span className={`font-mono font-bold shrink-0 ${i >= 3 && i <= 5 ? "text-primary" : "text-muted-foreground"}`}>{i + 1}.</span>
