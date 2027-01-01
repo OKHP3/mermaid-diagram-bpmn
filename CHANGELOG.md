@@ -22,6 +22,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ### Process skills
 
+- **The plugin release package loads in Codex CLI.** Its portable `plugin.json` now uses the 1.0.0 Agent Plugins schema and
+  leaves out the display name, which that version doesn't have. Codex 0.180.0 rejected the 1.1.0 file.
 - **One command installs 18 process skills** in Claude Code or GitHub Copilot CLI, because this repository is now a plugin
   marketplace. See [the install guide](docs/agent-skills-install.md#install-all-of-them-in-one-step).
 - **The skills say where to run their scripts from:** your process folder, with the skill's full path before `scripts/`. Some
