@@ -59,6 +59,10 @@ The npm package is unchanged. A new test sends random diagrams with every elemen
 
 - **Version 1.0 will be a stable plugin of its own**, with a frozen syntax and a stable npm release. The plan no longer includes a pull
   request for a BPMN diagram in Mermaid's core, which somebody else has proposed (DEC-041).
+- **The starter pack holds the whole intake skill.** It had `SKILL.md` without the references, examples and scripts that file uses.
+- **The mouse wheel scrolls the Workbench page** until you click the drawing. After a click, or with Ctrl or Cmd, it zooms.
+- **The home page names all three starting paths on its first screen**: draw a process, use it in Mermaid, or start with an agent.
+- **A 20-minute script for first visit sessions** is in `docs/first-visit-session-kit.md`. Nobody has taken part yet.
 - **A test for the day Mermaid has a BPMN diagram of its own.** With a stand-in for it on the page, `bpmn-beta` goes to
   Mermaid's and `process-map` draws as before, whichever is registered first. The embedding guide says what to set where.
 - **A process set is not ready to publish while a decision is unchecked.** When the validation skill cannot compare a decision
