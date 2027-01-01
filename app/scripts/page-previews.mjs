@@ -4,11 +4,24 @@
  * file the server answers 404 and 404.html sends the visitor back through the
  * home page: a browser gets there, a link preview does not.
  *
- * A new fixed route in src/App.tsx needs an entry here. A route with an address
- * parameter (/skills/:skillId) still goes through 404.html.
+ * A new fixed route in src/App.tsx needs an entry here. The page of each skill
+ * comes from the skill registry, so a new skill needs nothing here.
  */
+import { SKILLS } from "../src/data/skills-registry.ts";
+
 export const SITE_URL = "https://okhp3.github.io/mermaid-diagram-bpmn/";
 export const SITE_TITLE = "BPMN for Mermaid";
+
+/** The first sentence, and the next ones while they fit: previews cut off a longer text. */
+function preview(text) {
+  const [first, ...rest] = text.split(/(?<=\.) (?=[A-Z])/);
+  let result = first;
+  for (const sentence of rest) {
+    if (sentence.startsWith("Use this skill") || result.length + sentence.length > 200) break;
+    result += ` ${sentence}`;
+  }
+  return result;
+}
 
 /** Route, title before the site name, description. */
 export const PAGES = [
@@ -30,6 +43,7 @@ export const PAGES = [
   ["walkthrough/employee-offboarding", "Employee offboarding", "A worked example: what has to happen when somebody leaves."],
   ["walkthrough/vendor-onboarding", "Vendor onboarding", "A worked example: no purchase order before the agreement is signed."],
   ["skills", "Agent skills", "Portable SKILL.md packages for documenting a process with the people who do the work."],
+  ...SKILLS.map(({ id, displayName, description }) => [`skills/${id}`, `${displayName}, an agent skill`, preview(description)]),
 ].map(([route, title, description]) => ({ route, title: `${title} | ${SITE_TITLE}`, description }));
 
 /**
@@ -37,7 +51,7 @@ export const PAGES = [
  * Any other route gets route.html, which keeps the address without a slash.
  */
 export function pageFile(route) {
-  const isFolder = route === "skills" || PAGES.some((page) => page.route.startsWith(`${route}/`));
+  const isFolder = /^skills(\/|$)/.test(route) || PAGES.some((page) => page.route.startsWith(`${route}/`));
   return isFolder ? `${route}/index.html` : `${route}.html`;
 }
 
