@@ -1,7 +1,7 @@
 /** Run: node --test scripts/process-following-benchmark.test.mjs, or pnpm run eval:test */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { PACKETS, PROCESSES, asFlowchart, asMap, casesIn, difference, makeProcess, packetText, scoreCase, scoreFolder, scorePacket } from './process-following-benchmark.mjs';
 import { readBpmnBeta } from '../skills/okhp3-visual-process-modeling/scripts/bpmn-beta-reader.mjs';
@@ -136,5 +136,5 @@ test('a difference is counted by process', () => {
 });
 
 test('the stored answers can be scored', { skip: !existsSync(`${home}answers`) }, () => {
-  assert.equal(scoreFolder(`${home}answers`).filter(({ answered }) => !answered).length, 0);
+  for (const round of readdirSync(`${home}answers`)) assert.equal(scoreFolder(`${home}answers/${round}`).filter(({ answered }) => !answered).length, 0, round);
 });

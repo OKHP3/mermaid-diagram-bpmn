@@ -3,7 +3,7 @@
  * Does a process diagram help an agent follow a process? Method: benchmarks/process-following/README.md
  *
  *   node scripts/process-following-benchmark.mjs --make                     write the processes again from their seeds
- *   node scripts/process-following-benchmark.mjs --packets <new folder>     write one file for each agent
+ *   node scripts/process-following-benchmark.mjs --packets <new folder>     write one file for each agent, for both rounds
  *   node scripts/process-following-benchmark.mjs <answers folder> [--json]  score <model>/<packet>.md
  *
  * --make needs the built plugin, which writes the numbered steps. The rest uses only this repository's files.
@@ -30,9 +30,11 @@ const fenced = (text) => `\`\`\`mermaid\n${text.trimEnd()}\n\`\`\`\n`;
 export const PROCESSES = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6'];
 const SIZE = 100;
 const CASES = 4;
-/** No agent sees a process twice, so each packet holds one format and half of the processes. */
-export const PACKETS = Object.keys(FORMATS).flatMap((format, at) => [PROCESSES.slice(0, 3), PROCESSES.slice(3)]
-  .map((processes, half) => ({ name: `packet-${'kqmw'[at]}${half + 1}`, format, processes })));
+/** No agent sees a process twice. Round 1: one format and half of the processes. Round 2: one format and one process. */
+const ROUND_1 = [PROCESSES.slice(0, 3), PROCESSES.slice(3)];
+const ROUND_2 = PROCESSES.map((id) => [id]);
+const packets = (name, parts) => Object.keys(FORMATS).flatMap((format, at) => parts.map((processes, part) => ({ name: `${name}-${'kqmw'[at]}${part + 1}`, format, processes })));
+export const PACKETS = [...packets('packet', ROUND_1), ...packets('single', ROUND_2)];
 
 // ── Making a process ──────────────────────────────────────────────────────────
 
@@ -157,9 +159,9 @@ export function asFlowchart({ nodes, flows }) {
 
 // ── What an agent gets ────────────────────────────────────────────────────────
 
-const INSTRUCTIONS = `# Follow three processes
+const instructions = (many) => `# Follow ${many ? 'three processes' : 'a process'}
 
-Below are three processes, each with four cases. For each case, list every step that is carried out, in order,
+Below ${many ? 'are three processes, each' : 'is one process,'} with four cases. For each case, list every step that is carried out, in order,
 with the role that carries it out. Follow the process as it is written, even where it looks odd.
 
 - Write one step on a line, as \`Role: step\`, with the words of the process. Repeat a step each time it is carried out again.
@@ -176,7 +178,7 @@ Answer in this form, with nothing between the blocks:
     End: name of the end
 `;
 const factText = (name, answers) => `- ${name} ${answers.length === 1 ? answers[0] : `${answers[0]} the first time. ${answers[1]} every time after that`}.`;
-export const packetText = ({ format, processes }) => `${INSTRUCTIONS}\n${processes.map((id) => {
+export const packetText = ({ format, processes }) => `${instructions(processes.length > 1)}\n${processes.map((id) => {
   const { cases } = JSON.parse(read(`${id}.cases.json`));
   return `# Process ${id}\n\n${FORMATS[format](id)}\n${cases.map(({ facts }, at) => `## Facts for ${id} case ${at + 1}\n\n${Object.entries(facts).map((fact) => factText(...fact)).join('\n')}\n`).join('\n')}`;
 }).join('\n')}`;
@@ -220,7 +222,7 @@ export function scoreFolder(folder) {
   const rows = [];
   for (const model of readdirSync(folder, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map(({ name }) => name).sort()) {
     for (const file of readdirSync(join(folder, model)).sort()) {
-      const [, name, attempt] = /^(packet-\w+)-(\d+)\.md$/.exec(file) ?? [];
+      const [, name, attempt] = /^((?:packet|single)-\w+)-(\d+)\.md$/.exec(file) ?? [];
       const packet = PACKETS.find((entry) => entry.name === name);
       if (!packet) throw new Error(`${join(folder, model, file)} matches no packet. Names look like ${PACKETS[0].name}-1.md`);
       for (const row of scorePacket(packet, readFileSync(join(folder, model, file), 'utf8'))) rows.push({ model, format: packet.format, try: Number(attempt), ...row });

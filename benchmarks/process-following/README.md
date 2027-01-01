@@ -2,7 +2,7 @@
 
 The same process, given to a language model in four forms, and a script that scores how well the model follows it.
 
-**This page was written and pushed before the run it describes.** The commit dates show that. Results go in
+**The method was written and pushed before each round.** The commit dates show that. Results go in
 [results.md](results.md), whatever they say.
 
 ## The question
@@ -34,11 +34,21 @@ cases: facts in a shuffled order, some of them never needed.
 
 ## The run
 
-- **Packets:** `node scripts/process-following-benchmark.mjs --packets /tmp/packets` writes eight files. Each holds one form and three
+- **Packets:** `node scripts/process-following-benchmark.mjs --packets /tmp/packets` writes eight files for round 1. Each holds one form and three
   processes, so no agent sees a process twice. File names don't name the form.
 - **Models:** Claude Haiku and Claude Sonnet, as subagents of Claude Code, one new agent for each packet, one try. The prompt says to read
-  the packet, write the answer, open nothing else and run no code. The number of tool calls is checked: two.
+  the packet, write the answer, open nothing else and run no code. The number of tool calls is checked: two, or one more when a long packet is read in two parts.
 - **A run that doesn't finish** is started again once, and the results name it. A finished answer is never run again.
+
+## Round 2, written down before it ran
+
+Round 1 was too long for Haiku. Twelve cases of 50 to 90 steps filled its room for an answer: four of eight agents stopped after
+one case, and two of them did so again when started once more. An agent that is short of room also hurries, so its mistakes
+say little about the form. Sonnet made no mistake at all.
+
+So Haiku runs again, on the same processes, with **one process in each packet**: 24 packets, 24 new agents, one try, the same prompt and
+the same rules. This was decided after looking at round 1, where Haiku had the most right paths with `flowchart` and the fewest with
+`both`. Round 2 tests whether that holds when there is room. It is the result for Haiku, and round 1 is reported next to it.
 
 ## What is scored
 
@@ -70,5 +80,5 @@ So the expectation is: **little or no difference in the path, and fewer wrong ro
 ## Score answers
 
 ```bash
-node scripts/process-following-benchmark.mjs <answers folder>   # one folder for each model, with packet-k1-1.md and so on
+pnpm run benchmark:following benchmarks/process-following/answers/round-1   # one folder for each model, with packet-k1-1.md and so on
 ```
