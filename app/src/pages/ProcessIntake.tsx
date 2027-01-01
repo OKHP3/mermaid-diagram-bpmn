@@ -284,12 +284,18 @@ export default function ProcessIntake() {
         >
           Start a new brief
         </button>
-        <p role="status">
+        {/* A screen reader announces a brief that is not saved. Saving is automatic, so it is not announced. */}
+        <p>
           {drafts.saveState === "saved"
             ? "Brief saved in this browser."
             : drafts.saveState === "idle"
               ? "Your brief stays in this browser. Download a bundle to keep it."
-              : "This brief is not saved in this browser. Download a process bundle before leaving."}
+              : ""}
+          <span role="status">
+            {drafts.saveState !== "saved" &&
+              drafts.saveState !== "idle" &&
+              "This brief is not saved in this browser. Download a process bundle before leaving."}
+          </span>
         </p>
         <details>
           <summary>Saved briefs ({recoverable.length})</summary>

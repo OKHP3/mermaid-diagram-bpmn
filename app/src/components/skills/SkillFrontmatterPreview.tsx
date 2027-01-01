@@ -100,7 +100,7 @@ export function SkillFrontmatterPreview({
 
       {/* Code block */}
       <pre
-        tabIndex={0}
+        tabIndex={0} role="group" aria-label="Code: SKILL.md"
         className="forge-code-panel p-4 text-xs leading-relaxed overflow-x-auto"
         style={{ margin: 0 }}
       >

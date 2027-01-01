@@ -2,6 +2,7 @@ import { Link } from "wouter";
 import { AlertTriangle, ArrowRight } from "lucide-react";
 import { ExternalLinkAnchor } from "@/components/ExternalLinkAnchor";
 import { ThemeBuilderLink } from "@/components/ThemeBuilderLink";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 interface Risk {
   label: string;
@@ -36,6 +37,7 @@ const CONTRIBUTE_LINKS = [
 ];
 
 export default function About() {
+  usePageTitle("About");
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
       <div className="mb-10">
@@ -91,23 +93,23 @@ export default function About() {
 
       {/* Risks */}
       <section className="mb-14">
-        <h2 className="text-base font-semibold text-foreground mb-4" data-testid="heading-risks">
+        <h2 className="text-base font-semibold text-foreground mb-4" id="risk-register" data-testid="heading-risks">
           Risk register
         </h2>
         <div className="rounded-lg border border-border overflow-hidden">
-          <div tabIndex={0} className="overflow-x-auto">
-            <table className="w-full text-xs">
+          <div tabIndex={0} role="group" aria-label="Scrolling table" className="overflow-x-auto">
+            <table aria-labelledby="risk-register" className="w-full text-xs">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
-                  <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Risk</th>
-                  <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide w-24">Severity</th>
-                  <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Mitigation</th>
+                  <th scope="col" className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Risk</th>
+                  <th scope="col" className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide w-24">Severity</th>
+                  <th scope="col" className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Mitigation</th>
                 </tr>
               </thead>
               <tbody>
                 {RISKS.map((r, i) => (
                   <tr key={i} className={`border-b border-border last:border-0 ${i % 2 === 0 ? "bg-card" : "bg-muted/10"}`} data-testid={`row-risk-${i}`}>
-                    <td className="px-4 py-3 text-foreground align-top leading-relaxed">{r.label}</td>
+                    <th scope="row" className="px-4 py-3 text-left font-normal text-foreground align-top leading-relaxed">{r.label}</th>
                     <td className="px-4 py-3 align-top">
                       <span className={`inline-flex items-center px-2 py-0.5 rounded-full border text-xs font-medium ${SEVERITY_COLORS[r.severity]}`}>
                         {r.severity}
@@ -188,7 +190,7 @@ export default function About() {
 
       {/* Competitive landscape */}
       <section className="mb-14">
-        <h2 className="text-base font-semibold text-foreground mb-4" data-testid="heading-competitive">
+        <h2 className="text-base font-semibold text-foreground mb-4" id="competitive-landscape" data-testid="heading-competitive">
           Competitive landscape
         </h2>
         <p className="text-xs text-muted-foreground mb-4 max-w-2xl leading-relaxed">
@@ -196,13 +198,13 @@ export default function About() {
           <strong className="text-foreground">BPMN descriptive diagrams for Markdown-first, Git-native, AI-assisted documentation workflows.</strong>
         </p>
         <div className="rounded-lg border border-border overflow-hidden">
-          <div tabIndex={0} className="overflow-x-auto">
-            <table className="w-full text-xs">
+          <div tabIndex={0} role="group" aria-label="Scrolling table" className="overflow-x-auto">
+            <table aria-labelledby="competitive-landscape" className="w-full text-xs">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
-                  <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Tool</th>
-                  <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Strength</th>
-                  <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Weakness relative to process-map</th>
+                  <th scope="col" className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Tool</th>
+                  <th scope="col" className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Strength</th>
+                  <th scope="col" className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Weakness relative to process-map</th>
                 </tr>
               </thead>
               <tbody>
@@ -216,7 +218,7 @@ export default function About() {
                   { tool: "Mermaid Chart", strength: "Strong Mermaid ecosystem", weakness: "BPMN still appears as an opportunity gap" },
                 ].map((row, i) => (
                   <tr key={row.tool} className={`border-b border-border last:border-0 ${i % 2 === 0 ? "bg-card" : "bg-muted/10"}`}>
-                    <td className="px-4 py-3 font-semibold text-foreground align-top">{row.tool}</td>
+                    <th scope="row" className="px-4 py-3 text-left font-semibold text-foreground align-top">{row.tool}</th>
                     <td className="px-4 py-3 text-muted-foreground align-top leading-relaxed">{row.strength}</td>
                     <td className="px-4 py-3 text-foreground align-top leading-relaxed">{row.weakness}</td>
                   </tr>

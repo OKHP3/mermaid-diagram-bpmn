@@ -7,6 +7,7 @@ import taskList from "../../../docs/guide/agent-tasks.json";
 import referenceUrl from "../../../docs/guide/agents.md?url";
 import { ThemeBuilderLink } from "@/components/ThemeBuilderLink";
 import "../styles/user-guide.css";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 const docs = "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide";
 const lessons = [
@@ -70,6 +71,7 @@ function DiagramExplorer() {
   const [selected, select] = useState<(typeof lessons)[number]>(lessons[0]);
   return (
     <section className="guide-lesson" aria-label="Read a diagram">
+      <h2 className="sr-only">Read a diagram</h2>
       <div className="guide-options" role="group" aria-label="Choose a diagram lesson">
         {lessons.map(item => (
           <button key={item.example} type="button" aria-pressed={item === selected} onClick={() => select(item)}>
@@ -77,7 +79,7 @@ function DiagramExplorer() {
           </button>
         ))}
       </div>
-      <div aria-live="polite" aria-atomic="true">
+      <div>
         {lessons.map(item => (
           <div key={item.example} className={item === selected ? "" : "guide-print"}>
             <h2 className="guide-print">{item.label}</h2>
@@ -128,6 +130,7 @@ function AgentRequests() {
 }
 
 export default function UserGuide() {
+  usePageTitle("User guide");
   return (
     <article className="user-guide">
       <header>
