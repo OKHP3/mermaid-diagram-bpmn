@@ -391,7 +391,7 @@ For a DSL change, update the parser tests, canonical examples, and
 `app/docs/dsl-spec.md`. Check both the rendering contract and BPMN notation
 against the standards files. Add each new element, arrow or marker to
 `app/src/lib/__tests__/support/random-vocabulary.ts` too. `content-kept.test.ts`
-sends 150 random diagrams through every converter and fails when one loses
+sends 300 random diagrams through every converter and fails when one loses
 something without a note. For a longer run, set `KEPT_SEEDS=5000`.
 
 ## Generated and canonical files

@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: ebd7000c3fc2085d34420c929f598ae264c8294750cfecdf1273fed8eb89b683
- * code:    8f0d9c4bcc814eaef029148340d1874558904968378b723335b748a87bd39189
+ * sources: 439f2af5ad04f3094071be7c466d3baac00361e6deb75146eb94991cc76696e3
+ * code:    11b3c6020d520a3788d017e56df600a48ac7531961c68366414b33d2666651db
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -5881,15 +5881,18 @@ function importBpmn(source, options = {}) {
 		const names = (node) => id !== void 0 && kids(node.el, "categoryValueRef").some((ref) => find(ref.text)?.attrs.get("id") === id);
 		const drawnIn = (node) => shape && node.shape && node.shape.plane === shape.plane && !around.has(node) && mostly(shape.bounds, node.shape.bounds);
 		const top = allNodes.find((node) => names(node) && !(node.parent && names(node.parent)));
-		const beside = (node) => top ? node.home === top.home : holder(node.el) === holder(el) || holder(el)?.name === "collaboration" && !node.parent;
-		let members = allNodes.filter((node) => !shape ? names(node) : !ours ? drawnIn(node) : UNNAMED.has(node.el.name) ? beside(node) && drawnIn(node) : names(node));
+		const namesOther = (node) => kids(node.el, "categoryValueRef").some((ref) => boxed.some((other) => other.el !== el && find(attr(other.el, "categoryValueRef")) === find(ref.text)));
+		const byName = ours && !!shape && (!!top || allNodes.filter(drawnIn).every((node) => UNNAMED.has(node.el.name) || namesOther(node)));
+		const free = (node) => !!drawnIn(node) && !node.group;
+		const first = top ?? allNodes.find((node) => free(node) && holder(node.el) === holder(el)) ?? allNodes.find((node) => free(node) && !node.parent);
+		let members = allNodes.filter((node) => !shape ? names(node) : !byName ? drawnIn(node) : UNNAMED.has(node.el.name) ? free(node) && node.home === first?.home && node.lane === first.lane : names(node));
 		const chosen = new Set(members);
 		const within = (node) => {
 			for (let at = node.parent; at; at = at.parent) if (chosen.has(at)) return true;
 			return false;
 		};
 		members = members.filter((node) => !within(node) && !node.host);
-		if (ours && shape) {
+		if (byName) {
 			for (const node of allNodes) if (node.shape && !node.host && !UNNAMED.has(node.el.name) && !within(node) && !!drawnIn(node) !== chosen.has(node)) lose("group-frame", "changed", "elements stand in the frame of a group that they do not name, or name one from outside its frame. The text goes by the name", node.el, label);
 		}
 		if (!members.length) {
@@ -6086,7 +6089,9 @@ function importBpmn(source, options = {}) {
 	const title = collaborations.length === 1 && nameOf(collaborations[0]) || only || nameOf(root);
 	if (only) keepName(main[0], title);
 	if (title) checkBreak(title, main[0]);
-	if (title) lines.push("accTitle: ".concat(quote(title).slice(1, -1).replace(/\\n/g, " ")));
+	const diagram = root.children.find((child) => child.name === "BPMNDiagram" && DIAGRAM.test(child.ns));
+	const shown = ours && !!diagram && nameOf(diagram) === title;
+	if (title) lines.push("".concat(shown ? "title" : "accTitle:", " ", quote(title).slice(1, -1).replace(/\\n/g, " ")));
 	const whole = collaborations.length === 1 ? collaborations[0] : !collaborations.length && main.length === 1 ? main[0] : void 0;
 	const about = whole && kids(whole, "documentation").length === 1 ? kids(whole, "documentation")[0] : void 0;
 	const words = about ? allText(about) : "";
@@ -6739,7 +6744,19 @@ function exportBpmn(source, options = {}) {
 			}, label));
 			const around = ({ x, y, width, height }) => placed.x >= x && placed.x <= x + width && placed.y >= y && placed.y <= y + height;
 			const isIn = (lane) => lane.id === node.laneId && lane.poolId === (node.poolId ?? "") && node.laneParentId === node.parentId;
-			if (!isFlowNode(node) && (layout.lanes.some((lane) => lane.parentId === node.parentId && around(lane) && !isIn(lane)) || node.poolId === void 0 && node.parentId === void 0 && layout.pools.some(around))) note("drawn-in-lane", "Notes and data are drawn beside what they are connected to. These stand in a lane or pool that the text does not put them in, and a tool can read them as part of it.", node.id);
+			const elsewhere = !isFlowNode(node) && (layout.lanes.some((lane) => lane.parentId === node.parentId && around(lane) && !isIn(lane)) || node.poolId === void 0 && node.parentId === void 0 && layout.pools.some(around));
+			if (elsewhere) note("drawn-in-lane", "Notes and data are drawn beside what they are connected to. These stand in a lane or pool that the text does not put them in, and a tool can read them as part of it.", node.id);
+			const hasSteps = (id) => nodes.some((member) => member.groupId === id && member.kind !== "note" && !isPort(member));
+			if (!(isPort(node) && processScope(scopeOf(node)) !== scopeOf(node)) && (node.kind === "note" || isPort(node) || node.groupId === void 0)) {
+				const top = {
+					x: placed.x - placed.width / 2,
+					y: placed.y - placed.height / 2,
+					width: placed.width,
+					height: placed.height
+				};
+				const frames = layout.groups.filter((group) => (node.kind === "note" || isPort(node) || !hasSteps(group.id)) && groupScope(group.id) === scopeOf(node) && mostly(group, top));
+				if (frames.some(({ id }) => id !== node.groupId) || node.groupId !== void 0 && (elsewhere || !frames.length)) note("drawn-in-group", "BPMN does not say which group a note, an input or an output belongs to. Here the frame of a group is drawn over an element from outside it, or not over one of its own, so a tool can read it as part of another group or of none.", node.id);
+			}
 			if (node.expanded) items.push(...laneShapes(node.id));
 		}
 		for (const group of layout.groups.filter(({ id }) => groupScope(id) !== void 0)) items.push(shape(groupRef(group.id), bounds(group.x, group.y, group.width, group.height)));
@@ -6760,7 +6777,7 @@ function exportBpmn(source, options = {}) {
 	}
 	const diagrams = [tag("bpmndi:BPMNDiagram", {
 		id: unique("BPMNDiagram_1"),
-		name: title
+		name: named(db.getDiagramTitle())
 	}, [plane(fold(db), collaborationId ?? looseId)])];
 	const folded = nodes.filter((node) => node.expanded && db.getViews().get(node.id) === "collapsed");
 	for (const node of folded) diagrams.push(tag("bpmndi:BPMNDiagram", {

@@ -28,6 +28,9 @@ export function randomVocabulary(seed: number): string {
   const triggers = (position: 'start' | 'intermediate' | 'throw' | 'boundary' | 'end') =>
     Object.entries(EVENT_TRIGGERS).filter(([, places]) => (places as readonly string[]).includes(position)).map(([trigger]) => trigger);
 
+  // Every third diagram is mostly groups, which share their space with notes and data from outside.
+  const groupShare = seed % 3 === 2 ? 0.7 : 0.2;
+  const artifactShare = seed % 3 === 2 ? 0.3 : 0;
   const lines: string[] = ['process-map'];
   if (chance(0.5)) lines.push(`title ${pick(PLAIN_NAMES)}`);
   if (chance(0.3)) lines.push(`accTitle: ${pick(PLAIN_NAMES)} now`);
@@ -53,7 +56,7 @@ export function randomVocabulary(seed: number): string {
   };
 
   const element = (pad: string, level: number, own: string[], loose: string[]) => {
-    const kind = pick(['event', 'event', 'task', 'task', 'task', 'block', 'block', 'gateway', 'artifact']);
+    const kind = chance(artifactShare) ? 'artifact' : pick(['event', 'event', 'task', 'task', 'task', 'block', 'block', 'gateway', 'artifact']);
     if (chance(0.15)) lines.push(`${pad}%% pns:${next('trace-')}`);
     if (kind === 'artifact') {
       const id = next('d');
@@ -98,7 +101,7 @@ export function randomVocabulary(seed: number): string {
   };
 
   const elements = (pad: string, level: number, own: string[], loose: string[]) => {
-    if (chance(0.2)) {
+    for (let more = 2; more > 0 && chance(groupShare); more--) {
       lines.push(`${pad}group ${next('g')}${label(true)} {`);
       for (let i = 1 + int(2); i > 0; i--) element(`${pad}  `, level, own, loose);
       lines.push(`${pad}}`);

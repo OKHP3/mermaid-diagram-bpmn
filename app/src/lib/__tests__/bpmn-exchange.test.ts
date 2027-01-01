@@ -341,6 +341,31 @@ describe('a file for another BPMN tool', () => {
     expect(importBpmn(own).report.losses.find(({ code }) => code === 'group-frame')?.items.map(({ id }) => id)).toEqual(['c']);
   });
 
+  it('keeps a group that another tool added to or renamed in its own file', () => {
+    const groups = (xml: string) => {
+      const { db } = parseSource(importBpmn(xml, { ids: 'keep' }).text);
+      return [db.getGroups().map(({ label }) => label), db.getNodes().filter(({ groupId }) => groupId !== undefined).map(({ id }) => id)];
+    };
+    const { xml } = exportBpmn('process-map\ngroup g "G" {\ntask a "A"\ntask b "B"\na --> b\n}\n');
+    expect(groups(xml)).toEqual([['G'], ['a', 'b']]);
+    const unnamed = xml.replace(/<(\w+:)?categoryValueRef>[^<]*<\/(\w+:)?categoryValueRef>/g, '');
+    expect(unnamed).not.toBe(xml);
+    expect(groups(unnamed)).toEqual([['G'], ['a', 'b']]);
+    const renamed = xml.replace(/(<(?:\w+:)?group [^>]*categoryValueRef=")[^"]*/, '$1other').replace(/(<(?:\w+:)?categoryValue )/, '$1id="other" value="New"/>$1');
+    expect(groups(renamed)).toEqual([['New'], ['a', 'b']]);
+  });
+
+  it('reports a note or an output that another frame is drawn over, and keeps both groups', () => {
+    const { xml, report } = exportBpmn('process-map\ngroup g1 "G1" {\ntask n2 "N2"\nnote n3 "N3"\n}\ngroup g4 "G4" {\ntask n5 "N5"\ndata:output n6 "N6"\nstore n7 "N7"\n}\nn3 ..> n2\nn6 --- n2\nn7 ..> n5\nn2 --> n5\n');
+    expect(report.notes.map(({ code, ids }) => [code, ids])).toEqual([['drawn-in-group', ['n6']]]);
+    expect(parseSource(importBpmn(xml).text).db.getGroups().map(({ label }) => label)).toEqual(['G1', 'G4']);
+  });
+
+  it('keeps a title apart from accTitle', () => {
+    const words = (text: string) => importBpmn(exportBpmn(`process-map\n${text}\ntask a "A"\n`).xml).text.split('\n')[1];
+    expect([words('title Orders'), words('accTitle: Orders')]).toEqual(['title Orders', 'accTitle: Orders']);
+  });
+
   it('reports every default path that BPMN does not allow, and data that a lane takes in although it stands beside it', () => {
     const notes = (text: string) => exportBpmn(text).report.notes.map(({ code, ids }) => [code, ids.length]);
     expect(notes('process-map\nand g\ntask a "A"\ntask b "B"\ng ==> a\ng ==> b\n')).toEqual([['default-not-allowed', 2]]);

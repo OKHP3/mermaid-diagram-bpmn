@@ -306,7 +306,7 @@ Version 0.7.6 brings the example in line with the example process record, which 
 
 Version 0.7.7 makes `repair-bpmn-beta.mjs` easier to read for people and for security scanners. It goes through the reported lines in a plain loop, and the tests import the scripts at the top. What it repairs is unchanged. Classified patch per the versioning table.
 
-Version 0.7.9 keeps more of a diagram in a BPMN file. A group keeps its steps when an input beside them has to move out of a sub-process, and when its frame is drawn over another step. The report names every default path that BPMN does not allow, a group that has nothing left, and data that is drawn in another lane. The reader no longer stops with an internal error at a group inside a block on a task, such as `task a "A" {`. It reports the line. Classified patch per the versioning table.
+Version 0.7.9 keeps more of a diagram in a BPMN file. A group keeps its steps when an input beside them has to move out of a sub-process, and when its frame is drawn over another step. The report names every default path that BPMN does not allow, a group that has nothing left, and notes and data that are drawn in another lane or group. A visible title stays visible. The reader no longer stops with an internal error at a group inside a block on a task, such as `task a "A" {`. It reports the line. Classified patch per the versioning table.
 
 ---
 

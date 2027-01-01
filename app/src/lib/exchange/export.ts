@@ -15,7 +15,7 @@ import { conditionsOf, layoutGraph } from '../bpmn-layout';
 import type { BpmnLayout, LabelBox } from '../bpmn-layout';
 import { parseSource } from '../bpmn-parser';
 import { validate } from '../bpmn-validate';
-import { EXPORTER } from './import';
+import { EXPORTER, mostly } from './import';
 import { escapeXml } from './xml';
 
 export interface ExportOptions {
@@ -687,16 +687,34 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
         placed.x >= x && placed.x <= x + width && placed.y >= y && placed.y <= y + height;
       const isIn = (lane: { id: string; poolId: string }) =>
         lane.id === node.laneId && lane.poolId === (node.poolId ?? '') && node.laneParentId === node.parentId;
-      if (
+      const elsewhere =
         !isFlowNode(node) &&
         (layout.lanes.some(lane => lane.parentId === node.parentId && around(lane) && !isIn(lane)) ||
-          (node.poolId === undefined && node.parentId === undefined && layout.pools.some(around)))
-      )
+          (node.poolId === undefined && node.parentId === undefined && layout.pools.some(around)));
+      if (elsewhere)
         note(
           'drawn-in-lane',
           'Notes and data are drawn beside what they are connected to. These stand in a lane or pool that the text does not put them in, and a tool can read them as part of it.',
           node.id,
         );
+      const hasSteps = (id: string) => nodes.some(member => member.groupId === id && member.kind !== 'note' && !isPort(member));
+      const moves = isPort(node) && processScope(scopeOf(node)) !== scopeOf(node);
+      if (!moves && (node.kind === 'note' || isPort(node) || node.groupId === undefined)) {
+        const top = { x: placed.x - placed.width / 2, y: placed.y - placed.height / 2, width: placed.width, height: placed.height };
+        // A group of notes alone has no step that names it, so there even a step goes by the frame.
+        const frames = layout.groups.filter(
+          group =>
+            (node.kind === 'note' || isPort(node) || !hasSteps(group.id)) &&
+            groupScope(group.id) === scopeOf(node) &&
+            mostly(group, top),
+        );
+        if (frames.some(({ id }) => id !== node.groupId) || (node.groupId !== undefined && (elsewhere || !frames.length)))
+          note(
+            'drawn-in-group',
+            'BPMN does not say which group a note, an input or an output belongs to. Here the frame of a group is drawn over an element from outside it, or not over one of its own, so a tool can read it as part of another group or of none.',
+            node.id,
+          );
+      }
       if (node.expanded) items.push(...laneShapes(node.id));
     }
     for (const group of layout.groups.filter(({ id }) => groupScope(id) !== undefined))
@@ -714,7 +732,8 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
   }
 
   const diagrams = [
-    tag('bpmndi:BPMNDiagram', { id: unique('BPMNDiagram_1'), name: title }, [
+    // Only a title that is shown names the drawing, so `import.ts` can tell it from accTitle.
+    tag('bpmndi:BPMNDiagram', { id: unique('BPMNDiagram_1'), name: named(db.getDiagramTitle()) }, [
       plane(fold(db), collaborationId ?? looseId!),
     ]),
   ];

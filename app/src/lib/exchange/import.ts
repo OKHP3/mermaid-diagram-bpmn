@@ -295,7 +295,7 @@ const holds = (outer: Bounds, inner: Bounds) => {
   return x >= outer.x && x <= outer.x + outer.width && y >= outer.y && y <= outer.y + outer.height;
 };
 /** Whether a shape belongs to a frame: more than half of it lies inside. Its center alone would put a large sub-process in a group that stands in it. */
-const mostly = (outer: Bounds, inner: Bounds) => {
+export const mostly = (outer: Bounds, inner: Bounds) => {
   const over = (a: number, size: number, b: number, other: number) =>
     Math.max(0, Math.min(a + size, b + other) - Math.max(a, b));
   return (
@@ -1153,12 +1153,25 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
       !around.has(node) &&
       mostly(shape.bounds, node.shape.bounds);
     // In a file of our own every step names its group, so a frame that is drawn over another step takes nothing in.
+    // A group that nothing names was added or renamed in another tool.
     // Files from elsewhere can have names that went stale when a step was moved, so there the drawing decides.
     const top = allNodes.find(node => names(node) && !(node.parent && names(node.parent)));
-    const beside = (node: Node) =>
-      top ? node.home === top.home : holder(node.el) === holder(el) || (holder(el)?.name === 'collaboration' && !node.parent);
+    const namesOther = (node: Node) =>
+      kids(node.el, 'categoryValueRef').some(ref => boxed.some(other => other.el !== el && find(attr(other.el, 'categoryValueRef')) === find(ref.text)));
+    const byName = ours && !!shape && (!!top || allNodes.filter(drawnIn).every(node => UNNAMED.has(node.el.name) || namesOther(node)));
+    const free = (node: Node) => !!drawnIn(node) && !node.group;
+    const first =
+      top ??
+      allNodes.find(node => free(node) && holder(node.el) === holder(el)) ??
+      allNodes.find(node => free(node) && !node.parent);
     let members = allNodes.filter(node =>
-      !shape ? names(node) : !ours ? drawnIn(node) : UNNAMED.has(node.el.name) ? beside(node) && drawnIn(node) : names(node),
+      !shape
+        ? names(node)
+        : !byName
+          ? drawnIn(node)
+          : UNNAMED.has(node.el.name)
+            ? free(node) && node.home === first?.home && node.lane === first.lane
+            : names(node),
     );
     const chosen = new Set(members);
     const within = (node: Node) => {
@@ -1166,7 +1179,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
       return false;
     };
     members = members.filter(node => !within(node) && !node.host);
-    if (ours && shape)
+    if (byName)
       for (const node of allNodes)
         if (node.shape && !node.host && !UNNAMED.has(node.el.name) && !within(node) && !!drawnIn(node) !== chosen.has(node))
           lose(
@@ -1412,7 +1425,10 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
   const title = (collaborations.length === 1 && nameOf(collaborations[0])) || only || nameOf(root);
   if (only) keepName(main[0], title);
   if (title) checkBreak(title, main[0]);
-  if (title) lines.push(`accTitle: ${quote(title).slice(1, -1).replace(/\\n/g, ' ')}`);
+  // `export.ts` names the drawing only after a title that is shown.
+  const diagram = root.children.find(child => child.name === 'BPMNDiagram' && DIAGRAM.test(child.ns));
+  const shown = ours && !!diagram && nameOf(diagram) === title;
+  if (title) lines.push(`${shown ? 'title' : 'accTitle:'} ${quote(title).slice(1, -1).replace(/\\n/g, ' ')}`);
   // What the file says of the whole diagram. Every other description is in the report.
   const whole = collaborations.length === 1 ? collaborations[0] : !collaborations.length && main.length === 1 ? main[0] : undefined;
   const about = whole && kids(whole, 'documentation').length === 1 ? kids(whole, 'documentation')[0] : undefined;
