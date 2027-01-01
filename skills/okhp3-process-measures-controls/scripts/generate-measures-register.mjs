@@ -8,7 +8,7 @@
  * Named exports: generateMeasuresRegister(pns) → { valid, errors, warnings, measuresRegister, controlsRegister }
  */
 
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadDocument } from './parse-yaml-minimal.mjs';
 import { toYaml } from './write-yaml-minimal.mjs';
@@ -138,6 +138,7 @@ if (process.argv[1]?.endsWith('generate-measures-register.mjs')) {
   if (!outDir) process.stdout.write(toYaml({ measures, controls }));
   else {
     for (const [name, register] of [['measures-register.yaml', measures], ['controls-register.yaml', controls]]) {
+      mkdirSync(outDir, { recursive: true });
       writeFileSync(join(outDir, name), toYaml(register));
       console.log(`Wrote ${join(outDir, name)}`);
     }

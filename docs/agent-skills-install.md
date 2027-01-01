@@ -14,9 +14,38 @@ The format is shared. The folder each agent reads is not, so copy the skill to t
 
 ---
 
+## Install all of them in one step
+
+Claude Code and GitHub Copilot CLI read this repository as a plugin marketplace. One plugin, `bp-skill`, holds 18 process skills: the 15 core ones and three that read or compare existing records.
+
+**Claude Code**, typed in a session (2.1.275 or later):
+
+```text
+/plugin install bp-skill --marketplace OKHP3/mermaid-diagram-bpmn
+```
+
+**GitHub Copilot CLI**, in your shell:
+
+```bash
+copilot plugin marketplace add OKHP3/mermaid-diagram-bpmn
+copilot plugin install bp-skill@bpmn-for-mermaid
+```
+
+Then start a new session and ask for what you need, such as "Help me document how we approve purchase requests."
+
+- **What it adds:** instructions and Node.js scripts. There are no hooks, no MCP servers and no account. Claude Code estimates that the 18 descriptions add about 2,800 tokens to every session. To keep that small, install single skills as below.
+- **What it downloads:** a copy of this repository, because that is how both tools read a marketplace. Git has to be installed.
+- **Update:** in your shell, run `claude plugin marketplace update bpmn-for-mermaid`, then `claude plugin update bp-skill@bpmn-for-mermaid`. In Copilot, run `copilot plugin update bp-skill`. The plugin follows `main` and has no version number of its own.
+- **Remove:** `claude plugin marketplace remove bpmn-for-mermaid`, or `copilot plugin uninstall bp-skill`.
+- **Without a GitHub SSH key:** if the install stops at an SSH error, set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` and try again.
+
+Checked on January 1, 2027 from the shell, against a local copy of this repository: Claude Code 2.1.358 and Copilot CLI 1.0.129 both install the plugin and list its 18 skills. To see them yourself, run `claude plugin details bp-skill` or `copilot skill list`. Neither tool was signed in, so no skill was used in a conversation.
+
+---
+
 ## Install a skill
 
-Copy the whole folder, not only `SKILL.md`. Every BP-SKILL package has supporting files that its instructions point to, and several run scripts from their own folder. The scripts need Node.js.
+Copy the whole folder, not only `SKILL.md`. Every BP-SKILL package has supporting files that its instructions point to, and several include scripts. The scripts need Node.js.
 
 ```bash
 # From the root of your project

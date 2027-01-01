@@ -56,7 +56,7 @@ function sop(text) {
   const header = new Map(tableRows(text).filter((cells) => cells.length === 2).reverse());
   const steps = text.split(/^### (?=Step \d)/m).slice(1).map((part) => part.split(/^## /m)[0]);
   return [
-    ...['Document ID', 'Version', 'Status', 'Process Owner', 'Department', 'Effective date', 'Review date', 'Approved by']
+    ...['Document ID', 'Version', 'Process record status', 'Process Owner', 'Department', 'Effective date', 'Review date', 'Approved by']
       .map((name) => [name, filled(header.get(name))]),
     ...['Purpose', 'Scope', 'Definitions', 'Responsibilities', 'Procedure'].map((name) => {
       const body = text.split(new RegExp(`^## (?:\\d+\\. )?${name}.*$`, 'm'))[1]?.split(/^## /m)[0] ?? '';

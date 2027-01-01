@@ -1,0 +1,75 @@
+pns_version: "0.3.0"
+process_id: proc-tool-repair
+process_name: Tool repair
+process_owner: role-coordinator
+version: "1.0"
+department: Tool library
+status: validated
+created_date: "2026-11-20"
+last_modified_date: "2026-11-24"
+pir_ref: proc-tool-repair
+apqc_pcf_mapping: "unmapped"
+babok_core_concepts:
+  change: Damaged tools are repaired or retired instead of staying on the red shelf
+  need: Members need working tools
+  solution: A repair process with a cost limit and a second-person test
+  stakeholders: Members, desk volunteers, repair volunteers, testers and the workshop coordinator
+  value: More tools available to lend
+  context: A tool library run by volunteers
+process_box:
+  trigger: A damaged tool is returned or found at the desk
+  inputs:
+    - {name: Damaged tool, source: Member}
+    - {name: Parts, source: Parts supplier}
+  outputs:
+    - {name: Repaired tool, consumer: Member}
+    - {name: Retired tool, consumer: Recycling center}
+  criteria: Tool tested and marked available, or removed from the catalog
+  resources: LendBase, repair tags, test sheet
+  responsibilities: The workshop coordinator is accountable for the process
+  risks: An unsafe tool is lent out
+activity_sequence:
+  activities:
+    - {id: act-001, description: Log the damage on a repair tag and mark the tool unavailable, actor_role_id: role-desk, inputs: [Damaged tool], outputs: [Repair tag], systems: [LendBase]}
+    - {id: act-002, description: Inspect the tool and estimate the cost of parts, actor_role_id: role-repair, inputs: [Damaged tool, Repair tag], outputs: [Cost estimate], systems: []}
+    - {id: act-003, description: Decide whether a repair over $50 goes ahead, actor_role_id: role-coordinator, inputs: [Cost estimate], outputs: [Repair decision], systems: [LendBase]}
+    - {id: act-004, description: Repair the tool, actor_role_id: role-repair, inputs: [Parts], outputs: [Repaired tool], systems: []}
+    - {id: act-005, description: Test the repaired tool and sign the test sheet, actor_role_id: role-tester, inputs: [Repaired tool], outputs: [Signed test sheet], systems: []}
+    - {id: act-006, description: Mark the tool available and email the waiting list, actor_role_id: role-desk, inputs: [Signed test sheet], outputs: [Waiting list email], systems: [LendBase, Email], next_activity: end}
+    - {id: act-007, description: Remove the tool from the catalog and send it to recycling, actor_role_id: role-desk, inputs: [Repair decision], outputs: [Retired tool], systems: [LendBase], next_activity: end}
+roles_and_raci:
+  roles:
+    - {role_id: role-desk, role_name: Desk volunteer}
+    - {role_id: role-repair, role_name: Repair volunteer}
+    - {role_id: role-coordinator, role_name: Workshop coordinator}
+    - {role_id: role-tester, role_name: Tester}
+  raci_matrix:
+    - {activity_id: act-001, responsible: [role-desk], accountable: role-coordinator, consulted: [], informed: [role-repair]}
+    - {activity_id: act-002, responsible: [role-repair], accountable: role-coordinator, consulted: [], informed: []}
+    - {activity_id: act-003, responsible: [role-coordinator], accountable: role-coordinator, consulted: [role-repair], informed: [role-desk]}
+    - {activity_id: act-004, responsible: [role-repair], accountable: role-coordinator, consulted: [], informed: []}
+    - {activity_id: act-005, responsible: [role-tester], accountable: role-coordinator, consulted: [role-repair], informed: []}
+    - {activity_id: act-006, responsible: [role-desk], accountable: role-coordinator, consulted: [], informed: []}
+    - {activity_id: act-007, responsible: [role-desk], accountable: role-coordinator, consulted: [], informed: []}
+business_rules:
+  - {id: rule-001, description: Repairs with parts of $50 or less need no approval, source: policy, applies_to: act-002, rationale: Keeps small repairs quick}
+  - {id: rule-002, description: The person who repaired a tool may not test it, source: policy, applies_to: act-005, rationale: A second person catches mistakes}
+decision_points:
+  - {id: gw-001, description: Are the parts $50 or less?, activity_id: act-002, criteria: Estimated cost of parts compared with $50, outcomes: [{label: $50 or less, next_activity: act-004}, {label: Over $50, next_activity: act-003}]}
+  - {id: gw-002, description: Does the coordinator approve the repair?, activity_id: act-003, criteria: Cost of parts compared with the price of a new tool, outcomes: [{label: Approved, next_activity: act-004}, {label: Declined, next_activity: act-007}]}
+  - {id: gw-003, description: Does the tool pass its test?, activity_id: act-005, criteria: Every line of the test sheet is ticked, outcomes: [{label: Pass, next_activity: act-006}, {label: Fail, next_activity: act-004}]}
+exception_paths:
+  - {id: exc-001, description: Parts do not arrive, trigger: Parts are not delivered within 14 days, handling: The repair volunteer asks the coordinator to choose another supplier or retire the tool, activity_id: act-004, owner_role_id: role-repair, escalation_path: Workshop coordinator}
+kpis:
+  - {id: kpi-001, name: Repair time, formula: Average days from the repair tag date to the date the tool is marked available, data_source: "", target: "", frequency: monthly}
+systems_and_integrations:
+  - {system_name: LendBase, role: system of record, integration_type: ui, activities_supported: [act-001, act-003, act-006, act-007]}
+  - {system_name: Email, role: notification, integration_type: manual, activities_supported: [act-006]}
+controls_and_compliance:
+  - {id: ctrl-001, type: segregation, description: A tool is tested by someone who did not repair it, standard_ref: Volunteer handbook section 4, activities_covered: [act-005], waiver: The other steps carry no safety decision}
+open_questions: []
+revision_history: [{version: "1.0", date: "2026-11-24", author_role: Process analyst, summary: First version}]
+validation:
+  pns_quality_score: 90
+  ready_for_publication: true
+  ready_for_bpmn_modeling: true
