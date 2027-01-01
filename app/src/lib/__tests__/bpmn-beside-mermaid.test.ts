@@ -18,6 +18,7 @@ const standIn = {
   id: 'info', formats: ['svg'], layoutKind: 'custom',
   detector: (text: string) => /^\s*bpmn(?:-beta)?(?![\w-])/.test(text),
   parse: () => ({ model: {}, ast: { type: 'Document', children: [] }, diagnostics: [], symbols: [], statements: [] }),
+  configSection: 'bpmn', configDefaults: { nodeSpacing: 35, rankSpacing: 40 },
   layout: () => ({}),
   render: () => {},
 } as unknown as Diagram;
@@ -36,7 +37,7 @@ describe('beside a BPMN diagram of Mermaid\'s own', () => {
   it('is not needed yet: this Mermaid has none', () => {
     // When this fails, Mermaid has shipped one. Put it in the place of the stand-in, and update the guide, the
     // package README and docs/strategy.md, which say that it is only proposed.
-    for (const text of THEIRS) expect(() => createMermaid().detectType(text)).toThrow();
+    for (const text of THEIRS) expect(() => createMermaid().detectType(text)).toThrow(expect.objectContaining({ code: 'UNSUPPORTED_DIAGRAM' }));
   });
 
   it.each(['ours first', 'ours last'] as const)('leaves bpmn-beta to Mermaid and keeps process-map, with %s', async order => {
@@ -47,7 +48,9 @@ describe('beside a BPMN diagram of Mermaid\'s own', () => {
   });
 
   it('takes spacing that a site sets under bpmn, unless process-map sets its own', async () => {
+    // The stand-in has spacing of its own by default. Only what the site writes reaches this plugin.
     const plain = await svgOf(await host('ours last'));
+    expect(plain).toBe(await svgOf(await host('ours alone')));
     const site = { bpmn: { nodeSpacing: 90, rankSpacing: 120 } };
     expect(await svgOf(await host('ours last', site))).not.toBe(plain);
     const own = { 'process-map': { nodeSpacing: 20, rankSpacing: 30 } };
