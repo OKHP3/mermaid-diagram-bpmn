@@ -1,5 +1,7 @@
 # Where to list the process skills
 
+**No listing is needed to install the skills.** This repository is a plugin marketplace of its own, so [one command](agent-skills-install.md#install-all-of-them-in-one-step) installs 18 of them in Claude Code or Copilot CLI. A catalog helps people find them.
+
 This page says which public catalogs could list BP-SKILL, what each one asks for, and what is ready to send. Nothing here has been submitted. The project owner decides, and sends each one.
 
 Rules were read on December 31, 2026, some from copies up to ten weeks old. They change often, so open the linked page again before you submit.
@@ -47,6 +49,7 @@ Two of these catalogs want a person's own words. This page gives facts for them 
 - **What it adds:** a README with example requests, the license, the project icon, and two manifests. The Claude directory reads `.claude-plugin/plugin.json`, and Copilot reads the root `plugin.json`.
 - **Where its words live:** the name, version, description and README are in `scripts/skill-plugin/`. Send the same words to a catalog that asks for them.
 - **Not committed to main.** A second copy of 18 skills would have to change in every pull request that touches one. The folder goes on a branch of its own, made at release time.
+- **Not the same as the marketplace files.** `.claude-plugin/marketplace.json` points at `skills/` on `main`, and `skills/.claude-plugin/plugin.json` lists the 18 skills. `node scripts/build-skill-plugin.mjs --marketplace` writes both from the same source, and the check fails when one is out of date. This way in needs no release and no submission.
 
 Checked on December 31, 2026: `claude plugin validate --strict --profile directory` passes with Claude Code 2.1.358, and Awesome Copilot's linter, `vally` 0.20.0, passes all 18 skills. The Claude portal runs more checks than either, including whether the name `bp-skill` is free. The plugin hasn't been used in a signed-in Claude session.
 
