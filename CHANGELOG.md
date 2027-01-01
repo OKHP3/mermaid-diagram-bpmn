@@ -9,6 +9,13 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
+### Process skills
+
+- **One command installs 18 process skills** in Claude Code or GitHub Copilot CLI, because this repository is now a plugin
+  marketplace. See [the install guide](docs/agent-skills-install.md#install-all-of-them-in-one-step).
+- **The skills say where to run their scripts from:** your process folder, with the skill's full path before `scripts/`. Some
+  said the skill folder, where the example file names don't exist.
+
 ### Changed in this repository
 
 - **Version 1.0 will be a stable plugin of its own**, with a frozen syntax and a stable npm release. The plan no longer includes a pull

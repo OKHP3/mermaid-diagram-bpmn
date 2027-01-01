@@ -6,7 +6,7 @@ compatibility: "Interpreting the result needs no special runtime. scripts/run-va
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.6.2"
+  version: "0.6.3"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "V1 to V9 validation and quality scoring across a complete process documentation set."
@@ -101,7 +101,7 @@ validation-report.yaml contains:
 
 ## Orchestration Workflow
 
-Run the suite from the validation skill directory. Supply your project file paths and choose a new report path. This example assumes the inputs are in your working directory and leaves the PNS unchanged.
+Run the suite from the folder that holds your files, with this skill's full path before `scripts/`, and choose a new report path. This example leaves the PNS unchanged.
 
 ```sh
 node scripts/run-validation-suite.mjs --pir pir.yaml --pns pns.yaml --bpmn bpmn-beta.mmd --out validation-report.yaml
@@ -162,6 +162,8 @@ Load on demand:
 
 ## Scripts
 
+The commands here write `scripts/` for the folder inside this skill. Run them from the folder that holds your process files, and put this skill's full path before `scripts/`. Reports and documents then land beside your files and not in the skill.
+
 - `scripts/run-validation-suite.mjs`: orchestrates V1–V9 checks and returns composite score, band, and publication gate verdict
 - `scripts/bpmn-beta-reader.mjs`: the dependency-free diagram reader V9 uses
 - `scripts/compare-answers.mjs`: the check of the answers in V9. Run it alone with `--pns pns.yaml --bpmn bpmn-beta.mmd` while you draw
@@ -185,6 +187,8 @@ Version 0.6.0 rates V9 as an error rule in every report, as the rule table does.
 Version 0.6.1 reads the diagram with two corrections. A second `process-map LR` gives a warning instead of a refusal, and a trace comment above a flow belongs to nothing, not to the next element. Classified patch per the versioning table.
 
 Version 0.6.2 makes `compare-answers.mjs` easier to read for people and for security scanners. Helpers are called directly instead of being passed around or returned. What it reports is unchanged. Classified patch per the versioning table.
+
+Version 0.6.3 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. The scripts are unchanged. Classified patch per the versioning table.
 
 ---
 

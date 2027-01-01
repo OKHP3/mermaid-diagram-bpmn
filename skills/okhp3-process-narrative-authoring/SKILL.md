@@ -6,7 +6,7 @@ compatibility: "Drafting and reviewing the narrative needs no special runtime. s
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.6.0"
+  version: "0.6.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Authoring a Process Narrative Specification from a completed intake and stakeholder register."
@@ -215,6 +215,8 @@ Load on demand:
 
 ## Scripts
 
+The commands here write `scripts/` for the folder inside this skill. Run them from the folder that holds your process files, and put this skill's full path before `scripts/`. Reports and documents then land beside your files and not in the skill.
+
 - `scripts/validate-pns.mjs`: V1–V7 validation
 - `scripts/score-pns-quality.mjs`: weighted quality score
 
@@ -241,6 +243,8 @@ Version 0.5.0 adds the optional `part_of` on an activity, the larger step it bel
 Version 0.5.1 corrects the example PNS, in which the Requester was both Responsible and Accountable for the first step but did not own the process. Classified patch per the versioning table.
 
 Version 0.6.0 makes the rules, the validator and the example agree. `waiver: none` no longer counts as a waiver, so V7 lists the activities that no control covers. The rule table names every V6 check, the RACI step says not to guess who is accountable, and in the example the Director decides on requests over the limit and a rejected request no longer leads to an order. Text that only says a fact is missing no longer counts as a BABOK concept or earns points, and a question marked resolved without an answer gets a warning. Classified minor per the versioning table.
+
+Version 0.6.1 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. The scripts are unchanged. Classified patch per the versioning table.
 
 ---
 

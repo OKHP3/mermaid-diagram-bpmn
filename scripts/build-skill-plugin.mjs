@@ -9,10 +9,14 @@
  *   node scripts/build-skill-plugin.mjs --out dir  write it somewhere else
  *   node scripts/build-skill-plugin.mjs --check    build it in memory and check it, writing nothing
  *   node scripts/build-skill-plugin.mjs --commit   make a commit of it for the release branch, and push nothing
+ *   node scripts/build-skill-plugin.mjs --marketplace  write .claude-plugin/marketplace.json, which --check compares
+ *
+ * The marketplace file lets Claude Code and Copilot CLI install the same skills from skills/ on main, with no package.
  *
  * The checks follow the Claude directory's pre-submission checklist and the Agent Plugins specification, read on
  * December 31, 2026. An ERROR would block a submission. A HOLD means a person at the directory reads the file first.
- * Exports: buildPlugin(root) → Map of path to Buffer, checkPlugin(files) → { errors, holds, skills }, commitPlugin(files, root)
+ * Exports: buildPlugin(root) → Map of path to Buffer, checkPlugin(files) → { errors, holds, skills }, commitPlugin(files, root),
+ * buildMarketplace(root) → the text of the marketplace file
  */
 
 import { execFileSync } from 'node:child_process';
@@ -28,6 +32,7 @@ const AGENT_PLUGINS_SCHEMA = 'https://agent-plugins.org/schemas/1.1.0/plugin.sch
 const MARKER = '.claude-plugin/plugin.json';
 const ICON = '.claude-plugin/icon.png';
 const BRANCH = 'bp-skill-plugin';
+const MARKETPLACE = '.claude-plugin/marketplace.json';
 const MAX_FILES = 512;
 const MAX_BYTES = 256 * 1024;
 const MIN_README_WORDS = 40;
@@ -73,6 +78,23 @@ export function buildPlugin(root = ROOT) {
   files.set('LICENSE', readFileSync(join(root, 'LICENSE')));
   files.set('README.md', Buffer.from(readFileSync(join(root, 'scripts/skill-plugin/README.md'), 'utf8').replace('{{SKILLS}}', () => rows.join('\n'))));
   return files;
+}
+
+/**
+ * The marketplace file. It has no version on purpose: the hosts then go by the commit, so a fix in skills/ reaches
+ * people who update, and nobody has to remember to raise a number.
+ */
+export function buildMarketplace(root = ROOT) {
+  const { manifest, leftOut } = JSON.parse(readFileSync(join(root, 'scripts/skill-plugin/plugin.json'), 'utf8'));
+  const { version: _version, ...entry } = manifest;
+  const skills = git(root, ['ls-files', '--cached', '--deduplicate', 'skills/*/SKILL.md']).split('\n')
+    .map((path) => path.match(/^skills\/([^/]+)\/SKILL\.md$/)?.[1]).filter((name) => name && !leftOut[name]).sort();
+  return json({
+    name: 'bpmn-for-mermaid',
+    description: 'Business process skills from BPMN for Mermaid, by OverKill Hill.',
+    owner: manifest.author,
+    plugins: [{ ...entry, source: './skills', skills: skills.map((name) => `./${name}`) }],
+  }).toString('utf8');
 }
 
 /** What a directory would refuse, and what it would hold for a person to read. */
@@ -192,20 +214,27 @@ export function commitPlugin(files, root = ROOT) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2).filter((arg, i) => i || arg !== '--');
   const [mode, folder] = args;
-  if (!(args.length === 0 || (args.length === 1 && ['--check', '--commit'].includes(mode)) || (args.length === 2 && mode === '--out' && !folder.startsWith('--')))) {
-    console.error('Usage: node scripts/build-skill-plugin.mjs [--check | --commit | --out <folder>]');
+  if (!(args.length === 0 || (args.length === 1 && ['--check', '--commit', '--marketplace'].includes(mode)) || (args.length === 2 && mode === '--out' && !folder.startsWith('--')))) {
+    console.error('Usage: node scripts/build-skill-plugin.mjs [--check | --commit | --marketplace | --out <folder>]');
     process.exit(2);
   }
   try {
     const files = buildPlugin();
     const { errors, holds, skills } = checkPlugin(files);
+    if (mode === '--check' && (!existsSync(join(ROOT, MARKETPLACE)) || readFileSync(join(ROOT, MARKETPLACE), 'utf8') !== buildMarketplace())) {
+      errors.push(`${MARKETPLACE} is out of date. Run: node scripts/build-skill-plugin.mjs --marketplace`);
+    }
     for (const path of untracked()) console.warn(`LEFT OUT: ${path} is not tracked by Git`);
     for (const hold of holds) console.warn(`HOLD: ${hold}`);
     for (const error of errors) console.error(`ERROR: ${error}`);
     if (errors.length) process.exit(1);
     const size = `${skills.length} skills, ${files.size} files.`;
     if (mode === '--check') console.log(`[skill-plugin] Checked ${size}`);
-    else if (mode === '--commit') {
+    else if (mode === '--marketplace') {
+      mkdirSync(join(ROOT, '.claude-plugin'), { recursive: true });
+      writeFileSync(join(ROOT, MARKETPLACE), buildMarketplace());
+      console.log(`[skill-plugin] Wrote ${MARKETPLACE}: ${skills.length} skills.`);
+    } else if (mode === '--commit') {
       if (git(ROOT, ['status', '--porcelain', '--untracked-files=no']).trim()) throw new Error('Commit or set aside your changes first, so that the package matches a commit');
       const commit = commitPlugin(files);
       console.log(`[skill-plugin] Made commit ${commit}: ${size}\nNothing is published yet. This publishes it:\n  git push origin ${commit}:refs/heads/${BRANCH}`);

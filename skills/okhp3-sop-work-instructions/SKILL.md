@@ -6,7 +6,7 @@ compatibility: "Drafting and reviewing the SOP needs no special runtime. scripts
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.7.2"
+  version: "0.7.3"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "SOPs and role-specific work instructions derived from a validated process narrative."
@@ -218,6 +218,8 @@ Load on demand:
 
 ## Scripts
 
+The commands here write `scripts/` for the folder inside this skill. Run them from the folder that holds your process files, and put this skill's full path before `scripts/`. Reports and documents then land beside your files and not in the skill.
+
 - `scripts/generate-sop.mjs`: generates sop.md and work-instructions.md from PNS YAML
 - `scripts/check-work-instructions.mjs`: checks that work-instructions.md leads back to the SOP and the PNS
 - `scripts/generate-story-page.mjs`: generates process-story.md from PNS YAML
@@ -250,6 +252,8 @@ Version 0.7.0 writes the draft document ID and version that `references/sop-stru
 Version 0.7.1 names the same draft document ID in the work instructions as in the SOP. Classified patch per the versioning table.
 
 Version 0.7.2 makes the scripts easier to read for people and for security scanners. Helpers are called directly instead of being passed around or returned, the script that writes a skill imports its file functions at the top, and the tests run a command line in a thread instead of starting a program. What the scripts write is unchanged. Classified patch per the versioning table.
+
+Version 0.7.3 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. The scripts are unchanged. Classified patch per the versioning table.
 
 ---
 

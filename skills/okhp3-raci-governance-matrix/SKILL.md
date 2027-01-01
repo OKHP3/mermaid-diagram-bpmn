@@ -6,7 +6,7 @@ compatibility: "Reviewing and presenting the matrix needs no special runtime. sc
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.4.1"
+  version: "0.4.2"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Standalone RACI and governance responsibility documents derived from a validated process narrative."
@@ -136,6 +136,8 @@ Load on demand:
 
 ## Scripts
 
+The commands here write `scripts/` for the folder inside this skill. Run them from the folder that holds your process files, and put this skill's full path before `scripts/`. Reports and documents then land beside your files and not in the skill.
+
 - `scripts/generate-raci.mjs`: builds RACI matrix and governance matrix from PNS
 
 ## Assets
@@ -159,6 +161,8 @@ Version 0.3.2 corrects the example matrix and fixture, in which three roles were
 Version 0.4.0: the script warns when a role that does not own the process is both Responsible and Accountable. The table it prints is the same. The design rules now describe the table and governance columns that the script writes. Classified minor per the versioning table.
 
 Version 0.4.1 adds the Director's decision to the example, as in the example process record, and the sample table in the text is now that example. The script is unchanged. Classified patch per the versioning table.
+
+Version 0.4.2 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. The scripts are unchanged. Classified patch per the versioning table.
 
 ---
 
