@@ -7,6 +7,8 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { posix } from 'node:path';
+import { strFromU8, unzipSync } from 'fflate';
 
 const route = (path: string) => path.replace(/^\/+/, '');
 
@@ -98,8 +100,9 @@ test.describe('First-visit outcome evaluation — desktop', () => {
   test('Use with Mermaid: verify host proof and find integration guidance', async ({ page }) => {
     await openHome(page);
     await timedTask(page, 'use with Mermaid', async () => {
-      await page.getByText('Project details, capabilities, and developer resources', { exact: true }).click();
-      await page.getByTestId('button-plugin-demo').click();
+      const path = page.getByTestId('link-path-mermaid');
+      await expect(path).toBeInViewport({ ratio: 1 });
+      await path.click();
       await expect(page).toHaveURL(/mermaid-host-demo/);
       const installLink = page.getByTestId('host-demo-install').getByRole('link', { name: 'Plugin installation' });
       await expect(installLink).toBeVisible();
@@ -121,7 +124,9 @@ test.describe('First-visit outcome evaluation — desktop', () => {
   }) => {
     await openHome(page);
     await timedTask(page, 'start a process workflow', async () => {
-      await page.getByRole('link', { name: 'Explore process skills', exact: true }).click();
+      const path = page.getByTestId('link-path-skills');
+      await expect(path).toBeInViewport({ ratio: 1 });
+      await path.click();
       await expect(page).toHaveURL(/skills/);
       await expect(page.getByTestId('start-here-panel')).toBeVisible();
       await expect(page.getByTestId('start-here-env-notice')).toContainText(
@@ -133,9 +138,43 @@ test.describe('First-visit outcome evaluation — desktop', () => {
       await expect(page.getByTestId('button-copy-first-agent-prompt')).toBeVisible();
       const download = page.waitForEvent('download');
       await page.getByRole('button', { name: 'Download Starter Pack' }).click();
-      await expect((await download).suggestedFilename()).toBe('bp-skill-starter-pack.zip');
+      const pack = await download;
+      expect(pack.suggestedFilename()).toBe('bp-skill-starter-pack.zip');
+
+      // Every file that a page in the pack links to or names must be in the pack.
+      const files = unzipSync(readFileSync(await pack.path()));
+      const skill = 'skills/okhp3-process-intake-and-scope';
+      const missing = Object.keys(files).filter(name => name.endsWith('.md')).flatMap(name => {
+        const text = strFromU8(files[name]);
+        const links = [...text.matchAll(/\]\((?!https?:|mailto:|#)([^)#\s]+)/g)].map(m => posix.join(posix.dirname(name), m[1]));
+        const named = name === `${skill}/SKILL.md`
+          ? [...text.matchAll(/`((?:references|scripts|assets|evals)\/[\w./-]+\.\w+)`/g)].map(m => `${skill}/${m[1]}`)
+          : [];
+        return [...links, ...named].filter(target => !files[target]).map(target => `${name}: ${target}`);
+      });
+      expect(missing).toEqual([]);
+      expect(files[`${skill}/scripts/validate-pir.mjs`]).toBeTruthy();
     });
   });
+});
+
+test('the diagram lets the page scroll until somebody clicks it', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 600 });
+  await page.goto(route('/playground?view=split'));
+  const canvas = page.getByTestId('div-diagram-preview');
+  const zoom = page.getByTestId('zoom-level');
+  await expect(canvas.locator('svg').first()).toBeVisible();
+  const scale = await zoom.innerText();
+  await canvas.hover();
+  await page.mouse.wheel(0, 200);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  await expect(zoom).toHaveText(scale);
+
+  await canvas.click({ position: { x: 8, y: 300 } });
+  const before = await page.evaluate(() => scrollY);
+  await page.mouse.wheel(0, 200);
+  await expect(zoom).not.toHaveText(scale);
+  expect(await page.evaluate(() => scrollY)).toBe(before);
 });
 
 test.describe('First-visit outcome evaluation — small screen and recovery', () => {
@@ -158,6 +197,8 @@ test.describe('First-visit outcome evaluation — small screen and recovery', ()
     page,
   }) => {
     await openHome(page);
+    for (const id of ['button-open-playground', 'link-path-mermaid', 'link-path-skills'])
+      await expect(page.getByTestId(id)).toBeInViewport({ ratio: 1 });
 
     const started = Date.now();
     await page.getByTestId('button-open-playground').focus();

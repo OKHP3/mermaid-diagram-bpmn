@@ -297,11 +297,14 @@ export default function Playground({ processSession }: { processSession?: { sour
     | null
   >(null);
 
-  // Wheel zoom — must be non-passive to call preventDefault
+  // Wheel zoom. A plain wheel scrolls the page until the canvas has focus (a click or the
+  // Tab key). Ctrl or Cmd with the wheel, which is also a trackpad pinch, always zooms.
+  // The listener is non-passive so that it can call preventDefault.
   useEffect(() => {
     const el = canvasRef.current;
     if (!el) return;
     const handler = (e: WheelEvent) => {
+      if (!e.ctrlKey && !e.metaKey && !el.contains(document.activeElement)) return;
       e.preventDefault();
       const rect = el.getBoundingClientRect();
       const mx = e.clientX - rect.left;
@@ -1172,7 +1175,7 @@ export default function Playground({ processSession }: { processSession?: { sour
               </span>
               <button
                 onClick={() => zoomStep(1 / 1.2)}
-                title="Zoom out (scroll wheel)"
+                title="Zoom out"
                 aria-label="Zoom out"
                 className="p-1.5 rounded hover:bg-muted/70 text-muted-foreground hover:text-foreground transition-colors"
               >
@@ -1188,7 +1191,7 @@ export default function Playground({ processSession }: { processSession?: { sour
               </button>
               <button
                 onClick={() => zoomStep(1.2)}
-                title="Zoom in (scroll wheel)"
+                title="Zoom in"
                 aria-label="Zoom in"
                 className="p-1.5 rounded hover:bg-muted/70 text-muted-foreground hover:text-foreground transition-colors"
               >
@@ -1203,7 +1206,7 @@ export default function Playground({ processSession }: { processSession?: { sour
             ref={canvasRef}
             tabIndex={0}
             role="group"
-            aria-label="Diagram canvas. Keyboard controls: arrow keys pan, plus or minus zoom, and 0 resets the view. Scroll to zoom; drag or touch to pan."
+            aria-label="Diagram canvas. Keyboard controls: arrow keys pan, plus or minus zoom, and 0 resets the view. Click, then scroll to zoom; drag or touch to pan."
             onKeyDown={handleCanvasKeyDown}
             className="flex-1 diagram-grid overflow-hidden relative select-none forge-focus-inset"
             style={{ cursor: isDragging ? "grabbing" : "grab" }}
@@ -1254,7 +1257,7 @@ export default function Playground({ processSession }: { processSession?: { sour
               className="absolute bottom-2 right-3 text-xs text-muted-foreground font-mono pointer-events-none select-none rounded bg-card/90 px-1.5"
               data-testid="canvas-hint"
             >
-              {pages.length > 0 && "+ and − boxes open and close · "}scroll to zoom · drag or touch to pan · +/− keys
+              {pages.length > 0 && "+ and − boxes open and close · "}click, then scroll to zoom · drag or touch to pan · +/− keys
             </div>
           </div>
           {written && <ReadAsSteps written={written} />}
