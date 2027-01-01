@@ -3,7 +3,7 @@
  * Nav dropdown keyboard navigation
  *
  * Covers: open → first-item focus, arrow keys, Escape (return focus), Tab (close only).
- * The Layout component is rendered in isolation; wouter and usePageTracking are mocked.
+ * The Layout component is rendered in isolation; wouter is mocked.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, fireEvent, act } from '@testing-library/react';
@@ -28,7 +28,6 @@ vi.mock('wouter', () => ({
   useLocation: () => [mockRoute.location, vi.fn()],
 }));
 
-vi.mock('@/hooks/usePageTracking', () => ({ usePageTracking: () => {} }));
 vi.mock('@/lib/route-loaders', () => ({ loadMermaidHostDemo: mockLoadMermaidHostDemo }));
 
 // ── Helpers ───────────────────────────────────────────────────────────────────

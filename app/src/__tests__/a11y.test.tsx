@@ -92,8 +92,7 @@ vi.mock('@/components/skills/ZipDownloadButton',        () => ({ ZipDownloadButt
 vi.mock('@/components/skills/VariableFileCard',         () => ({ VariableFileCard:         () => <div data-testid="variable-file-card" /> }));
 vi.mock('@/components/skills/StartHerePanel',           () => ({ StartHerePanel:           () => <div data-testid="start-here-panel" /> }));
 
-// Layout sub-components that fire analytics or use browser APIs
-vi.mock('@/lib/analytics', () => ({ usePageTracking: () => {} }), { virtual: true });
+// Layout sub-components that use browser APIs
 vi.mock('@/components/StatusRibbon', () => ({ StatusRibbon: () => null }));
 
 // ── Page imports (after mocks) ────────────────────────────────────────────────
