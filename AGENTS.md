@@ -136,8 +136,8 @@ scripts/                     root validation and packaging scripts package
 skills/                      15 core BP-SKILL packages plus supplemental ones
 context/                     nine source variable-layer templates
 evals/                       six evaluation suites; skill-outputs covers all 15 core skills
-benchmarks/                  prompts and method for language models that write process-map,
-                             and a comparison of answers with and without the process skills
+benchmarks/                  how well language models write process-map, how well they follow a process in four
+                             forms, and a comparison of answers with and without the process skills
 docs/                        repository-level documentation
 lib/bpmn-plugin/             the npm package, built from app/src/lib/
 fixtures/plugin-smoke/       clean-install consumer of the packed plugin
@@ -265,6 +265,7 @@ pnpm run check:standards-licensing:test
 pnpm run eval:test
 pnpm run score:outputs <file or folder>
 pnpm run benchmark:score <answers folder>
+pnpm run benchmark:following <answers folder>
 pnpm run technology:check
 pnpm run technology:test
 pnpm run vendor:update

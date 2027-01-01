@@ -1,0 +1,373 @@
+flowchart LR
+  accTitle: Delivery
+  accDescr: What happens to a delivery.
+  subgraph l1 ["Clerk"]
+    s1(["Delivery announced"])
+    t2["Wrap the white drum"]
+    t11["Count the blue drum"]
+    t12["Scan the red crate"]
+    g13{"Is the white sack paid for?"}
+    t17["Photograph the white parcel"]
+    t18["Label the green pallet"]
+    e19(["Closed early 1"])
+    t20["Photograph the blue sack"]
+    g21{"Is the red crate insured?"}
+    t22["Scan the blue pallet"]
+    t23["Label the blue drum"]
+    t27["Label the green drum"]
+    g28{"Is the blue parcel sealed?"}
+    t29["Weigh the green crate"]
+    t53["Scan the blue crate"]
+    t54["Wrap the white parcel"]
+    e55(["Closed early 3"])
+    t66["Log the blue parcel"]
+    g67{"Is the green drum sealed?"}
+    t68["Log the blue drum"]
+    t69["Photograph the green sack"]
+    g70{"Is the green pallet insured?"}
+    t72["Log the white crate"]
+    g73{"Is the white parcel complete?"}
+    t101["Wrap the green crate"]
+    g102{"Is the green parcel complete?"}
+    t115["Count the green drum"]
+    g116{"Is the red parcel dry?"}
+    t117["Log the red parcel"]
+    t118["Photograph the white sack"]
+    e119(["Closed early 8"])
+    g120{"Is the green sack insured?"}
+    t121["Wrap the red drum"]
+    g122{"Is the red drum complete?"}
+  end
+  subgraph l2 ["Inspector"]
+    t3["Move the blue crate"]
+    t42["Scan the green pallet"]
+    t43["Move the green parcel"]
+    t44["Weigh the green drum"]
+    e45(["Closed early 2"])
+    t46["Count the red sack"]
+    g47{"Is the green sack sealed?"}
+    t48["Weigh the red crate"]
+    t49["Wrap the green pallet"]
+    g50{"Is the green drum insured?"}
+    t51["Weigh the green sack"]
+    g52{"Is the red sack sealed?"}
+    t56["Count the green sack"]
+    t61["Label the white drum"]
+    t89["Log the red sack"]
+    g90{"Is the white sack insured?"}
+    t91["Wrap the white sack"]
+    t92["Log the green parcel"]
+    t93["Scan the blue parcel"]
+    g94{"Is the red drum sealed?"}
+    t95["Scan the blue sack"]
+    g96{"Is the blue sack dry?"}
+    t97["Scan the blue drum"]
+    t98["Wrap the blue crate"]
+    e99(["Closed early 6"])
+    t100["Label the blue pallet"]
+    t126["Photograph the blue crate"]
+    g127{"Is the red crate sealed?"}
+    t128["Weigh the green pallet"]
+    t129["Scan the white parcel"]
+    g130{"Is the white parcel registered?"}
+    t160["Weigh the red drum"]
+    t161["Photograph the green crate"]
+    e162(["Delivery closed"])
+  end
+  subgraph l3 ["Driver"]
+    t4["Move the blue sack"]
+    g5{"Is the green sack paid for?"}
+    t6["Scan the white drum"]
+    t14["Log the blue pallet"]
+    t15["Wrap the blue parcel"]
+    g16{"Is the red pallet registered?"}
+    t57["Photograph the white drum"]
+    g58{"Is the blue drum complete?"}
+    t59["Log the red drum"]
+    g60{"Is the blue crate sealed?"}
+    t81["Wrap the green drum"]
+    g82{"Is the green crate dry?"}
+    t83["Label the green sack"]
+    g84{"Is the blue drum registered?"}
+    t85["Log the green crate"]
+    g86{"Is the blue drum sealed?"}
+    t87["Wrap the red crate"]
+    t88["Wrap the blue drum"]
+    t103["Log the blue crate"]
+    g104{"Is the green pallet paid for?"}
+    t105["Move the green drum"]
+    g106{"Is the blue pallet registered?"}
+    t107["Move the red sack"]
+    t108["Scan the white pallet"]
+    e109(["Closed early 7"])
+    t110["Wrap the red parcel"]
+    t111["Wrap the white crate"]
+    t112["Wrap the green parcel"]
+    t113["Count the red pallet"]
+    g114{"Is the red pallet complete?"}
+    t123["Log the white parcel"]
+    g124{"Is the green parcel insured?"}
+    t125["Photograph the red sack"]
+    t131["Label the blue crate"]
+    g132{"Is the green crate complete?"}
+    t133["Count the red crate"]
+    t134["Count the red drum"]
+    e135(["Closed early 9"])
+    t136["Weigh the blue parcel"]
+    t137["Log the green drum"]
+    g138{"Is the white sack complete?"}
+    t139["Label the red sack"]
+    g140{"Is the red pallet paid for?"}
+    t141["Scan the green sack"]
+    t142["Label the blue parcel"]
+    e143(["Closed early 10"])
+    g144{"Is the green parcel registered?"}
+    t145["Label the red drum"]
+    t146["Count the blue sack"]
+    t158["Move the white drum"]
+    t159["Count the blue parcel"]
+  end
+  subgraph l4 ["Manager"]
+    t7["Label the green crate"]
+    g8{"Is the blue pallet paid for?"}
+    t9["Scan the red drum"]
+    t10["Move the white pallet"]
+    t24["Photograph the green drum"]
+    t25["Move the red parcel"]
+    g26{"Is the red parcel sealed?"}
+    t30["Label the green parcel"]
+    g31{"Is the white sack registered?"}
+    t32["Label the blue sack"]
+    g33{"Is the green parcel paid for?"}
+    t34["Photograph the white pallet"]
+    t35["Move the blue parcel"]
+    t36["Log the white drum"]
+    g37{"Is the green crate registered?"}
+    t38["Move the white crate"]
+    g39{"Is the red pallet sealed?"}
+    t40["Scan the green parcel"]
+    g41{"Is the white pallet complete?"}
+    t62["Weigh the white parcel"]
+    e63(["Closed early 4"])
+    g64{"Is the red parcel paid for?"}
+    t65["Label the white crate"]
+    t71["Photograph the red parcel"]
+    t74["Weigh the blue sack"]
+    g75{"Is the red sack dry?"}
+    t76["Scan the green crate"]
+    g77{"Is the red pallet dry?"}
+    t78["Move the green sack"]
+    t79["Count the blue pallet"]
+    e80(["Closed early 5"])
+    t147["Weigh the white crate"]
+    t148["Label the white pallet"]
+    g149{"Is the blue parcel registered?"}
+    g150{"Is the white crate registered?"}
+    g151{"Is the blue sack paid for?"}
+    t152["Wrap the red sack"]
+    g153{"Is the red crate paid for?"}
+    t154["Weigh the red pallet"]
+    g155{"Is the white crate insured?"}
+    t156["Weigh the white drum"]
+    g157{"Is the blue crate insured?"}
+  end
+  s1 --> t2
+  t2 --> t3
+  t3 --> t4
+  t4 --> g5
+  g5 -->|Yes| t6
+  t6 --> t7
+  g5 -->|No| t7
+  t7 --> g8
+  g8 -->|Yes| t9
+  t9 --> t10
+  g8 -->|No| t10
+  t10 --> t11
+  t11 --> t12
+  t12 --> g13
+  g13 -->|No| t11
+  g13 -->|Yes| t14
+  t14 --> t15
+  t15 --> g16
+  g16 -->|Yes| t17
+  g16 -->|No| t18
+  t18 --> e19
+  t17 --> t20
+  t20 --> g21
+  g21 -->|Yes| t22
+  g21 -->|No| t23
+  t22 --> t24
+  t23 --> t24
+  t24 --> t25
+  t25 --> g26
+  g26 -->|Yes| t27
+  t27 --> g28
+  g28 -->|Yes| t29
+  g26 -->|No| t30
+  t30 --> g31
+  g31 -->|Yes| t32
+  t32 --> g33
+  g33 -->|Yes| t34
+  g31 -->|No| t35
+  t29 --> t36
+  g28 -->|No| t36
+  t34 --> t36
+  g33 -->|No| t36
+  t35 --> t36
+  t36 --> g37
+  g37 -->|Yes| t38
+  t38 --> g39
+  g39 -->|Yes| t40
+  t40 --> g41
+  g41 -->|Yes| t42
+  g39 -->|No| t43
+  g37 -->|No| t44
+  t44 --> e45
+  t42 --> t46
+  g41 -->|No| t46
+  t43 --> t46
+  t46 --> g47
+  g47 -->|Yes| t48
+  g47 -->|No| t49
+  t49 --> g50
+  g50 -->|Yes| t51
+  t51 --> g52
+  g52 -->|Yes| t53
+  g52 -->|No| t54
+  t54 --> e55
+  t48 --> t56
+  t53 --> t56
+  g50 -->|No| t56
+  t56 --> t57
+  t57 --> g58
+  g58 -->|Yes| t59
+  t59 --> g60
+  g60 -->|Yes| t61
+  g58 -->|No| t62
+  t62 --> e63
+  t61 --> g64
+  g60 -->|No| g64
+  g64 -->|No| t56
+  g64 -->|Yes| t65
+  t65 --> t66
+  t66 --> g67
+  g67 -->|No| t65
+  g67 -->|Yes| t68
+  t68 --> t69
+  t69 --> g70
+  g70 -->|Yes| t71
+  t71 --> t72
+  t72 --> g73
+  g73 -->|No| t71
+  g70 -->|No| t74
+  g73 -->|Yes| g75
+  t74 --> g75
+  g75 -->|No| t68
+  g75 -->|Yes| t76
+  t76 --> g77
+  g77 -->|Yes| t78
+  g77 -->|No| t79
+  t79 --> e80
+  t78 --> t81
+  t81 --> g82
+  g82 -->|Yes| t83
+  t83 --> g84
+  g84 -->|Yes| t85
+  t85 --> g86
+  g86 -->|Yes| t87
+  g86 -->|No| t88
+  t87 --> t89
+  t88 --> t89
+  g84 -->|No| t89
+  g82 -->|No| t89
+  t89 --> g90
+  g90 -->|Yes| t91
+  t91 --> t92
+  g90 -->|No| t92
+  t92 --> t93
+  t93 --> g94
+  g94 -->|Yes| t95
+  t95 --> g96
+  g96 -->|Yes| t97
+  g96 -->|No| t98
+  t98 --> e99
+  t97 --> t100
+  g94 -->|No| t100
+  t100 --> t101
+  t101 --> g102
+  g102 -->|Yes| t103
+  t103 --> g104
+  g104 -->|Yes| t105
+  t105 --> g106
+  g106 -->|Yes| t107
+  g106 -->|No| t108
+  t108 --> e109
+  g104 -->|No| t110
+  g102 -->|No| t111
+  t107 --> t112
+  t110 --> t112
+  t111 --> t112
+  t112 --> t113
+  t113 --> g114
+  g114 -->|Yes| t115
+  t115 --> g116
+  g116 -->|Yes| t117
+  g114 -->|No| t118
+  t118 --> e119
+  t117 --> g120
+  g116 -->|No| g120
+  g120 -->|No| t112
+  g120 -->|Yes| t121
+  t121 --> g122
+  g122 -->|Yes| t123
+  t123 --> g124
+  g124 -->|Yes| t125
+  t125 --> t126
+  t126 --> g127
+  g127 -->|No| t125
+  g124 -->|No| t128
+  t128 --> t129
+  t129 --> g130
+  g130 -->|No| t128
+  g122 -->|No| t131
+  t131 --> g132
+  g132 -->|Yes| t133
+  g132 -->|No| t134
+  t134 --> e135
+  g127 -->|Yes| t136
+  g130 -->|Yes| t136
+  t133 --> t136
+  t136 --> t137
+  t137 --> g138
+  g138 -->|Yes| t139
+  t139 --> g140
+  g140 -->|Yes| t141
+  g138 -->|No| t142
+  t142 --> e143
+  t141 --> g144
+  g140 -->|No| g144
+  g144 -->|No| t136
+  g144 -->|Yes| t145
+  t145 --> t146
+  t146 --> t147
+  t147 --> t148
+  t148 --> g149
+  g149 -->|No| t147
+  g149 -->|Yes| g150
+  g150 -->|No| t146
+  g150 -->|Yes| g151
+  g151 -->|No| t145
+  g151 -->|Yes| t152
+  t152 --> g153
+  g153 -->|Yes| t154
+  t154 --> g155
+  g155 -->|Yes| t156
+  t156 --> g157
+  g157 -->|Yes| t158
+  g157 -->|No| t159
+  t158 --> t160
+  t159 --> t160
+  g155 -->|No| t160
+  g153 -->|No| t160
+  t160 --> t161
+  t161 --> e162

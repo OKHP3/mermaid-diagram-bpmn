@@ -1,0 +1,207 @@
+Delivery
+What happens to a delivery.
+Read from top to bottom. When a step doesn't say where to go, go on to the next one.
+
+Clerk:
+1. Start: Delivery announced.
+Driver:
+2. Log the white pallet.
+3. Wrap the green parcel.
+4. Decide: Is the blue crate paid for? Yes: go to step 5. No: go to step 14.
+Manager:
+5. Scan the red crate.
+6. Decide: Is the green crate complete? Yes: go to step 7. No: go to step 12.
+7. Photograph the blue sack.
+8. Decide: Is the white parcel registered? Yes: go to step 9. No: go to step 10.
+9. Weigh the white parcel. Go to step 14.
+10. Label the red crate.
+11. End: Closed early 1.
+Driver:
+12. Scan the green crate.
+13. End: Closed early 2.
+14. Photograph the blue crate.
+15. Decide: Is the red drum sealed? Yes: go to step 16. No: go to step 22.
+Inspector:
+16. Log the red parcel.
+17. Decide: Is the blue drum dry? Yes: go to step 18. No: go to step 19.
+18. Label the white drum. Go to step 22.
+Driver:
+19. Scan the blue drum.
+20. Decide: Is the blue parcel insured? Yes: go to step 21. No: go to step 22.
+Inspector:
+21. Move the white drum.
+22. Photograph the green pallet.
+23. Decide: Is the white drum complete? Yes: go to step 24. No: go to step 28.
+24. Log the green sack.
+25. Decide: Is the green drum registered? Yes: go to step 26. No: go to step 27.
+26. Scan the green pallet. Go to step 28.
+27. Weigh the red pallet.
+28. Scan the green sack.
+29. Decide: Is the red crate insured? Yes: go to step 30. No: go to step 164.
+30. Count the blue sack.
+31. Decide: Is the blue pallet dry? Yes: go to step 32. No: go to step 162.
+Manager:
+32. Label the red parcel.
+33. Weigh the white crate.
+34. Scan the white sack.
+35. Decide: Is the green pallet registered? Yes: go to step 36. No: go to step 37.
+36. Weigh the blue pallet. Go to step 47.
+Inspector:
+37. Weigh the white drum.
+38. Decide: Is the green crate registered? Yes: go to step 39. No: go to step 44.
+39. Count the green drum.
+40. Decide: Is the white sack dry? Yes: go to step 41. No: go to step 42.
+41. Label the white sack. Go to step 47.
+42. Weigh the green crate.
+43. End: Closed early 5.
+44. Label the blue parcel.
+45. Decide: Is the green sack paid for? Yes: go to step 46. No: go to step 47.
+46. Weigh the red crate.
+Clerk:
+47. Label the blue sack.
+48. Scan the green parcel.
+49. Decide: Is the blue sack complete? Yes: go to step 50. No: go to step 59.
+Manager:
+50. Photograph the red pallet.
+51. Decide: Is the white crate dry? Yes: go to step 52. No: go to step 55.
+Clerk:
+52. Wrap the white drum.
+53. Photograph the green drum.
+54. Decide: Is the white pallet complete? No: go back to step 52. Yes: go to step 70.
+55. Label the red drum.
+56. Decide: Is the white parcel sealed? Yes: go to step 57. No: go to step 58.
+57. Photograph the blue pallet. Go to step 70.
+58. Move the blue sack. Go to step 70.
+59. Label the blue crate.
+60. Decide: Is the green parcel paid for? Yes: go to step 61. No: go to step 66.
+Driver:
+61. Scan the white crate.
+62. Decide: Is the blue pallet paid for? Yes: go to step 63. No: go to step 64.
+63. Photograph the white crate. Go to step 70.
+Inspector:
+64. Scan the red drum.
+65. End: Closed early 6.
+Clerk:
+66. Weigh the green parcel.
+67. Decide: Is the blue drum complete? Yes: go to step 68. No: go to step 69.
+68. Log the green parcel. Go to step 70.
+69. Log the red crate.
+Driver:
+70. Log the white parcel.
+71. Label the white pallet.
+72. Decide: Is the white parcel complete? No: go back to step 70. Yes: go to step 73.
+Clerk:
+73. Move the blue pallet.
+74. Decide: Is the white pallet insured? Yes: go to step 75. No: go to step 76.
+75. Move the white pallet. Go to step 77.
+Manager:
+76. Wrap the blue crate.
+77. Scan the red parcel.
+Driver:
+78. Count the red drum.
+79. Decide: Is the blue drum paid for? Yes: go to step 80. No: go to step 160.
+Inspector:
+80. Count the blue pallet.
+81. Decide: Is the white pallet sealed? Yes: go to step 82. No: go to step 158.
+Driver:
+82. Photograph the red sack.
+83. Decide: Is the blue crate complete? No: go back to step 77. Yes: go to step 84.
+84. Move the green sack.
+85. Decide: Is the white sack sealed? Yes: go to step 86. No: go to step 91.
+86. Scan the white pallet.
+87. Decide: Is the red drum insured? Yes: go to step 88. No: go to step 89.
+88. Move the green pallet. Go to step 91.
+89. Wrap the blue drum.
+90. End: Closed early 9.
+91. Move the red sack.
+92. Decide: Is the red parcel sealed? Yes: go to step 93. No: go to step 96.
+Clerk:
+93. Move the blue parcel.
+94. Decide: Is the red crate paid for? Yes: go to step 95. No: go to step 96.
+95. Move the white crate.
+96. Log the red pallet.
+97. Decide: Is the blue crate dry? Yes: go to step 98. No: go to step 99.
+98. Wrap the blue pallet. Go to step 100.
+Inspector:
+99. Count the white parcel.
+Driver:
+100. Count the white crate.
+101. Move the blue crate.
+102. Label the blue pallet.
+103. Decide: Is the white pallet dry? Yes: go to step 104. No: go to step 156.
+Inspector:
+104. Count the green sack.
+105. Decide: Is the green pallet complete? No: go back to step 101. Yes: go to step 106.
+106. Decide: Is the red drum dry? No: go back to step 100. Yes: go to step 107.
+107. Wrap the green crate.
+108. Weigh the white pallet.
+109. Photograph the white drum.
+110. Decide: Is the green crate paid for? Yes: go to step 111. No: go to step 112.
+Driver:
+111. Wrap the white crate.
+112. Decide: Is the blue parcel paid for? No: go back to step 108. Yes: go to step 113.
+113. Decide: Is the white drum paid for? No: go back to step 107. Yes: go to step 114.
+114. Wrap the white pallet.
+115. Decide: Is the green sack sealed? Yes: go to step 116. No: go to step 154.
+Clerk:
+116. Photograph the white sack.
+Driver:
+117. Move the green crate.
+118. Decide: Is the red parcel insured? No: go back to step 116. Yes: go to step 119.
+119. Move the green drum.
+120. Wrap the red parcel.
+Manager:
+121. Move the red pallet.
+122. Move the red crate.
+123. Decide: Is the red sack sealed? Yes: go to step 124. No: go to step 128.
+124. Log the red sack.
+125. Decide: Is the blue crate registered? Yes: go to step 126. No: go to step 127.
+126. Wrap the red pallet. Go to step 128.
+127. Count the white pallet.
+Inspector:
+128. Scan the white drum.
+129. Decide: Is the red crate complete? Yes: go to step 130. No: go to step 131.
+130. Photograph the red crate. Go to step 137.
+Clerk:
+131. Count the blue parcel.
+132. Decide: Is the red sack registered? Yes: go to step 133. No: go to step 137.
+Driver:
+133. Weigh the red parcel.
+134. Decide: Is the red pallet complete? Yes: go to step 135. No: go to step 136.
+135. Scan the red pallet. Go to step 137.
+136. Count the green pallet.
+137. Scan the blue pallet.
+138. Decide: Is the green sack registered? Yes: go to step 139. No: go to step 146.
+139. Label the blue drum.
+Clerk:
+140. Log the green crate.
+141. Decide: Is the blue crate insured? Yes: go to step 142. No: go to step 144.
+142. Log the blue drum.
+143. Decide: Is the white drum dry? No: go back to step 139. Yes: go to step 146.
+144. Count the green crate.
+145. End: Closed early 12.
+146. Photograph the blue parcel.
+147. Wrap the red sack.
+148. Decide: Is the red pallet paid for? No: go back to step 146. Yes: go to step 149.
+149. Log the white sack.
+150. Scan the white parcel.
+151. Decide: Is the green drum insured? No: go back to step 149. Yes: go to step 152.
+Manager:
+152. Photograph the white pallet.
+153. End: Delivery closed.
+Driver:
+154. Scan the blue parcel.
+155. End: Closed early 11.
+Inspector:
+156. Move the white parcel.
+157. End: Closed early 10.
+Driver:
+158. Wrap the white sack.
+159. End: Closed early 7.
+160. Photograph the red drum.
+161. End: Closed early 8.
+Manager:
+162. Photograph the green sack.
+163. End: Closed early 3.
+164. Label the green drum.
+165. End: Closed early 4.
