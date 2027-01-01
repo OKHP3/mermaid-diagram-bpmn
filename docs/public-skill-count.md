@@ -29,7 +29,7 @@ The shape is the same: 79% had steps there too, and no file had both.
 - Stars and a topic don't make a fair sample. Say "in these 50 repositories", not "in all public skills".
 - Only the skill file itself was read. A diagram in a reference file next to it isn't counted.
 - A numbered list isn't always a process.
-- It says nothing about whether a diagram makes an agent work better.
+- It says nothing about whether a diagram makes an agent work better. [A separate test](../benchmarks/process-following/results.md) does.
 
 ## Count again
 

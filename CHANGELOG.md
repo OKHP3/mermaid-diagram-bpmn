@@ -46,12 +46,22 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   request for a BPMN diagram in Mermaid's core, which somebody else has proposed (DEC-041).
 - **The site now says where to change a diagram's colors.** The Workbench, the guide and the About page link to Mermaid Theme
   Builder, which already links here. The Workbench has drawn its palettes since 0.4.1, but nothing on the site said so.
+- **A test for the day Mermaid has a BPMN diagram of its own.** With a stand-in for it on the page, `bpmn-beta` goes to
+  Mermaid's and `process-map` draws as before, whichever is registered first. The embedding guide says what to set where.
 - **A process set is not ready to publish while a decision is unchecked.** When the validation skill cannot compare a decision
   with the diagram, or its answers lead elsewhere there, it now names it and waits for `%% pns:` lines or for `--compared-by-hand`. Before, two swapped answers
   could pass with a note.
 - A generated procedure says "Process record status", not "Status", so that a draft does not look validated. The
   recoverability audit lists blank output consumers as blank, and explains entries that the reversal script wrote itself.
 - `benchmarks/skill-benefit` compares what an agent writes with and without each process skill.
+
+### Changed on the site
+
+- **Buttons now match Mermaid Theme Builder.** In the Workbench, intake and transcript sessions they have 6 px corners, and
+  the main action and the selected view are rust, as on every other page. They were teal there. On every page, outlined
+  buttons have a 1 px border and the text of a main action stays easy to read under the pointer.
+- **The light and dark button shows the theme in use**, a sun in light and a moon in dark, as in Theme Builder. Its name for
+  screen readers says which theme is on and what a click does.
 
 ---
 
