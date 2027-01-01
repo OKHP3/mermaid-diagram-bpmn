@@ -56,7 +56,7 @@ export function InstallTabs({ skillId }: InstallTabsProps) {
 
       {/* Code block */}
       <div className="relative">
-        <pre tabIndex={0} className="forge-code-panel p-4 text-xs leading-relaxed overflow-x-auto m-0">
+        <pre tabIndex={0} role="group" aria-label="Install commands" className="forge-code-panel p-4 text-xs leading-relaxed overflow-x-auto m-0">
           {code}
         </pre>
         <button

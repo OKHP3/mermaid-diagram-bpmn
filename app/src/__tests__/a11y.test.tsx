@@ -164,8 +164,8 @@ describe('WCAG 2.2 AA — Playground page', () => {
     const { container } = renderInLayout(<Playground />);
     const textarea = container.querySelector('textarea');
     expect(textarea, 'textarea should exist').not.toBeNull();
-    const label = textarea!.getAttribute('aria-label') ?? textarea!.getAttribute('aria-labelledby');
-    expect(label, 'textarea must have aria-label or aria-labelledby').toBeTruthy();
+    const label = textarea!.labels?.[0] ?? container.querySelector(`label[for="${textarea!.id}"]`);
+    expect(label?.textContent, 'the visible label must name the textarea').toBe('Editable process-map source');
   });
 
   it('diagram canvas announces keyboard pan, zoom, and reset controls', () => {
@@ -180,12 +180,10 @@ describe('WCAG 2.2 AA — Playground page', () => {
   });
 
   it('copy-status live region has role="status" and aria-live', () => {
-    // The parse error panel (role="alert", aria-live="polite") is conditionally rendered
-    // only when parseError is truthy — its aria attributes are verified in
-    // playground-error-panel.test.tsx.  Here we check the always-present copy-status
-    // region which communicates clipboard feedback to screen readers.
+    // Errors are announced by a region of their own, which playground-error-panel.test.tsx
+    // checks. This one gives feedback about the clipboard, and is always present.
     const { container } = renderInLayout(<Playground />);
-    const statusEl = container.querySelector('[role="status"]');
+    const statusEl = container.querySelector('[data-testid="copy-live-region"][role="status"]');
     expect(statusEl, 'copy-status role="status" element should exist in Playground').not.toBeNull();
     const live = statusEl!.getAttribute('aria-live');
     expect(live, 'aria-live should be polite or assertive').toMatch(/^(polite|assertive)$/);

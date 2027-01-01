@@ -214,7 +214,7 @@ export default function Home() {
         </div>
         <figure className="analyst-example">
           <figcaption><span className="workbench-eyebrow">A familiar place to begin</span><h2>Purchase approval</h2><p>One request. A clear decision. A visible next step.</p></figcaption>
-          <div className="analyst-diagram" tabIndex={0}>
+          <div className="analyst-diagram" tabIndex={0} role="group" aria-label="Purchase approval drawing">
             <Suspense fallback={null}><BpmnRenderer source={heroExample} /></Suspense>
           </div>
           <p className="analyst-example-note">Drawn from {heroExample.trim().split(/\s*\n\s*/).length} lines of text. <Link href="/playground?example=08-purchase-order-approval&view=split" className="text-primary underline underline-offset-2">See the text and change it</Link></p>
@@ -441,30 +441,30 @@ export default function Home() {
       {/* Market wedge */}
       <section className="border-t border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14">
-          <h2 className="text-xl font-bold text-foreground mb-2">Who it's for</h2>
+          <h2 id="who-its-for" className="text-xl font-bold text-foreground mb-2">Who it's for</h2>
           <p className="text-sm text-muted-foreground mb-6 max-w-2xl leading-relaxed">
             The target is not "people who want another BPMN modeler." The precise market is process diagrams
             that belong in Markdown, Git, documentation portals, architecture repositories, and AI workbenches.
           </p>
           <div className="rounded-lg border border-border overflow-hidden">
-            <div tabIndex={0} className="overflow-x-auto">
-              <table className="w-full text-xs">
+            <div tabIndex={0} role="group" aria-label="Scrolling table" className="overflow-x-auto">
+              <table aria-labelledby="who-its-for" className="w-full text-xs">
                 <thead>
                   <tr className="border-b border-border bg-muted/50">
-                    <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Segment</th>
-                    <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Pain</th>
-                    <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Why process-map fits</th>
+                    <th scope="col" className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Segment</th>
+                    <th scope="col" className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Pain</th>
+                    <th scope="col" className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Why process-map fits</th>
                   </tr>
                 </thead>
                 <tbody>
                   {MARKET_WEDGE.map((row, i) => (
                     <tr key={row.segment} className={`border-b border-border last:border-0 ${i % 2 === 0 ? "bg-card" : "bg-muted/10"}`}>
-                      <td className="px-4 py-3 align-top">
+                      <th scope="row" className="px-4 py-3 text-left align-top">
                         <div className="flex items-center gap-2">
                           <row.icon size={12} className="text-primary shrink-0" />
                           <span className="font-semibold text-foreground">{row.segment}</span>
                         </div>
-                      </td>
+                      </th>
                       <td className="px-4 py-3 text-muted-foreground align-top leading-relaxed">{row.pain}</td>
                       <td className="px-4 py-3 text-foreground align-top leading-relaxed">{row.fit}</td>
                     </tr>
@@ -505,7 +505,7 @@ export default function Home() {
               <span className="text-xs font-mono text-muted-foreground">approval.process-map</span>
             </div>
             <pre
-              tabIndex={0}
+              tabIndex={0} role="group" aria-label="Code: approval.process-map"
               className="p-4 text-xs font-mono text-foreground bg-card overflow-x-auto leading-relaxed whitespace-pre"
               data-testid="code-preview-home"
             >{`process-map

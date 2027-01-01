@@ -351,7 +351,7 @@ export function DependencyFlowDiagram() {
             </button>
           </div>
         </div>
-        <pre tabIndex={0} className="text-[9px] font-mono p-3 overflow-x-auto text-muted-foreground leading-relaxed max-h-40 bg-muted/10">
+        <pre tabIndex={0} role="group" aria-label="Diagram source" className="text-[9px] font-mono p-3 overflow-x-auto text-muted-foreground leading-relaxed max-h-40 bg-muted/10">
           {MERMAID_CODE}
         </pre>
       </div>

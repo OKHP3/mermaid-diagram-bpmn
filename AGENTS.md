@@ -136,8 +136,8 @@ scripts/                     root validation and packaging scripts package
 skills/                      15 core BP-SKILL packages plus supplemental ones
 context/                     nine source variable-layer templates
 evals/                       six evaluation suites; skill-outputs covers all 15 core skills
-benchmarks/                  prompts and method for language models that write process-map,
-                             and a comparison of answers with and without the process skills
+benchmarks/                  how well language models write process-map, how well they follow a process in four
+                             forms, and a comparison of answers with and without the process skills
 docs/                        repository-level documentation
 lib/bpmn-plugin/             the npm package, built from app/src/lib/
 fixtures/plugin-smoke/       clean-install consumer of the packed plugin
@@ -265,6 +265,7 @@ pnpm run check:standards-licensing:test
 pnpm run eval:test
 pnpm run score:outputs <file or folder>
 pnpm run benchmark:score <answers folder>
+pnpm run benchmark:following <answers folder>
 pnpm run technology:check
 pnpm run technology:test
 pnpm run vendor:update
@@ -319,8 +320,9 @@ errors, unresolved redirects, and network failures remain `UNVERIFIED` with
 exit code 2; definitive HTTP 404/410 responses remain `UNAVAILABLE` with exit
 code 1. A live probe is separate from these mocked regression tests.
 
-Each fixed route has its own HTML file in the build, so that direct links answer 200 and link previews work.
+Each fixed route and each skill page has its own HTML file in the build, so that direct links answer 200 and link previews work.
 A new fixed route in `App.tsx` needs an entry in `app/scripts/page-previews.mjs`; a test compares the two.
+The skill pages come from the skill registry.
 The check after each deployment opens every one of them.
 
 `check:public-downloads` opens every file the site, the install commands and npm offer
