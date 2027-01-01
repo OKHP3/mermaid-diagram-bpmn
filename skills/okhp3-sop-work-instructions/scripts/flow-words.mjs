@@ -17,8 +17,8 @@ export const UNKNOWN = 'not recorded. Stop and ask';
 const SEQUENCE = ['sequence', 'conditional', 'default'];
 /** The role that a record made from a diagram gives to a step without a pool or lane. */
 export const NOBODY = 'role-unassigned-lane';
-/** An id as code. A backtick in it would end the code early. */
-export const code = (id) => '`' + plain(id).replace(/`/g, "'") + '`';
+/** An id as code. A backtick in it would end the code early, and none may follow an exclamation mark: see text(). */
+export const code = (id) => '`' + plain(id).replace(/`/g, "'").replace(/!$/, '! ') + '`';
 export const roleWords = (view, id) => (!plain(id) || id === NOBODY ? 'not recorded' : text(view.roleName(id)));
 /** End events that report a problem instead of a result. */
 const PROBLEMS = ['error', 'escalation', 'cancel'];

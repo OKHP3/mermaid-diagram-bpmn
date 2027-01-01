@@ -27,6 +27,8 @@ The organisation needs to prevent unauthorised spending while enabling timely pr
 
 ## Who does what
 
+A decision or an exception is listed here only when it comes up at the step of another role.
+
 - **Requester:** step 1
 - **Finance Manager:** steps 2, 3, 6
 - **Director:** step 4; exception `exc-002`

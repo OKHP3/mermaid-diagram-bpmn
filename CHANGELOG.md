@@ -74,6 +74,15 @@ The npm package is unchanged. A new test sends random diagrams with every elemen
   recoverability audit lists blank output consumers as blank, and explains entries that the reversal script wrote itself.
 - `benchmarks/skill-benefit` compares what an agent writes with and without each process skill.
 
+### Releasing the package
+
+- **The plugin release as a record and a draft agent skill**, in [`docs/release-process`](docs/release-process/README.md). It is the
+  first real process to go through `generate-agent-skill.mjs`. The maintainer has not confirmed it yet.
+- **Commands in a generated agent skill or story page can be copied.** `okhp3-sop-work-instructions` 0.7.5 keeps a command between
+  backticks as code. Before, it wrote backslashes into it.
+- The release checklist named a check that doesn't open the new version when "Open the published package" fails. It now says
+  `check:public-downloads --only release`.
+
 ### Changed on the site
 
 - **Buttons now match Mermaid Theme Builder.** In the Workbench, intake and transcript sessions they have 6 px corners, and

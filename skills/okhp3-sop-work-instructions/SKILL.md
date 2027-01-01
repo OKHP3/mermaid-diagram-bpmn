@@ -6,7 +6,7 @@ compatibility: "Drafting and reviewing the SOP needs no special runtime. scripts
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.7.4"
+  version: "0.7.5"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "SOPs and role-specific work instructions derived from a validated process narrative."
@@ -256,6 +256,8 @@ Version 0.7.2 makes the scripts easier to read for people and for security scann
 Version 0.7.3 names the row with the status of the process record "Process record status", so that a draft SOP doesn't look validated. Classified patch per the versioning table.
 
 Version 0.7.4 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. The shared record check now holds back a question marked `resolved: true` without an `answer`. Classified patch per the versioning table.
+
+Version 0.7.5 keeps a command between backticks as code in the agent skill and the story page. Before, backslashes were written into it, so a copied command could fail. The list of roles in the agent skill says which decisions and exceptions it names. This came out of the first real process, the release of this project's npm package. Classified patch per the versioning table.
 
 ---
 

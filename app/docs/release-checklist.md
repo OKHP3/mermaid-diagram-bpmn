@@ -115,6 +115,9 @@ because it ships inside the package.
 
 ## Release steps
 
+The same steps by role, as a draft that an agent can follow with you: [`docs/release-process`](../../docs/release-process/README.md).
+Where the two differ, this checklist decides.
+
 1. Give the version in `CHANGELOG.md` its date. The version number itself is in `lib/bpmn-plugin/package.json`.
 2. Run the checklist above.
 3. Merge to `main`, once the checks of the pull request have passed and its review comments are answered. GitHub Actions
@@ -163,6 +166,6 @@ and the same run went through once the settings above were in place.
 | The same error again | Stop and write down the exact message. Don't use a token instead |
 | A timeout or a server error in the publish step | npm may have taken it. Wait five minutes and run `npm view @okhp3/mermaid-diagram-bpmn version`. Run the failed job again only if the new version isn't there |
 | The publish step is green, but its log says "There are no new packages that should be published" | npm already has the version in `lib/bpmn-plugin/package.json`. If that is an old number, nothing went out, and the maintainer decides what comes next |
-| "Open the published package" fails, and the publish step passed | npm has the version. Don't publish again. Run `pnpm run check:public-downloads --only npm` a few minutes later |
+| "Open the published package" fails, and the publish step passed | npm has the version. Don't publish again. Run `pnpm run check:public-downloads --only release` a few minutes later |
 | npm says that the version already exists | Don't publish again. Wait five minutes and run `npm view @okhp3/mermaid-diagram-bpmn version`. If it shows the new version, go on with step 6. If not, stop and write down the message |
 | Anything earlier fails, such as a test or the install | Network trouble: run it again. A fault in the code: the maintainer decides, because the tag is already public and a published number can't be used twice |

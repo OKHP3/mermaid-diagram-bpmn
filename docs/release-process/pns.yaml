@@ -1,0 +1,431 @@
+pns_version: "0.3.0"
+process_id: proc-plugin-release
+process_name: BPMN Plugin Release
+process_owner: role-maintainer
+version: "0.1"
+department: Project maintenance
+# Nobody has confirmed this record yet. It becomes "validated" when the maintainer has.
+status: documented-as-is
+created_date: "2027-01-01"
+last_modified_date: "2027-01-01"
+pir_ref: none
+apqc_pcf_mapping: none
+
+babok_core_concepts:
+  change: A tested version of the plugin on main becomes the version that people get from npm
+  need: A version number on npm can be used only once, so a release has to be right the first time
+  solution: A dry run first, one GitHub Release that starts the publication, and a check of the package that npm serves
+  stakeholders: The maintainer, whoever prepares the release, and the people who install the plugin
+  value: What people install is what was tested, and the pages never name a version that npm does not have
+  context: A public repository where npm trusts one GitHub Actions workflow to publish, so nobody holds an npm token
+
+process_box:
+  trigger: The maintainer wants the plugin changes on main to go out to npm as a new version
+  inputs:
+    - name: Plugin changes merged into main
+      source: Merged pull requests
+    - name: Unreleased entries in CHANGELOG.md
+      source: The authors of those pull requests
+  outputs:
+    - name: New version of @okhp3/mermaid-diagram-bpmn
+      consumer: People who install the plugin
+    - name: GitHub Release with the changelog text
+      consumer: People who follow the repository
+    - name: Pages that name the new version
+      consumer: Readers of the site and the guides
+  criteria: npm shows the new version, the package it serves was opened and drew an example, and the pages that name the version are merged
+  resources: GitHub repository, GitHub Actions, npm, and a computer with Node.js
+  responsibilities: The maintainer merges, publishes and deprecates. The release preparer does everything up to those points
+  risks: A published number cannot be used again. Something merged after the dry run goes out untested. A page can name a version that npm does not have
+
+activity_sequence:
+  activities:
+    - id: act-version
+      description: Give the new version its number and its date
+      actor_role_id: role-preparer
+      inputs:
+        - Unreleased entries in CHANGELOG.md
+        - Version number on npm
+      outputs:
+        - Draft pull request with the new version
+      systems:
+        - GitHub
+      preconditions: Main has plugin changes that are not on npm. `npm view @okhp3/mermaid-diagram-bpmn version` shows the number that is taken
+      postconditions: CHANGELOG.md has a dated entry for the version, lib/bpmn-plugin/package.json has the new number, and so do fixtures/plugin-smoke/package.json, lib/bpmn-plugin/README.md, docs/capability-ledger.md, docs/version-checklist.md and the claim "Mermaid 13 integration" in scripts/generate-manifest.mjs. The claim there that a version is on npm stays as it is until step 10. `pnpm run manifest:generate` has been run and `pnpm run check:content` passes
+
+    - id: act-checklist
+      description: Work through the release checklist
+      actor_role_id: role-preparer
+      inputs:
+        - Draft pull request with the new version
+        - app/docs/release-checklist.md
+      outputs:
+        - Result of every point on the checklist
+      systems:
+        - GitHub
+      postconditions: Every "Pre-release" point in app/docs/release-checklist.md has passed. "UNVERIFIED" and "NO-GO" are not a pass
+
+    - id: act-merge
+      description: Merge the pull request with the new version into main
+      actor_role_id: role-maintainer
+      inputs:
+        - Draft pull request with the new version
+        - Result of every point on the checklist
+      outputs:
+        - Main with the new version
+      systems:
+        - GitHub
+      preconditions: The checks of the pull request have passed and its review comments are answered
+      postconditions: The pull request is merged and GitHub Actions has deployed the site
+
+    - id: act-dry-run
+      description: Start a new run of the workflow "Publish to npm" on main by hand, with "Dry run" on
+      actor_role_id: role-preparer
+      inputs:
+        - Main with the new version
+      outputs:
+        - Log of the dry run
+        - Commit that the dry run tested
+      systems:
+        - GitHub Actions
+      preconditions: No entry about the package is left under "Unreleased" in CHANGELOG.md
+      postconditions: The run has finished, and the tested commit is written down
+
+    - id: act-form
+      description: Fill in the GitHub Release without publishing it
+      actor_role_id: role-preparer
+      inputs:
+        - Commit that the dry run tested
+        - Changelog entry of the version
+      outputs:
+        - Filled-in release form
+      systems:
+        - GitHub
+      postconditions: The maintainer has a release form with the tag `v0.X.Y` (the new number), the target main and the changelog entry as its text, or a short version that links to it. The tested commit and the log are beside it. A link that opens GitHub's new-release page with those fields filled in will do
+
+    - id: act-release
+      description: Publish the GitHub Release
+      actor_role_id: role-maintainer
+      inputs:
+        - Filled-in release form
+        - Log of the dry run
+        - Commit that the dry run tested
+      outputs:
+        - Published GitHub Release
+      systems:
+        - GitHub
+      preconditions: The tag and the version number are the same, and the date in CHANGELOG.md is the day of the release
+      postconditions: The release is public and its tag is on the tested commit, or the maintainer has said not today
+
+    - id: act-publish
+      description: Build, test and publish the package to npm
+      actor_role_id: role-workflow
+      inputs:
+        - Published GitHub Release
+      outputs:
+        - New version on npm
+        - Log of the publication
+      systems:
+        - GitHub Actions
+        - npm
+      postconditions: The job that publishes is green, and its log names the new version
+
+    - id: act-check
+      description: Check the package that npm serves
+      actor_role_id: role-preparer
+      inputs:
+        - New version on npm
+        - Log of the publication
+      outputs:
+        - Result of the check
+        - List of old versions that need a warning, with the text of the warning
+      systems:
+        - npm
+        - GitHub Actions
+      postconditions: "`npm view @okhp3/mermaid-diagram-bpmn version` prints the new number, a clean install in an empty folder draws an example, and the job \"Open the published package\" is green, or `pnpm run check:public-downloads --only release` passes by hand"
+
+    - id: act-deprecate
+      description: Put a warning on the old versions that people should leave
+      actor_role_id: role-maintainer
+      inputs:
+        - List of old versions that need a warning, with the text of the warning
+      outputs:
+        - Warning on the old versions
+      systems:
+        - npm
+      preconditions: The maintainer is signed in to npm with `npm login`. The preparer has written out `npm deprecate "@okhp3/mermaid-diagram-bpmn@<version>" "<what to do instead>"`, one command for each version
+      postconditions: "`npm view @okhp3/mermaid-diagram-bpmn@<version> deprecated` prints the warning for each of them, and the other versions are as they were"
+      next_activity: act-pages
+
+    - id: act-pages
+      description: Correct the pages that name the version on npm
+      actor_role_id: role-preparer
+      inputs:
+        - Result of the check
+      outputs:
+        - Draft pull request with the corrected pages
+      systems:
+        - GitHub
+      preconditions: npm shows the new version
+      postconditions: The repository was searched for the old number, not only for "on npm". Every line that means "the version on npm" has the new number, also the claim in scripts/generate-manifest.mjs, and `pnpm run manifest:generate` has been run
+
+    - id: act-merge-pages
+      description: Merge the pull request with the corrected pages
+      actor_role_id: role-maintainer
+      inputs:
+        - Draft pull request with the corrected pages
+      outputs:
+        - Site that names the new version
+      systems:
+        - GitHub
+      preconditions: The checks of the pull request have passed and its review comments are answered
+      postconditions: The pull request is merged and GitHub Actions has deployed the site
+
+roles_and_raci:
+  roles:
+    - role_id: role-maintainer
+      role_name: Maintainer
+    - role_id: role-preparer
+      role_name: Release Preparer
+    - role_id: role-workflow
+      role_name: Publish Workflow (GitHub Actions)
+
+  raci_matrix:
+    - activity_id: act-version
+      responsible: [role-preparer]
+      accountable: role-maintainer
+    - activity_id: act-checklist
+      responsible: [role-preparer]
+      accountable: role-maintainer
+    - activity_id: act-merge
+      responsible: [role-maintainer]
+      accountable: role-maintainer
+    - activity_id: act-dry-run
+      responsible: [role-preparer]
+      accountable: role-maintainer
+    - activity_id: act-form
+      responsible: [role-preparer]
+      accountable: role-maintainer
+    - activity_id: act-release
+      responsible: [role-maintainer]
+      accountable: role-maintainer
+      informed: [role-preparer]
+    - activity_id: act-publish
+      responsible: [role-workflow]
+      accountable: role-maintainer
+      informed: [role-preparer]
+    - activity_id: act-check
+      responsible: [role-preparer]
+      accountable: role-maintainer
+    - activity_id: act-deprecate
+      responsible: [role-maintainer]
+      accountable: role-maintainer
+      consulted: [role-preparer]
+    - activity_id: act-pages
+      responsible: [role-preparer]
+      accountable: role-maintainer
+    - activity_id: act-merge-pages
+      responsible: [role-maintainer]
+      accountable: role-maintainer
+
+business_rules:
+  - id: rule-number-once
+    description: A number that was published on npm can never be used again, not even for a correction
+    source: app/docs/release-checklist.md
+    applies_to: [act-version, act-release]
+
+  - id: rule-entries
+    description: Every change to the npm package that stands under "Unreleased" moves into the entry of this version, also one that a later merge adds. If one is missing there, go back to step 1. Changes to skills, scripts and the site are not in the package. They may stay under "Unreleased", and where they move too, the entry says so
+    source: The 0.4.1 release, where a merge had left package fixes under "Unreleased" (pull request 268)
+    applies_to: [act-version, act-dry-run]
+
+  - id: rule-date
+    description: The date of the version in CHANGELOG.md is the day it is published
+    source: How 0.4.1 was prepared. For the maintainer to confirm
+    applies_to: [act-version, act-release]
+
+  - id: rule-freeze
+    description: Merge nothing else into main from the dry run until the release is out. When something is merged anyway, start a new dry run
+    source: app/docs/release-checklist.md
+    applies_to: [act-dry-run, act-form, act-release]
+
+  - id: rule-no-early-version
+    description: No page says that the new version is on npm before npm has it. Only lib/bpmn-plugin/README.md may name it early, because it ships inside the package
+    source: app/docs/release-checklist.md
+    applies_to: [act-version, act-pages]
+
+  - id: rule-history-stays
+    description: Dated records and lines such as "since 0.4.0" keep the old number
+    source: app/docs/release-checklist.md
+    applies_to: [act-pages]
+
+decision_points:
+  - id: gw-dry-run
+    description: Did the dry run pass, and does its log name the new version?
+    activity_id: act-dry-run
+    criteria: The run is green, and its last step lists the package with the new number. A green run can still say "There are no new packages that should be published", which means that npm already has the number
+    outcomes:
+      - label: Passed, and the log names the new version
+        next_activity: act-form
+      - label: Green, but it says there are no new packages
+        next_activity: act-version
+
+  - id: gw-go
+    description: Publish this version now?
+    activity_id: act-release
+    criteria: Main is still at the commit that the dry run tested
+    outcomes:
+      - label: Publish
+        next_activity: act-publish
+      - label: Publish, but main has changed since the dry run
+        next_activity: act-dry-run
+      - label: Not today. Stop here, and begin again at step 1 on the day, because the date in CHANGELOG.md changes
+        next_activity: end
+
+  - id: gw-warning
+    description: Is there an old version that people should leave, and that npm shows no warning for?
+    activity_id: act-check
+    owner_role_id: role-maintainer
+    criteria: An old version needs a warning when it no longer works with a current Mermaid, as with 0.1.0 and 0.1.1, which got theirs on 2026-12-31
+    outcomes:
+      - label: An old version needs a warning
+        next_activity: act-deprecate
+      - label: No old version needs one
+        next_activity: act-pages
+
+exception_paths:
+  - id: exc-point-fails
+    description: A point on the checklist does not pass
+    trigger: A point on the checklist does not pass
+    handling: Do not hand the pull request over for merging. Correct the cause in it and check the point again. If it cannot be corrected, the maintainer decides
+    activity_id: act-checklist
+    owner_role_id: role-preparer
+
+  - id: exc-dry-run-fails
+    description: The dry run is red
+    trigger: The dry run is red
+    handling: Find out why before you do anything else. For network trouble, start a new one. For a fault in the code or the package, fix it in a pull request and begin again at step 1. Nothing has been published, so the number is still free
+    activity_id: act-dry-run
+    owner_role_id: role-preparer
+
+  - id: exc-refused
+    description: npm refuses the package
+    trigger: The publish step says "Not found", or shows an error about sign-in or permission
+    handling: npm took nothing, so the number is still free. Compare the Trusted Publisher settings on npmjs.com with the table in app/docs/release-checklist.md, then run the failed job again, once
+    activity_id: act-publish
+    owner_role_id: role-maintainer
+    escalation_path: If the same error comes back, stop and write down the exact message. Do not use a token instead
+
+  - id: exc-timeout
+    description: npm may have taken the package, and may not
+    trigger: The publish step ends in a timeout or a server error
+    handling: Wait five minutes and run `npm view @okhp3/mermaid-diagram-bpmn version`. If it prints the new version, step 7 counts as done although the run is red. Go on with step 8. If it does not, get the maintainer's yes and run the failed job again, because that publishes
+    activity_id: act-publish
+    owner_role_id: role-preparer
+
+  - id: exc-nothing-new
+    description: The run is green, but it published nothing
+    trigger: The publish step is green, but its log says "There are no new packages that should be published"
+    handling: npm already has the number in lib/bpmn-plugin/package.json. If an earlier attempt at this release put it there, go on with step 8. If it is an old number, nothing went out. Show the maintainer both numbers. The maintainer decides what comes next
+    activity_id: act-publish
+    owner_role_id: role-maintainer
+
+  - id: exc-exists
+    description: npm says that the version is already there
+    trigger: The publish step says that the version already exists
+    handling: Do not publish again. Wait five minutes and run `npm view @okhp3/mermaid-diagram-bpmn version`. If it prints the new version, step 7 counts as done although the run is red. Go on with step 8. If it does not, stop and write down the message
+    activity_id: act-publish
+    owner_role_id: role-preparer
+
+  - id: exc-before-publish
+    description: The run fails before it reaches the publish step
+    trigger: The install, the type check, a test or another step before the publish step fails
+    handling: For network trouble, run the failed job again. For a fault in the code, stop. The maintainer decides, because the tag is already public
+    activity_id: act-publish
+    owner_role_id: role-maintainer
+
+  - id: exc-open-fails
+    description: npm has the version, but the check of the published files fails
+    trigger: The job "Open the published package" fails, and the publish step passed
+    handling: Do not publish again. A few minutes later, run `pnpm run check:public-downloads --only release`. If it passes, go on with this step. If it does not, stop and show the maintainer what it says
+    activity_id: act-check
+    owner_role_id: role-preparer
+
+# No target has been set for a release, so none is made up here.
+kpis: []
+
+systems_and_integrations:
+  - system_name: GitHub
+    role: repository
+    integration_type: ui
+    activities_supported: [act-version, act-checklist, act-merge, act-form, act-release, act-pages, act-merge-pages]
+  - system_name: GitHub Actions
+    role: processor
+    integration_type: event
+    activities_supported: [act-dry-run, act-publish, act-check]
+  - system_name: npm
+    role: registry
+    integration_type: api
+    activities_supported: [act-publish, act-check, act-deprecate]
+
+controls_and_compliance:
+  - id: ctrl-yes
+    type: approval
+    description: Only the maintainer merges, publishes the release and deprecates a version
+    standard_ref: How the releases up to 0.4.1 were done. For the maintainer to confirm
+    activities_covered: [act-merge, act-release, act-deprecate, act-merge-pages]
+    waiver: none
+
+  - id: ctrl-dry
+    type: verification
+    description: Look that "Dry run" is on before you start the workflow by hand. With it off, the same workflow publishes to npm for real
+    standard_ref: .github/workflows/publish-npm.yml
+    activities_covered: [act-dry-run]
+    waiver: none
+
+  - id: ctrl-tested
+    type: verification
+    description: The commit that goes out is the commit that the last dry run tested
+    standard_ref: app/docs/release-checklist.md
+    activities_covered: [act-release]
+    waiver: none
+
+  - id: ctrl-no-token
+    type: security
+    description: Nobody publishes from their own computer or with an npm token. Only the workflow publishes
+    standard_ref: app/docs/release-checklist.md
+    activities_covered: [act-publish]
+    waiver: none
+
+open_questions:
+  - id: oq-freeze
+    question: Does a merge that leaves the package alone need a new dry run? The checklist says yes. For 0.4.1, a pull request with documents and site pages was merged after the dry run, and the release went out without a new one
+    must_resolve_before_publish: false
+    resolved: false
+  - id: oq-prepare
+    question: May an agent start the dry run without asking? With "Dry run" on it publishes nothing, and for 0.4.1 an agent started it under the maintainer's account
+    must_resolve_before_publish: false
+    resolved: false
+  - id: oq-number
+    question: Who picks the new number, and what makes it a small step (0.4.2) or a larger one (0.5.0)? No document says so
+    must_resolve_before_publish: false
+    resolved: false
+  - id: oq-stuck
+    question: The release is public, but npm doesn't get the version because of a fault in the code. What happens to the release, its tag and the number?
+    must_resolve_before_publish: false
+    resolved: false
+  - id: oq-bad-version
+    question: A published version turns out to have a bad fault. Does it get a warning on npm while the next one is prepared?
+    must_resolve_before_publish: false
+    resolved: false
+
+revision_history:
+  - version: "0.1"
+    date: "2027-01-01"
+    author_role: Release Preparer
+    summary: First record, written from the release checklist, the publish workflow and the 0.4.1 release
+
+validation:
+  pns_quality_score: 0
+  ready_for_publication: false
+  ready_for_bpmn_modeling: true
