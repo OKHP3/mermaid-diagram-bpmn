@@ -1,0 +1,455 @@
+pns_version: "0.1"
+process_id: proc-tool-repair
+process_name: "Tool repair"
+process_description: "A damaged tool is inspected, repaired and tested, or retired."
+process_owner: null
+version: "0.1.0"
+department: null
+status: draft-intake
+created_date: "2027-01-01"
+last_modified_date: "2027-01-01"
+pir_ref: null
+apqc_pcf_mapping: null
+narrative_provenance: diagram-derived
+source_diagram:
+  file: "/tmp/ev/fx/diagram.mmd"
+  parsed_date: "2027-01-01"
+  element_count: 14
+  flow_count: 15
+  pool_count: 1
+  lane_count: 4
+  parse_errors: []
+process_box:
+  trigger: "Damaged tool returned"
+  inputs: []
+  outputs:
+    - name: "Tool retired"
+      consumer: null
+      unrecoverable_from_diagram:
+        - consumer
+    - name: "Tool on the shelf"
+      consumer: null
+      unrecoverable_from_diagram:
+        - consumer
+  criteria: null
+  resources: null
+  responsibilities: null
+  risks: null
+  unrecoverable_from_diagram:
+    - inputs
+    - criteria
+    - resources
+    - responsibilities
+    - risks
+activity_sequence:
+  activities:
+    - id: t1
+      description: "Log the damage and mark the tool unavailable"
+      activity_type: task
+      task_type: user
+      part_of: null
+      note: null
+      actor_role_id: role-desk-volunteer
+      inputs: []
+      outputs: []
+      systems:
+        - "(diagram hint only, not a resolved system: task type \"user\")"
+      preconditions: null
+      postconditions: null
+      unrecoverable_from_diagram:
+        - inputs
+        - outputs
+        - preconditions
+        - postconditions
+      source_element_id: t1
+    - id: t2
+      description: "Inspect the tool and estimate the cost"
+      activity_type: task
+      task_type: user
+      part_of: null
+      note: null
+      actor_role_id: role-repair-volunteer
+      inputs: []
+      outputs: []
+      systems:
+        - "(diagram hint only, not a resolved system: task type \"user\")"
+      preconditions: null
+      postconditions: null
+      unrecoverable_from_diagram:
+        - inputs
+        - outputs
+        - preconditions
+        - postconditions
+      source_element_id: t2
+    - id: t3
+      description: "Decide on the repair"
+      activity_type: task
+      task_type: user
+      part_of: null
+      note: null
+      actor_role_id: role-workshop-coordinator
+      inputs: []
+      outputs: []
+      systems:
+        - "(diagram hint only, not a resolved system: task type \"user\")"
+      preconditions: null
+      postconditions: null
+      unrecoverable_from_diagram:
+        - inputs
+        - outputs
+        - preconditions
+        - postconditions
+      source_element_id: t3
+    - id: t4
+      description: "Repair the tool"
+      activity_type: task
+      task_type: manual
+      part_of: null
+      note: null
+      actor_role_id: role-repair-volunteer
+      inputs: []
+      outputs: []
+      systems:
+        - "(diagram hint only, not a resolved system: task type \"manual\")"
+      preconditions: null
+      postconditions: null
+      unrecoverable_from_diagram:
+        - inputs
+        - outputs
+        - preconditions
+        - postconditions
+      source_element_id: t4
+    - id: t5
+      description: "Test the tool"
+      activity_type: task
+      task_type: manual
+      part_of: null
+      note: null
+      actor_role_id: role-tester
+      inputs: []
+      outputs: []
+      systems:
+        - "(diagram hint only, not a resolved system: task type \"manual\")"
+      preconditions: null
+      postconditions: null
+      unrecoverable_from_diagram:
+        - inputs
+        - outputs
+        - preconditions
+        - postconditions
+      source_element_id: t5
+    - id: t7
+      description: "Remove the tool from the catalog"
+      activity_type: task
+      task_type: user
+      part_of: null
+      note: null
+      actor_role_id: role-desk-volunteer
+      inputs: []
+      outputs: []
+      systems:
+        - "(diagram hint only, not a resolved system: task type \"user\")"
+      preconditions: null
+      postconditions: null
+      unrecoverable_from_diagram:
+        - inputs
+        - outputs
+        - preconditions
+        - postconditions
+      source_element_id: t7
+    - id: t6
+      description: "Mark the tool available"
+      activity_type: task
+      task_type: user
+      part_of: null
+      note: null
+      actor_role_id: role-desk-volunteer
+      inputs: []
+      outputs: []
+      systems:
+        - "(diagram hint only, not a resolved system: task type \"user\")"
+      preconditions: null
+      postconditions: null
+      unrecoverable_from_diagram:
+        - inputs
+        - outputs
+        - preconditions
+        - postconditions
+      source_element_id: t6
+  events:
+    - id: s1
+      description: "Damaged tool returned"
+      behavior: starts
+      trigger: null
+      part_of: null
+      actor_role_id: role-desk-volunteer
+      source_element_id: s1
+    - id: e2
+      description: "Tool retired"
+      behavior: ends
+      trigger: null
+      part_of: null
+      actor_role_id: role-desk-volunteer
+      source_element_id: e2
+    - id: e1
+      description: "Tool on the shelf"
+      behavior: ends
+      trigger: null
+      part_of: null
+      actor_role_id: role-desk-volunteer
+      source_element_id: e1
+  flows:
+    - from: s1
+      to: t1
+      kind: sequence
+      label: null
+    - from: t1
+      to: t2
+      kind: sequence
+      label: null
+    - from: t2
+      to: g1
+      kind: sequence
+      label: null
+    - from: g1
+      to: j1
+      kind: conditional
+      label: "Yes"
+    - from: g1
+      to: t3
+      kind: conditional
+      label: "No"
+    - from: t3
+      to: g2
+      kind: sequence
+      label: null
+    - from: g2
+      to: j1
+      kind: conditional
+      label: "Yes"
+    - from: g2
+      to: t7
+      kind: conditional
+      label: "No"
+    - from: t7
+      to: e2
+      kind: sequence
+      label: null
+    - from: j1
+      to: t4
+      kind: sequence
+      label: null
+    - from: t4
+      to: t5
+      kind: sequence
+      label: null
+    - from: t5
+      to: g3
+      kind: sequence
+      label: null
+    - from: g3
+      to: j1
+      kind: conditional
+      label: "No"
+    - from: g3
+      to: t6
+      kind: conditional
+      label: "Yes"
+    - from: t6
+      to: e1
+      kind: sequence
+      label: null
+  structural_gateways:
+    - id: j1
+      gateway_type: exclusive
+      behavior: join
+      label: null
+  data_objects: []
+  annotations: []
+  groups: []
+roles_and_raci:
+  roles:
+    - role_id: role-desk-volunteer
+      role_name: "Desk volunteer"
+      participant: "Tool library"
+    - role_id: role-repair-volunteer
+      role_name: "Repair volunteer"
+      participant: "Tool library"
+    - role_id: role-workshop-coordinator
+      role_name: "Workshop coordinator"
+      participant: "Tool library"
+    - role_id: role-tester
+      role_name: Tester
+      participant: "Tool library"
+  raci_matrix:
+    - activity_id: t1
+      responsible:
+        - role-desk-volunteer
+      accountable: role-desk-volunteer
+      accountable_confidence: inferred_from_lane_placeholder
+      consulted: []
+      informed: []
+      unrecoverable_from_diagram:
+        - consulted
+        - informed
+        - "accountable (confirmed)"
+    - activity_id: t2
+      responsible:
+        - role-repair-volunteer
+      accountable: role-repair-volunteer
+      accountable_confidence: inferred_from_lane_placeholder
+      consulted: []
+      informed: []
+      unrecoverable_from_diagram:
+        - consulted
+        - informed
+        - "accountable (confirmed)"
+    - activity_id: t3
+      responsible:
+        - role-workshop-coordinator
+      accountable: role-workshop-coordinator
+      accountable_confidence: inferred_from_lane_placeholder
+      consulted: []
+      informed: []
+      unrecoverable_from_diagram:
+        - consulted
+        - informed
+        - "accountable (confirmed)"
+    - activity_id: t4
+      responsible:
+        - role-repair-volunteer
+      accountable: role-repair-volunteer
+      accountable_confidence: inferred_from_lane_placeholder
+      consulted: []
+      informed: []
+      unrecoverable_from_diagram:
+        - consulted
+        - informed
+        - "accountable (confirmed)"
+    - activity_id: t5
+      responsible:
+        - role-tester
+      accountable: role-tester
+      accountable_confidence: inferred_from_lane_placeholder
+      consulted: []
+      informed: []
+      unrecoverable_from_diagram:
+        - consulted
+        - informed
+        - "accountable (confirmed)"
+    - activity_id: t7
+      responsible:
+        - role-desk-volunteer
+      accountable: role-desk-volunteer
+      accountable_confidence: inferred_from_lane_placeholder
+      consulted: []
+      informed: []
+      unrecoverable_from_diagram:
+        - consulted
+        - informed
+        - "accountable (confirmed)"
+    - activity_id: t6
+      responsible:
+        - role-desk-volunteer
+      accountable: role-desk-volunteer
+      accountable_confidence: inferred_from_lane_placeholder
+      consulted: []
+      informed: []
+      unrecoverable_from_diagram:
+        - consulted
+        - informed
+        - "accountable (confirmed)"
+business_rules: []
+business_rules_unrecoverable_from_diagram: true
+decision_points:
+  - id: g1
+    description: "Parts $50 or less?"
+    activity_id: t2
+    criteria: null
+    outcomes:
+      - label: "Yes"
+        next_activity: null
+        next_step: j1
+      - label: "No"
+        next_activity: t3
+    gateway_type: exclusive
+    unrecoverable_from_diagram:
+      - criteria
+  - id: g2
+    description: "Approved?"
+    activity_id: t3
+    criteria: null
+    outcomes:
+      - label: "Yes"
+        next_activity: null
+        next_step: j1
+      - label: "No"
+        next_activity: t7
+    gateway_type: exclusive
+    unrecoverable_from_diagram:
+      - criteria
+  - id: g3
+    description: "Passed?"
+    activity_id: t5
+    criteria: null
+    outcomes:
+      - label: "No"
+        next_activity: null
+        next_step: j1
+      - label: "Yes"
+        next_activity: t6
+    gateway_type: exclusive
+    unrecoverable_from_diagram:
+      - criteria
+exception_paths: []
+kpis: []
+kpis_unrecoverable_from_diagram: true
+systems_and_integrations: []
+systems_and_integrations_unrecoverable_from_diagram: true
+controls_and_compliance: []
+controls_and_compliance_unrecoverable_from_diagram: true
+open_questions:
+  - id: oq-diagram-001
+    question: "What is the business rationale, policy source, and approval authority behind each business rule implied by this process? None is encoded in process-map source."
+    owner_role_id: null
+    target_resolution_date: null
+  - id: oq-diagram-002
+    question: "What are the true RACI accountable/consulted/informed assignments for each activity? The diagram only encodes lane-based task ownership (used here as a placeholder \"responsible\"/\"accountable\"), not full governance RACI."
+    owner_role_id: null
+    target_resolution_date: null
+  - id: oq-diagram-003
+    question: "What KPIs, formulas, data sources, and targets apply to this process? None is encoded in process-map source."
+    owner_role_id: null
+    target_resolution_date: null
+  - id: oq-diagram-004
+    question: "What controls, compliance standards, and systems/integrations govern this process? process-map encodes at most data stores and task-type hints (e.g. \"task:service\")."
+    owner_role_id: null
+    target_resolution_date: null
+  - id: oq-diagram-005
+    question: "What is the business criteria behind each decision point's branches? The diagram only encodes the outcome labels (\"Parts $50 or less?\", \"Approved?\", \"Passed?\"), not the underlying rule."
+    owner_role_id: null
+    target_resolution_date: null
+babok_core_concepts:
+  change: null
+  need: null
+  solution: null
+  stakeholders: null
+  value: null
+  context: null
+  unrecoverable_from_diagram:
+    - change
+    - need
+    - solution
+    - stakeholders
+    - value
+    - context
+revision_history:
+  - version: "0.1"
+    date: "2027-01-01"
+    author_role: "okhp3-bpmn-to-process-narrative (automated)"
+    summary: "Reconstructed from process-map source (/tmp/ev/fx/diagram.mmd) by parsing the diagram's own DSL text. Not human-authored; not elicited. Treat as a first-draft skeleton requiring SME review before narrative-authored status."
+validation:
+  pns_quality_score: null
+  ready_for_publication: false
+  ready_for_bpmn_modeling: false
+  note: "diagram-derived: not eligible for the standard okhp3-process-validation-scoring V8 gate (no pir.yaml exists). Route to okhp3-bpmn-recoverability-audit for a diagram-appropriate completeness assessment instead."

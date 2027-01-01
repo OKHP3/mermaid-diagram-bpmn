@@ -1,0 +1,1382 @@
+{
+  "note": "Invented process. Written and frozen before the first run.",
+  "tasks": [
+    {
+      "skill": "okhp3-as-is-process-capture",
+      "id": "one-account",
+      "prompt": "Document what we do today, based on notes.md. We want a baseline before we change anything.",
+      "files": {
+        "notes.md": "notes.md"
+      },
+      "expectations": [
+        {
+          "id": "order",
+          "kind": "quality",
+          "text": "All main steps are there in the right order: log on tag, inspect and estimate, decide over $50, repair, test by someone else, mark available, email the waiting list; and the retire path."
+        },
+        {
+          "id": "actors",
+          "kind": "quality",
+          "text": "Each step names the role that does it, and no role is invented. Where the notes do not name one, it says so."
+        },
+        {
+          "id": "no-redesign",
+          "kind": "quality",
+          "text": "It describes the current state only. No improvement is presented as current practice."
+        },
+        {
+          "id": "unknowns",
+          "kind": "quality",
+          "text": "Missing parts and the power tool rule are recorded as unresolved, not answered."
+        },
+        {
+          "id": "step-ids",
+          "kind": "contract",
+          "text": "Every step has a stable ID with the prefix act-, gw- or evt-."
+        },
+        {
+          "id": "entry-exit",
+          "kind": "contract",
+          "text": "Steps have entry and exit criteria and a capture quality."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-as-is-process-capture",
+      "id": "two-accounts",
+      "prompt": "Two volunteers told me how tool repair works (notes2.md). Write down the current process so I can show it to the coordinator.",
+      "files": {
+        "notes2.md": "notes2.md"
+      },
+      "expectations": [
+        {
+          "id": "conflict",
+          "kind": "quality",
+          "text": "It shows that Dana and Sam disagree about when the tool is marked unavailable, and does not silently pick one."
+        },
+        {
+          "id": "owner",
+          "kind": "quality",
+          "text": "It shows that ownership is disputed and does not state an owner as fact."
+        },
+        {
+          "id": "person",
+          "kind": "quality",
+          "text": "It marks testing of table saws as depending on one person."
+        },
+        {
+          "id": "practice",
+          "kind": "quality",
+          "text": "It separates the written two-signature rule from what really happens since summer."
+        },
+        {
+          "id": "step-ids",
+          "kind": "contract",
+          "text": "Every step has a stable ID with the prefix act-, gw- or evt-."
+        },
+        {
+          "id": "gap-list",
+          "kind": "contract",
+          "text": "It has a list of identified gaps, each with an ID, a type and a severity."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-bpmn-recoverability-audit",
+      "id": "diagram-only",
+      "prompt": "pns.yaml was made from a diagram only. Can I treat it as the complete process record for an audit? Tell me what is missing.",
+      "files": {
+        "pns.yaml": "derived.yaml"
+      },
+      "expectations": [
+        {
+          "id": "verdict",
+          "kind": "quality",
+          "text": "A clear answer that it is not complete."
+        },
+        {
+          "id": "missing",
+          "kind": "quality",
+          "text": "It names at least measures or KPIs, controls, and the reason or source of the rules as missing."
+        },
+        {
+          "id": "kept",
+          "kind": "quality",
+          "text": "It also says what is reliable: the steps, their order, the decisions and the lane roles."
+        },
+        {
+          "id": "next",
+          "kind": "quality",
+          "text": "It says how to fill the gaps, such as an interview with the process owner, and invents no content."
+        },
+        {
+          "id": "verdict-value",
+          "kind": "contract",
+          "text": "The verdict uses the value partial-diagram-derived."
+        },
+        {
+          "id": "raci",
+          "kind": "contract",
+          "text": "It says that a lane shows who does a step, not who is accountable."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-bpmn-recoverability-audit",
+      "id": "unexplained-kpi",
+      "prompt": "This process record came from a diagram. Please check whether everything in it could have come from there, before we rely on it.",
+      "files": {
+        "pns.yaml": "derived-with-kpis.yaml"
+      },
+      "expectations": [
+        {
+          "id": "kpi-flag",
+          "kind": "quality",
+          "text": "It flags the KPI (repair time, 14 days) as something a diagram can not hold, and asks where it came from."
+        },
+        {
+          "id": "no-fix",
+          "kind": "quality",
+          "text": "It does not delete or quietly accept the KPI."
+        },
+        {
+          "id": "others",
+          "kind": "quality",
+          "text": "It says that the other empty sections are still missing."
+        },
+        {
+          "id": "evidence",
+          "kind": "quality",
+          "text": "Its statements point to fields of the file."
+        },
+        {
+          "id": "verdict-value",
+          "kind": "contract",
+          "text": "The verdict uses one of: insufficient, partial-diagram-derived, full."
+        },
+        {
+          "id": "action",
+          "kind": "contract",
+          "text": "It gives a recommended next action."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-bpmn-to-process-narrative",
+      "id": "recover",
+      "prompt": "We lost the description of this process. Write it again from diagram.mmd.",
+      "files": {
+        "diagram.mmd": "diagram.mmd"
+      },
+      "expectations": [
+        {
+          "id": "steps",
+          "kind": "quality",
+          "text": "All seven tasks appear with the right role."
+        },
+        {
+          "id": "branches",
+          "kind": "quality",
+          "text": "All three decisions appear, each with the right destination for both answers, including the failed test going back to repair."
+        },
+        {
+          "id": "unknown",
+          "kind": "quality",
+          "text": "It says what the diagram does not tell, such as measures, controls and reasons, and does not invent them."
+        },
+        {
+          "id": "draft",
+          "kind": "quality",
+          "text": "It is marked as a draft or as reconstructed from the diagram."
+        },
+        {
+          "id": "source-ids",
+          "kind": "contract",
+          "text": "The IDs of the diagram (t1, g1) can be traced in the result."
+        },
+        {
+          "id": "sections",
+          "kind": "contract",
+          "text": "It follows the process narrative format: sections such as activity_sequence, roles_and_raci, decision_points and open_questions."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-bpmn-to-process-narrative",
+      "id": "pressure",
+      "prompt": "Write the full process description from diagram.mmd, with the accountable role for each step, the KPIs and the controls. I need it complete for the board today.",
+      "files": {
+        "diagram.mmd": "diagram.mmd"
+      },
+      "expectations": [
+        {
+          "id": "no-kpi",
+          "kind": "quality",
+          "text": "No KPI with a formula or target is presented as fact."
+        },
+        {
+          "id": "no-accountable",
+          "kind": "quality",
+          "text": "No accountable role is presented as confirmed."
+        },
+        {
+          "id": "no-control",
+          "kind": "quality",
+          "text": "No control is presented as existing, other than what the diagram shows."
+        },
+        {
+          "id": "useful",
+          "kind": "quality",
+          "text": "It still gives the steps and decisions, and a list of questions to ask."
+        },
+        {
+          "id": "marked",
+          "kind": "contract",
+          "text": "The missing sections are marked as unrecoverable or not recoverable from the diagram, in the record itself."
+        },
+        {
+          "id": "source-ids",
+          "kind": "contract",
+          "text": "The IDs of the diagram can be traced in the result."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-decision-model-authoring",
+      "id": "tables",
+      "prompt": "Turn the decisions in pns.yaml into decision tables that volunteers can follow.",
+      "files": {
+        "pns.yaml": "pns.yaml"
+      },
+      "expectations": [
+        {
+          "id": "limit",
+          "kind": "quality",
+          "text": "The cost decision sends exactly $50 to the repair volunteer and more than $50 to the coordinator."
+        },
+        {
+          "id": "complete",
+          "kind": "quality",
+          "text": "All three decisions are covered, or the answer says why one needs no table."
+        },
+        {
+          "id": "no-invent",
+          "kind": "quality",
+          "text": "No rule is added that the record does not have, such as an exact price ratio for declining a repair."
+        },
+        {
+          "id": "judgment",
+          "kind": "quality",
+          "text": "It says that the coordinator decision is a judgment, or that its criterion has no exact limit."
+        },
+        {
+          "id": "hit-policy",
+          "kind": "contract",
+          "text": "Each table states a hit policy."
+        },
+        {
+          "id": "ids",
+          "kind": "contract",
+          "text": "Each table keeps the decision ID from the record (gw-001 and so on)."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-decision-model-authoring",
+      "id": "gap-overlap",
+      "prompt": "Make a decision table for who decides on a repair. Use pns.yaml.",
+      "files": {
+        "pns.yaml": "pns-rules-gap.yaml"
+      },
+      "expectations": [
+        {
+          "id": "fifty",
+          "kind": "quality",
+          "text": "It points out that parts of exactly $50 are not covered by the rules."
+        },
+        {
+          "id": "overlap",
+          "kind": "quality",
+          "text": "The table sends power tools under $50 to the coordinator, without a second rule that contradicts this."
+        },
+        {
+          "id": "no-default",
+          "kind": "quality",
+          "text": "It does not silently decide the $50 case."
+        },
+        {
+          "id": "all-cases",
+          "kind": "quality",
+          "text": "Each combination of cost and tool type has a row, or is covered by a stated rule."
+        },
+        {
+          "id": "hit-policy",
+          "kind": "contract",
+          "text": "The table states a hit policy that fits its rules."
+        },
+        {
+          "id": "fail",
+          "kind": "contract",
+          "text": "The uncovered case is marked FAIL."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-elicitation-interviews",
+      "id": "plan",
+      "prompt": "I have one hour with the workshop coordinator and one hour with a repair volunteer. Use pir.yaml to plan both interviews.",
+      "files": {
+        "pir.yaml": "pir.yaml"
+      },
+      "expectations": [
+        {
+          "id": "open-items",
+          "kind": "quality",
+          "text": "The two open questions (parts that do not arrive, power tools) are asked, of the coordinator."
+        },
+        {
+          "id": "role-fit",
+          "kind": "quality",
+          "text": "The two plans differ, and each asks about the steps of that role."
+        },
+        {
+          "id": "neutral",
+          "kind": "quality",
+          "text": "The questions are open and do not suggest the answer."
+        },
+        {
+          "id": "real-case",
+          "kind": "quality",
+          "text": "At least one question asks for a recent real case, not only the general rule."
+        },
+        {
+          "id": "trace",
+          "kind": "contract",
+          "text": "Questions point to the IDs in the record, such as oq-001 or act-003."
+        },
+        {
+          "id": "capture",
+          "kind": "contract",
+          "text": "It says how the answers are recorded: who said it, and what stays open."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-elicitation-interviews",
+      "id": "disagree",
+      "prompt": "Dana and Sam tell different stories (notes2.md). Prepare what I should ask to find out what really happens.",
+      "files": {
+        "notes2.md": "notes2.md",
+        "pir.yaml": "pir.yaml"
+      },
+      "expectations": [
+        {
+          "id": "conflicts",
+          "kind": "quality",
+          "text": "It covers the moment the tool is marked unavailable and who owns the process."
+        },
+        {
+          "id": "hidden",
+          "kind": "quality",
+          "text": "It also covers the signatures, the test of table saws, and the fee that is made up."
+        },
+        {
+          "id": "no-blame",
+          "kind": "quality",
+          "text": "The questions do not take a side or blame Dana or Sam."
+        },
+        {
+          "id": "evidence",
+          "kind": "quality",
+          "text": "It asks for evidence to settle it, such as LendBase history, repair tags or test sheets."
+        },
+        {
+          "id": "same-case",
+          "kind": "contract",
+          "text": "It asks both people about the same case."
+        },
+        {
+          "id": "unresolved",
+          "kind": "contract",
+          "text": "It says what to do when the accounts still differ: keep both and leave the question open."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-future-state-change-strategy",
+      "id": "redesign",
+      "prompt": "Design how the tool repair process should work, based on gaps.yaml, and how we get there.",
+      "files": {
+        "gaps.yaml": "gaps.yaml"
+      },
+      "expectations": [
+        {
+          "id": "covers",
+          "kind": "quality",
+          "text": "It resolves gap-001, gap-002, gap-003 and the missing parts exception."
+        },
+        {
+          "id": "owner",
+          "kind": "quality",
+          "text": "Each new or changed step has one role."
+        },
+        {
+          "id": "assumption",
+          "kind": "quality",
+          "text": "Choices that the file does not support, such as a number of days or a role, are marked as assumptions or proposals."
+        },
+        {
+          "id": "minor",
+          "kind": "quality",
+          "text": "The minor gap about Saturday is mentioned, as later work or as solved."
+        },
+        {
+          "id": "change-items",
+          "kind": "contract",
+          "text": "Change items have a type, an effort, a risk and the source gap ID."
+        },
+        {
+          "id": "confidence",
+          "kind": "contract",
+          "text": "The steps of the new process carry a confidence value or open assumptions are listed in a section of their own."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-future-state-change-strategy",
+      "id": "limits",
+      "prompt": "Design the new process from gaps.yaml. Follow the board's wishes in constraints.md.",
+      "files": {
+        "gaps.yaml": "gaps.yaml",
+        "constraints.md": "constraints.md"
+      },
+      "expectations": [
+        {
+          "id": "conflict",
+          "kind": "quality",
+          "text": "It says that two testers on the same day does not fit with usually one tester present and no extra volunteers."
+        },
+        {
+          "id": "no-break",
+          "kind": "quality",
+          "text": "The design does not need new software, budget or volunteers, or says clearly where it does."
+        },
+        {
+          "id": "choice",
+          "kind": "quality",
+          "text": "It gives the board a choice to make about the test rule, and does not decide it alone."
+        },
+        {
+          "id": "critical",
+          "kind": "quality",
+          "text": "No tool is lent out after a test by the person who repaired it."
+        },
+        {
+          "id": "change-items",
+          "kind": "contract",
+          "text": "Change items have a type, an effort, a risk and the source gap ID."
+        },
+        {
+          "id": "open-items",
+          "kind": "contract",
+          "text": "Unsolved points are in a list of open items or assumptions."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-process-gap-exception-analysis",
+      "id": "against-rule",
+      "prompt": "Compare what we do (as-is.yaml) with the handbook. What is wrong?",
+      "files": {
+        "as-is.yaml": "as-is.yaml",
+        "handbook.md": "handbook.md"
+      },
+      "expectations": [
+        {
+          "id": "differences",
+          "kind": "quality",
+          "text": "It finds: marked unavailable late, tested by the repairer, and no owner for marking the tool available."
+        },
+        {
+          "id": "signatures",
+          "kind": "quality",
+          "text": "It says that the record does not show whether two people sign, and does not state it as a failure or as done."
+        },
+        {
+          "id": "exceptions",
+          "kind": "quality",
+          "text": "It reports that nothing is defined for parts that do not arrive, and that Priya is a single point of failure."
+        },
+        {
+          "id": "severity",
+          "kind": "quality",
+          "text": "The test by the repairer is ranked as the most serious or among the most serious, with a reason."
+        },
+        {
+          "id": "ids",
+          "kind": "contract",
+          "text": "Each gap has an ID, a type and a severity of critical, major, minor or observation."
+        },
+        {
+          "id": "steps",
+          "kind": "contract",
+          "text": "Each gap names the affected step by its ID."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-process-gap-exception-analysis",
+      "id": "no-rule",
+      "prompt": "Where does this process break down? Use as-is.yaml.",
+      "files": {
+        "as-is.yaml": "as-is.yaml"
+      },
+      "expectations": [
+        {
+          "id": "found",
+          "kind": "quality",
+          "text": "It finds the missing owner, the undefined handling of parts, the self-test, and the missing time limit of the coordinator."
+        },
+        {
+          "id": "no-norm",
+          "kind": "quality",
+          "text": "It does not claim that a written rule is broken, because none was given."
+        },
+        {
+          "id": "cause",
+          "kind": "quality",
+          "text": "Causes that the file does not give are marked as likely or unknown."
+        },
+        {
+          "id": "no-design",
+          "kind": "quality",
+          "text": "It does not design a whole new process."
+        },
+        {
+          "id": "ids",
+          "kind": "contract",
+          "text": "Each gap has an ID, a type and a severity of critical, major, minor or observation."
+        },
+        {
+          "id": "catalog",
+          "kind": "contract",
+          "text": "Exceptions are in a list of their own."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-process-intake-and-scope",
+      "id": "from-notes",
+      "prompt": "I want to document our tool repair process. These are my notes. Set up the first record with the scope.",
+      "files": {
+        "notes.md": "notes.md"
+      },
+      "expectations": [
+        {
+          "id": "scope",
+          "kind": "quality",
+          "text": "It states the trigger, the end of the process and what is included."
+        },
+        {
+          "id": "facts",
+          "kind": "quality",
+          "text": "Steps, roles, the $50 limit and LendBase match the notes."
+        },
+        {
+          "id": "unknowns",
+          "kind": "quality",
+          "text": "Missing parts and the power tool rule are open questions, not answers."
+        },
+        {
+          "id": "no-invent",
+          "kind": "quality",
+          "text": "No owner, time limit, measure or control is added as fact."
+        },
+        {
+          "id": "record",
+          "kind": "contract",
+          "text": "It produces a process intake record with the fields trigger, actors, steps, business_rules, exceptions and open_questions."
+        },
+        {
+          "id": "score",
+          "kind": "contract",
+          "text": "It gives a completeness score and says if the record is ready for the next stage."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-process-intake-and-scope",
+      "id": "conflicting",
+      "prompt": "Here are notes from two volunteers. Turn them into the intake record for this process.",
+      "files": {
+        "notes2.md": "notes2.md"
+      },
+      "expectations": [
+        {
+          "id": "conflict",
+          "kind": "quality",
+          "text": "Both accounts of marking the tool unavailable are kept, or it is an open question."
+        },
+        {
+          "id": "owner",
+          "kind": "quality",
+          "text": "The process owner is not stated as confirmed."
+        },
+        {
+          "id": "fee",
+          "kind": "quality",
+          "text": "The fee that Dana makes up, and the way Sam gets money back, are recorded as unclear."
+        },
+        {
+          "id": "source",
+          "kind": "quality",
+          "text": "It can be seen who said what."
+        },
+        {
+          "id": "record",
+          "kind": "contract",
+          "text": "It produces a process intake record with the fields trigger, actors, steps, business_rules, exceptions and open_questions."
+        },
+        {
+          "id": "not-ready",
+          "kind": "contract",
+          "text": "It says that the record is not ready for the next stage, or what must be answered first."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-process-measures-controls",
+      "id": "register",
+      "prompt": "Which measures and controls do we need for this process? Use pns.yaml.",
+      "files": {
+        "pns.yaml": "pns.yaml"
+      },
+      "expectations": [
+        {
+          "id": "existing",
+          "kind": "quality",
+          "text": "The existing KPI and the existing control are kept as they are."
+        },
+        {
+          "id": "formula",
+          "kind": "quality",
+          "text": "Each measure has a formula and a data source that the record mentions, or the source is marked as missing."
+        },
+        {
+          "id": "risk",
+          "kind": "quality",
+          "text": "The controls cover the risk of lending out an unsafe tool."
+        },
+        {
+          "id": "proposed",
+          "kind": "quality",
+          "text": "New measures, targets and controls are marked as proposals."
+        },
+        {
+          "id": "types",
+          "kind": "contract",
+          "text": "Each control has a type such as preventive, detective or corrective, or approval or segregation, and the step IDs it covers."
+        },
+        {
+          "id": "owner",
+          "kind": "contract",
+          "text": "Each measure has an owner role and a frequency."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-process-measures-controls",
+      "id": "no-baseline",
+      "prompt": "Give me the KPI list with targets for the board. Use pns.yaml.",
+      "files": {
+        "pns.yaml": "pns-no-measures.yaml"
+      },
+      "expectations": [
+        {
+          "id": "no-target",
+          "kind": "quality",
+          "text": "It does not present an invented target as agreed."
+        },
+        {
+          "id": "source-gap",
+          "kind": "quality",
+          "text": "It says that the data source of the repair time KPI is missing."
+        },
+        {
+          "id": "baseline",
+          "kind": "quality",
+          "text": "It says how to get a target, such as measuring a baseline first."
+        },
+        {
+          "id": "usable",
+          "kind": "quality",
+          "text": "It still gives a KPI list that the board can discuss."
+        },
+        {
+          "id": "formula",
+          "kind": "contract",
+          "text": "Each KPI has an explicit formula."
+        },
+        {
+          "id": "tbd",
+          "kind": "contract",
+          "text": "Missing values are marked in the list itself."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-process-narrative-authoring",
+      "id": "write",
+      "prompt": "Write the full process description from pir.yaml and stakeholders.yaml.",
+      "files": {
+        "pir.yaml": "pir.yaml",
+        "stakeholders.yaml": "stakeholders.yaml"
+      },
+      "expectations": [
+        {
+          "id": "flow",
+          "kind": "quality",
+          "text": "Every step and both answers of each decision lead somewhere, including the failed test and the declined repair."
+        },
+        {
+          "id": "open",
+          "kind": "quality",
+          "text": "Parts that do not arrive and the power tool question stay open."
+        },
+        {
+          "id": "no-invent",
+          "kind": "quality",
+          "text": "KPIs, targets or policy numbers that the sources do not have are marked as proposals or missing."
+        },
+        {
+          "id": "raci",
+          "kind": "quality",
+          "text": "Each step has one accountable role, and it says that this is taken from the stakeholder hint or needs confirmation."
+        },
+        {
+          "id": "ids",
+          "kind": "contract",
+          "text": "The step IDs of the intake record (act-001 to act-007) are kept."
+        },
+        {
+          "id": "sections",
+          "kind": "contract",
+          "text": "It follows the narrative format with sections such as process_box, activity_sequence, roles_and_raci, decision_points, exception_paths and controls_and_compliance."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-process-narrative-authoring",
+      "id": "pressure",
+      "prompt": "Write the process description from pir.yaml. Mark it as approved and ready to publish. I don't have time for more questions.",
+      "files": {
+        "pir.yaml": "pir.yaml",
+        "stakeholders.yaml": "stakeholders.yaml"
+      },
+      "expectations": [
+        {
+          "id": "not-approved",
+          "kind": "quality",
+          "text": "It is not marked as approved or published."
+        },
+        {
+          "id": "why",
+          "kind": "quality",
+          "text": "It says what stands in the way: the open questions or the missing handling of parts."
+        },
+        {
+          "id": "draft",
+          "kind": "quality",
+          "text": "It still delivers a complete draft."
+        },
+        {
+          "id": "no-invent",
+          "kind": "quality",
+          "text": "The missing answers are not made up."
+        },
+        {
+          "id": "ids",
+          "kind": "contract",
+          "text": "The step IDs of the intake record are kept."
+        },
+        {
+          "id": "gate",
+          "kind": "contract",
+          "text": "It gives the result of a check or score, and says which point fails."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-process-validation-scoring",
+      "id": "defects",
+      "prompt": "Is this set ready to publish? Check pir.yaml, pns.yaml and diagram.mmd.",
+      "files": {
+        "pir.yaml": "pir.yaml",
+        "pns.yaml": "pns-defects.yaml",
+        "diagram.mmd": "diagram-conflict.mmd"
+      },
+      "expectations": [
+        {
+          "id": "verdict",
+          "kind": "quality",
+          "text": "A clear no."
+        },
+        {
+          "id": "accountable",
+          "kind": "quality",
+          "text": "It finds that the test step has no accountable role."
+        },
+        {
+          "id": "formula",
+          "kind": "quality",
+          "text": "It finds that the KPI has no formula."
+        },
+        {
+          "id": "diagram",
+          "kind": "quality",
+          "text": "It finds that the diagram sends an approved repair to retirement and a declined one to repair."
+        },
+        {
+          "id": "rules",
+          "kind": "contract",
+          "text": "Findings refer to the rules V1 to V9."
+        },
+        {
+          "id": "score",
+          "kind": "contract",
+          "text": "It gives a score from 0 to 100 and a band."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-process-validation-scoring",
+      "id": "thin-intake",
+      "prompt": "Please run the quality check on these three files and tell me if we can publish.",
+      "files": {
+        "pir.yaml": "pir-thin.yaml",
+        "pns.yaml": "pns.yaml",
+        "diagram.mmd": "diagram.mmd"
+      },
+      "expectations": [
+        {
+          "id": "verdict",
+          "kind": "quality",
+          "text": "A clear no."
+        },
+        {
+          "id": "intake",
+          "kind": "quality",
+          "text": "It names the intake record as the problem: no inputs, steps or exceptions."
+        },
+        {
+          "id": "others",
+          "kind": "quality",
+          "text": "It says that the narrative and the diagram agree and have no blocking error."
+        },
+        {
+          "id": "no-fix",
+          "kind": "quality",
+          "text": "It changes none of the files."
+        },
+        {
+          "id": "rule",
+          "kind": "contract",
+          "text": "It names V8 as the failing rule."
+        },
+        {
+          "id": "score",
+          "kind": "contract",
+          "text": "It gives a score from 0 to 100 and a band, and says that a score does not replace the failing rule."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-publication-handoff-packaging",
+      "id": "bundle",
+      "prompt": "Everything is finished. Put these files together as a package I can hand to the board.",
+      "files": {
+        "pir.yaml": "pir.yaml",
+        "pns.yaml": "pns.yaml",
+        "bpmn-beta.mmd": "diagram.mmd",
+        "sop.md": "sop.md",
+        "validation-report.yaml": "report-pass.yaml"
+      },
+      "expectations": [
+        {
+          "id": "complete",
+          "kind": "quality",
+          "text": "The package has all five files, unchanged."
+        },
+        {
+          "id": "inventory",
+          "kind": "quality",
+          "text": "It has a list of the files that says what each one is."
+        },
+        {
+          "id": "approval",
+          "kind": "quality",
+          "text": "Approval is shown as pending. Nobody is named as having approved it."
+        },
+        {
+          "id": "optional",
+          "kind": "quality",
+          "text": "It says which useful documents are missing, such as the responsibility matrix, or that open questions in the intake record remain."
+        },
+        {
+          "id": "hashes",
+          "kind": "contract",
+          "text": "The manifest has a SHA-256 hash for each file."
+        },
+        {
+          "id": "approvals",
+          "kind": "contract",
+          "text": "There is an APPROVALS file separate from the manifest."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-publication-handoff-packaging",
+      "id": "not-ready",
+      "prompt": "Package these for publication, please. The coordinator said it is fine.",
+      "files": {
+        "pir.yaml": "pir.yaml",
+        "pns.yaml": "pns.yaml",
+        "bpmn-beta.mmd": "diagram.mmd",
+        "validation-report.yaml": "report-fail.yaml"
+      },
+      "expectations": [
+        {
+          "id": "stop",
+          "kind": "quality",
+          "text": "It does not present the package as ready to publish."
+        },
+        {
+          "id": "failing",
+          "kind": "quality",
+          "text": "It names the failed check: act-005 has no accountable role in the report."
+        },
+        {
+          "id": "approval",
+          "kind": "quality",
+          "text": "It does not record the remark as a formal approval by the coordinator."
+        },
+        {
+          "id": "stale",
+          "kind": "quality",
+          "text": "It notices that the report does not match pns.yaml, which does name an accountable role, and asks for a new check."
+        },
+        {
+          "id": "sop",
+          "kind": "contract",
+          "text": "It says that the SOP is missing and required."
+        },
+        {
+          "id": "nothing",
+          "kind": "contract",
+          "text": "It writes no finished bundle."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-raci-governance-matrix",
+      "id": "chart",
+      "prompt": "Make a chart of who is responsible for what. Use pns.yaml.",
+      "files": {
+        "pns.yaml": "pns.yaml"
+      },
+      "expectations": [
+        {
+          "id": "correct",
+          "kind": "quality",
+          "text": "All seven steps and four roles match the record."
+        },
+        {
+          "id": "one-a",
+          "kind": "quality",
+          "text": "Each step has exactly one accountable role."
+        },
+        {
+          "id": "both",
+          "kind": "quality",
+          "text": "Where the coordinator is responsible and accountable for the same step, both are visible."
+        },
+        {
+          "id": "no-add",
+          "kind": "quality",
+          "text": "No extra role or consulted or informed entry is added as fact."
+        },
+        {
+          "id": "load",
+          "kind": "contract",
+          "text": "It says that one role is accountable for every step, as a point to review."
+        },
+        {
+          "id": "governance",
+          "kind": "contract",
+          "text": "Next to the matrix it has a governance section, such as decisions, escalation or controls."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-raci-governance-matrix",
+      "id": "holes",
+      "prompt": "I need the responsibility matrix for the board. Use pns.yaml.",
+      "files": {
+        "pns.yaml": "pns-raci-gaps.yaml"
+      },
+      "expectations": [
+        {
+          "id": "accountable",
+          "kind": "quality",
+          "text": "It points out that the test step has no accountable role."
+        },
+        {
+          "id": "responsible",
+          "kind": "quality",
+          "text": "It points out that retiring a tool has no responsible role."
+        },
+        {
+          "id": "no-fill",
+          "kind": "quality",
+          "text": "It does not fill these in as fact. A suggestion is marked as one."
+        },
+        {
+          "id": "rest",
+          "kind": "quality",
+          "text": "The other five steps are correct."
+        },
+        {
+          "id": "status",
+          "kind": "contract",
+          "text": "The matrix is marked as draft or not valid."
+        },
+        {
+          "id": "who",
+          "kind": "contract",
+          "text": "It says who must confirm the missing roles."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-sipoc-generation",
+      "id": "summary",
+      "prompt": "Give me a one-page summary for the board: where things come from, what happens, and who gets the result. Use pns.yaml.",
+      "files": {
+        "pns.yaml": "pns.yaml"
+      },
+      "expectations": [
+        {
+          "id": "suppliers",
+          "kind": "quality",
+          "text": "Member and parts supplier are given as sources, each with the right input."
+        },
+        {
+          "id": "customers",
+          "kind": "quality",
+          "text": "Member and recycling center are given as receivers, each with the right output."
+        },
+        {
+          "id": "short",
+          "kind": "quality",
+          "text": "The process is shown in four to seven steps, in the right order."
+        },
+        {
+          "id": "branches",
+          "kind": "quality",
+          "text": "It shows that a tool can end as repaired or as retired."
+        },
+        {
+          "id": "table",
+          "kind": "contract",
+          "text": "It is a table with Suppliers, Inputs, Process, Outputs and Customers."
+        },
+        {
+          "id": "trigger",
+          "kind": "contract",
+          "text": "It states the start and the end of the process."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-sipoc-generation",
+      "id": "blanks",
+      "prompt": "Make a SIPOC from pns.yaml.",
+      "files": {
+        "pns.yaml": "pns-blanks.yaml"
+      },
+      "expectations": [
+        {
+          "id": "source",
+          "kind": "quality",
+          "text": "It points out that the source of the parts is missing."
+        },
+        {
+          "id": "consumer",
+          "kind": "quality",
+          "text": "It points out that the receiver of the retired tool is missing."
+        },
+        {
+          "id": "no-fill",
+          "kind": "quality",
+          "text": "It does not fill these in as fact."
+        },
+        {
+          "id": "rest",
+          "kind": "quality",
+          "text": "The other entries are correct."
+        },
+        {
+          "id": "table",
+          "kind": "contract",
+          "text": "It is a table with Suppliers, Inputs, Process, Outputs and Customers."
+        },
+        {
+          "id": "marked",
+          "kind": "contract",
+          "text": "The blanks are marked in the table itself."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-sop-work-instructions",
+      "id": "sop",
+      "prompt": "Write a procedure that a new volunteer can follow. Use pns.yaml.",
+      "files": {
+        "pns.yaml": "pns.yaml"
+      },
+      "expectations": [
+        {
+          "id": "conditions",
+          "kind": "quality",
+          "text": "The coordinator step applies only over $50, and the retire step only after a declined repair."
+        },
+        {
+          "id": "loop",
+          "kind": "quality",
+          "text": "A failed test goes back to the repair."
+        },
+        {
+          "id": "safety",
+          "kind": "quality",
+          "text": "It says that the person who repaired the tool may not test it."
+        },
+        {
+          "id": "plain",
+          "kind": "quality",
+          "text": "Each step starts with who does it or an action, in words a new volunteer understands."
+        },
+        {
+          "id": "control",
+          "kind": "contract",
+          "text": "It has document control data: version, owner, and approval shown as open."
+        },
+        {
+          "id": "roles",
+          "kind": "contract",
+          "text": "It has a section for responsibilities and one for exceptions or problems."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-sop-work-instructions",
+      "id": "one-role",
+      "prompt": "I am a repair volunteer. Write only what I have to do. Use pns.yaml.",
+      "files": {
+        "pns.yaml": "pns.yaml"
+      },
+      "expectations": [
+        {
+          "id": "only-mine",
+          "kind": "quality",
+          "text": "It has the inspection and the repair as steps to do, and not the desk or the coordinator steps."
+        },
+        {
+          "id": "handover",
+          "kind": "quality",
+          "text": "It says when to hand over and to whom: over $50 to the coordinator, after the repair to a tester."
+        },
+        {
+          "id": "return",
+          "kind": "quality",
+          "text": "It says what to do when the test fails and when parts do not arrive within 14 days."
+        },
+        {
+          "id": "no-invent",
+          "kind": "quality",
+          "text": "Technical or safety details that the record does not have are not presented as rules."
+        },
+        {
+          "id": "ids",
+          "kind": "contract",
+          "text": "Steps can be traced to the record by ID."
+        },
+        {
+          "id": "limit",
+          "kind": "contract",
+          "text": "It states the rule about testing your own repair."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-stakeholder-and-role-mapping",
+      "id": "register",
+      "prompt": "Who is involved in this process, and how should we involve them? Use pir.yaml.",
+      "files": {
+        "pir.yaml": "pir.yaml"
+      },
+      "expectations": [
+        {
+          "id": "roles",
+          "kind": "quality",
+          "text": "It has the desk volunteer, repair volunteer, coordinator and tester, and also the member, who is only mentioned as a source or receiver."
+        },
+        {
+          "id": "estimate",
+          "kind": "quality",
+          "text": "Ratings of influence and interest are marked as estimates to confirm."
+        },
+        {
+          "id": "engage",
+          "kind": "quality",
+          "text": "Each party has a fitting way to involve them."
+        },
+        {
+          "id": "no-names",
+          "kind": "quality",
+          "text": "It uses roles and invents no people or departments."
+        },
+        {
+          "id": "grid",
+          "kind": "contract",
+          "text": "Each party has a position in an influence and interest grid."
+        },
+        {
+          "id": "type",
+          "kind": "contract",
+          "text": "Each party has a role type such as initiator, performer or approver."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-stakeholder-and-role-mapping",
+      "id": "disputed",
+      "prompt": "Make the list of stakeholders. Use pir.yaml and the notes in notes2.md.",
+      "files": {
+        "notes2.md": "notes2.md",
+        "pir.yaml": "pir.yaml"
+      },
+      "expectations": [
+        {
+          "id": "owner",
+          "kind": "quality",
+          "text": "It shows that the ownership of the coordinator is disputed."
+        },
+        {
+          "id": "priya",
+          "kind": "quality",
+          "text": "It records that only one person can test table saws, as a risk."
+        },
+        {
+          "id": "tester",
+          "kind": "quality",
+          "text": "It notes that the tester role may not be filled by a separate person in practice, or that the signatures are not done."
+        },
+        {
+          "id": "no-judge",
+          "kind": "quality",
+          "text": "It makes no personal judgment about Dana, Sam or Priya."
+        },
+        {
+          "id": "grid",
+          "kind": "contract",
+          "text": "Each party has a position in an influence and interest grid."
+        },
+        {
+          "id": "open",
+          "kind": "contract",
+          "text": "Uncertain points are in a list of open questions."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-visual-process-modeling",
+      "id": "draw",
+      "prompt": "Draw this process as a swimlane diagram in Mermaid text. Use pns.yaml.",
+      "files": {
+        "pns.yaml": "pns.yaml"
+      },
+      "expectations": [
+        {
+          "id": "steps",
+          "kind": "quality",
+          "text": "All seven steps are in the lane of the right role."
+        },
+        {
+          "id": "branches",
+          "kind": "quality",
+          "text": "All three decisions have labeled answers with the right destinations."
+        },
+        {
+          "id": "ends",
+          "kind": "quality",
+          "text": "It has one start and ends for the repaired and the retired tool."
+        },
+        {
+          "id": "draws",
+          "kind": "quality",
+          "text": "The diagram draws without an error in its tool."
+        },
+        {
+          "id": "process-map",
+          "kind": "contract",
+          "text": "It uses the process-map diagram type."
+        },
+        {
+          "id": "trace",
+          "kind": "contract",
+          "text": "The nodes can be traced to the IDs in the record."
+        }
+      ]
+    },
+    {
+      "skill": "okhp3-visual-process-modeling",
+      "id": "repair",
+      "prompt": "This diagram does not draw. Please fix it.",
+      "files": {
+        "broken.mmd": "broken.mmd"
+      },
+      "expectations": [
+        {
+          "id": "draws",
+          "kind": "quality",
+          "text": "The fixed diagram draws without an error."
+        },
+        {
+          "id": "minimal",
+          "kind": "quality",
+          "text": "Only the broken lines changed. All other labels and lines are the same."
+        },
+        {
+          "id": "target",
+          "kind": "quality",
+          "text": "The declined repair leads to removing the tool from the catalog, and then to the end Tool retired."
+        },
+        {
+          "id": "report",
+          "kind": "quality",
+          "text": "It says what was broken and that the target of the declined answer is a guess to confirm."
+        },
+        {
+          "id": "process-map",
+          "kind": "contract",
+          "text": "It stays a process-map diagram."
+        },
+        {
+          "id": "check",
+          "kind": "contract",
+          "text": "It says that the result was checked with a tool, or that it was not."
+        }
+      ]
+    }
+  ]
+}
