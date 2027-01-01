@@ -156,7 +156,7 @@ Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spelli
 
 Version 0.4.0 keeps the PNS control type in `pns_type` and leaves the COSO `type` as `not recorded` until somebody chooses it. Before, words that are not COSO types were written there. A missing owner or evidence is `not recorded` too. Classified minor per the versioning table.
 
-Version 0.4.1 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. The scripts are unchanged. Classified patch per the versioning table.
+Version 0.4.1 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. `--out-dir` makes the folder when it is missing. Classified patch per the versioning table.
 
 ---
 

@@ -11,7 +11,7 @@
 - `process_box` has nonblank text for `trigger`, `criteria`, `resources`, `responsibilities` and `risks`
 - `process_box.inputs` and `process_box.outputs` are nonempty lists. Each entry is a nonblank name or a record with a nonblank `name`.
 - `babok_core_concepts` has at least 4 fields populated with ≥20 characters each. A placeholder such as "Not recorded" counts as blank
-- No entry in `open_questions` has `must_resolve_before_publish: true` without `resolved: true`. The suite reports this as an error. `validate-pns.mjs` alone reports it as a warning, so the record can still be drawn and compared.
+- No entry in `open_questions` has `must_resolve_before_publish: true` without `resolved: true` and an `answer`. The suite reports this as an error. `validate-pns.mjs` alone reports it as a warning, so the record can still be drawn and compared.
 
 **Remediation:** Add missing fields or populate sparse `babok_core_concepts` entries. Get an answer to each blocking question from its owner, write it into the section it changes, then set `resolved: true` and record it in `answer` with the role that gave it.
 

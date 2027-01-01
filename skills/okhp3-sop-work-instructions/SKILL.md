@@ -253,7 +253,7 @@ Version 0.7.1 names the same draft document ID in the work instructions as in th
 
 Version 0.7.2 makes the scripts easier to read for people and for security scanners. Helpers are called directly instead of being passed around or returned, the script that writes a skill imports its file functions at the top, and the tests run a command line in a thread instead of starting a program. What the scripts write is unchanged. Classified patch per the versioning table.
 
-Version 0.7.3 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. The scripts are unchanged. Classified patch per the versioning table.
+Version 0.7.3 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. The shared record check now holds back a question marked `resolved: true` without an `answer`. Classified patch per the versioning table.
 
 ---
 

@@ -15,6 +15,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   marketplace. See [the install guide](docs/agent-skills-install.md#install-all-of-them-in-one-step).
 - **The skills say where to run their scripts from:** your process folder, with the skill's full path before `scripts/`. Some
   said the skill folder, where the example file names don't exist.
+- **A question can't be closed without its answer.** In a process record, `resolved: true` with no `answer` now blocks
+  publication. Before, it gave a warning and the record could be marked as validated.
 
 ### Changed in this repository
 

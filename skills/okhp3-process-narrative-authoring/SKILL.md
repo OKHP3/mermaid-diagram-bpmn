@@ -244,7 +244,7 @@ Version 0.5.1 corrects the example PNS, in which the Requester was both Responsi
 
 Version 0.6.0 makes the rules, the validator and the example agree. `waiver: none` no longer counts as a waiver, so V7 lists the activities that no control covers. The rule table names every V6 check, the RACI step says not to guess who is accountable, and in the example the Director decides on requests over the limit and a rejected request no longer leads to an order. Text that only says a fact is missing no longer counts as a BABOK concept or earns points, and a question marked resolved without an answer gets a warning. Classified minor per the versioning table.
 
-Version 0.6.1 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. The scripts are unchanged. Classified patch per the versioning table.
+Version 0.6.1 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. A question marked `resolved: true` needs an `answer`; without one it still blocks publication. Classified patch per the versioning table.
 
 ---
 

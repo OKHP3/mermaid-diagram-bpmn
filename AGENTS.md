@@ -328,9 +328,9 @@ The check after each deployment opens every one of them.
 script, or the build check in CI fails. Use `--only site,github` until a new version is on npm.
 
 `skill:plugin` packs 18 of the skills as one plugin folder in `dist/bp-skill`, for the Claude and Copilot directories.
-It is build output, so never commit it to main. `.claude-plugin/marketplace.json` is the other way in: it lets Claude Code and Copilot CLI
-install the same skills straight from `skills/` on `main`. Don't edit it by hand. After adding a skill, run `node scripts/build-skill-plugin.mjs --marketplace`;
-`skill:plugin:check` fails until then. Its name, `bpmn-for-mermaid`, is part of every install, so don't change it. The package's name, version, README and left-out skills are in `scripts/skill-plugin/`.
+It is build output, so never commit it to main. `.claude-plugin/marketplace.json` and `skills/.claude-plugin/plugin.json` are the other way in: they let Claude Code and
+Copilot CLI install the same skills straight from `skills/` on `main`. Don't edit them by hand. After adding a skill, run `node scripts/build-skill-plugin.mjs --marketplace`;
+`skill:plugin:check` fails until then. The marketplace name, `bpmn-for-mermaid`, is part of every install, so don't change it. The package's name, version, README and left-out skills are in `scripts/skill-plugin/`.
 Submitting it is the owner's step. See `docs/skill-catalog-listings.md`.
 
 `check:standards-licensing` looks for signs that text from a paid standard was copied: long quotations,
@@ -412,7 +412,7 @@ Generated or derived files that must not be hand-edited:
 - `app/src/data/skill-deps-auto.ts`
 - `skills/okhp3-visual-process-modeling/scripts/bpmn-exchange.mjs`
 - `app/public/pns-template.yaml`
-- `.claude-plugin/marketplace.json`
+- `.claude-plugin/marketplace.json` and `skills/.claude-plugin/plugin.json`
 - `app/public/bp-skill-readme.md`
 - `app/public/skill-dependency-flow.md`
 - `app/dist/`

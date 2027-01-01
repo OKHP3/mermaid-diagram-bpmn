@@ -25,20 +25,25 @@ test('the package passes, and every file is the same as its source', () => {
 
 test('every skill is in the package or left out by name', () => {
   const { leftOut } = JSON.parse(readFileSync(join(ROOT, 'scripts/skill-plugin/plugin.json'), 'utf8'));
-  const all = readdirSync(join(ROOT, 'skills'), { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name).sort();
+  const all = readdirSync(join(ROOT, 'skills'), { withFileTypes: true }).filter((e) => e.isDirectory() && !e.name.startsWith('.')).map((e) => e.name).sort();
   assert.deepEqual([...checkPlugin(built).skills, ...Object.keys(leftOut)].sort(), all);
   const readme = built.get('README.md').toString();
   for (const name of checkPlugin(built).skills) assert.ok(readme.includes(`- \`${name}\`: `), name);
 });
 
-test('the marketplace file is current, lists the same skills as the package, and has no version to forget', () => {
-  const text = readFileSync(join(ROOT, '.claude-plugin/marketplace.json'), 'utf8');
-  assert.equal(text, buildMarketplace());
-  const [plugin] = JSON.parse(text).plugins;
-  assert.deepEqual(plugin.skills.map((path) => path.slice(2)).sort(), checkPlugin(built).skills.sort());
-  for (const path of plugin.skills) assert.ok(existsSync(join(ROOT, plugin.source, path, 'SKILL.md')), path);
-  assert.equal(plugin.name, JSON.parse(built.get('plugin.json')).name);
-  assert.equal(plugin.version, undefined);
+test('the marketplace files are current, list the same skills as the package, and have no version to forget', () => {
+  const files = buildMarketplace();
+  for (const [path, text] of files) assert.equal(readFileSync(join(ROOT, path), 'utf8'), text, path);
+  const [entry] = JSON.parse(files.get('.claude-plugin/marketplace.json')).plugins;
+  const manifest = JSON.parse(files.get('skills/.claude-plugin/plugin.json'));
+  // Copilot CLI loads no skills from a list in the entry, so the list has to be in the manifest.
+  assert.equal(entry.skills, undefined);
+  assert.equal(entry.source, './skills');
+  assert.deepEqual(manifest.skills.map((path) => path.slice(2)).sort(), checkPlugin(built).skills.sort());
+  for (const path of manifest.skills) assert.ok(existsSync(join(ROOT, entry.source, path, 'SKILL.md')), path);
+  assert.equal(entry.name, manifest.name);
+  assert.equal(entry.version ?? manifest.version, undefined);
+  assert.ok(![...built.keys()].some((path) => path.startsWith('skills/.')));
 });
 
 test('what a directory would refuse is an error', () => {

@@ -188,7 +188,7 @@ Version 0.6.1 reads the diagram with two corrections. A second `process-map LR` 
 
 Version 0.6.2 makes `compare-answers.mjs` easier to read for people and for security scanners. Helpers are called directly instead of being passed around or returned. What it reports is unchanged. Classified patch per the versioning table.
 
-Version 0.6.3 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. The scripts are unchanged. Classified patch per the versioning table.
+Version 0.6.3 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. A question marked `resolved: true` needs an `answer`; without one it still blocks publication. Before, `--mark-validated` only warned. Classified patch per the versioning table.
 
 ---
 

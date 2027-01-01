@@ -76,7 +76,7 @@ test('a high score cannot override a V1 process box failure or retain a stale ve
   }
 });
 
-test('an unresolved blocking question fails the publication gate until it is resolved', () => {
+test('an unresolved blocking question fails the publication gate until it is resolved with an answer', () => {
   const run = (extra) => {
     const record = { ...pns, process_box: box, open_questions: [{ id: 'q-1', question: 'Who lends on Sundays?', ...extra }] };
     return { record, ...runValidationSuite({ pir, pns: record, bpmn }) };
@@ -93,5 +93,8 @@ test('an unresolved blocking question fails the publication gate until it is res
   assert.equal(saved.status, 'modeled');
   assert.equal(saved.validation.ready_for_publication, false);
   assert.equal(run({}).report.ready_for_publication, true);
-  assert.equal(run({ must_resolve_before_publish: true, resolved: true }).report.ready_for_publication, true);
+  const closed = run({ must_resolve_before_publish: true, resolved: true });
+  assert.equal(closed.report.ready_for_publication, false);
+  assert.match(closed.errors.join(), /resolved without an answer/);
+  assert.equal(run({ must_resolve_before_publish: true, resolved: true, answer: 'The library assistant' }).report.ready_for_publication, true);
 });

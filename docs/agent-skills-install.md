@@ -39,13 +39,13 @@ Then start a new session and ask for what you need, such as "Help me document ho
 - **Remove:** `claude plugin marketplace remove bpmn-for-mermaid`, or `copilot plugin uninstall bp-skill`.
 - **Without a GitHub SSH key:** if the install stops at an SSH error, set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` and try again.
 
-Installing, listing and updating were tested with Claude Code 2.1.358 and Copilot CLI 1.0.129 on January 1, 2027, from the shell and against a local copy of this repository. Neither test was signed in, so no skill was used in a conversation.
+Checked on January 1, 2027 from the shell, against a local copy of this repository: Claude Code 2.1.358 and Copilot CLI 1.0.129 both install the plugin and list its 18 skills. To see them yourself, run `claude plugin details bp-skill` or `copilot skill list`. Neither tool was signed in, so no skill was used in a conversation.
 
 ---
 
 ## Install a skill
 
-Copy the whole folder, not only `SKILL.md`. Every BP-SKILL package has supporting files that its instructions point to, and several run scripts from their own folder. The scripts need Node.js.
+Copy the whole folder, not only `SKILL.md`. Every BP-SKILL package has supporting files that its instructions point to, and several include scripts. The scripts need Node.js.
 
 ```bash
 # From the root of your project

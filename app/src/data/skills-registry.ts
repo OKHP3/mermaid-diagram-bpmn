@@ -83,7 +83,7 @@ export const BP_SKILL_VERSION = "0.4.0";
 
 // Each value matches metadata.version in that skill's SKILL.md (checked by a test).
 const SKILL_VERSIONS: Record<string, string> = {
-  "okhp3-process-intake-and-scope": "0.5.2",
+  "okhp3-process-intake-and-scope": "0.5.3",
   "okhp3-stakeholder-and-role-mapping": "0.5.2",
   "okhp3-elicitation-interviews": "0.8.1",
   "okhp3-as-is-process-capture": "0.3.2",
@@ -97,7 +97,7 @@ const SKILL_VERSIONS: Record<string, string> = {
   "okhp3-sop-work-instructions": "0.7.3",
   "okhp3-raci-governance-matrix": "0.4.2",
   "okhp3-sipoc-generation": "0.5.1",
-  "okhp3-publication-handoff-packaging": "0.3.1",
+  "okhp3-publication-handoff-packaging": "0.3.2",
 };
 
 function previewFrontmatter(id: string, displayName: string, status: string, layer: string, produces: string, consumes: string, dependsOn: string[]): string {
