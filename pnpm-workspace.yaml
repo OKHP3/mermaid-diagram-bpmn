@@ -17,7 +17,7 @@ catalog:
   '@vitejs/plugin-react': 6.4.0
   clsx: 2.1.1
   fflate: 0.8.4
-  lucide-react: 1.97.0
+  lucide-react: 1.98.0
   react: 19.3.1
   react-dom: 19.3.1
   tailwind-merge: 3.7.3
