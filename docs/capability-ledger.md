@@ -64,6 +64,18 @@ This entry describes the source. It is not a new maturity review, and the table 
 | Published package | 0.4.1 for Mermaid 13. 0.1.1 fails there | npm; [compatibility record](mermaid-compatibility.md) |
 | Coverage | See the [coverage table](../app/docs/conformance.md) | Not a conformance claim |
 
+## Random diagram run: 2027-01-01
+
+The run below, repeated with the same seeds at `2319cec`, which has the same layout engine as the published 0.4.1.
+
+| Generator | Diagrams | Refused | With a defect | With a flaw |
+|---|---:|---:|---:|---:|
+| Mixed elements | 40,000 | 0 | 0 | 1,859 (4.6%) |
+| Conversations between pools | 40,000 | 0 | 0 | 1,403 (3.5%) |
+
+Conversations have 269 more diagrams with a flaw than the day before. The only layout change in between is the one that
+stops an endless search when a message and its answer share a step (PR 236). None of the 80,000 has a defect.
+
 ## Random diagram run: 2026-12-31
 
 A one-off run of the current layout engine at `ff02eeb` (source 0.4.0). It used the generators and checks of
