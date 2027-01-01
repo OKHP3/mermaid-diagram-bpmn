@@ -13,6 +13,12 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 - **Version 1.0 will be a stable plugin of its own**, with a frozen syntax and a stable npm release. The plan no longer includes a pull
   request for a BPMN diagram in Mermaid's core, which somebody else has proposed (DEC-041).
+- **A process set is not ready to publish while a decision is unchecked.** When the validation skill cannot compare a decision
+  with the diagram, or its answers lead elsewhere there, it now names it and waits for `%% pns:` lines or for `--compared-by-hand`. Before, two swapped answers
+  could pass with a note.
+- A generated procedure says "Process record status", not "Status", so that a draft does not look validated. The
+  recoverability audit lists blank output consumers as blank, and explains entries that the reversal script wrote itself.
+- `benchmarks/skill-benefit` compares what an agent writes with and without each process skill.
 
 ---
 

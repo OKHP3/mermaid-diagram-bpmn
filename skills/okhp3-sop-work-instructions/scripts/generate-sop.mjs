@@ -138,7 +138,7 @@ export function generateSop(input) {
     [
       ['Document ID', sopDocumentId(pns)],
       ['Version', '0.1 (draft)'],
-      ['Status', status],
+      ['Process record status', status],
       ['Process Owner', processOwner ? view.roleName(processOwner) : 'Not recorded'],
       ['Department', department],
       ['Process ID', processId],

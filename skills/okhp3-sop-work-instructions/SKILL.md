@@ -6,7 +6,7 @@ compatibility: "Drafting and reviewing the SOP needs no special runtime. scripts
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.7.2"
+  version: "0.7.3"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "SOPs and role-specific work instructions derived from a validated process narrative."
@@ -250,6 +250,8 @@ Version 0.7.0 writes the draft document ID and version that `references/sop-stru
 Version 0.7.1 names the same draft document ID in the work instructions as in the SOP. Classified patch per the versioning table.
 
 Version 0.7.2 makes the scripts easier to read for people and for security scanners. Helpers are called directly instead of being passed around or returned, the script that writes a skill imports its file functions at the top, and the tests run a command line in a thread instead of starting a program. What the scripts write is unchanged. Classified patch per the versioning table.
+
+Version 0.7.3 names the row with the status of the process record "Process record status", so that a draft SOP doesn't look validated. Classified patch per the versioning table.
 
 ---
 

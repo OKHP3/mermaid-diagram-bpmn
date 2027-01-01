@@ -152,4 +152,4 @@ Composite = (PIR_score × 0.20) + (PNS_score × 0.60) + (BPMN_score × 0.20)
 | C | 50–74 | `ready_for_publication: false` |
 | D | 0–49 | `ready_for_publication: false` |
 
-Errors in V1, V2, V3, V5, V6, V8 or V9 block publication at every score. Review `blocking_errors` alongside the band. For example, a missing diagram fails V9 even when the PIR and PNS earn enough points for band B.
+Errors in V1, V2, V3, V5, V6, V8 or V9 block publication at every score. Review `blocking_errors` alongside the band. For example, a missing diagram fails V9 even when the PIR and PNS earn enough points for band B. A decision in `decisions_to_compare` also holds back publication, until the suite can compare it or a person confirms it with `--compared-by-hand`.

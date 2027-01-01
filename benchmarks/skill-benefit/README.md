@@ -53,14 +53,19 @@ A difference of one point for a single skill can be chance.
 
 ## Problems found in the scripts
 
-Running the scripts on the same files again showed the same behavior. Nothing was changed.
+Running the scripts on the same files again showed the same behavior. All three are corrected since the test, so the
+results above are for the versions in `results.json`.
 
-1. `run-validation-suite.mjs` says "Ready for publication: true", band A, for a diagram that sends approved repairs to
-   retirement and declined ones to repair. The step names differ from the record, so it does not compare the decisions. It
-   says so in a note only. The agent found the mistake by reading.
-2. `audit-diagram-fidelity.mjs` reports `open_questions` and `revision_history` as empty when they have entries, and output
-   consumers as filled when they are all blank.
-3. `generate-sop.mjs` copies "Status: validated" from the record into a procedure that is "0.1 (draft)" and not approved.
+1. `run-validation-suite.mjs` said "Ready for publication: true" for a set whose decisions it could not compare with the
+   diagram, because the step names differ. It said so in a note only. With that wording, a diagram that sends approved
+   repairs to retirement gets no error. The agent found the swap by reading. Now the set is not ready until the decisions
+   are compared, by the suite or by a person who confirms it. A review of this fix found two more ways past the check, and
+   both are closed: an answer that leads elsewhere with only a warning, and decisions that are not written as a list.
+2. `audit-diagram-fidelity.mjs` showed blank output consumers as filled, because it reported names and consumers together.
+   It also showed `open_questions` and `revision_history` as empty when they held only entries of the reversal script.
+   That is intended, and the report now says so.
+3. `generate-sop.mjs` showed "Status: validated" in a procedure that is "0.1 (draft)" and not approved. It is the status of
+   the process record, and the row now has that name.
 
 ## How it was done
 

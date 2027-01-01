@@ -6,7 +6,7 @@ compatibility: "Reading the report and its recoverability table needs no special
 metadata:
   bp_skill_version: 0.3.0
   status: "recommended-extension"
-  version: "0.3.2"
+  version: "0.3.3"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Review of an existing process-map diagram for what a reader can and cannot recover from it."
@@ -141,6 +141,8 @@ Version 0.3.0: the command line prints YAML, and sections that hold only empty v
 Version 0.3.1: `standards_refs` no longer names a BPMN conformance class. Classified patch per the versioning table.
 
 Version 0.3.2 describes the V8 rule as the validation suite applies it now, and drops a note about two schema descriptions that have since become one. The script is unchanged. Classified patch per the versioning table.
+
+Version 0.3.3 reports output names and consumers in separate rows, and explains entries that the reversal script wrote about its own work. Classified patch per the versioning table.
 
 ---
 
