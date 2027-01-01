@@ -17,7 +17,30 @@ On January 1, 2027 a script also read what Chromium passes to a screen reader. S
 The earlier [first-visit evaluation](first-visit-outcome-evaluation-2026-08-24.md)
 also used automated browser tasks and must not be counted as participants.
 
-## Five-person formative study
+The study has two parts. Part A, added January 1, 2027, is a 20-minute first visit.
+Part B is the original set of three longer analyst tasks. Each part can run alone.
+Neither part has had a participant yet.
+
+## Part A: first visit
+
+The three first-time user measures in
+[PRD-06](../app/docs/PRD-06-product-convergence-and-distribution-experience.md),
+section 6.9, need their own tasks. Part B doesn't measure them. The
+[first visit session kit](first-visit-session-kit.md) holds the script, the task
+wording, what counts, and how to report it.
+
+| Task | Passes when, without help | Goal with five people |
+| --- | --- | --- |
+| A1. Find your starting point | The person picks the path that fits what they said they need | 5 of 5 (at least 90%) |
+| A2. Keep a diagram | A diagram is drawn and saved or copied within five minutes | 4 of 5 (at least 80%) |
+| A3. Start with an agent | The person names the first step and has the starter pack within three minutes | 4 of 5 (at least 80%) |
+
+The recruiting, consent and privacy rules below apply to both parts. In Part A, nobody
+may have seen the site before. When one person does both parts, run Part A first, allow
+55 minutes, and record in Part B that they had already used the site. Report the two
+parts separately.
+
+## Part B: five-person formative study
 
 Recruit five people who own or analyze processes and have not built this
 application. Include a mix of diagram experience and ordinary work devices.
@@ -198,7 +221,7 @@ existing project review/operations home, not the public source repository.
 Publish only a reviewed anonymous synthesis with permission. The source repo
 holds this reusable protocol, measurement runner and regression tests.
 
-Phase 3 is complete only when the five-person task outcomes, actual assistive
+Phase 3 is complete only when the five-person task outcomes of Part B, actual assistive
 technology observations, before/after measurements, prioritized decisions,
 retests, and normal source/CI/deployment verification are recorded. Engineering
 preflight can be committed independently while the human sessions remain open.

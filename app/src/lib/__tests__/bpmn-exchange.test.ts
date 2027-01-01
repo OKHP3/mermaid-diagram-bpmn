@@ -319,6 +319,61 @@ describe('a file for another BPMN tool', () => {
     expect(report.notes.map(({ code, ids }) => [code, ids])).toEqual([['second-title', ['accTitle']], ['process-data', ['d']]]);
   });
 
+  it('keeps the group of a step when an input beside it moves out, and reports a group that has nothing left', () => {
+    const inside = (body: string) => `process-map\nsubprocess s "S" {\ngroup g "Files" {\ndata:input d "Form"\n${body}}\ntask b "B"\n}\n`;
+    const text = inside('task a "A"\n');
+    const { db } = parseSource(back(text).text);
+    expect(db.getGroups().map(({ label }) => label)).toEqual(['Files']);
+    expect(db.getNodes().filter(({ groupId }) => groupId !== undefined).map(({ id }) => id)).toEqual(['a']);
+    const alone = exportBpmn(inside(''));
+    expect(alone.report.notes.map(({ code, ids }) => [code, ids])).toEqual([['process-data', ['d']], ['group-left-out', ['g']]]);
+    expect(alone.xml).not.toContain('bpmnElement="g"');
+  });
+
+  it('goes by the names of its own file where a frame is drawn over another step, and by the drawing elsewhere', () => {
+    const box = (id: string, x: number, w = 100) => `<d:BPMNShape bpmnElement="${id}"><b:Bounds x="${x}" y="0" width="${w}" height="80"/></d:BPMNShape>`;
+    const file = wrap(`<process id="P"><task id="a" name="A"><categoryValueRef>v</categoryValueRef></task><task id="c" name="C"/><group id="g" categoryValueRef="v"/></process><category id="k"><categoryValue id="v" value="G"/></category>
+      <d:BPMNDiagram xmlns:d="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:b="http://www.omg.org/spec/DD/20100524/DC"><d:BPMNPlane bpmnElement="P">${box('a', 10)}${box('c', 120)}${box('g', 0, 230)}</d:BPMNPlane></d:BPMNDiagram>`);
+    const grouped = (xml: string) => parseSource(importBpmn(xml, { ids: 'keep' }).text).db.getNodes().filter(({ groupId }) => groupId !== undefined).map(({ id }) => id);
+    expect(grouped(file)).toEqual(['a', 'c']);
+    const own = file.replace('<definitions ', '<definitions exporter="BPMN for Mermaid" ');
+    expect(grouped(own)).toEqual(['a']);
+    expect(importBpmn(own).report.losses.find(({ code }) => code === 'group-frame')?.items.map(({ id }) => id)).toEqual(['c']);
+  });
+
+  it('keeps a group that another tool added to or renamed in its own file', () => {
+    const groups = (xml: string) => {
+      const { db } = parseSource(importBpmn(xml, { ids: 'keep' }).text);
+      return [db.getGroups().map(({ label }) => label), db.getNodes().filter(({ groupId }) => groupId !== undefined).map(({ id }) => id)];
+    };
+    const { xml } = exportBpmn('process-map\ngroup g "G" {\ntask a "A"\ntask b "B"\na --> b\n}\n');
+    expect(groups(xml)).toEqual([['G'], ['a', 'b']]);
+    const unnamed = xml.replace(/<(\w+:)?categoryValueRef>[^<]*<\/(\w+:)?categoryValueRef>/g, '');
+    expect(unnamed).not.toBe(xml);
+    expect(groups(unnamed)).toEqual([['G'], ['a', 'b']]);
+    const renamed = xml.replace(/(<(?:\w+:)?group [^>]*categoryValueRef=")[^"]*/, '$1other').replace(/(<(?:\w+:)?categoryValue )/, '$1id="other" value="New"/>$1');
+    expect(groups(renamed)).toEqual([['New'], ['a', 'b']]);
+  });
+
+  it('reports a note or an output that another frame is drawn over, and keeps both groups', () => {
+    const { xml, report } = exportBpmn('process-map\ngroup g1 "G1" {\ntask n2 "N2"\nnote n3 "N3"\n}\ngroup g4 "G4" {\ntask n5 "N5"\ndata:output n6 "N6"\nstore n7 "N7"\n}\nn3 ..> n2\nn6 --- n2\nn7 ..> n5\nn2 --> n5\n');
+    expect(report.notes.map(({ code, ids }) => [code, ids])).toEqual([['drawn-in-group', ['n6']]]);
+    expect(parseSource(importBpmn(xml).text).db.getGroups().map(({ label }) => label)).toEqual(['G1', 'G4']);
+  });
+
+  it('keeps a title apart from accTitle', () => {
+    const words = (text: string) => importBpmn(exportBpmn(`process-map\n${text}\ntask a "A"\n`).xml).text.split('\n')[1];
+    expect([words('title Orders'), words('accTitle: Orders')]).toEqual(['title Orders', 'accTitle: Orders']);
+  });
+
+  it('reports every default path that BPMN does not allow, and data that a lane takes in although it stands beside it', () => {
+    const notes = (text: string) => exportBpmn(text).report.notes.map(({ code, ids }) => [code, ids.length]);
+    expect(notes('process-map\nand g\ntask a "A"\ntask b "B"\ng ==> a\ng ==> b\n')).toEqual([['default-not-allowed', 2]]);
+    const level = (inner: string) => `process-map\npool p "P" {\nlane l "Outer" {\nsubprocess s "S" {\nlane x "Inner" {\ntask b "B"\n${inner}d ..> b\n}\n}\n}\n`;
+    expect(notes(level('}\ndata d "D"\n'))).toEqual([['drawn-in-lane', 1]]);
+    expect(notes(level('data d "D"\n}\n'))).toEqual([]);
+  });
+
   it('loses no step, group or link of random diagrams, and reports what moves into a lane', () => {
     for (let seed = 0; seed < 60; seed++) for (const make of [randomDiagram, randomLevels]) {
       const text = make(seed);

@@ -635,6 +635,8 @@
 .analyst-hero-copy > p:not(.workbench-eyebrow) { color: hsl(var(--muted-foreground)); font-size: 17px; line-height: 1.7; max-width: 46ch; }
 .analyst-hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 28px 0 16px; }
 .analyst-hero-actions a { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; }
+.analyst-hero-paths { display: grid; gap: 4px; margin: 0 0 16px; font-size: 14px; color: hsl(var(--muted-foreground)); }
+.analyst-hero-paths a { display: inline-block; padding: 4px 0; color: hsl(var(--foreground)); text-decoration: underline; text-underline-offset: 2px; }
 .analyst-hero-copy > .analyst-reassurance { font-size: 12px !important; }
 .analyst-example { border: 1px solid hsl(var(--border)); border-radius: 16px; background: hsl(var(--card)); padding: 28px; box-shadow: 0 14px 32px rgb(0 0 0 / .04); }
 .analyst-example h2 { font-size: 24px; font-weight: 600; margin: 8px 0 4px; }

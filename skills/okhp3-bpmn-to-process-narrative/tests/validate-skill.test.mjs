@@ -213,6 +213,15 @@ test('every role has a name of its own, and repeats, directions and lost traces 
   for (const said of ['"lost-1" stands above', '"lost-2" stands above', '"c" is the id of another element']) assert.equal(warnings.filter((w) => w.includes(said)).length, 1, said);
 });
 
+test('a decision, a join, data and a note name the sub-process they stand in', async () => {
+  const { pns } = reverseBpmnBeta(['process-map', 'xor top "Ready?"', 'task a "A"', 'task z "Z"', 'top --> a: "yes"', 'top --> s: "no"', 'subprocess s "Check" {',
+    'xor g "Right?"', 'task b "B"', 'task c "C"', 'xor j', 'data d "Form"', 'note n "N"', 'g --> b: "yes"', 'g --> c: "no"', 'b --> j', 'c --> j', 'd ..> b', 'n --- b', '}', 's --> z'].join('\n'), { date: '2026-01-01' });
+  const { structural_gateways, data_objects, annotations } = pns.activity_sequence;
+  assert.deepEqual(pns.decision_points.map((d) => [d.id, d.part_of]), [['top', undefined], ['g', 's']]);
+  for (const entry of [structural_gateways[0], data_objects[0], annotations[0]]) assert.equal(entry.part_of, 's');
+  assert.match(toMarkdown(pns), /`g`: Right\? \(exclusive\) \[part of `s`\]/);
+});
+
 test('package.json test script correct', () => {
   assert.equal(JSON.parse(read('package.json')).scripts?.test, 'node --test tests/*.test.mjs');
 });

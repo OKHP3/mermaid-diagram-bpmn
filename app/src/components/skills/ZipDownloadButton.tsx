@@ -9,6 +9,8 @@ interface ZipEntry {
 
 interface ZipDownloadButtonProps {
   entries: ZipEntry[];
+  /** Text files that aren't public assets, loaded only on download. */
+  loadFiles?: () => Promise<Record<string, string>>;
   filename: string;
   label?: string;
   className?: string;
@@ -20,6 +22,7 @@ interface ZipDownloadButtonProps {
 
 export function ZipDownloadButton({
   entries,
+  loadFiles,
   filename,
   label = "Download ZIP",
   className = "",
@@ -44,6 +47,10 @@ export function ZipDownloadButton({
 
       if (readme) {
         files["README.md"] = new TextEncoder().encode(readme);
+      }
+
+      for (const [path, text] of Object.entries((await loadFiles?.()) ?? {})) {
+        files[path] = new TextEncoder().encode(text);
       }
 
       const total = entries.length;

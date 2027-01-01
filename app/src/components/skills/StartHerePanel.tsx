@@ -50,8 +50,9 @@ Licensed MIT (code) / CC-BY-4.0 (documentation)
 
 ## What is in this pack
 
-  skills/okhp3-process-intake-and-scope/SKILL.md
-    Skill 01 of 15 — the recommended entry point to the BP-SKILL pipeline.
+  skills/okhp3-process-intake-and-scope/
+    Skill 01 of 15, the recommended entry point to the BP-SKILL pipeline.
+    SKILL.md with its references, examples and scripts. The scripts need Node.js.
 
   context/organization-profile.md
     Fill in your organization's name, sector, roles, and terminology.
@@ -65,8 +66,8 @@ Licensed MIT (code) / CC-BY-4.0 (documentation)
 
 ## Quick start
 
-1. Copy SKILL.md to your agent platform's skills directory
-   following that platform's installation instructions. Keep the skill folder and SKILL.md together.
+1. Copy the whole okhp3-process-intake-and-scope folder to your agent platform's
+   skills directory, following that platform's installation instructions.
 
 2. Fill in the two context files with your organization's details.
 
@@ -157,10 +158,6 @@ export function StartHerePanel({ onBrowseAll }: StartHerePanelProps) {
   const base = import.meta.env.BASE_URL;
 
   const starterEntries = [
-    {
-      path: `skills/${STARTER_SKILL_ID}/SKILL.md`,
-      url: `${base}skills/${STARTER_SKILL_ID}/SKILL.md`,
-    },
     ...Object.values(worksheets).map(({ skill, file }) => ({
       path: `worksheets/${file}`,
       url: `${base}skills/${skill}/references/${file}`,
@@ -293,8 +290,7 @@ export function StartHerePanel({ onBrowseAll }: StartHerePanelProps) {
           <div>
             <p className="text-sm font-semibold text-foreground">Everything in one ZIP</p>
             <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
-              <code className="font-mono text-[10px] bg-muted px-1 rounded">SKILL.md</code>{" "}
-              +{" "}
+              The whole intake skill folder +{" "}
               <code className="font-mono text-[10px] bg-muted px-1 rounded">organization-profile.md</code>{" "}
               +{" "}
               <code className="font-mono text-[10px] bg-muted px-1 rounded">process-taxonomy.md</code>{" "}
@@ -304,6 +300,7 @@ export function StartHerePanel({ onBrowseAll }: StartHerePanelProps) {
           <div className="mt-auto pt-1" data-testid="start-here-download">
             <ZipDownloadButton
               entries={starterEntries}
+              loadFiles={async () => (await import("@/lib/starter-pack-files")).STARTER_SKILL_FILES}
               filename={STARTER_PACK_FILENAME}
               label="Download Starter Pack"
               variant="primary"
