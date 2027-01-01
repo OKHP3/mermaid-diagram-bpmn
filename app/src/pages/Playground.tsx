@@ -38,6 +38,7 @@ import { WorkbenchDrafts } from "@/components/WorkbenchDrafts";
 import { StatusRibbon } from "@/components/StatusRibbon";
 import { ReadAsSteps } from "@/components/ReadAsSteps";
 import { ProblemAnnouncer } from "@/components/ProblemAnnouncer";
+import { FeedbackLinks } from "@/components/FeedbackLinks";
 
 const MIN_SCALE = 0.15;
 const MAX_SCALE = 8;
@@ -1276,6 +1277,7 @@ export default function Playground({ processSession }: { processSession?: { sour
       <div className="workbench-finish">
         <p>A rendered diagram is a starting point for review. Confirm owners, decisions, and exceptions with the people doing the work.</p>
         <p>Download .mmd to edit later or SVG for documents. Text copies the drawing for code comments, terminals and chats. Share links include your diagram source.</p>
+        {!embedded && <FeedbackLinks />}
         {labels.length > 0 && <details><summary>Read all diagram labels ({labels.length})</summary>
           <ul>{labels.map(node => <li key={node.id}><code>{node.id}</code> {node.label}</li>)}</ul>
         </details>}

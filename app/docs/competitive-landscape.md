@@ -491,7 +491,7 @@ Formal 30-day re-check ran 16 days early. GitHub API queried for new comments on
 ---
 
 **Moved 2026-12-31.** The current LinkedIn text, the Show HN facts, the dates and the reply checklist are in
-[`docs/promotion-strategy.md`](../../docs/promotion-strategy.md#current-plan-2026-12-31). The August and September drafts that stood here
+[`docs/promotion-strategy.md`](../../docs/promotion-strategy.md#current-plan-2027-01-01). The August and September drafts that stood here
 used an old keyword and old figures, and Hacker News does not allow generated text. They were never posted from this project's records.
 
 **Stage 2 — Engage with maintainers (60–180 days):**

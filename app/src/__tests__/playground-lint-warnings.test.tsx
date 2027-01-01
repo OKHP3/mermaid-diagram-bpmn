@@ -208,7 +208,7 @@ describe("Playground lint warnings — source line metadata", () => {
 
 // ── Accessibility ─────────────────────────────────────────────────────────────
 
-describe("Playground lint warnings — what a screen reader is told", () => {
+describe("Playground lint warnings: what a screen reader is told", () => {
   it("announces the number of warnings and the first one after a pause", () => {
     vi.useFakeTimers();
     try {

@@ -179,7 +179,7 @@ describe("Playground error panel — line number surfacing", () => {
 
 // ── Accessibility ─────────────────────────────────────────────────────────────
 
-describe("Playground error panel — what a screen reader is told", () => {
+describe("Playground error panel: what a screen reader is told", () => {
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });
   const spoken = () => screen.getByTestId("problem-live-region").textContent;

@@ -14,7 +14,7 @@
  *   - e2e/semantic-validation.spec.ts     — Playground semantic validation error panel (ORPHAN_NODE etc.)
  *   - e2e/syntax-comparison.spec.ts       — public comparison evidence visibility
  *   - e2e/keyboard-focus.spec.ts         — Tab order, focus marks, field outlines and text spacing
- *   - e2e/screen-reader.spec.ts         — announcements, page titles, and names of tables and scrolling areas
+ *   - e2e/screen-reader.spec.ts         : announcements, page titles, and names of tables and scrolling areas
  *   - e2e/visual-regression.spec.ts       — mobile layout and visual snapshot checks
  *
  * Prerequisites: the app must be built before this suite runs.
