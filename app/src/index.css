@@ -85,7 +85,7 @@
 
    Buttons
      .forge-btn-primary   rust-orange filled pill button
-     .forge-btn-outline   warm-paper bordered pill button
+     .forge-btn-outline   warm-paper bordered button
      .forge-btn-accent    rust-tinted subtle button
 
    Tab navigation
@@ -378,7 +378,7 @@
     @apply inline-flex items-center gap-2 px-6 py-2.5 rounded-full
            bg-primary text-primary-foreground
            text-sm font-semibold
-           hover:opacity-90 active:scale-95
+           hover:bg-primary/90 active:scale-95
            transition-all;
     box-shadow: var(--forge-shadow-sm);
   }
@@ -676,7 +676,11 @@
 }
 .intake-page { width: 100%; }
 .intake-page h1, .intake-page h2 { font-family: var(--app-font-sans); }
-.intake-page .forge-btn-outline:hover { color: hsl(var(--foreground)); border-color: hsl(var(--foreground)); }
+/* Where people work, controls answer the pointer as Theme Builder's workspace buttons do. */
+:is(.workbench, .intake-page, .session-workspace) .forge-btn-outline:not(:disabled):hover,
+.workbench-exports button:not(:disabled):hover,
+.workbench-steps-toggle:not([aria-expanded="true"]):hover { color: hsl(var(--foreground)); border-color: hsl(var(--primary)); background: hsl(var(--muted)); }
+.workbench-view-tabs button:not([aria-selected="true"]):hover { color: hsl(var(--foreground)); background: hsl(var(--muted)); }
 .intake-heading, .intake-save-strip, .intake-layout { width: min(1180px, calc(100% - 48px)); margin-inline: auto; }
 .intake-heading { display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 48px 0 30px; }
 .intake-heading h1 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 650; letter-spacing: -.035em; line-height: 1.15; margin: 12px 0 16px; }
@@ -691,7 +695,7 @@
 .intake-recovery small { display: block; margin-top: 5px; }
 .intake-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 64px; padding-block: 40px 64px; }
 .intake-sidebar nav button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; text-align: left; padding: 12px; border-radius: 8px; font-size: 14px; color: hsl(var(--muted-foreground)); }
-.intake-sidebar nav button[aria-current] { color: hsl(var(--foreground)); background: hsl(var(--muted)); font-weight: 650; }
+.intake-sidebar nav button[aria-current] { color: hsl(var(--foreground)); background: hsl(var(--muted)); border-radius: 6px; box-shadow: inset 0 -2px hsl(var(--primary)); font-weight: 650; }
 .intake-step-number { font-variant-numeric: tabular-nums; font-size: 12px; color: hsl(var(--foreground)); }
 .intake-sidebar-note { margin-top: 40px; padding: 24px 12px; border-top: 1px solid hsl(var(--border)); }
 .intake-sidebar-note svg { color: var(--okh-forge-teal); margin-bottom: 16px; }
@@ -757,7 +761,7 @@
 .intake-photo img { display: block; width: 100%; max-height: 60vh; object-fit: contain; background: hsl(var(--muted)); border-radius: 8px; }
 .intake-photo figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
 .intake-photo .intake-file span { min-width: 0; }
-.intake-file input::file-selector-button { padding: 10px 14px; border: 1px solid hsl(var(--border)); border-radius: 5px; margin-right: 12px; cursor: pointer; }
+.intake-file input::file-selector-button { padding: 10px 14px; border: 1px solid hsl(var(--border)); border-radius: 6px; margin-right: 12px; cursor: pointer; }
 .intake-import-preview { padding: 24px; background: hsl(var(--muted)); border: 1px solid hsl(var(--border)); margin-top: 24px; border-radius: 8px; overflow-wrap: anywhere; }
 .intake-import-preview h3 { font-weight: 650; font-size: 18px; }
 .intake-content h2, .intake-import-preview h3 { scroll-margin-top: 80px; }
