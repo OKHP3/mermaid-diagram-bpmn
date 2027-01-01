@@ -28,7 +28,7 @@ import { isUtf8 } from 'node:buffer';
 import { parseSkillFrontmatter } from './skill-frontmatter.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const AGENT_PLUGINS_SCHEMA = 'https://agent-plugins.org/schemas/1.1.0/plugin.schema.json';
+const AGENT_PLUGINS_SCHEMA = 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json';
 const MARKER = '.claude-plugin/plugin.json';
 const ICON = '.claude-plugin/icon.png';
 const BRANCH = 'bp-skill-plugin';
@@ -72,7 +72,9 @@ export function buildPlugin(root = ROOT) {
     }
   }
   files.set(MARKER, json({ ...source.manifest, ...source.claude }));
-  files.set('plugin.json', json({ $schema: AGENT_PLUGINS_SCHEMA, ...source.manifest }));
+  // Codex 0.180.0 rejects the 1.1.0 schema, and 1.0.0 has no displayName.
+  const { displayName: _displayName, ...portable } = source.manifest;
+  files.set('plugin.json', json({ $schema: AGENT_PLUGINS_SCHEMA, ...portable }));
   files.set(ICON, readFileSync(join(root, 'app/public/icon.png')));
   files.set('LICENSE', readFileSync(join(root, 'LICENSE')));
   files.set('README.md', Buffer.from(readFileSync(join(root, 'scripts/skill-plugin/README.md'), 'utf8').replace('{{SKILLS}}', () => rows.join('\n'))));

@@ -131,8 +131,8 @@ Defined for light mode in `:root` and overridden for dark mode in `.dark`.
 
 | Class | Use |
 |-------|-----|
-| `.forge-btn-primary` | Rust-orange filled pill — primary CTA |
-| `.forge-btn-outline` | Warm-paper bordered pill — secondary action |
+| `.forge-btn-primary` | Rust-orange main action. A pill on reading pages, 6 px corners in the Workbench, intake and sessions |
+| `.forge-btn-outline` | Other actions: card fill, thin border, same corners as the main action |
 | `.forge-btn-accent` | Rust-tinted subtle button |
 
 ### Tabs

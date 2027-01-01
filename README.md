@@ -32,6 +32,10 @@ request. The [task list](docs/guide/agent-tasks.json) pairs each request with
 the input it needs and the result to check. Both are indexed in
 [`llms.txt`](app/public/llms.txt).
 
+If a diagram draws or reads wrong, [report the problem](https://github.com/OKHP3/mermaid-diagram-bpmn/issues/new?template=diagram-problem.yml).
+If you don't know how to draw something, [ask](https://github.com/OKHP3/mermaid-diagram-bpmn/issues/new?template=process-question.yml).
+You don't need to know BPMN to ask. Issues are public, so change real names first.
+
 ## Current status
 
 **Version 0.4.1 is on npm. It needs Mermaid 13.** Use 0.1.1 only with Mermaid 12.4.1 or earlier. The peer dependency declared by 0.1.1 allows Mermaid 13, but rendering fails with `plugin.parse is not a function`. If you see that error on Mermaid 13, upgrade the plugin to 0.2.0 or later.

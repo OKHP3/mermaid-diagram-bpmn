@@ -1,6 +1,7 @@
 import { ExternalLink, Package, ShieldCheck, GitCommit, Calendar, CheckCircle2, FlaskConical, Globe, AlertCircle } from "lucide-react";
 // Vite resolves public-dir JSON imports at build time; no network request at runtime.
 import releaseManifest from "../../public/release-manifest.json";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 // ── Tier metadata ─────────────────────────────────────────────────────────────
 
@@ -127,6 +128,7 @@ function MetaField({
 // ── Page ─────────────────────────────────────────────────────────────────────
 
 export default function ReleasePage() {
+  usePageTitle("Release");
   const m = releaseManifest;
 
   return (

@@ -9,8 +9,21 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
+### Added on the site
+
+- **The Workbench says where to report a diagram that draws or reads wrong**, and where to ask how to draw a process. Both links
+  open an empty form on GitHub. Your diagram is never put in the link, and guided intake and transcript sessions don't show it. The README
+  and the troubleshooting page have the same two links.
+
+### Fixed on the site
+
+- **Shared links to the 15 skill pages answer 200 and have link previews.** They were the last pages that GitHub Pages sent
+  with status 404. Each one now has its own title and description, taken from the skill registry.
+
 ### Process skills
 
+- **The plugin release package loads in Codex CLI.** Its portable `plugin.json` now uses the 1.0.0 Agent Plugins schema and
+  leaves out the display name, which that version doesn't have. Codex 0.180.0 rejected the 1.1.0 file.
 - **One command installs 18 process skills** in Claude Code or GitHub Copilot CLI, because this repository is now a plugin
   marketplace. See [the install guide](docs/agent-skills-install.md#install-all-of-them-in-one-step).
 - **The skills say where to run their scripts from:** your process folder, with the skill's full path before `scripts/`. Some
@@ -18,12 +31,23 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **A question can't be closed without its answer.** In a process record, `resolved: true` with no `answer` now blocks
   publication. Before, it gave a warning and the record could be marked as validated.
 
+### Changed on the site
+
+- **A screen reader is told about a mistake once.** The Workbench announced an error while you were still typing the line. It now
+  waits for a pause, and also says when the last error is gone. Automatic saving is no longer announced.
+- **Every page has its own title when you follow a link, and a screen reader says it.** Eight pages kept the title of the page before.
+- A download of an empty source and a source too large for a link now say so to a screen reader, not only on the button.
+- Tables have names and headings for columns and rows, and scrolling areas have names.
+- The drawing in the Workbench is no longer marked as an application, which can stop a screen reader from reading its parts.
+
 ### Changed in this repository
 
 - **Version 1.0 will be a stable plugin of its own**, with a frozen syntax and a stable npm release. The plan no longer includes a pull
   request for a BPMN diagram in Mermaid's core, which somebody else has proposed (DEC-041).
 - **The plugin release as a record and a draft agent skill**, in [`docs/release-process`](docs/release-process/README.md). It is the
   first real process to go through `generate-agent-skill.mjs`. The maintainer has not confirmed it yet.
+- **A test for the day Mermaid has a BPMN diagram of its own.** With a stand-in for it on the page, `bpmn-beta` goes to
+  Mermaid's and `process-map` draws as before, whichever is registered first. The embedding guide says what to set where.
 - **A process set is not ready to publish while a decision is unchecked.** When the validation skill cannot compare a decision
   with the diagram, or its answers lead elsewhere there, it now names it and waits for `%% pns:` lines or for `--compared-by-hand`. Before, two swapped answers
   could pass with a note.
@@ -37,6 +61,14 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   backticks as code. Before, it wrote backslashes into it.
 - The release checklist named a check that doesn't open the new version when "Open the published package" fails. It now says
   `check:public-downloads --only release`.
+
+### Changed on the site
+
+- **Buttons now match Mermaid Theme Builder.** In the Workbench, intake and transcript sessions they have 6 px corners, and
+  the main action and the selected view are rust, as on every other page. They were teal there. On every page, outlined
+  buttons have a 1 px border and the text of a main action stays easy to read under the pointer.
+- **The light and dark button shows the theme in use**, a sun in light and a moon in dark, as in Theme Builder. Its name for
+  screen readers says which theme is on and what a click does.
 
 ---
 

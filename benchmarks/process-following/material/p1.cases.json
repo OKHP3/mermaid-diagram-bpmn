@@ -1,0 +1,901 @@
+{
+  "seed": 2027,
+  "cases": [
+    {
+      "facts": {
+        "Is the white crate paid for?": [
+          "Yes"
+        ],
+        "Is the green crate sealed?": [
+          "Yes"
+        ],
+        "Is the green drum complete?": [
+          "Yes"
+        ],
+        "Is the green crate complete?": [
+          "Yes"
+        ],
+        "Is the blue parcel sealed?": [
+          "Yes"
+        ],
+        "Is the green drum paid for?": [
+          "No",
+          "Yes"
+        ],
+        "Is the white drum complete?": [
+          "Yes"
+        ],
+        "Is the green crate insured?": [
+          "Yes"
+        ],
+        "Is the green sack insured?": [
+          "Yes"
+        ],
+        "Is the red sack complete?": [
+          "Yes"
+        ],
+        "Is the white pallet dry?": [
+          "Yes"
+        ],
+        "Is the white crate registered?": [
+          "Yes"
+        ],
+        "Is the white parcel paid for?": [
+          "Yes"
+        ],
+        "Is the green sack complete?": [
+          "Yes"
+        ],
+        "Is the white sack complete?": [
+          "Yes"
+        ],
+        "Is the red crate registered?": [
+          "No"
+        ],
+        "Is the white parcel insured?": [
+          "Yes"
+        ],
+        "Is the blue pallet paid for?": [
+          "No",
+          "Yes"
+        ],
+        "Is the green parcel paid for?": [
+          "Yes"
+        ],
+        "Is the blue crate sealed?": [
+          "Yes"
+        ],
+        "Is the blue parcel registered?": [
+          "Yes"
+        ],
+        "Is the red pallet paid for?": [
+          "Yes"
+        ],
+        "Is the blue drum registered?": [
+          "No"
+        ],
+        "Is the red sack sealed?": [
+          "Yes"
+        ],
+        "Is the blue parcel complete?": [
+          "Yes"
+        ],
+        "Is the blue parcel paid for?": [
+          "Yes"
+        ],
+        "Is the green drum dry?": [
+          "No"
+        ],
+        "Is the red parcel insured?": [
+          "Yes"
+        ],
+        "Is the red crate sealed?": [
+          "Yes"
+        ],
+        "Is the white crate insured?": [
+          "Yes"
+        ],
+        "Is the green parcel insured?": [
+          "Yes"
+        ],
+        "Is the blue pallet dry?": [
+          "Yes"
+        ],
+        "Is the white pallet paid for?": [
+          "No",
+          "Yes"
+        ],
+        "Is the blue pallet sealed?": [
+          "Yes"
+        ],
+        "Is the blue crate complete?": [
+          "No",
+          "Yes"
+        ],
+        "Is the white sack paid for?": [
+          "Yes"
+        ],
+        "Is the white parcel complete?": [
+          "No",
+          "Yes"
+        ],
+        "Is the green pallet complete?": [
+          "Yes"
+        ],
+        "Is the white pallet complete?": [
+          "Yes"
+        ],
+        "Is the white parcel registered?": [
+          "Yes"
+        ],
+        "Is the blue drum paid for?": [
+          "Yes"
+        ],
+        "Is the white parcel dry?": [
+          "No"
+        ],
+        "Is the white sack registered?": [
+          "Yes"
+        ],
+        "Is the red crate complete?": [
+          "Yes"
+        ],
+        "Is the red drum sealed?": [
+          "Yes"
+        ],
+        "Is the blue pallet complete?": [
+          "Yes"
+        ],
+        "Is the blue sack insured?": [
+          "No",
+          "Yes"
+        ],
+        "Is the white sack dry?": [
+          "No"
+        ],
+        "Is the blue drum insured?": [
+          "Yes"
+        ]
+      },
+      "path": [
+        "Clerk: Weigh the red crate",
+        "Driver: Count the white crate",
+        "Inspector: Weigh the blue crate",
+        "Inspector: Wrap the blue parcel",
+        "Inspector: Move the white sack",
+        "Clerk: Log the green drum",
+        "Driver: Log the white pallet",
+        "Inspector: Label the white sack",
+        "Inspector: Weigh the green parcel",
+        "Clerk: Weigh the green pallet",
+        "Clerk: Count the blue pallet",
+        "Clerk: Photograph the green pallet",
+        "Clerk: Label the white parcel",
+        "Driver: Move the green sack",
+        "Driver: Move the green pallet",
+        "Driver: Count the white parcel",
+        "Driver: Photograph the white sack",
+        "Clerk: Label the white drum",
+        "Clerk: Photograph the white crate",
+        "Clerk: Label the red crate",
+        "Clerk: Log the green crate",
+        "Inspector: Scan the green crate",
+        "Driver: Weigh the white crate",
+        "Driver: Log the red pallet",
+        "Driver: Wrap the red parcel",
+        "Driver: Weigh the green sack",
+        "Driver: Weigh the red parcel",
+        "Driver: Count the red drum",
+        "Inspector: Log the red sack",
+        "Inspector: Label the blue parcel",
+        "Inspector: Log the red sack",
+        "Inspector: Label the blue parcel",
+        "Driver: Wrap the green parcel",
+        "Driver: Log the white crate",
+        "Clerk: Scan the blue pallet",
+        "Manager: Move the red sack",
+        "Inspector: Weigh the white parcel",
+        "Inspector: Photograph the blue crate",
+        "Inspector: Log the blue sack",
+        "Inspector: Photograph the blue sack",
+        "Inspector: Scan the red sack",
+        "Inspector: Count the blue sack",
+        "Inspector: Count the green pallet",
+        "Driver: Photograph the white pallet",
+        "Inspector: Count the blue sack",
+        "Inspector: Count the green pallet",
+        "Driver: Photograph the white pallet",
+        "Driver: Photograph the green crate",
+        "Inspector: Move the green drum",
+        "Inspector: Label the white crate",
+        "Inspector: Scan the white crate",
+        "Manager: Wrap the red crate",
+        "Clerk: Photograph the white parcel",
+        "Clerk: Wrap the red pallet",
+        "Clerk: Move the red crate",
+        "Inspector: Weigh the white drum",
+        "Clerk: Photograph the red sack",
+        "Manager: Log the blue parcel",
+        "Manager: Log the green pallet",
+        "Clerk: Weigh the blue parcel",
+        "Clerk: Move the white pallet",
+        "Clerk: Weigh the blue parcel",
+        "Clerk: Move the white pallet",
+        "Manager: Weigh the red pallet",
+        "Manager: Wrap the green sack",
+        "Manager: Label the green pallet",
+        "Manager: Wrap the green sack",
+        "Manager: Label the green pallet",
+        "Manager: Log the red crate",
+        "Manager: Photograph the red crate",
+        "Manager: Photograph the green sack",
+        "End: Delivery closed"
+      ]
+    },
+    {
+      "facts": {
+        "Is the white pallet complete?": [
+          "Yes"
+        ],
+        "Is the white parcel paid for?": [
+          "Yes"
+        ],
+        "Is the red pallet paid for?": [
+          "Yes"
+        ],
+        "Is the white parcel registered?": [
+          "No",
+          "Yes"
+        ],
+        "Is the blue crate complete?": [
+          "Yes"
+        ],
+        "Is the green pallet complete?": [
+          "No"
+        ],
+        "Is the blue pallet paid for?": [
+          "No",
+          "Yes"
+        ],
+        "Is the white sack paid for?": [
+          "Yes"
+        ],
+        "Is the white pallet paid for?": [
+          "Yes"
+        ],
+        "Is the red sack complete?": [
+          "Yes"
+        ],
+        "Is the red crate complete?": [
+          "Yes"
+        ],
+        "Is the blue crate sealed?": [
+          "Yes"
+        ],
+        "Is the white pallet dry?": [
+          "Yes"
+        ],
+        "Is the blue drum registered?": [
+          "No"
+        ],
+        "Is the white sack complete?": [
+          "Yes"
+        ],
+        "Is the green drum complete?": [
+          "Yes"
+        ],
+        "Is the white sack registered?": [
+          "Yes"
+        ],
+        "Is the red sack sealed?": [
+          "Yes"
+        ],
+        "Is the blue parcel sealed?": [
+          "No"
+        ],
+        "Is the green crate sealed?": [
+          "No",
+          "Yes"
+        ],
+        "Is the blue parcel complete?": [
+          "Yes"
+        ],
+        "Is the red drum sealed?": [
+          "Yes"
+        ],
+        "Is the green parcel insured?": [
+          "Yes"
+        ],
+        "Is the blue pallet complete?": [
+          "No"
+        ],
+        "Is the green crate insured?": [
+          "Yes"
+        ],
+        "Is the blue drum insured?": [
+          "Yes"
+        ],
+        "Is the white crate registered?": [
+          "No"
+        ],
+        "Is the red parcel insured?": [
+          "Yes"
+        ],
+        "Is the blue pallet dry?": [
+          "Yes"
+        ],
+        "Is the green drum dry?": [
+          "Yes"
+        ],
+        "Is the green crate complete?": [
+          "Yes"
+        ],
+        "Is the green sack complete?": [
+          "Yes"
+        ],
+        "Is the white parcel dry?": [
+          "Yes"
+        ],
+        "Is the blue drum paid for?": [
+          "Yes"
+        ],
+        "Is the white parcel complete?": [
+          "Yes"
+        ],
+        "Is the green parcel paid for?": [
+          "Yes"
+        ],
+        "Is the white crate insured?": [
+          "No"
+        ],
+        "Is the green sack insured?": [
+          "No",
+          "Yes"
+        ],
+        "Is the red crate sealed?": [
+          "No"
+        ],
+        "Is the blue sack insured?": [
+          "No",
+          "Yes"
+        ],
+        "Is the blue pallet sealed?": [
+          "Yes"
+        ],
+        "Is the white crate paid for?": [
+          "No",
+          "Yes"
+        ],
+        "Is the green drum paid for?": [
+          "Yes"
+        ],
+        "Is the white drum complete?": [
+          "Yes"
+        ],
+        "Is the white parcel insured?": [
+          "Yes"
+        ],
+        "Is the white sack dry?": [
+          "Yes"
+        ],
+        "Is the blue parcel paid for?": [
+          "No"
+        ],
+        "Is the red crate registered?": [
+          "Yes"
+        ],
+        "Is the blue parcel registered?": [
+          "Yes"
+        ]
+      },
+      "path": [
+        "Clerk: Weigh the red crate",
+        "Driver: Count the white crate",
+        "Inspector: Weigh the blue crate",
+        "Inspector: Wrap the blue parcel",
+        "Inspector: Move the white sack",
+        "Clerk: Log the green drum",
+        "Inspector: Move the red pallet",
+        "Inspector: Count the red pallet",
+        "Clerk: Weigh the green pallet",
+        "Clerk: Count the blue pallet",
+        "Clerk: Photograph the green pallet",
+        "Clerk: Label the white parcel",
+        "Driver: Move the green sack",
+        "Driver: Move the green pallet",
+        "Driver: Move the green sack",
+        "Driver: Move the green pallet",
+        "Driver: Photograph the white sack",
+        "Clerk: Label the white drum",
+        "Clerk: Photograph the white crate",
+        "Clerk: Label the red crate",
+        "Clerk: Log the green crate",
+        "Inspector: Scan the green crate",
+        "Driver: Weigh the white crate",
+        "Driver: Log the red pallet",
+        "Driver: Wrap the red parcel",
+        "Driver: Weigh the green sack",
+        "Inspector: Log the red sack",
+        "Inspector: Label the blue parcel",
+        "Inspector: Log the red sack",
+        "Inspector: Label the blue parcel",
+        "Driver: Wrap the green parcel",
+        "Driver: Log the white crate",
+        "Clerk: Scan the blue pallet",
+        "Manager: Move the red sack",
+        "Driver: Log the white crate",
+        "Clerk: Scan the blue pallet",
+        "Manager: Move the red sack",
+        "Inspector: Weigh the white parcel",
+        "Inspector: Photograph the blue crate",
+        "Inspector: Log the blue sack",
+        "Inspector: Photograph the blue sack",
+        "Inspector: Scan the red sack",
+        "Inspector: Count the blue sack",
+        "Inspector: Count the green pallet",
+        "Driver: Photograph the white pallet",
+        "Driver: Photograph the green crate",
+        "Inspector: Count the green drum",
+        "Inspector: Scan the white crate",
+        "Manager: Wrap the red crate",
+        "Clerk: Count the blue parcel",
+        "Inspector: Scan the white crate",
+        "Manager: Wrap the red crate",
+        "Clerk: Count the blue parcel",
+        "Clerk: Photograph the white parcel",
+        "Clerk: Wrap the red pallet",
+        "Clerk: Move the red crate",
+        "Clerk: Scan the green sack",
+        "Clerk: Photograph the red parcel",
+        "Clerk: Label the red pallet",
+        "Manager: Log the blue parcel",
+        "Manager: Log the green pallet",
+        "Clerk: Weigh the blue parcel",
+        "Clerk: Move the white pallet",
+        "Manager: Weigh the red pallet",
+        "Manager: Move the blue drum",
+        "Manager: Log the red crate",
+        "Manager: Photograph the red crate",
+        "Manager: Photograph the green sack",
+        "End: Delivery closed"
+      ]
+    },
+    {
+      "facts": {
+        "Is the blue pallet sealed?": [
+          "Yes"
+        ],
+        "Is the green parcel paid for?": [
+          "Yes"
+        ],
+        "Is the blue sack insured?": [
+          "No",
+          "Yes"
+        ],
+        "Is the white parcel insured?": [
+          "Yes"
+        ],
+        "Is the white sack dry?": [
+          "Yes"
+        ],
+        "Is the green drum complete?": [
+          "Yes"
+        ],
+        "Is the white crate paid for?": [
+          "Yes"
+        ],
+        "Is the green crate complete?": [
+          "Yes"
+        ],
+        "Is the white pallet paid for?": [
+          "Yes"
+        ],
+        "Is the green sack complete?": [
+          "No",
+          "Yes"
+        ],
+        "Is the blue crate sealed?": [
+          "Yes"
+        ],
+        "Is the red pallet paid for?": [
+          "Yes"
+        ],
+        "Is the white drum complete?": [
+          "Yes"
+        ],
+        "Is the red crate registered?": [
+          "Yes"
+        ],
+        "Is the red crate sealed?": [
+          "Yes"
+        ],
+        "Is the red sack complete?": [
+          "Yes"
+        ],
+        "Is the white crate insured?": [
+          "Yes"
+        ],
+        "Is the red sack sealed?": [
+          "Yes"
+        ],
+        "Is the red crate complete?": [
+          "Yes"
+        ],
+        "Is the white crate registered?": [
+          "Yes"
+        ],
+        "Is the white parcel dry?": [
+          "Yes"
+        ],
+        "Is the white sack registered?": [
+          "No"
+        ],
+        "Is the blue pallet dry?": [
+          "Yes"
+        ],
+        "Is the green crate insured?": [
+          "Yes"
+        ],
+        "Is the green sack insured?": [
+          "Yes"
+        ],
+        "Is the white sack paid for?": [
+          "Yes"
+        ],
+        "Is the white pallet complete?": [
+          "No"
+        ],
+        "Is the blue parcel complete?": [
+          "Yes"
+        ],
+        "Is the white parcel complete?": [
+          "Yes"
+        ],
+        "Is the blue drum paid for?": [
+          "Yes"
+        ],
+        "Is the white pallet dry?": [
+          "Yes"
+        ],
+        "Is the blue drum insured?": [
+          "No"
+        ],
+        "Is the green drum dry?": [
+          "Yes"
+        ],
+        "Is the blue crate complete?": [
+          "No",
+          "Yes"
+        ],
+        "Is the blue parcel paid for?": [
+          "Yes"
+        ],
+        "Is the blue pallet complete?": [
+          "Yes"
+        ],
+        "Is the white parcel registered?": [
+          "Yes"
+        ],
+        "Is the blue parcel registered?": [
+          "No",
+          "Yes"
+        ],
+        "Is the blue pallet paid for?": [
+          "Yes"
+        ],
+        "Is the blue drum registered?": [
+          "Yes"
+        ],
+        "Is the green drum paid for?": [
+          "Yes"
+        ],
+        "Is the red drum sealed?": [
+          "Yes"
+        ],
+        "Is the blue parcel sealed?": [
+          "Yes"
+        ],
+        "Is the green pallet complete?": [
+          "Yes"
+        ],
+        "Is the white sack complete?": [
+          "Yes"
+        ],
+        "Is the green crate sealed?": [
+          "Yes"
+        ],
+        "Is the white parcel paid for?": [
+          "Yes"
+        ],
+        "Is the red parcel insured?": [
+          "No"
+        ],
+        "Is the green parcel insured?": [
+          "Yes"
+        ]
+      },
+      "path": [
+        "Clerk: Weigh the red crate",
+        "Driver: Count the white crate",
+        "Inspector: Weigh the blue crate",
+        "Inspector: Wrap the blue parcel",
+        "Inspector: Move the white sack",
+        "Clerk: Log the green drum",
+        "Driver: Log the white pallet",
+        "Inspector: Label the white sack",
+        "Inspector: Count the red parcel",
+        "Clerk: Weigh the green pallet",
+        "Clerk: Photograph the green pallet",
+        "Clerk: Label the white parcel",
+        "Driver: Move the green sack",
+        "Driver: Move the green pallet",
+        "Driver: Count the white parcel",
+        "Driver: Photograph the white sack",
+        "Clerk: Label the white drum",
+        "Clerk: Photograph the white crate",
+        "Clerk: Label the red crate",
+        "Clerk: Log the green crate",
+        "Inspector: Scan the green crate",
+        "Clerk: Photograph the white crate",
+        "Clerk: Label the red crate",
+        "Clerk: Log the green crate",
+        "Inspector: Scan the green crate",
+        "Driver: Weigh the white crate",
+        "Driver: Log the red pallet",
+        "Driver: Wrap the red parcel",
+        "Driver: Weigh the green sack",
+        "Driver: Weigh the red parcel",
+        "Driver: Count the red drum",
+        "Inspector: Log the red sack",
+        "Inspector: Label the blue parcel",
+        "Driver: Wrap the green parcel",
+        "Driver: Log the white crate",
+        "Clerk: Scan the blue pallet",
+        "Manager: Move the red sack",
+        "Inspector: Weigh the white parcel",
+        "Inspector: Photograph the blue crate",
+        "Inspector: Log the blue sack",
+        "Inspector: Photograph the blue sack",
+        "Inspector: Scan the red sack",
+        "Inspector: Count the blue sack",
+        "Inspector: Count the green pallet",
+        "Driver: Photograph the white pallet",
+        "Driver: Photograph the green crate",
+        "Inspector: Count the green drum",
+        "Inspector: Scan the white crate",
+        "Manager: Wrap the red crate",
+        "Clerk: Count the blue parcel",
+        "Clerk: Photograph the white parcel",
+        "Clerk: Wrap the red pallet",
+        "Clerk: Move the red crate",
+        "Inspector: Weigh the white drum",
+        "Clerk: Weigh the green crate",
+        "Manager: Log the blue parcel",
+        "Manager: Log the green pallet",
+        "Clerk: Weigh the blue parcel",
+        "Clerk: Move the white pallet",
+        "Clerk: Weigh the blue parcel",
+        "Clerk: Move the white pallet",
+        "Manager: Weigh the red pallet",
+        "Manager: Wrap the green sack",
+        "Manager: Label the green pallet",
+        "Manager: Log the red crate",
+        "Manager: Photograph the red crate",
+        "Manager: Photograph the green sack",
+        "End: Delivery closed"
+      ]
+    },
+    {
+      "facts": {
+        "Is the red crate sealed?": [
+          "Yes"
+        ],
+        "Is the red crate complete?": [
+          "Yes"
+        ],
+        "Is the white crate insured?": [
+          "No"
+        ],
+        "Is the white parcel dry?": [
+          "Yes"
+        ],
+        "Is the white crate paid for?": [
+          "Yes"
+        ],
+        "Is the white crate registered?": [
+          "Yes"
+        ],
+        "Is the white sack dry?": [
+          "Yes"
+        ],
+        "Is the white sack complete?": [
+          "Yes"
+        ],
+        "Is the green drum dry?": [
+          "Yes"
+        ],
+        "Is the green sack complete?": [
+          "No",
+          "Yes"
+        ],
+        "Is the blue parcel complete?": [
+          "Yes"
+        ],
+        "Is the green parcel insured?": [
+          "Yes"
+        ],
+        "Is the blue pallet complete?": [
+          "Yes"
+        ],
+        "Is the red sack complete?": [
+          "Yes"
+        ],
+        "Is the white parcel registered?": [
+          "Yes"
+        ],
+        "Is the green crate insured?": [
+          "Yes"
+        ],
+        "Is the red sack sealed?": [
+          "Yes"
+        ],
+        "Is the green parcel paid for?": [
+          "Yes"
+        ],
+        "Is the green drum complete?": [
+          "No"
+        ],
+        "Is the blue pallet paid for?": [
+          "Yes"
+        ],
+        "Is the blue drum registered?": [
+          "Yes"
+        ],
+        "Is the red pallet paid for?": [
+          "Yes"
+        ],
+        "Is the green crate complete?": [
+          "Yes"
+        ],
+        "Is the blue parcel sealed?": [
+          "Yes"
+        ],
+        "Is the green pallet complete?": [
+          "No"
+        ],
+        "Is the white sack paid for?": [
+          "Yes"
+        ],
+        "Is the blue sack insured?": [
+          "Yes"
+        ],
+        "Is the red drum sealed?": [
+          "Yes"
+        ],
+        "Is the blue crate complete?": [
+          "Yes"
+        ],
+        "Is the blue crate sealed?": [
+          "Yes"
+        ],
+        "Is the white pallet complete?": [
+          "Yes"
+        ],
+        "Is the white pallet paid for?": [
+          "Yes"
+        ],
+        "Is the green drum paid for?": [
+          "Yes"
+        ],
+        "Is the white pallet dry?": [
+          "Yes"
+        ],
+        "Is the white parcel insured?": [
+          "No"
+        ],
+        "Is the blue drum insured?": [
+          "Yes"
+        ],
+        "Is the blue pallet dry?": [
+          "No"
+        ],
+        "Is the green sack insured?": [
+          "No",
+          "Yes"
+        ],
+        "Is the blue parcel paid for?": [
+          "No"
+        ],
+        "Is the red crate registered?": [
+          "Yes"
+        ],
+        "Is the green crate sealed?": [
+          "Yes"
+        ],
+        "Is the white sack registered?": [
+          "No"
+        ],
+        "Is the white drum complete?": [
+          "Yes"
+        ],
+        "Is the blue parcel registered?": [
+          "No",
+          "Yes"
+        ],
+        "Is the red parcel insured?": [
+          "Yes"
+        ],
+        "Is the white parcel complete?": [
+          "No",
+          "Yes"
+        ],
+        "Is the white parcel paid for?": [
+          "Yes"
+        ],
+        "Is the blue pallet sealed?": [
+          "Yes"
+        ],
+        "Is the blue drum paid for?": [
+          "Yes"
+        ]
+      },
+      "path": [
+        "Clerk: Weigh the red crate",
+        "Driver: Count the white crate",
+        "Inspector: Weigh the blue crate",
+        "Inspector: Wrap the blue parcel",
+        "Inspector: Move the white sack",
+        "Clerk: Log the green drum",
+        "Inspector: Move the red pallet",
+        "Inspector: Count the red pallet",
+        "Inspector: Count the blue crate",
+        "Clerk: Weigh the green pallet",
+        "Clerk: Count the blue pallet",
+        "Clerk: Photograph the green pallet",
+        "Clerk: Label the white parcel",
+        "Driver: Move the green sack",
+        "Driver: Move the green pallet",
+        "Driver: Count the white parcel",
+        "Driver: Photograph the white sack",
+        "Clerk: Label the white drum",
+        "Clerk: Photograph the white crate",
+        "Clerk: Label the red crate",
+        "Clerk: Log the green crate",
+        "Inspector: Scan the green crate",
+        "Clerk: Photograph the white crate",
+        "Clerk: Label the red crate",
+        "Clerk: Log the green crate",
+        "Inspector: Scan the green crate",
+        "Driver: Weigh the white crate",
+        "Driver: Log the red pallet",
+        "Driver: Wrap the red parcel",
+        "Driver: Weigh the green sack",
+        "Inspector: Log the red sack",
+        "Inspector: Label the blue parcel",
+        "Driver: Wrap the green parcel",
+        "Driver: Log the white crate",
+        "Clerk: Scan the blue pallet",
+        "Manager: Move the red sack",
+        "Driver: Log the white crate",
+        "Clerk: Scan the blue pallet",
+        "Manager: Move the red sack",
+        "Inspector: Weigh the white parcel",
+        "Inspector: Label the blue pallet",
+        "Inspector: Wrap the white drum",
+        "Manager: Photograph the blue drum",
+        "Inspector: Scan the red sack",
+        "Inspector: Count the blue sack",
+        "Inspector: Count the green pallet",
+        "Driver: Photograph the white pallet",
+        "Driver: Photograph the green crate",
+        "Inspector: Count the green drum",
+        "Inspector: Scan the white crate",
+        "Manager: Wrap the red crate",
+        "Clerk: Count the blue parcel",
+        "Clerk: Photograph the white parcel",
+        "Clerk: Move the green parcel",
+        "End: Closed early 8"
+      ]
+    }
+  ]
+}

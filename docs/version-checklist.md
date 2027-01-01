@@ -211,7 +211,7 @@ Prepare for external contribution and Mermaid engagement.
 - [x] Reply state confirmed via GitHub API: checked 2026-08-07 and re-checked 2026-08-21: no maintainer replies to any OKHP3 comment on #7699, #2623, or #660 at either check date. Key intelligence: (1) #7699 was formally approved by @pbrolin47/COLLABORATOR per a 2026-06-12 comment on #2623; (2) competitor @derari has posted a working prototype and signalled PR intent (2026-07-31) but has not yet opened a Mermaid PR as of 2026-08-21; (3) recommended action is to wait until @derari's PR materialises before deciding on a second comment. Full analysis in `app/docs/competitive-landscape.md` Phase D sections. Re-read 2026-12-31: still no answer from @knsv on these three. The discussion moved to #9252, see `docs/promotion-strategy.md`.
 - [ ] BP-SKILL suite listed in public Agent Skills registries (agentskills.io is the spec site. It has no directory and takes no skill submissions)
 - [x] Comparison matrix published: bpmn-beta vs. DFKI #7699, PlantUML, Mermaid flowchart — live at `/comparison` (2026-08-05)
-- [~] Wider distribution push: LinkedIn first, then Show HN two days later. The current text, facts and dates are in `docs/promotion-strategy.md`. Posting is a human action; update this entry with post URLs and a response summary when published.
+- [~] Wider distribution push: LinkedIn first, then Show HN the day after. The current text, facts and dates are in `docs/promotion-strategy.md`. Posting is a human action; update this entry with post URLs and a response summary when published.
 - [x] Release notes drafted for v0.9 → v1.0
   _(2026-12-31: [draft](release-notes-1.0-draft.md), with what must be true before it can be used)_
 

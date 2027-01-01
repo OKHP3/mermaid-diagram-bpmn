@@ -111,7 +111,7 @@ mermaid.initialize({ startOnLoad: false, output: { cssVariables: false } });
 | Mermaid flowchart, default | 32 | Black shapes, no connectors | Converts, picture not inspected |
 | Same, `cssVariables: false` | 0 | Correct | Converts, picture not inspected |
 
-"Correct" means the picture was opened and looked at. The purchase order rows gave the same result with the published 0.2.0, with the 0.3.0 source and, on 2026-12-31, with the published 0.4.0.
+"Correct" means the picture was opened and looked at. The purchase order rows gave the same result with the published 0.2.0, with the 0.3.0 source and with the published 0.4.0 (2026-12-31) and 0.4.1 (2027-01-01).
 
 Three things to know:
 
@@ -138,7 +138,7 @@ The [capability ledger](capability-ledger.md) cited one pair of overlapping conn
 | Mixed elements | 40,000 | 0 | 0 | 1,859 (4.6%) |
 | Conversations between pools | 40,000 | 0 | 0 | 1,134 (2.8%) |
 
-Most flaws are a label crossing another connector. A pair of connectors sharing a line was reported 219 times. The two runs can't be compared directly, because the generators and the checks differ. Don't quote "one in 80,000" for the current engine.
+Most flaws are a label crossing another connector. A pair of connectors sharing a line was reported 219 times. The two runs can't be compared directly, because the generators and the checks differ. Don't quote "one in 80,000" for the current engine. The [ledger](capability-ledger.md#random-diagram-run-2027-01-01) has the same run for 0.4.1: still no defect, and more conversations with a flaw (3.5%).
 
 To repeat it, raise `SEEDS` from 400 to 40,000 in `bpmn-layout-invariants.test.ts` and collect the results instead of stopping at the first flaw. Both runs took about two and a half minutes together.
 

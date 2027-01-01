@@ -78,7 +78,7 @@ test("Notion snapshot preview, duplicate recovery and reported agent execution",
     .getByLabel("Import provider snapshot")
     .setInputFiles(upload("provider.json", snapshot));
   await page.getByRole("button", { name: "Add snapshot revision" }).click();
-  await expect(page.getByRole("status")).toContainText("already retained");
+  await expect(page.locator(".session-message")).toContainText("already retained");
   await page.getByLabel("Paste transcript").fill("");
   await page.getByRole("button", { name: "02 Activations" }).click();
   await page.getByRole("button", { name: "Queue this suggestion" }).click();
@@ -458,7 +458,7 @@ for (const theme of ["light", "dark"])
     });
     await workshop(page);
     if (theme === "dark")
-      await page.getByRole("button", { name: "Toggle dark mode" }).click();
+      await page.getByRole("button", { name: "Light theme (click to switch to dark)" }).click();
     await expect(page.locator("html")).toHaveClass(
       theme === "dark" ? /dark/ : /^(?!.*dark)/,
     );
