@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: 439f2af5ad04f3094071be7c466d3baac00361e6deb75146eb94991cc76696e3
- * code:    11b3c6020d520a3788d017e56df600a48ac7531961c68366414b33d2666651db
+ * sources: 2273c3689be126057b9e30a03dbedf75616f3429450fc5f6e45081a4f08b77f1
+ * code:    eefbb98d090a222bf57fe54e2cb1e1e33ddc4cba11da89383ac8490bf322dae2
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -6091,7 +6091,8 @@ function importBpmn(source, options = {}) {
 	if (title) checkBreak(title, main[0]);
 	const diagram = root.children.find((child) => child.name === "BPMNDiagram" && DIAGRAM.test(child.ns));
 	const shown = ours && !!diagram && nameOf(diagram) === title;
-	if (title) lines.push("".concat(shown ? "title" : "accTitle:", " ", quote(title).slice(1, -1).replace(/\\n/g, " ")));
+	const heading = quote(title).replace(/\\n/g, " ");
+	if (title) lines.push(shown ? "title ".concat(heading) : "accTitle: ".concat(heading.slice(1, -1)));
 	const whole = collaborations.length === 1 ? collaborations[0] : !collaborations.length && main.length === 1 ? main[0] : void 0;
 	const about = whole && kids(whole, "documentation").length === 1 ? kids(whole, "documentation")[0] : void 0;
 	const words = about ? allText(about) : "";

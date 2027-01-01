@@ -155,7 +155,7 @@ describe('content is kept by', { timeout: 30_000 + 20 * SEEDS }, () => {
           && !db.getLanes().some(({ parentId }) => parentId === node.id);
         return { ...node, ...unlink, ...(beside.has(node.id) ? { lane: now?.lane, pool: now?.pool } : {}), ...(framed.has(node.id) ? { group: now?.group } : {}), ...(emptied ? { open: false } : {}) };
       });
-      const flat = (name: string) => name.replace(/\s+/g, ' ').trim();
+      const flat = onOneLine;
       // One name fits in the file, and the report says so when there are two.
       expect(names(back.db).map(flat), at).toEqual([db.getDiagramTitle(), db.getDiagramTitle() ? '' : db.getAccTitle() ?? '', db.getAccDescription() ?? ''].map(flat));
       const closed = (from: BpmnDb) => views(from).filter(([id, view]) => view === 'collapsed' && from.getNodes().some(node => node.id === id && node.expanded)).map(([id]) => id);

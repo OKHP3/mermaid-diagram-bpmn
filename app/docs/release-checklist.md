@@ -105,7 +105,7 @@ because it ships inside the package.
 
 ### Test C — Error handling
 - [ ] Type invalid syntax into playground
-- [ ] Error message displays (not a blank canvas) — *(TD-004 resolved 2026-08-05; hardened 2026-08-07: parse-error badge (`data-testid="text-parse-error"`) and accessible detail bar (`role="alert"`, `aria-live="polite"`, `data-testid="text-parse-error-detail"`) render on invalid syntax; line number is carried from `ParseError.line` and surfaced in the message string and via `data-parse-error-line` attribute)*
+- [ ] Error message displays (not a blank canvas) — *(TD-004 resolved 2026-08-05; hardened 2026-08-07: parse-error badge (`data-testid="text-parse-error"`) and detail bar (`data-testid="text-parse-error-detail"`; announced through `problem-live-region`) render on invalid syntax; line number is carried from `ParseError.line` and surfaced in the message string and via `data-parse-error-line` attribute)*
 
 ### Test D: all examples
 - [ ] Load each example from the selector

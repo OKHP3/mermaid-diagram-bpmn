@@ -32,7 +32,7 @@ export function randomVocabulary(seed: number): string {
   const groupShare = seed % 3 === 2 ? 0.7 : 0.2;
   const artifactShare = seed % 3 === 2 ? 0.3 : 0;
   const lines: string[] = ['process-map'];
-  if (chance(0.5)) lines.push(`title ${pick(PLAIN_NAMES)}`);
+  if (chance(0.5)) lines.push(chance(0.5) ? `title ${pick(PLAIN_NAMES)}` : `title "${pick(['--> x', ': Orders', ...AWKWARD_NAMES])}"`);
   if (chance(0.3)) lines.push(`accTitle: ${pick(PLAIN_NAMES)} now`);
   if (chance(0.5)) lines.push(pick(['accDescr: What happens to an order', 'accDescr {\n  Two lines -> with an arrow,\n  pool shop and all.\n}']));
 
