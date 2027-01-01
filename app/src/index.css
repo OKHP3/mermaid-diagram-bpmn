@@ -85,7 +85,7 @@
 
    Buttons
      .forge-btn-primary   rust-orange filled pill button
-     .forge-btn-outline   warm-paper bordered pill button
+     .forge-btn-outline   warm-paper bordered button
      .forge-btn-accent    rust-tinted subtle button
 
    Tab navigation
@@ -378,14 +378,14 @@
     @apply inline-flex items-center gap-2 px-6 py-2.5 rounded-full
            bg-primary text-primary-foreground
            text-sm font-semibold
-           hover:opacity-90 active:scale-95
+           hover:bg-primary/90 active:scale-95
            transition-all;
     box-shadow: var(--forge-shadow-sm);
   }
 
   .forge-btn-outline {
     @apply inline-flex items-center gap-2 px-6 py-2.5 rounded-full
-           border-2 border-foreground/20 bg-card text-foreground
+           border border-foreground/20 bg-card text-foreground
            text-sm font-semibold
            hover:border-primary/50
            transition-colors;
@@ -398,6 +398,12 @@
            text-sm font-semibold
            hover:opacity-90
            transition-all;
+  }
+
+  /* Pills are for links on reading pages. Where people work, buttons have the 6 px corners of
+     Theme Builder's workspace buttons. */
+  :is(.workbench, .intake-page, .session-workspace) :is(.forge-btn-primary, .forge-btn-outline, .forge-btn-accent) {
+    border-radius: 6px;
   }
 
   /* ---- Tabs ----------------------------------------------------- */
@@ -569,10 +575,10 @@
 .workbench-example-label select { color: hsl(var(--foreground)); background: hsl(var(--card)); border: 1px solid hsl(var(--muted-foreground)); border-radius: 8px; min-height: 44px; padding: 8px 30px 8px 12px; width: 100%; max-width: 330px; font-size: 14px; }
 .workbench-controls { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
 .workbench-view-tabs { display: flex; gap: 4px; padding: 4px; border: 1px solid hsl(var(--border)); border-radius: 10px; background: hsl(var(--card)); }
-.workbench-view-tabs button { min-height: 44px; padding: 8px 20px; font-size: 14px; border-radius: 7px; color: hsl(var(--muted-foreground)); }
-.workbench-view-tabs button[aria-selected="true"] { background: var(--okh-forge-teal); color: var(--okh-header-text); }
+.workbench-view-tabs button { min-height: 44px; padding: 8px 20px; font-size: 14px; border-radius: 6px; color: hsl(var(--muted-foreground)); }
+.workbench-view-tabs button[aria-selected="true"] { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
 .workbench-exports { display: flex; flex-wrap: wrap; gap: 6px; }
-.workbench-exports button { min-height: 44px; padding: 10px 13px; font-size: 13px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); gap: 7px; }
+.workbench-exports button { border-radius: 6px; min-height: 44px; padding: 10px 13px; font-size: 13px; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); gap: 7px; }
 .workbench-exports svg { width: 16px; height: 16px; }
 .workbench-exports button:disabled { opacity: .5; }
 .workbench button:focus-visible, .workbench select:focus-visible, .workbench summary:focus-visible, .analyst-project-details summary:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 3px; }
@@ -599,8 +605,8 @@
 .workbench-levels { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; color: hsl(var(--muted-foreground)); }
 .workbench-levels label { display: inline-flex; align-items: center; gap: 6px; }
 .workbench-levels select { color: hsl(var(--foreground)); background: hsl(var(--card)); border: 1px solid hsl(var(--muted-foreground)); border-radius: 7px; min-height: 40px; padding: 4px 8px; max-width: 220px; font-size: 13px; }
-.workbench-steps-toggle { min-height: 40px; padding: 4px 12px; font-size: 13px; border: 1px solid hsl(var(--border)); border-radius: 7px; color: hsl(var(--foreground)); background: hsl(var(--card)); }
-.workbench-steps-toggle[aria-expanded="true"] { background: var(--okh-forge-teal); color: var(--okh-header-text); }
+.workbench-steps-toggle { min-height: 40px; padding: 4px 12px; font-size: 13px; border: 1px solid hsl(var(--border)); border-radius: 6px; color: hsl(var(--foreground)); background: hsl(var(--card)); }
+.workbench-steps-toggle[aria-expanded="true"] { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
 .workbench-link-note { position: absolute; left: 12px; bottom: 28px; max-width: calc(100% - 24px); padding: 6px 10px; font-size: 13px; overflow-wrap: anywhere; border: 1px solid hsl(var(--border)); border-radius: 7px; color: hsl(var(--foreground)); background: hsl(var(--card)); }
 .workbench-link-note:empty { display: none; }
 .workbench-canvas { display: flex; flex: 1; min-height: 0; }
@@ -672,9 +678,12 @@
 }
 .intake-page { width: 100%; }
 .intake-page h1, .intake-page h2 { font-family: var(--app-font-sans); }
-.intake-page .forge-btn-primary { background: var(--okh-forge-teal); color: var(--okh-header-text); }
-.intake-page .forge-btn-primary:hover { background: var(--okh-forge-teal); filter: brightness(1.15); }
-.intake-page .forge-btn-outline:hover { color: hsl(var(--foreground)); border-color: hsl(var(--foreground)); }
+/* Where people work, controls answer the pointer as Theme Builder's workspace buttons do. */
+:is(.workbench, .intake-page, .session-workspace) .forge-btn-outline:not(:disabled):hover,
+.workbench-steps-toggle:not([aria-expanded="true"]):hover { color: hsl(var(--foreground)); border-color: hsl(var(--primary)); background: hsl(var(--muted)); }
+/* No text color here, so that "Copied!" stays green under the pointer. */
+.workbench-exports button:not(:disabled):hover { border-color: hsl(var(--primary)); background: hsl(var(--muted)); }
+.workbench-view-tabs button:not([aria-selected="true"]):hover { color: hsl(var(--foreground)); background: hsl(var(--muted)); }
 .intake-heading, .intake-save-strip, .intake-layout { width: min(1180px, calc(100% - 48px)); margin-inline: auto; }
 .intake-heading { display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 48px 0 30px; }
 .intake-heading h1 { font-size: clamp(2rem, 4vw, 3rem); font-weight: 650; letter-spacing: -.035em; line-height: 1.15; margin: 12px 0 16px; }
@@ -689,7 +698,7 @@
 .intake-recovery small { display: block; margin-top: 5px; }
 .intake-layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 64px; padding-block: 40px 64px; }
 .intake-sidebar nav button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; text-align: left; padding: 12px; border-radius: 8px; font-size: 14px; color: hsl(var(--muted-foreground)); }
-.intake-sidebar nav button[aria-current] { color: hsl(var(--foreground)); background: hsl(var(--muted)); font-weight: 650; }
+.intake-sidebar nav button[aria-current] { color: hsl(var(--foreground)); background: hsl(var(--muted)); border-radius: 6px; box-shadow: inset 0 -2px hsl(var(--primary)); font-weight: 650; }
 .intake-step-number { font-variant-numeric: tabular-nums; font-size: 12px; color: hsl(var(--foreground)); }
 .intake-sidebar-note { margin-top: 40px; padding: 24px 12px; border-top: 1px solid hsl(var(--border)); }
 .intake-sidebar-note svg { color: var(--okh-forge-teal); margin-bottom: 16px; }
@@ -705,7 +714,7 @@
 .intake-sheet-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 5px; margin-bottom: 14px; }
 .intake-sheet-choices button { min-height: 44px; padding: 8px; border-radius: 6px; text-align: left; font-size: 13px; }
 .intake-sheet-choices span { margin-right: 7px; font-size: 11px; color: hsl(var(--muted-foreground)); }
-.intake-sheet-choices button[aria-pressed="true"] { font-weight: 650; background: hsl(var(--muted)); box-shadow: inset 0 -2px var(--okh-forge-teal); }
+.intake-sheet-choices button[aria-pressed="true"] { font-weight: 650; background: hsl(var(--muted)); box-shadow: inset 0 -2px hsl(var(--primary)); }
 .intake-sheet-check { display: grid; grid-template-columns: minmax(0, 2fr) 110px minmax(0, 1fr); align-items: center; gap: 10px; margin-block: 12px; }
 .intake-sheet-check :is(input, select) { width: 100%; min-width: 0; border: 1px solid hsl(var(--muted-foreground)); background: hsl(var(--card)); color: hsl(var(--foreground)); padding: 8px; min-height: 44px; border-radius: 6px; }
 .intake-sheet-outcome { background: hsl(var(--muted) / .55); padding: 14px; border-left: 3px solid var(--okh-forge-teal); margin-top: 14px; }
@@ -755,7 +764,7 @@
 .intake-photo img { display: block; width: 100%; max-height: 60vh; object-fit: contain; background: hsl(var(--muted)); border-radius: 8px; }
 .intake-photo figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; }
 .intake-photo .intake-file span { min-width: 0; }
-.intake-file input::file-selector-button { padding: 10px 14px; border: 1px solid hsl(var(--border)); border-radius: 5px; margin-right: 12px; cursor: pointer; }
+.intake-file input::file-selector-button { padding: 10px 14px; border: 1px solid hsl(var(--border)); border-radius: 6px; margin-right: 12px; cursor: pointer; }
 .intake-import-preview { padding: 24px; background: hsl(var(--muted)); border: 1px solid hsl(var(--border)); margin-top: 24px; border-radius: 8px; overflow-wrap: anywhere; }
 .intake-import-preview h3 { font-weight: 650; font-size: 18px; }
 .intake-content h2, .intake-import-preview h3 { scroll-margin-top: 80px; }

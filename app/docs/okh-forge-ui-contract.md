@@ -165,7 +165,21 @@ Lines of 1 px every `--forge-grid-size` (28 px), in `--forge-grid-light` or `--f
 
 ### Radius
 
-Base radius: `0.75rem`. Pill buttons may use `rounded-full`.
+Base radius: `0.75rem`. Buttons follow the next section.
+
+### Buttons and selected states
+
+| Role | Value |
+|------|-------|
+| Main action, everywhere | Rust fill (`--primary`) with navy text (`--primary-foreground`) |
+| Other actions | Card fill, 1 px border |
+| Buttons where people work: Workbench, intake, transcript sessions | 6 px corners |
+| Links that look like buttons on reading pages | Pill |
+| Selected view | Rust fill with navy text |
+| Selected step or sheet | Rust line below |
+| Light and dark button | Shows the theme in use: a sun in light, a moon in dark |
+
+Teal is for the header and for quiet marks, such as the line beside a note. It isn't an action color.
 
 ### Diagram colors
 
@@ -204,6 +218,7 @@ BPMN for Mermaid may not differ from Mermaid Theme Builder in:
 - Code panel treatment (`--okh-forge-code-bg` / `--okh-forge-code-fg`)
 - Card treatment and shadow scale
 - Footer treatment
+- Button corners and action color (section 3, Buttons and selected states)
 - Default first-load mode (light when no stored preference)
 
 ---

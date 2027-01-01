@@ -57,6 +57,14 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   recoverability audit lists blank output consumers as blank, and explains entries that the reversal script wrote itself.
 - `benchmarks/skill-benefit` compares what an agent writes with and without each process skill.
 
+### Changed on the site
+
+- **Buttons now match Mermaid Theme Builder.** In the Workbench, intake and transcript sessions they have 6 px corners, and
+  the main action and the selected view are rust, as on every other page. They were teal there. On every page, outlined
+  buttons have a 1 px border and the text of a main action stays easy to read under the pointer.
+- **The light and dark button shows the theme in use**, a sun in light and a moon in dark, as in Theme Builder. Its name for
+  screen readers says which theme is on and what a click does.
+
 ---
 
 ## [0.4.1] - 2026-12-31
