@@ -48,6 +48,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **The mouse wheel scrolls the Workbench page** until you click the drawing. After a click, or with Ctrl or Cmd, it zooms.
 - **The home page names all three starting paths on its first screen**: draw a process, use it in Mermaid, or start with an agent.
 - **A 20-minute script for first visit sessions** is in `docs/first-visit-session-kit.md`. Nobody has taken part yet.
+- **A test for the day Mermaid has a BPMN diagram of its own.** With a stand-in for it on the page, `bpmn-beta` goes to
+  Mermaid's and `process-map` draws as before, whichever is registered first. The embedding guide says what to set where.
 - **A process set is not ready to publish while a decision is unchecked.** When the validation skill cannot compare a decision
   with the diagram, or its answers lead elsewhere there, it now names it and waits for `%% pns:` lines or for `--compared-by-hand`. Before, two swapped answers
   could pass with a note.

@@ -127,10 +127,10 @@ Each step is owned by a distinct layer. BPMN for Mermaid owns steps 4–6.
 | [#2623](https://github.com/mermaid-js/mermaid/issues/2623) | BPMN diagram type request | Earlier community request; useful as evidence of demand. |
 | [#660](https://github.com/mermaid-js/mermaid/issues/660) | BPMN 2.0 diagram | The first detailed request, from 2018-05-08. Closed. |
 
-### What #9252 means (updated 2026-12-31)
+### What #9252 means (updated 2027-01-01)
 
-- [#9252](https://github.com/mermaid-js/mermaid/issues/9252) proposes a first-party `@mermaid-js/diagram-bpmn` with the `bpmn-beta` keyword and an indentation syntax. Filip Sajdak opened it on 2026-11-12. No one is assigned, and no maintainer had confirmed the proposed answers on 2026-12-31.
-- If it ships, the first-party package takes the `bpmn-beta` id. This plugin moved to `process-map` before that, in 0.4.0 (DEC-039), and the issue says so. The move was [promised on the issue](https://github.com/mermaid-js/mermaid/issues/9252#issuecomment-8021898901) on 2026-12-24. The proposal's author has since agreed, unless the maintainer prefers another way.
+- [#9252](https://github.com/mermaid-js/mermaid/issues/9252) proposes a first-party `@mermaid-js/diagram-bpmn` with the `bpmn-beta` keyword and an indentation syntax. Filip Sajdak opened it on 2026-11-12. No one is assigned, and no maintainer had confirmed the proposed answers on 2027-01-01.
+- If it ships, the first-party package takes the `bpmn-beta` id. This plugin moved to `process-map` before that, in 0.4.0 (DEC-039), and the issue says so. The move was [promised on the issue](https://github.com/mermaid-js/mermaid/issues/9252#issuecomment-8021898901) on 2026-12-24. The proposal's author has since agreed, unless the maintainer prefers another way. [A test](../app/src/lib/__tests__/bpmn-beside-mermaid.test.ts) registers this plugin beside a stand-in for Mermaid's diagram, and fails once this project moves to a Mermaid that has its own, so that the real one can take its place.
 - The author asked for this project's diagram generator and layout checks when the port starts, and will use the vendor onboarding example as a fixture. [The commitments record](mermaid-bpmn-upstream-commitments-labels-that-turn-into-numbers.md) lists who owes what. Both are ready to copy in [`app/src/lib/__tests__/upstream/`](../app/src/lib/__tests__/upstream/README.md).
 - A contributor, akdkara, has a running version in the syntax of the proposal, with a layout of its own. Its author and Filip Sajdak agreed to build on it together. They open no pull request until a maintainer says whether the layout has to use the swimlane engine.
 - The parser reads both spellings, so diagrams do not need a rewrite (DEC-027).
