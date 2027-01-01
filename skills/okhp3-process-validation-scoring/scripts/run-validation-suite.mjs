@@ -84,6 +84,9 @@ function checkV9(bpmn, pns) {
   const answers = errors.length
     ? { errors: [], warnings: [], checks: [pns?.decision_points ?? []].flat().map((d) => ({ decision_id: d?.id ?? '(no id)', compared: false, reason: 'the diagram has other V9 errors to correct first' })) }
     : compareAnswers(pns, { nodes, flows });
+  if (pns?.decision_points && !Array.isArray(pns.decision_points)) {
+    answers.checks = [{ decision_id: '(no id)', compared: false, reason: 'decision_points is not a list, so no decision was read' }];
+  }
   errors.push(...answers.errors.map((text) => `V9: ${text}`));
   warnings.push(...answers.warnings.map((text) => `V9: ${text}`));
   return Object.assign(outcome('V9', errors, warnings), { answers: answers.checks });
@@ -91,7 +94,7 @@ function checkV9(bpmn, pns) {
 
 // ─── Main export ──────────────────────────────────────────────────────────────
 /**
- * @param {{ pir?: object, pns?: object, bpmn?: string, validatedByRole?: string }} opts
+ * @param {{ pir?: object, pns?: object, bpmn?: string, validatedByRole?: string, comparedByHand?: string[] }} opts
  * @returns {{ valid: boolean, errors: string[], warnings: string[], report: object }}
  */
 export function runValidationSuite(opts = {}) {
@@ -113,12 +116,24 @@ export function runValidationSuite(opts = {}) {
   const composite = Math.round(pirScore * 0.2 + pnsScore * 0.6 + bpmnScore * 0.2);
   const band = composite >= 90 ? 'A' : composite >= 75 ? 'B' : composite >= 50 ? 'C' : 'D';
 
-  // Publication gate: band must be A or B AND no blocking-rule errors
+  // A decision that V9 could not follow may have its answers swapped. A person has to look at it first.
+  const unfollowed = (v9.answers ?? []).filter((c) => c.reason).map((c) => c.decision_id);
+  // One confirmation is for one decision, so an id that is missing or used twice can't be confirmed.
+  const ownId = (id) => id && id !== '(no id)' && (v9.answers ?? []).filter((c) => c.decision_id === id).length === 1;
+  const byHand = unfollowed.filter((id) => ownId(id) && (opts.comparedByHand ?? []).includes(id));
+  const toCompare = [...new Set(unfollowed.filter((id) => !byHand.includes(id)).map((id) => id || '(no id)'))];
+  const canConfirm = toCompare.filter(ownId);
+
+  // Publication gate: band must be A or B, no blocking-rule errors, and every decision compared
   const blocking = rulesRun.filter((r) => BLOCKING_RULES.has(r.rule) && r.status === 'fail');
-  const readyForPublication = (band === 'A' || band === 'B') && !blocking.length;
+  const readyForPublication = (band === 'A' || band === 'B') && !blocking.length && !toCompare.length;
 
   if (!readyForPublication && ['validated', 'packaged', 'published'].includes(pns?.status)) {
     warnings.push(`The PNS says status "${pns.status}", but these files are not ready for publication`);
+  }
+
+  if (toCompare.length) {
+    warnings.push(`Not ready for publication until someone compares these decisions with the diagram: ${toCompare.join(', ')}. Correct the one that is wrong or add %% pns: lines to the diagram${canConfirm.length ? `, or confirm with --compared-by-hand ${canConfirm.join(',')}` : ''}${canConfirm.length < toCompare.length ? '. Give every decision an id of its own first' : ''}`);
   }
 
   const statuses = (rules) => Object.fromEntries(rules.map((r) => [`${r.rule.toLowerCase()}_status`, r.status]));
@@ -140,6 +155,8 @@ export function runValidationSuite(opts = {}) {
     },
     // Which decisions V9 compared with the diagram, answer by answer, and why it left out the others.
     answers_compared: v9.answers ?? [],
+    compared_by_hand: byHand,
+    decisions_to_compare: toCompare,
     composite_score: composite,
     band,
     ready_for_publication: readyForPublication,
@@ -176,7 +193,7 @@ export function recordVerdict(text, report) {
 }
 
 // ─── CLI entrypoint ───────────────────────────────────────────────────────────
-const USAGE = 'Usage: node run-validation-suite.mjs --pir <pir.yaml> --pns <pns.yaml> [--bpmn <bpmn.mmd>] [--out validation-report.yaml] [--by <role>] [--mark-validated]';
+const USAGE = 'Usage: node run-validation-suite.mjs --pir <pir.yaml> --pns <pns.yaml> [--bpmn <bpmn.mmd>] [--out validation-report.yaml] [--by <role>] [--compared-by-hand <decision ids>] [--mark-validated]';
 
 /** Exit 0: no errors. Exit 1: validation errors. Exit 2: bad arguments or an unreadable file. */
 async function main(argv) {
@@ -186,14 +203,14 @@ async function main(argv) {
   const mark = argv.includes('--mark-validated');
   argv = argv.filter((arg) => arg !== '--mark-validated');
   for (let i = 0; i < argv.length; i += 2) {
-    const name = argv[i].match(/^--(pir|pns|bpmn|out|by)$/)?.[1];
+    const name = argv[i].match(/^--(pir|pns|bpmn|out|by|compared-by-hand)$/)?.[1];
     if (!name) stop(`Unknown argument: ${argv[i]}`);
-    if (!argv[i + 1] || argv[i + 1].startsWith('--')) stop(`${argv[i]} needs ${name === 'by' ? 'a role' : 'a file path'}.`);
+    if (!argv[i + 1] || argv[i + 1].startsWith('--')) stop(`${argv[i]} needs ${{ by: 'a role', 'compared-by-hand': 'decision ids' }[name] ?? 'a file path'}.`);
     paths[name] = argv[i + 1];
   }
   for (const name of ['pir', 'pns']) if (!paths[name]) stop(`--${name} is required.`);
 
-  const opts = { validatedByRole: paths.by };
+  const opts = { validatedByRole: paths.by, comparedByHand: (paths['compared-by-hand'] ?? '').split(',').map((id) => id.trim()).filter(Boolean) };
   const texts = {};
   for (const name of ['pir', 'pns', 'bpmn']) {
     const path = paths[name];
@@ -208,6 +225,8 @@ async function main(argv) {
   }
 
   let result = runValidationSuite(opts);
+  const wrong = opts.comparedByHand.filter((id) => !result.report.compared_by_hand.includes(id));
+  if (wrong.length) stop(`--compared-by-hand names ${wrong.join(', ')}, which the suite did not leave open as one decision with its own id.`);
   let marked = '';
   if (mark) {
     const text = recordVerdict(texts.pns, result.report);

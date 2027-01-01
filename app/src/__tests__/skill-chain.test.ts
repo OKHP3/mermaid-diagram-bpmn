@@ -39,8 +39,11 @@ pool library "Town library" {
   lane desk "Desk clerk" {
     start s "Member asks for a book"
     task t1 "Check the member account"
+    %% pns:gw-001
     xor g1 "Can the member borrow?"
+    %% pns:act-003
     task t2 "Issue the book"
+    %% pns:act-004
     task t3 "Explain the block"
     end e1 "Book lent"
     end e2 "Loan refused"
@@ -188,7 +191,7 @@ describe('the skill chain, script by script', () => {
     expect(yaml('pns.yaml')).toMatchObject({ status: 'validated', validation: { ready_for_publication: true } });
     // The procedure is written from the validated PNS, and says so.
     ok('sop-work-instructions', 'generate-sop', ['pns.yaml', '--work-instructions', 'work-instructions.md'], 'sop.md');
-    expect(read('sop.md')).toContain('| Status | validated |');
+    expect(read('sop.md')).toContain('| Process record status | validated |');
     expect(yaml('validation-report.yaml')).toMatchObject({ process_id: 'proc-book-loan', ready_for_publication: true, blocking_errors: [] });
     ok('bpmn-to-process-narrative', 'reverse-bpmn-beta', ['bpmn-beta.mmd', '--out-yaml', 'reversed.yaml']);
     ok('bpmn-recoverability-audit', 'audit-diagram-fidelity', ['--pns', 'reversed.yaml'], 'fidelity-report.yaml');

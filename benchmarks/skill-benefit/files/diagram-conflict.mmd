@@ -1,0 +1,39 @@
+process-map
+accTitle: Tool repair
+accDescr: A damaged tool is inspected, repaired and tested, or retired.
+
+pool lib "Tool library" {
+  lane desk "Desk volunteer" {
+    start s1 "Damaged tool returned"
+    task:user t1 "Log the damage and mark the tool unavailable"
+    task:user t6 "Mark the tool available"
+    end e1 "Tool on the shelf"
+    task:user t7 "Remove the tool from the catalog"
+    end e2 "Tool retired"
+  }
+  lane repair "Repair volunteer" {
+    task:user t2 "Inspect the tool and estimate the cost"
+    xor g1 "Parts $50 or less?"
+    xor j1
+    task:manual t4 "Repair the tool"
+  }
+  lane coord "Workshop coordinator" {
+    task:user t3 "Decide on the repair"
+    xor g2 "Approved?"
+  }
+  lane tester "Tester" {
+    task:manual t5 "Test the tool"
+    xor g3 "Passed?"
+  }
+  s1 --> t1 --> t2 --> g1
+  g1 --> j1: "Yes"
+  g1 --> t3: "No"
+  t3 --> g2
+  g2 --> t7: "Yes"
+  g2 --> j1: "No"
+  t7 --> e2
+  j1 --> t4 --> t5 --> g3
+  g3 --> j1: "No"
+  g3 --> t6: "Yes"
+  t6 --> e1
+}

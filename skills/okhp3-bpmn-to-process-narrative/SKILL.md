@@ -6,7 +6,7 @@ compatibility: "Reading a bpmn-beta.mmd file and reconstructing the PNS sections
 metadata:
   bp_skill_version: 0.3.0
   status: "recommended-extension"
-  version: "0.2.10"
+  version: "0.2.11"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Drafting a Process Narrative Specification from an existing process-map diagram, with every gap marked."
@@ -129,6 +129,8 @@ Load on demand:
 
 ## Scripts
 
+The commands here write `scripts/` for the folder inside this skill. Run them from the folder that holds your process files, and put this skill's full path before `scripts/`. Reports and documents then land beside your files and not in the skill.
+
 - `scripts/bpmn-beta-reader.mjs`: the dependency-free reader, identical to the copy in `okhp3-visual-process-modeling`
 - `scripts/reverse-bpmn-beta.mjs`: reads a `.mmd` file and builds the PNS; exports `parseBpmnBeta`, `reverseBpmnBeta`, `toYaml`, and `toMarkdown`. CLI usage: `node scripts/reverse-bpmn-beta.mjs <file.mmd> [--out-yaml pns.yaml] [--out-md PNS.md]`
 
@@ -161,6 +163,8 @@ Version 0.2.6 keeps the repeat marker of an activity (`loop`, `sequential`, `par
 Version 0.2.9 leaves a comment after `accTitle:` or `accDescr:` out of the name and description, and warns about a second `process-map LR` instead of refusing the diagram. Classified patch per the versioning table.
 
 Version 0.2.10 makes the tests easier to read for people and for security scanners. They import the script at the top. The scripts are unchanged. Classified patch per the versioning table.
+
+Version 0.2.11 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. The scripts are unchanged. Classified patch per the versioning table.
 
 ---
 

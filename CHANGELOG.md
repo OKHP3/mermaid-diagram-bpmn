@@ -9,12 +9,27 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
+### Process skills
+
+- **One command installs 18 process skills** in Claude Code or GitHub Copilot CLI, because this repository is now a plugin
+  marketplace. See [the install guide](docs/agent-skills-install.md#install-all-of-them-in-one-step).
+- **The skills say where to run their scripts from:** your process folder, with the skill's full path before `scripts/`. Some
+  said the skill folder, where the example file names don't exist.
+- **A question can't be closed without its answer.** In a process record, `resolved: true` with no `answer` now blocks
+  publication. Before, it gave a warning and the record could be marked as validated.
+
 ### Changed in this repository
 
 - **Version 1.0 will be a stable plugin of its own**, with a frozen syntax and a stable npm release. The plan no longer includes a pull
   request for a BPMN diagram in Mermaid's core, which somebody else has proposed (DEC-041).
 - **The site now says where to change a diagram's colors.** The Workbench, the guide and the About page link to Mermaid Theme
   Builder, which already links here. The Workbench has drawn its palettes since 0.4.1, but nothing on the site said so.
+- **A process set is not ready to publish while a decision is unchecked.** When the validation skill cannot compare a decision
+  with the diagram, or its answers lead elsewhere there, it now names it and waits for `%% pns:` lines or for `--compared-by-hand`. Before, two swapped answers
+  could pass with a note.
+- A generated procedure says "Process record status", not "Status", so that a draft does not look validated. The
+  recoverability audit lists blank output consumers as blank, and explains entries that the reversal script wrote itself.
+- `benchmarks/skill-benefit` compares what an agent writes with and without each process skill.
 
 ---
 

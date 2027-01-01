@@ -67,6 +67,8 @@ answers_compared:
     compared: true
   - decision_id: gw-003
     compared: true
+compared_by_hand: []
+decisions_to_compare: []
 composite_score: 100
 band: A
 ready_for_publication: true

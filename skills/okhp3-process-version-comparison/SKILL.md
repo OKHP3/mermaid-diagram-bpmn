@@ -4,7 +4,7 @@ description: "Compare two or more process records side by side across sites, tea
 license: MIT
 metadata:
   author: "Jamie Hill (OverKill Hill P³)"
-  version: "0.1.2"
+  version: "0.1.3"
   bp_skill_version: "0.3.0"
   compatibility: "Any Agent Skills client can follow the review procedure. The optional CLI requires Node.js with ES modules. It uses only bundled scripts and built-in modules."
   status: "recommended-extension"
@@ -68,8 +68,9 @@ Ask about aliases, splits and joins. Confirm only one-to-one matches and
 leave other candidates visible. Silence, a recorded waiver, a confirmed
 absence and contradictory statements require different findings.
 
-From the skill directory, run both commands with the same labels and any
-review options. The examples use fictional sites.
+Run both commands with the same labels and any review options. The examples use
+fictional sites and run from the skill folder. For your own records, run from
+their folder and put this skill's full path before `scripts/`.
 
 ```sh
 node scripts/compare-process-versions.mjs North=assets/fixtures/north.yaml South=assets/fixtures/south.yaml West=assets/fixtures/west.yaml

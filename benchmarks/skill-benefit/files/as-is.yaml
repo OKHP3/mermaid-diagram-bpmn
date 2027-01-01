@@ -1,0 +1,11 @@
+process_id: proc-tool-repair
+baseline_status: reviewed
+steps:
+  - {id: act-001, description: Write a repair tag, actor_role_id: role-desk, notes: The tool is not marked unavailable until act-002}
+  - {id: act-002, description: Inspect the tool and mark it unavailable, actor_role_id: role-repair, notes: Usually on Saturday}
+  - {id: act-003, description: Decide on repairs over $50, actor_role_id: role-coordinator, notes: No time limit}
+  - {id: act-004, description: Repair the tool, actor_role_id: role-repair, notes: Nobody knows what to do when parts do not arrive}
+  - {id: act-005, description: Test the tool, actor_role_id: role-repair, notes: The person who repaired it often tests it. Only Priya can test table saws}
+  - {id: act-006, description: Mark the tool available, actor_role_id: "", notes: Whoever remembers}
+exceptions:
+  - {id: exc-001, description: Parts do not arrive, trigger: Parts are missing, handling: ""}

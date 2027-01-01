@@ -369,7 +369,7 @@ function validateContextFiles() {
 // ─── Main ─────────────────────────────────────────────────────────────────────
 
 const skillDirs = readdirSync(skillsDir, { withFileTypes: true })
-  .filter(e => e.isDirectory() && !e.name.startsWith('__'))
+  .filter(e => e.isDirectory() && !/^(__|\.)/.test(e.name))
   .map(e => join(skillsDir, e.name));
 
 console.log(`Validating ${skillDirs.length} skill(s) in skills/ ...\n`);
