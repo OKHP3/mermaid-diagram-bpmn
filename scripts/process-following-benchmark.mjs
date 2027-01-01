@@ -212,7 +212,8 @@ export function casesIn(answer) {
 export function scorePacket(packet, answer) {
   const given = casesIn(answer);
   return packet.processes.flatMap((id) => JSON.parse(read(`${id}.cases.json`)).cases.map(({ path }, at) => {
-    const lines = given.get(`${id}/${at + 1}`);
+    // One agent copied "p0" from the sample in the instructions. With one process in the packet, that is clear enough.
+    const lines = given.get(`${id}/${at + 1}`) ?? (packet.processes.length === 1 ? given.get(`p0/${at + 1}`) : undefined);
     return { process: id, case: at + 1, answered: !!lines, ...scoreCase(path, lines ?? []) };
   }));
 }

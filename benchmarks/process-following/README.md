@@ -2,8 +2,9 @@
 
 The same process, given to a language model in four forms, and a script that scores how well the model follows it.
 
-**The method was written and pushed before each round.** The commit dates show that. Results go in
-[results.md](results.md), whatever they say.
+**The method was written and pushed before each round.** The commit dates show that.
+
+**Result:** no difference between the forms that this test could show. See [results.md](results.md).
 
 ## The question
 

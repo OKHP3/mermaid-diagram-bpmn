@@ -130,6 +130,13 @@ test('a wrong role, a missing step, an extra step and a missing case are found',
   assert.deepEqual(scorePacket(PACKETS[0], answer).filter(({ answered }) => !answered).map(({ process, case: at }) => `${process}/${at}`), ['p1/2']);
 });
 
+test('"p0", copied from the sample, counts only where one process is asked for', () => {
+  const as = (packet) => scorePacket(packet, right(packet).replace(/^## p\d/gm, '## p0'));
+  const single = PACKETS.find(({ processes }) => processes.length === 1);
+  assert.ok(as(single).every(({ exact }) => exact));
+  assert.ok(as(PACKETS[0]).every(({ answered }) => !answered));
+});
+
 test('a difference is counted by process', () => {
   const rows = PROCESSES.flatMap((process) => [['map', true], ['steps', false]].map(([format, path]) => ({ process, format, path })));
   assert.deepEqual(difference(rows, 'map', 'steps', 100), { difference: 1, low: 1, high: 1 });
