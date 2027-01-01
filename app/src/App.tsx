@@ -38,6 +38,7 @@ function PageLoading() {
     <div
       className="flex flex-1 items-center justify-center min-h-[200px]"
       aria-label="Loading page"
+      data-page-loading
     >
       <div
         className="h-5 w-5 rounded-full border-2 border-muted border-t-foreground animate-spin"

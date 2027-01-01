@@ -13,6 +13,7 @@ import example11 from '../../examples/11-insurance-claim.mmd?raw';
 import example12 from '../../examples/12-payment-retry.mmd?raw';
 import example13 from '../../examples/13-event-based-gateway.mmd?raw';
 import example14 from '../../examples/14-refund-agent.mmd?raw';
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 // ── Error-case fixture ────────────────────────────────────────────────────────
 // Intentionally invalid process-map source used to exercise the error render path.
@@ -130,7 +131,7 @@ function ProcessText({ id, source }: { id: string; source: string }) {
       )}
       {state.phase === 'ready' && (
         <>
-          <pre id={`${id}-text`} tabIndex={0} aria-label="Diagram as text" className="mt-3 overflow-x-auto font-mono text-[11px] leading-[1.25] text-foreground">{state.text}</pre>
+          <pre id={`${id}-text`} tabIndex={0} role="group" aria-label="Diagram as text" className="mt-3 overflow-x-auto font-mono text-[11px] leading-[1.25] text-foreground">{state.text}</pre>
           <div className="mt-3 flex flex-wrap items-center gap-3">
             <button type="button" className="forge-btn-outline inline-flex items-center gap-2" onClick={() => void copyText(state.text)}>
               <Copy size={13} aria-hidden="true" />
@@ -179,7 +180,7 @@ function DiagramPanel({ result }: { result: DiagramResult }) {
 
       {/* Source (collapsible) */}
       {showSource && (
-        <pre tabIndex={0} className="px-4 py-3 text-[11px] font-mono text-muted-foreground bg-muted/20 border-b border-border overflow-x-auto whitespace-pre">
+        <pre tabIndex={0} role="group" aria-label="Diagram source" className="px-4 py-3 text-[11px] font-mono text-muted-foreground bg-muted/20 border-b border-border overflow-x-auto whitespace-pre">
           {result.source}
         </pre>
       )}
@@ -218,6 +219,7 @@ function DiagramPanel({ result }: { result: DiagramResult }) {
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function MermaidHostDemo() {
+  usePageTitle("Host demo");
   const [state, setState] = useState<DemoState>({ phase: 'idle' });
 
   useEffect(() => {

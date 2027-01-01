@@ -18,7 +18,7 @@
  */
 
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { act, render, screen, fireEvent } from "@testing-library/react";
 
 // ── Mocks ─────────────────────────────────────────────────────────────────────
 
@@ -208,19 +208,20 @@ describe("Playground lint warnings — source line metadata", () => {
 
 // ── Accessibility ─────────────────────────────────────────────────────────────
 
-describe("Playground lint warnings — accessibility attributes", () => {
-  it("warning panel has aria-live='polite'", () => {
-    render(<Playground />);
-    setSource(SOURCE_GW_SINGLE_OUTFLOW);
-    const panel = screen.getByTestId("div-lint-warnings");
-    expect(panel.getAttribute("aria-live")).toBe("polite");
-  });
-
-  it("warning panel has role='status'", () => {
-    render(<Playground />);
-    setSource(SOURCE_GW_SINGLE_OUTFLOW);
-    const panel = screen.getByTestId("div-lint-warnings");
-    expect(panel.getAttribute("role")).toBe("status");
+describe("Playground lint warnings — what a screen reader is told", () => {
+  it("announces the number of warnings and the first one after a pause", () => {
+    vi.useFakeTimers();
+    try {
+      render(<Playground />);
+      setSource(SOURCE_GW_SINGLE_OUTFLOW);
+      const region = screen.getByTestId("problem-live-region");
+      expect(region.textContent).toBe("");
+      act(() => { vi.advanceTimersByTime(1000); });
+      expect(region.textContent).toMatch(/^\d+ warnings?\. Line \d+: /);
+      expect(screen.getByTestId("div-lint-warnings").closest("[role=status], [aria-live]")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
 

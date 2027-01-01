@@ -1,4 +1,5 @@
 import { DependencyFlowDiagram } from "@/components/skills/DependencyFlowDiagram";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 type Status = "planned" | "prototype" | "in-progress";
 
@@ -163,6 +164,7 @@ const REPO_SHAPE = `mermaid-diagram-bpmn/          (selected files)
   skills/                    ← BP-SKILL packages`;
 
 export default function Architecture() {
+  usePageTitle("Architecture");
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12">
       <div className="mb-10">
@@ -187,14 +189,14 @@ export default function Architecture() {
 
       {/* Module table */}
       <div className="rounded-lg border border-border overflow-hidden mb-12">
-        <div tabIndex={0} className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <div tabIndex={0} role="group" aria-label="Scrolling table" className="overflow-x-auto">
+          <table aria-label="Modules" className="w-full text-sm">
             <thead>
               <tr className="border-b border-border bg-muted/50">
-                <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide w-36">Module</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Responsibility</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide w-28 hidden lg:table-cell">Target file</th>
-                <th className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide w-28">Status</th>
+                <th scope="col" className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide w-36">Module</th>
+                <th scope="col" className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide">Responsibility</th>
+                <th scope="col" className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide w-28 hidden lg:table-cell">Target file</th>
+                <th scope="col" className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide w-28">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -204,7 +206,7 @@ export default function Architecture() {
                   className={`border-b border-border last:border-0 ${i % 2 === 0 ? "bg-card" : "bg-muted/10"}`}
                   data-testid={`row-module-${mod.name.toLowerCase().replace(/\s+/g, '-')}`}
                 >
-                  <td className="px-4 py-3 font-semibold text-foreground text-sm align-top">{mod.name}</td>
+                  <th scope="row" className="px-4 py-3 text-left font-semibold text-foreground text-sm align-top">{mod.name}</th>
                   <td className="px-4 py-3 align-top">
                     <p className="text-xs text-foreground leading-relaxed">{mod.responsibility}</p>
                     <p className="text-xs text-muted-foreground mt-1 leading-relaxed">{mod.notes}</p>
@@ -233,7 +235,7 @@ export default function Architecture() {
           <div className="flex items-center gap-2 px-4 py-2.5 border-b border-border bg-muted/50">
             <span className="text-xs font-mono text-muted-foreground">mermaid-diagram-bpmn / directory structure</span>
           </div>
-          <pre tabIndex={0} className="p-4 text-xs font-mono text-foreground bg-card overflow-x-auto leading-relaxed whitespace-pre" data-testid="code-repo-shape">
+          <pre tabIndex={0} role="group" aria-label="Code: directory structure" className="p-4 text-xs font-mono text-foreground bg-card overflow-x-auto leading-relaxed whitespace-pre" data-testid="code-repo-shape">
             {REPO_SHAPE}
           </pre>
         </div>

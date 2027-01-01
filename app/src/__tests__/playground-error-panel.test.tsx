@@ -6,7 +6,7 @@
  * Scope:
  *   - Any invalid source surfaces a visible error panel — never a blank canvas
  *   - Error messages include line numbers when the parser's ParseError carries them
- *   - The error detail bar has role="alert" and aria-live="polite" for accessibility
+ *   - A screen reader hears the first error once the author stops typing
  *   - data-parse-error-line attribute is set when a line number is known
  *   - The error panel clears when valid source is entered
  *   - The error badge appears/disappears correctly
@@ -17,8 +17,8 @@
  * @vitest-environment happy-dom
  */
 
-import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { act, render, screen, fireEvent } from "@testing-library/react";
 
 // ── BpmnRenderer: use the REAL renderer to exercise its own error path; but we
 // need to mock the heavy parser dependencies it pulls in. Instead we mock only
@@ -179,26 +179,38 @@ describe("Playground error panel — line number surfacing", () => {
 
 // ── Accessibility ─────────────────────────────────────────────────────────────
 
-describe("Playground error panel — accessibility attributes", () => {
-  it("error detail bar has role='alert'", () => {
+describe("Playground error panel — what a screen reader is told", () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+  const spoken = () => screen.getByTestId("problem-live-region").textContent;
+  const wait = (ms: number) => act(() => { vi.advanceTimersByTime(ms); });
+
+  it("announces the first error after the author stops typing, not on each key press", () => {
     render(<Playground />);
     setSource(SOURCE_WITH_NESTED_POOL);
-    const detail = screen.getByTestId("text-parse-error-detail");
-    expect(detail.getAttribute("role")).toBe("alert");
+    wait(900);
+    setSource(`${SOURCE_WITH_NESTED_POOL} `);
+    wait(900);
+    expect(spoken()).toBe("");
+    wait(100);
+    expect(spoken()).toMatch(/^\d+ errors?\. Line \d+: /);
   });
 
-  it("error detail bar has aria-live='polite'", () => {
+  it("says when the last error is gone, and nothing for a source that never had one", () => {
     render(<Playground />);
+    wait(1000);
+    expect(spoken()).toBe("");
     setSource(SOURCE_WITH_NESTED_POOL);
-    const detail = screen.getByTestId("text-parse-error-detail");
-    expect(detail.getAttribute("aria-live")).toBe("polite");
+    wait(1000);
+    setSource(VALID_SOURCE);
+    wait(1000);
+    expect(spoken()).toBe("No errors or warnings.");
   });
 
-  it("error detail bar has aria-atomic='true'", () => {
+  it("leaves the visible error bar out of the announcements", () => {
     render(<Playground />);
     setSource(SOURCE_WITH_NESTED_POOL);
-    const detail = screen.getByTestId("text-parse-error-detail");
-    expect(detail.getAttribute("aria-atomic")).toBe("true");
+    expect(screen.getByTestId("text-parse-error-detail").closest("[role=alert], [role=status], [aria-live]")).toBeNull();
   });
 });
 

@@ -263,14 +263,14 @@ export default function SkillDetail() {
       {/* ─── Standards References ─────────────────────────────── */}
       <div className="border-t border-border">
         <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 py-10">
-          <h2 className="text-lg font-bold text-foreground mb-4">Standards References</h2>
+          <h2 id="standards-references" className="text-lg font-bold text-foreground mb-4">Standards References</h2>
           <div className="rounded-xl border border-border overflow-hidden">
-            <div tabIndex={0} className="overflow-x-auto">
-              <table className="w-full text-xs">
+            <div tabIndex={0} role="group" aria-label="Scrolling table" className="overflow-x-auto">
+              <table aria-labelledby="standards-references" className="w-full text-xs">
                 <thead>
                   <tr className="bg-muted/50 border-b border-border">
-                    <th className="text-left px-4 py-2.5 font-semibold text-muted-foreground uppercase tracking-wide">Standard</th>
-                    <th className="text-left px-4 py-2.5 font-semibold text-muted-foreground uppercase tracking-wide">Reference</th>
+                    <th scope="col" className="text-left px-4 py-2.5 font-semibold text-muted-foreground uppercase tracking-wide">Standard</th>
+                    <th scope="col" className="text-left px-4 py-2.5 font-semibold text-muted-foreground uppercase tracking-wide">Reference</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -283,7 +283,7 @@ export default function SkillDetail() {
                         key={ref}
                         className={`border-b border-border last:border-0 ${i % 2 === 0 ? "bg-card" : "bg-muted/10"}`}
                       >
-                        <td className="px-4 py-2.5 font-mono text-foreground font-medium">{std}</td>
+                        <th scope="row" className="px-4 py-2.5 text-left font-mono text-foreground font-medium">{std}</th>
                         <td className="px-4 py-2.5 text-muted-foreground">{section || "—"}</td>
                       </tr>
                     );

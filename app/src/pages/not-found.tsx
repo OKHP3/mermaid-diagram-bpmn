@@ -1,7 +1,9 @@
 import { AlertCircle } from "lucide-react";
 import { Link } from "wouter";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function NotFound() {
+  usePageTitle("Page not found");
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-background">
       <div className="w-full max-w-md mx-4 p-6 rounded-lg border border-border bg-card shadow-sm">

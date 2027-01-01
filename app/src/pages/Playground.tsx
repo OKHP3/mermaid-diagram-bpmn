@@ -37,6 +37,7 @@ import { useWorkbenchDrafts, type WorkbenchDraft } from "@/hooks/useWorkbenchDra
 import { WorkbenchDrafts } from "@/components/WorkbenchDrafts";
 import { StatusRibbon } from "@/components/StatusRibbon";
 import { ReadAsSteps } from "@/components/ReadAsSteps";
+import { ProblemAnnouncer } from "@/components/ProblemAnnouncer";
 
 const MIN_SCALE = 0.15;
 const MAX_SCALE = 8;
@@ -928,13 +929,17 @@ export default function Playground({ processSession }: { processSession?: { sour
             </span>
 
 
-        <span role="status" aria-live="polite" className="sr-only">{[svgExportState === "done" && "SVG downloaded.", shareState === "copied" && "Shareable link copied.", shareState === "error" && "The link could not be copied.", textState === "copied" && "Drawing copied as text.", textState === "error" && "The drawing could not be copied."].filter(Boolean).join(" ")}</span>
+        <span role="status" aria-live="polite" className="sr-only">{[svgExportState === "done" && "SVG downloaded.", shareState === "copied" && "Shareable link copied.", shareState === "error" && "The link could not be copied.", shareState === "toolong" && "The source is too large for a link. Download the .mmd file instead.", downloadState === "empty" && "There is nothing to download. The source is empty.", textState === "copied" && "Drawing copied as text.", textState === "error" && "The drawing could not be copied."].filter(Boolean).join(" ")}</span>
       </div>
       <WorkbenchDrafts drafts={drafts.drafts} saveState={drafts.saveState} onRestore={restoreDraft} onForget={drafts.forget} />
-      {previousWork && <div className="workbench-notice" role="status">Previous work is available.
-        <button className="workbench-action" onClick={() => restoreSource(previousWork.source, previousWork.example)}>Undo example change</button>
-      </div>}
-      {workspaceView === "diagram" && (hasErrors || warnings.length > 0) && <div className="workbench-notice" role="status">
+      <ProblemAnnouncer source={source} errors={errors} warnings={warnings} />
+      {/* The region is always there, because one that arrives with its text is often not announced. */}
+      <div role="status">
+        {previousWork && <div className="workbench-notice">Previous work is available.
+          <button className="workbench-action" onClick={() => restoreSource(previousWork.source, previousWork.example)}>Undo example change</button>
+        </div>}
+      </div>
+      {workspaceView === "diagram" && (hasErrors || warnings.length > 0) && <div className="workbench-notice">
         <span>{hasErrors
           ? `${errors[0].line ? `Line ${errors[0].line}: ` : ""}${errors[0].message}${errors.length > 1 ? ` (and ${errors.length - 1} more)` : ""}`
           : `${warnings.length} process ${warnings.length === 1 ? "warning" : "warnings"} to review.`}</span>
@@ -983,9 +988,6 @@ export default function Playground({ processSession }: { processSession?: { sour
               scrolling the workspace. */}
           {warnings.length > 0 && (
             <div
-              role="status"
-              aria-live="polite"
-              aria-atomic="true"
               className="border-b border-amber-300/60 bg-amber-50/80 dark:bg-amber-900/20"
               data-testid="div-lint-warnings"
             >
@@ -1087,7 +1089,6 @@ export default function Playground({ processSession }: { processSession?: { sour
               onScroll={e => setEditorScrollTop(e.currentTarget.scrollTop)}
               spellCheck={false}
               wrap="off"
-              aria-label="process-map source code editor"
               data-testid="textarea-bpmn-source"
               style={{ lineHeight: `${EDITOR_LINE_HEIGHT_PX}px` }}
             />
@@ -1095,11 +1096,7 @@ export default function Playground({ processSession }: { processSession?: { sour
           {hasErrors && (
             <div className="forge-code-panel shrink-0">
               <div className="workbench-errors border-t text-xs font-mono forge-parse-error-bar" data-testid="div-errors">
-                {/* Only the first error is announced. Reading all of them out on every key press would not help. */}
                 <div
-                  role="alert"
-                  aria-live="polite"
-                  aria-atomic="true"
                   data-testid="text-parse-error-detail"
                   {...(errors[0].line != null ? { "data-parse-error-line": errors[0].line } : {})}
                 >
@@ -1204,7 +1201,7 @@ export default function Playground({ processSession }: { processSession?: { sour
           <div
             ref={canvasRef}
             tabIndex={0}
-            role="application"
+            role="group"
             aria-label="Diagram canvas. Keyboard controls: arrow keys pan, plus or minus zoom, and 0 resets the view. Scroll to zoom; drag or touch to pan."
             onKeyDown={handleCanvasKeyDown}
             className="flex-1 diagram-grid overflow-hidden relative select-none forge-focus-inset"
