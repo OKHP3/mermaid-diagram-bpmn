@@ -5,6 +5,7 @@ import { BPMN_EXAMPLES } from "@/lib/bpmn-examples";
 import { BpmnRenderer } from "@/lib/bpmn-renderer";
 import taskList from "../../../docs/guide/agent-tasks.json";
 import referenceUrl from "../../../docs/guide/agents.md?url";
+import { ThemeBuilderLink } from "@/components/ThemeBuilderLink";
 import "../styles/user-guide.css";
 
 const docs = "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/guide";
@@ -212,6 +213,7 @@ export default function UserGuide() {
         <h2>Keep the right file</h2>
         <dl>
           <dt>Edit later</dt><dd><strong>.mmd</strong> saves source. Paste the file’s text into <strong>Source</strong> to reopen it. <strong>Recover saved work</strong> offers local copies when browser storage is available.</dd>
+          <dt>Change the colors</dt><dd>Paste your source into <ThemeBuilderLink />, pick a palette and choose <strong>Copy code</strong>. Then open <strong>Source</strong> here and paste over the text. The drawing and the <strong>SVG</strong> use those colors.</dd>
           <dt>Send a picture</dt><dd><strong>SVG</strong> saves the drawing. <strong>Text</strong> copies a drawing for chat or a terminal. Use either when the reader’s Mermaid host lacks the BPMN plugin.</dd>
           <dt>Share a link</dt><dd><strong>Share</strong> includes diagram source in the URL. The link opens at the page and level you are looking at, so <a href={`${docs}/levels.md`}>each reader can have one</a>. Workbench edits can also put source in browser history. Remove sensitive details first. See <Link href="/privacy">Privacy</Link>.</dd>
           <dt>Keep evidence</dt><dd>Download the intake bundle for the brief and diagram. Save the complete session separately for passages and reviews. Keep these files private.</dd>

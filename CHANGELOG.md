@@ -13,6 +13,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 - **Version 1.0 will be a stable plugin of its own**, with a frozen syntax and a stable npm release. The plan no longer includes a pull
   request for a BPMN diagram in Mermaid's core, which somebody else has proposed (DEC-041).
+- **The site now says where to change a diagram's colors.** The Workbench, the guide and the About page link to Mermaid Theme
+  Builder, which already links here. The Workbench has drawn its palettes since 0.4.1, but nothing on the site said so.
 
 ---
 

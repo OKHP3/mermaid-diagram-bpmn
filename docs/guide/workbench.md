@@ -118,6 +118,15 @@ The session remains in tab memory. Before closing or reloading, save the complet
 | **Read as steps** | The process as a numbered list, for a reader who doesn't read diagrams or can't see one. **Copy steps** takes it along as text |
 | **Share** | A link that can contain the diagram source, and opens at the page and level you are looking at. It omits the intake brief and review evidence |
 
+### Change the colors
+
+1. Choose **Copy** to take the source.
+2. Open [Mermaid Theme Builder](https://okhp3.github.io/mermaid-theme-builder/#apply), paste the source and pick a palette.
+3. Choose **Copy code** there. Then open **Source** here and paste over the text.
+
+The drawing and the **SVG** now use that palette. The colors sit in a header above `process-map`, so they stay with the
+`.mmd` file and the shared link. To go back to the plain look, delete the header.
+
 ### One link for each reader
 
 A process with sub-processes has a page and a level for each reader. Pick them under **Show** and **Open**, or open the
