@@ -44,8 +44,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 - **Version 1.0 will be a stable plugin of its own**, with a frozen syntax and a stable npm release. The plan no longer includes a pull
   request for a BPMN diagram in Mermaid's core, which somebody else has proposed (DEC-041).
-- **The plugin release as a record and a draft agent skill**, in [`docs/release-process`](docs/release-process/README.md). It is the
-  first real process to go through `generate-agent-skill.mjs`. The maintainer has not confirmed it yet.
+- **The starter pack holds the whole intake skill.** It had `SKILL.md` without the references, examples and scripts that file uses.
+- **The mouse wheel scrolls the Workbench page** until you click the drawing. After a click, or with Ctrl or Cmd, it zooms.
+- **The home page names all three starting paths on its first screen**: draw a process, use it in Mermaid, or start with an agent.
+- **A 20-minute script for first visit sessions** is in `docs/first-visit-session-kit.md`. Nobody has taken part yet.
 - **A test for the day Mermaid has a BPMN diagram of its own.** With a stand-in for it on the page, `bpmn-beta` goes to
   Mermaid's and `process-map` draws as before, whichever is registered first. The embedding guide says what to set where.
 - **A process set is not ready to publish while a decision is unchecked.** When the validation skill cannot compare a decision
@@ -55,8 +57,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   recoverability audit lists blank output consumers as blank, and explains entries that the reversal script wrote itself.
 - `benchmarks/skill-benefit` compares what an agent writes with and without each process skill.
 
-### Fixed in this repository
+### Releasing the package
 
+- **The plugin release as a record and a draft agent skill**, in [`docs/release-process`](docs/release-process/README.md). It is the
+  first real process to go through `generate-agent-skill.mjs`. The maintainer has not confirmed it yet.
 - **Commands in a generated agent skill or story page can be copied.** `okhp3-sop-work-instructions` 0.7.5 keeps a command between
   backticks as code. Before, it wrote backslashes into it.
 - The release checklist named a check that doesn't open the new version when "Open the published package" fails. It now says

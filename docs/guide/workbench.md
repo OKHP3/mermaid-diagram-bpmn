@@ -37,7 +37,7 @@ This reading aid uses ordinary Mermaid so you can see it on GitHub. The [actual 
 
 **Try a warning.** On its own line, add `end e3 "Rejection received"`. The Workbench still draws the process but reports a disconnected event. The diagram shows that someone sent a notification. Who confirmed receipt? Remove the extra event until someone can explain how receipt is known. Drawing an arrow just to clear a warning could introduce a false claim.
 
-**Navigate a large diagram.** Focus the canvas. Use the arrow keys to pan, plus and minus to zoom, and zero to reset. You can also drag, scroll to zoom or choose **Fit to view**. In the guide on a phone, use **Fit whole diagram** for an overview and **Enlarge labels** to follow individual arrows.
+**Navigate a large diagram.** Focus the canvas. Use the arrow keys to pan, plus and minus to zoom, and zero to reset. You can also drag, click the canvas and then scroll to zoom, or choose **Fit to view**. In the guide on a phone, use **Fit whole diagram** for an overview and **Enlarge labels** to follow individual arrows.
 
 ## 2. Check the rule behind each shape
 

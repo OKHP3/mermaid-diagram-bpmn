@@ -278,19 +278,20 @@ The next phase should be judged by whether it converts existing technical proof 
 
 ## 11. Completion record
 
-Checked 2026-12-31 against the source, the tests and the live site. Sections 1 to 10 keep their original text.
+Checked 2026-12-31 against the source, the tests and the live site, and again 2027-01-01. The second check found
+three items that were not finished: 2, 4 and 6. Their fixes are dated 2027-01-01. Sections 1 to 10 keep their original text.
 
 | Section 9 item | State | Evidence |
 | --- | --- | --- |
-| 1. One capability source | Done | `app/src/data/capability-registry.ts`; `pnpm run check:content` stops retired claims |
-| 2. Three task cards on the home page | Done | `app/e2e/first-visit-outcomes.spec.ts` walks all three paths |
+| 1. One capability source | Partly done | `app/src/data/capability-registry.ts` drives the support table on the home page. `pnpm run check:content` holds versions and retired claims on other pages. The plugin page's status and the number of skills are still typed by hand |
+| 2. Three task cards on the home page | Done 2027-01-01, as links | The November 3, 2026 redesign for analysts moved the cards into a closed section, so the body of the first screen offered only the diagram path. Two links under the main buttons now name the Mermaid and agent paths. `app/e2e/first-visit-outcomes.spec.ts` checks that they are on the first screen, on desktop and phone, and follows all three paths |
 | 3. Copy source, `.mmd` and SVG downloads, error recovery | Done | `playground-copy-download.test.tsx`, `playground-svg-export.test.tsx`, `playground-error-panel.test.tsx` |
-| 4. Start Here and starter pack | Done | `agent-skills-start-here.test.tsx`, `starter-pack-assets.test.ts` |
+| 4. Start Here and starter pack | Done 2027-01-01 | Until then the pack held `SKILL.md` without the references, examples and scripts it uses. It now holds the skill's whole folder, except its tests. `app/e2e/first-visit-outcomes.spec.ts` opens the ZIP and looks for every file that its pages link to. Also `agent-skills-start-here.test.tsx` |
 | 5. Integration status and host proof | Done | `plugin-installation.test.tsx`, `app/e2e/host-demo.spec.ts` |
-| 6. Keyboard and touch on the drawing | Done | `playground-keyboard-touch.test.tsx` |
+| 6. Keyboard and touch on the drawing | Done 2027-01-01 | `playground-keyboard-touch.test.tsx`. Until then the mouse wheel always zoomed the drawing and the page could not scroll there. Now the wheel zooms only after a click on the drawing, or with Ctrl or Cmd. One finger on the drawing still pans it |
 | 7. Privacy-safe events | Done within its condition | `app/src/lib/analytics.ts` sends an event name and a page path, only when a build sets an endpoint. The other events that FR-08 lists are not built, because the project does not add tracking |
 | 8. Build baseline and route-level loading | Done | `pnpm run check:bundle-size` in CI; every route but the home page loads on demand |
-| 9. Release gate | Done 2026-12-31 | `scripts/check-public-downloads.mjs` opens every public download after each deployment and npm publication. The evaluation suites now run in CI and before deployment, and every gate report is kept |
+| 9. Release gate | Done 2026-12-31 | `scripts/check-public-downloads.mjs` opens every public download after each deployment and npm publication. The evaluation suites now run in CI and before deployment, and gate reports are kept, 14 days for the site and 90 for npm |
 
-Not proven: the moderated first-time evaluator measures in section 6.9. No study has run. The protocol is in
-[experience-evaluation.md](../../docs/experience-evaluation.md).
+Not proven: the moderated first-time evaluator measures in section 6.9. No study has run. The script, the
+tasks and the scoring are ready in the [first visit session kit](../../docs/first-visit-session-kit.md). It needs five people.
