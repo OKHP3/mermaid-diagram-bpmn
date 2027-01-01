@@ -6,7 +6,7 @@ compatibility: "Reading the as-is capture and classifying gaps needs no special 
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.3.1"
+  version: "0.3.2"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Evidence-based identification of process gaps, deviations, and undefined exception paths."
@@ -163,7 +163,9 @@ Load on demand:
 
 ## Scripts
 
-- From the skill directory, run `node scripts/analyze-gaps.mjs <as-is-process.yaml>`. It prints a YAML report with gaps, an exception catalog, open questions and a summary. To save the catalog separately, add `--exception-catalog <output.yaml>` with a new output path. The full report still goes to standard output.
+The commands here write `scripts/` for the folder inside this skill. Run them from the folder that holds your process files, and put this skill's full path before `scripts/`. Reports and documents then land beside your files and not in the skill.
+
+- `node scripts/analyze-gaps.mjs <as-is-process.yaml>` prints a YAML report with gaps, an exception catalog, open questions and a summary. To save the catalog separately, add `--exception-catalog <output.yaml>` with a new output path. The full report still goes to standard output.
 
 ## Assets
 
@@ -178,6 +180,8 @@ Version 0.2.0 (this pass) added the `compatibility` declaration and the script f
 Version 0.3.0: the command line reads the whole as-is file. Before, it kept only the process ID and reported on an empty process. The pattern tables say which checks the script makes. The command line writes YAML, carries the as-is file's recorded gaps and open questions into the result, and writes the exception catalog with `--exception-catalog`. The advice on controls names the types the intake accepts. Classified minor per the versioning table.
 
 Version 0.3.1 keeps the step of a recorded gap that is written as `affected_step`; it was dropped before. The text says which exceptions the script lists and what a recommended action is. The BABOK section number is corrected. Classified patch per the versioning table.
+
+Version 0.3.2 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. The scripts are unchanged. Classified patch per the versioning table.
 
 ---
 

@@ -6,7 +6,7 @@ compatibility: "Reviewing and presenting the table needs no special runtime. scr
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.5.0"
+  version: "0.5.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "SIPOC process summaries derived from a validated process narrative."
@@ -133,6 +133,8 @@ Load on demand:
 
 ## Scripts
 
+The commands here write `scripts/` for the folder inside this skill. Run them from the folder that holds your process files, and put this skill's full path before `scripts/`. Reports and documents then land beside your files and not in the skill.
+
 - `scripts/generate-sipoc.mjs`: derives SIPOC table from PNS process_box and activity_sequence
 
 ## Assets
@@ -150,6 +152,8 @@ Version 0.3.0 reads one PNS shape, with sections as top-level keys (older spelli
 Version 0.4.0 says which level a SIPOC describes, and leaves the steps that have `part_of` out of the Process column. The table of a PNS without `part_of` does not change. Classified minor per the versioning table.
 
 Version 0.5.0 warns about an input without a source, an output without a consumer and fewer than three activities, which the quality checks already asked for. The text says when the script warns and when it stops, and the example table is what the script prints. Classified minor per the versioning table.
+
+Version 0.5.1 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. The scripts are unchanged. Classified patch per the versioning table.
 
 ---
 

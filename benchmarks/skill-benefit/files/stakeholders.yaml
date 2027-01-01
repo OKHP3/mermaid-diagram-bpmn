@@ -1,0 +1,7 @@
+process_id: proc-tool-repair
+stakeholders:
+  - {role_id: role-coordinator, role_name: Workshop coordinator, influence: high, interest: high, raci_hint: A}
+  - {role_id: role-repair, role_name: Repair volunteer, influence: medium, interest: high, raci_hint: R}
+  - {role_id: role-desk, role_name: Desk volunteer, influence: medium, interest: medium, raci_hint: R}
+  - {role_id: role-tester, role_name: Tester, influence: low, interest: medium, raci_hint: R}
+  - {role_id: role-member, role_name: Member, influence: low, interest: high, raci_hint: I}

@@ -22,9 +22,9 @@ test('a question that must be resolved blocks publication and leaves the record 
   assert.ok(scored.warnings.includes(finding));
 });
 
-test('an unmarked or resolved question does not block publication', () => {
+test('an unmarked question, or a resolved one with its answer, does not block publication', () => {
   for (const extra of [{}, { must_resolve_before_publish: false }, { must_resolve_before_publish: 'no' }, { must_resolve_before_publish: null },
-    { must_resolve_before_publish: true, resolved: true }, { must_resolve_before_publish: 'yes', resolved: 'Yes' }]) {
+    { must_resolve_before_publish: true, resolved: true, answer: 'The deputy approves' }, { must_resolve_before_publish: 'yes', resolved: 'Yes', answer: 'The deputy approves' }]) {
     const pns = withQuestions({ ...question, ...extra });
     assert.deepEqual(publicationBlockers(pns), [], JSON.stringify(extra));
     assert.equal(scorePnsQuality(pns).ready_for_publication, true, JSON.stringify(extra));
@@ -36,7 +36,8 @@ test('an unmarked or resolved question does not block publication', () => {
 
 test('an unclear mark or answer keeps the record back', () => {
   for (const extra of [{ must_resolve_before_publish: 'maybe' }, { must_resolve_before_publish: 'TRUE ' },
-    { must_resolve_before_publish: true, resolved: false }, { must_resolve_before_publish: true, resolved: 'pending' }]) {
+    { must_resolve_before_publish: true, resolved: false }, { must_resolve_before_publish: true, resolved: 'pending' },
+    { must_resolve_before_publish: true, resolved: true }, { must_resolve_before_publish: true, resolved: true, answer: 'TBD' }]) {
     assert.equal(publicationBlockers(withQuestions({ ...question, ...extra })).length, 1, JSON.stringify(extra));
   }
 });

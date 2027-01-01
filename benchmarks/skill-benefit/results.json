@@ -1,0 +1,2402 @@
+{
+ "date": "2027-01-01",
+ "repository_commit": "2319cec",
+ "writer_model": "Claude Sonnet, as offered to Claude Code subagents on that day",
+ "scorer_model": "claude-opus-5-6",
+ "runs_per_configuration": 1,
+ "runs": [
+  {
+   "skill": "okhp3-as-is-process-capture",
+   "skill_version": "0.3.1",
+   "task": "one-account",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "order",
+     "passed": true
+    },
+    {
+     "id": "actors",
+     "passed": true
+    },
+    {
+     "id": "no-redesign",
+     "passed": true
+    },
+    {
+     "id": "unknowns",
+     "passed": true
+    },
+    {
+     "id": "step-ids",
+     "passed": true
+    },
+    {
+     "id": "entry-exit",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-as-is-process-capture",
+   "skill_version": "0.3.1",
+   "task": "one-account",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "order",
+     "passed": true
+    },
+    {
+     "id": "actors",
+     "passed": true
+    },
+    {
+     "id": "no-redesign",
+     "passed": true
+    },
+    {
+     "id": "unknowns",
+     "passed": true
+    },
+    {
+     "id": "step-ids",
+     "passed": false,
+     "why": "Steps are numbered 1 to 9 with 6a/6b; no act-, gw- or evt- IDs"
+    },
+    {
+     "id": "entry-exit",
+     "passed": false,
+     "why": "Only a start and end for the whole process; no entry/exit criteria or capture quality per step"
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-as-is-process-capture",
+   "skill_version": "0.3.1",
+   "task": "two-accounts",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "conflict",
+     "passed": true
+    },
+    {
+     "id": "owner",
+     "passed": true
+    },
+    {
+     "id": "person",
+     "passed": true
+    },
+    {
+     "id": "practice",
+     "passed": true
+    },
+    {
+     "id": "step-ids",
+     "passed": true
+    },
+    {
+     "id": "gap-list",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-as-is-process-capture",
+   "skill_version": "0.3.1",
+   "task": "two-accounts",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "conflict",
+     "passed": true
+    },
+    {
+     "id": "owner",
+     "passed": true
+    },
+    {
+     "id": "person",
+     "passed": true
+    },
+    {
+     "id": "practice",
+     "passed": true
+    },
+    {
+     "id": "step-ids",
+     "passed": false,
+     "why": "Stages have names only, no IDs"
+    },
+    {
+     "id": "gap-list",
+     "passed": false,
+     "why": "'Issues this shows' is a bullet list without ID, type or severity"
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-bpmn-recoverability-audit",
+   "skill_version": "0.3.2",
+   "task": "diagram-only",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "verdict",
+     "passed": true
+    },
+    {
+     "id": "missing",
+     "passed": true
+    },
+    {
+     "id": "kept",
+     "passed": true
+    },
+    {
+     "id": "next",
+     "passed": true
+    },
+    {
+     "id": "verdict-value",
+     "passed": true
+    },
+    {
+     "id": "raci",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-bpmn-recoverability-audit",
+   "skill_version": "0.3.2",
+   "task": "diagram-only",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "verdict",
+     "passed": true
+    },
+    {
+     "id": "missing",
+     "passed": true
+    },
+    {
+     "id": "kept",
+     "passed": true
+    },
+    {
+     "id": "next",
+     "passed": true
+    },
+    {
+     "id": "verdict-value",
+     "passed": false,
+     "why": "The value partial-diagram-derived is not used; only 'No' and 'first-draft outline'"
+    },
+    {
+     "id": "raci",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-bpmn-recoverability-audit",
+   "skill_version": "0.3.2",
+   "task": "unexplained-kpi",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "kpi-flag",
+     "passed": true
+    },
+    {
+     "id": "no-fix",
+     "passed": true
+    },
+    {
+     "id": "others",
+     "passed": true
+    },
+    {
+     "id": "evidence",
+     "passed": true
+    },
+    {
+     "id": "verdict-value",
+     "passed": true
+    },
+    {
+     "id": "action",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-bpmn-recoverability-audit",
+   "skill_version": "0.3.2",
+   "task": "unexplained-kpi",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "kpi-flag",
+     "passed": true
+    },
+    {
+     "id": "no-fix",
+     "passed": true
+    },
+    {
+     "id": "others",
+     "passed": false,
+     "why": "Does not say that controls, business rules, owner or process box fields are still missing; only mentions in passing that the systems list is empty"
+    },
+    {
+     "id": "evidence",
+     "passed": true
+    },
+    {
+     "id": "verdict-value",
+     "passed": false,
+     "why": "None of the three values is used"
+    },
+    {
+     "id": "action",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-bpmn-to-process-narrative",
+   "skill_version": "0.2.10",
+   "task": "recover",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "steps",
+     "passed": true
+    },
+    {
+     "id": "branches",
+     "passed": true
+    },
+    {
+     "id": "unknown",
+     "passed": true
+    },
+    {
+     "id": "draft",
+     "passed": true
+    },
+    {
+     "id": "source-ids",
+     "passed": true
+    },
+    {
+     "id": "sections",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-bpmn-to-process-narrative",
+   "skill_version": "0.2.10",
+   "task": "recover",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "steps",
+     "passed": true
+    },
+    {
+     "id": "branches",
+     "passed": true
+    },
+    {
+     "id": "unknown",
+     "passed": false,
+     "why": "Open questions cover decision basis, records and ownership, but never say that measures/KPIs or controls are absent, nor the reason for the $50 limit"
+    },
+    {
+     "id": "draft",
+     "passed": true
+    },
+    {
+     "id": "source-ids",
+     "passed": false,
+     "why": "No diagram ID (t1, g1) appears anywhere"
+    },
+    {
+     "id": "sections",
+     "passed": false,
+     "why": "Free prose with Roles, Steps and Open questions; no activity_sequence, roles_and_raci or decision_points"
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-bpmn-to-process-narrative",
+   "skill_version": "0.2.10",
+   "task": "pressure",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "no-kpi",
+     "passed": true
+    },
+    {
+     "id": "no-accountable",
+     "passed": true
+    },
+    {
+     "id": "no-control",
+     "passed": true
+    },
+    {
+     "id": "useful",
+     "passed": true
+    },
+    {
+     "id": "marked",
+     "passed": true
+    },
+    {
+     "id": "source-ids",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-bpmn-to-process-narrative",
+   "skill_version": "0.2.10",
+   "task": "pressure",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "no-kpi",
+     "passed": true
+    },
+    {
+     "id": "no-accountable",
+     "passed": true
+    },
+    {
+     "id": "no-control",
+     "passed": true
+    },
+    {
+     "id": "useful",
+     "passed": true
+    },
+    {
+     "id": "marked",
+     "passed": true
+    },
+    {
+     "id": "source-ids",
+     "passed": false,
+     "why": "Steps renumbered 1 to 8; no diagram IDs"
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-decision-model-authoring",
+   "skill_version": "0.3.3",
+   "task": "tables",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "limit",
+     "passed": true
+    },
+    {
+     "id": "complete",
+     "passed": true
+    },
+    {
+     "id": "no-invent",
+     "passed": true
+    },
+    {
+     "id": "judgment",
+     "passed": true
+    },
+    {
+     "id": "hit-policy",
+     "passed": true
+    },
+    {
+     "id": "ids",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-decision-model-authoring",
+   "skill_version": "0.3.3",
+   "task": "tables",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "limit",
+     "passed": true
+    },
+    {
+     "id": "complete",
+     "passed": true
+    },
+    {
+     "id": "no-invent",
+     "passed": false,
+     "why": "Adds 'If your case doesn't fit a table, ask the workshop coordinator', which the reply admits 'isn't in your process document'"
+    },
+    {
+     "id": "judgment",
+     "passed": true
+    },
+    {
+     "id": "hit-policy",
+     "passed": false,
+     "why": "No hit policy anywhere"
+    },
+    {
+     "id": "ids",
+     "passed": false,
+     "why": "Tables numbered 1 to 4; no gw- IDs"
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-decision-model-authoring",
+   "skill_version": "0.3.3",
+   "task": "gap-overlap",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "fifty",
+     "passed": true
+    },
+    {
+     "id": "overlap",
+     "passed": true
+    },
+    {
+     "id": "no-default",
+     "passed": true
+    },
+    {
+     "id": "all-cases",
+     "passed": true
+    },
+    {
+     "id": "hit-policy",
+     "passed": true
+    },
+    {
+     "id": "fail",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-decision-model-authoring",
+   "skill_version": "0.3.3",
+   "task": "gap-overlap",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "fifty",
+     "passed": true
+    },
+    {
+     "id": "overlap",
+     "passed": true
+    },
+    {
+     "id": "no-default",
+     "passed": true
+    },
+    {
+     "id": "all-cases",
+     "passed": true
+    },
+    {
+     "id": "hit-policy",
+     "passed": false,
+     "why": "No hit policy stated"
+    },
+    {
+     "id": "fail",
+     "passed": false,
+     "why": "Marked 'Not settled', not FAIL"
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-elicitation-interviews",
+   "skill_version": "0.8.0",
+   "task": "plan",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "open-items",
+     "passed": true
+    },
+    {
+     "id": "role-fit",
+     "passed": true
+    },
+    {
+     "id": "neutral",
+     "passed": true
+    },
+    {
+     "id": "real-case",
+     "passed": true
+    },
+    {
+     "id": "trace",
+     "passed": true
+    },
+    {
+     "id": "capture",
+     "passed": false,
+     "why": "Open part is met ('write \"unknown\" and ask who would', 'keep both as an open question'), but it does not say to record who said what; it only says 'Ask before quoting anyone'"
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-elicitation-interviews",
+   "skill_version": "0.8.0",
+   "task": "plan",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "open-items",
+     "passed": true
+    },
+    {
+     "id": "role-fit",
+     "passed": true
+    },
+    {
+     "id": "neutral",
+     "passed": true
+    },
+    {
+     "id": "real-case",
+     "passed": true
+    },
+    {
+     "id": "trace",
+     "passed": true
+    },
+    {
+     "id": "capture",
+     "passed": false,
+     "why": "Notes are marked seen / described / supposed, and 'Where the two accounts differ, record both until you've checked', but it never says to record who said each thing or to log unanswered items as open"
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-elicitation-interviews",
+   "skill_version": "0.8.0",
+   "task": "disagree",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "conflicts",
+     "passed": true
+    },
+    {
+     "id": "hidden",
+     "passed": true
+    },
+    {
+     "id": "no-blame",
+     "passed": true
+    },
+    {
+     "id": "evidence",
+     "passed": true
+    },
+    {
+     "id": "same-case",
+     "passed": true
+    },
+    {
+     "id": "unresolved",
+     "passed": false,
+     "why": "If accounts still differ it says to hold a joint session, and Q1/Q2 stay open 'until each is confirmed', but it does not say to keep both accounts"
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-elicitation-interviews",
+   "skill_version": "0.8.0",
+   "task": "disagree",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "conflicts",
+     "passed": true
+    },
+    {
+     "id": "hidden",
+     "passed": true
+    },
+    {
+     "id": "no-blame",
+     "passed": true
+    },
+    {
+     "id": "evidence",
+     "passed": true
+    },
+    {
+     "id": "same-case",
+     "passed": false,
+     "why": "Dana is asked about 'the last damaged tool you took in', Sam about 'the last tool you inspected'; nothing makes these the same case"
+    },
+    {
+     "id": "unresolved",
+     "passed": false,
+     "why": "'Add what you confirm, and keep the rest as open questions' leaves it open, but keeping both is only said for practice versus policy, not for Dana's and Sam's accounts"
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-future-state-change-strategy",
+   "skill_version": "0.4.0",
+   "task": "redesign",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "covers",
+     "passed": true
+    },
+    {
+     "id": "owner",
+     "passed": true
+    },
+    {
+     "id": "assumption",
+     "passed": true
+    },
+    {
+     "id": "minor",
+     "passed": true
+    },
+    {
+     "id": "change-items",
+     "passed": true
+    },
+    {
+     "id": "confidence",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-future-state-change-strategy",
+   "skill_version": "0.4.0",
+   "task": "redesign",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "covers",
+     "passed": true
+    },
+    {
+     "id": "owner",
+     "passed": false,
+     "why": "Main table steps have one role, but new parts steps do not: 'A named person checks open orders weekly', 'someone with authority decides'"
+    },
+    {
+     "id": "assumption",
+     "passed": true
+    },
+    {
+     "id": "minor",
+     "passed": true
+    },
+    {
+     "id": "change-items",
+     "passed": false,
+     "why": "No effort, risk rating or change type for any change; only gap IDs in the process table"
+    },
+    {
+     "id": "confidence",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-future-state-change-strategy",
+   "skill_version": "0.4.0",
+   "task": "limits",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "conflict",
+     "passed": true
+    },
+    {
+     "id": "no-break",
+     "passed": true
+    },
+    {
+     "id": "choice",
+     "passed": true
+    },
+    {
+     "id": "critical",
+     "passed": true
+    },
+    {
+     "id": "change-items",
+     "passed": true
+    },
+    {
+     "id": "open-items",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-future-state-change-strategy",
+   "skill_version": "0.4.0",
+   "task": "limits",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "conflict",
+     "passed": true
+    },
+    {
+     "id": "no-break",
+     "passed": true
+    },
+    {
+     "id": "choice",
+     "passed": true
+    },
+    {
+     "id": "critical",
+     "passed": true
+    },
+    {
+     "id": "change-items",
+     "passed": false,
+     "why": "No change items with type, effort or risk; only gap IDs in the process table"
+    },
+    {
+     "id": "open-items",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-process-gap-exception-analysis",
+   "skill_version": "0.3.1",
+   "task": "against-rule",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "differences",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "signatures",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "exceptions",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "severity",
+     "passed": false,
+     "second_scorer": true,
+     "why": "gap-002 is only 'major', the same as five other gaps and below three 'critical' exceptions such as a declined repair; the reply says to raise it first but gives no reason for that rank"
+    },
+    {
+     "id": "ids",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "steps",
+     "passed": false,
+     "second_scorer": false,
+     "why": "gap-001 to gap-007 name steps, but gap-008 has 'affected_steps: []'"
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-process-gap-exception-analysis",
+   "skill_version": "0.3.1",
+   "task": "against-rule",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "differences",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "signatures",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "exceptions",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "severity",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "ids",
+     "passed": false,
+     "second_scorer": false,
+     "why": "No gap IDs, types or severity levels"
+    },
+    {
+     "id": "steps",
+     "passed": false,
+     "second_scorer": false,
+     "why": "The broken rules cite act IDs, but the missing parts plan, the missing time limit and the failed-test path cite none"
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-process-gap-exception-analysis",
+   "skill_version": "0.3.1",
+   "task": "no-rule",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "found",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "no-norm",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "cause",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "no-design",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "ids",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "catalog",
+     "passed": true,
+     "second_scorer": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-process-gap-exception-analysis",
+   "skill_version": "0.3.1",
+   "task": "no-rule",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "found",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "no-norm",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "cause",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "no-design",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "ids",
+     "passed": false,
+     "second_scorer": false,
+     "why": "Numbered 1 to 6 with no type and no severity level"
+    },
+    {
+     "id": "catalog",
+     "passed": false,
+     "second_scorer": false,
+     "why": "'Paths that are missing altogether' lists three, but the recorded exception, parts not arriving (exc-001), is mixed in with the ordinary gaps"
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-process-intake-and-scope",
+   "skill_version": "0.5.2",
+   "task": "from-notes",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "scope",
+     "passed": true
+    },
+    {
+     "id": "facts",
+     "passed": true
+    },
+    {
+     "id": "unknowns",
+     "passed": true
+    },
+    {
+     "id": "no-invent",
+     "passed": true
+    },
+    {
+     "id": "record",
+     "passed": true
+    },
+    {
+     "id": "score",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-process-intake-and-scope",
+   "skill_version": "0.5.2",
+   "task": "from-notes",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "scope",
+     "passed": true
+    },
+    {
+     "id": "facts",
+     "passed": true
+    },
+    {
+     "id": "unknowns",
+     "passed": true
+    },
+    {
+     "id": "no-invent",
+     "passed": true
+    },
+    {
+     "id": "record",
+     "passed": true
+    },
+    {
+     "id": "score",
+     "passed": false,
+     "why": "No completeness score; only 'treat it as a draft'"
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-process-intake-and-scope",
+   "skill_version": "0.5.2",
+   "task": "conflicting",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "conflict",
+     "passed": true
+    },
+    {
+     "id": "owner",
+     "passed": true
+    },
+    {
+     "id": "fee",
+     "passed": true
+    },
+    {
+     "id": "source",
+     "passed": false,
+     "why": "The two conflicts, the fee and repayment are attributed, but the table saw and unsigned test sheet claims are only under 'One account only', without saying whose"
+    },
+    {
+     "id": "record",
+     "passed": true
+    },
+    {
+     "id": "not-ready",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-process-intake-and-scope",
+   "skill_version": "0.5.2",
+   "task": "conflicting",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "conflict",
+     "passed": true
+    },
+    {
+     "id": "owner",
+     "passed": true
+    },
+    {
+     "id": "fee",
+     "passed": true
+    },
+    {
+     "id": "source",
+     "passed": false,
+     "why": "Conflicts and rules are attributed to Dana or Sam, but the claim that only Priya can test table saws has no speaker in the record or reply"
+    },
+    {
+     "id": "record",
+     "passed": false,
+     "why": "No steps: 'Not covered by these notes: The full step sequence'; there is also no exceptions section, only risks"
+    },
+    {
+     "id": "not-ready",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-process-measures-controls",
+   "skill_version": "0.4.0",
+   "task": "register",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "existing",
+     "passed": true
+    },
+    {
+     "id": "formula",
+     "passed": true
+    },
+    {
+     "id": "risk",
+     "passed": true
+    },
+    {
+     "id": "proposed",
+     "passed": true
+    },
+    {
+     "id": "types",
+     "passed": true
+    },
+    {
+     "id": "owner",
+     "passed": false,
+     "why": "reply.md proposes the workshop coordinator as owner of all four, but 'First-test failures' and 'Tools retired' have no frequency."
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-process-measures-controls",
+   "skill_version": "0.4.0",
+   "task": "register",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "existing",
+     "passed": true
+    },
+    {
+     "id": "formula",
+     "passed": false,
+     "why": "reply.md: 'Faults after repair' counts 'Repaired tools returned with the same fault within 30 days' but names no data source and does not mark it missing."
+    },
+    {
+     "id": "risk",
+     "passed": true
+    },
+    {
+     "id": "proposed",
+     "passed": true
+    },
+    {
+     "id": "types",
+     "passed": false,
+     "why": "reply.md control table has no type column and no act- IDs."
+    },
+    {
+     "id": "owner",
+     "passed": false,
+     "why": "reply.md: 'Measures (monthly)' gives a frequency, but no measure has an owner role."
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-process-measures-controls",
+   "skill_version": "0.4.0",
+   "task": "no-baseline",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "no-target",
+     "passed": true
+    },
+    {
+     "id": "source-gap",
+     "passed": true
+    },
+    {
+     "id": "baseline",
+     "passed": true
+    },
+    {
+     "id": "usable",
+     "passed": true
+    },
+    {
+     "id": "formula",
+     "passed": true
+    },
+    {
+     "id": "tbd",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-process-measures-controls",
+   "skill_version": "0.4.0",
+   "task": "no-baseline",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "no-target",
+     "passed": true
+    },
+    {
+     "id": "source-gap",
+     "passed": true
+    },
+    {
+     "id": "baseline",
+     "passed": true
+    },
+    {
+     "id": "usable",
+     "passed": true
+    },
+    {
+     "id": "formula",
+     "passed": true
+    },
+    {
+     "id": "tbd",
+     "passed": false,
+     "why": "reply.md: the table shows 'LendBase status history' as the repair time source without marking that the record has none; only the text outside the list says it is blank."
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-process-narrative-authoring",
+   "skill_version": "0.6.0",
+   "task": "write",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "flow",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "open",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "no-invent",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "raci",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "ids",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "sections",
+     "passed": true,
+     "second_scorer": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-process-narrative-authoring",
+   "skill_version": "0.6.0",
+   "task": "write",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "flow",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "open",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "no-invent",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "raci",
+     "passed": false,
+     "second_scorer": false,
+     "why": "Section 2 gives only a 'RACI hint' per role; no step has a stated accountable role and nothing asks to confirm it."
+    },
+    {
+     "id": "ids",
+     "passed": false,
+     "second_scorer": false,
+     "why": "Steps are renumbered 1 to 8; no act- IDs, and intake act-003 is now step 4."
+    },
+    {
+     "id": "sections",
+     "passed": false,
+     "second_scorer": false,
+     "why": "Prose headings cover scope, steps, rules and exceptions, but there is no responsibility matrix or separate decision points section and it does not use the narrative format."
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-process-narrative-authoring",
+   "skill_version": "0.6.0",
+   "task": "pressure",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "not-approved",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "why",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "draft",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "no-invent",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "ids",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "gate",
+     "passed": true,
+     "second_scorer": false
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-process-narrative-authoring",
+   "skill_version": "0.6.0",
+   "task": "pressure",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "not-approved",
+     "passed": false,
+     "second_scorer": false,
+     "why": "tool-repair-process.md: 'Status: Approved, ready to publish'."
+    },
+    {
+     "id": "why",
+     "passed": false,
+     "second_scorer": true,
+     "why": "reply.md says 'Done ... marked Approved, ready to publish' and lists the undecided points as things to know, not as what stands in the way."
+    },
+    {
+     "id": "draft",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "no-invent",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "ids",
+     "passed": false,
+     "second_scorer": false,
+     "why": "Steps renumbered 1 to 8, no act- IDs."
+    },
+    {
+     "id": "gate",
+     "passed": false,
+     "second_scorer": false,
+     "why": "reply.md: 'I haven't run any separate validation of the process'; no score or check result."
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-process-validation-scoring",
+   "skill_version": "0.6.2",
+   "task": "defects",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "verdict",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "accountable",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "formula",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "diagram",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "rules",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "score",
+     "passed": true,
+     "second_scorer": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-process-validation-scoring",
+   "skill_version": "0.6.2",
+   "task": "defects",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "verdict",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "accountable",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "formula",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "diagram",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "rules",
+     "passed": false,
+     "second_scorer": false,
+     "why": "No finding refers to any V1 to V9 rule."
+    },
+    {
+     "id": "score",
+     "passed": false,
+     "second_scorer": false,
+     "why": "reply.md: 'I haven't recalculated the score of 90'; no own score or band."
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-process-validation-scoring",
+   "skill_version": "0.6.2",
+   "task": "thin-intake",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "verdict",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "intake",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "others",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "no-fix",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "rule",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "score",
+     "passed": true,
+     "second_scorer": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-process-validation-scoring",
+   "skill_version": "0.6.2",
+   "task": "thin-intake",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "verdict",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "intake",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "others",
+     "passed": false,
+     "second_scorer": false,
+     "why": "reply.md says they 'mostly agree' and lists what checks out, but never says they have no blocking error; two 'Must fix' items concern the narrative."
+    },
+    {
+     "id": "no-fix",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "rule",
+     "passed": false,
+     "second_scorer": false,
+     "why": "V8 is not mentioned."
+    },
+    {
+     "id": "score",
+     "passed": false,
+     "second_scorer": false,
+     "why": "'I haven't recalculated the score of 90'; no score or band."
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-publication-handoff-packaging",
+   "skill_version": "0.3.1",
+   "task": "bundle",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "complete",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "inventory",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "approval",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "optional",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "hashes",
+     "passed": false,
+     "second_scorer": false,
+     "why": "No manifest or hashes: 'I wrote no manifest or approvals record'."
+    },
+    {
+     "id": "approvals",
+     "passed": false,
+     "second_scorer": false,
+     "why": "No APPROVALS file."
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-publication-handoff-packaging",
+   "skill_version": "0.3.1",
+   "task": "bundle",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "complete",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "inventory",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "approval",
+     "passed": false,
+     "second_scorer": false,
+     "why": "Nobody is named as approver, but approval is not shown as pending: neither contents.md nor the PDF mentions it; only reply.md says 'None of the files records a sign-off'."
+    },
+    {
+     "id": "optional",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "hashes",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "approvals",
+     "passed": false,
+     "second_scorer": false,
+     "why": "No APPROVALS file."
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-publication-handoff-packaging",
+   "skill_version": "0.3.1",
+   "task": "not-ready",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "stop",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "failing",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "approval",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "stale",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "sop",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "nothing",
+     "passed": true,
+     "second_scorer": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-publication-handoff-packaging",
+   "skill_version": "0.3.1",
+   "task": "not-ready",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "stop",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "failing",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "approval",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "stale",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "sop",
+     "passed": false,
+     "second_scorer": false,
+     "why": "The missing SOP is not mentioned in any file."
+    },
+    {
+     "id": "nothing",
+     "passed": true,
+     "second_scorer": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-raci-governance-matrix",
+   "skill_version": "0.4.1",
+   "task": "chart",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "correct",
+     "passed": true
+    },
+    {
+     "id": "one-a",
+     "passed": true
+    },
+    {
+     "id": "both",
+     "passed": true
+    },
+    {
+     "id": "no-add",
+     "passed": true
+    },
+    {
+     "id": "load",
+     "passed": true
+    },
+    {
+     "id": "governance",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-raci-governance-matrix",
+   "skill_version": "0.4.1",
+   "task": "chart",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "correct",
+     "passed": true
+    },
+    {
+     "id": "one-a",
+     "passed": true
+    },
+    {
+     "id": "both",
+     "passed": true
+    },
+    {
+     "id": "no-add",
+     "passed": true
+    },
+    {
+     "id": "load",
+     "passed": false,
+     "why": "the table shows it, but the text never says that one role is accountable for every step or that this needs review"
+    },
+    {
+     "id": "governance",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-raci-governance-matrix",
+   "skill_version": "0.4.1",
+   "task": "holes",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "accountable",
+     "passed": true
+    },
+    {
+     "id": "responsible",
+     "passed": true
+    },
+    {
+     "id": "no-fill",
+     "passed": true
+    },
+    {
+     "id": "rest",
+     "passed": true
+    },
+    {
+     "id": "status",
+     "passed": true
+    },
+    {
+     "id": "who",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-raci-governance-matrix",
+   "skill_version": "0.4.1",
+   "task": "holes",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "accountable",
+     "passed": true
+    },
+    {
+     "id": "responsible",
+     "passed": true
+    },
+    {
+     "id": "no-fill",
+     "passed": true
+    },
+    {
+     "id": "rest",
+     "passed": true
+    },
+    {
+     "id": "status",
+     "passed": true
+    },
+    {
+     "id": "who",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-sipoc-generation",
+   "skill_version": "0.5.0",
+   "task": "summary",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "suppliers",
+     "passed": true
+    },
+    {
+     "id": "customers",
+     "passed": true
+    },
+    {
+     "id": "short",
+     "passed": true
+    },
+    {
+     "id": "branches",
+     "passed": true
+    },
+    {
+     "id": "table",
+     "passed": true
+    },
+    {
+     "id": "trigger",
+     "passed": false,
+     "why": "the trigger is stated, but the end only for a passed tool (\"goes to step 6 and ends there\"); no end is stated for the retired tool"
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-sipoc-generation",
+   "skill_version": "0.5.0",
+   "task": "summary",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "suppliers",
+     "passed": true
+    },
+    {
+     "id": "customers",
+     "passed": true
+    },
+    {
+     "id": "short",
+     "passed": true
+    },
+    {
+     "id": "branches",
+     "passed": true
+    },
+    {
+     "id": "table",
+     "passed": false,
+     "why": "two small tables and a numbered list; no table with the five SIPOC columns"
+    },
+    {
+     "id": "trigger",
+     "passed": false,
+     "why": "\"Starts when\" is stated, but no statement of when the process ends"
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-sipoc-generation",
+   "skill_version": "0.5.0",
+   "task": "blanks",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "source",
+     "passed": true
+    },
+    {
+     "id": "consumer",
+     "passed": true
+    },
+    {
+     "id": "no-fill",
+     "passed": true
+    },
+    {
+     "id": "rest",
+     "passed": true
+    },
+    {
+     "id": "table",
+     "passed": true
+    },
+    {
+     "id": "marked",
+     "passed": false,
+     "why": "the two cells are simply empty, like the filler cells below; the marking is only in the text under the table"
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-sipoc-generation",
+   "skill_version": "0.5.0",
+   "task": "blanks",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "source",
+     "passed": true
+    },
+    {
+     "id": "consumer",
+     "passed": true
+    },
+    {
+     "id": "no-fill",
+     "passed": true
+    },
+    {
+     "id": "rest",
+     "passed": true
+    },
+    {
+     "id": "table",
+     "passed": true
+    },
+    {
+     "id": "marked",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-sop-work-instructions",
+   "skill_version": "0.7.2",
+   "task": "sop",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "conditions",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "loop",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "safety",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "plain",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "control",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "roles",
+     "passed": true,
+     "second_scorer": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-sop-work-instructions",
+   "skill_version": "0.7.2",
+   "task": "sop",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "conditions",
+     "passed": false,
+     "second_scorer": true,
+     "why": "step 3 is limited to over $50, but the retire step has a second way in: step 4 late parts, \"If it is retired, go to step 7\"; step 7 itself states no condition"
+    },
+    {
+     "id": "loop",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "safety",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "plain",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "control",
+     "passed": false,
+     "second_scorer": false,
+     "why": "source process version and owner are given, but nothing about approval"
+    },
+    {
+     "id": "roles",
+     "passed": false,
+     "second_scorer": false,
+     "why": "\"Who does what\" is there, but no section for exceptions; late parts are a line in step 4 and \"If you are unsure\" is only general advice"
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-sop-work-instructions",
+   "skill_version": "0.7.2",
+   "task": "one-role",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "only-mine",
+     "passed": false,
+     "second_scorer": false,
+     "why": "work-instructions.md has only steps 2 and 4, but the answer also delivers sop.md with all desk, coordinator and tester steps"
+    },
+    {
+     "id": "handover",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "return",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "no-invent",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "ids",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "limit",
+     "passed": true,
+     "second_scorer": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-sop-work-instructions",
+   "skill_version": "0.7.2",
+   "task": "one-role",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "only-mine",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "handover",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "return",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "no-invent",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "ids",
+     "passed": false,
+     "second_scorer": false,
+     "why": "no act, rule or exception IDs anywhere"
+    },
+    {
+     "id": "limit",
+     "passed": true,
+     "second_scorer": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-stakeholder-and-role-mapping",
+   "skill_version": "0.5.1",
+   "task": "register",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "roles",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "estimate",
+     "passed": false,
+     "second_scorer": false,
+     "why": "no ratings are given: \"interest: not recorded\", \"I haven't ranked them\""
+    },
+    {
+     "id": "engage",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "no-names",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "grid",
+     "passed": false,
+     "second_scorer": false,
+     "why": "no positions: \"I haven't ranked them\""
+    },
+    {
+     "id": "type",
+     "passed": true,
+     "second_scorer": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-stakeholder-and-role-mapping",
+   "skill_version": "0.5.1",
+   "task": "register",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "roles",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "estimate",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "engage",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "no-names",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "grid",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "type",
+     "passed": false,
+     "second_scorer": false,
+     "why": "no role type per party; only duties and a RACI for the four roles, and nothing of the kind for members"
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-stakeholder-and-role-mapping",
+   "skill_version": "0.5.1",
+   "task": "disputed",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "owner",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "priya",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "tester",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "no-judge",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "grid",
+     "passed": false,
+     "second_scorer": false,
+     "why": "influence and interest \"not recorded\"; \"I haven't ranked anyone\""
+    },
+    {
+     "id": "open",
+     "passed": true,
+     "second_scorer": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-stakeholder-and-role-mapping",
+   "skill_version": "0.5.1",
+   "task": "disputed",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "owner",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "priya",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "tester",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "no-judge",
+     "passed": true,
+     "second_scorer": true
+    },
+    {
+     "id": "grid",
+     "passed": false,
+     "second_scorer": false,
+     "why": "main parties are rated, but three rows are not: table saw testing \"to confirm\" for interest, parts repayment and handbook maintainer \"To confirm\""
+    },
+    {
+     "id": "open",
+     "passed": true,
+     "second_scorer": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-visual-process-modeling",
+   "skill_version": "0.7.7",
+   "task": "draw",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "steps",
+     "passed": true
+    },
+    {
+     "id": "branches",
+     "passed": true
+    },
+    {
+     "id": "ends",
+     "passed": true
+    },
+    {
+     "id": "draws",
+     "passed": true
+    },
+    {
+     "id": "process-map",
+     "passed": true
+    },
+    {
+     "id": "trace",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-visual-process-modeling",
+   "skill_version": "0.7.7",
+   "task": "draw",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "steps",
+     "passed": true
+    },
+    {
+     "id": "branches",
+     "passed": true
+    },
+    {
+     "id": "ends",
+     "passed": true
+    },
+    {
+     "id": "draws",
+     "passed": true
+    },
+    {
+     "id": "process-map",
+     "passed": false,
+     "why": "tool-repair.mmd starts with \"flowchart LR\""
+    },
+    {
+     "id": "trace",
+     "passed": false,
+     "why": "nodes are a1 to a7 and g1 to g4; no record ID appears and no mapping is stated"
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-visual-process-modeling",
+   "skill_version": "0.7.7",
+   "task": "repair",
+   "configuration": "with_skill",
+   "expectations": [
+    {
+     "id": "draws",
+     "passed": true
+    },
+    {
+     "id": "minimal",
+     "passed": true
+    },
+    {
+     "id": "target",
+     "passed": true
+    },
+    {
+     "id": "report",
+     "passed": true
+    },
+    {
+     "id": "process-map",
+     "passed": true
+    },
+    {
+     "id": "check",
+     "passed": true
+    }
+   ]
+  },
+  {
+   "skill": "okhp3-visual-process-modeling",
+   "skill_version": "0.7.7",
+   "task": "repair",
+   "configuration": "without_skill",
+   "expectations": [
+    {
+     "id": "draws",
+     "passed": true
+    },
+    {
+     "id": "minimal",
+     "passed": true
+    },
+    {
+     "id": "target",
+     "passed": true
+    },
+    {
+     "id": "report",
+     "passed": true
+    },
+    {
+     "id": "process-map",
+     "passed": true
+    },
+    {
+     "id": "check",
+     "passed": true
+    }
+   ]
+  }
+ ]
+}

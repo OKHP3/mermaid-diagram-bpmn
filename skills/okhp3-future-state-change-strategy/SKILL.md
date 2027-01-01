@@ -6,7 +6,7 @@ compatibility: "Prioritising gaps and drafting the change strategy need no speci
 metadata:
   bp_skill_version: 0.4.0
   status: "recommended-extension"
-  version: "0.4.0"
+  version: "0.4.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Future-state process design and change strategy grounded in an as-is process and documented gap analysis."
@@ -146,6 +146,8 @@ Load on demand:
 
 ## Scripts
 
+The commands here write `scripts/` for the folder inside this skill. Run them from the folder that holds your process files, and put this skill's full path before `scripts/`. Reports and documents then land beside your files and not in the skill.
+
 - `scripts/generate-future-state.mjs`: scaffolds future-state YAML from gap-analysis input
 
 ## Assets
@@ -161,6 +163,8 @@ Version 0.2.0 (this pass) added the `compatibility` declaration, the script fall
 Version 0.3.0: the command line reads the whole gap analysis. Before, it kept only the process ID and returned no change items. Exceptions become change items, and whatever is left out is listed in `open_items[]`. The command line writes YAML. Classified minor per the versioning table.
 
 Version 0.4.0 leaves effort, risk and owner as `not recorded` in the scaffold. Before, it derived effort and risk from the severity of the gap, which nobody had said. The BABOK section number is corrected. Classified minor per the versioning table.
+
+Version 0.4.1 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. The scripts are unchanged. Classified patch per the versioning table.
 
 ---
 
