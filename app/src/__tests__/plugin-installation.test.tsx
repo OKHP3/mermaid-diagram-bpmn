@@ -194,7 +194,7 @@ describe("PluginInstallation — version compatibility", () => {
     setup();
     const table = screen.getByTestId("compat-table");
     const rows = Array.from(table.querySelectorAll("tbody tr"), row =>
-      Array.from(row.querySelectorAll("td"), cell => cell.textContent),
+      Array.from(row.querySelectorAll("th, td"), cell => cell.textContent),
     );
     expect(rows).toContainEqual(["0.4.1", "mermaid@13.0.0", "Published on npm"]);
     expect(rows).toContainEqual([releaseManifest.pluginVersion, `mermaid@${MERMAID_VERSION_TARGET}`, "source-verified"]);

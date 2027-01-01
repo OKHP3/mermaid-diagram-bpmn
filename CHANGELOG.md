@@ -31,6 +31,15 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **A question can't be closed without its answer.** In a process record, `resolved: true` with no `answer` now blocks
   publication. Before, it gave a warning and the record could be marked as validated.
 
+### Changed on the site
+
+- **A screen reader is told about a mistake once.** The Workbench announced an error while you were still typing the line. It now
+  waits for a pause, and also says when the last error is gone. Automatic saving is no longer announced.
+- **Every page has its own title when you follow a link, and a screen reader says it.** Eight pages kept the title of the page before.
+- A download of an empty source and a source too large for a link now say so to a screen reader, not only on the button.
+- Tables have names and headings for columns and rows, and scrolling areas have names.
+- The drawing in the Workbench is no longer marked as an application, which can stop a screen reader from reading its parts.
+
 ### Changed in this repository
 
 - **Version 1.0 will be a stable plugin of its own**, with a frozen syntax and a stable npm release. The plan no longer includes a pull

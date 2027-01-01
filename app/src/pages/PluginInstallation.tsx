@@ -97,7 +97,7 @@ function CodeBlock({
           {copied ? "copied" : "copy"}
         </button>
       </div>
-      <pre tabIndex={0} className="overflow-x-auto p-4 text-sm font-mono text-foreground/90 leading-relaxed">
+      <pre tabIndex={0} role="group" aria-label={`Code: ${language}`} className="overflow-x-auto p-4 text-sm font-mono text-foreground/90 leading-relaxed">
         <code>{code}</code>
       </pre>
     </div>
@@ -375,28 +375,28 @@ mermaid-language-server --stdio
 
 console.log(MERMAID_VERSION_TARGET); // '${MERMAID_VERSION_TARGET}'`}
         />
-        <div tabIndex={0} className="mt-4 overflow-x-auto" data-testid="compat-table">
-          <table className="w-full text-sm font-mono border border-border rounded-md overflow-hidden">
+        <div tabIndex={0} role="group" aria-label="Scrolling table" className="mt-4 overflow-x-auto" data-testid="compat-table">
+          <table aria-label="Plugin and Mermaid versions" className="w-full text-sm font-mono border border-border rounded-md overflow-hidden">
             <thead className="bg-muted/60">
               <tr>
-                <th className="px-4 py-2 text-left text-muted-foreground font-medium text-xs uppercase tracking-wider">Plugin</th>
-                <th className="px-4 py-2 text-left text-muted-foreground font-medium text-xs uppercase tracking-wider">Mermaid target</th>
-                <th className="px-4 py-2 text-left text-muted-foreground font-medium text-xs uppercase tracking-wider">Status</th>
+                <th scope="col" className="px-4 py-2 text-left text-muted-foreground font-medium text-xs uppercase tracking-wider">Plugin</th>
+                <th scope="col" className="px-4 py-2 text-left text-muted-foreground font-medium text-xs uppercase tracking-wider">Mermaid target</th>
+                <th scope="col" className="px-4 py-2 text-left text-muted-foreground font-medium text-xs uppercase tracking-wider">Status</th>
               </tr>
             </thead>
             <tbody>
               <tr className="border-t border-border">
-                <td className="px-4 py-2.5 text-foreground">{PUBLISHED_NPM_VERSION}</td>
+                <th scope="row" className="px-4 py-2.5 text-left font-normal text-foreground">{PUBLISHED_NPM_VERSION}</th>
                 <td className="px-4 py-2.5 text-foreground">mermaid@{PUBLISHED_MERMAID_VERSION}</td>
                 <td className="px-4 py-2.5 text-emerald-800 dark:text-emerald-400 text-xs">Published on npm</td>
               </tr>
               <tr className="border-t border-border">
-                <td className="px-4 py-2.5 text-foreground">{SOURCE_VERSION}</td>
+                <th scope="row" className="px-4 py-2.5 text-left font-normal text-foreground">{SOURCE_VERSION}</th>
                 <td className="px-4 py-2.5 text-foreground">mermaid@{MERMAID_VERSION_TARGET}</td>
                 <td className="px-4 py-2.5 text-emerald-800 dark:text-emerald-400 text-xs">source-verified</td>
               </tr>
               <tr className="border-t border-border">
-                <td className="px-4 py-2.5 text-foreground">{LEGACY_NPM_VERSION}</td>
+                <th scope="row" className="px-4 py-2.5 text-left font-normal text-foreground">{LEGACY_NPM_VERSION}</th>
                 <td className="px-4 py-2.5 text-foreground">mermaid@{LEGACY_MERMAID_VERSION}</td>
                 <td className="px-4 py-2.5 text-muted-foreground text-xs">legacy npm release</td>
               </tr>

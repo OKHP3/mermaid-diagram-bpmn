@@ -192,7 +192,7 @@ export default function SkillsWalkthrough() {
           </p>
 
           <div
-            tabIndex={0}
+            tabIndex={0} role="group" aria-label="Skill pipeline drawing"
             className="rounded-xl border border-border bg-card overflow-x-auto"
             style={{ minHeight: 180 }}
             data-testid="walkthrough-pipeline-diagram"
@@ -255,20 +255,20 @@ export default function SkillsWalkthrough() {
 
           {/* Desktop table */}
           <div className="hidden lg:block rounded-xl border border-border overflow-hidden">
-            <div tabIndex={0} className="overflow-x-auto">
-              <table className="w-full text-xs">
+            <div tabIndex={0} role="group" aria-label="Scrolling table" className="overflow-x-auto">
+              <table aria-label="The 15 skills, in order" className="w-full text-xs">
                 <thead>
                   <tr className="border-b border-border bg-muted/60">
-                    <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide w-8">#</th>
-                    <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide w-44">Skill</th>
-                    <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide w-48">Trigger Condition</th>
-                    <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide w-48">Inputs Consumed</th>
-                    <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide w-48">Artifacts Produced</th>
-                    <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide w-36">
+                    <th scope="col" className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide w-8">#</th>
+                    <th scope="col" className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide w-44">Skill</th>
+                    <th scope="col" className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide w-48">Trigger Condition</th>
+                    <th scope="col" className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide w-48">Inputs Consumed</th>
+                    <th scope="col" className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide w-48">Artifacts Produced</th>
+                    <th scope="col" className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide w-36">
                       PNS.md
                       <span className="block text-[8px] font-normal normal-case tracking-normal text-muted-foreground mt-0.5">lifecycle status</span>
                     </th>
-                    <th className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Next Downstream Skill(s)</th>
+                    <th scope="col" className="text-left px-4 py-3 font-semibold text-muted-foreground uppercase tracking-wide">Next Downstream Skill(s)</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -292,7 +292,7 @@ export default function SkillsWalkthrough() {
                         </td>
 
                         {/* Skill name + layer badge */}
-                        <td className="px-4 py-3 align-top">
+                        <th scope="row" className="px-4 py-3 text-left font-normal align-top">
                           <div className="flex flex-col gap-1">
                             <Link
                               href={`/skills/${skill.id}`}
@@ -307,7 +307,7 @@ export default function SkillsWalkthrough() {
                               {skill.status === "recommended-extension" && " · ext"}
                             </span>
                           </div>
-                        </td>
+                        </th>
 
                         {/* Trigger */}
                         <td className="px-4 py-3 align-top">
