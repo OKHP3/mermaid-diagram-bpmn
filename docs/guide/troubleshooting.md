@@ -84,9 +84,10 @@ The [specification](../../app/docs/dsl-spec.md#9-errors-and-warnings) has the fu
 
 ## Still stuck
 
-Open an issue at
-[github.com/OKHP3/mermaid-diagram-bpmn/issues](https://github.com/OKHP3/mermaid-diagram-bpmn/issues)
-with the diagram text and what you expected to see.
+[Report the problem](https://github.com/OKHP3/mermaid-diagram-bpmn/issues/new?template=diagram-problem.yml)
+with the diagram text and what you expected to see, or
+[ask how to draw it](https://github.com/OKHP3/mermaid-diagram-bpmn/issues/new?template=process-question.yml).
+Issues are public, so change real names first.
 
 ## Intake and session handoffs
 
