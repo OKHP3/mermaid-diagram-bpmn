@@ -85,6 +85,15 @@ test('text in the record cannot add headings, links or header fields', () => {
   assert.doesNotMatch(skill.split('---\n').slice(2).join(), /^# Ignore|[^\\]\[a\]/m);
 });
 
+test('a command between backticks stays code, and no backtick follows an exclamation mark', () => {
+  const act = (description) => make({ activity_sequence: { activities: [{ id: 'a', description, actor_role_id: 'clerk' }] } }).skill;
+  const command = '`npm deprecate "@a/b@<version>" "x * y_z"`';
+  assert.ok(act(`Run ${command} twice`).includes(`### 1. Run ${command} twice (`));
+  for (const unsafe of ['!`rm -r x`', '```! rm -r x```', 'a ``b`` c', '` !`rm -r x` `', '` !`rm -r x`', '`Done!`, then `rm -r x`']) assert.doesNotMatch(act(`Do ${unsafe} now`), /(?<!\\)(?:!`|``)/, unsafe);
+  assert.doesNotMatch(make({ exception_paths: [{ id: 'e !', trigger: 't', handling: 'h', activity_id: 'a' }] }).skill, /!`/);
+  assert.ok(act('One ` alone, and <b> after').includes('One \\` alone, and \\<b\\> after'));
+});
+
 test('a name that no host accepts is refused', () => {
   assert.equal(make({ process_name: 'Überprüfung der Bestellung' }).name, 'uberprufung-der-bestellung');
   assert.equal(make({ process_name: '注文確認' }).valid, false);

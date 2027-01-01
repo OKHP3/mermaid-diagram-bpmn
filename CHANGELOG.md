@@ -13,6 +13,15 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 - **Version 1.0 will be a stable plugin of its own**, with a frozen syntax and a stable npm release. The plan no longer includes a pull
   request for a BPMN diagram in Mermaid's core, which somebody else has proposed (DEC-041).
+- **The plugin release as a record and a draft agent skill**, in [`docs/release-process`](docs/release-process/README.md). It is the
+  first real process to go through `generate-agent-skill.mjs`. The maintainer has not confirmed it yet.
+
+### Fixed in this repository
+
+- **Commands in a generated agent skill or story page can be copied.** `okhp3-sop-work-instructions` 0.7.3 keeps a command between
+  backticks as code. Before, it wrote backslashes into it.
+- The release checklist named a check that doesn't open the new version when "Open the published package" fails. It now says
+  `check:public-downloads --only release`.
 
 ---
 

@@ -163,7 +163,7 @@ node skills/okhp3-sop-work-instructions/scripts/generate-agent-skill.mjs pns.yam
 
 This writes `my-skills/<process-name>/SKILL.md` and a copy of the record beside it, without the
 stories people told. [This example](../../skills/okhp3-sop-work-instructions/assets/fixtures/agent-skill-example.md) comes from the purchase
-approval record. The agent works for one role at a time, leaves each decision to the role that owns it, and is
+approval record, which is invented. A real one, still a draft, is [the release of this project's npm package](../release-process/README.md). The agent works for one role at a time, leaves each decision to the role that owns it, and is
 told to stop where the record has no answer. A record is refused if it is not validated,
 has a validation error or has a blocking question open. Weak wording, missing controls and a step that
 nothing leads to only give a warning, so read the warnings too.

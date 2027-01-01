@@ -16,7 +16,7 @@ import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from 'nod
 import { join } from 'node:path';
 import { loadDocument } from './parse-yaml-minimal.mjs';
 import { reader } from './generate-sop.mjs';
-import { byStep, list, plain, sentence, text } from './generate-story-page.mjs';
+import { byStep, ended, list, plain, sentence, text } from './generate-story-page.mjs';
 import { normalizePns } from './pns-shape.mjs';
 import { NOBODY, UNKNOWN, code, flowWords, roleWords } from './flow-words.mjs';
 import { validatePns } from './validate-pns.mjs';
@@ -208,7 +208,7 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
   // Hosts read this line before anything else, so what matters most comes first and nothing long pushes it out.
   // Some of them refuse angle brackets here.
   const description = cut([!confirmed && 'Draft: do not rely on it yet.', `Follow the ${cut(title, 150)} process step by step, for one role at a time.`,
-    trigger && `Use when: ${cut(sentence(trigger).replace(/\\(.)/g, '$1'), 450)}`, people.length && `For: ${cut(people.map((r) => view.roleName(r)).join(', '), 300)}.`]
+    trigger && `Use when: ${cut(ended(plain(trigger)), 450)}`, people.length && `For: ${cut(people.map((r) => view.roleName(r)).join(', '), 300)}.`]
     .filter(Boolean).join(' ').replace(/\s*<\s*/g, ' less than ').replace(/\s*>\s*/g, ' more than '), 1024);
 
   const lines = ['---', toYaml({ name: skillName }).trimEnd(), `description: ${JSON.stringify(description)}`, 'metadata:',
@@ -237,7 +237,7 @@ export function generateAgentSkill(input, { name, draft = false, problems = [] }
     '7. When you finish a step, name it by its id and say what came out of it.',
     ...(flow.drawn ? [] : ['8. Take the steps in order, unless a line says where to go. After the last step, the process ends.']),
     ...(nests ? [`${flow.drawn ? 8 : 9}. Step 2.1 is inside step 2. The rules and checks of a step also hold for the steps inside it.`] : []), '',
-    '## Who does what', '', ...who.map((id) => `- **${id === NOBODY ? 'Role not recorded' : role(id)}:** ${[does(id).length && several('step', does(id)), settles(id).length && several('decision', settles(id)), handles(id).length && several('exception', handles(id)), emits(id).length && emits(id).join(', ')].filter(Boolean).join('; ')}`), '', '## Steps');
+    '## Who does what', '', ...(who.some((id) => handles(id).length || settles(id).length) ? ['A decision or an exception is listed here only when it comes up at the step of another role.', ''] : []), ...who.map((id) => `- **${id === NOBODY ? 'Role not recorded' : role(id)}:** ${[does(id).length && several('step', does(id)), settles(id).length && several('decision', settles(id)), handles(id).length && several('exception', handles(id)), emits(id).length && emits(id).join(', ')].filter(Boolean).join('; ')}`), '', '## Steps');
   if (starts()) lines.push('', `**Begin:** ${starts()}.`);
   for (const act of steps) {
     lines.push('', `### ${number(act.id)}. ${text(act.description || act.id)} (${code(act.id)})`, '', `- **Who:** ${role(act.actor_role_id)}`, ...view.onlyWhen(act).map((l) => `- **Only when:** ${text(l.replace(/^- \*\*Only when:\*\* /, ''))}`));

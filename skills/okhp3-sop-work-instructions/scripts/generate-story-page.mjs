@@ -17,9 +17,21 @@ import { END, normalizePns } from './pns-shape.mjs';
 
 export const list = (value) => (Array.isArray(value) ? value : value === undefined || value === null || value === '' ? [] : [value]);
 export const plain = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
-/** Text from the record, shown as it was written: none of it is read as Markdown or HTML. */
-export const text = (value) => plain(value).replace(/[\\`*_[\]<>&~|]/g, '\\$&').replace(/^([#+=-])/, '\\$1').replace(/^(\d+)([.)])/, '$1\\$2');
-export const sentence = (value) => { const s = text(value); return !s || /[.!?…]["”’)]?$/.test(s) ? s : `${s}.`; };
+const escape = (value) => value.replace(/[\\`*_[\]<>&~|]/g, '\\$&');
+/**
+ * A command between single backticks. No backtick may follow an exclamation mark, neither the first nor the last,
+ * because some hosts of agent skills run what comes after the two.
+ */
+const CODE = /(?<![\\`!])(`[^`]*[^`!]`)(?!`)/;
+/**
+ * Text from the record, shown as it was written: none of it is read as Markdown or HTML. Only a command between
+ * backticks stays one, because a reader copies it and a backslash in it would be copied too.
+ */
+export const text = (value) => plain(value).split(CODE).map((part, i) => (i % 2 ? part : escape(part))).join('')
+  .replace(/^([#+=-])/, '\\$1').replace(/^(\d+)([.)])/, '$1\\$2');
+/** A full stop at the end, where there is none. */
+export const ended = (s) => (!s || /[.!?…]["”’)]?$/.test(s) ? s : `${s}.`);
+export const sentence = (value) => ended(text(value));
 /** An id as an address on the page. */
 const anchor = (id) => encodeURIComponent(plain(id)).replace(/[!'()*]/g, (c) => `%${c.charCodeAt(0).toString(16)}`);
 
