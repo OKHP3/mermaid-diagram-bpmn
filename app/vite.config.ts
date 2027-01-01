@@ -68,7 +68,7 @@ function browserPluginAsset(): Plugin {
   };
 }
 
-/** An HTML file for every fixed route. The reason is in scripts/page-previews.mjs. */
+/** An HTML file for every fixed route and every skill page. The reason is in scripts/page-previews.mjs. */
 function pagePreviews(): Plugin {
   return {
     name: "bpmn-page-previews",

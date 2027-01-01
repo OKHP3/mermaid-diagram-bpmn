@@ -24,18 +24,15 @@ describe("Feedback from the workbench", () => {
   it("opens forms that exist, and never puts the diagram in the link", () => {
     render(<Playground />);
     fireEvent.change(screen.getByTestId("textarea-bpmn-source"), { target: { value: SECRET } });
-    const links = Array.from(screen.getByTestId("text-feedback").querySelectorAll("a"));
-    expect(links).toHaveLength(2);
-    for (const link of links) {
-      const url = new URL(link.href);
-      expect(url.origin + url.pathname).toBe("https://github.com/OKHP3/mermaid-diagram-bpmn/issues/new");
-      expect([...url.searchParams.keys()]).toEqual(["template"]);
-      const form = resolve(__dirname, "../../../.github/ISSUE_TEMPLATE", url.searchParams.get("template")!);
-      expect(existsSync(form), form).toBe(true);
+    for (const [name, form] of [["Report the problem", "diagram-problem.yml"], ["ask how to draw it", "process-question.yml"]]) {
+      expect(screen.getByRole("link", { name }).getAttribute("href"))
+        .toBe(`https://github.com/OKHP3/mermaid-diagram-bpmn/issues/new?template=${form}`);
+      expect(existsSync(resolve(__dirname, "../../../.github/ISSUE_TEMPLATE", form)), form).toBe(true);
     }
+    expect(screen.getByTestId("text-feedback").textContent).toContain("public, so change real names first");
   });
 
-  it("stays out of a transcript session, where the process is not public", () => {
+  it("stays out of guided intake and transcript sessions, where the process is not public", () => {
     render(<Playground processSession={{ source: SECRET, onChange: vi.fn() }} />);
     expect(screen.queryByTestId("text-feedback")).toBeNull();
   });

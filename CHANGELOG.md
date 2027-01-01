@@ -12,7 +12,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 ### Added on the site
 
 - **The Workbench says where to report a diagram that draws or reads wrong**, and where to ask how to draw a process. Both links
-  open an empty form on GitHub. Your diagram is never put in the link, and transcript sessions don't show it. The README
+  open an empty form on GitHub. Your diagram is never put in the link, and guided intake and transcript sessions don't show it. The README
   and the troubleshooting page have the same two links.
 
 ### Fixed on the site

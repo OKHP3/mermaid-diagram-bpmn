@@ -30,15 +30,14 @@ This section replaces every earlier draft, date and status in this file and in P
   the keyword move and asked for the layout generator and checks when the port starts.
 - @akdkara shared a [working branch](https://github.com/akdkara/mermaid-bpmn/tree/feature/7699_bpmn-diagram) for Mermaid 13 there. The order-to-cash text from this project
   showed that it refused lanes inside a sub-process, which its author then fixed.
-- The layout question in that issue waits for @knsv. Nobody has asked this project for anything.
+- The layout question in that issue waits for @knsv.
 - The generator and the checks that @filipsajdak asked for are on main, in [`app/src/lib/__tests__/upstream/`](../app/src/lib/__tests__/upstream/README.md).
   The comment that tells them so is written. Jamie posts it.
 
 ### LinkedIn post
 
 Attach the image of the 17 lines and their diagram. Post the comment right after the post goes live.
-Wednesday, January 6, 2027, at 8 AM Central, is the suggested time. The holiday week is a poor time to ask for replies,
-and January 5 and 12 are taken by other posts.
+Wednesday, January 6, 2027, at 8 AM Central, is the suggested time. The holiday week is a poor time to ask for replies.
 
 > People have been asking for BPMN in Mermaid since 2018. I saw the gap, and in May I started building it.
 >
@@ -89,24 +88,24 @@ Facts to write from:
 | Angle | Kind | Evidence | State | Length | Call to action |
 |---|---|---|---|---|---|
 | The diagram was the smaller half | Surprising | README, "Why this exists" | confirmed, used above | medium | Try one process you know |
-| I published a keyword first, then gave it up | Surprising | DEC-039 and the thread on #9252 | confirmed | short | Read the thread |
+| I published a keyword first, then gave it up | Surprising | DEC-039 and the thread on #9252 | told in the launch post, no separate post planned | short | Read the thread |
 | A made-up coffee roaster found a gap in somebody else's code | Story | @akdkara's reply on #9252 | confirmed, tell it with their consent | short | Open the order-to-cash example |
 | One cookie recipe at four levels of detail | Teaching | `docs/guide/cookies.md` | confirmed | medium | Open the cookie example |
 | "Agreement sent" is not "agreement signed" | Lesson | The vendor onboarding walkthrough | confirmed, fictional supplier | medium | Open the walkthrough |
 
 ### What comes next
 
-The steps above get people to the door. These find out whether the project helps somebody who has a process to explain,
-and make each later post lead to one useful thing. In order of value:
+The steps above bring visitors. These find out whether the project helps somebody who has a process to explain,
+and give each later post one useful page to link to. In order of value:
 
 | # | Task | Who it helps, and why now | Effort | Done when | By |
 |---|---|---|---|---|---|
 | 1 | Link the two issue forms from the Workbench and the README | First visitors. The post asks for "the first thing that reads wrong", and the page gave no place to say it | Built with the change that carries this line | A visitor gets from a diagram to the right form in one click, with a reminder to change real names | January 5, before the post |
 | 2 | Give each Workbench example its own address, text and preview picture | Whoever gets a link to one example. It previews as "Workbench" today, and task 3 links to examples | Medium. One pull request | The 16 examples answer 200 and preview with their own diagram | January 18 |
 | 3 | Write two teaching posts from the backlog: cookies, and "sent is not signed" | People who document processes and won't install anything | Small. One sitting | Text, image and alt text are ready for Jamie | January 20 and 27 |
-| 4 | Decide from what happened, on one page | Jamie. Without a date to decide, promotion goes on out of habit | Small | Issues, questions, stars, npm downloads and session findings against their values on January 1, and one decision: continue, change or stop | February 2 |
+| 4 | Decide from what happened, on one page | Jamie. A date makes it possible to stop | Small | Issues, questions, stars, and npm downloads since January 1, session findings if there are any, and one decision: continue, change or stop | February 2 |
 
-Task 4 uses the numbers that GitHub and npm already publish to the owner. The site gets no counter.
+For task 4, GitHub and npm already show Jamie the counts. The January 1 values from GitHub are saved outside this repository. The npm one still has to be read. The site gets no counter.
 
 Left out on purpose:
 
