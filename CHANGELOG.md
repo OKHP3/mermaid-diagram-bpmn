@@ -22,6 +22,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ### Process skills
 
+- **The plugin release package loads in Codex CLI.** Its portable `plugin.json` now uses the 1.0.0 Agent Plugins schema and
+  leaves out the display name, which that version doesn't have. Codex 0.180.0 rejected the 1.1.0 file.
 - **One command installs 18 process skills** in Claude Code or GitHub Copilot CLI, because this repository is now a plugin
   marketplace. See [the install guide](docs/agent-skills-install.md#install-all-of-them-in-one-step).
 - **The skills say where to run their scripts from:** your process folder, with the skill's full path before `scripts/`. Some
@@ -43,6 +45,15 @@ The npm package is unchanged. A new test sends random diagrams with every elemen
 - **A group inside a block on a task is reported.** `task a "A" {` with a group in it stopped the validator, the repair script and
   the narrative script with an internal error.
 - **A drafted process record says which sub-process a decision belongs to.** So do joining gateways, data and notes (`part_of`).
+
+### Changed on the site
+
+- **A screen reader is told about a mistake once.** The Workbench announced an error while you were still typing the line. It now
+  waits for a pause, and also says when the last error is gone. Automatic saving is no longer announced.
+- **Every page has its own title when you follow a link, and a screen reader says it.** Eight pages kept the title of the page before.
+- A download of an empty source and a source too large for a link now say so to a screen reader, not only on the button.
+- Tables have names and headings for columns and rows, and scrolling areas have names.
+- The drawing in the Workbench is no longer marked as an application, which can stop a screen reader from reading its parts.
 
 ### Changed in this repository
 
