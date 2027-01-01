@@ -138,7 +138,8 @@ outside `output`. Leave it out for a page, where the variables let the drawing f
 
 ## What to plan for
 
-- The keyword is `process-map`, from version 0.4.0 on. Until 0.3.0 it was `bpmn-beta`, and a BPMN diagram of Mermaid's own has been proposed under that word ([#9252](https://github.com/mermaid-js/mermaid/issues/9252), open on 2026-12-30). Both words still draw here. Once Mermaid ships its own, a text that starts with `bpmn-beta` goes to Mermaid's. `npx @okhp3/mermaid-diagram-bpmn docs --new-keyword` changes the word in a folder of files.
+- The keyword is `process-map`, from version 0.4.0 on. Until 0.3.0 it was `bpmn-beta`, and a BPMN diagram of Mermaid's own has been proposed under that word ([#9252](https://github.com/mermaid-js/mermaid/issues/9252), open on 2026-12-30). Both words still draw here. Once Mermaid ships its own, a text that starts with `bpmn-beta` goes to Mermaid's, whichever is registered first. A [test with a stand-in](../../app/src/lib/__tests__/bpmn-beside-mermaid.test.ts) checks that `process-map` still draws the same beside it. `npx @okhp3/mermaid-diagram-bpmn docs --new-keyword` changes the word in a folder of files. Run it before you write any diagrams for Mermaid's own, because it changes every diagram that starts with `bpmn-beta`.
+- Put this plugin's options under `process-map`. The old section `bpmn` still counts here, so a spacing set there for Mermaid's own BPMN diagram would also move the shapes in yours.
 - The syntax can still change before a stable release.
 - Tools that do not support CSS variables, such as some SVG-to-PNG converters, may draw solid black shapes and no connectors. [Write plain colors](#make-a-png-without-a-browser) for them.
 

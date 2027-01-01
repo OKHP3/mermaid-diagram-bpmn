@@ -13,6 +13,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 - **Version 1.0 will be a stable plugin of its own**, with a frozen syntax and a stable npm release. The plan no longer includes a pull
   request for a BPMN diagram in Mermaid's core, which somebody else has proposed (DEC-041).
+- **A test for the day Mermaid has a BPMN diagram of its own.** With a stand-in for it on the page, `bpmn-beta` goes to
+  Mermaid's and `process-map` draws as before, whichever is registered first. The embedding guide says what to set where.
 
 ---
 
