@@ -9,6 +9,17 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
+### Added on the site
+
+- **The Workbench says where to report a diagram that draws or reads wrong**, and where to ask how to draw a process. Both links
+  open an empty form on GitHub. Your diagram is never put in the link, and guided intake and transcript sessions don't show it. The README
+  and the troubleshooting page have the same two links.
+
+### Fixed on the site
+
+- **Shared links to the 15 skill pages answer 200 and have link previews.** They were the last pages that GitHub Pages sent
+  with status 404. Each one now has its own title and description, taken from the skill registry.
+
 ### Process skills
 
 - **One command installs 18 process skills** in Claude Code or GitHub Copilot CLI, because this repository is now a plugin
