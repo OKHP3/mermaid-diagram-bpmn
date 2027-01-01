@@ -1428,7 +1428,9 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
   // `export.ts` names the drawing only after a title that is shown.
   const diagram = root.children.find(child => child.name === 'BPMNDiagram' && DIAGRAM.test(child.ns));
   const shown = ours && !!diagram && nameOf(diagram) === title;
-  if (title) lines.push(`${shown ? 'title' : 'accTitle:'} ${quote(title).slice(1, -1).replace(/\\n/g, ' ')}`);
+  const heading = quote(title).replace(/\\n/g, ' ');
+  // Without quotes, a title such as "--> x" would be a flow.
+  if (title) lines.push(shown ? `title ${heading}` : `accTitle: ${heading.slice(1, -1)}`);
   // What the file says of the whole diagram. Every other description is in the report.
   const whole = collaborations.length === 1 ? collaborations[0] : !collaborations.length && main.length === 1 ? main[0] : undefined;
   const about = whole && kids(whole, 'documentation').length === 1 ? kids(whole, 'documentation')[0] : undefined;

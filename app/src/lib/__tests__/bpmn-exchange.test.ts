@@ -363,7 +363,8 @@ describe('a file for another BPMN tool', () => {
 
   it('keeps a title apart from accTitle', () => {
     const words = (text: string) => importBpmn(exportBpmn(`process-map\n${text}\ntask a "A"\n`).xml).text.split('\n')[1];
-    expect([words('title Orders'), words('accTitle: Orders')]).toEqual(['title Orders', 'accTitle: Orders']);
+    expect([words('title Orders'), words('accTitle: Orders')]).toEqual(['title "Orders"', 'accTitle: Orders']);
+    expect(['title "--> x"', 'title ": Orders"'].map(words)).toEqual(['title "--> x"', 'title ": Orders"']);
   });
 
   it('reports every default path that BPMN does not allow, and data that a lane takes in although it stands beside it', () => {
