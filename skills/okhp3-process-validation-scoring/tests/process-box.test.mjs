@@ -98,3 +98,29 @@ test('an unresolved blocking question fails the publication gate until it is res
   assert.match(closed.errors.join(), /resolved without an answer/);
   assert.equal(run({ must_resolve_before_publish: true, resolved: true, answer: 'The library assistant' }).report.ready_for_publication, true);
 });
+
+test('a decision that could not be compared holds the publication gate until someone confirms it', () => {
+  const decision = {
+    id: 'gw-1', activity_id: steps[1].id, description: 'Is the card valid?',
+    outcomes: [{ label: 'Yes', next_activity: steps[2].id }, { label: 'No', next_activity: 'end' }],
+  };
+  const record = { ...pns, process_box: box, decision_points: [decision] };
+  const run = (comparedByHand) => runValidationSuite({ pir, pns: record, bpmn, comparedByHand });
+  const open = run();
+  assert.deepEqual(open.errors, []);
+  assert.ok(open.report.composite_score >= 75);
+  assert.deepEqual(open.report.decisions_to_compare, ['gw-1']);
+  assert.equal(open.report.ready_for_publication, false);
+  assert.ok(open.warnings.some((text) => text.startsWith('Not ready for publication until someone compares these decisions with the diagram: gw-1.')));
+  const confirmed = run(['gw-1']);
+  assert.deepEqual(confirmed.report.compared_by_hand, ['gw-1']);
+  assert.deepEqual(confirmed.report.decisions_to_compare, []);
+  assert.equal(confirmed.report.ready_for_publication, true);
+
+  // One confirmation never covers two decisions, and a map in place of the list hides them all.
+  const again = (decision_points) => runValidationSuite({ pir, pns: { ...record, decision_points }, bpmn, comparedByHand: ['gw-1', '(no id)'] }).report;
+  for (const decisions of [[decision, { ...decision }], [{ ...decision, id: undefined }], { first: decision }]) {
+    assert.equal(again(decisions).ready_for_publication, false);
+    assert.deepEqual(again(decisions).compared_by_hand, []);
+  }
+});

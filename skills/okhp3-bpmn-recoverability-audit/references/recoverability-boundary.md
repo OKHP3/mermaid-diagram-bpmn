@@ -30,7 +30,8 @@ Three ratings are used:
 | Field | Recoverable? | Diagram signal / why not |
 |---|---|---|
 | `trigger` | partial | Start event node and its label show that a trigger exists and give its short name, but the business-context sentence — why this is the correct trigger, its preconditions — is not diagram-native. |
-| `outputs[].name` / `.consumer` | partial | End event nodes give a terminal label; `.consumer` is only recoverable when an explicit message flow (`~~>`) names an external pool or lane as the target. Most diagrams don't carry this. |
+| `outputs[].name` | partial | End event nodes give a terminal label. It names how the process ends, which is not always a thing that somebody receives. |
+| `outputs[].consumer` | partial | Only recoverable when an explicit message flow (`~~>`) names an external pool or lane as the target. Most diagrams don't carry this. |
 | `inputs[]` | partial | A `data:input` element names an input the author drew. Its source is not encoded. |
 | `criteria`, `resources`, `responsibilities`, `risks` | no | No `process-map` element carries success-criteria prose, named resources, accountability prose, or risk narrative. These are elicitation-only fields. |
 
