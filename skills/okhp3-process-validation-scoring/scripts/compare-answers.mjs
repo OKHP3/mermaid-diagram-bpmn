@@ -268,7 +268,10 @@ export function compareAnswers(record, diagram) {
         compared += 1;
         const message = `line ${way.line}: decision ${title}: "${o.label}" leads to ${nameOf(target)} in the record, and to ${[...steps].map(nameOf).join(' and ') || 'nothing'} in the diagram`;
         if (other && sure.includes(choice)) errors.push(`${message}. There ${other.answer ? `"${other.answer}"` : 'another answer'} leads to ${nameOf(target)}`);
-        else warnings.push(message);
+        else {
+          warnings.push(message);
+          open.add(`"${o.label}" leads somewhere else in the diagram than in the record`);
+        }
       });
     }
     checks.push({ decision_id: id, compared: compared > 0, ...(open.size ? { reason: [...open].join('; ') } : {}) });

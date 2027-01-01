@@ -153,8 +153,8 @@ The research counted 11,759 distinct skill files in 26 public repositories, leav
 If it holds, it is the best evidence for the position in [the strategy](strategy.md): people write procedures for agents all the time and almost never draw them. The list of repositories and the counting script weren't kept, so nobody can repeat it. **Don't publish these numbers** until a script in this repository reproduces them.
 
 The same research found no measurement of whether a process diagram makes an agent work better. **That was wrong** (corrected January 1, 2027).
-[FlowBench](https://arxiv.org/abs/2406.14884) measured it in 2024 for Mermaid flowcharts: a better choice of tools than text or code, and no clear gain in finished tasks.
-It had no roles and no BPMN. [Our own benchmark](../benchmarks/process-following/README.md) asks that part.
+[FlowBench](https://arxiv.org/abs/2406.14884) measured it in 2024 for Mermaid flowcharts: turn by turn, a better choice of tools than text or code, and no clear gain in finished tasks.
+It didn't test who does each step, and it had no BPMN. [Our own benchmark](../benchmarks/process-following/results.md) did that and found no reliable difference.
 
 ### Finding 5: an ownership note that no longer holds
 

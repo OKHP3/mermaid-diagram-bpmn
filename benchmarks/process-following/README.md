@@ -4,13 +4,14 @@ The same process, given to a language model in four forms, and a script that sco
 
 **The method was written and pushed before each round.** The commit dates show that.
 
-**Result:** no difference between the forms that this test could show. See [results.md](results.md).
+**Result:** no reliable difference between the forms. See [results.md](results.md).
 
 ## The question
 
-[FlowBench](https://arxiv.org/abs/2406.14884) (EMNLP 2024) compared text, code and Mermaid flowcharts as instructions for
-three GPT models. Flowcharts gave the best choice of tools (F1 75.5 against 69.1 for text with GPT-4o, turn by turn). The share of
-finished tasks did not clearly change (42.7% against 41.7% in whole conversations). It had no roles, no BPMN, and its models are from 2024.
+[FlowBench](https://arxiv.org/abs/2406.14884) (Findings of EMNLP 2024) compared text, code and Mermaid flowcharts as instructions for
+three GPT models. Turn by turn, flowcharts gave the best choice of tools (F1 75.5 against 69.1 for text with GPT-4o). In whole
+conversations there was little left of that (78.3 against 77.2), and the share of finished tasks did not clearly change (42.7% against
+41.7%). It didn't test who does each step, it had no BPMN, and its models are from 2024.
 
 This benchmark asks a narrower thing: **with the same content, does the form change how well a model follows the steps and
 names the role that does each one?**
@@ -24,7 +25,7 @@ names the role that does each one?**
 | `flowchart` | The same elements and ids as a Mermaid flowchart, with a subgraph for each role |
 | `both` | `steps`, then `map` |
 
-A script makes all of them from one model of the process, so none says more than another. A test follows every case through
+A script makes all of them from one model of the process, so none holds more steps, ways or roles than another. `steps` also starts with one sentence on how to read it. A test follows every case through
 each form with a separate reader and must reach the same path.
 
 ## The processes
@@ -44,7 +45,7 @@ cases: facts in a shuffled order, some of them never needed.
 ## Round 2, written down before it ran
 
 Round 1 was too long for Haiku. Twelve cases of 50 to 90 steps filled its room for an answer: four of eight agents stopped after
-one case, and two of them did so again when started once more. An agent that is short of room also hurries, so its mistakes
+one case, and two of them stopped early again when started once more. An agent that is short of room also hurries, so its mistakes
 say little about the form. Sonnet made no mistake at all.
 
 So Haiku runs again, on the same processes, with **one process in each packet**: 24 packets, 24 new agents, one try, the same prompt and

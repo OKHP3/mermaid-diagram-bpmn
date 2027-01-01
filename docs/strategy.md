@@ -37,9 +37,9 @@ BPMN has a sign for the seam between the first two: the plus on an activity mean
 
 **How rare it is:** of 8,739 skill files in 50 popular repositories, 80% contain numbered steps, 30 draw a Mermaid diagram, five name BPMN and none do both. See [the count](public-skill-count.md).
 
-**Does a diagram help an agent?** Partly known. [FlowBench](https://arxiv.org/abs/2406.14884) (2024) saw a better choice of tools with
-Mermaid flowcharts than with text, and no clear gain in finished tasks. [Our test](../benchmarks/process-following/results.md) (January 2027)
-saw no difference between steps, `process-map` and a flowchart when a model only has to follow a process. So don't claim that a diagram
+**Does a diagram help an agent?** Partly known. [FlowBench](https://arxiv.org/abs/2406.14884) (2024) saw a better choice of tools, turn by turn,
+with Mermaid flowcharts than with text, and no clear gain in finished tasks. [Our test](../benchmarks/process-following/results.md) (January 2027)
+found no reliable difference between steps, `process-map`, a flowchart, and steps with the map, when a model only has to follow a process. So don't claim that a diagram
 makes an agent work better. The case for it is that people can read it and correct it.
 
 **What nobody else in this list does:** start with the people who do the work, and end with a diagram and a document that can be checked against each other.

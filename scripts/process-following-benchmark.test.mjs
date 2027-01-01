@@ -114,7 +114,8 @@ const right = (packet) => packet.processes.map((id) => casesOf(id).cases.map(({ 
 
 test('right answers score full marks, also when they are indented, numbered or in bold', () => {
   for (const packet of PACKETS) {
-    for (const change of [(text) => text, (text) => text.replace(/^/gm, '    '), (text) => text.replace(/^(?!#)(?=\S)/gm, '- '), (text) => text.replace(/^(\w+):/gm, '**$1**:')]) {
+    for (const change of [(text) => text, (text) => text.replace(/^/gm, '    '), (text) => text.replace(/^(?!#)(?=\S)/gm, '- '), (text) => text.replace(/^(\w+):/gm, '**$1**:'),
+      (text) => text.replace(/^(?!#)(?=\S)/gm, '  1. '), (text) => text.replace(/^(\w+): /gm, '$1:'), (text) => text.replace(/^## (.+)$/gm, '**$1:**')]) {
       assert.ok(scorePacket(packet, change(right(packet))).every(({ path, exact, before }) => path && exact && before === 1), packet.name);
     }
   }
@@ -125,6 +126,7 @@ test('a wrong role, a missing step, an extra step and a missing case are found',
   assert.deepEqual(scoreCase(path, ['A: one', 'A: two', 'End: done']), { exact: false, path: true, before: 1 });
   assert.deepEqual(scoreCase(path, ['A: one', 'End: done']), { exact: false, path: false, before: 1 / 3 });
   assert.deepEqual(scoreCase(path, ['A: one', 'B: two', 'End: done', 'A: three']), { exact: false, path: false, before: 1 });
+  assert.equal(scoreCase(path, ['A: one', 'B: two', 'B: done']).path, false);
   const answer = right(PACKETS[0]).replace(/^## p1 case 2$/m, '## something else');
   assert.equal(casesIn(answer).size, 11);
   assert.deepEqual(scorePacket(PACKETS[0], answer).filter(({ answered }) => !answered).map(({ process, case: at }) => `${process}/${at}`), ['p1/2']);

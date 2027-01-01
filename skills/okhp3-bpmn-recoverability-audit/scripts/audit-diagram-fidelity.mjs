@@ -26,12 +26,18 @@ const hasContent = (value) => (value && typeof value === 'object'
   ? Object.entries(value).some(([key, entry]) => !MARKERS.has(key) && hasContent(entry))
   : value !== undefined && value !== null && value !== false && value !== '');
 
+const list = (value) => (Array.isArray(value) ? value : []);
+/** Entries that the reversal script wrote about its own work. They are no evidence of content. */
+const byReversal = (entry) => String(entry?.id ?? '').startsWith('oq-diagram-')
+  || String(entry?.author_role ?? '').startsWith('okhp3-bpmn-to-process-narrative');
+
 // ─── Per-section "is there real content here" checks ────────────────────────
 // Keyed narrowly (section.subfield) so two rows in the same pns.yaml section
 // can be checked independently when they have different recoverability.
 const populatedSections = (pns) => ({
   'process_box.trigger': !!pns?.process_box?.trigger,
   'process_box.outputs': Array.isArray(pns?.process_box?.outputs) && pns.process_box.outputs.length > 0,
+  'process_box.consumer': list(pns?.process_box?.outputs).some((o) => !!o?.consumer),
   'process_box.inputs': Array.isArray(pns?.process_box?.inputs) && pns.process_box.inputs.length > 0,
   'process_box.other': !!(pns?.process_box && (
     pns.process_box.criteria || pns.process_box.resources ||
@@ -68,9 +74,9 @@ const populatedSections = (pns) => ({
   'systems_and_integrations.core': (pns?.systems_and_integrations || []).length > 0,
   'kpis.core': (pns?.kpis || []).length > 0,
   'controls_and_compliance.core': (pns?.controls_and_compliance || []).length > 0,
-  'open_questions.core': (pns?.open_questions || []).some(q => !String(q?.id ?? '').startsWith('oq-diagram-')),
+  'open_questions.core': list(pns?.open_questions).some((q) => !byReversal(q)),
   'babok_core_concepts.core': hasContent(pns?.babok_core_concepts),
-  'revision_history.core': (pns?.revision_history || []).some(r => !String(r?.author_role ?? '').startsWith('okhp3-bpmn-to-process-narrative')),
+  'revision_history.core': list(pns?.revision_history).some((r) => !byReversal(r)),
   'validation.core': hasContent(pns?.validation),
 });
 
@@ -80,9 +86,12 @@ export const RECOVERABILITY_TABLE = [
   { section: 'process_box', field: 'trigger', checkKey: 'process_box.trigger', recoverable: 'partial',
     diagram_signal: 'Start event node and its label',
     caveat: 'Confirms a trigger exists and names it; the business-context sentence behind it is not diagram-native.' },
-  { section: 'process_box', field: 'outputs[].name / .consumer', checkKey: 'process_box.outputs', recoverable: 'partial',
-    diagram_signal: 'End event node label; message-flow target when present',
-    caveat: '.consumer is only recoverable when an explicit message flow names an external pool/lane.' },
+  { section: 'process_box', field: 'outputs[].name', checkKey: 'process_box.outputs', recoverable: 'partial',
+    diagram_signal: 'End event node label',
+    caveat: 'Names how the process ends, which is not always a thing that somebody receives.' },
+  { section: 'process_box', field: 'outputs[].consumer', checkKey: 'process_box.consumer', recoverable: 'partial',
+    diagram_signal: 'Message-flow target when present',
+    caveat: 'Only recoverable when an explicit message flow names an external pool/lane.' },
   { section: 'process_box', field: 'inputs[]', checkKey: 'process_box.inputs', recoverable: 'partial',
     diagram_signal: 'Data input element (data:input)',
     caveat: 'Names an input only when the author drew it; its source is not encoded.' },
@@ -217,6 +226,8 @@ export function auditDiagramFidelity({ pns: input, pir } = {}) {
         reason: row.reason || 'Marked unrecoverable-from-diagram by the upstream diagram-derivation skill for this PNS.',
         populated_in_this_pns: populated,
       };
+      const own = populated ? 0 : list(pns[row.section]).filter((e) => byReversal(e)).length;
+      if (own) entry.note = `Holds ${own} ${own === 1 ? 'entry' : 'entries'} that the diagram reversal wrote about its own work, which does not count as content.`;
       if (populated) {
         warnings.push(
           `"${key}" is populated despite being diagram-grammar-unrecoverable; confirm it came from real elicitation evidence, not inference or fabrication.`

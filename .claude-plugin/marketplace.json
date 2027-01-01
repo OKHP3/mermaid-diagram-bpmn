@@ -1,0 +1,15 @@
+{
+  "name": "bpmn-for-mermaid",
+  "description": "Business process skills from BPMN for Mermaid, by OverKill Hill.",
+  "owner": {
+    "name": "OverKill Hill",
+    "url": "https://overkillhill.com"
+  },
+  "plugins": [
+    {
+      "name": "bp-skill",
+      "description": "Capture a business process from interviews or notes, then produce the process record, a BPMN-style diagram, SOP, RACI, SIPOC and controls.",
+      "source": "./skills"
+    }
+  ]
+}

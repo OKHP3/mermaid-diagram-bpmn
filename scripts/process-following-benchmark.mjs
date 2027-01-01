@@ -185,8 +185,9 @@ export const packetText = ({ format, processes }) => `${instructions(processes.l
 
 // ── Scoring ───────────────────────────────────────────────────────────────────
 
-const clean = (line) => line.replace(/^[\s>*-]+|^\s*\d+[.)]\s+/g, '').replace(/[`*]/g, '').replace(/\s+/g, ' ').replace(/[\s.]+$/, '').toLowerCase();
-const step = (line) => line.slice(line.indexOf(':') + 2);
+const clean = (line) => line.replace(/[`*]/g, '').replace(/^(?:[\s>-]+|\d+[.)]\s+)+/, '').replace(/:\s*/, ': ').replace(/\s+/g, ' ').replace(/[\s.]+$/, '').toLowerCase();
+/** The line without its role. The end keeps its word, so that a step with the same name can't stand in for it. */
+const step = (line) => (line.startsWith('end: ') ? line : line.slice(line.indexOf(': ') + 2));
 
 /** How much of the right path comes before the first mistake, and whether there is one. */
 export function scoreCase(path, answer) {
@@ -202,7 +203,7 @@ export function casesIn(answer) {
   const found = new Map();
   let lines;
   for (const line of answer.split(/\r?\n/)) {
-    const head = /^\s*#+\s*(p\d+) case (\d+)\s*$/i.exec(line);
+    const head = /^\s*(?:#+|\*\*)\s*(p\d+) case (\d+)\s*:?\s*(?:\*\*)?\s*:?\s*$/i.exec(line);
     if (head) found.set(`${head[1].toLowerCase()}/${head[2]}`, lines = []);
     else if (lines && line.trim() && !/^\s*(`{3,}|~{3,}|-{3,})/.test(line)) lines.push(line);
   }

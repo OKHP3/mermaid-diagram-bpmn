@@ -6,7 +6,7 @@ compatibility: "Interpreting the result needs no special runtime. scripts/run-va
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.6.2"
+  version: "0.7.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "V1 to V9 validation and quality scoring across a complete process documentation set."
@@ -75,7 +75,7 @@ Orchestrate the full validation suite across all BP-SKILL process artifacts and 
 | **C** | 50–74 | Below the publication threshold. Review the gaps. |
 | **D** | 0–49 | Below the publication threshold. Revisit the source records. |
 
-The suite sets `ready_for_publication: true` only when the score is at least 75 **and** V1, V2, V3, V5, V6, V8 and V9 have no errors. For example, a band B report with a failed V9 still blocks publication.
+The suite sets `ready_for_publication: true` only when the score is at least 75 **and** V1, V2, V3, V5, V6, V8 and V9 have no errors **and** every decision was compared with the diagram. For example, a band B report with a failed V9 still blocks publication.
 
 ---
 
@@ -91,6 +91,8 @@ validation-report.yaml contains:
 - `rules_run[]`: each rule: `rule_id`, `severity`, `status` (pass|fail|warn), `findings[]`
 - `artifact_scores{}`: per-artifact weighted scores: `pir`, `pns`, `bpmn`
 - `answers_compared[]`: each decision in the PNS: `decision_id`, `compared` (true|false) and the `reason` for whatever was left out
+- `decisions_to_compare[]`: decisions that still have to be compared by hand. The set is not ready while this list has entries
+- `compared_by_hand[]`: decisions that a person confirmed with `--compared-by-hand`
 - `composite_score`: 0–100 weighted composite
 - `band`: A | B | C | D
 - `ready_for_publication`: true | false
@@ -101,7 +103,7 @@ validation-report.yaml contains:
 
 ## Orchestration Workflow
 
-Run the suite from the validation skill directory. Supply your project file paths and choose a new report path. This example assumes the inputs are in your working directory and leaves the PNS unchanged.
+Run the suite from the folder that holds your files, with this skill's full path before `scripts/`, and choose a new report path. This example leaves the PNS unchanged.
 
 ```sh
 node scripts/run-validation-suite.mjs --pir pir.yaml --pns pns.yaml --bpmn bpmn-beta.mmd --out validation-report.yaml
@@ -116,11 +118,11 @@ Add `--by <role>` to record the reviewer role. The suite performs these checks.
 5. Check the diagram with `scripts/bpmn-beta-reader.mjs`; record V9 pass/fail. Without `--bpmn`, V9 fails
 6. Compute composite score: weighted average across artifact scores
 7. Classify band: assign A/B/C/D based on composite score
-8. Set `ready_for_publication`: true only if band A or B and no V1/V2/V3/V5/V6/V8/V9 errors
+8. Set `ready_for_publication`: true only if band A or B and no V1/V2/V3/V5/V6/V8/V9 errors, and `decisions_to_compare` is empty
 
 The suite compares PNS activity names with the task, sub-process and call labels in the diagram, setting aside case, punctuation and small words. It lists activities with no task of the same name as V9 warnings, and fails V9 when none has one.
 
-The suite also follows each answer of a decision in the PNS through the diagram. A swapped yes and no fails V9 and names the line. To be compared, a decision needs at least two outcomes with a `label` and a `next_activity`, and its gateway needs the same answers as labels. The gateway is the one with a `%% pns:<decision id>` line above it, or else the one after the decision's activity with the same name. A swap is an error, or a warning if the gateway asks the question in other words, because "Approved?" and "Refused?" turn yes and no around. Steps are matched by a `%% pns:<activity id>` line above the shape, or else by name. The suite prints a NOTE for every decision, or part of one, that it could not compare. Check those by hand, and check the order of the other flows by hand too.
+The suite also follows each answer of a decision in the PNS through the diagram. A swapped yes and no fails V9 and names the line. To be compared, a decision needs at least two outcomes with a `label` and a `next_activity`, and its gateway needs the same answers as labels. The gateway is the one with a `%% pns:<decision id>` line above it, or else the one after the decision's activity with the same name. A swap is an error, or a warning if the gateway asks the question in other words, because "Approved?" and "Refused?" turn yes and no around. Steps are matched by a `%% pns:<activity id>` line above the shape, or else by name. The suite prints a NOTE for every decision, or part of one, that it could not compare. The set is not ready for publication until they are settled: add the `%% pns:` lines and run again, or read both files and confirm with `--compared-by-hand gw-001,gw-002`. A decision whose answers lead somewhere else than in the record also stays open, even if that is only a warning. Only confirm what you or the user really compared. The confirmation is not saved for the next run, so give it again each time. Each decision needs an id of its own to be confirmed. Check the order of the other flows by hand too.
 
 Use `--mark-validated` only when authorized to record the verdict in the PNS. This option updates the `validation` block. A passing run sets `status: validated` unless the PNS is already packaged, published or deprecated. A failing run returns a validated PNS to `modeled`. Review the saved result before generating the SOP.
 
@@ -162,6 +164,8 @@ Load on demand:
 
 ## Scripts
 
+The commands here write `scripts/` for the folder inside this skill. Run them from the folder that holds your process files, and put this skill's full path before `scripts/`. Reports and documents then land beside your files and not in the skill.
+
 - `scripts/run-validation-suite.mjs`: orchestrates V1–V9 checks and returns composite score, band, and publication gate verdict
 - `scripts/bpmn-beta-reader.mjs`: the dependency-free diagram reader V9 uses
 - `scripts/compare-answers.mjs`: the check of the answers in V9. Run it alone with `--pns pns.yaml --bpmn bpmn-beta.mmd` while you draw
@@ -185,6 +189,10 @@ Version 0.6.0 rates V9 as an error rule in every report, as the rule table does.
 Version 0.6.1 reads the diagram with two corrections. A second `process-map LR` gives a warning instead of a refusal, and a trace comment above a flow belongs to nothing, not to the next element. Classified patch per the versioning table.
 
 Version 0.6.2 makes `compare-answers.mjs` easier to read for people and for security scanners. Helpers are called directly instead of being passed around or returned. What it reports is unchanged. Classified patch per the versioning table.
+
+Version 0.7.0 holds back `ready_for_publication` while a decision is not fully compared with the diagram, or leads somewhere else there. `--compared-by-hand` records that a person compared it. A set that was ready before can be held back now. Classified minor per the versioning table.
+
+Version 0.7.1 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. A question marked `resolved: true` needs an `answer`; without one it still blocks publication. Before, `--mark-validated` only warned. Classified patch per the versioning table.
 
 ---
 

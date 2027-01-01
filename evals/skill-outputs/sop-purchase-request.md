@@ -4,7 +4,7 @@
 | --- | --- |
 | Document ID | ORG-SOP-proc-purchase-approval-v0.1 |
 | Version | 0.1 (draft) |
-| Status | validated |
+| Process record status | validated |
 | Process Owner | Finance Manager |
 | Department | Finance |
 | Process ID | proc-purchase-approval |
