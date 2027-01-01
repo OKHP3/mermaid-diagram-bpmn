@@ -1,0 +1,377 @@
+process-map
+accTitle: Delivery
+accDescr: What happens to a delivery.
+
+pool p1 "Depot" {
+  lane l1 "Clerk" {
+    start s1 "Delivery announced"
+    task t26 "Wrap the red drum"
+    xor g27 "Is the red drum complete?"
+    task t28 "Label the green pallet"
+    task t29 "Photograph the blue sack"
+    xor g30 "Is the green parcel paid for?"
+    task t31 "Log the green parcel"
+    xor g32 "Is the blue parcel insured?"
+    task t50 "Weigh the green crate"
+    xor g51 "Is the blue crate registered?"
+    task t63 "Log the blue drum"
+    xor g64 "Is the blue sack complete?"
+    task t114 "Photograph the white crate"
+    task t115 "Wrap the blue crate"
+    xor g116 "Is the blue crate complete?"
+    task t117 "Scan the white pallet"
+    task t122 "Log the green pallet"
+    xor g123 "Is the green drum complete?"
+    task t126 "Count the white drum"
+    task t127 "Weigh the white pallet"
+    xor g128 "Is the blue sack paid for?"
+    task t129 "Log the white crate"
+    task t130 "Scan the green drum"
+    end e131 "Closed early 7"
+    task t144 "Photograph the red parcel"
+    xor g145 "Is the green crate sealed?"
+    task t160 "Photograph the red crate"
+    end e161 "Delivery closed"
+  }
+  lane l2 "Inspector" {
+    task t8 "Scan the blue pallet"
+    end e9 "Closed early 1"
+    task t13 "Scan the green parcel"
+    end e14 "Closed early 2"
+    task t16 "Label the green crate"
+    task t35 "Wrap the green sack"
+    task t36 "Count the red parcel"
+    xor g37 "Is the white parcel complete?"
+    task t38 "Label the white sack"
+    task t39 "Scan the blue parcel"
+    xor g40 "Is the white pallet dry?"
+    task t57 "Wrap the white drum"
+    xor g58 "Is the green drum insured?"
+    task t59 "Weigh the red pallet"
+    task t69 "Log the red drum"
+    xor g70 "Is the blue sack registered?"
+    task t74 "Label the white pallet"
+    xor g75 "Is the blue crate paid for?"
+    task t79 "Wrap the white sack"
+    end e80 "Closed early 5"
+    task t81 "Label the green drum"
+    xor g82 "Is the green sack sealed?"
+    task t83 "Move the red sack"
+    xor g84 "Is the white drum registered?"
+    task t85 "Photograph the white sack"
+    task t86 "Scan the red drum"
+    xor g87 "Is the blue pallet complete?"
+    task t102 "Label the white drum"
+    task t109 "Scan the white sack"
+    xor g110 "Is the white crate dry?"
+    task t111 "Label the red crate"
+    xor g112 "Is the green crate dry?"
+    task t113 "Move the red crate"
+    task t121 "Move the white drum"
+    task t135 "Wrap the red sack"
+    task t136 "Photograph the blue pallet"
+    xor g137 "Is the green parcel sealed?"
+    task t141 "Log the red sack"
+    end e142 "Closed early 8"
+    xor g143 "Is the green parcel insured?"
+  }
+  lane l3 "Driver" {
+    task t10 "Wrap the red parcel"
+    xor g11 "Is the red parcel paid for?"
+    task t12 "Count the white crate"
+    task t19 "Scan the red parcel"
+    task t20 "Scan the red crate"
+    xor g21 "Is the red crate insured?"
+    task t22 "Count the white sack"
+    xor g23 "Is the blue drum complete?"
+    task t24 "Label the red sack"
+    xor g25 "Is the white sack paid for?"
+    task t33 "Log the green drum"
+    task t34 "Log the blue crate"
+    task t65 "Label the blue drum"
+    task t66 "Count the blue crate"
+    xor g67 "Is the red pallet complete?"
+    task t68 "Count the green crate"
+    task t76 "Log the red parcel"
+    xor g77 "Is the blue parcel registered?"
+    task t78 "Label the red pallet"
+    task t88 "Wrap the red crate"
+    xor g89 "Is the white drum paid for?"
+    task t90 "Move the red drum"
+    task t91 "Log the green crate"
+    xor g92 "Is the green drum sealed?"
+    task t93 "Weigh the red drum"
+    task t94 "Wrap the green pallet"
+    end e95 "Closed early 6"
+    task t96 "Move the blue crate"
+    xor g97 "Is the red drum sealed?"
+    task t98 "Scan the green crate"
+    task t99 "Photograph the green crate"
+    xor g100 "Is the white drum sealed?"
+    task t103 "Label the white crate"
+    xor g104 "Is the blue sack dry?"
+    task t105 "Move the red parcel"
+    task t106 "Log the blue sack"
+    xor g107 "Is the green sack paid for?"
+    task t108 "Weigh the blue sack"
+    task t124 "Photograph the green pallet"
+    xor g125 "Is the white crate sealed?"
+    task t146 "Log the blue pallet"
+    task t147 "Move the red pallet"
+    task t151 "Log the white parcel"
+    task t152 "Photograph the white drum"
+    xor g153 "Is the white drum dry?"
+    task t154 "Move the white parcel"
+    task t155 "Move the blue pallet"
+  }
+  lane l4 "Manager" {
+    task t2 "Weigh the green drum"
+    task t3 "Wrap the green crate"
+    xor g4 "Is the white pallet sealed?"
+    task t5 "Weigh the blue pallet"
+    xor g6 "Is the red drum insured?"
+    task t7 "Wrap the blue sack"
+    task t15 "Count the blue sack"
+    task t17 "Count the red sack"
+    xor g18 "Is the red sack sealed?"
+    task t41 "Move the green parcel"
+    end e42 "Closed early 3"
+    task t43 "Count the blue drum"
+    task t44 "Label the white parcel"
+    task t45 "Move the white sack"
+    xor g46 "Is the white parcel insured?"
+    xor g47 "Is the blue pallet insured?"
+    task t48 "Weigh the white crate"
+    xor g49 "Is the green sack dry?"
+    task t52 "Scan the green sack"
+    task t53 "Weigh the red crate"
+    xor g54 "Is the red crate sealed?"
+    task t55 "Weigh the red sack"
+    xor g56 "Is the blue crate insured?"
+    task t60 "Wrap the green parcel"
+    end e61 "Closed early 4"
+    task t62 "Weigh the white sack"
+    task t71 "Wrap the blue drum"
+    task t72 "Wrap the red pallet"
+    xor g73 "Is the white drum insured?"
+    task t101 "Count the green sack"
+    task t118 "Count the blue pallet"
+    task t119 "Scan the green pallet"
+    xor g120 "Is the green crate paid for?"
+    task t132 "Photograph the blue drum"
+    xor g133 "Is the blue drum registered?"
+    task t134 "Log the blue parcel"
+    task t138 "Scan the blue sack"
+    xor g139 "Is the green sack complete?"
+    task t140 "Weigh the blue parcel"
+    task t148 "Scan the white parcel"
+    xor g149 "Is the red pallet dry?"
+    task t150 "Photograph the blue crate"
+    task t156 "Label the red drum"
+    xor g157 "Is the blue drum insured?"
+    xor g158 "Is the white crate paid for?"
+    task t159 "Weigh the blue crate"
+  }
+}
+s1 --> t2
+t2 --> t3
+t3 --> g4
+g4 --> t5: "Yes"
+t5 --> g6
+g6 --> t7: "Yes"
+g4 --> t8: "No"
+t8 --> e9
+t7 --> t10
+g6 --> t10: "No"
+t10 --> g11
+g11 --> t12: "Yes"
+g11 --> t13: "No"
+t13 --> e14
+t12 --> t15
+t15 --> t16
+t16 --> t17
+t17 --> g18
+g18 --> t19: "Yes"
+t19 --> t20
+t20 --> g21
+g21 --> t22: "Yes"
+t22 --> g23
+g21 --> g23: "No"
+g23 --> t19: "No"
+g23 --> t24: "Yes"
+g18 --> t24: "No"
+t24 --> g25
+g25 --> t26: "Yes"
+t26 --> g27
+g27 --> t28: "Yes"
+t28 --> t29
+t29 --> g30
+g30 --> t28: "No"
+g27 --> t31: "No"
+t31 --> g32
+g32 --> t33: "Yes"
+g30 --> t34: "Yes"
+t33 --> t34
+g32 --> t34: "No"
+g25 --> t34: "No"
+t34 --> t35
+t35 --> t36
+t36 --> g37
+g37 --> t38: "Yes"
+t38 --> t39
+t39 --> g40
+g40 --> t38: "No"
+g37 --> t41: "No"
+t41 --> e42
+g40 --> t43: "Yes"
+t43 --> t44
+t44 --> t45
+t45 --> g46
+g46 --> t44: "No"
+g46 --> g47: "Yes"
+g47 --> t43: "No"
+g47 --> t48: "Yes"
+t48 --> g49
+g49 --> t50: "Yes"
+t50 --> g51
+g51 --> t52: "Yes"
+t52 --> t53
+g51 --> t53: "No"
+g49 --> t53: "No"
+t53 --> g54
+g54 --> t55: "Yes"
+t55 --> g56
+g56 --> t57: "Yes"
+t57 --> g58
+g58 --> t59: "Yes"
+g58 --> t60: "No"
+t60 --> e61
+g54 --> t62: "No"
+t62 --> t63
+t63 --> g64
+g64 --> t65: "Yes"
+g64 --> t66: "No"
+t65 --> g67
+t66 --> g67
+g67 --> t62: "No"
+t59 --> t68
+g56 --> t68: "No"
+g67 --> t68: "Yes"
+t68 --> t69
+t69 --> g70
+g70 --> t71: "Yes"
+g70 --> t72: "No"
+t71 --> g73
+t72 --> g73
+g73 --> t68: "No"
+g73 --> t74: "Yes"
+t74 --> g75
+g75 --> t76: "Yes"
+t76 --> g77
+g77 --> t78: "Yes"
+g75 --> t79: "No"
+t79 --> e80
+t78 --> t81
+g77 --> t81: "No"
+t81 --> g82
+g82 --> t83: "Yes"
+t83 --> g84
+g84 --> t85: "Yes"
+t85 --> t86
+g84 --> t86: "No"
+g82 --> t86: "No"
+t86 --> g87
+g87 --> t88: "Yes"
+t88 --> g89
+g89 --> t90: "Yes"
+g89 --> t91: "No"
+t91 --> g92
+g92 --> t93: "Yes"
+g92 --> t94: "No"
+t94 --> e95
+g87 --> t96: "No"
+t96 --> g97
+g97 --> t98: "Yes"
+g97 --> t99: "No"
+t99 --> g100
+g100 --> t101: "Yes"
+g100 --> t102: "No"
+t90 --> t103
+t93 --> t103
+t98 --> t103
+t101 --> t103
+t102 --> t103
+t103 --> g104
+g104 --> t105: "Yes"
+t105 --> t106
+g104 --> t106: "No"
+t106 --> g107
+g107 --> t108: "Yes"
+t108 --> t109
+t109 --> g110
+g110 --> t108: "No"
+g110 --> t111: "Yes"
+g107 --> t111: "No"
+t111 --> g112
+g112 --> t113: "Yes"
+t113 --> t114
+g112 --> t114: "No"
+t114 --> t115
+t115 --> g116
+g116 --> t114: "No"
+g116 --> t117: "Yes"
+t117 --> t118
+t118 --> t119
+t119 --> g120
+g120 --> t121: "Yes"
+g120 --> t122: "No"
+t122 --> g123
+g123 --> t124: "Yes"
+t124 --> g125
+g125 --> t126: "Yes"
+g123 --> t127: "No"
+t127 --> g128
+g128 --> t129: "Yes"
+g128 --> t130: "No"
+t130 --> e131
+t121 --> t132
+t126 --> t132
+g125 --> t132: "No"
+t129 --> t132
+t132 --> g133
+g133 --> t134: "Yes"
+t134 --> t135
+g133 --> t135: "No"
+t135 --> t136
+t136 --> g137
+g137 --> t138: "Yes"
+t138 --> g139
+g139 --> t140: "Yes"
+g137 --> t141: "No"
+t141 --> e142
+t140 --> g143
+g139 --> g143: "No"
+g143 --> t135: "No"
+g143 --> t144: "Yes"
+t144 --> g145
+g145 --> t146: "Yes"
+t146 --> t147
+g145 --> t147: "No"
+t147 --> t148
+t148 --> g149
+g149 --> t147: "No"
+g149 --> t150: "Yes"
+t150 --> t151
+t151 --> t152
+t152 --> g153
+g153 --> t154: "Yes"
+g153 --> t155: "No"
+t155 --> t156
+t156 --> g157
+g157 --> t155: "No"
+t154 --> g158
+g157 --> g158: "Yes"
+g158 --> t151: "No"
+g158 --> t159: "Yes"
+t159 --> t160
+t160 --> e161
