@@ -678,8 +678,9 @@
 .intake-page h1, .intake-page h2 { font-family: var(--app-font-sans); }
 /* Where people work, controls answer the pointer as Theme Builder's workspace buttons do. */
 :is(.workbench, .intake-page, .session-workspace) .forge-btn-outline:not(:disabled):hover,
-.workbench-exports button:not(:disabled):hover,
 .workbench-steps-toggle:not([aria-expanded="true"]):hover { color: hsl(var(--foreground)); border-color: hsl(var(--primary)); background: hsl(var(--muted)); }
+/* No text color here, so that "Copied!" stays green under the pointer. */
+.workbench-exports button:not(:disabled):hover { border-color: hsl(var(--primary)); background: hsl(var(--muted)); }
 .workbench-view-tabs button:not([aria-selected="true"]):hover { color: hsl(var(--foreground)); background: hsl(var(--muted)); }
 .intake-heading, .intake-save-strip, .intake-layout { width: min(1180px, calc(100% - 48px)); margin-inline: auto; }
 .intake-heading { display: flex; align-items: center; justify-content: space-between; gap: 28px; padding: 48px 0 30px; }
