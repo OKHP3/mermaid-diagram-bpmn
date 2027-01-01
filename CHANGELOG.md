@@ -9,6 +9,11 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
+### Fixed on the site
+
+- **Shared links to the 15 skill pages answer 200 and have link previews.** They were the last pages that GitHub Pages sent
+  with status 404. Each one now has its own title and description, taken from the skill registry.
+
 ### Changed in this repository
 
 - **Version 1.0 will be a stable plugin of its own**, with a frozen syntax and a stable npm release. The plan no longer includes a pull

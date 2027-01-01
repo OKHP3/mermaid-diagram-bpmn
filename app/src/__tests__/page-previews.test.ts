@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { SKILLS } from "@/data/skills-registry";
 import { PAGES, pageFile, pageHtml, SITE_URL } from "../../scripts/page-previews.mjs";
 
 const app = resolve(import.meta.dirname, "../..");
@@ -10,7 +11,19 @@ const source = readFileSync(resolve(app, "src/App.tsx"), "utf8");
 describe("page previews", () => {
   it("covers every fixed route in App.tsx, and no other", () => {
     const routes = [...source.matchAll(/<Route path="\/([^":]+)"/g)].map(([, route]) => route);
-    expect(PAGES.map(({ route }) => route).sort()).toEqual(routes.sort());
+    const fixed = PAGES.map(({ route }) => route).filter((route) => !route.startsWith("skills/"));
+    expect(fixed.sort()).toEqual(routes.sort());
+  });
+
+  it("covers the page of every skill, each with its own title and description", () => {
+    const pages = PAGES.filter(({ route }) => route.startsWith("skills/"));
+    expect(pages.map(({ route }) => route)).toEqual(SKILLS.map(({ id }) => `skills/${id}`));
+    expect(new Set(pages.map(({ title }) => title)).size).toBe(SKILLS.length);
+    expect(new Set(pages.map(({ description }) => description)).size).toBe(SKILLS.length);
+    for (const { description } of pages) {
+      expect(description).toMatch(/\.$/);
+      expect(description.length).toBeLessThanOrEqual(200);
+    }
   });
 
   it("writes the page's own title, description and address", () => {
@@ -34,6 +47,7 @@ describe("page previews", () => {
   it("puts a page inside its folder when the build has a folder of that name", () => {
     expect(pageFile("comparison")).toBe("comparison.html");
     expect(pageFile("skills")).toBe("skills/index.html");
+    expect(pageFile("skills/okhp3-sipoc-generation")).toBe("skills/okhp3-sipoc-generation/index.html");
     expect(pageFile("walkthrough")).toBe("walkthrough/index.html");
     expect(pageFile("walkthrough/vendor-onboarding")).toBe("walkthrough/vendor-onboarding.html");
   });

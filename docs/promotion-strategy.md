@@ -4,7 +4,7 @@ Status snapshot and decision memo. Written 2026-08-06. Supersede this file's "cu
 
 ---
 
-## Current plan: 2026-12-31
+## Current plan: 2027-01-01
 
 This section replaces every earlier draft, date and status in this file and in Phase E of
 `app/docs/competitive-landscape.md`. Nothing has been posted from here. Jamie posts.
@@ -17,24 +17,27 @@ This section replaces every earlier draft, date and status in this file and in P
 | Check #7699, #2623 and #660 for replies | Done | Read on 2026-12-31. See below |
 | Retire the BABOK coverage claim | Done | 2026-08-07 |
 | Add real-world examples | Done | 16 Workbench examples, among them onboarding, order to cash, an insurance claim and cookies |
-| Make a stranger's first click work | Done when this change is deployed | Pages answered 404 on every direct link except the home page, and no page had a link preview. Each fixed page now has its own file, title and description. Skill detail pages still go through `404.html` |
+| Make a stranger's first click work | Done | Checked on the live site on 2026-12-31: the fixed pages answer 200 with their own title, description and image. The 15 skill pages get the same with the change that carries this line |
 | Find post angles | Done | Backlog below |
 | LinkedIn post | Ready for Jamie | Copy below |
+| Listed in Mermaid's docs | Waiting for Mermaid | [PR 9633](https://github.com/mermaid-js/mermaid/pull/9633) adds this project and Mermaid Theme Builder to the community integrations. Open, no comments yet |
 | Show HN | Jamie has to write it | Hacker News does not allow generated text in posts or comments |
 
-### Replies upstream, read on 2026-12-31
+### Replies upstream, #9252 read again on 2027-01-01
 
 - No answer from @knsv to this project on #7699, #2623 or #660. #7699 carries `needs: decision`.
 - The conversation is on [#9252](https://github.com/mermaid-js/mermaid/issues/9252). @filipsajdak, a collaborator, agreed to
   the keyword move and asked for the layout generator and checks when the port starts.
 - @akdkara shared a [working branch](https://github.com/akdkara/mermaid-bpmn/tree/feature/7699_bpmn-diagram) for Mermaid 13 there. The order-to-cash text from this project
   showed that it refused lanes inside a sub-process, which its author then fixed.
-- The layout question in that issue waits for @knsv. No new comment is needed from this project now.
+- The layout question in that issue waits for @knsv. Nobody has asked this project for anything.
+- The generator and the checks that @filipsajdak asked for are on main, in [`app/src/lib/__tests__/upstream/`](../app/src/lib/__tests__/upstream/README.md).
+  The comment that tells them so is written. Jamie posts it.
 
 ### LinkedIn post
 
 Attach the image of the 17 lines and their diagram. Post the comment right after the post goes live.
-Tuesday, January 5, 2027, in the morning, is the suggested time: the change above has to be deployed first, and the
+Tuesday, January 5, 2027, in the morning, is the suggested time: the
 holiday week is a poor time to ask for replies.
 
 > People have been asking for BPMN in Mermaid since 2018. I saw the gap, and in May I started building it.
@@ -90,6 +93,21 @@ Facts to write from:
 | A made-up coffee roaster found a gap in somebody else's code | Story | @akdkara's reply on #9252 | confirmed, tell it with their consent | short | Open the order-to-cash example |
 | One cookie recipe at four levels of detail | Teaching | `docs/guide/cookies.md` | confirmed | medium | Open the cookie example |
 | "Agreement sent" is not "agreement signed" | Lesson | The vendor onboarding walkthrough | confirmed, fictional supplier | medium | Open the walkthrough |
+
+### What comes next
+
+The steps above get people to the door. These find out whether the project helps somebody who has a process to explain,
+and make each later post lead to one useful thing. In this order:
+
+| # | Task | Why it matters | Done when | By |
+|---|---|---|---|---|
+| 1 | Link the two issue forms from the Workbench and the README | The post asks for "the first thing that reads wrong", and the page gives no place to say it | A visitor gets from a diagram to the right form in one click, with a reminder to remove real names | January 5, before the post |
+| 2 | Give each Workbench example its own address, text and preview picture | A shared cookie link previews as "Workbench", which tells a reader nothing | The 16 examples answer 200 and preview with their own diagram | January 11 |
+| 3 | Write the three teaching posts from the backlog: cookies, "sent is not signed", the keyword | Each one teaches something that a reader can use without installing anything | Text, image and alt text are ready for Jamie, one post a week | January 12, 19 and 26 |
+| 4 | Watch five people document a process they know | No first-time user has been observed yet. The [protocol](experience-evaluation.md#five-person-formative-study) is ready | Five sessions, and a fix or a reason for each problem seen twice | January 31 |
+| 5 | Decide from what happened, on one page | Without a date to decide, promotion goes on out of habit | Issues, questions, stars, npm downloads and session findings, each against its value on January 1, and one decision: continue, change or stop | February 2 |
+
+Task 4 needs people whom Jamie invites. Task 5 uses the numbers that GitHub and npm already publish to the owner. The site gets no counter.
 
 ### After posting
 
