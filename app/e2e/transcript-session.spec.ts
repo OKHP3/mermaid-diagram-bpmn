@@ -458,7 +458,7 @@ for (const theme of ["light", "dark"])
     });
     await workshop(page);
     if (theme === "dark")
-      await page.getByRole("button", { name: "Toggle dark mode" }).click();
+      await page.getByRole("button", { name: "Light theme (click to switch to dark)" }).click();
     await expect(page.locator("html")).toHaveClass(
       theme === "dark" ? /dark/ : /^(?!.*dark)/,
     );

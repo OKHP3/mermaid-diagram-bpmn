@@ -105,6 +105,22 @@ test('the header, footer and grid look like Mermaid Theme Builder', async ({ pag
   await expect(grid).toHaveCSS('background-image', /rgba\(255, 255, 255, 0\.0[12]\d*\)/);
 });
 
+test('buttons and the selected view look like Mermaid Theme Builder', async ({ page }) => {
+  const rust = 'rgb(195, 107, 44)';
+  await page.goto('intake');
+  const main = page.locator('.intake-page .forge-btn-primary').first();
+  await expect(main).toHaveCSS('border-radius', '6px');
+  const fill = await main.evaluate(e => getComputedStyle(e).backgroundColor);
+  await page.goto('playground');
+  const selected = page.locator('.workbench-view-tabs [aria-selected="true"]');
+  await expect(selected).toHaveCSS('border-radius', '6px');
+  await expect(selected).toHaveCSS('background-color', fill);
+  expect(fill).toBe(rust);
+  await expect(page.getByTestId('button-toggle-theme')).toHaveAccessibleName(/^Light theme/);
+  await page.getByTestId('button-toggle-theme').click();
+  await expect(page.getByTestId('button-toggle-theme')).toHaveAccessibleName(/^Dark theme/);
+});
+
 test('the open phone menu passes the automated accessibility rules', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 900 });
   await page.goto('privacy');

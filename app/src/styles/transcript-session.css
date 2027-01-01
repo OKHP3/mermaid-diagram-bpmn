@@ -85,7 +85,7 @@
   font-size: 14px;
 }
 .session-nav button[aria-current] {
-  border-color: var(--okh-forge-teal);
+  border-color: hsl(var(--primary));
   background: hsl(var(--muted));
   font-weight: 650;
 }
@@ -314,14 +314,6 @@
   }
 }
 
-.session-workspace .forge-btn-primary {
-  background: var(--okh-forge-teal);
-  color: var(--okh-header-text);
-}
-.session-workspace .forge-btn-primary:hover {
-  background: var(--okh-forge-teal);
-  filter: brightness(1.15);
-}
 .session-workspace .forge-btn-outline:hover {
   color: hsl(var(--foreground));
   border-color: hsl(var(--foreground));

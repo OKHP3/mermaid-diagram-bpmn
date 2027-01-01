@@ -194,6 +194,7 @@ function useDarkMode() {
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [dark, setDark] = useDarkMode();
+  const themeLabel = dark ? "Dark theme (click to switch to light)" : "Light theme (click to switch to dark)";
   const [menuOpen, setMenuOpen] = useState(false);
   const mobileMenuToggleRef = useRef<HTMLButtonElement>(null);
   const [location] = useLocation();
@@ -309,10 +310,12 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <button
               onClick={() => setDark(d => !d)}
               className="forge-icon-btn"
-              aria-label="Toggle dark mode"
+              aria-label={themeLabel}
+              title={themeLabel}
               data-testid="button-toggle-theme"
             >
-              {dark ? <Sun size={14} /> : <Moon size={14} />}
+              {/* The icon shows the theme in use, as in Mermaid Theme Builder. */}
+              {dark ? <Moon size={14} /> : <Sun size={14} />}
             </button>
 
             {/* Mobile menu toggle */}
