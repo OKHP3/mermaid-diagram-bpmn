@@ -6,7 +6,7 @@ compatibility: "Interpreting the result needs no special runtime. scripts/run-va
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.6.2"
+  version: "0.6.3"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "V1 to V9 validation and quality scoring across a complete process documentation set."
@@ -185,6 +185,8 @@ Version 0.6.0 rates V9 as an error rule in every report, as the rule table does.
 Version 0.6.1 reads the diagram with two corrections. A second `process-map LR` gives a warning instead of a refusal, and a trace comment above a flow belongs to nothing, not to the next element. Classified patch per the versioning table.
 
 Version 0.6.2 makes `compare-answers.mjs` easier to read for people and for security scanners. Helpers are called directly instead of being passed around or returned. What it reports is unchanged. Classified patch per the versioning table.
+
+Version 0.6.3 carries the corrected reader of process-map text. It no longer stops with an internal error at a group inside a block on a task, such as `task a "A" {`. It reports the line. Classified patch per the versioning table.
 
 ---
 

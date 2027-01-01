@@ -58,6 +58,7 @@ const broken: [string, string][] = [
   ['stray brace', d('task a', '}')],
   ['text after brace', d('pool p {', '} task a')],
   ['block on a task', d('task a {', '}')],
+  ['group in a block on a task', d('task a {', 'group g {', 'task b', '}', '}')],
   ['nested pool', d('pool p {', 'pool q {', '}', '}')],
   ['nested lane', d('pool p {', 'lane l {', 'lane m {', '}', '}', '}')],
   ['lane outside a pool', d('lane l {', '}')],

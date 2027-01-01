@@ -6,7 +6,7 @@ compatibility: "Reading a bpmn-beta.mmd file and reconstructing the PNS sections
 metadata:
   bp_skill_version: 0.3.0
   status: "recommended-extension"
-  version: "0.2.10"
+  version: "0.2.11"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Drafting a Process Narrative Specification from an existing process-map diagram, with every gap marked."
@@ -161,6 +161,8 @@ Version 0.2.6 keeps the repeat marker of an activity (`loop`, `sequential`, `par
 Version 0.2.9 leaves a comment after `accTitle:` or `accDescr:` out of the name and description, and warns about a second `process-map LR` instead of refusing the diagram. Classified patch per the versioning table.
 
 Version 0.2.10 makes the tests easier to read for people and for security scanners. They import the script at the top. The scripts are unchanged. Classified patch per the versioning table.
+
+Version 0.2.11 names the sub-process around a decision, a joining gateway, data and a note with `part_of`, as activities and events already had. A record without sub-processes is unchanged. The reader no longer stops with an internal error at a group inside a block on a task, such as `task a "A" {`. It reports the line. Classified patch per the versioning table.
 
 ---
 

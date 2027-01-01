@@ -15,6 +15,7 @@ import { conditionsOf, layoutGraph } from '../bpmn-layout';
 import type { BpmnLayout, LabelBox } from '../bpmn-layout';
 import { parseSource } from '../bpmn-parser';
 import { validate } from '../bpmn-validate';
+import { EXPORTER } from './import';
 import { escapeXml } from './xml';
 
 export interface ExportOptions {
@@ -319,11 +320,13 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
     const chooses =
       isActivity(node) || (node.kind === 'gateway' && ['xor', 'or', 'complex'].includes(node.subtype ?? ''));
     if (start && !chooses)
-      note(
-        'default-not-allowed',
-        'BPMN allows a default path only out of a choice or an activity. These are written as ordinary paths.',
-        start.id,
-      );
+      for (const flow of sequence)
+        if (flow.source === node.id && flow.kind === 'default')
+          note(
+            'default-not-allowed',
+            'BPMN allows a default path only out of a choice or an activity. These are written as ordinary paths.',
+            flow.id,
+          );
     if (start && chooses)
       for (const flow of sequence)
         if (flow !== start && flow.source === node.id && flow.kind === 'default')
@@ -438,7 +441,7 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
       if (scopeOf(node) !== scope)
         note(
           'process-data',
-          'BPMN gives inputs and outputs to a whole process. These stand in a sub-process and are written outside it.',
+          'BPMN gives inputs and outputs to a whole process. These stand in a sub-process and are written outside it, and outside a group in it.',
           node.id,
         );
     }
@@ -474,8 +477,11 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
       targetRef: ref(nodeById.get(flow.target)!),
     });
   };
+  /** Where a group is written. An input or output that moves out of its sub-process leaves its group behind. */
   const groupScope = (id: string) => {
-    const member = nodes.find(node => node.groupId === id && !node.attachedTo);
+    const member = nodes.find(
+      node => node.groupId === id && !node.attachedTo && !(isPort(node) && processScope(scopeOf(node)) !== scopeOf(node)),
+    );
     return member && scopeOf(member);
   };
   const groupTag = (id: string) => {
@@ -614,6 +620,9 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
     ]);
 
   const groups = db.getGroups().filter(({ id }) => groupScope(id) !== undefined);
+  for (const { id } of db.getGroups())
+    if (groupScope(id) === undefined && nodes.some(node => node.groupId === id))
+      note('group-left-out', 'Nothing is left in these groups once their data is written outside, so they are left out.', id);
   if (groups.length)
     roots.push(
       tag(
@@ -676,19 +685,21 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
       items.push(shape(ref(nodeById.get(node.id)!), box, { ...open, ...mark }, label));
       const around = ({ x, y, width, height }: { x: number; y: number; width: number; height: number }) =>
         placed.x >= x && placed.x <= x + width && placed.y >= y && placed.y <= y + height;
+      const isIn = (lane: { id: string; poolId: string }) =>
+        lane.id === node.laneId && lane.poolId === (node.poolId ?? '') && node.laneParentId === node.parentId;
       if (
         !isFlowNode(node) &&
-        ((node.laneId === undefined && layout.lanes.some(lane => lane.parentId === node.parentId && around(lane))) ||
+        (layout.lanes.some(lane => lane.parentId === node.parentId && around(lane) && !isIn(lane)) ||
           (node.poolId === undefined && node.parentId === undefined && layout.pools.some(around)))
       )
         note(
           'drawn-in-lane',
-          'Notes and data written outside a lane or pool are drawn in the one they are connected to. A tool can read them as part of it.',
+          'Notes and data are drawn beside what they are connected to. These stand in a lane or pool that the text does not put them in, and a tool can read them as part of it.',
           node.id,
         );
       if (node.expanded) items.push(...laneShapes(node.id));
     }
-    for (const group of layout.groups)
+    for (const group of layout.groups.filter(({ id }) => groupScope(id) !== undefined))
       items.push(shape(groupRef(group.id), bounds(group.x, group.y, group.width, group.height)));
     for (const edge of layout.edges) {
       const id = flowIds.get(edge.id)!;
@@ -732,7 +743,7 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
       id: unique('Definitions_1'),
       name: title,
       targetNamespace: 'https://overkillhill.com/bpmn-for-mermaid',
-      exporter: 'BPMN for Mermaid',
+      exporter: EXPORTER,
     },
     [collaboration, ...processes, ...called, ...roots, ...diagrams],
   );

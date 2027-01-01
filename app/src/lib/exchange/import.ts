@@ -305,6 +305,11 @@ const mostly = (outer: Bounds, inner: Bounds) => {
 };
 const area = ({ width, height }: Bounds) => width * height;
 
+/** What `export.ts` calls itself in the files it writes. */
+export const EXPORTER = 'BPMN for Mermaid';
+/** Elements that BPMN gives no category. */
+const UNNAMED: ReadonlySet<string> = new Set(['textAnnotation', 'dataInput', 'dataOutput']);
+
 /** A label as a quoted string of the language, on one line, that reads back as the same text. */
 export function quote(text: string): string {
   const safe = text
@@ -448,6 +453,8 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     }
   }
   const drawing = shapes.size > 0;
+  /** Written by `export.ts`. A tool that changed the file since may have left this name in it, so differences are reported. */
+  const ours = attr(root, 'exporter') === EXPORTER;
   const shapeOf = (el: XmlElement) => shapes.get(el.attrs.get('id') ?? '');
   const hasEdge = (el: XmlElement) => edges.has(el.attrs.get('id') ?? '');
   /** No drawing can hold a link between elements that never stand in one together, so a missing line there hides nothing. */
@@ -1123,6 +1130,11 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
           for (let outer: Node | undefined = node; outer; outer = outer.parent) found.add(outer);
     return found;
   };
+  /** The process, sub-process or collaboration around an element. */
+  const holder = (el: XmlElement) => {
+    const parent = parentOf.get(el);
+    return parent?.name === 'ioSpecification' ? parentOf.get(parent) : parent;
+  };
   for (const { el, shape } of boxed) {
     const value = find(attr(el, 'categoryValueRef'));
     if (value) {
@@ -1132,25 +1144,38 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     const label = (value?.attrs.get('value') ?? '').trim() || nameOf(el);
     const id = value?.attrs.get('id');
     const around = holders(el);
-    let members = shape
-      ? allNodes.filter(
-          node =>
-            node.shape &&
-            node.shape.plane === shape.plane &&
-            !around.has(node) &&
-            mostly(shape.bounds, node.shape.bounds),
-        )
-      : id === undefined
-        ? []
-        : allNodes.filter(node =>
-            kids(node.el, 'categoryValueRef').some(ref => find(ref.text)?.attrs.get('id') === id),
-          );
+    const names = (node: Node) =>
+      id !== undefined && kids(node.el, 'categoryValueRef').some(ref => find(ref.text)?.attrs.get('id') === id);
+    const drawnIn = (node: Node) =>
+      shape &&
+      node.shape &&
+      node.shape.plane === shape.plane &&
+      !around.has(node) &&
+      mostly(shape.bounds, node.shape.bounds);
+    // In a file of our own every step names its group, so a frame that is drawn over another step takes nothing in.
+    // Files from elsewhere can have names that went stale when a step was moved, so there the drawing decides.
+    const top = allNodes.find(node => names(node) && !(node.parent && names(node.parent)));
+    const beside = (node: Node) =>
+      top ? node.home === top.home : holder(node.el) === holder(el) || (holder(el)?.name === 'collaboration' && !node.parent);
+    let members = allNodes.filter(node =>
+      !shape ? names(node) : !ours ? drawnIn(node) : UNNAMED.has(node.el.name) ? beside(node) && drawnIn(node) : names(node),
+    );
     const chosen = new Set(members);
     const within = (node: Node) => {
       for (let at = node.parent; at; at = at.parent) if (chosen.has(at)) return true;
       return false;
     };
     members = members.filter(node => !within(node) && !node.host);
+    if (ours && shape)
+      for (const node of allNodes)
+        if (node.shape && !node.host && !UNNAMED.has(node.el.name) && !within(node) && !!drawnIn(node) !== chosen.has(node))
+          lose(
+            'group-frame',
+            'changed',
+            'elements stand in the frame of a group that they do not name, or name one from outside its frame. The text goes by the name',
+            node.el,
+            label,
+          );
     if (!members.length) {
       lose('group-empty', 'left-out', 'groups with nothing in them', el, label);
       continue;
