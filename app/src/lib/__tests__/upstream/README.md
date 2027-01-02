@@ -57,7 +57,7 @@ On 2026-12-31 and 2027-01-01, over seeds 0 to 399 (6,482 nodes, 1,551 pools and 
   68735c7, reads every text without a diagnostic and finds the same model. Its drawings break none of the rules in the
   spec. In 200 of them, two lines that have nothing to do with each other share a stretch (`shared-line`, not in the spec).
 
-Over seeds 0 to 2,999, 7 drawings of this project also have two edges on one line. The first is seed 924.
+Over seeds 0 to 2,999, 8 drawings of this project also have two edges on one line. The first is seed 924.
 
 ## Limits
 

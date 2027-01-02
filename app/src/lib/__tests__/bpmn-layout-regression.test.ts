@@ -349,6 +349,24 @@ describe('layoutGraph: a message past another pool', () => {
   });
 });
 
+describe('layoutGraph: many messages between whole pools with others between them', () => {
+  it('keeps their ends apart, and lets none cross', () => {
+    const pools = ['a', 'b', 'c', 'd'].map(id => `pool ${id} "Pool ${id}"`);
+    const messages = Array.from({ length: 12 }, (_, i) => ['a ~~> c', 'c ~~> a', 'a ~~> d'][i % 3]);
+    const layout = layoutGraph(parse(['process-map', ...pools, ...messages].join('\n')));
+    const lines = layout.edges.map(({ points }) => ({ x: points[1].x, ends: [points[0].y, points[3].y].sort((p, q) => p - q) }));
+    for (const line of lines) {
+      for (const other of lines) {
+        if (line === other) continue;
+        for (const y of other.ends) {
+          for (const end of line.ends) expect(Math.abs(y - end)).toBeGreaterThanOrEqual(13.9);
+          if (other.x > line.x) expect(y < line.ends[0] || y > line.ends[1]).toBe(true);
+        }
+      }
+    }
+  });
+});
+
 describe('layoutGraph — a gateway with many branches', () => {
   const ids = ['a', 'b', 'c', 'd', 'e'];
   const db = parse(['process-map', 'xor g "Which?"', ...ids.map(id => `task ${id}`), ...ids.map(id => (id === 'e' ? 'g ==> e: "otherwise"' : `g --> ${id}: "${id}"`))].join('\n'));

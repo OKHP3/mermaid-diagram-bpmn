@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: 50162fd636be9cefdf9639257ed4e77df307c7348bba9302c8714ce8ea214d97
- * code:    8a9ca2e3a34358ce4ad24f94f33c1fa6fc186c0905f3740db28d5954db9cf407
+ * sources: 008b71a00a01d5351732e8dafd83156bbdc3cc1a8ebd75b35a6e705596a9ca6e
+ * code:    343422edd700e6490adcb5e933d074d8194731f3a970f25698942b06749276f2
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -2262,7 +2262,16 @@ function arrange(db, scopes, id, style, depth) {
 	}
 	const allPairs = poolLinks.filter((link) => !isBox(link.from) && !isBox(link.to) && link.from !== link.to);
 	const isFar = ({ from, to }) => between(from, to).size > 0;
-	const [poolPairs, farPairs] = [allPairs.filter((link) => !isFar(link)), allPairs.filter(isFar)];
+	const poolPairs = allPairs.filter((link) => !isFar(link));
+	const rank = (pool) => bands.findIndex((entry) => entry.pool === pool);
+	const reach = ({ from, to }) => Math.abs(rank(from) - rank(to));
+	const farPairs = allPairs.filter(isFar).sort((a, b) => reach(a) - reach(b));
+	/** Their ends on one pool, from top to bottom, so that lines between the same two pools never cross. */
+	const farEnds = new Map(parts.map((pool) => {
+		const ends = farPairs.filter((link) => link.from === pool || link.to === pool);
+		const isUp = (link) => rank(link.from === pool ? link.to : link.from) < rank(pool);
+		return [pool, [...ends.filter(isUp), ...ends.filter((link) => !isUp(link)).reverse()]];
+	}));
 	for (const link of poolPairs) {
 		const label = flowLabels.get(link.index);
 		const [upper, lower] = [link.from, link.to].map((pool) => poolSpan(pool)).sort((a, b) => a.from - b.from);
@@ -2294,7 +2303,8 @@ function arrange(db, scopes, id, style, depth) {
 			if (i === to) {
 				const { pool, lane } = bands[line.band];
 				const name = Math.max(pool && !pool.implicit ? longestWord(pool.label, size, measure, true) : 0, lane ? longestWord(lane.label, small, measure) : 0);
-				const short = (parts.length ? Math.max(76 * k, Math.min(220 * k, name + 14 * k)) : 0) - (y - bandBox[line.band].y);
+				const beside = ((farEnds.get(pool)?.length ?? 0) + 1) * PORT * k / bands.filter((entry) => entry.pool === pool).length;
+				const short = (parts.length ? Math.max(76 * k, Math.min(220 * k, name + 14 * k), beside) : 0) - (y - bandBox[line.band].y);
 				if (short > 0) {
 					for (let j = from; j <= to; j++) lineY[j] += short / 2;
 					y += short;
@@ -2641,7 +2651,6 @@ function arrange(db, scopes, id, style, depth) {
 		});
 	});
 	let farX = besidePools;
-	const farEnds = new Map(poolRows.map((row) => [row.pool, farPairs.filter((link) => link.from === row.pool || link.to === row.pool)]));
 	farPairs.forEach((link, i) => {
 		const px = farX + farRoom[i] / 2;
 		farX += farRoom[i];

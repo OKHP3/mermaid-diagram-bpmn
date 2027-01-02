@@ -1390,7 +1390,17 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
   }
   const allPairs = poolLinks.filter(link => !isBox(link.from) && !isBox(link.to) && link.from !== link.to);
   const isFar = ({ from, to }: PoolLink) => between(from as BpmnPool, to as BpmnPool).size > 0;
-  const [poolPairs, farPairs] = [allPairs.filter(link => !isFar(link)), allPairs.filter(isFar)];
+  const poolPairs = allPairs.filter(link => !isFar(link));
+  // From the inside out: the ones that go around the fewest pools run closest to them.
+  const rank = (pool: PoolLink['from'] | PoolLink['to']) => bands.findIndex(entry => entry.pool === pool);
+  const reach = ({ from, to }: PoolLink) => Math.abs(rank(from) - rank(to));
+  const farPairs = allPairs.filter(isFar).sort((a, b) => reach(a) - reach(b));
+  /** Their ends on one pool, from top to bottom, so that lines between the same two pools never cross. */
+  const farEnds = new Map(parts.map(pool => {
+    const ends = farPairs.filter(link => link.from === pool || link.to === pool);
+    const isUp = (link: PoolLink) => rank(link.from === pool ? link.to : link.from) < rank(pool);
+    return [pool, [...ends.filter(isUp), ...ends.filter(link => !isUp(link)).reverse()]];
+  }));
   for (const link of poolPairs) {
     const label = flowLabels.get(link.index);
     const [upper, lower] = [link.from, link.to].map(pool => poolSpan(pool as BpmnPool)).sort((a, b) => a.from - b.from);
@@ -1421,7 +1431,9 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
         // Tall enough that no word of a rotated name has to break, up to a limit.
         const { pool, lane } = bands[line.band];
         const name = Math.max(pool && !pool.implicit ? longestWord(pool.label, size, measure, true) : 0, lane ? longestWord(lane.label, small, measure) : 0);
-        const least = parts.length ? Math.max(76 * k, Math.min(220 * k, name + 14 * k)) : 0;
+        // And for the messages that end at its side.
+        const beside = ((farEnds.get(pool!)?.length ?? 0) + 1) * PORT * k / bands.filter(entry => entry.pool === pool).length;
+        const least = parts.length ? Math.max(76 * k, Math.min(220 * k, name + 14 * k), beside) : 0;
         const short = least - (y - bandBox[line.band].y);
         if (short > 0) {
           // Center a thin band's content.
@@ -1637,7 +1649,6 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
 
   // With another pool between them, they leave and enter at the right side.
   let farX = besidePools;
-  const farEnds = new Map(poolRows.map(row => [row.pool, farPairs.filter(link => link.from === row.pool || link.to === row.pool)]));
   farPairs.forEach((link, i) => {
     const px = farX + farRoom[i] / 2;
     farX += farRoom[i];
