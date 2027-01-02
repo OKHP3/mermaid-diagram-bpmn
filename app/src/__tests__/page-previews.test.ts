@@ -2,7 +2,9 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { SKILLS } from "@/data/skills-registry";
-import { PAGES, pageFile, pageHtml, SITE_URL } from "../../scripts/page-previews.mjs";
+import { BPMN_EXAMPLES } from "@/lib/bpmn-examples";
+import { exampleSlug } from "@/lib/example-info";
+import { exampleFingerprint, examplePicture, PAGES, pageFile, pageHtml, SITE_URL } from "../../scripts/page-previews.mjs";
 
 const app = resolve(import.meta.dirname, "../..");
 const indexHtml = readFileSync(resolve(app, "index.html"), "utf8");
@@ -11,7 +13,7 @@ const source = readFileSync(resolve(app, "src/App.tsx"), "utf8");
 describe("page previews", () => {
   it("covers every fixed route in App.tsx, and no other", () => {
     const routes = [...source.matchAll(/<Route path="\/([^":]+)"/g)].map(([, route]) => route);
-    const fixed = PAGES.map(({ route }) => route).filter((route) => !route.startsWith("skills/"));
+    const fixed = PAGES.map(({ route }) => route).filter((route) => !/^(skills|examples)\//.test(route));
     expect(fixed.sort()).toEqual(routes.sort());
   });
 
@@ -24,6 +26,24 @@ describe("page previews", () => {
       expect(description).toMatch(/\.$/);
       expect(description.length).toBeLessThanOrEqual(200);
     }
+  });
+
+  it("covers every workbench example, with its own text and its own picture", () => {
+    const pages = PAGES.filter(({ route }) => route.startsWith("examples/"));
+    expect(pages.map(({ route }) => route)).toEqual(BPMN_EXAMPLES.map(({ id }) => `examples/${exampleSlug(id)}`));
+    expect(new Set(pages.map(({ route }) => route)).size).toBe(BPMN_EXAMPLES.length);
+    const html = pageHtml(indexHtml, pages.at(-1)!);
+    expect(html).toContain(`<meta property="og:image" content="${SITE_URL}previews/chocolate-chip-cookies.png" />`);
+    expect(html).toMatch(/og:image:alt" content="The diagram of this example\. Buy, bake/);
+    expect(pageHtml(indexHtml, PAGES[0])).toContain(`<meta property="og:image" content="${SITE_URL}opengraph.jpg" />`);
+  });
+
+  // After a change to an example, run: node scripts/draw-example-previews.mjs <id>
+  it.each(BPMN_EXAMPLES)("has an up-to-date picture of $id, 1200 by 630", (example) => {
+    const drawn = JSON.parse(readFileSync(resolve(app, "scripts/example-previews.json"), "utf8"));
+    expect(drawn[example.id]).toBe(exampleFingerprint(example));
+    const png = readFileSync(resolve(app, "public", examplePicture(example.id)));
+    expect([png.toString("latin1", 1, 4), png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual(["PNG", 1200, 630]);
   });
 
   it("writes the page's own title, description and address", () => {

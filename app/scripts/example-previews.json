@@ -1,0 +1,18 @@
+{
+  "01-linear": "13d6008dfc976dae",
+  "02-gateway": "68c18229573c71c3",
+  "03-pool-lane": "2718ae2c4b779e53",
+  "04-multi-event": "37fba395a8e90881",
+  "05-parallel": "41b107d54deacb4a",
+  "07-employee-onboarding": "e96c3e01152f8071",
+  "06-vendor-collaboration": "fd55d7991bc2c97f",
+  "09-quote-to-order": "740816172ddd01b6",
+  "10-support-ticket-triage": "99ca77ec86fd12b4",
+  "08-purchase-order-approval": "fb0444100360bffd",
+  "11-insurance-claim": "cb0e355da8afbc2a",
+  "12-payment-retry": "0aee3658159ea87a",
+  "13-event-based-gateway": "557a16def49c3b9e",
+  "14-refund-agent": "fd653ceecd993a14",
+  "15-order-to-cash": "48fe6038a73b7e30",
+  "16-chocolate-chip-cookies": "8f04283db0b11dd5"
+}

@@ -29,7 +29,8 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { PAGES, pageFile } from "../app/scripts/page-previews.mjs";
+import { examplePicture, PAGES, pageFile } from "../app/scripts/page-previews.mjs";
+import { EXAMPLE_INFO } from "../app/src/lib/example-info.ts";
 import { GITHUB_RAW_BASE, SKILLS, SKILLS_ARCHIVE_URL, VARIABLE_FILES } from "../app/src/data/skills-registry.ts";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
@@ -68,6 +69,7 @@ export function siteFiles() {
   return [
     ...skillFiles().map((file) => `skills/${file}`),
     ...VARIABLE_FILES.map(({ filename }) => `context/${filename}`),
+    ...EXAMPLE_INFO.map(({ id }) => examplePicture(id)),
     ...OTHER_SITE_FILES,
   ];
 }

@@ -49,6 +49,7 @@ Current versions and supported-runtime exceptions are recorded in
   - `bpmn-diagnose.ts`: every error and warning with its line, for the playground and the intake page
   - `bpmn-renderer.tsx`: `<BpmnRenderer source={…} />`, draws the scene
   - `bpmn-styles.ts`: playground stylesheet built from `PAINT`
+  - `example-info.ts`: names and descriptions of the examples
   - `bpmn-examples.ts` — `BPMN_EXAMPLES[]` with `?raw` imports from `examples/`
   - `__tests__/`: unit, corpus, layout, renderer and Mermaid host tests
 - `app/examples/` — canonical `.mmd` fixture files

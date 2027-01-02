@@ -101,8 +101,8 @@ and give each later post one useful page to link to. In order of value:
 
 | # | Task | Who it helps, and why now | Effort | Done when | By |
 |---|---|---|---|---|---|
-| 1 | Link the two issue forms from the Workbench and the README | First visitors. The post asks for "the first thing that reads wrong", and the page gave no place to say it | Built with the change that carries this line | A visitor gets from a diagram to the right form in one click, with a reminder to change real names | January 5, before the post |
-| 2 | Give each Workbench example its own address, text and preview picture | Whoever gets a link to one example. It previews as "Workbench" today, and task 3 links to examples | Medium. One pull request | The 16 examples answer 200 and preview with their own diagram | January 18 |
+| 1 | Link the two issue forms from the Workbench and the README | First visitors. The post asks for "the first thing that reads wrong", and the page gave no place to say it | Done 2027-01-01, live | A visitor gets from a diagram to the right form in one click, with a reminder to change real names | January 5, before the post |
+| 2 | Give each Workbench example its own address, text and preview picture | Whoever gets a link to one example. It previewed as "Workbench", and task 3 links to examples | Built with the change that carries this line | The 16 examples answer 200 and preview with their own diagram | January 18 |
 | 3 | Write two teaching posts from the backlog: cookies, and "sent is not signed" | People who document processes and won't install anything | Small. One sitting | Text, image and alt text are ready for Jamie | January 20 and 27 |
 | 4 | Decide from what happened, on one page | Jamie. A date makes it possible to stop | Small | Issues, questions, stars, and npm downloads since January 1, session findings if there are any, and one decision: continue, change or stop | February 24 |
 

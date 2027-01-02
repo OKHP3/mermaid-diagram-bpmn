@@ -60,6 +60,12 @@ test('loads the linear example from its canonical shared URL', async ({ page }) 
   await expectExample(page, '01-linear', LINEAR_SOURCE, 'Simple Linear Process', 'Submit Request');
 });
 
+test('loads an example from the address that has its own link preview', async ({ page }) => {
+  await page.goto('examples/linear?view=split');
+  await expect(page).toHaveURL(/\/playground\?view=split&example=01-linear$/);
+  await expectExample(page, '01-linear', LINEAR_SOURCE, 'Simple Linear Process', 'Submit Request');
+});
+
 test('loads the gateway example from its canonical shared URL', async ({ page }) => {
   await page.goto('playground?example=02-gateway');
   await expectExample(page, '02-gateway', GATEWAY_SOURCE, 'Purchase Request Approval', 'Review Request');
