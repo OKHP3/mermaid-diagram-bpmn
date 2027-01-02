@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: e4c6dac1b5818f9815f26e8ace48cc07e41b82d3b5d2fc6551ff9f3de3f6ec0e
- * code:    70bb45f5dad0631b22aa9055152f59a87c4baf7cd910fd3320f6bc8db2be4a63
+ * sources: 22921e9d42b93b6a80d8d2561506eb372993d10a7df6748fb69b6e54b091a6e3
+ * code:    a2e4d2f26d5c758a7b694c5c8f0e9e6ead09fb1351bbb0f231ec2e30952268a9
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -3960,6 +3960,8 @@ function parseSource(source) {
 				else implicit = true;
 			}
 		}
+		const around = type === "lane" ? stack.at(-1) : void 0;
+		if (around?.type === "group" && (parent || (pool || implicit) && !inside("lane")) && db.getGroups().some((group) => group.id === around.id)) report("LANE_IN_GROUP", "A group holds elements, not lanes. This lane is drawn outside the group, and the frame goes around what stands in the lane. To group elements of one lane, put the group inside the lane.", keyword, "warning");
 		const name = id?.text ?? generatedId(type);
 		const text = label?.text ?? id?.text ?? "";
 		if (type === "group") {
@@ -5375,6 +5377,8 @@ var mostly = (outer, inner) => {
 var area = ({ width, height }) => width * height;
 /** What 'export.ts' calls itself in the files it writes. */
 var EXPORTER = "BPMN for Mermaid";
+/** The namespace of those files. Camunda Modeler puts its own name in place of ours, and keeps this. */
+var NAMESPACE = "https://overkillhill.com/bpmn-for-mermaid";
 /** Elements that BPMN gives no category. */
 var UNNAMED = /* @__PURE__ */ new Set([
 	"textAnnotation",
@@ -5495,7 +5499,12 @@ function importBpmn(source, options = {}) {
 	}
 	const drawing = shapes.size > 0;
 	/** Written by 'export.ts'. A tool that changed the file since may have left this name in it, so differences are reported. */
-	const ours = attr(root, "exporter") === EXPORTER;
+	const ours = attr(root, "exporter") === "BPMN for Mermaid" || attr(root, "targetNamespace") === "https://overkillhill.com/bpmn-for-mermaid";
+	/**
+	* Whether something without a place in the drawing was left out of it on purpose. 'export.ts' draws everything. Where
+	* that is gone, a tool could not draw it and saved the file without its place, so it is kept.
+	*/
+	const onPurpose = drawing && !ours;
 	const shapeOf = (el) => shapes.get(el.attrs.get("id") ?? "");
 	const hasEdge = (el) => edges.has(el.attrs.get("id") ?? "");
 	/** No drawing can hold a link between elements that never stand in one together, so a missing line there hides nothing. */
@@ -5652,7 +5661,7 @@ function importBpmn(source, options = {}) {
 				readDataLinks(block, item);
 			} else if (Object.hasOwn(DATA, item.name) && item.name !== "dataInput" && item.name !== "dataOutput") readData(block, item, base(item));
 			else if (item.name === "ioSpecification" && el.name === "process") {
-				const drawn = [...kids(item, "dataInput"), ...kids(item, "dataOutput")].filter((entry) => shapeOf(entry));
+				const drawn = [...kids(item, "dataInput"), ...kids(item, "dataOutput")].filter((entry) => ours || shapeOf(entry));
 				if (drawn.length) use(item);
 				for (const entry of drawn) readData(block, entry, base(entry));
 				for (const set of drawn.length ? [...kids(item, "inputSet"), ...kids(item, "outputSet")] : []) {
@@ -5678,7 +5687,7 @@ function importBpmn(source, options = {}) {
 	}
 	function readData(block, item, base) {
 		const object = item.name === "dataObjectReference" ? find(attr(item, "dataObjectRef")) : item.name === "dataStoreReference" ? find(attr(item, "dataStoreRef")) : item;
-		if (drawing && !base.shape) {
+		if (onPurpose && !base.shape) {
 			if (item.name === "dataObject") return;
 			use(item);
 			use(object);
@@ -5732,7 +5741,7 @@ function importBpmn(source, options = {}) {
 		const links = [...kids(item, "dataInputAssociation"), ...kids(item, "dataOutputAssociation")];
 		let drawn = false;
 		for (const link of links) {
-			if (drawing ? !hasEdge(link) && ![...kids(link, "sourceRef"), ...kids(link, "targetRef")].some((ref) => apart(item.attrs.get("id"), ref.text)) : ![...kids(link, "sourceRef"), ...kids(link, "targetRef")].some((ref) => /^data(Object|Store)/.test(find(ref.text)?.name ?? ""))) continue;
+			if (drawing ? onPurpose && !hasEdge(link) && ![...kids(link, "sourceRef"), ...kids(link, "targetRef")].some((ref) => apart(item.attrs.get("id"), ref.text)) : ![...kids(link, "sourceRef"), ...kids(link, "targetRef")].some((ref) => /^data(Object|Store)/.test(find(ref.text)?.name ?? ""))) continue;
 			use(link);
 			drawn = true;
 			const own = item.attrs.get("id") ?? "";
@@ -5777,7 +5786,7 @@ function importBpmn(source, options = {}) {
 				use(item);
 				const written = use(kid(item, "text"));
 				const text = written ? allText(written) : item.attrs.get("text") ?? "";
-				if (drawing && !shapeOf(item)) {
+				if (onPurpose && !shapeOf(item)) {
 					lose("note-not-drawn", "left-out", "notes that the original does not draw", item, text.trim());
 					continue;
 				}
@@ -5796,7 +5805,7 @@ function importBpmn(source, options = {}) {
 				});
 			} else if (item.name === "association") {
 				use(item);
-				if (drawing && !hasEdge(item) && !apart(attr(item, "sourceRef"), attr(item, "targetRef"))) {
+				if (onPurpose && !hasEdge(item) && !apart(attr(item, "sourceRef"), attr(item, "targetRef"))) {
 					lose("link-not-drawn", "left-out", "links between elements that the original does not draw", item);
 					continue;
 				}
@@ -6859,6 +6868,12 @@ function exportBpmn(source, options = {}) {
 		width: round(box.width),
 		height: round(box.height)
 	})]);
+	/**
+	* A call runs a process of its own, which gets its own drawing. Inside the frame of the call, bpmn-js draws nothing of it
+	* and saves the file without the places of its steps.
+	*/
+	const apart = (id) => calledIds.has(id);
+	const closed = new Map([...calledIds.keys()].map((id) => [id, "collapsed"]));
 	function plane(page, element, focus) {
 		const layout = layoutGraph(page);
 		const drawn = new Map(page.getNodes().map((node) => [node.id, node]));
@@ -6873,6 +6888,62 @@ function exportBpmn(source, options = {}) {
 			bpmnElement: id,
 			...attrs
 		}, [box, label]);
+		/** What a name of a connector should not cover: shapes, other names and lines. */
+		const taken = [
+			...layout.nodes.filter(({ id }) => !drawn.get(id)?.expanded).map(({ x, y, width, height }) => ({
+				x1: x - width / 2,
+				y1: y - height / 2,
+				x2: x + width / 2,
+				y2: y + height / 2
+			})),
+			...layout.nodes.flatMap(({ label }) => label ? labelRect(label) : []),
+			...layout.edges.flatMap(({ points }) => points.slice(1).map((to, i) => ({
+				x1: Math.min(points[i].x, to.x),
+				y1: Math.min(points[i].y, to.y),
+				x2: Math.max(points[i].x, to.x),
+				y2: Math.max(points[i].y, to.y)
+			})))
+		];
+		/** Our renderers break the line behind a name. Other tools draw the line through it, so there the name stands beside it. */
+		const besideLine = ({ points }, label) => {
+			const { x1, y1, x2, y2 } = labelRect(label);
+			const [width, height] = [x2 - x1, y2 - y1];
+			const middle = (x1 + x2) / 2;
+			const under = points.findIndex((to, i) => {
+				const from = points[i - 1];
+				return from !== void 0 && Math.max(Math.min(from.x, to.x), x1) <= Math.min(Math.max(from.x, to.x), x2) && Math.max(Math.min(from.y, to.y), y1) <= Math.min(Math.max(from.y, to.y), y2);
+			});
+			if (under < 0) return label;
+			const line = points[under];
+			const level = Math.abs(line.y - points[under - 1].y) < Math.abs(line.x - points[under - 1].x);
+			const places = [-1, 1].map((side) => {
+				const place = level ? {
+					x: middle,
+					y: line.y + side * (height / 2 + 2)
+				} : {
+					x: line.x - side * (width / 2 + 4),
+					y: label.y
+				};
+				const box = {
+					x1: place.x - width / 2,
+					y1: place.y - height / 2,
+					x2: place.x + width / 2,
+					y2: place.y + height / 2
+				};
+				return {
+					place,
+					box,
+					hits: taken.filter((other) => other.x1 < box.x2 && other.x2 > box.x1 && other.y1 < box.y2 && other.y2 > box.y1).length
+				};
+			});
+			const best = places[1].hits < places[0].hits ? places[1] : places[0];
+			taken.push(best.box);
+			return {
+				...label,
+				...best.place,
+				anchor: "middle"
+			};
+		};
 		const items = [];
 		for (const pool of layout.pools) {
 			if (page.getPools().find(({ id }) => id === pool.id)?.implicit || pool.id === focus) continue;
@@ -6886,7 +6957,7 @@ function exportBpmn(source, options = {}) {
 		for (const placed of [...layout.nodes].sort((a, b) => a.depth - b.depth || Number(!!drawn.get(a.id)?.attachedTo) - Number(!!drawn.get(b.id)?.attachedTo))) {
 			const node = drawn.get(placed.id);
 			const box = bounds(placed.x - placed.width / 2, placed.y - placed.height / 2, placed.width, placed.height);
-			const open = node.kind === "subprocess" || node.kind === "call" && !node.subtype ? { isExpanded: !!node.expanded } : {};
+			const open = node.kind === "subprocess" || node.kind === "call" && !node.subtype ? { isExpanded: !!node.expanded || apart(node.id) && db.getViews().get(node.id) !== "collapsed" } : {};
 			const mark = node.kind === "gateway" && node.subtype === "xor" ? { isMarkerVisible: true } : {};
 			const label = (node.kind === "event" || node.kind === "gateway" || isData(node)) && outside(placed.label);
 			items.push(shape(ref(nodeById.get(node.id)), box, {
@@ -6913,28 +6984,33 @@ function exportBpmn(source, options = {}) {
 		for (const group of layout.groups.filter(({ id }) => groupScope(id) !== void 0)) items.push(shape(groupRef(group.id), bounds(group.x, group.y, group.width, group.height)));
 		for (const edge of layout.edges) {
 			const id = flowIds.get(edge.id);
+			const whole = db.getFlows().find((flow) => flow.id === edge.id);
+			if (whole.source !== edge.from || whole.target !== edge.to) note("ends-inside", "These connectors lead into a folded sub-process or a call. They are in the file, and drawn to its border, but bpmn.io and Camunda Modeler do not show them.", edge.id);
 			items.push(tag("bpmndi:BPMNEdge", {
 				id: unique("".concat(id, "_di")),
 				bpmnElement: id
 			}, [...edge.points.map(({ x, y }) => tag("di:waypoint", {
 				x: round(x),
 				y: round(y)
-			})), outside(edge.label)]));
+			})), outside(edge.label && besideLine(edge, edge.label))]));
 		}
 		return tag("bpmndi:BPMNPlane", {
 			id: unique("".concat(element, "_plane")),
 			bpmnElement: element
 		}, items);
 	}
+	const first = fold(db, { reader: closed });
 	const diagrams = [tag("bpmndi:BPMNDiagram", {
 		id: unique("BPMNDiagram_1"),
 		name: named(db.getDiagramTitle())
-	}, [plane(fold(db), collaborationId ?? looseId)])];
-	const folded = nodes.filter((node) => node.expanded && db.getViews().get(node.id) === "collapsed");
-	for (const node of folded) diagrams.push(tag("bpmndi:BPMNDiagram", {
+	}, [plane(first, collaborationId ?? looseId)])];
+	for (const node of nodes.filter(({ id, expanded }) => expanded && (apart(id) || db.getViews().get(id) === "collapsed"))) diagrams.push(tag("bpmndi:BPMNDiagram", {
 		id: unique("BPMNDiagram_1"),
 		name: named(node.label)
-	}, [plane(fold(db, { focus: node.id }), node.kind === "call" ? calledIds.get(node.id) : ref(node), node.id)]));
+	}, [plane(fold(db, {
+		focus: node.id,
+		reader: closed
+	}), node.kind === "call" ? calledIds.get(node.id) : ref(node), node.id)]));
 	for (const { id, link } of db.getNodes()) if (link) note("links", "BPMN has no standard place for the link of a step, so these are left out.", id);
 	if (tokens.some((token) => token.kind === "comment" && !/^%%\s*(\{|$)/.test(source.slice(token.start, token.end)))) note("comments", "Comments in the text have no place in a BPMN file and are left out.", "%%");
 	return {
@@ -6945,7 +7021,7 @@ function exportBpmn(source, options = {}) {
 			"xmlns:di": "http://www.omg.org/spec/DD/20100524/DI",
 			id: unique("Definitions_1"),
 			name: title,
-			targetNamespace: "https://overkillhill.com/bpmn-for-mermaid",
+			targetNamespace: NAMESPACE,
 			exporter: EXPORTER
 		}, [
 			collaboration,

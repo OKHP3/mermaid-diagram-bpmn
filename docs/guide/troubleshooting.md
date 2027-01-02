@@ -76,6 +76,7 @@ flowchart TD
 | `JOIN_NEVER_COMPLETES` | An `and` closes a choice that takes only one path, so it waits forever | Join the paths with `xor` |
 | `OUTCOME_NOT_USED` | A sub-process ends in ways with different names, and nothing after it asks which one it was. Shown in the workbench, and by the command `bpmn-check` | Add a decision after the sub-process, or give the ends one name |
 | `OUTCOME_NOT_NAMED` | A decision follows a sub-process that ends in several ways, and only some of those ends have a name. Shown in the workbench, and by the command `bpmn-check` | Name each end after the answer it gives |
+| `LANE_IN_GROUP` | A lane inside a group. It is drawn outside the group | Put the group inside the lane, or a group in each lane |
 | `NOTHING_TO_FOLD` | A `view` of an activity without contents | Give the sub-process a block, or remove the line |
 | `FOCUS_NOT_FOUND` | A `focus` that is not the id of a sub-process with contents | Correct the id in front matter |
 | `UNLABELED_BRANCH` | A path of a decision without its answer | Add `: "answer"`, or use `==>` for the default |

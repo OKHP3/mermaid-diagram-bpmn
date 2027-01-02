@@ -307,6 +307,8 @@ const area = ({ width, height }: Bounds) => width * height;
 
 /** What `export.ts` calls itself in the files it writes. */
 export const EXPORTER = 'BPMN for Mermaid';
+/** The namespace of those files. Camunda Modeler puts its own name in place of ours, and keeps this. */
+export const NAMESPACE = 'https://overkillhill.com/bpmn-for-mermaid';
 /** Elements that BPMN gives no category. */
 const UNNAMED: ReadonlySet<string> = new Set(['textAnnotation', 'dataInput', 'dataOutput']);
 
@@ -454,7 +456,12 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
   }
   const drawing = shapes.size > 0;
   /** Written by `export.ts`. A tool that changed the file since may have left this name in it, so differences are reported. */
-  const ours = attr(root, 'exporter') === EXPORTER;
+  const ours = attr(root, 'exporter') === EXPORTER || attr(root, 'targetNamespace') === NAMESPACE;
+  /**
+   * Whether something without a place in the drawing was left out of it on purpose. `export.ts` draws everything. Where
+   * that is gone, a tool could not draw it and saved the file without its place, so it is kept.
+   */
+  const onPurpose = drawing && !ours;
   const shapeOf = (el: XmlElement) => shapes.get(el.attrs.get('id') ?? '');
   const hasEdge = (el: XmlElement) => edges.has(el.attrs.get('id') ?? '');
   /** No drawing can hold a link between elements that never stand in one together, so a missing line there hides nothing. */
@@ -646,7 +653,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
       } else if (Object.hasOwn(DATA, item.name) && item.name !== 'dataInput' && item.name !== 'dataOutput') {
         readData(block, item, base(item));
       } else if (item.name === 'ioSpecification' && el.name === 'process') {
-        const drawn = [...kids(item, 'dataInput'), ...kids(item, 'dataOutput')].filter(entry => shapeOf(entry));
+        const drawn = [...kids(item, 'dataInput'), ...kids(item, 'dataOutput')].filter(entry => ours || shapeOf(entry));
         if (drawn.length) use(item);
         for (const entry of drawn) readData(block, entry, base(entry));
         for (const set of drawn.length ? [...kids(item, 'inputSet'), ...kids(item, 'outputSet')] : []) {
@@ -687,7 +694,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
         : item.name === 'dataStoreReference'
           ? find(attr(item, 'dataStoreRef'))
           : item;
-    if (drawing && !base.shape) {
+    if (onPurpose && !base.shape) {
       // A data object as such is only the thing that its references, which are drawn, point at.
       if (item.name === 'dataObject') return;
       use(item);
@@ -755,7 +762,8 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     for (const link of links) {
       if (
         drawing
-          ? !hasEdge(link) &&
+          ? onPurpose &&
+            !hasEdge(link) &&
             ![...kids(link, 'sourceRef'), ...kids(link, 'targetRef')].some(ref => apart(item.attrs.get('id'), ref.text))
           : ![...kids(link, 'sourceRef'), ...kids(link, 'targetRef')].some(ref =>
               /^data(Object|Store)/.test(find(ref.text)?.name ?? ''),
@@ -799,7 +807,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
         use(item);
         const written = use(kid(item, 'text'));
         const text = written ? allText(written) : (item.attrs.get('text') ?? '');
-        if (drawing && !shapeOf(item)) {
+        if (onPurpose && !shapeOf(item)) {
           lose('note-not-drawn', 'left-out', 'notes that the original does not draw', item, text.trim());
           continue;
         }
@@ -818,7 +826,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
         });
       } else if (item.name === 'association') {
         use(item);
-        if (drawing && !hasEdge(item) && !apart(attr(item, 'sourceRef'), attr(item, 'targetRef'))) {
+        if (onPurpose && !hasEdge(item) && !apart(attr(item, 'sourceRef'), attr(item, 'targetRef'))) {
           lose('link-not-drawn', 'left-out', 'links between elements that the original does not draw', item);
           continue;
         }

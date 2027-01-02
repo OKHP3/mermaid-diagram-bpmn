@@ -361,6 +361,56 @@ describe('a file for another BPMN tool', () => {
     expect(parseSource(importBpmn(xml).text).db.getGroups().map(({ label }) => label)).toEqual(['G1', 'G4']);
   });
 
+  it('gives the process of a call a drawing of its own, because bpmn-js draws nothing of it inside the call', () => {
+    const text = (view: string) => `process-map\nstart s "S"\ncall c "C" {\ntask a "A"\ncall d "D" {\ntask b "B"\n}\na --> d\n}\n${view}s --> c\n`;
+    for (const view of ['', 'c@{ view: collapsed }\n', 'd@{ view: collapsed }\n']) {
+      const { xml } = exportBpmn(text(view));
+      const drawings = xml.match(/<bpmndi:BPMNPlane [\s\S]*?<\/bpmndi:BPMNPlane>/g)!;
+      expect(drawings.map(drawing => [...drawing.matchAll(/BPMNShape id="[^"]*" bpmnElement="([^"]*)"/g)].map(([, id]) => id))).toEqual([['s', 'c'], ['a', 'd'], ['b']]);
+      const { db } = parseSource(importBpmn(xml, { ids: 'keep' }).text);
+      expect([...db.getViews()]).toEqual([...parseSource(text(view)).db.getViews()]);
+      expect(db.getNodes().map(({ id, parentId }) => [id, parentId])).toEqual([['s', undefined], ['c', undefined], ['a', 'c'], ['d', 'c'], ['b', 'd']]);
+    }
+  });
+
+  it('keeps what a tool saved without its place in the drawing', () => {
+    const text = 'process-map\ntask z "Z"\nsubprocess s "S" {\ntask a "A"\ndata:input i "I"\nnote n "N"\ni ..> a\nn --- a\n}\ns@{ view: collapsed }\nz --> s\n';
+    const { xml } = exportBpmn(text);
+    const gone = xml.replace(/<bpmndi:BPMN(Shape|Edge) id="(i|n|Flow_[12])_di"[\s\S]*?<\/bpmndi:BPMN\1>/g, '');
+    expect(gone.match(/<bpmndi:BPMN(Shape|Edge) /g)).toHaveLength(xml.match(/<bpmndi:BPMN(Shape|Edge) /g)!.length - 4);
+    const names = (file: string) => {
+      const { db } = parseSource(importBpmn(file, { ids: 'keep' }).text);
+      return [db.getNodes().map(({ id }) => id).sort(), db.getFlows().map(({ source, target }) => `${source} ${target}`).sort()];
+    };
+    const all = [['a', 'i', 'n', 's', 'z'], ['i a', 'n a', 'z s']];
+    expect(names(gone)).toEqual(all);
+    // Camunda Modeler puts its own name on a file that it saves.
+    expect(names(gone.replace('exporter="BPMN for Mermaid"', 'exporter="Camunda Modeler"'))).toEqual(all);
+    // In a file from elsewhere, what has no place was never drawn.
+    expect(names(gone.replace('exporter="BPMN for Mermaid"', '').replace(/targetNamespace="[^"]*"/, 'targetNamespace="x"'))).toEqual([['a', 's', 'z'], ['z s']]);
+  });
+
+  it('names the connectors that lead into a folded sub-process or a call', () => {
+    const ends = (block: string, view = '') =>
+      exportBpmn(`process-map\npool q "Q"\npool p "P" {\n${block} c "C" {\ntask a "A"\ntask b "B"\na --> b\n}\n}\n${view}q ~~> a\n`).report.notes.find(({ code }) => code === 'ends-inside')?.ids.length;
+    expect([ends('call'), ends('subprocess', 'c@{ view: collapsed }\n'), ends('subprocess')]).toEqual([1, 1, undefined]);
+  });
+
+  it('puts the name of a connector beside its line, because other tools draw the line through it', () => {
+    const { xml } = exportBpmn(readFileSync(resolve(ROOT, 'app/examples/11-insurance-claim.mmd'), 'utf8'));
+    const edges = [...xml.matchAll(/<bpmndi:BPMNEdge [\s\S]*?<\/bpmndi:BPMNEdge>/g)].map(([edge]) => edge).filter(edge => edge.includes('BPMNLabel'));
+    expect(edges.length).toBeGreaterThan(5);
+    for (const edge of edges) {
+      const [x, y, width, height] = edge.match(/<dc:Bounds x="([^"]*)" y="([^"]*)" width="([^"]*)" height="([^"]*)"/)!.slice(1).map(Number);
+      const points = [...edge.matchAll(/waypoint x="([^"]*)" y="([^"]*)"/g)].map(([, px, py]) => [Number(px), Number(py)]);
+      points.slice(1).forEach(([x2, y2], i) => {
+        const [x1, y1] = points[i];
+        const crossed = Math.max(Math.min(x1, x2), x) <= Math.min(Math.max(x1, x2), x + width) && Math.max(Math.min(y1, y2), y) <= Math.min(Math.max(y1, y2), y + height);
+        expect(crossed, edge).toBe(false);
+      });
+    }
+  });
+
   it('keeps a title apart from accTitle', () => {
     const words = (text: string) => importBpmn(exportBpmn(`process-map\n${text}\ntask a "A"\n`).xml).text.split('\n')[1];
     expect([words('title Orders'), words('accTitle: Orders')]).toEqual(['title "Orders"', 'accTitle: Orders']);
