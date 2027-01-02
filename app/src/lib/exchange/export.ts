@@ -11,11 +11,11 @@
 import { isActivity } from '../bpmn-db';
 import type { BpmnDb, BpmnFlow, BpmnLane, BpmnNode } from '../bpmn-db';
 import { fold } from '../bpmn-fold';
-import { conditionsOf, layoutGraph } from '../bpmn-layout';
-import type { BpmnLayout, LabelBox } from '../bpmn-layout';
+import { conditionsOf, labelRect, layoutGraph } from '../bpmn-layout';
+import type { BpmnLayout, BpmnLayoutEdge, LabelBox } from '../bpmn-layout';
 import { parseSource } from '../bpmn-parser';
 import { validate } from '../bpmn-validate';
-import { EXPORTER, mostly } from './import';
+import { EXPORTER, NAMESPACE, mostly } from './import';
 import { escapeXml } from './xml';
 
 export interface ExportOptions {
@@ -646,6 +646,16 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
       }),
     ]);
 
+  /**
+   * A call runs a process of its own, which gets its own drawing. Inside the frame of the call, bpmn-js draws nothing of it
+   * and saves the file without the places of its steps.
+   */
+  const apart = (id: string) => calledIds.has(id);
+  const closed = new Map([...calledIds.keys()].map(id => [id, 'collapsed' as const]));
+
+  /** The ids that each drawing shows. */
+  const pages: ReadonlySet<string>[] = [];
+
   function plane(page: BpmnDb, element: string, focus?: string): Tag {
     const layout: BpmnLayout = layoutGraph(page);
     const drawn = new Map(page.getNodes().map(node => [node.id, node]));
@@ -653,6 +663,50 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
       tag('dc:Bounds', { x: round(x), y: round(y), width: round(width), height: round(height) });
     const shape = (id: string, box: Tag, attrs: Record<string, Value> = {}, label?: Tag | false) =>
       tag('bpmndi:BPMNShape', { id: unique(`${id}_di`), bpmnElement: id, ...attrs }, [box, label]);
+    /** What a name of a connector should not cover: shapes, other names and lines. */
+    const taken: ReturnType<typeof labelRect>[] = [
+      ...layout.nodes
+        .filter(({ id }) => !drawn.get(id)?.expanded)
+        .map(({ x, y, width, height }) => ({ x1: x - width / 2, y1: y - height / 2, x2: x + width / 2, y2: y + height / 2 })),
+      ...layout.nodes.flatMap(({ label }) => (label ? labelRect(label) : [])),
+      ...layout.edges.flatMap(({ points }) =>
+        points.slice(1).map((to, i) => ({
+          x1: Math.min(points[i].x, to.x),
+          y1: Math.min(points[i].y, to.y),
+          x2: Math.max(points[i].x, to.x),
+          y2: Math.max(points[i].y, to.y),
+        })),
+      ),
+    ];
+    /** Our renderers break the line behind a name. Other tools draw the line through it, so there the name stands beside it. */
+    const besideLine = ({ points }: BpmnLayoutEdge, label: LabelBox): LabelBox => {
+      const { x1, y1, x2, y2 } = labelRect(label);
+      const [width, height] = [x2 - x1, y2 - y1];
+      const middle = (x1 + x2) / 2;
+      const under = points.findIndex((to, i) => {
+        const from = points[i - 1];
+        return (
+          from !== undefined &&
+          Math.max(Math.min(from.x, to.x), x1) <= Math.min(Math.max(from.x, to.x), x2) &&
+          Math.max(Math.min(from.y, to.y), y1) <= Math.min(Math.max(from.y, to.y), y2)
+        );
+      });
+      if (under < 0) return label;
+      const line = points[under];
+      const level = Math.abs(line.y - points[under - 1].y) < Math.abs(line.x - points[under - 1].x);
+      const places = [-1, 1].map(side => {
+        const place = level
+          ? { x: middle, y: line.y + side * (height / 2 + 2) }
+          : { x: line.x - side * (width / 2 + 4), y: label.y };
+        const box = { x1: place.x - width / 2, y1: place.y - height / 2, x2: place.x + width / 2, y2: place.y + height / 2 };
+        const hits = taken.filter(other => other.x1 < box.x2 && other.x2 > box.x1 && other.y1 < box.y2 && other.y2 > box.y1);
+        return { place, box, hits: hits.length };
+      });
+      const best = places[1].hits < places[0].hits ? places[1] : places[0];
+      taken.push(best.box);
+      return { ...label, ...best.place, anchor: 'middle' };
+    };
+    pages.push(new Set([...page.getNodes(), ...page.getPools()].map(({ id }) => id).filter(id => id !== focus)));
     const items: Tag[] = [];
     for (const pool of layout.pools) {
       if (page.getPools().find(({ id }) => id === pool.id)?.implicit || pool.id === focus) continue;
@@ -679,7 +733,9 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
       const node = drawn.get(placed.id)!;
       const box = bounds(placed.x - placed.width / 2, placed.y - placed.height / 2, placed.width, placed.height);
       const open =
-        node.kind === 'subprocess' || (node.kind === 'call' && !node.subtype) ? { isExpanded: !!node.expanded } : {};
+        node.kind === 'subprocess' || (node.kind === 'call' && !node.subtype)
+          ? { isExpanded: !!node.expanded || (apart(node.id) && db.getViews().get(node.id) !== 'collapsed') }
+          : {};
       const mark = node.kind === 'gateway' && node.subtype === 'xor' ? { isMarkerVisible: true } : {};
       const label = (node.kind === 'event' || node.kind === 'gateway' || isData(node)) && outside(placed.label);
       items.push(shape(ref(nodeById.get(node.id)!), box, { ...open, ...mark }, label));
@@ -724,28 +780,35 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
       items.push(
         tag('bpmndi:BPMNEdge', { id: unique(`${id}_di`), bpmnElement: id }, [
           ...edge.points.map(({ x, y }) => tag('di:waypoint', { x: round(x), y: round(y) })),
-          outside(edge.label),
+          outside(edge.label && besideLine(edge, edge.label)),
         ]),
       );
     }
     return tag('bpmndi:BPMNPlane', { id: unique(`${element}_plane`), bpmnElement: element }, items);
   }
 
+  const first = fold(db, { reader: closed });
   const diagrams = [
     // Only a title that is shown names the drawing, so `import.ts` can tell it from accTitle.
     tag('bpmndi:BPMNDiagram', { id: unique('BPMNDiagram_1'), name: named(db.getDiagramTitle()) }, [
-      plane(fold(db), collaborationId ?? looseId!),
+      plane(first, collaborationId ?? looseId!),
     ]),
   ];
   // What is folded gets a drawing of its own, so nothing in the file is without a place.
-  const folded = nodes.filter(node => node.expanded && db.getViews().get(node.id) === 'collapsed');
-  for (const node of folded) {
+  for (const node of nodes.filter(({ id, expanded }) => expanded && (apart(id) || db.getViews().get(id) === 'collapsed'))) {
     diagrams.push(
       tag('bpmndi:BPMNDiagram', { id: unique('BPMNDiagram_1'), name: named(node.label) }, [
-        plane(fold(db, { focus: node.id }), node.kind === 'call' ? calledIds.get(node.id)! : ref(node), node.id),
+        plane(fold(db, { focus: node.id, reader: closed }), node.kind === 'call' ? calledIds.get(node.id)! : ref(node), node.id),
       ]),
     );
   }
+  for (const { id, source, target } of db.getFlows())
+    if (!pages.some(page => page.has(source) && page.has(target)))
+      note(
+        'ends-inside',
+        'These connectors lead into a folded sub-process or a call, so no drawing holds both ends. They stay in the file, but bpmn.io and Camunda Modeler do not show them.',
+        id,
+      );
   for (const { id, link } of db.getNodes())
     if (link) note('links', 'BPMN has no standard place for the link of a step, so these are left out.', id);
   if (tokens.some(token => token.kind === 'comment' && !/^%%\s*(\{|$)/.test(source.slice(token.start, token.end)))) {
@@ -761,7 +824,7 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
       'xmlns:di': 'http://www.omg.org/spec/DD/20100524/DI',
       id: unique('Definitions_1'),
       name: title,
-      targetNamespace: 'https://overkillhill.com/bpmn-for-mermaid',
+      targetNamespace: NAMESPACE,
       exporter: EXPORTER,
     },
     [collaboration, ...processes, ...called, ...roots, ...diagrams],

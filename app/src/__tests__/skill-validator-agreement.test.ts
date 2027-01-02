@@ -98,6 +98,8 @@ const broken: [string, string][] = [
   ['link of a note', d('task a', 'note n "N"', 'n --- a', 'click n href "#n"')],
   ['link of an id that nothing declares', d('task a', 'click zzz href "#a"')],
   ['two lanes of a sub-process with one id', d('subprocess s {', 'lane l {', 'task a', '}', 'lane l {', 'task b', '}', '}')],
+  ['lane in a group where no lane can be', d('group g "G" {', 'lane l "L" {', 'task a', '}', '}', 'pool p "P" {', 'lane m "M" {', 'group h "H" {', 'lane n "N" {', 'task b', '}', '}', '}', '}')],
+  ['lane in a block on a task', d('pool p "P" {', 'task a "A" {', 'lane l "L" {', 'task b', '}', '}', '}')],
 ];
 
 /** Constructs that are valid but easy to get wrong in a second reader. */
@@ -154,6 +156,7 @@ const awkward: [string, string][] = [
   ['links', d('start s', 'task a', 'xor click', 's --> a --> click', 'click --> s: "again"', 'click -- end --> a', 'click a href "#a" "Why #quot;this#quot; step" _blank %% note', 'click s "https://example.com/?a=1&b=2"', "click click href 'docs/it isn't.md' “Why”", 'click a href"mailto:a@example.com"')],
   ['refused links', d('task a', 'task b', 'a --> b', 'click a href "#a"', 'click a href "java&#115;cript:alert(1)"', 'click b href "//example.com" "Off this site"')],
   ['lanes in a sub-process', d('pool p "P" {', 'lane l "L" {', 'subprocess s "S" {', 'lane l "Inner" {', 'task a', 'boundary:timer x on a "1 day"', '}', 'group g "G" {', 'lane m "M" {', 'task b', '}', '}', 'a --> b', 'x --> b', '}', '}', '}')],
+  ['lanes in a group', d('pool p "P" {', 'group g "G" {', 'lane l "L" {', 'task a', '}', 'lane m "M" {', 'task c', '}', '}', '}')],
   ['boundary on a sub-process that cancels', d('subprocess s "S"', 'end e', 'boundary:cancel b on s', 's --> e', 'b --> e')],
 ];
 

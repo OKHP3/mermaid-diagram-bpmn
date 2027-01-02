@@ -14,6 +14,11 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **A message goes around the pools between its two ends.** It ran straight through them, which looked as if they took part. It now
   passes them on the right, in the picture, in the text drawing and in a saved BPMN file. Diagrams without such a message don't change.
 
+### New warning
+
+- **A lane inside a group gets a warning, `LANE_IN_GROUP`.** Such a lane is drawn outside the group, not in it as the text says. The
+  diagram draws as before. Put the group inside the lane, or a group in each lane.
+
 ### Added on the site
 
 - **The Workbench says where to report a diagram that draws or reads wrong**, and where to ask how to draw a process. Both links
@@ -27,6 +32,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ### Process skills
 
+- **BPMN files that these skills save were tried in two real editors**, and what that showed is fixed. Saved in bpmn.io's editor and
+  opened again, all 16 examples and 60 random diagrams are the same process. Before, the inside of a call and some inputs and outputs lost
+  parts there, and lines ran through the names of connectors. The Apache KIE editor keeps one process per file. See
+  [what was tried](skills/okhp3-visual-process-modeling/references/bpmn-file-exchange.md#editors-that-were-tried).
 - **A new command compares an agent skill with the process diagram.** `compare-skill.mjs`, in `okhp3-process-validation-scoring`
   0.8.1, lists steps, decisions and answers that only one side has, swapped answers, and other roles, names or next steps. It needs no
   process record, and a note names each part of the flow that it could not compare. The last line of a report says what it
