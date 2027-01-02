@@ -38,7 +38,7 @@ const CHANGES = {
   'answers swapped': (section) => section.replace(/^(- \*\*Decide\*\*.*\n  - .*?: )(.*)(\n  - .*?: )(.*)(?!\n  - )$/m, '$1$4$3$2'),
 };
 for (const [name, change] of Object.entries(CHANGES)) {
-  test(`${name} never passes in silence`, () => {
+  test(`${name} is reported, or a note already says that it isn't compared`, () => {
     let tried = 0;
     for (const { file, skill, diagram } of cases) {
       const before = new Set(Object.values(compareSkill(readSkill(skill), diagram)).filter(Array.isArray).flat());

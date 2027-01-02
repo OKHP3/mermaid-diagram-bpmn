@@ -146,12 +146,15 @@ const REPORTED = {
   'another spelling of the next step': [[THEN, '- **Then**: go to step 4, Mail the item back.'], [], 'warnings', /the skill goes to act-004/],
   'another bullet before the next step': [[THEN, '+ **Then:** go to step 4, Mail the item back.'], [], 'warnings', /the skill goes to act-004/],
   'an indented next step': [[THEN, '  - **Then:** go to step 4, Mail the item back.'], [], 'warnings', /the skill goes to act-004/],
-  'a next step under another word': [[THEN, '- **Next:** go to step 4, Mail the item back.'], [], 'notes', /act-003: this line sends the agent somewhere/],
-  'a next step in plain words': [[THEN, 'When that is done, go back to step 1.'], [], 'notes', /act-003: this line sends the agent somewhere/],
+  'a next step under another word': [[THEN, '- **Next:** go to step 4, Mail the item back.'], [], 'notes', /act-003: this line may send the agent somewhere/],
+  'a next step in plain words': [[THEN, 'When that is done, go back to step 1.'], [], 'notes', /act-003: this line may send the agent somewhere/],
   'two next steps': [[THEN, `${THEN}\n- **Then:** go to step 4, Mail the item back.`], [], 'notes', /more than one \*\*Then/],
   'a step number that does not fit its name': [['  - No: go to step 4, Mail the item back.', '  - No: go to step 4, Refund the customer.'], [], 'errors', /goes to step 4 and calls it "Refund the customer"/],
   'a step number that no step has': [['  - No: go to step 4, Mail the item back.', '  - No: go to step 9.'], [], 'errors', /goes to step 9, which the skill doesn.t have/],
   'a step in a comment': [['### 4. Mail the item back (`act-004`)', '<!-- ### 4. Mail the item back (`act-004`) -->'], [], 'errors', /act-004\) is in the diagram and not in the skill/],
+  'a step in a comment of several lines': [['### 4. Mail the item back (`act-004`)', '<!--\n### 4. Mail the item back (`act-004`)\n-->'], [], 'errors', /act-004\) is in the diagram and not in the skill/],
+  'an end in plain words': [['- **Done when:** The parcel has a number.', 'If the customer never answers, the process ends here.'], [], 'notes', /act-004: this line may send/],
+  'two lanes with one name': [[], ['"Warehouse" {', '"Clerk" {'], 'notes', /more than one lane with that name/],
   'two steps with one id': [['(`act-004`)', '(`act-003`)'], [], 'errors', /2 steps with the id act-003/],
   'another person who decides': [['Warehouse decides.', 'Clerk decides.'], [], 'warnings', /Clerk decides gw-001/],
   'another question': [['Is the item as sold?', 'Is the item damaged?'], [], 'notes', /gw-001 asks "Is the item damaged/],
@@ -163,8 +166,38 @@ const REPORTED = {
   'several ways at once': [[], ['xor g1', 'or g1'], 'warnings', /one or more ways in the diagram/],
   'the pool in place of the lane': [['- **Who:** Clerk\n\n### 2.', '- **Who:** Shop\n\n### 2.'], [], 'warnings', /done by Shop in the skill, and by Clerk/],
   'a timer on a step': [[], ['    end e2', '    boundary:timer b1 "Two days" on t4\n    end e2'], 'notes', /interrupts or accompanies/],
-  'an event that the skill does not name': [[], ['  s --> t1 --> t2', '  %% pns:act-009\n  intermediate:message w "Parcel in"\n  s --> t1 --> w --> t2'], 'notes', /doesn.t name its id/],
+  'an event that the skill does not name': [[], ['  s --> t1 --> t2', '  %% pns:act-009\n  intermediate:message w "Parcel in"\n  s --> t1 --> w --> t2'], 'notes', /names neither its id nor its words/],
   'a decision that stands somewhere else': [[], ['s --> t1 --> t2 --> g1', 's --> t1 --> g1\n  t2 --> t3'], 'warnings', /doesn.t come right after it/],
+  'another arrow out of a step that decides': [[], ['t2 --> g1', 't2 --> g1\n  t2 --> t4'], 'warnings', /act-002 "Inspect the item" also leads to act-004/],
+  'a way around a decision': [[], ['s --> t1 --> t2 --> g1', 'xor p "Urgent?"\n  s --> t1 --> t2 --> p\n  p --> g1: "no"\n  p --> t3: "yes"'], 'warnings', /also leads to act-003 "Refund the customer" in the diagram, without the decision/],
+  'work side by side before a decision': [[], ['s --> t1 --> t2 --> g1', 'and p\n  s --> t1 --> t2 --> p --> g1'], 'notes', /what comes before its decision can't be compared/],
+  'a step without an id': [['## For the whole', '### 5. Tell finance\n\n- **Who:** Clerk\n\n## For the whole'], [], 'notes', /"### 5\. Tell finance" looks like a step/],
+  'a step whose id is not code': [['## For the whole', '### Tell finance (act-005)\n\n## For the whole'], [], 'notes', /looks like a step/],
+  'a step known only by who does it': [['## For the whole', '### Tell finance\n\n- **Who:** Clerk\n\n## For the whole'], [], 'notes', /looks like a step/],
+  'a wait without an id': [[], ['  s --> t1 --> t2', '  intermediate:timer w "Wait two days"\n  s --> t1 --> w --> t2'], 'notes', /"Wait two days" is an event in the diagram/],
+  'proceed to a step': [['- **Done when:** The parcel has a number.', 'Proceed to step 1.'], [], 'notes', /act-004: this line may send/],
+  'a plain label': [['- **Done when:** The parcel has a number.', '- Then: back to the clerk.'], [], 'notes', /act-004: this line may send/],
+  'the id of another step': [['- **Done when:** The parcel has a number.', 'Go to `act-001`.'], [], 'notes', /act-004: this line may send/],
+  'a beginning in plain words': [['## Steps\n', 'The work begins at step 2.\n\n## Steps\n'], [], 'notes', /the skill: this line may send/],
+  'a small word in a name': [['### 4. Mail the item back', '### 4. Mail the item to back'], [], 'notes', /act-004 is called/],
+  'a sign in an answer': [['  - Yes: go', '  - Yes+: go'], [], 'notes', /an answer of gw-001 is "Yes\+" in the skill, and "Yes" in the diagram/],
+  'an answer without words in the diagram': [[], ['g1 --> t4: "No"', 'g1 --> t4'], 'notes', /an answer of gw-001 is "No" in the skill, and has no words/],
+  'an answer that only the skill has': [['  - No: go', '  - Maybe: go to step 1, Open the return.\n  - No: go'], [], 'errors', /answer in the skill that the diagram doesn't have: "Maybe"/],
+  'a decision that only the skill has': [['- **Done when:** The parcel has a number.', '- **Decide** (`gw-002`): Is it heavy? Warehouse decides.\n  - Yes: go to step 1, Open the return.\n  - No: the process ends.'], [], 'errors', /decision gw-002 is in the skill, and the diagram has no choice after act-004/],
+  'nobody who decides': [['Warehouse decides.', "The record doesn't say who decides."], [], 'notes', /who decides can't be compared/],
+  'a step drawn twice': [[], ['    end e2', '    %% pns:act-002\n    task:user t9 "Inspect the item"\n    t9 --> t4\n    end e2'], 'notes', /act-002: what comes next can't be compared, because the diagram has the step more than once/],
+  'a decision without an id': [[], ['  t4 --> e2', '  xor g7 "Insured?"\n  end e7 "Lost"\n  t4 --> g7\n  g7 --> e2: "yes"\n  g7 --> e7: "no"'], 'notes', /"Insured\?" has more than one way out in the diagram/],
+  'a numbered step at another heading level': [['## For the whole', '#### 5. Tell finance\n\nSend a mail to finance.\n\n## For the whole'], [], 'notes', /"#### 5\. Tell finance" looks like a step/],
+  'a step in plain text': [['## For the whole', '### Tell finance\n\nSend a mail to finance.\n\n## For the whole'], [], 'notes', /"### Tell finance" looks like a step/],
+  'a beginning inside a step': [['- **Done when:** The parcel has a number.', '- **Begin:** go to step 1, Open the return.'], [], 'notes', /act-004: where the work inside it begins isn't compared/],
+  'a step by its name': [['- **Done when:** The parcel has a number.', 'If it is lost, go back to Inspect the item.'], [], 'notes', /act-004: this line may send/],
+  'a wait that only another section names': [[], ['  s --> t1 --> t2', '  intermediate:timer w "Two days"\n  s --> t1 --> w --> t2'], 'notes', /"Two days" is an event/],
+  'a short name after a step number': [['go to step 4, Mail the item back.', 'go to step 4, Mail the item.'], [], 'notes', /calls it "Mail the item"/],
+  'who decides, where the answers lead to several steps': [['  - Yes: go to step 3, Refund the customer.', '  - Yes: do all of these, side by side: go to step 3, Refund the customer; go to step 1, Open the return.'], [], 'notes', /gw-001: its question, its answers, who decides and where it stands were not compared/],
+  'two steps with one number': [['### 4. Mail', '### 3. Mail'], [], 'errors', /two steps with the number 3/],
+  'two starts': [[], ['    start s', '    start s\n    start s9 "By phone"\n    s9 --> t2'], 'notes', /the diagram has 2 start events/],
+  'two arrows out of a plain step': [[], ['s --> t1 --> t2', 's --> t1 --> t2\n  t1 --> t4'], 'notes', /more than one arrow leaves it/],
+  'an unknown step behind an answer': [[], ['g1 --> t4: "No"', 'g1 --> t4: "No"\n  and a1\n  task x "Weigh it"\n  a1 --> x'], 'errors', /"Weigh it" is in the diagram and not in the skill/],
 };
 for (const [name, [inSkill, inDiagram, kind, words]] of Object.entries(REPORTED)) {
   test(`reported: ${name}`, () => {
@@ -184,6 +217,46 @@ test('other spellings of the same skill read the same', () => {
 test('a step that comes back to itself is no surprise', () => {
   const loop = compare(change(skill, [THEN, '- **Then:** go to step 3, Refund the customer.']), change(diagram, ['t3 --> e1', 'xor j\n  j --> t3\n  t3 --> j'], ['g1 --> t3: "Yes"', 'g1 --> j: "Yes"']));
   assert.deepEqual([...loop.errors, ...loop.warnings], []);
+});
+
+test('a role with a period in it, and an id after a name, read as they are meant', () => {
+  const senior = (text) => text.replaceAll('Warehouse', 'Sr. Packer');
+  assert.deepEqual(found(compare(senior(skill), senior(diagram))), clean);
+  assert.deepEqual(found(compare(change(skill, ['go to step 4, Mail the item back.', 'go to step 4, Mail the item back (`act-004`).']), diagram)), clean);
+});
+
+test('a gateway that only brings paths together is no decision, also with an id', () => {
+  assert.deepEqual(found(compare(skill, change(diagram, ['  t3 --> e1', '  %% pns:gw-002\n  xor m\n  t3 --> m --> e1']))), clean);
+});
+
+test('a diagram that goes on at a link gets a note, and no warning', () => {
+  const linked = compare(skill, change(diagram, ['  s --> t1 --> t2', '  throw:link l1 "On"\n  intermediate:link l2 "On"\n  s --> t1 --> l1\n  l2 --> t2']));
+  assert.deepEqual([...linked.errors, ...linked.warnings], []);
+  assert.match(linked.notes.join('\n'), /act-001: what comes next can't be compared, because the diagram goes on at a link/);
+});
+
+test('steps inside a sub-process are compared by name, and their order gets a note', () => {
+  const inside = compare(skill, change(diagram, ['    task:user t3 "Refund the customer"', '    task:user t3 "Refund the customer" {\n      start i\n      end j\n      i --> j\n    }'].map((x) => x.replace('task:user t3 "Refund the customer" {', 'subprocess t3 "Refund the customer" {'))));
+  assert.deepEqual([...inside.errors, ...inside.warnings], []);
+  assert.match(inside.notes.join('\n'), /act-003: what comes next can't be compared, because it is part of a sub-process, or has steps inside/);
+});
+
+test('a frame around steps of the skill gets notes, and no warning', () => {
+  const framed = change(diagram, ['    %% pns:act-002\n', '    subprocess desk "Return desk" {\n    start i1\n    %% pns:act-002\n'], ['    end e2\n', '    end e2\n    i1 --> t2\n    t2 --> g1\n    g1 --> t4: "No"\n    t4 --> e2\n    }\n'],
+    ['  s --> t1 --> t2 --> g1\n  g1 --> t3: "Yes"\n  g1 --> t4: "No"', '  s --> t1 --> desk --> t3'], ['  t4 --> e2\n}', '}']);
+  const result = compare(skill, change(framed, ['    g1 --> t4: "No"', '    end e3\n    g1 --> e3: "Yes"\n    g1 --> t4: "No"']));
+  assert.deepEqual([...result.errors, ...result.warnings].filter((line) => !/leads to/.test(line)), []);
+  assert.match(result.notes.join('\n'), /"Return desk" is in the diagram and not in the skill\. The skill does have steps that are inside it/);
+  assert.doesNotMatch(result.notes.join('\n'), /start events/);
+});
+
+test('a long chain of gateways takes no time', () => {
+  const chain = Array.from({ length: 1000 }, (_, i) => `  xor h${i}`).join('\n');
+  const links = `  t2 --> h0\n${Array.from({ length: 999 }, (_, i) => `  h${i} --> h${i + 1}`).join('\n')}\n  h999 --> g1`;
+  const started = Date.now();
+  const result = compare(skill, change(diagram, ['  s --> t1 --> t2 --> g1', `${chain}\n  s --> t1 --> t2\n${links}`]));
+  assert.deepEqual([...result.errors, ...result.warnings], []);
+  assert.ok(Date.now() - started < 5000, `${Date.now() - started} ms`);
 });
 
 test('a long line is read in no time', () => {
@@ -235,7 +308,7 @@ test('the command line says what differs and sets the exit code', async () => {
   const map = write('map.mmd', diagram);
   const same = await runCli(SCRIPT, '--skill', good, '--bpmn', map);
   assert.equal(same.status, 0);
-  assert.match(same.stdout, /Steps on both sides: 4 of 4\. Decisions compared: 1 of 1\.\nThe steps, names, roles, order and answers are the same\. Nothing else was compared\./);
+  assert.match(same.stdout, /Steps on both sides: 4 of 4\. Decisions compared: 1 of 1\.\nThe steps, names, roles, order and answers are the same\.\nNot compared: what starts the process, rules/);
   const other = await runCli(SCRIPT, '--skill', write('other.md', change(skill, ['(`act-004`)', '(`act-044`)'])), '--bpmn', write('bare.mmd', change(diagram, ['"Mail the item back"', '"Return it"'])));
   assert.equal(other.status, 1);
   assert.match(other.stderr, /ERROR: act-044/);

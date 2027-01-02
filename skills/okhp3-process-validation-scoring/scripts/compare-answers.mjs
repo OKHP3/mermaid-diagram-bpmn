@@ -244,7 +244,7 @@ export function compareAnswers(record, diagram, { source = 'record', choices: ch
       choicesFound?.push({
         decision: index, node,
         spare: ways.filter((w) => !matched.includes(w)).map(({ line, answer, target }) => ({ line, answer, target })),
-        answers: outcomes.flatMap((o, i) => (matched[i] ? [{ label: o.label, next: o.next_activity, line: matched[i].line, ...firstSteps(matched[i].target) }] : [])),
+        answers: outcomes.flatMap((o, i) => (matched[i] ? [{ label: o.label, next: o.next_activity, answer: matched[i].answer, line: matched[i].line, ...firstSteps(matched[i].target) }] : [])),
       });
       if (!matched.some(Boolean)) { open.add('its answers are worded differently in the diagram'); continue; }
       const reach = new Map(ways.map((w) => [w, firstSteps(w.target)]));
