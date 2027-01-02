@@ -20,7 +20,7 @@ export function InstallAllSkills() {
   return (
     <div className="mt-8 max-w-2xl rounded-xl border border-border overflow-hidden">
       <p className="px-4 py-2.5 text-sm font-semibold text-foreground">Install them all in Claude Code</p>
-      <pre tabIndex={0} className="forge-code-panel p-4 text-xs leading-relaxed whitespace-pre-wrap break-words m-0">
+      <pre className="forge-code-panel p-4 text-xs leading-relaxed whitespace-pre-wrap break-words m-0">
         {PLUGIN_INSTALL_COMMAND}
       </pre>
       <div className="flex flex-wrap items-center gap-3 px-4 py-3">
