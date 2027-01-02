@@ -168,6 +168,7 @@ const REPORTED = {
   'a timer on a step': [[], ['    end e2', '    boundary:timer b1 "Two days" on t4\n    end e2'], 'notes', /interrupts or accompanies/],
   'an event that the skill does not name': [[], ['  s --> t1 --> t2', '  %% pns:act-009\n  intermediate:message w "Parcel in"\n  s --> t1 --> w --> t2'], 'notes', /names neither its id nor its words/],
   'a decision that stands somewhere else': [[], ['s --> t1 --> t2 --> g1', 's --> t1 --> g1\n  t2 --> t3'], 'warnings', /doesn.t come right after it/],
+  'a longer role that ends in the same word': [['Warehouse decides.', 'Senior Warehouse decides.'], [], 'warnings', /Senior Warehouse decides gw-001 in the skill, and it stands with Warehouse/],
   'another arrow out of a step that decides': [[], ['t2 --> g1', 't2 --> g1\n  t2 --> t4'], 'warnings', /act-002 "Inspect the item" also leads to act-004/],
   'a way around a decision': [[], ['s --> t1 --> t2 --> g1', 'xor p "Urgent?"\n  s --> t1 --> t2 --> p\n  p --> g1: "no"\n  p --> t3: "yes"'], 'warnings', /also leads to act-003 "Refund the customer" in the diagram, without the decision/],
   'work side by side before a decision': [[], ['s --> t1 --> t2 --> g1', 'and p\n  s --> t1 --> t2 --> p --> g1'], 'notes', /what comes before its decision can't be compared/],

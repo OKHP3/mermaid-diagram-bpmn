@@ -28,7 +28,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 ### Process skills
 
 - **A new command compares an agent skill with the process diagram.** `compare-skill.mjs`, in `okhp3-process-validation-scoring`
-  0.8.1, lists steps, decisions and answers that only one side has, swapped answers, and other roles, names or next steps. It needs no
+  0.8.2, lists steps, decisions and answers that only one side has, swapped answers, and other roles, names or next steps. It needs no
   process record, and a note names each part of the flow that it could not compare. The last line of a report says what it
   never compares, such as rules, checks and exceptions.
 - **The plugin release package loads in Codex CLI.** Its portable `plugin.json` now uses the 1.0.0 Agent Plugins schema and
