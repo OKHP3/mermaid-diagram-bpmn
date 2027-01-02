@@ -68,6 +68,9 @@ const COMPATIBLE_PLATFORMS = [
 /** The repository as one file. scripts/check-public-downloads.mjs opens it after each deployment. */
 export const SKILLS_ARCHIVE_URL = "https://codeload.github.com/OKHP3/mermaid-diagram-bpmn/tar.gz/refs/heads/main";
 
+/** Installs the process skills in Claude Code. scripts/check-plugin-install.mjs runs it after each deployment. */
+export const PLUGIN_INSTALL_COMMAND = "/plugin install bp-skill --marketplace OKHP3/mermaid-diagram-bpmn";
+
 /** Copies the whole skill folder. The instructions call scripts and references, so SKILL.md alone is not enough. */
 export function installCommand(id: string, folder: string): string {
   return [

@@ -20,6 +20,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   open an empty form on GitHub. Your diagram is never put in the link, and guided intake and transcript sessions don't show it. The README
   and the troubleshooting page have the same two links.
 
+- **The Agent Skills page shows the command that installs all the process skills** in Claude Code, with a button that copies it.
+
 ### Fixed on the site
 
 - **Shared links to the 15 skill pages answer 200 and have link previews.** They were the last pages that GitHub Pages sent
@@ -34,7 +36,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **The plugin release package loads in Codex CLI.** Its portable `plugin.json` now uses the 1.0.0 Agent Plugins schema and
   leaves out the display name, which that version doesn't have. Codex 0.180.0 rejected the 1.1.0 file.
 - **One command installs 18 process skills** in Claude Code or GitHub Copilot CLI, because this repository is now a plugin
-  marketplace. See [the install guide](docs/agent-skills-install.md#install-all-of-them-in-one-step).
+  marketplace. See [the install guide](docs/agent-skills-install.md#install-all-of-them-in-one-step). A test installs them from
+  GitHub after each deployment and once a week.
 - **The skills say where to run their scripts from:** your process folder, with the skill's full path before `scripts/`. Some
   said the skill folder, where the example file names don't exist.
 - **The visual modeling skill says to give an agent the numbered steps next to the diagram.** In

@@ -15,6 +15,7 @@ import { SkillFrontmatterPreview } from "@/components/skills/SkillFrontmatterPre
 import { ZipDownloadButton } from "@/components/skills/ZipDownloadButton";
 import { DownloadButton } from "@/components/skills/DownloadButton";
 import { ExternalLinkAnchor } from "@/components/ExternalLinkAnchor";
+import { InstallAllSkills } from "@/components/skills/InstallAllSkills";
 import { StartHerePanel } from "@/components/skills/StartHerePanel";
 import { trackEvent } from "@/lib/analytics";
 import worksheets from "@/data/process-worksheets.json";
@@ -224,6 +225,8 @@ export default function AgentSkills() {
             View on agentskills.io <ExternalLink size={13} />
           </a>
         </div>
+
+        <InstallAllSkills />
       </section>
 
       {/* ─── Section B: Pipeline ─────────────────────────────── */}

@@ -2,7 +2,7 @@
 
 **No listing is needed to install the skills.** This repository is a plugin marketplace of its own, so [one command](agent-skills-install.md#install-all-of-them-in-one-step) installs 18 of them in Claude Code or Copilot CLI. A catalog helps people find them.
 
-This page says which public catalogs could list BP-SKILL, what each one asks for, and what is ready to send. Nothing here has been submitted. The project owner decides, and sends each one.
+This page says which public catalogs could list BP-SKILL, what each one asks for, and what is ready to send. The release branch `bp-skill-plugin` holds version 0.3.0 since January 2, 2027. Nothing has been submitted. The project owner decides, and sends each one.
 
 Rules were read on December 31, 2026, some from copies up to ten weeks old. They change often, so open the linked page again before you submit.
 
@@ -53,7 +53,7 @@ Two of these catalogs want a person's own words. This page gives facts for them 
 
 Checked on December 31, 2026: `claude plugin validate --strict --profile directory` passes with Claude Code 2.1.358, and Awesome Copilot's linter, `vally` 0.20.0, passes all 18 skills. The Claude portal runs more checks than either, including whether the name `bp-skill` is free. The plugin hasn't been used in a signed-in Claude session.
 
-One file will be held. `bpmn-exchange.mjs` in the visual modeling skill is about 5 KB too big: the directory holds a text file of 256 KiB (262,144 bytes) or more until a person has read it. Expect a wait, and maybe again with each new version.
+One file will be held. `bpmn-exchange.mjs` in the visual modeling skill is about 14 KB too big: the directory holds a text file of 256 KiB (262,144 bytes) or more until a person has read it. Expect a wait, and maybe again with each new version.
 
 ## How to submit
 
