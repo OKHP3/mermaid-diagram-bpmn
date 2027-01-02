@@ -11,7 +11,6 @@ ten questions.
 - **"Looks right" is an answer.** So is "I don't know this one".
 - **Note the sheet and the name** when something is wrong, for example "sheet 2, Escalation".
 - **Colors and fonts don't count.** People choose their own theme.
-
 - **Stop after 20 minutes.** That is about two minutes for a drawing. If you aren't through, say where you stopped.
 - **Send your answers to the person who asked you**, in any form: a list of numbers with a line each is enough.
 
