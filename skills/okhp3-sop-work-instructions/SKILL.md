@@ -2,11 +2,11 @@
 name: okhp3-sop-work-instructions
 description: "Generate Standard Operating Procedures (SOPs) and work instructions from a validated PNS. Use this skill when the user needs to produce a human-readable procedure document from a process narrative; when they ask to write an SOP, create work instructions, generate a procedure, or produce an ISO 9001-compliant process document. Use it too when a finished process should become an agent skill. The generated SOP follows ISO 9001 §4.4.2 documented information requirements and embeds its own RACI summary — use okhp3-raci-governance-matrix instead only when a standalone, wider-audience RACI document is needed. Produces sop.md, optional work-instructions.md for each role, and an optional agent skill."
 license: "MIT"
-compatibility: "Drafting and reviewing the SOP needs no special runtime. scripts/generate-sop.mjs, scripts/generate-story-page.mjs, scripts/generate-agent-skill.mjs and scripts/check-agent-skill.mjs need a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, assemble sop.md and work-instructions.md by hand from the PNS following the nine-section structure in references/sop-structure-rules.md and say so in your output rather than presenting the result as machine-generated."
+compatibility: "Drafting and reviewing the SOP needs no special runtime. scripts/generate-sop.mjs, scripts/generate-story-page.mjs, scripts/generate-agent-skill.mjs and scripts/check-agent-skill.mjs need Node.js; no minimum version is pinned. If it cannot run, assemble sop.md and work-instructions.md by hand from the PNS with the nine sections in references/sop-structure-rules.md, and say so in your output instead of presenting the result as machine-generated."
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.8.0"
+  version: "0.8.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "SOPs and role-specific work instructions derived from a validated process narrative."
@@ -261,6 +261,8 @@ Version 0.7.4 says where to run the script commands from: your process folder, w
 Version 0.7.5 keeps a command between backticks as code in the agent skill and the story page. Before, backslashes were written into it, so a copied command could fail. The list of roles in the agent skill says which decisions and exceptions it names. This came out of the first real process, the release of this project's npm package. Classified patch per the versioning table.
 
 Version 0.8.0 adds `check-agent-skill.mjs`, which tells whether an agent skill still matches its process record. `tests/check-agent-skill.test.mjs` checks it. What the other scripts write is unchanged. Classified minor per the versioning table.
+
+Version 0.8.1 shortens the `compatibility` line, which was longer than the 500 characters that the Agent Skills format allows. The scripts are unchanged. Classified patch per the versioning table.
 
 ---
 

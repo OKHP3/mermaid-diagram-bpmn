@@ -43,6 +43,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **A question can't be closed without its answer.** In a process record, `resolved: true` with no `answer` now blocks
   publication. Before, it gave a warning and the record could be marked as validated.
 
+- **The SOP skill fits the Agent Skills format again.** Its `compatibility` line was longer than the 500 characters that the format
+  allows, so Skillz refused the package. Both validators now check that limit.
+- **Both security scanners can now read the version comparison skill in full**, so it can go into Skillz. What it writes is unchanged.
+
 ### Fixed in the process skills
 
 The npm package is unchanged. A new test sends random diagrams with every element of the language through each converter, and it found these.
