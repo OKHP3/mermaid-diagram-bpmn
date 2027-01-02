@@ -6,7 +6,7 @@ compatibility: "The worksheets and manual review need no special runtime. Run th
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.7.10"
+  version: "0.7.11"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Diagram readiness, view selection and Mermaid-native process-map models derived from a Process Narrative Specification. Conversion between process-map text and BPMN 2.0 XML files, with a report of what was left out."
@@ -313,6 +313,8 @@ Version 0.7.8 says where to run the script commands from: your process folder, w
 Version 0.7.9 keeps more of a diagram in a BPMN file. A group keeps its steps when an input beside them has to move out of a sub-process, and when its frame is drawn over another step. The report names every default path that BPMN does not allow, a group that has nothing left, and notes and data that are drawn in another lane or group. A visible title stays visible. The reader no longer stops with an internal error at a group inside a block on a task, such as `task a "A" {`. It reports the line. Classified patch per the versioning table.
 
 Version 0.7.10 puts the title of an opened file in quotes, so a title that begins with an arrow or a colon stays a title. Classified patch per the versioning table.
+
+Version 0.7.11 draws a message around the pools that stand between its two ends, in the picture part of a saved BPMN file. Before, it ran through them. Classified patch per the versioning table.
 
 ---
 

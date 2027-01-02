@@ -99,7 +99,10 @@ export function inspect(db: BpmnDb, layout: BpmnLayout, fontSize = BASE_FONT_SIZ
   /** How far a point is from the outline of an element or a pool. */
   const offOutline = (id: string, p: Point): number => {
     const pool = poolBoxes.get(id);
-    if (pool) return Math.max(Math.min(Math.abs(p.y - pool.y), Math.abs(p.y - pool.y - pool.height)), pool.x - p.x, p.x - pool.x - pool.width);
+    if (pool) {
+      const [right, bottom] = [pool.x + pool.width, pool.y + pool.height];
+      return Math.max(Math.min(Math.abs(p.y - pool.y), Math.abs(p.y - bottom), Math.abs(p.x - right)), pool.x - p.x, p.x - right, pool.y - p.y, p.y - bottom);
+    }
     const box = boxes.get(id)!;
     const [dx, dy, w, h] = [Math.abs(p.x - box.x), Math.abs(p.y - box.y), box.width / 2, box.height / 2];
     const kind = byId.get(id)!.kind;
@@ -117,6 +120,10 @@ export function inspect(db: BpmnDb, layout: BpmnLayout, fontSize = BASE_FONT_SIZ
     const name = `${edge.from} to ${edge.to}`;
     if (Math.abs(p.x - q.x) > 0.01 && Math.abs(p.y - q.y) > 0.01) defects.push(`flow ${name} is slanted`);
     if (outside(rect)) defects.push(`flow ${name} leaves the canvas`);
+    if (kinds.get(edge.id) === 'message') for (const pool of layout.pools) {
+      const inside = shrink({ x1: pool.x, y1: pool.y, x2: pool.x + pool.width, y2: pool.y + pool.height }, 1);
+      if (pool.id !== poolOf(edge.from) && pool.id !== poolOf(edge.to) && rect.x1 < inside.x2 && rect.x2 > inside.x1 && rect.y1 < inside.y2 && rect.y2 > inside.y1) defects.push(`message ${name} crosses pool ${pool.id}`);
+    }
     const own = new Set([...lineage(edge.from), ...lineage(edge.to)]);
     for (const box of layout.nodes) {
       const node = byId.get(box.id)!;

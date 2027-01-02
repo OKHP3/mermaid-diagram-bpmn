@@ -26,7 +26,7 @@ Use this checklist before tagging and deploying any release.
 ## Pre-release: tests and typecheck
 
 - [ ] `pnpm --filter @workspace/mermaid-diagram-bpmn run check:browser` — confirm Chromium can launch before local E2E work; if native libraries are missing, check `.replit` `[nix]` and run `playwright install --with-deps chromium`
-- [ ] Run `pnpm --filter @workspace/mermaid-diagram-bpmn run test` and confirm all tests pass (2232 as of 2027-01-01).
+- [ ] Run `pnpm --filter @workspace/mermaid-diagram-bpmn run test` and confirm all tests pass (2238 as of 2027-01-02).
 - [ ] `pnpm --filter @workspace/mermaid-diagram-bpmn run typecheck` — zero errors
 - [ ] No `console.log` in any lib module (test files excepted)
 
