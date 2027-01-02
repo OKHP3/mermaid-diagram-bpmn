@@ -19,6 +19,10 @@
  *   3. PLUGIN VERSION   — every "@okhp3/mermaid-diagram-bpmn@X.Y.Z" citation
  *                         in public doc files must equal the version field in
  *                         lib/bpmn-plugin/package.json.
+ *   4. BANNED CLAIMS    — retired phrases must not come back.
+ *   5. SKILL COUNT      — a number from 10 to 99, or "fifteen", right before "skills" in the
+ *                         site, README, guides and llms.txt must equal the number of skills
+ *                         in app/src/data/skills-registry.ts.
  *
  * Intentionally excluded files (changelog / historical decision records)
  * ──────────────────────────────────────────────────────────────────────
@@ -52,15 +56,18 @@
  *                  MERMAID_VERSION_TARGET in app/src/lib/bpmn-plugin.ts.
  *   Plugin ver:    update the citation in the flagged doc to match
  *                  the version in lib/bpmn-plugin/package.json.
+ *   Skill count:   correct the number in the flagged line. Small numbers, such as "4 skills",
+ *                  are parts of the suite and are not checked.
  *   Banned claim:  remove the flagged phrase from the source file and replace it
  *                  with approved differentiation copy (see docs/strategy.md
  *                  §BP-SKILL positioning). Do NOT add new entries to BANNED_CLAIMS
  *                  without also adding a matching test case in validate-content.test.mjs.
  */
 
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SKILLS } from '../app/src/data/skills-registry.ts';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT      = resolve(__dirname, '..');
@@ -383,6 +390,42 @@ for (const [filePath, fileLabel] of BANNED_CLAIMS_SOURCES) {
   }
 }
 
+// ── Check 5: Skill count ──────────────────────────────────────────────────────
+//
+// The registry decides how many core skills there are. Sentences keep a typed number,
+// so each one is compared with it here.
+
+{
+  const inFolder = (folder, pattern) => readdirSync(resolve(ROOT, folder), { recursive: true })
+    .map((file) => `${folder}/${file.replaceAll('\\', '/')}`)
+    .filter((file) => pattern.test(file) && !file.includes('__tests__'));
+  const files = new Map([
+    ...inFolder('app/src', /\.tsx?$/),
+    ...inFolder('docs/guide', /\.md$/),
+    'app/scripts/generate-skill-files.mjs',
+    'app/public/llms.txt',
+  ].map((file) => [file, resolve(ROOT, file)]));
+  files.set('app/src/pages/Home.tsx', HOME_PATH);
+  files.set('app/src/pages/AgentSkills.tsx', AGENT_SKILLS_PATH);
+  files.set('README.md', README_PATH);
+
+  const claim = /\b([1-9]\d|fifteen)(?:%20|[-\s]+)(?:(?:core|portable|agent|process|source|BP-SKILL|SKILL\.md)[-\s]+)*skills?\b/gi;
+  for (const [file, path] of files) {
+    if (!existsSync(path)) continue; // the checks above report a required file that is missing
+    const text = readFileSync(path, 'utf-8');
+    for (const match of text.matchAll(claim)) {
+      const claimed = match[1].toLowerCase() === 'fifteen' ? 15 : Number(match[1]);
+      if (claimed !== SKILLS.length) {
+        fail(
+          file,
+          text.slice(0, match.index).split('\n').length,
+          `says ${match[1]} skills but app/src/data/skills-registry.ts has ${SKILLS.length}. Correct the number.`,
+        );
+      }
+    }
+  }
+}
+
 // ── Report ────────────────────────────────────────────────────────────────────
 
 if (failures.length > 0) {
@@ -396,7 +439,7 @@ if (failures.length > 0) {
 } else {
   console.log(
     `[validate-content] OK — all content claims match canonical sources ` +
-    `(testCount=${canon.testCount}, mermaid@${MERMAID_VERSION_TARGET}, plugin@${PLUGIN_VERSION}, ` +
+    `(testCount=${canon.testCount}, skills=${SKILLS.length}, mermaid@${MERMAID_VERSION_TARGET}, plugin@${PLUGIN_VERSION}, ` +
     `banned-claims clean in public app and Markdown sources)`,
   );
   process.exit(0);

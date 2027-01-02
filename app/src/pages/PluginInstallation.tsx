@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ExternalLink, Copy, Check } from "lucide-react";
 import { MERMAID_VERSION_TARGET } from "@/lib/bpmn-plugin";
 import { trackEvent } from "@/lib/analytics";
+import { PLUGIN_CAPABILITIES } from "@/data/capability-registry";
 import releaseManifest from "../../public/release-manifest.json";
 
 // ── npm publication status ────────────────────────────────────────────────────
@@ -11,6 +12,8 @@ const LEGACY_NPM_VERSION = "0.1.1";
 const LEGACY_MERMAID_VERSION = "12.4.1";
 const LEGACY_PACKAGES = `@okhp3/mermaid-diagram-bpmn@${LEGACY_NPM_VERSION} mermaid@${LEGACY_MERMAID_VERSION}`;
 const SOURCE_VERSION = releaseManifest.pluginVersion;
+/** The evidence tier of the plugin in a real Mermaid host, as the home page shows it. */
+const SOURCE_STATUS = PLUGIN_CAPABILITIES.find(({ id }) => id === "register-plugins")?.tier;
 const BASE_URL = import.meta.env.BASE_URL;
 
 // ── Known limits ──────────────────────────────────────────────────────────────
@@ -393,7 +396,7 @@ console.log(MERMAID_VERSION_TARGET); // '${MERMAID_VERSION_TARGET}'`}
               <tr className="border-t border-border">
                 <th scope="row" className="px-4 py-2.5 text-left font-normal text-foreground">{SOURCE_VERSION}</th>
                 <td className="px-4 py-2.5 text-foreground">mermaid@{MERMAID_VERSION_TARGET}</td>
-                <td className="px-4 py-2.5 text-emerald-800 dark:text-emerald-400 text-xs">source-verified</td>
+                <td className="px-4 py-2.5 text-emerald-800 dark:text-emerald-400 text-xs">{SOURCE_STATUS}</td>
               </tr>
               <tr className="border-t border-border">
                 <th scope="row" className="px-4 py-2.5 text-left font-normal text-foreground">{LEGACY_NPM_VERSION}</th>

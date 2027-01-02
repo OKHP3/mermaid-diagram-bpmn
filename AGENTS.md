@@ -349,7 +349,7 @@ or agents. Require an explicit absolute artifact output and preserve existing
 files. Use observed fetch time, not conversion time. The UI and saved-session
 reader share `app/src/lib/session-bridge.ts` validation with this helper.
 
-CI also runs `check:public-downloads --only npm`. It fails when an install command, package link
+`public-downloads-check.yml` opens the site, GitHub and npm downloads every Monday. CI also runs `check:public-downloads --only npm`. It fails when an install command, package link
 or CDN address on a public page needs a version that npm does not have, or when any document
 outside `archive/` says such a version "is on npm". Only
 `lib/bpmn-plugin/README.md` may name the next version early, because it ships inside the package.

@@ -70,6 +70,8 @@ The npm package is unchanged. A new test sends random diagrams with every elemen
 - **The starter pack holds the whole intake skill.** It had `SKILL.md` without the references, examples and scripts that file uses.
 - **The mouse wheel scrolls the Workbench page** until you click the drawing. After a click, or with Ctrl or Cmd, it zooms.
 - **The home page names all three starting paths on its first screen**: draw a process, use it in Mermaid, or start with an agent.
+- **Every public download is opened each Monday**, not only after a deployment or an npm release.
+- **The number of skills is checked.** CI compares it in the site, README and guides with the skill registry.
 - **A 20-minute script for first visit sessions** is in `docs/first-visit-session-kit.md`. Nobody has taken part yet.
 - **A test for the day Mermaid has a BPMN diagram of its own.** With a stand-in for it on the page, `bpmn-beta` goes to
   Mermaid's and `process-map` draws as before, whichever is registered first. The embedding guide says what to set where.

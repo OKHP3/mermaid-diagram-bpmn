@@ -170,7 +170,7 @@ export default function AgentSkills() {
         {/* Stats row */}
         <div className="grid grid-cols-3 gap-4 mb-8 max-w-2xl">
           {[
-            { stat: "15", label: "Skills", sub: "Full lifecycle coverage" },
+            { stat: String(SKILLS.length), label: "Skills", sub: "Full lifecycle coverage" },
             { stat: "9", label: "Variable Files", sub: "Context configuration" },
             { stat: "6", label: "Standards", sub: "BABOK · CBOK · APQC · BPMN · DMN · ISO 9001" },
           ].map((s) => (
