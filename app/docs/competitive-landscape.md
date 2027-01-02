@@ -9,7 +9,7 @@
 
 The rest of this page is the research of mid 2026. These points replace what it says about the same things.
 
-- **There is now a second BPMN plugin for Mermaid.** [`mermaid-bpmn`](https://github.com/derari/mermaid-bpmn) by Arian Treffer (first commit 2026-07-26, version 1.2.0) runs on Mermaid 11, draws a wide BPMN vocabulary, and reads and writes BPMN XML. The sentence below that no released tool does this is out of date.
+- **There is now a second BPMN plugin for Mermaid.** [`mermaid-bpmn`](https://github.com/derari/mermaid-bpmn) by Arian Treffer (first commit 2026-07-26, version 1.2.0) runs on Mermaid 11, draws a wide BPMN vocabulary, and reads and writes BPMN XML. The research below is from before it.
 - **Mermaid may ship its own.** [#9252](https://github.com/mermaid-js/mermaid/issues/9252) specifies a first-party package with the keyword `bpmn-beta`. It is open, with no decision.
 - **Mermaid has a diagram for agent workflows.** `agentflow` has five shapes: flow, task, decision, input and connector. It has no people, roles, messages, approvals or waiting.
 - **Dates.** BPMN was requested in Mermaid in 2018 (#660) and 2022 (#2623). An early wrapper, `benjamen/mermaid-bpmn-plugin`, is from October 2025. This project's first BPMN code is from 2026-05-05, before `mermaid-bpmn` (2026-07-26) and before the pull requests for Mermaid itself (#8160, 2026-08-29). Do not call it the first attempt.
@@ -20,7 +20,7 @@ The rest of this page is the research of mid 2026. These points replace what it 
 
 ## TL;DR
 
-- **Readable text for BPMN is no longer an empty space.** In May 2026 no released tool was found that wrote BPMN in a Mermaid-style text without BPMN XML or a bpmn-js runtime. By January 2027 several exist: [`mermaid-bpmn`](https://www.npmjs.com/package/mermaid-bpmn), [tok](https://github.com/tok-lang-bpm/tok), which also ships agent skills and reads and writes BPMN XML, and [Visual Paradigm's VPasCode](https://updates.visual-paradigm.com/releases/bpmn-text-to-diagram-vpascode-plantuml/). Mermaid plans a BPMN package of its own ([#9252](https://github.com/mermaid-js/mermaid/issues/9252)). Do not say first or only. Lead with working evidence and with the skills that find out what a process is.
+- **Readable text for BPMN is no longer an empty space.** In May 2026 no released tool was found that wrote BPMN in a Mermaid-style text without BPMN XML or a bpmn-js runtime. By January 2027 several tools write BPMN as readable text: [`mermaid-bpmn`](https://www.npmjs.com/package/mermaid-bpmn), [tok](https://github.com/tok-lang-bpm/tok), which also ships agent skills and reads and writes BPMN XML, and [Visual Paradigm's VPasCode](https://updates.visual-paradigm.com/releases/bpmn-text-to-diagram-vpascode-plantuml/). A BPMN package for Mermaid itself is proposed ([#9252](https://github.com/mermaid-js/mermaid/issues/9252)), and no maintainer has decided. Do not say first or only. Lead with working evidence and with the skills that find out what a process is.
 - **Market-size claims in the source document need correction.** There is no credible "$300 billion BPM industry" figure: the BPM *software* market is roughly USD 21.51B in 2025 per Fortune Business Insights (growing at 17.2% CAGR to USD 91.87B by 2034), while the much larger Business Process *Outsourcing* (BPO) market is ~USD 300–415B in 2025. These are entirely different markets and the source document conflates them. BPMN being "the de facto standard for process modeling" is well-supported in the literature; that one stands.
 - **The realistic path is the external plugin first, with patient upstream advocacy second.** Mermaid Chart (the commercial entity behind core Mermaid) has raised USD 7.5M and is targeting ServiceNow-class workflow automation as its long-term vision — BPMN is strategically adjacent to that vision, which is a tailwind. But the parallel DFKI proposal #7699 already has the maintainers' attention. Its issue describes a scientific reference paper as being prepared; the current issue and project references reviewed here provide no linked DOI or preprint, and publication status remains unverified. A community contributor proposing bpmn-beta must differentiate on syntax quality, working prototype evidence, and LLM-friendliness rather than novelty alone.
 
@@ -32,7 +32,7 @@ The rest of this page is the research of mid 2026. These points replace what it 
 
 *Does any tool today let you author BPMN-semantic diagrams as readable text the way Mermaid does for flowcharts, without XML and without a heavyweight modeler?*
 
-**Short answer: No — but with caveats.** Existing options fall into four buckets:
+**Short answer in May 2026: no, with caveats.** The update at the top lists the tools since then. The options at the time fell into four buckets:
 
 1. **BPMN with XML + a graphical/JS modeler** (bpmn-js, Camunda Modeler, Signavio, Bizagi, Visio, Lucidchart, draw.io). Authoritative but heavy; no readable text DSL.
 2. **Text-first diagram tools that don't really do BPMN** (Mermaid flowchart, D2, Graphviz/DOT, Structurizr DSL, Eraser). Some can approximate a process with flowchart syntax, but they do not render BPMN-shaped artifacts (event circles, gateway diamonds with markers, pools/lanes as BPMN pools).
@@ -160,7 +160,7 @@ the models with the documented syntax and runs no parser.
 
 ### 1.4 Implications for bpmn-beta
 
-- In May 2026 no tool combined (a) text-first DSL, (b) BPMN-shaped rendering, (c) no XML, (d) no bpmn-js dependency, and (e) Mermaid-idiom readability. `mermaid-bpmn` has come close since July 2026: its text needs no XML and it doesn't use bpmn-js. This is no longer a difference to claim.
+- In May 2026 we found no tool that combined (a) text-first DSL, (b) BPMN-shaped rendering, (c) no XML, (d) no bpmn-js dependency, and (e) Mermaid-idiom readability. `mermaid-bpmn` has come close since July 2026: its text needs no XML, and it uses smaller bpmn.io libraries in place of bpmn-js. This is no longer a difference to claim.
 - The DFKI proposal now explicitly targets a concise default layer as well as detailed forms. bpmn-beta should lead with working behavior, a clear scope, and honest side-by-side syntax comparisons.
 - "PlantUML already does BPMN" is a common objection — the truthful response is that PlantUML's BPMN support is frozen/third-party and renders activity-diagram approximations, not BPMN-native artifacts.
 

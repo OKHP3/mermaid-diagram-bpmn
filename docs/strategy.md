@@ -169,7 +169,7 @@ At least two BABOK-implementing skill packages exist in public repositories as o
 
 The prior claim “Zero implement a BABOK knowledge area” is no longer accurate and must not appear in any external post or issue comment. Neither package has measurable adoption as of the check date.
 
-**BP-SKILL’s defensible differentiation** is not uniqueness in the BABOK space but completeness and integration: 15 skills covering the full process lifecycle from elicitation through publication, the PNS handoff artifact as a structured interchange between lifecycle stages, and direct integration with the `process-map` diagram type via `okhp3-visual-process-modeling`. No comparable lifecycle-complete, BPMN-integrated business process skill suite has been identified in public registries as of 2026-08-07.
+**BP-SKILL’s defensible differentiation** is not uniqueness in the BABOK space but completeness and integration: 15 skills covering the full process lifecycle from elicitation through publication, the PNS handoff artifact as a structured interchange between lifecycle stages, and direct integration with the `process-map` diagram type via `okhp3-visual-process-modeling`. No comparable suite was found in public registries on 2026-08-07. Do not repeat that today: [tok](https://github.com/tok-lang-bpm/tok-agent) and [IBM](https://developer.ibm.com/tutorials/bpmn-to-agents-bob-skills-watsonx-orchestrate/) now have skills for BPMN work.
 
 ---
 

@@ -189,6 +189,8 @@ with a fix hint.
 `skill:validate:test` injects known-bad SKILL.md fixtures (short description,
 missing field, name/directory mismatch) and asserts that `skill:validate`
 exits 1 for each one.  A detector regression will fail here before CI.
+It also breaks each rule of the intake, record, validation and packaging scripts
+once, in `scripts/process-record-rules.test.mjs`. Add a case there for a new rule.
 
 **Both steps run in CI and both must pass before a pull request can merge.**
 There is no `continue-on-error` exemption for either step.  Fix any reported
