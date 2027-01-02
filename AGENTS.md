@@ -460,7 +460,8 @@ the check leaves them out.
 
 After adding or changing a package there, refresh its catalog with
 `python3 .agents/skills/okhp3-skill-cataloger/scripts/gen-skills-readme.py --skills-dir .agents/skills --mode project`.
-Its `--check` option does not notice an out-of-date version or description.
+Add `--check-current` to find out-of-date tables without writing. `--check` doesn't
+notice an out-of-date version or description.
 
 `bpmn-plugin-release` there is generated from `docs/release-process/pns.yaml`, so correct the record and write the skill again.
 `docs/release-process/README.md` has the commands. Use the skill when a release of the npm package is due.
