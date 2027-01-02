@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "skill_version": "3.2.0",
+  "date": "2027-01-01",
+  "evidence_status": "deterministic-tests-and-one-trial",
+  "hypothesis": "Teams skip release tests because the bookkeeping is manual. A fixed method and a script make one repeatable for any skill family.",
+  "evidence_sources": [
+    "Release test of nine Mermaid skills in OKHP3/mermaid-theme-builder, docs/skill-release-test/, done with throwaway scripts.",
+    "Trial of this method on the five Dispatch Desk skills, docs/skill-release-tests/dispatch-desk-2027-01-01/ in OKHP3/skillz."
+  ],
+  "rejected_alternatives": [
+    "A script that starts the models itself: it would tie the method to one vendor and need keys.",
+    "Extending the community skill-creator runner: it measures triggering through one command line client."
+  ],
+  "changes": [
+    "Add references/release-test.md, scripts/release-test.mjs, its tests, and instruction sheets for the answering and grading agents.",
+    "Point to the method from Phase 4. Nothing else in the workflow changed."
+  ],
+  "regression_risk": "Low. The method is loaded only when a release test is wanted.",
+  "limits": [
+    "No live benchmark of this skill was run.",
+    "The trial had one run per setup, on two models from one vendor."
+  ],
+  "decision": "Release as an analytical version.",
+  "review_passes": [
+    "Independent review on January 1, 2027, 26 findings: linked skill folders exposed the test cases, a supplied file could pose as an answer, graders could see which expectations were skill conventions, and fault reports in the wrong format were lost. Fixed, with tests.",
+    "The same review recounted the trial from the raw grades and read 12 replies again. It changed no total, and added one fault that a grader had missed."
+  ]
+}

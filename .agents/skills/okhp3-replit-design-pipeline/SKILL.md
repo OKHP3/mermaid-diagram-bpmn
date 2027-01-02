@@ -86,7 +86,7 @@ Does the component already exist in the main app codebase?
 1. Locate the target component file in the main app.
 2. Trace its full import chain (component → hook → context → client). Classify each dependency as inline, copy, or stub.
 3. Create `artifacts/mockup-sandbox/src/components/mockups/{group}/_group.css` with the app's `:root` CSS variables and font imports — this is what makes the extracted component look identical to the original.
-4. Create `Current.tsx` in the same group folder, importing `_group.css`.
+4. Create Current.tsx in the same group folder, importing `_group.css`.
 5. Embed it on the canvas labelled "Current" — this is your baseline.
 
 **Do not call `getCanvasState` and then place the baseline blind.** Read state first, find empty space, then place.
@@ -208,7 +208,7 @@ This loop is the full pipeline. Each cycle produces tighter, more informed outpu
 | Giving all DESIGN subagents the same vibe | Three nearly identical variants | Each subagent gets a distinct brief |
 | Naming variants A/B/C with no hypothesis | User confusion when approving | Name by design hypothesis ("Editorial", "Minimal") |
 | Using a DESIGN subagent for graduation | They don't wire APIs or understand routing | Use a GENERAL subagent |
-| Editing `index.css` instead of `_group.css` | Tokens leak into every other mockup | Use group-level CSS |
+| Editing index.css instead of `_group.css` | Tokens leak into every other mockup | Use group-level CSS |
 | Forgetting `import './_group.css'` | Component renders with wrong tokens — no error, just wrong | Always import it |
 | Improving the design during graduation | Ships something the user did not approve | Graduate exactly what was approved |
 
@@ -219,12 +219,12 @@ This loop is the full pipeline. Each cycle produces tighter, more informed outpu
 When activating this pipeline, read skills in this order — only what you need for the current phase:
 
 1. **This skill** — pipeline decision tree and brief anatomy (always read first)
-2. **`.local/skills/mockup-sandbox/SKILL.md`** — if setting up the sandbox or creating new components
-3. **`.local/skills/mockup-extract/SKILL.md`** — if extracting an existing component
-4. **`.local/skills/design/SKILL.md`** — if launching a DESIGN subagent
-5. **`.local/skills/design-exploration/SKILL.md`** — if the user asks for divergent exploration ("what else could this be?")
-6. **`.local/skills/mockup-graduate/SKILL.md`** — when the user approves a variant
-7. **`.local/skills/canvas/SKILL.md`** — for canvas callback mechanics at any stage
+2. **SKILL.md under `.local/skills/mockup-sandbox/`** — if setting up the sandbox or creating new components
+3. **SKILL.md under `.local/skills/mockup-extract/`** — if extracting an existing component
+4. **SKILL.md under `.local/skills/design/`** — if launching a DESIGN subagent
+5. **SKILL.md under `.local/skills/design-exploration/`** — if the user asks for divergent exploration ("what else could this be?")
+6. **SKILL.md under `.local/skills/mockup-graduate/`** — when the user approves a variant
+7. **SKILL.md under `.local/skills/canvas/`** — for canvas callback mechanics at any stage
 
 ---
 

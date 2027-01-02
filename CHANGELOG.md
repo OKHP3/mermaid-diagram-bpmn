@@ -74,6 +74,8 @@ The npm package is unchanged. A new test sends random diagrams with every elemen
 
 ### Changed in this repository
 
+- **Eleven working copies in `.agents/skills/` match their originals in Skillz again.** They held older text of the same
+  skills. Four other copies differ on purpose and stay as they are.
 - **The rules that keep a faulty process record from being published are now tested one by one**, in
   `scripts/process-record-rules.test.mjs`. Before, many could be removed without a failing test, such as the rules for two
   accountable roles, a missing diagram, a made-up approval, and most of the checks on an intake record.
