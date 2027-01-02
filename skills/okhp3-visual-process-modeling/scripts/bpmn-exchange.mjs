@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: 2273c3689be126057b9e30a03dbedf75616f3429450fc5f6e45081a4f08b77f1
- * code:    eefbb98d090a222bf57fe54e2cb1e1e33ddc4cba11da89383ac8490bf322dae2
+ * sources: e4c6dac1b5818f9815f26e8ace48cc07e41b82d3b5d2fc6551ff9f3de3f6ec0e
+ * code:    70bb45f5dad0631b22aa9055152f59a87c4baf7cd910fd3320f6bc8db2be4a63
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -360,6 +360,7 @@ var Router = class {
 	openY;
 	stepY;
 	budget;
+	outer;
 	cost;
 	stamp;
 	came;
@@ -386,7 +387,9 @@ var Router = class {
 	/** Relative length of the step from row line 'y' to 'y + 1'. */
 	stepY,
 	/** Steps the search may take, over all connectors. After that they get plain paths. */
-	budget = 1e400) {
+	budget = 1e400,
+	/** The line to the right of all pools, for connectors that go around one. */
+	outer = -1) {
 		this.width = width;
 		this.height = height;
 		this.blocked = blocked;
@@ -395,6 +398,7 @@ var Router = class {
 		this.openY = openY;
 		this.stepY = stepY;
 		this.budget = budget;
+		this.outer = outer;
 		const states = width * height * 4;
 		this.cost = new Float64Array(states);
 		this.stamp = new Int32Array(states);
@@ -455,7 +459,55 @@ var Router = class {
 		const exit = pick(from.sides, down ? "N" : "S");
 		let entry;
 		let ways;
-		if ("line" in to) {
+		if (request.barred) {
+			const around = (end, side, way) => {
+				const next = beside(end, side);
+				const x = upright(side) ? end.x + 1 : next.x;
+				let y = end.y;
+				while (!this.openY(y)) y += way;
+				return [
+					next,
+					{
+						x,
+						y: next.y
+					},
+					{
+						x,
+						y
+					},
+					{
+						x: this.outer,
+						y
+					}
+				];
+			};
+			const way = [start, ...around(start, exit, down ? 1 : -1)];
+			if ("line" in to) {
+				entry = to.side;
+				ways = [[
+					...way,
+					{
+						x: this.outer,
+						y: to.line
+					},
+					{
+						x: to.near,
+						y: to.line
+					}
+				]];
+			} else {
+				const end = {
+					x: to.x,
+					y: to.y
+				};
+				entry = pick(to.sides, down ? "S" : "N");
+				ways = [[
+					...way,
+					...around(end, entry, down ? -1 : 1).reverse(),
+					end
+				]];
+			}
+		} else if ("line" in to) {
 			entry = to.side;
 			const out = beside(from, exit);
 			const past = upright(exit) ? [{
@@ -556,7 +608,7 @@ var Router = class {
 	}
 	search(request) {
 		const { width, height, cost, stamp, came } = this;
-		const { from, to, minY, maxY } = request;
+		const { from, to, minY, maxY, barred } = request;
 		const round = ++this.round;
 		const heap = new Heap();
 		const line = "line" in to ? to : void 0;
@@ -601,7 +653,7 @@ var Router = class {
 					entry = into;
 				}
 			}
-			else if (y === line.line) {
+			else if (y === line.line && x !== this.outer) {
 				const into = line.side === "S" ? 3 : 2;
 				if (into !== OPPOSITE[d]) {
 					const total = here + (into === d ? 0 : BEND) + Math.abs(x - line.near) * .2;
@@ -618,6 +670,7 @@ var Router = class {
 				const ny = y + DY[next];
 				if (nx < 0 || nx >= width || ny < minY || ny > maxY || this.blocked.has(ny * width + nx)) continue;
 				const horizontal = next < 2;
+				if (nx === this.outer ? !barred || horizontal && !this.openY(y) : barred?.(ny) || x === this.outer && !this.openY(y)) continue;
 				const unit = Math.min(y, ny) * width + Math.min(x, nx);
 				const center = horizontal ? this.centerY(y) : this.centerX(x);
 				let value = here + (horizontal ? 1 : this.stepY(Math.min(y, ny))) + this.shareCost((horizontal ? this.across : this.down).get(unit), request, both, center) + (center ? 0 : horizontal && this.openY(y) ? .1 : .15);
@@ -865,6 +918,8 @@ var isBox = (end) => "shape" in end;
 var isRound = (box) => box.shape === "event" || box.shape === "gateway";
 var isArtifact = (node) => node.kind === "note" || node.kind === "data" || node.kind === "store";
 var TRACK = 10;
+/** What it costs a message that goes around a pool to start or end on the side that faces away. */
+var DETOUR = 8;
 /** Distance between connectors that end side by side on one shape. */
 var PORT = 14;
 /** The most room that a setting can put between columns or rows. */
@@ -1668,8 +1723,19 @@ function arrange(db, scopes, id, style, depth) {
 	};
 	const gridWidth = 2 * columnCount + 1;
 	const columnLine = (col) => 2 * col + 1;
-	const blocked = new Set(cells.map((box) => rowLine[box.row] * gridWidth + columnLine(box.col)));
-	const freshRouter = () => new Router(gridWidth, rowLines.length, blocked, (x) => x % 2 === 1, (y) => rowLines[y].type === "row", (y) => rowLines[y].type === "gap", (y) => rowLines[y].type === "row" || rowLines[y + 1]?.type === "row" ? .8 : .35, style.work.left);
+	/** One more line than the columns need, beside all pools. */
+	const lineCount = gridWidth + (result.hasPools ? 1 : 0);
+	const blocked = new Set(cells.map((box) => rowLine[box.row] * lineCount + columnLine(box.col)));
+	const between = (one, two) => {
+		const [a, b] = [one, two].map((pool) => bands.findIndex((entry) => entry.pool === pool)).sort((p, q) => p - q);
+		return new Set(bands.flatMap((entry, at) => at > a && at < b && entry.pool && entry.pool !== one && entry.pool !== two ? [at] : []));
+	};
+	const barredBy = (one, two) => {
+		if (!result.hasPools || !between(one, two).size) return void 0;
+		return (y) => rowLines[y].type !== "gap" && bands[rowLines[y].band].pool !== one && bands[rowLines[y].band].pool !== two;
+	};
+	const outer = gridWidth;
+	const freshRouter = () => new Router(lineCount, rowLines.length, blocked, (x) => x % 2 === 1 && x !== outer, (y) => rowLines[y].type === "row", (y) => rowLines[y].type === "gap", (y) => rowLines[y].type === "row" || rowLines[y + 1]?.type === "row" ? .8 : .35, style.work.left, result.hasPools ? outer : -1);
 	const outCount = groupBy(links.filter((link) => link.family === "sequence" && link.from !== link.to), (link) => link.rider ?? link.from);
 	const inCount = groupBy(links.filter((link) => link.family === "sequence" && link.from !== link.to), (link) => link.to);
 	const terminal = (box, link, role) => {
@@ -1747,8 +1813,13 @@ function arrange(db, scopes, id, style, depth) {
 				maxY: limits.to,
 				fromKey: "".concat((link.rider ?? from).node.id, ">"),
 				toKey: ">".concat((link.into ?? to).node.id),
-				pair: link.pair
+				pair: link.pair,
+				barred: link.family === "message" ? barredBy(bands[from.band].pool, bands[to.band].pool) : void 0
 			};
+			if (request.barred) for (const [end, other] of [[request.from, request.to], [request.to, request.from]]) {
+				const away = other.y > end.y ? "N" : "S";
+				if (end.sides[away] !== void 0) end.sides[away] += DETOUR;
+			}
 			const pair = request.fromKey + request.toKey;
 			const twins = pairs.get(pair) ?? [];
 			if (!loop && link.pair === void 0) {
@@ -1775,14 +1846,18 @@ function arrange(db, scopes, id, style, depth) {
 			const below = "border" in pool ? pool.border === "S" : span.from > rowLine[cell.row];
 			const line = span ? below ? span.from - 1 : span.to + 1 : below ? rowLines.length - 1 : 0;
 			const family = flow.kind === "association" ? "association" : "message";
+			const barred = "border" in pool ? void 0 : barredBy(bands[cell.band].pool, pool);
+			const start = terminal(cell, {
+				index,
+				family,
+				back: false,
+				rider: box.host ? box : void 0,
+				pair
+			}, "out");
+			const away = below ? "N" : "S";
+			if (barred && start.sides[away] !== void 0) start.sides[away] += DETOUR;
 			const route = router.route({
-				from: terminal(cell, {
-					index,
-					family,
-					back: false,
-					rider: box.host ? box : void 0,
-					pair
-				}, "out"),
+				from: start,
 				to: {
 					line,
 					side: below ? "S" : "N",
@@ -1792,7 +1867,8 @@ function arrange(db, scopes, id, style, depth) {
 				maxY: rowLines.length - 1,
 				fromKey: "".concat(box.node.id, ">"),
 				toKey: ">".concat("id" in pool ? pool.id : pool.border, ":", index),
-				pair
+				pair,
+				barred
 			});
 			if (!route) continue;
 			use(cell, route.exit, isBox(from) ? "out" : "in", family, pair);
@@ -2109,7 +2185,7 @@ function arrange(db, scopes, id, style, depth) {
 	}))), (leg) => leg.at.line));
 	const ownParts = findOwnParts(links, paths, ways);
 	/** From one column line to the next: half a channel, and one side of a column. */
-	const gridStep = (line) => line % 2 ? Math.max(14 * k, colRight[(line - 1) / 2]) + channel[(line + 1) / 2] / 2 : channel[line / 2] / 2 + Math.max(14 * k, colLeft[line / 2]);
+	const gridStep = (line) => line === gridWidth - 1 ? channel[columnCount] / 2 : line % 2 ? Math.max(14 * k, colRight[(line - 1) / 2]) + channel[(line + 1) / 2] / 2 : channel[line / 2] / 2 + Math.max(14 * k, colLeft[line / 2]);
 	const distance = (u, v) => {
 		let sum = v.off - u.off;
 		for (let line = u.line; line < v.line; line++) sum += gridStep(line);
@@ -2184,7 +2260,18 @@ function arrange(db, scopes, id, style, depth) {
 		const both = busy === void 0 ? void 0 : busy === "S" ? gaps[0] : gaps[gaps.length - 1];
 		for (const i of gaps) named[i] = Math.max(named[i], (i === both ? 2 * label.height + 16 * k : label.height) + 24 * k);
 	}
-	const poolPairs = poolLinks.filter((link) => !isBox(link.from) && !isBox(link.to) && link.from !== link.to);
+	const allPairs = poolLinks.filter((link) => !isBox(link.from) && !isBox(link.to) && link.from !== link.to);
+	const isFar = ({ from, to }) => between(from, to).size > 0;
+	const poolPairs = allPairs.filter((link) => !isFar(link));
+	const rank = (pool) => bands.findIndex((entry) => entry.pool === pool);
+	const reach = ({ from, to }) => Math.abs(rank(from) - rank(to));
+	const farPairs = allPairs.filter(isFar).sort((a, b) => reach(a) - reach(b));
+	/** Their ends on one pool, from top to bottom, so that lines between the same two pools never cross. */
+	const farEnds = new Map(parts.map((pool) => {
+		const ends = farPairs.filter((link) => link.from === pool || link.to === pool);
+		const isUp = (link) => rank(link.from === pool ? link.to : link.from) < rank(pool);
+		return [pool, [...ends.filter(isUp), ...ends.filter((link) => !isUp(link)).reverse()]];
+	}));
 	for (const link of poolPairs) {
 		const label = flowLabels.get(link.index);
 		const [upper, lower] = [link.from, link.to].map((pool) => poolSpan(pool)).sort((a, b) => a.from - b.from);
@@ -2202,7 +2289,8 @@ function arrange(db, scopes, id, style, depth) {
 		const { from, to } = bandLines[line.band];
 		if (line.type === "gap") {
 			const ends = i === 0 || i === rowLines.length - 1;
-			const height = Math.max(ends ? 0 : 40 * k, named[i], tracks === void 0 ? 0 : tracks * k + Math.max(36 * k, tallest + 14 * k));
+			const passed = named[i] && tracks !== void 0 && columnTracks.has(outer) ? tracks * k + 2 * named[i] : 0;
+			const height = Math.max(ends ? 0 : 40 * k, named[i], passed, tracks === void 0 ? 0 : tracks * k + Math.max(36 * k, tallest + 14 * k));
 			lineY[i] = y + height / 2;
 			y += height;
 		} else if (line.type === "channel") {
@@ -2215,7 +2303,8 @@ function arrange(db, scopes, id, style, depth) {
 			if (i === to) {
 				const { pool, lane } = bands[line.band];
 				const name = Math.max(pool && !pool.implicit ? longestWord(pool.label, size, measure, true) : 0, lane ? longestWord(lane.label, small, measure) : 0);
-				const short = (parts.length ? Math.max(76 * k, Math.min(220 * k, name + 14 * k)) : 0) - (y - bandBox[line.band].y);
+				const beside = ((farEnds.get(pool)?.length ?? 0) + 1) * PORT * k / bands.filter((entry) => entry.pool === pool).length;
+				const short = (parts.length ? Math.max(76 * k, Math.min(220 * k, name + 14 * k), beside) : 0) - (y - bandBox[line.band].y);
 				if (short > 0) {
 					for (let j = from; j <= to; j++) lineY[j] += short / 2;
 					y += short;
@@ -2278,7 +2367,7 @@ function arrange(db, scopes, id, style, depth) {
 	}));
 	let x = poolHeader + laneHeader;
 	let far = 0;
-	const lineX = new Array(gridWidth).fill(0);
+	const lineX = new Array(lineCount).fill(0);
 	for (let c = 0; c <= columnCount; c++) {
 		lineX[2 * c] = x + channel[c] / 2;
 		x += channel[c];
@@ -2299,7 +2388,33 @@ function arrange(db, scopes, id, style, depth) {
 	x = Math.max(x, far);
 	const pairRoom = poolPairs.map((link) => Math.max(44 * k, (flowLabels.get(link.index)?.width ?? 0) + 24 * k));
 	const beside = pairRoom.reduce((sum, room) => sum + room, 0);
-	const width = Math.max(cells.length ? x + beside : x, ...poolRows.map((row) => row.empty ? measure(row.pool.label, size, true) + 48 * k + 2 * beside : 0));
+	let width = Math.max(cells.length ? x + beside : x, ...poolRows.map((row) => row.empty ? measure(row.pool.label, size, true) + 48 * k + 2 * beside : 0));
+	const comers = groupBy(poolLinks.flatMap(({ index }) => {
+		const segments = paths.get(index)?.segments ?? [];
+		const last = segments[segments.length - 1];
+		return last && !last.vertical && segments.some((segment) => segment.vertical && segment.line === outer) ? [{
+			index,
+			line: last.line
+		}] : [];
+	}), ({ line }) => line);
+	const arrivals = /* @__PURE__ */ new Map();
+	for (const [line, all] of comers) {
+		const others = [...paths.values()].flatMap(({ segments }) => segments).filter((segment) => segment.vertical && segment.line !== outer && segment.a <= line && segment.b >= line).map((segment) => lineX[segment.line] + segment.offset);
+		for (let least = -1e400; least < 14 * k;) {
+			let px = width - beside - 14 * k;
+			for (const { index } of all) {
+				while (others.some((other) => Math.abs(other - px) < 8 * k)) px -= PORT * k;
+				arrivals.set(index, width - px);
+				least = px;
+				px -= PORT * k;
+			}
+			if (least < 14 * k) width += 14 * k - least;
+		}
+	}
+	const outerTracks = columnTracks.get(outer);
+	const besidePools = width + (outerTracks === void 0 ? 0 : (outerTracks + 28) * k);
+	if (outerTracks !== void 0) lineX[outer] = (width + besidePools) / 2;
+	const farRoom = farPairs.map((link) => Math.max(28 * k, (flowLabels.get(link.index)?.width ?? 0) + 24 * k));
 	for (const { pool, own, y: top, height: tall, empty, title } of poolRows) {
 		const headerWidth = pool.implicit || empty ? 0 : poolHeader;
 		const text = !title.lines.length || pool.implicit ? void 0 : empty ? {
@@ -2482,7 +2597,8 @@ function arrange(db, scopes, id, style, depth) {
 		else {
 			const pool = "shape" in link.from ? link.to : link.from;
 			const last = segments[segments.length - 1];
-			const px = last.vertical ? at(last) : lineX[route.points[route.points.length - 1].x];
+			const arrival = arrivals.get(link.index);
+			const px = last.vertical ? at(last) : arrival === void 0 ? lineX[route.points[route.points.length - 1].x] : width - arrival;
 			if (!last.vertical) points.push({
 				x: px,
 				y: at(last)
@@ -2550,6 +2666,40 @@ function arrange(db, scopes, id, style, depth) {
 			}]
 		});
 	});
+	let farX = besidePools;
+	farPairs.forEach((link, i) => {
+		const px = farX + farRoom[i] / 2;
+		farX += farRoom[i];
+		const at = (pool) => {
+			const [top, ends] = [poolBorder(pool, "top"), farEnds.get(pool)];
+			return top + (poolBorder(pool, "bottom") - top) * (ends.indexOf(link) + 1) / (ends.length + 1);
+		};
+		const [start, end] = [at(link.from), at(link.to)];
+		result.edges.push({
+			id: link.flow.id,
+			from: link.flow.source,
+			to: link.flow.target,
+			depth,
+			points: [
+				{
+					x: width,
+					y: start
+				},
+				{
+					x: px,
+					y: start
+				},
+				{
+					x: px,
+					y: end
+				},
+				{
+					x: width,
+					y: end
+				}
+			]
+		});
+	});
 	for (const { group, members } of groups) {
 		const pad = 12 * k;
 		const lefts = members.map((box) => centers.get(box).x - box.left);
@@ -2579,7 +2729,7 @@ function arrange(db, scopes, id, style, depth) {
 			} : void 0
 		});
 	}
-	result.width = width;
+	result.width = farX;
 	result.height = height;
 	placeFlowLabels(result, depth, flowLabels, [...links, ...poolLinks], style);
 	const order = new Map(db.getNodes().map((node, i) => [node.id, i]));

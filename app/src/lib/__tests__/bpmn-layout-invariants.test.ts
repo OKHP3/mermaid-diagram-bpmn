@@ -81,8 +81,10 @@ describe('layout invariants on random diagrams', () => {
 
   it('loses nothing when it may not search for the best paths', () => {
     for (let seed = 0; seed < SEEDS; seed++) {
-      const { db, layout } = draw(randomDiagram(seed), { maxWork: 0 });
-      expect(inspect(db, layout).defects, `seed ${seed}`).toEqual([]);
+      for (const source of [randomDiagram(seed), randomConversation(seed)]) {
+        const { db, layout } = draw(source, { maxWork: 0 });
+        expect(inspect(db, layout).defects, `seed ${seed}`).toEqual([]);
+      }
     }
   });
 

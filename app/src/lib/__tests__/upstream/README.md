@@ -43,18 +43,21 @@ A `parent` is a pool, a lane or a BPMN group in `groups`.
 
 ## What was run
 
-On 2026-12-31, over seeds 0 to 399 (6,482 nodes, 1,551 pools and lanes, 148 groups, and
+On 2026-12-31 and 2027-01-01, over seeds 0 to 399 (6,482 nodes, 1,551 pools and lanes, 148 groups, and
 9,579 flows, messages and associations):
 
 - Every text keeps the grammar table and the clean rules of the spec, by a reader in the test that was written from
-  the issue. No first-party parser has read them.
+  the issue.
 - Every process has a start and an end, every step can be reached from a start and gets to an end, and every gateway
   splits or joins.
 - This project's parser finds the same model in its own spelling, with no error or warning.
-- This project's layout breaks none of the rules, with one exception. In 87 of the 130 drawings with three or more
-  pools, a message runs through a pool between its ends. This project has never promised that rule, and the spec does.
+- This project's layout breaks none of the rules. Until 2027-01-01, a message ran through a pool between its ends in 87
+  of the 130 drawings with three or more pools. Now it goes around.
+- The BPMN branch of [akdkara/mermaid-bpmn](https://github.com/akdkara/mermaid-bpmn/tree/feature/7699_bpmn-diagram), at
+  68735c7, reads every text without a diagnostic and finds the same model. Its drawings break none of the rules in the
+  spec. In 200 of them, two lines that have nothing to do with each other share a stretch (`shared-line`, not in the spec).
 
-Over seeds 0 to 2,999, 7 drawings of this project also have two edges on one line. The first is seed 924.
+Over seeds 0 to 2,999, 8 drawings of this project also have two edges on one line. The first is seed 924.
 
 ## Limits
 

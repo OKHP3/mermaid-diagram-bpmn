@@ -38,6 +38,8 @@ export interface RouteRequest {
   toKey: string;
   /** Connectors of one pair, such as a question and its answer, run side by side. */
   pair?: string;
+  /** Rows of pools it has to go around. It passes them on the line beside all pools, and gets there between two of them. */
+  barred?: (y: number) => boolean;
 }
 
 export interface Route {
@@ -147,6 +149,8 @@ export class Router {
     private readonly stepY: (y: number) => number,
     /** Steps the search may take, over all connectors. After that they get plain paths. */
     private readonly budget = Infinity,
+    /** The line to the right of all pools, for connectors that go around one. */
+    private readonly outer = -1,
   ) {
     const states = width * height * 4;
     this.cost = new Float64Array(states);
@@ -212,7 +216,25 @@ export class Router {
     const exit = pick(from.sides, down ? 'N' : 'S');
     let entry: Side;
     let ways: GridPoint[][];
-    if ('line' in to) {
+    if (request.barred) {
+      // Out of the pool in the channel beside the shape, along the gap, past the pools, and in again the same way.
+      const around = (end: GridPoint, side: Side, way: 1 | -1) => {
+        const next = beside(end, side);
+        const x = upright(side) ? end.x + 1 : next.x;
+        let y = end.y;
+        while (!this.openY(y)) y += way;
+        return [next, { x, y: next.y }, { x, y }, { x: this.outer, y }];
+      };
+      const way = [start, ...around(start, exit, down ? 1 : -1)];
+      if ('line' in to) {
+        entry = to.side;
+        ways = [[...way, { x: this.outer, y: to.line }, { x: to.near, y: to.line }]];
+      } else {
+        const end = { x: to.x, y: to.y };
+        entry = pick(to.sides, down ? 'S' : 'N');
+        ways = [[...way, ...around(end, entry, down ? -1 : 1).reverse(), end]];
+      }
+    } else if ('line' in to) {
       entry = to.side;
       const out = beside(from, exit);
       const past = upright(exit) ? [{ x: from.x + 1, y: out.y }, { x: from.x + 1, y: to.line }] : [{ x: out.x, y: to.line }];
@@ -249,7 +271,7 @@ export class Router {
 
   private search(request: RouteRequest): Route | undefined {
     const { width, height, cost, stamp, came } = this;
-    const { from, to, minY, maxY } = request;
+    const { from, to, minY, maxY, barred } = request;
     const round = ++this.round;
     const heap = new Heap();
     const line = 'line' in to ? to : undefined;
@@ -294,7 +316,7 @@ export class Router {
           const total = here + price + (into === d ? 0 : BEND);
           if (total < best) { best = total; final = state; entry = into; }
         }
-      } else if (y === line!.line) {
+      } else if (y === line!.line && x !== this.outer) {
         const into = line!.side === 'S' ? 3 : 2;
         if (into !== OPPOSITE[d]) {
           const total = here + (into === d ? 0 : BEND) + Math.abs(x - line!.near) * 0.2;
@@ -307,6 +329,7 @@ export class Router {
         const ny = y + DY[next];
         if (nx < 0 || nx >= width || ny < minY || ny > maxY || this.blocked.has(ny * width + nx)) continue;
         const horizontal = next < 2;
+        if (nx === this.outer ? !barred || (horizontal && !this.openY(y)) : barred?.(ny) || (x === this.outer && !this.openY(y))) continue;
         const unit = Math.min(y, ny) * width + Math.min(x, nx);
         const center = horizontal ? this.centerY(y) : this.centerX(x);
         let value = here + (horizontal ? 1 : this.stepY(Math.min(y, ny)))

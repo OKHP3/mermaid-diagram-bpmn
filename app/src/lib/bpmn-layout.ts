@@ -228,6 +228,8 @@ const isBox = (end: Box | BpmnPool | Border): end is Box => 'shape' in end;
 const isRound = (box: Box) => box.shape === 'event' || box.shape === 'gateway';
 const isArtifact = (node: BpmnNode) => node.kind === 'note' || node.kind === 'data' || node.kind === 'store';
 const TRACK = 10;
+/** What it costs a message that goes around a pool to start or end on the side that faces away. */
+const DETOUR = 8;
 /** Distance between connectors that end side by side on one shape. */
 const PORT = 14;
 /** The most room that a setting can put between columns or rows. */
@@ -941,14 +943,27 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
 
   const gridWidth = 2 * columnCount + 1;
   const columnLine = (col: number) => 2 * col + 1;
-  const blocked = new Set(cells.map(box => rowLine[box.row] * gridWidth + columnLine(box.col)));
+  /** One more line than the columns need, beside all pools. */
+  const lineCount = gridWidth + (result.hasPools ? 1 : 0);
+  const blocked = new Set(cells.map(box => rowLine[box.row] * lineCount + columnLine(box.col)));
+  // A message between two pools goes around every pool that stands between them, on a line to the right of them all.
+  const between = (one: BpmnPool | undefined, two: BpmnPool | undefined): Set<number> => {
+    const [a, b] = [one, two].map(pool => bands.findIndex(entry => entry.pool === pool)).sort((p, q) => p - q);
+    return new Set(bands.flatMap((entry, at) => (at > a && at < b && entry.pool && entry.pool !== one && entry.pool !== two ? [at] : [])));
+  };
+  const barredBy = (one: BpmnPool | undefined, two: BpmnPool | undefined): RouteRequest['barred'] => {
+    if (!result.hasPools || !between(one, two).size) return undefined;
+    return y => rowLines[y].type !== 'gap' && bands[rowLines[y].band].pool !== one && bands[rowLines[y].band].pool !== two;
+  };
+  const outer = gridWidth;
   const freshRouter = () => new Router(
-    gridWidth, rowLines.length, blocked,
-    x => x % 2 === 1,
+    lineCount, rowLines.length, blocked,
+    x => x % 2 === 1 && x !== outer,
     y => rowLines[y].type === 'row',
     y => rowLines[y].type === 'gap',
     y => (rowLines[y].type === 'row' || rowLines[y + 1]?.type === 'row' ? 0.8 : 0.35),
     style.work.left,
+    result.hasPools ? outer : -1,
   );
 
   const outCount = groupBy(links.filter(link => link.family === 'sequence' && link.from !== link.to), link => link.rider ?? link.from);
@@ -996,7 +1011,15 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
         to: loop ? { x: columnLine(to.col), y: rowLine[to.row], sides: link.into ? { S: 0 } : link.rider ? { W: 0, N: 2 } : { [turn[1]]: 0 } } : terminal(to, link, 'in'),
         minY: limits.from, maxY: limits.to,
         fromKey: `${(link.rider ?? from).node.id}>`, toKey: `>${(link.into ?? to).node.id}`, pair: link.pair,
+        barred: link.family === 'message' ? barredBy(bands[from.band].pool, bands[to.band].pool) : undefined,
       };
+      if (request.barred) {
+        // The way around is long enough without going over the far side of its own pools too.
+        for (const [end, other] of [[request.from, request.to], [request.to, request.from]] as [Terminal, Terminal][]) {
+          const away = other.y > end.y ? 'N' : 'S';
+          if (end.sides[away] !== undefined) end.sides[away] += DETOUR;
+        }
+      }
       // A second connector between the same two shapes takes other sides, or it would hide the first.
       const pair = request.fromKey + request.toKey;
       const twins = pairs.get(pair) ?? [];
@@ -1022,10 +1045,14 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
       const below = 'border' in pool ? pool.border === 'S' : span!.from > rowLine[cell.row];
       const line = span ? (below ? span.from - 1 : span.to + 1) : below ? rowLines.length - 1 : 0;
       const family = flow.kind === 'association' ? 'association' : 'message';
+      const barred = 'border' in pool ? undefined : barredBy(bands[cell.band].pool, pool);
+      const start = terminal(cell, { index, family, back: false, rider: box.host ? box : undefined, pair }, 'out');
+      const away = below ? 'N' : 'S';
+      if (barred && start.sides[away] !== undefined) start.sides[away] += DETOUR;
       const route = router.route({
-        from: terminal(cell, { index, family, back: false, rider: box.host ? box : undefined, pair }, 'out'),
+        from: start,
         to: { line, side: below ? 'S' : 'N', near: columnLine(cell.col) },
-        minY: 0, maxY: rowLines.length - 1, fromKey: `${box.node.id}>`, toKey: `>${'id' in pool ? pool.id : pool.border}:${index}`, pair,
+        minY: 0, maxY: rowLines.length - 1, fromKey: `${box.node.id}>`, toKey: `>${'id' in pool ? pool.id : pool.border}:${index}`, pair, barred,
       });
       if (!route) continue;
       use(cell, route.exit, isBox(from) ? 'out' : 'in', family, pair);
@@ -1289,7 +1316,7 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     legs.filter(leg => leg.vertical === vertical).map(leg => ({ index, ...leg }))), leg => leg.at.line));
   const ownParts = findOwnParts(links, paths, ways);
   /** From one column line to the next: half a channel, and one side of a column. */
-  const gridStep = (line: number) => (line % 2 ? Math.max(14 * k, colRight[(line - 1) / 2]) + channel[(line + 1) / 2] / 2
+  const gridStep = (line: number) => (line === gridWidth - 1 ? channel[columnCount] / 2 : line % 2 ? Math.max(14 * k, colRight[(line - 1) / 2]) + channel[(line + 1) / 2] / 2
     : channel[line / 2] / 2 + Math.max(14 * k, colLeft[line / 2]));
   const distance = (u: Spot, v: Spot) => {
     let sum = v.off - u.off;
@@ -1361,7 +1388,19 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     const both = busy === undefined ? undefined : busy === 'S' ? gaps[0] : gaps[gaps.length - 1];
     for (const i of gaps) named[i] = Math.max(named[i], (i === both ? 2 * label.height + 16 * k : label.height) + 24 * k);
   }
-  const poolPairs = poolLinks.filter(link => !isBox(link.from) && !isBox(link.to) && link.from !== link.to);
+  const allPairs = poolLinks.filter(link => !isBox(link.from) && !isBox(link.to) && link.from !== link.to);
+  const isFar = ({ from, to }: PoolLink) => between(from as BpmnPool, to as BpmnPool).size > 0;
+  const poolPairs = allPairs.filter(link => !isFar(link));
+  // From the inside out: the ones that go around the fewest pools run closest to them.
+  const rank = (pool: PoolLink['from'] | PoolLink['to']) => bands.findIndex(entry => entry.pool === pool);
+  const reach = ({ from, to }: PoolLink) => Math.abs(rank(from) - rank(to));
+  const farPairs = allPairs.filter(isFar).sort((a, b) => reach(a) - reach(b));
+  /** Their ends on one pool, from top to bottom, so that lines between the same two pools never cross. */
+  const farEnds = new Map(parts.map(pool => {
+    const ends = farPairs.filter(link => link.from === pool || link.to === pool);
+    const isUp = (link: PoolLink) => rank(link.from === pool ? link.to : link.from) < rank(pool);
+    return [pool, [...ends.filter(isUp), ...ends.filter(link => !isUp(link)).reverse()]];
+  }));
   for (const link of poolPairs) {
     const label = flowLabels.get(link.index);
     const [upper, lower] = [link.from, link.to].map(pool => poolSpan(pool as BpmnPool)).sort((a, b) => a.from - b.from);
@@ -1376,7 +1415,9 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     const { from, to } = bandLines[line.band];
     if (line.type === 'gap') {
       const ends = i === 0 || i === rowLines.length - 1;
-      const height = Math.max(ends ? 0 : 40 * k, named[i], tracks === undefined ? 0 : tracks * k + Math.max(36 * k, tallest + 14 * k));
+      // Where messages go around a pool through this gap, the names on upright lines need room above or below them.
+      const passed = named[i] && tracks !== undefined && columnTracks.has(outer) ? tracks * k + 2 * named[i] : 0;
+      const height = Math.max(ends ? 0 : 40 * k, named[i], passed, tracks === undefined ? 0 : tracks * k + Math.max(36 * k, tallest + 14 * k));
       lineY[i] = y + height / 2;
       y += height;
     } else if (line.type === 'channel') {
@@ -1390,7 +1431,9 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
         // Tall enough that no word of a rotated name has to break, up to a limit.
         const { pool, lane } = bands[line.band];
         const name = Math.max(pool && !pool.implicit ? longestWord(pool.label, size, measure, true) : 0, lane ? longestWord(lane.label, small, measure) : 0);
-        const least = parts.length ? Math.max(76 * k, Math.min(220 * k, name + 14 * k)) : 0;
+        // And for the messages that end at its side.
+        const beside = ((farEnds.get(pool!)?.length ?? 0) + 1) * PORT * k / bands.filter(entry => entry.pool === pool).length;
+        const least = parts.length ? Math.max(76 * k, Math.min(220 * k, name + 14 * k), beside) : 0;
         const short = least - (y - bandBox[line.band].y);
         if (short > 0) {
           // Center a thin band's content.
@@ -1439,7 +1482,7 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
 
   let x = poolHeader + laneHeader;
   let far = 0;
-  const lineX = new Array<number>(gridWidth).fill(0);
+  const lineX = new Array<number>(lineCount).fill(0);
   for (let c = 0; c <= columnCount; c++) {
     lineX[2 * c] = x + channel[c] / 2;
     x += channel[c];
@@ -1464,7 +1507,38 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
   const pairRoom = poolPairs.map(link => Math.max(44 * k, (flowLabels.get(link.index)?.width ?? 0) + 24 * k));
   const beside = pairRoom.reduce((sum, room) => sum + room, 0);
   // Beside elements, they get a margin of their own.
-  const width = Math.max(cells.length ? x + beside : x, ...poolRows.map(row => (row.empty ? measure(row.pool.label, size, true) + 48 * k + 2 * beside : 0)));
+  let width = Math.max(cells.length ? x + beside : x, ...poolRows.map(row => (row.empty ? measure(row.pool.label, size, true) + 48 * k + 2 * beside : 0)));
+
+  // Messages that come around other pools end next to each other, also where they go to two pools at one gap.
+  // They stay clear of whatever else goes up or down there, and the pools are wide enough for all of them.
+  const comers = groupBy(poolLinks.flatMap(({ index }) => {
+    const segments = paths.get(index)?.segments ?? [];
+    const last = segments[segments.length - 1];
+    return last && !last.vertical && segments.some(segment => segment.vertical && segment.line === outer) ? [{ index, line: last.line }] : [];
+  }), ({ line }) => line);
+  const arrivals = new Map<number, number>();
+  for (const [line, all] of comers) {
+    const others = [...paths.values()].flatMap(({ segments }) => segments)
+      .filter(segment => segment.vertical && segment.line !== outer && segment.a <= line && segment.b >= line)
+      .map(segment => lineX[segment.line] + segment.offset);
+    // Counted from the right end of the room for them, which moves when the pools get wider.
+    for (let least = -Infinity; least < 14 * k;) {
+      let px = width - beside - 14 * k;
+      for (const { index } of all) {
+        while (others.some(other => Math.abs(other - px) < 8 * k)) px -= PORT * k;
+        arrivals.set(index, width - px);
+        least = px;
+        px -= PORT * k;
+      }
+      if (least < 14 * k) width += 14 * k - least;
+    }
+  }
+
+  // Beside the pools: the messages that go around one, then those between two whole pools.
+  const outerTracks = columnTracks.get(outer);
+  const besidePools = width + (outerTracks === undefined ? 0 : (outerTracks + 28) * k);
+  if (outerTracks !== undefined) lineX[outer] = (width + besidePools) / 2;
+  const farRoom = farPairs.map(link => Math.max(28 * k, (flowLabels.get(link.index)?.width ?? 0) + 24 * k));
 
   // ── Frames ──
   for (const { pool, own, y: top, height: tall, empty, title } of poolRows) {
@@ -1551,7 +1625,8 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     else {
       const pool = ('shape' in link.from ? link.to : link.from) as BpmnPool | Border;
       const last = segments[segments.length - 1];
-      const px = last.vertical ? at(last) : lineX[route.points[route.points.length - 1].x];
+      const arrival = arrivals.get(link.index);
+      const px = last.vertical ? at(last) : arrival === undefined ? lineX[route.points[route.points.length - 1].x] : width - arrival;
       if (!last.vertical) points.push({ x: px, y: at(last) });
       points.push({ x: px, y: poolBorder(pool, route.entry === 'S' ? 'top' : 'bottom') });
     }
@@ -1588,6 +1663,22 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     });
   });
 
+  // With another pool between them, they leave and enter at the right side.
+  let farX = besidePools;
+  farPairs.forEach((link, i) => {
+    const px = farX + farRoom[i] / 2;
+    farX += farRoom[i];
+    const at = (pool: BpmnPool) => {
+      const [top, ends] = [poolBorder(pool, 'top'), farEnds.get(pool)!];
+      return top + ((poolBorder(pool, 'bottom') - top) * (ends.indexOf(link) + 1)) / (ends.length + 1);
+    };
+    const [start, end] = [at(link.from as BpmnPool), at(link.to as BpmnPool)];
+    result.edges.push({
+      id: link.flow.id, from: link.flow.source, to: link.flow.target, depth,
+      points: [{ x: width, y: start }, { x: px, y: start }, { x: px, y: end }, { x: width, y: end }],
+    });
+  });
+
   for (const { group, members } of groups) {
     const pad = 12 * k;
     const lefts = members.map(box => centers.get(box)!.x - box.left);
@@ -1605,7 +1696,7 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     });
   }
 
-  result.width = width;
+  result.width = farX;
   result.height = height;
   placeFlowLabels(result, depth, flowLabels, [...links, ...poolLinks], style);
   // Keep the order of declaration, whatever order things were placed in.

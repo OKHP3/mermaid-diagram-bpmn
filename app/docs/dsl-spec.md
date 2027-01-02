@@ -226,7 +226,7 @@ b1 ..> t3
 - Any flow can have a label. In a chain, the label belongs to the last flow. A label ends the line.
 - A label can also stand on the arrow, as in Mermaid flowcharts: `g1 -->|yes| t1` or `g1 -- yes --> t1`. A space before the first `|` is allowed.
 - Message flows connect participants, so they stand at the top level, outside every block with braces.
-  Either end can be a whole pool.
+  Either end can be a whole pool. A message goes around a pool that stands between its two ends, on the right.
 - Flows to and from a boundary event use its lower edge.
 - A message or an association reaches an element inside an expanded sub-process through its border. A
   sequence flow may not cross that border, so it is drawn to the border and reported.

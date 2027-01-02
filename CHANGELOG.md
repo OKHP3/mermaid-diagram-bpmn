@@ -9,6 +9,11 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
+### Changed in the drawing
+
+- **A message goes around the pools between its two ends.** It ran straight through them, which looked as if they took part. It now
+  passes them on the right, in the picture, in the text drawing and in a saved BPMN file. Diagrams without such a message don't change.
+
 ### Added on the site
 
 - **The Workbench says where to report a diagram that draws or reads wrong**, and where to ask how to draw a process. Both links
@@ -22,6 +27,9 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ### Process skills
 
+- **A new command compares an agent skill with the process diagram.** `compare-skill.mjs`, in `okhp3-process-validation-scoring`
+  0.8.0, lists steps, decisions and answers that only one side has, swapped answers, and other roles, names or next steps. It needs no
+  process record, and a note names each part of the flow that it could not compare. Rules, checks and exceptions are left out.
 - **The plugin release package loads in Codex CLI.** Its portable `plugin.json` now uses the 1.0.0 Agent Plugins schema and
   leaves out the display name, which that version doesn't have. Codex 0.180.0 rejected the 1.1.0 file.
 - **One command installs 18 process skills** in Claude Code or GitHub Copilot CLI, because this repository is now a plugin
