@@ -15,8 +15,10 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const home = fileURLToPath(new URL('../benchmarks/process-following/', import.meta.url));
-const material = join(home, 'material');
-const read = (name) => readFileSync(join(material, name), 'utf8');
+/** Trials use processes from other seeds, in a folder of their own. */
+const material = process.env.BENCHMARK_MATERIAL ?? join(home, 'material');
+export const readMaterial = (name) => readFileSync(join(material, name), 'utf8');
+const read = readMaterial;
 
 /** What an agent is given. The same process each time, written by a script, never by hand. */
 export const FORMATS = {
@@ -39,7 +41,7 @@ export const PACKETS = [...packets('packet', ROUND_1), ...packets('single', ROUN
 // ── Making a process ──────────────────────────────────────────────────────────
 
 /** Mulberry32: the same seed gives the same process on every computer. */
-function random(seed) {
+export function random(seed) {
   let state = seed;
   const next = () => {
     state = (state + 0x6d2b79f5) | 0;
