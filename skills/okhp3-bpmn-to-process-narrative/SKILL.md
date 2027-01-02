@@ -6,7 +6,7 @@ compatibility: "Reading a bpmn-beta.mmd file and reconstructing the PNS sections
 metadata:
   bp_skill_version: 0.3.0
   status: "recommended-extension"
-  version: "0.2.12"
+  version: "0.2.13"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Drafting a Process Narrative Specification from an existing process-map diagram, with every gap marked."
@@ -165,6 +165,8 @@ Version 0.2.9 leaves a comment after `accTitle:` or `accDescr:` out of the name 
 Version 0.2.10 makes the tests easier to read for people and for security scanners. They import the script at the top. The scripts are unchanged. Classified patch per the versioning table.
 
 Version 0.2.11 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. The scripts are unchanged. Classified patch per the versioning table.
+
+Version 0.2.13 warns about a lane inside a group, which is drawn outside it (`LANE_IN_GROUP`).
 
 Version 0.2.12 names the sub-process around a decision, a joining gateway, data and a note with `part_of`, as activities and events already had. A record without sub-processes is unchanged. The reader no longer stops with an internal error at a group inside a block on a task, such as `task a "A" {`. It reports the line. Classified patch per the versioning table.
 

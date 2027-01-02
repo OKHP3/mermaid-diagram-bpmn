@@ -432,6 +432,7 @@ in `themeVariables` to choose their color, or `poolBorder` and `stepBorder` to c
 | `OLD_KEYWORD` | The diagram starts with `bpmn-beta`. It draws the same. The word is proposed for Mermaid's own BPMN diagram. |
 | `UNCLOSED_DIRECTIVE` | `%%{` without `}%%`. The line is skipped, and the lines after it are read as usual. |
 | `EMPTY_GROUP` | A group without elements, for which nothing is drawn |
+| `LANE_IN_GROUP` | A lane inside a group. The lane is drawn outside the group, and the frame goes around what stands in the lane. |
 | `NOTHING_TO_FOLD` | A `view` of an activity without contents |
 | `FOCUS_NOT_FOUND` | A `focus` in front matter that is not the id of a sub-process or call with contents. The whole diagram is drawn. |
 | `REPEATED_LINE` | A second `process-map`, which is ignored, or a second title, description or `click` line for one id, which replaces the first |

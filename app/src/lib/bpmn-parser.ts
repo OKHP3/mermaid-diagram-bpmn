@@ -596,6 +596,11 @@ export function parseSource(source: string): ParsedSource {
         else implicit = true;
       }
     }
+    // A block on a task is read as a group too, and that one is reported already.
+    const around = type === 'lane' ? stack.at(-1) : undefined;
+    if (around?.type === 'group' && (parent || ((pool || implicit) && !inside('lane'))) && db.getGroups().some(group => group.id === around.id)) {
+      report('LANE_IN_GROUP', 'A group holds elements, not lanes. This lane is drawn outside the group, and the frame goes around what stands in the lane. To group elements of one lane, put the group inside the lane.', keyword, 'warning');
+    }
     const name = id?.text ?? generatedId(type);
     const text = label?.text ?? id?.text ?? '';
     if (type === 'group') {

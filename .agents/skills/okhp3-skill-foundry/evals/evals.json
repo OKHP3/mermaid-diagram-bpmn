@@ -1,10 +1,10 @@
 {
   "skill_name": "okhp3-skill-foundry",
-  "skill_version": "3.1.0",
+  "skill_version": "3.2.0",
   "status": "design-ready",
   "release_status": "analytical-structural-integrity",
   "performance_evidence_status": "not-run",
-  "note": "Self-evaluation design for the recursive Foundry renewal. Version 3.1.0 adds structural-integrity controls only; these cases still require fresh, version-matched runs before any performance, uplift, or production-readiness claim.",
+  "note": "Version 3.1.2 adds a direct-package discovery preflight and preserves dated synchronization evidence. Version 3.1.3 fixes how the validator measures block-style descriptions. Version 3.2.0 adds the release test method and script, tried once on the Dispatch Desk family. That trial tested Dispatch Desk, not this skill. The development cases still require fresh, version-matched runs before any performance, uplift, or production-readiness claim.",
   "release_holdout": {
     "status": "external-required",
     "holdout_seen": true,

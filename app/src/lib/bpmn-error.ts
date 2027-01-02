@@ -42,6 +42,7 @@ export type ParseErrorCode =
   | 'UNCLOSED_DIRECTIVE'        // warning: `%%{` with no `}%%`, read as a comment
   | 'REPEATED_LINE'             // warning: a second header, title or description
   | 'EMPTY_GROUP'               // warning: a group with nothing to draw a frame around
+  | 'LANE_IN_GROUP'             // warning: a lane written in a group, and drawn outside it
   | 'TRIGGER_READ_AS_ID'        // warning: `start message "..."` names the event "message"
   | 'KEYWORD_AS_ID';            // warning: `start start "..."` names the event "start"
 
