@@ -1,0 +1,126 @@
+as_is_version: "0.1"
+process_id: proc-purchase-approval
+baseline_status: reviewed
+captured_date: "2026-05-01"
+capture_method: interview
+process_version: "1.0-baseline"
+captured_by_role: Business Analyst
+
+steps:
+  - id: act-001
+    description: Submit purchase request form with vendor quote attached
+    actor_role_id: role-requester
+    entry_criteria: Requester has identified a purchase need and obtained a vendor quote
+    exit_criteria: Request submitted in ERP Portal with confirmation number
+    capture_quality: high
+    systems:
+      - ERP Portal
+    notes: ""
+
+  - id: act-002
+    description: Review purchase request for completeness and policy compliance
+    actor_role_id: role-finance-manager
+    entry_criteria: New request notification received in ERP Portal
+    exit_criteria: Request marked as reviewed; compliance status recorded
+    capture_quality: high
+    systems:
+      - ERP Portal
+    notes: ""
+
+  - id: gw-001
+    description: Is the purchase amount within Finance Manager approval limit?
+    actor_role_id: role-finance-manager
+    entry_criteria: Request reviewed
+    exit_criteria: Routing decision recorded
+    capture_quality: high
+    systems:
+      - ERP Portal
+    notes: "Threshold: $10,000"
+
+  - id: act-003
+    description: Approve or reject the purchase request
+    actor_role_id: role-finance-manager
+    entry_criteria: Request reviewed and within approval limit
+    exit_criteria: Decision recorded; PO generated if approved
+    capture_quality: high
+    systems:
+      - ERP Portal
+    notes: ""
+
+  - id: act-006
+    description: Approve or reject a purchase request over $10,000
+    actor_role_id: role-director
+    entry_criteria: Purchase exceeds $10,000 threshold; Finance Manager moved the request to the Director queue
+    exit_criteria: Decision recorded in ERP Portal; PO generated if approved
+    capture_quality: medium
+    systems:
+      - ERP Portal
+    notes: "No agreed time limit for the decision; it varies in practice"
+
+  - id: act-004
+    description: Issue approved purchase order to vendor
+    actor_role_id: role-procurement
+    entry_criteria: PO in Approved status
+    exit_criteria: PO emailed to vendor; confirmation received
+    capture_quality: high
+    systems:
+      - ERP Portal
+      - Email
+    notes: ""
+
+  - id: act-005
+    description: Notify requester of approval or rejection outcome
+    actor_role_id: role-finance-manager
+    entry_criteria: Approval or rejection decision recorded
+    exit_criteria: Requester notification sent
+    capture_quality: medium
+    systems:
+      - Email
+    notes: "Notification is manual email; no automated trigger"
+
+# Copied from the PIR.
+exceptions:
+  - id: exc-001
+    description: Vendor quote is missing or expired
+    trigger: Purchase request submitted without a current vendor quote
+    handling: Return request to requester with instruction to obtain current quote
+
+  - id: exc-002
+    description: Purchase exceeds Finance Manager approval limit
+    trigger: Purchase amount exceeds $10,000
+    handling: Escalate to Director for approval
+
+  - id: exc-003
+    description: The person who would approve the request also submitted it
+    trigger: The Finance Manager submitted a request of $10,000 or less, or the Director submitted one over $10,000
+    handling: Do not follow the usual route. The Director decides on the Finance Manager's own request, and the Board of Directors on the Director's own. If approved, continue with issuing the order; if rejected, with notifying the requester
+
+controls:
+  - id: ctrl-001
+    type: approval
+    description: Every purchase needs a recorded approval, by the Finance Manager up to $10,000 and by the Director above that, except when that person is the requester (exc-003)
+    enforced_by: ERP Portal workflow
+  - id: ctrl-002
+    type: segregation
+    description: Requester cannot approve their own purchase request
+    enforced_by: ERP Portal role configuration
+
+identified_gaps:
+  - gap_id: gap-001
+    gap_type: execution
+    affected_steps: [act-006]
+    description: Escalation SLA to Director is not defined; it varies by individual
+    severity: major
+    capture_quality_flag: medium
+
+  - gap_id: gap-002
+    gap_type: execution
+    affected_steps: [act-005]
+    description: Requester notification is a manual email with no SLA or template
+    severity: minor
+    capture_quality_flag: medium
+
+open_questions:
+  - id: oq-001
+    question: What is the defined SLA for Director approval of purchases over $10,000?
+    owner_role_id: role-director

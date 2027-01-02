@@ -1,0 +1,70 @@
+pns_version: "0.3.0"
+process_id: proc-purchase-review
+process_name: Purchase request review
+version: "1.0"
+process_owner: Reviewer
+department: Purchasing
+status: modeled
+last_modified_date: "2026-12-10"
+process_box:
+  trigger: A requester submits a purchase request
+  inputs: [Purchase request]
+  outputs: [Decision notice]
+  criteria: The requester receives a decision
+  resources: Request log and vendor quote
+  responsibilities: The reviewer checks the budget and notifies the requester
+  risks: A missing quote delays the decision
+babok_core_concepts:
+  change: Record purchase decisions consistently
+  need: Requesters need a timely response
+  solution: Route every request for review
+  stakeholders: Requesters and purchasing staff
+activity_sequence:
+  activities:
+    - {id: act-001, description: Submit the purchase request, actor_role_id: author}
+    - id: act-003
+      description: Review the purchase request
+      inputs: [Purchase request]
+      actor_role_id: reviewer
+    - {id: act-009, description: Notify the requester, actor_role_id: reviewer}
+roles_and_raci:
+  roles:
+    - {role_id: author, role_name: Requester}
+    - {role_id: reviewer, role_name: Manager}
+  raci_matrix:
+    - {activity_id: act-001, responsible: [author], accountable: author}
+    - {activity_id: act-003, responsible: [reviewer], accountable: reviewer}
+    - {activity_id: act-009, responsible: [reviewer], accountable: reviewer}
+business_rules: []
+decision_points:
+  - id: dec-003
+    activity_id: act-003
+    description: Approve the request?
+    criteria: The amount is within budget
+    outcomes:
+      - {label: Approve, next_activity: act-009}
+      - {label: Return, next_activity: act-001}
+exception_paths:
+  - id: exc-003
+    description: Missing quote
+    trigger: Quote missing
+    handling: Return the request
+    owner_role_id: reviewer
+controls_and_compliance:
+  - id: ctrl-003
+    type: approval
+    description: Second sign-off
+    activities_covered: [act-003]
+    standard_ref: Local review policy
+    waiver: none
+kpis:
+  - id: kpi-003
+    name: Review time
+    formula: Time from receipt to decision
+    target: 2 business days
+    data_source: Request log
+    frequency: monthly
+systems_and_integrations: []
+open_questions: []
+revision_history: []
+validation: {}

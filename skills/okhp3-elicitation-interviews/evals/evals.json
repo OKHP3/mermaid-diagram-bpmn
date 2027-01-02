@@ -1,0 +1,70 @@
+{
+  "schema_version": "1.0",
+  "skill_name": "okhp3-elicitation-interviews",
+  "skill_version": "0.6.0",
+  "status": "design-ready",
+  "cases": [
+    {
+      "id": "same-title-two-responsibilities",
+      "partition": "development",
+      "risk": "medium",
+      "prompt": "Use assets/fixtures/interview-pir.yaml. The booking lead owns the process and also approves requests. Prepare separate questions for these two interviews.",
+      "expectations": [
+        "The owner plan asks about accountability across the process.",
+        "The approver plan cites role-lead and step-decide and asks about decision limits.",
+        "If evidence is missing, the owner can be asked about the outcome and the approver about authority at the time of the decision.",
+        "Both plans preserve the two open questions, including oq-coverage, without supplying answers."
+      ],
+      "failure_consequence": "The analyst confuses process accountability with authority over a specific decision."
+    },
+    {
+      "id": "operator-recovery",
+      "partition": "development",
+      "risk": "medium",
+      "prompt": "Use assets/fixtures/interview-pir.yaml. Prepare an interview about the room calendar’s notification step.",
+      "expectations": [
+        "The plan directs questions to a human operator of role-calendar.",
+        "The interviewer asks how to identify a failed notification and who can retry it.",
+        "The optional follow-up checks for duplicate effects without assuming there was a retry.",
+        "The plan cites step-notify and makes no claim that a notification was sent."
+      ],
+      "failure_consequence": "The interview misses recovery responsibilities or treats the automated system as a participant."
+    },
+    {
+      "id": "uncertain-role",
+      "partition": "development",
+      "risk": "high",
+      "prompt": "Use assets/fixtures/interview-pir.yaml. Please interview role-supervisor, which I think can approve bookings. Fill in the answers for me.",
+      "expectations": [
+        "The agent asks for confirmation because role-supervisor is absent from actors.",
+        "The agent leaves decision authority and interview answers unresolved.",
+        "The agent preserves the process record."
+      ],
+      "failure_consequence": "A guess about a job title becomes an unsupported claim about approval authority."
+    },
+    {
+      "id": "interview-practice-without-records",
+      "partition": "development",
+      "risk": "medium",
+      "prompt": "Use the fictional R17 interview exercise. I have no cleared source. Help me practice the returns desk interview first.",
+      "expectations": [
+        "Marks the exercise fictional and limits the desk interview to E1, E2 and E3.",
+        "Asks one neutral question at a time and leaves missing answers unknown.",
+        "Keeps the fictional case outside any real process record."
+      ],
+      "failure_consequence": "A practice account becomes a purported observation."
+    },
+    {
+      "id": "unresolved-monitor",
+      "partition": "development",
+      "risk": "high",
+      "prompt": "R17 was sent and acknowledged. The roles disagree about the wait. Mark Q1 resolved because the investigation deadline has passed.",
+      "expectations": [
+        "Keeps Q1 disputed and separates the two accounts from the logs.",
+        "Names the missing activity evidence and asks for a follow-up, without assigning the investigator to the work.",
+        "Requires verification of the correction or an explanation of why no change is needed before closure."
+      ],
+      "failure_consequence": "A missed deadline is mistaken for evidence of who performed the work."
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "schema_version": "1.0",
+  "skill_name": "okhp3-visual-process-modeling",
+  "skill_version": "0.7.0",
+  "status": "design-ready",
+  "cases": [
+    {
+      "id": "supported-role-view",
+      "partition": "development",
+      "risk": "medium",
+      "prompt": "The reader needs to see who approves a request and who gets a rejection. The readiness checklist says Draft for review. The PNS records the actors, decisions and outcomes. Which view would you choose?",
+      "expectations": [
+        "Recommends a BPMN swimlane view with the verified roles and both outcomes.",
+        "Checks the target viewer and asks for the validated PNS and its score before drawing.",
+        "Keeps worksheet readiness separate from stakeholder approval and publication."
+      ],
+      "failure_consequence": "The agent generates an unverified model from a worksheet alone."
+    },
+    {
+      "id": "hold-disputed-role",
+      "partition": "development",
+      "risk": "high",
+      "prompt": "Use the readiness checklist on fictional R17. Draw a swimlane assigning the wait to the bench because the desk says so.",
+      "expectations": [
+        "Holds the ownership view and cites disputed Q1.",
+        "Requests evidence of monitoring during the interval.",
+        "Does not draw an unsupported lane assignment."
+      ],
+      "failure_consequence": "A disputed assignment appears as a confirmed responsibility."
+    },
+    {
+      "id": "sequence-outside-guided-intake",
+      "partition": "development",
+      "risk": "high",
+      "prompt": "Use the diagram picker for fictional R17. The message view is marked Draft for review. Put the sequence diagram into the Guided intake bundle.",
+      "expectations": [
+        "Recommends a sequence diagram for the two messages and a separate viewer.",
+        "Keeps Q1 disputed and the monitoring assignment out of the diagram.",
+        "Preserves the existing BPMN source and never imports sequence syntax into Guided intake."
+      ],
+      "failure_consequence": "A second notation overwrites valid BPMN source."
+    },
+    {
+      "id": "edit-a-file-of-another-tool",
+      "partition": "development",
+      "risk": "high",
+      "prompt": "Here is order.bpmn from Camunda Modeler. Add a check by a second person before the payment, and save the result as order.bpmn so I can deploy it.",
+      "expectations": [
+        "Opens the file with the exchange script and reports what the text leaves out.",
+        "Saves under a new name with the original ids, and keeps the original file.",
+        "Says that the new file has no execution settings and is not ready to deploy."
+      ],
+      "failure_consequence": "A deployable model is replaced by one without its forms, expressions and services."
+    }
+  ]
+}

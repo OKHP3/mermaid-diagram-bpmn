@@ -1,0 +1,25 @@
+{
+  "name": "bp-skill",
+  "displayName": "BP-SKILL",
+  "version": "0.3.0",
+  "description": "Capture a business process from interviews or notes, then produce the process record, a BPMN-style diagram, SOP, RACI, SIPOC and controls.",
+  "author": {
+    "name": "OverKill Hill",
+    "url": "https://overkillhill.com"
+  },
+  "homepage": "https://overkillhill.com/projects/bpmn-for-mermaid/",
+  "repository": "https://github.com/OKHP3/mermaid-diagram-bpmn",
+  "license": "MIT",
+  "keywords": [
+    "business-process",
+    "bpmn",
+    "process-documentation",
+    "sop",
+    "raci",
+    "sipoc",
+    "mermaid",
+    "business-analysis"
+  ],
+  "documentationUrl": "https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/agent-skills-install.md",
+  "supportUrl": "https://github.com/OKHP3/mermaid-diagram-bpmn/issues"
+}

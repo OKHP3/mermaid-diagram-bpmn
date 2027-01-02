@@ -1,0 +1,46 @@
+pir_version: "0.1"
+process_id: proc-tool-checkout
+process_name: Tool checkout
+process_owner: Tool desk lead
+department: Lending desk
+elicitation_method: document-analysis
+elicitation_date: "2026-12-01"
+elicited_by: Process analyst
+status: draft
+trigger:
+  description: A borrower presents a tool request slip
+  event_type: manual
+actors:
+  - role_id: role-borrower
+    role_name: Borrower
+    type: initiator
+  - role_id: role-attendant
+    role_name: Desk attendant
+    type: performer
+inputs:
+  - id: input-slip
+    name: Tool request slip
+    source: Borrower
+outputs:
+  - id: output-tool
+    name: Issued tool
+    consumer: Borrower
+steps:
+  - id: step-001
+    description: Present the request slip
+    actor_role_id: role-borrower
+  - id: step-002
+    description: Check tool availability
+    actor_role_id: role-attendant
+  - id: step-003
+    description: Issue the requested tool when available
+    actor_role_id: role-attendant
+exceptions: []
+business_rules: []
+systems: []
+controls: []
+open_questions:
+  - "Sketch A, below step-002. Where does the lower line lead?"
+validation:
+  completeness_score: null
+  ready_for_narrative: null
