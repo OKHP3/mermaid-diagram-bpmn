@@ -9,6 +9,7 @@
  *   - exits 1 when a Mermaid version citation is wrong (version-checklist.md)
  *   - exits 1 when a Mermaid version citation is wrong (capability-ledger.md)
  *   - exits 1 when a plugin version citation is wrong (version-checklist.md)
+ *   - exits 1 when a page or the README states a wrong number of skills
  *   - exits 1 when a required file is missing from the scan set
  *
  * The tests inject stale content via environment-variable overrides rather
@@ -482,6 +483,25 @@ test('validate-content exits 1 when Home.tsx contains the retired "first standar
     outputCaps.toLowerCase().includes('fail'),
     `output should mention the banned phrase; got:\n${outputCaps}`,
   );
+});
+
+test('validate-content exits 1 when a page or the README states a wrong number of skills', () => {
+  const cases = [
+    ['CONTENT_HOME_OVERRIDE', REAL_HOME, 'app/src/pages/Home.tsx', 'Browse the 14 Skills'],
+    ['CONTENT_README_OVERRIDE', REAL_README, 'README.md', 'a 16-skill suite'],
+    ['CONTENT_AGENT_SKILLS_OVERRIDE', REAL_AGENT_SKILLS, 'app/src/pages/AgentSkills.tsx', '16 portable\n  agent skills'],
+  ];
+  for (const [key, real, file, claim] of cases) {
+    const source = readFileSync(real, 'utf-8');
+    const { exitCode, output } = runValidator({ [key]: writeTmp(`${source}\n${claim}\n`) });
+    assert.equal(exitCode, 1, claim);
+    assert.ok(output.includes(`${file}:${source.split('\n').length + 1} `), output);
+  }
+  // A part of the suite is not a claim about its size.
+  const { exitCode, output } = runValidator({
+    CONTENT_README_OVERRIDE: writeTmp(`${readFileSync(REAL_README, 'utf-8')}\nThe first 4 skills\n`),
+  });
+  assert.equal(exitCode, 0, output);
 });
 
 test('a legacy npm version cannot masquerade as the current source pair', () => {
