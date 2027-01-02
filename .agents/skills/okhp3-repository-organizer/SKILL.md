@@ -5,7 +5,7 @@ description: >
 license: MIT
 metadata:
   author: Jamie Hill (OverKill Hill P³)
-  version: 1.2.1
+  version: 1.2.2
   category: universal
   origin: okhp3/skillz
   homepage: https://overkillhill.com

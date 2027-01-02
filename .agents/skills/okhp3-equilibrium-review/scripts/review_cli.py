@@ -23,7 +23,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     parser.add_argument("--timeout-seconds", type=int, default=600)
     parser.add_argument("--max-workers", type=int, default=3)
     parser.add_argument("--dry-run", action="store_true")
-    parser.add_argument("--version", action="version", version="okhp3-equilibrium-review 1.0.1")
+    parser.add_argument("--version", action="version", version="okhp3-equilibrium-review 1.0.2")
     return parser.parse_args(argv)
 
 
