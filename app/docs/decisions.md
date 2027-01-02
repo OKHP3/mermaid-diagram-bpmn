@@ -566,7 +566,7 @@ against the BPMN 2.0 schema. bpmn-moddle reads every one without a warning. This
 **Tried in editors (2027-01-02):** the 16 examples and 60 random diagrams were opened in bpmn-js 18.33.1, the editor of bpmn.io
 and the base of Camunda Modeler, saved there and read back. That led to three changes. The process of a call has a drawing of its
 own, because bpmn-js draws nothing inside the frame of a call and saves the file without those places. What such a tool
-saved without its place is kept when the file is ours. Names stand beside their connectors, because other tools draw the line
+saved without its place is kept and reported when the file is ours. Names stand beside their connectors, because other tools draw the line
 through them. All 76 now come back as the same process, and so do 13 kinds of edits, apart from the edit. The Apache KIE
 editor 10.1.0 opens the examples and saves 14 of them. It keeps one process per file, and it can't save lanes in a sub-process.
 Its save needed a stand-in for `XSLTProcessor`, which the test browser no longer has. The desktop

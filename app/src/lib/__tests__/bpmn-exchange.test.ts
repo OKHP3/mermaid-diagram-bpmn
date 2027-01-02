@@ -382,6 +382,9 @@ describe('a file for another BPMN tool', () => {
       const { db } = parseSource(importBpmn(file, { ids: 'keep' }).text);
       return [db.getNodes().map(({ id }) => id).sort(), db.getFlows().map(({ source, target }) => `${source} ${target}`).sort()];
     };
+    // It is reported, because the tool may also have deleted the step that it belonged to.
+    expect(importBpmn(gone).report.losses.find(({ code }) => code === 'kept-undrawn')?.items.map(({ id }) => id)).toEqual(['i', 'n']);
+    expect(importBpmn(xml).report.losses.some(({ code }) => code === 'kept-undrawn')).toBe(false);
     const all = [['a', 'i', 'n', 's', 'z'], ['i a', 'n a', 'z s']];
     expect(names(gone)).toEqual(all);
     // Camunda Modeler puts its own name on a file that it saves.
@@ -394,6 +397,16 @@ describe('a file for another BPMN tool', () => {
     const ends = (block: string, view = '') =>
       exportBpmn(`process-map\npool q "Q"\npool p "P" {\n${block} c "C" {\ntask a "A"\ntask b "B"\na --> b\n}\n}\n${view}q ~~> a\n`).report.notes.find(({ code }) => code === 'ends-inside')?.ids.length;
     expect([ends('call'), ends('subprocess', 'c@{ view: collapsed }\n'), ends('subprocess')]).toEqual([1, 1, undefined]);
+    // Each one is named, also where one line stands for two, and where a call leads to its own contents.
+    const both = exportBpmn('process-map\npool q "Q"\npool p "P" {\ncall c "C" {\ntask a "A"\ntask b "B"\ndata d "D"\n}\nc ..> d\n}\nq ~~> a\nq ~~> b\n').report.notes;
+    expect(both.find(({ code }) => code === 'ends-inside')?.ids).toHaveLength(3);
+  });
+
+  it('reports the process of a call that another tool deleted', () => {
+    const { xml } = exportBpmn('process-map\ntask z "Z"\ncall c "C" {\ntask a "A"\n}\n');
+    const codes = (file: string) => importBpmn(file).report.losses.map(({ code }) => code);
+    expect(codes(xml)).not.toContain('call-gone');
+    expect(codes(xml.replace(/<callActivity [\s\S]*?(\/>|<\/callActivity>)/, '').replace(/<bpmndi:BPMNShape id="c_di"[\s\S]*?<\/bpmndi:BPMNShape>/, ''))).toContain('call-gone');
   });
 
   it('puts the name of a connector beside its line, because other tools draw the line through it', () => {

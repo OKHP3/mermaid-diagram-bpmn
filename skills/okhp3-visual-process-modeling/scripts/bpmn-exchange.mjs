@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: 22921e9d42b93b6a80d8d2561506eb372993d10a7df6748fb69b6e54b091a6e3
- * code:    a2e4d2f26d5c758a7b694c5c8f0e9e6ead09fb1351bbb0f231ec2e30952268a9
+ * sources: 458b2906bac355438cd640c7b719220d060dfb01f1ea48ebd1f8390a50377555
+ * code:    8f51b1947e7a5ce28e924908f52f4476dedc9244d831c7319aa9262b370e06ac
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -5501,10 +5501,13 @@ function importBpmn(source, options = {}) {
 	/** Written by 'export.ts'. A tool that changed the file since may have left this name in it, so differences are reported. */
 	const ours = attr(root, "exporter") === "BPMN for Mermaid" || attr(root, "targetNamespace") === "https://overkillhill.com/bpmn-for-mermaid";
 	/**
-	* Whether something without a place in the drawing was left out of it on purpose. 'export.ts' draws everything. Where
-	* that is gone, a tool could not draw it and saved the file without its place, so it is kept.
+	* Whether something without a place in the drawing was left out of it on purpose. 'export.ts' draws every element. Where
+	* that is gone, a tool could not draw it and saved the file without its place, so it is kept and reported.
 	*/
 	const onPurpose = drawing && !ours;
+	const keepUndrawn = (el, name) => {
+		if (drawing && ours && !shapeOf(el)) lose("kept-undrawn", "changed", "notes and data have no place in the drawing. A tool could not draw them, or deleted the step they belonged to. The text shows them", el, name);
+	};
 	const shapeOf = (el) => shapes.get(el.attrs.get("id") ?? "");
 	const hasEdge = (el) => edges.has(el.attrs.get("id") ?? "");
 	/** No drawing can hold a link between elements that never stand in one together, so a missing line there hides nothing. */
@@ -5703,6 +5706,7 @@ function importBpmn(source, options = {}) {
 		if (collection && word !== "data:collection" && word !== "store") lose("collection-mark", "changed", "data inputs and outputs lose the mark for a collection", item);
 		const name = nameOf(item) || (object ? nameOf(object) : "");
 		if (object && nameOf(object) && flat(nameOf(object)) !== flat(name).replace(/ ?\[[^\]]*\]$/, "") && flat(nameOf(object)) !== flat(name)) lose("data-name", "left-out", "data objects have a name that differs from the one drawn", object, nameOf(object));
+		keepUndrawn(item, name);
 		const mark = state && nameOf(state) ? "[".concat(nameOf(state).replace(/^\[|\]$/g, ""), "]") : "";
 		remember({
 			...base,
@@ -5790,6 +5794,7 @@ function importBpmn(source, options = {}) {
 					lose("note-not-drawn", "left-out", "notes that the original does not draw", item, text.trim());
 					continue;
 				}
+				keepUndrawn(item, text.trim());
 				remember({
 					el: item,
 					id: "",
@@ -5931,6 +5936,7 @@ function importBpmn(source, options = {}) {
 		pools.push(pool);
 		poolOf.set(participant.attrs.get("id") ?? "", pool);
 	}
+	const firstDrawn = find((root.children.find((child) => child.name === "BPMNDiagram" && DIAGRAM.test(child.ns))?.children.find((child) => child.name === "BPMNPlane"))?.attrs.get("bpmnElement"));
 	const readTop = (el) => {
 		written.add(el);
 		use(el);
@@ -5941,6 +5947,7 @@ function importBpmn(source, options = {}) {
 			block
 		});
 		if (drawing && !hasShapes(el) && el.children.some((child) => Object.hasOwn(TASKS$1, child.name) || Object.hasOwn(EVENTS, child.name))) lose("hidden-process", "changed", "processes are in the file and not in its drawing. The text shows them", el);
+		else if (ours && drawing && !callers.get(el) && el !== firstDrawn) lose("call-gone", "changed", "processes belonged to a call that is no longer there. The text shows them. Take them out if the call was deleted on purpose", el);
 	};
 	processes.filter((el) => !written.has(el) && callers.get(el) !== 1).forEach((el) => {
 		if (!written.has(el)) readTop(el);
@@ -6874,6 +6881,8 @@ function exportBpmn(source, options = {}) {
 	*/
 	const apart = (id) => calledIds.has(id);
 	const closed = new Map([...calledIds.keys()].map((id) => [id, "collapsed"]));
+	/** The ids that each drawing shows. */
+	const pages = [];
 	function plane(page, element, focus) {
 		const layout = layoutGraph(page);
 		const drawn = new Map(page.getNodes().map((node) => [node.id, node]));
@@ -6944,6 +6953,7 @@ function exportBpmn(source, options = {}) {
 				anchor: "middle"
 			};
 		};
+		pages.push(new Set([...page.getNodes(), ...page.getPools()].map(({ id }) => id).filter((id) => id !== focus)));
 		const items = [];
 		for (const pool of layout.pools) {
 			if (page.getPools().find(({ id }) => id === pool.id)?.implicit || pool.id === focus) continue;
@@ -6984,8 +6994,6 @@ function exportBpmn(source, options = {}) {
 		for (const group of layout.groups.filter(({ id }) => groupScope(id) !== void 0)) items.push(shape(groupRef(group.id), bounds(group.x, group.y, group.width, group.height)));
 		for (const edge of layout.edges) {
 			const id = flowIds.get(edge.id);
-			const whole = db.getFlows().find((flow) => flow.id === edge.id);
-			if (whole.source !== edge.from || whole.target !== edge.to) note("ends-inside", "These connectors lead into a folded sub-process or a call. They are in the file, and drawn to its border, but bpmn.io and Camunda Modeler do not show them.", edge.id);
 			items.push(tag("bpmndi:BPMNEdge", {
 				id: unique("".concat(id, "_di")),
 				bpmnElement: id
@@ -7011,6 +7019,7 @@ function exportBpmn(source, options = {}) {
 		focus: node.id,
 		reader: closed
 	}), node.kind === "call" ? calledIds.get(node.id) : ref(node), node.id)]));
+	for (const { id, source, target } of db.getFlows()) if (!pages.some((page) => page.has(source) && page.has(target))) note("ends-inside", "These connectors lead into a folded sub-process or a call, so no drawing holds both ends. They stay in the file, but bpmn.io and Camunda Modeler do not show them.", id);
 	for (const { id, link } of db.getNodes()) if (link) note("links", "BPMN has no standard place for the link of a step, so these are left out.", id);
 	if (tokens.some((token) => token.kind === "comment" && !/^%%\s*(\{|$)/.test(source.slice(token.start, token.end)))) note("comments", "Comments in the text have no place in a BPMN file and are left out.", "%%");
 	return {

@@ -653,6 +653,9 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
   const apart = (id: string) => calledIds.has(id);
   const closed = new Map([...calledIds.keys()].map(id => [id, 'collapsed' as const]));
 
+  /** The ids that each drawing shows. */
+  const pages: ReadonlySet<string>[] = [];
+
   function plane(page: BpmnDb, element: string, focus?: string): Tag {
     const layout: BpmnLayout = layoutGraph(page);
     const drawn = new Map(page.getNodes().map(node => [node.id, node]));
@@ -703,6 +706,7 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
       taken.push(best.box);
       return { ...label, ...best.place, anchor: 'middle' };
     };
+    pages.push(new Set([...page.getNodes(), ...page.getPools()].map(({ id }) => id).filter(id => id !== focus)));
     const items: Tag[] = [];
     for (const pool of layout.pools) {
       if (page.getPools().find(({ id }) => id === pool.id)?.implicit || pool.id === focus) continue;
@@ -773,13 +777,6 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
       items.push(shape(groupRef(group.id), bounds(group.x, group.y, group.width, group.height)));
     for (const edge of layout.edges) {
       const id = flowIds.get(edge.id)!;
-      const whole = db.getFlows().find(flow => flow.id === edge.id)!;
-      if (whole.source !== edge.from || whole.target !== edge.to)
-        note(
-          'ends-inside',
-          'These connectors lead into a folded sub-process or a call. They are in the file, and drawn to its border, but bpmn.io and Camunda Modeler do not show them.',
-          edge.id,
-        );
       items.push(
         tag('bpmndi:BPMNEdge', { id: unique(`${id}_di`), bpmnElement: id }, [
           ...edge.points.map(({ x, y }) => tag('di:waypoint', { x: round(x), y: round(y) })),
@@ -805,6 +802,13 @@ export function exportBpmn(source: string, options: ExportOptions = {}): ExportR
       ]),
     );
   }
+  for (const { id, source, target } of db.getFlows())
+    if (!pages.some(page => page.has(source) && page.has(target)))
+      note(
+        'ends-inside',
+        'These connectors lead into a folded sub-process or a call, so no drawing holds both ends. They stay in the file, but bpmn.io and Camunda Modeler do not show them.',
+        id,
+      );
   for (const { id, link } of db.getNodes())
     if (link) note('links', 'BPMN has no standard place for the link of a step, so these are left out.', id);
   if (tokens.some(token => token.kind === 'comment' && !/^%%\s*(\{|$)/.test(source.slice(token.start, token.end)))) {

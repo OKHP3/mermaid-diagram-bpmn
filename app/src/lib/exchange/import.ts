@@ -458,10 +458,20 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
   /** Written by `export.ts`. A tool that changed the file since may have left this name in it, so differences are reported. */
   const ours = attr(root, 'exporter') === EXPORTER || attr(root, 'targetNamespace') === NAMESPACE;
   /**
-   * Whether something without a place in the drawing was left out of it on purpose. `export.ts` draws everything. Where
-   * that is gone, a tool could not draw it and saved the file without its place, so it is kept.
+   * Whether something without a place in the drawing was left out of it on purpose. `export.ts` draws every element. Where
+   * that is gone, a tool could not draw it and saved the file without its place, so it is kept and reported.
    */
   const onPurpose = drawing && !ours;
+  const keepUndrawn = (el: XmlElement, name: string) => {
+    if (drawing && ours && !shapeOf(el))
+      lose(
+        'kept-undrawn',
+        'changed',
+        'notes and data have no place in the drawing. A tool could not draw them, or deleted the step they belonged to. The text shows them',
+        el,
+        name,
+      );
+  };
   const shapeOf = (el: XmlElement) => shapes.get(el.attrs.get('id') ?? '');
   const hasEdge = (el: XmlElement) => edges.has(el.attrs.get('id') ?? '');
   /** No drawing can hold a link between elements that never stand in one together, so a missing line there hides nothing. */
@@ -721,6 +731,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     if (object && nameOf(object) && flat(nameOf(object)) !== flat(name).replace(/ ?\[[^\]]*\]$/, '') && flat(nameOf(object)) !== flat(name))
       lose('data-name', 'left-out', 'data objects have a name that differs from the one drawn', object, nameOf(object));
     // BPMN draws the state under the name, in brackets. Some tools have put it in the name as well.
+    keepUndrawn(item, name);
     const mark = state && nameOf(state) ? `[${nameOf(state).replace(/^\[|\]$/g, '')}]` : '';
     remember({
       ...base,
@@ -811,6 +822,7 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
           lose('note-not-drawn', 'left-out', 'notes that the original does not draw', item, text.trim());
           continue;
         }
+        keepUndrawn(item, text.trim());
         remember({
           el: item,
           id: '',
@@ -989,6 +1001,10 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
     pools.push(pool);
     poolOf.set(participant.attrs.get('id') ?? '', pool);
   }
+  const firstPlane = root.children
+    .find(child => child.name === 'BPMNDiagram' && DIAGRAM.test(child.ns))
+    ?.children.find(child => child.name === 'BPMNPlane');
+  const firstDrawn = find(firstPlane?.attrs.get('bpmnElement'));
   const readTop = (el: XmlElement) => {
     written.add(el);
     use(el);
@@ -1001,6 +1017,14 @@ export function importBpmn(source: string, options: ImportOptions = {}): ImportR
       el.children.some(child => Object.hasOwn(TASKS, child.name) || Object.hasOwn(EVENTS, child.name))
     ) {
       lose('hidden-process', 'changed', 'processes are in the file and not in its drawing. The text shows them', el);
+    } else if (ours && drawing && !callers.get(el) && el !== firstDrawn) {
+      // `export.ts` writes a process in no pool either as the first drawing, or for a call.
+      lose(
+        'call-gone',
+        'changed',
+        'processes belonged to a call that is no longer there. The text shows them. Take them out if the call was deleted on purpose',
+        el,
+      );
     }
   };
   processes

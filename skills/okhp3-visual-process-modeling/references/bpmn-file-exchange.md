@@ -26,6 +26,9 @@ On 2027-01-02, with the 16 examples of the project and 60 random diagrams:
 | bpmn-js 18.33.1, the editor of bpmn.io and the base of Camunda Modeler | Opens all. Saved there and opened again, each is the same process. So is a file with a step renamed, added, removed, or moved to another lane or group there, apart from that change |
 | Apache KIE BPMN editor 10.1.0 (examples only) | Opens all 16, saves 14, and keeps one process per file. It drops the other pools, messages, titles and some task types, so don't save a file with several pools there. It can't save lanes in a sub-process |
 
+When a call is deleted in an editor, its process stays in the file (`call-gone`). The inputs and outputs of a deleted sub-process can stay too
+(`kept-undrawn`). Ask the user whether to take them out. bpmn-js 18.33.1 stops with an error when a process input is deleted.
+
 The desktop app of Camunda Modeler, Signavio and Bizagi were not tried. Tell the user so when they ask about one of these.
 
 ## Limits
