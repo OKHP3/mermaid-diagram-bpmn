@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * check-pns-status-transition.mjs
- * Enforces the 9-state PNS lifecycle.
+ * Enforces the PNS lifecycle: nine working states, then `deprecated` for a retired process.
  * Rejects any transition that skips a state or goes backwards.
  *
  * Usage (two-string form):
@@ -11,6 +11,7 @@
  *   node scripts/check-pns-status-transition.mjs <pns.yaml> <proposed_status>
  *
  * Exports:
+ *   PNS_STATES → the states in order
  *   checkPnsStatusTransition(current, proposed) → { valid, errors, warnings, current_status, proposed_status }
  *   checkPnsStatusTransitionFromFile(pnsFilePath, proposedStatus) → Promise<same>
  */
@@ -21,7 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { loadFile } from './src/parse-yaml-minimal.mjs';
 
 /**
- * The canonical 9-state PNS lifecycle in order (BP-SKILL v0.2 spec — normative).
+ * The canonical PNS lifecycle in order, the same states that validate-pns.mjs accepts.
  * State names match the skill that sets each state:
  *   draft-intake      ← okhp3-process-intake-and-scope
  *   scoped            ← okhp3-stakeholder-and-role-mapping
@@ -32,6 +33,7 @@ import { loadFile } from './src/parse-yaml-minimal.mjs';
  *   validated         ← okhp3-process-validation-scoring
  *   packaged          ← okhp3-publication-handoff-packaging
  *   published         ← okhp3-publication-handoff-packaging (after approval gate)
+ *   deprecated        ← an authorized role, when a published process is retired
  *
  * A valid transition moves exactly one step forward.
  * Re-entering the same state (noop) is allowed with a warning.
@@ -39,7 +41,7 @@ import { loadFile } from './src/parse-yaml-minimal.mjs';
  * Skipping states produces an error.
  * Two exceptions follow what `run-validation-suite.mjs --mark-validated` does. See EXCEPTIONS.
  */
-const PNS_STATES = [
+export const PNS_STATES = [
   'draft-intake',
   'scoped',
   'elicited',
@@ -49,6 +51,7 @@ const PNS_STATES = [
   'validated',
   'packaged',
   'published',
+  'deprecated',
 ];
 
 const STATE_SET   = new Set(PNS_STATES);

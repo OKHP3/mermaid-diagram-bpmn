@@ -57,6 +57,10 @@ The npm package is unchanged. A new test sends random diagrams with every elemen
 
 ### Changed in this repository
 
+- **Every rule that keeps a faulty process record from being published now has a test.** Eleven could be removed without a
+  failing test, such as the rules for two accountable roles, a missing diagram and a made-up approval.
+- **The status checker knows `deprecated`**, which the validator and the template already accept. Only a published process can be retired.
+- The strategy and market notes no longer say that the suite conforms to standards or that no other tool does this.
 - **Version 1.0 will be a stable plugin of its own**, with a frozen syntax and a stable npm release. The plan no longer includes a pull
   request for a BPMN diagram in Mermaid's core, which somebody else has proposed (DEC-041).
 - **The site now says where to change a diagram's colors.** The Workbench, the guide and the About page link to Mermaid Theme

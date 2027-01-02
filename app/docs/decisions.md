@@ -368,7 +368,7 @@ a nameless lane of its own, and a long word broke in the middle instead of at it
 loops and repeated work were missing, which led to DEC-030.
 
 **What this is not:** a conformance claim, or a result in the working group's own tests. Those compare BPMN XML,
-which this project neither reads nor writes. Three models need event sub-processes, and one needs vertical
+which this project neither read nor wrote at the time. Since DEC-037 a skill script does both; the plugin does not. Three models need event sub-processes, and one needs vertical
 pools. The fixtures say so, and those gaps stay open.
 
 ---

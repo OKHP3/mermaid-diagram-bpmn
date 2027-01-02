@@ -151,7 +151,7 @@ Engagement approach:
 
 ## BP-SKILL positioning
 
-BP-SKILL is a lifecycle-complete, standards-conformant business process agent skill suite built on the SKILL.md format. It targets practitioners who use AI agents for business analysis work — BAs, process consultants, operations analysts — and want a portable, platform-agnostic instruction set that aligns to standards they already work with (BABOK v3, BPM CBOK v4.0, ISO 9001:2015).
+BP-SKILL is a business process agent skill suite in the SKILL.md format. It covers a process from intake to publication and draws on published standards, without a claim to conform to any of them. It targets practitioners who use AI agents for business analysis work — BAs, process consultants, operations analysts — and want a portable, platform-agnostic instruction set that uses the terms of standards they already work with (BABOK v3, BPM CBOK v4.0, ISO 9001:2015).
 
 **BABOK skill landscape — re-verified 2026-08-07:**
 
