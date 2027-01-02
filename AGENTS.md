@@ -260,6 +260,8 @@ pnpm run eval:run
 pnpm run skill:plugin
 pnpm run skill:plugin:check
 pnpm run skill:plugin:test
+pnpm run check:plugin-install
+pnpm run check:plugin-install:test
 pnpm run check:standards-licensing
 pnpm run check:standards-licensing:test
 pnpm run eval:test
@@ -341,6 +343,9 @@ It is build output, so never commit it to main. `.claude-plugin/marketplace.json
 Copilot CLI install the same skills straight from `skills/` on `main`. Don't edit them by hand. After adding a skill, run `node scripts/build-skill-plugin.mjs --marketplace`;
 `skill:plugin:check` fails until then. The marketplace name, `bpmn-for-mermaid`, is part of every install, so don't change it. The package's name, version, README and left-out skills are in `scripts/skill-plugin/`.
 Submitting it is the owner's step. See `docs/skill-catalog-listings.md`.
+
+`check:plugin-install` installs those skills from `main` on GitHub with the newest Claude Code and Copilot CLI, and compares the lists.
+It needs a network connection, so CI runs only its offline test. The real one runs after each deployment and once a week.
 
 `check:standards-licensing` looks for signs that text from a paid standard was copied: long quotations,
 lettered clauses and named APQC PCF elements. It can't see a paraphrase. See `docs/bp-skill-contributing.md`.

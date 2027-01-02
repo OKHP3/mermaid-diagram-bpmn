@@ -113,6 +113,9 @@ jobs:
       - name: Test the skill plugin builder
         run: pnpm run skill:plugin:test
 
+      - name: Test the plugin install check
+        run: pnpm run check:plugin-install:test
+
       - name: Run the six evaluation suites
         run: pnpm run eval:run
 
