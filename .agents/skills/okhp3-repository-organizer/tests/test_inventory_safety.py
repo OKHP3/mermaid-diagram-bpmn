@@ -93,7 +93,7 @@ class InventorySafetyTests(unittest.TestCase):
 
         def synthetic_reparse(path: Path):
             if path == junction:
-                return SimpleNamespace(st_file_attributes=0x400)
+                return SimpleNamespace(st_mode=original_lstat(path).st_mode, st_file_attributes=0x400)
             return original_lstat(path)
 
         with mock.patch.object(Path, "lstat", synthetic_reparse), \

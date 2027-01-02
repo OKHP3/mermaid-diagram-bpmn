@@ -22,7 +22,7 @@ Skills installed in this project for use by Replit Agent, Claude Code, GitHub Co
 | [okhp3-custom-gpt-readiness](okhp3-custom-gpt-readiness/SKILL.md) | Assess an incomplete or newly proposed Custom GPT concept for build readiness. Use when a user ha... | 1.2.0 | universal |
 | [okhp3-decision-model-authoring](okhp3-decision-model-authoring/SKILL.md) | Author and validate decision models from PNS decision points using DMN-aligned rule tables. Use t... | 0.3.4 | process-documentation |
 | [okhp3-elicitation-interviews](okhp3-elicitation-interviews/SKILL.md) | Use an existing Process Intake Record (PIR) to plan interviews and workshops. Check one case with... | 0.8.1 | process-analysis |
-| [okhp3-equilibrium-review](okhp3-equilibrium-review/SKILL.md) | Review a document, report, spreadsheet, hypothesis, decision memo, or Agent Skill with independen... | 1.0.1 | evaluation-and-governance |
+| [okhp3-equilibrium-review](okhp3-equilibrium-review/SKILL.md) | Review a document, report, spreadsheet, hypothesis, decision memo, or Agent Skill with independen... | 1.0.2 | evaluation-and-governance |
 | [okhp3-evidence-standard](okhp3-evidence-standard/SKILL.md) | Classify consequential claims as confirmed, inferred, proposal, or unknown and keep those tiers v... | 0.2.0 | knowledge-operations |
 | [okhp3-future-state-change-strategy](okhp3-future-state-change-strategy/SKILL.md) | Design a target-state process and a structured change strategy from a gap analysis. Use this skil... | 0.4.1 | process-improvement |
 | [okhp3-gpt-skill-conversion-plan](okhp3-gpt-skill-conversion-plan/SKILL.md) | Plan conversion of an existing Custom GPT into a portable Agent Skill. Use when a GPT already has... | 1.3.0 | universal |
@@ -45,7 +45,7 @@ Skills installed in this project for use by Replit Agent, Claude Code, GitHub Co
 | [okhp3-replit-repl-janitor](okhp3-replit-repl-janitor/SKILL.md) | OverKill Hill P³ one-Repl repository cleanup workflow for safely auditing and tidying a single Re... | 1.0.1 | developer-tooling |
 | [okhp3-replit-task-executor](okhp3-replit-task-executor/SKILL.md) | Execute Replit-planned tasks with an external coding agent while Replit remains project manager a... | 1.2.0 | developer-tooling |
 | [okhp3-repository-janitor](okhp3-repository-janitor/SKILL.md) | Reconcile a collection of local Git repositories with their GitHub origins, inspect all local var... | 0.1.0 | universal |
-| [okhp3-repository-organizer](okhp3-repository-organizer/SKILL.md) | OverKill Hill P³ repository organizer for content-first Git repositories. Use when a local Git re... | 1.2.1 | universal |
+| [okhp3-repository-organizer](okhp3-repository-organizer/SKILL.md) | OverKill Hill P³ repository organizer for content-first Git repositories. Use when a local Git re... | 1.2.2 | universal |
 | [okhp3-session-handoff](okhp3-session-handoff/SKILL.md) | Create a durable session handoff or exact-thread closeout receipt. Use when work pauses, crosses ... | 0.3.0 | context-extraction |
 | [okhp3-skill-cataloger](okhp3-skill-cataloger/SKILL.md) | OverKill Hill P³ skill cataloger. Inventory and validate repository-local Agent Skills, then safe... | 1.9.0 | universal |
 | [okhp3-skill-discovery](okhp3-skill-discovery/SKILL.md) | Find, verify, compare, and route to project-local, installed, runtime, or plugin-provided agent s... | 0.1.0 | universal |
