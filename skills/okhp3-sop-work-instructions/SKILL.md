@@ -262,7 +262,7 @@ Version 0.7.5 keeps a command between backticks as code in the agent skill and t
 
 Version 0.8.0 adds `check-agent-skill.mjs`, which tells whether an agent skill still matches its process record. `tests/check-agent-skill.test.mjs` checks it. What the other scripts write is unchanged. Classified minor per the versioning table.
 
-Version 0.8.1 shortens the `compatibility` line, which was longer than the 500 characters that the Agent Skills format allows. The scripts are unchanged. Classified patch per the versioning table.
+Version 0.8.1 shortens the `compatibility` line, which was longer than the 500 characters that the Agent Skills format allows, and makes two test files easier to read for security scanners. The scripts are unchanged. Classified patch per the versioning table.
 
 ---
 

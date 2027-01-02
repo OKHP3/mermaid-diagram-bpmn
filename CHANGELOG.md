@@ -45,7 +45,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 - **The SOP skill fits the Agent Skills format again.** Its `compatibility` line was longer than the 500 characters that the format
   allows, so Skillz refused the package. Both validators now check that limit.
-- **Both security scanners can now read the version comparison skill in full**, so it can go into Skillz. What it writes is unchanged.
+- **Security scanners can now read three skills in full:** version comparison, validation scoring and the SOP skill. Skillz refuses a
+  package that its scanners can't read. What the scripts write is unchanged.
 
 ### Fixed in the process skills
 
