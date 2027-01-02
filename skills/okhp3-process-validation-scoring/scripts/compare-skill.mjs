@@ -402,7 +402,7 @@ export function compareSkill(skill, drawing) {
     if (node.kind === 'gateway' && plain(node.label) !== plain(decision.description)) notes.push(`line ${node.line}: ${id} asks "${decision.description}" in the skill, and "${node.label || 'nothing'}" in the diagram. See that the answers mean the same`);
     const place = placeOf(node);
     // "Sr. Manager decides." can be cut at its period. Then the rest of the role stands at the end of the question.
-    const whole = plain(`${decision.description} ${decision.by}`).endsWith(plain(place));
+    const whole = /\.\s/.test(place) && plain(place).endsWith(` ${plain(decision.by)}`) && plain(`${decision.description} ${decision.by}`).endsWith(` ${plain(place)}`);
     if (place && decision.by === 'not recorded') notes.push(`${id}: who decides can't be compared, because the skill says that nobody recorded it`);
     else if (decision.by && place && plain(place) !== plain(decision.by) && !whole) (nameKey(place) === nameKey(decision.by) ? notes : warnings).push(`line ${node.line}: ${decision.by} decides ${id} in the skill, and it stands with ${place} in the diagram`);
     const from = (drawn.get(decision.activity_id) ?? [])[0];

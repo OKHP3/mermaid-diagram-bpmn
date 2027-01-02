@@ -95,7 +95,7 @@ const SKILL_VERSIONS: Record<string, string> = {
   "okhp3-process-gap-exception-analysis": "0.3.2",
   "okhp3-future-state-change-strategy": "0.4.1",
   "okhp3-decision-model-authoring": "0.3.4",
-  "okhp3-process-validation-scoring": "0.8.2",
+  "okhp3-process-validation-scoring": "0.8.3",
   "okhp3-process-measures-controls": "0.4.1",
   "okhp3-sop-work-instructions": "0.8.1",
   "okhp3-raci-governance-matrix": "0.4.2",

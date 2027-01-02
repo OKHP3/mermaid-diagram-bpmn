@@ -6,7 +6,7 @@ compatibility: "Interpreting the result needs no special runtime. scripts/run-va
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.8.2"
+  version: "0.8.3"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "V1 to V9 validation and quality scoring across a complete process documentation set."
@@ -232,6 +232,8 @@ Version 0.7.1 says where to run the script commands from: your process folder, w
 Version 0.7.2 carries the corrected reader of process-map text. It no longer stops with an internal error at a group inside a block on a task, such as `task a "A" {`. It reports the line. Classified patch per the versioning table.
 
 Version 0.8.0 adds `compare-skill.mjs`, which compares an agent skill with a diagram without the process record. The validation suite and its scores are unchanged. Classified minor per the versioning table.
+
+Version 0.8.3 fixes `compare-skill.mjs`, which passed a decision when the role in the skill was longer and ended in the role on the diagram, such as "Senior Warehouse" and "Warehouse". Classified patch per the versioning table.
 
 Version 0.8.2 warns about a lane inside a group, which is drawn outside it (`LANE_IN_GROUP`).
 
