@@ -167,7 +167,7 @@ A shape without an id is matched by its name. A heading without an id is not rea
 
 It exits 0 when nothing contradicts, 1 with an error or a warning, and 2 for a file that it can't compare. Report the notes along with the result. An exit code of 0 with notes is not agreement.
 
-It compares steps, names, roles, order, decisions and their answers. A wait, a timer or another event in the diagram gets a note when the skill doesn't name it. It never looks at rules, checks, exceptions, messages, which answer is the default, how the process ends, or lists such as "Who does what". The last line of every report says so. It can't say which side is right. Ask the process owner, correct that side, and run it again.
+It compares steps, names, roles, order, decisions and their answers. A wait, a timer or another event in the diagram gets a note when the skill doesn't name it. It never looks at what starts the process, rules, checks, exceptions, messages, repeats, which answer is the default, how the process ends, or lists such as "Who does what". The last line of every report says so. It can't say which side is right. Ask the process owner, correct that side, and run it again.
 
 ---
 

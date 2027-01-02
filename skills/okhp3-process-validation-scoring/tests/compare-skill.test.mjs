@@ -186,6 +186,13 @@ const REPORTED = {
   'a decision that only the skill has': [['- **Done when:** The parcel has a number.', '- **Decide** (`gw-002`): Is it heavy? Warehouse decides.\n  - Yes: go to step 1, Open the return.\n  - No: the process ends.'], [], 'errors', /decision gw-002 is in the skill, and the diagram has no choice after act-004/],
   'nobody who decides': [['Warehouse decides.', "The record doesn't say who decides."], [], 'notes', /who decides can't be compared/],
   'a step drawn twice': [[], ['    end e2', '    %% pns:act-002\n    task:user t9 "Inspect the item"\n    t9 --> t4\n    end e2'], 'notes', /act-002: what comes next can't be compared, because the diagram has the step more than once/],
+  'a decision without an id': [[], ['  t4 --> e2', '  xor g7 "Insured?"\n  end e7 "Lost"\n  t4 --> g7\n  g7 --> e2: "yes"\n  g7 --> e7: "no"'], 'notes', /"Insured\?" has more than one way out in the diagram/],
+  'a step in plain text': [['## For the whole', '### Tell finance\n\nSend a mail to finance.\n\n## For the whole'], [], 'notes', /"### Tell finance" looks like a step/],
+  'a beginning inside a step': [['- **Done when:** The parcel has a number.', '- **Begin:** go to step 1, Open the return.'], [], 'notes', /act-004: where the work inside it begins isn't compared/],
+  'a step by its name': [['- **Done when:** The parcel has a number.', 'If it is lost, go back to Inspect the item.'], [], 'notes', /act-004: this line may send/],
+  'a wait that only another section names': [[], ['  s --> t1 --> t2', '  intermediate:timer w "Two days"\n  s --> t1 --> w --> t2'], 'notes', /"Two days" is an event/],
+  'a short name after a step number': [['go to step 4, Mail the item back.', 'go to step 4, Mail the item.'], [], 'notes', /calls it "Mail the item"/],
+  'who decides, where the answers lead to several steps': [['  - Yes: go to step 3, Refund the customer.', '  - Yes: do all of these, side by side: go to step 3, Refund the customer; go to step 1, Open the return.'], [], 'notes', /gw-001: its question, its answers, who decides and where it stands were not compared/],
   'two steps with one number': [['### 4. Mail', '### 3. Mail'], [], 'errors', /two steps with the number 3/],
   'two starts': [[], ['    start s', '    start s\n    start s9 "By phone"\n    s9 --> t2'], 'notes', /the diagram has 2 start events/],
   'two arrows out of a plain step': [[], ['s --> t1 --> t2', 's --> t1 --> t2\n  t1 --> t4'], 'notes', /more than one arrow leaves it/],
@@ -215,6 +222,10 @@ test('a role with a period in it, and an id after a name, read as they are meant
   const senior = (text) => text.replaceAll('Warehouse', 'Sr. Packer');
   assert.deepEqual(found(compare(senior(skill), senior(diagram))), clean);
   assert.deepEqual(found(compare(change(skill, ['go to step 4, Mail the item back.', 'go to step 4, Mail the item back (`act-004`).']), diagram)), clean);
+});
+
+test('a gateway that only brings paths together is no decision, also with an id', () => {
+  assert.deepEqual(found(compare(skill, change(diagram, ['  t3 --> e1', '  %% pns:gw-002\n  xor m\n  t3 --> m --> e1']))), clean);
 });
 
 test('a diagram that goes on at a link gets a note, and no warning', () => {
@@ -296,7 +307,7 @@ test('the command line says what differs and sets the exit code', async () => {
   const map = write('map.mmd', diagram);
   const same = await runCli(SCRIPT, '--skill', good, '--bpmn', map);
   assert.equal(same.status, 0);
-  assert.match(same.stdout, /Steps on both sides: 4 of 4\. Decisions compared: 1 of 1\.\nThe steps, names, roles, order and answers are the same\.\nNot compared: rules, checks/);
+  assert.match(same.stdout, /Steps on both sides: 4 of 4\. Decisions compared: 1 of 1\.\nThe steps, names, roles, order and answers are the same\.\nNot compared: what starts the process, rules/);
   const other = await runCli(SCRIPT, '--skill', write('other.md', change(skill, ['(`act-004`)', '(`act-044`)'])), '--bpmn', write('bare.mmd', change(diagram, ['"Mail the item back"', '"Return it"'])));
   assert.equal(other.status, 1);
   assert.match(other.stderr, /ERROR: act-044/);
