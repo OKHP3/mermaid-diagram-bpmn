@@ -82,8 +82,11 @@ The npm package is unchanged. A new test sends random diagrams with every elemen
 
 ### Releasing the package
 
-- **The plugin release as a record and a draft agent skill**, in [`docs/release-process`](docs/release-process/README.md). It is the
-  first real process to go through `generate-agent-skill.mjs`. The maintainer has not confirmed it yet.
+- **The plugin release as a record and an agent skill**, in [`docs/release-process`](docs/release-process/README.md). It is the
+  first real process to go through `generate-agent-skill.mjs`. The maintainer has confirmed it, so agents in this repository can use it.
+- A merge that leaves the package alone no longer needs a new dry run. A release that a code fault keeps off npm gets the next number.
+- **A check that an agent skill still matches its record.** `check-agent-skill.mjs` in `okhp3-sop-work-instructions` 0.8.0 names the
+  sections and steps that differ, and finds steps that somebody edited by hand.
 - **Commands in a generated agent skill or story page can be copied.** `okhp3-sop-work-instructions` 0.7.5 keeps a command between
   backticks as code. Before, it wrote backslashes into it.
 - The release checklist named a check that doesn't open the new version when "Open the published package" fails. It now says

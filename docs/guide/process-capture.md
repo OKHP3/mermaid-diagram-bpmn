@@ -163,10 +163,16 @@ node skills/okhp3-sop-work-instructions/scripts/generate-agent-skill.mjs pns.yam
 
 This writes `my-skills/<process-name>/SKILL.md` and a copy of the record beside it, without the
 stories people told. [This example](../../skills/okhp3-sop-work-instructions/assets/fixtures/agent-skill-example.md) comes from the purchase
-approval record, which is invented. A real one, still a draft, is [the release of this project's npm package](../release-process/README.md). The agent works for one role at a time, leaves each decision to the role that owns it, and is
+approval record, which is invented. A real one is [the release of this project's npm package](../release-process/README.md). The agent works for one role at a time, leaves each decision to the role that owns it, and is
 told to stop where the record has no answer. A record is refused if it is not validated,
 has a validation error or has a blocking question open. Weak wording, missing controls and a step that
 nothing leads to only give a warning, so read the warnings too.
+
+When the record changes, the skill doesn't change with it. This tells whether the two still match, and which steps differ:
+
+```bash
+node skills/okhp3-sop-work-instructions/scripts/check-agent-skill.mjs pns.yaml my-skills/<process-name>
+```
 
 If all you have is a `process-map` diagram, `okhp3-bpmn-to-process-narrative` makes a draft record from it. Fill the gaps
 it lists and validate the record before you rely on the skill.
