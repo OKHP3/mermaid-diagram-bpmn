@@ -326,6 +326,8 @@ code 1. A live probe is separate from these mocked regression tests.
 Each fixed route and each skill page has its own HTML file in the build, so that direct links answer 200 and link previews work.
 A new fixed route in `App.tsx` needs an entry in `app/scripts/page-previews.mjs`; a test compares the two.
 The skill pages come from the skill registry.
+Each Workbench example has a page under `/examples/` too, from `app/src/lib/example-info.ts`, with its own picture in `app/public/previews/`.
+After changing an example, run `node scripts/draw-example-previews.mjs <id>` in `app/`. A test fails until then.
 The check after each deployment opens every one of them.
 
 `check:public-downloads` opens every file the site, the install commands and npm offer
@@ -421,6 +423,7 @@ Generated or derived files that must not be hand-edited:
 - `app/src/data/skill-deps-auto.ts`
 - `skills/okhp3-visual-process-modeling/scripts/bpmn-exchange.mjs`
 - `app/public/pns-template.yaml`
+- `app/public/previews/` and `app/scripts/example-previews.json`
 - `.claude-plugin/marketplace.json` and `skills/.claude-plugin/plugin.json`
 - `app/public/bp-skill-readme.md`
 - `app/public/skill-dependency-flow.md`

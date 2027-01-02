@@ -64,9 +64,11 @@ describe("Workbench links to a level", () => {
     open("example=15-order-to-cash&page=credit&levels=9");
     fireEvent.click(screen.getByTestId("button-share-url"));
     await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
-    const shared = new URL(writeText.mock.calls[0][0]).searchParams;
+    const link = new URL(writeText.mock.calls[0][0]);
+    const shared = link.searchParams;
     // Three levels stand inside the credit check, so nine are the same as three.
-    expect([shared.get("example"), shared.get("page"), shared.get("levels")]).toEqual(["15-order-to-cash", "credit", "3"]);
+    expect([link.pathname, shared.get("page"), shared.get("levels")]).toEqual(["/examples/order-to-cash", "credit", "3"]);
+    expect(shared.has("example")).toBe(false);
 
     cleanup();
     open("example=15-order-to-cash&page=gone");

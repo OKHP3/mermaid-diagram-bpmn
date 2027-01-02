@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect, useLayoutEffect, useCallback, useMemo } from "react";
 import { BpmnRenderer } from "@/lib/bpmn-renderer";
 import { BPMN_EXAMPLES, DEFAULT_EXAMPLE_ID } from "@/lib/bpmn-examples";
+import { exampleSlug } from "@/lib/example-info";
 import { EXPORT_THEME, getStyles } from "@/lib/bpmn-styles";
 import { themeOf } from "@/lib/bpmn-source-theme";
 import {
@@ -726,7 +727,9 @@ export default function Playground({ processSession }: { processSession?: { sour
     const url = new URL(window.location.href);
     if (processSession) { url.pathname = `${import.meta.env.BASE_URL}playground`; url.search = ""; }
     if (activeExample) {
-      url.searchParams.set('example', activeExample);
+      // The example's own page, because a link preview can't tell two `?example=` apart.
+      url.pathname = `${import.meta.env.BASE_URL}examples/${exampleSlug(activeExample)}`;
+      url.searchParams.delete('example');
       url.searchParams.delete('src');
     } else if (source.trim()) {
       try {

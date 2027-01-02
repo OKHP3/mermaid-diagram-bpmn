@@ -19,6 +19,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **The Workbench says where to report a diagram that draws or reads wrong**, and where to ask how to draw a process. Both links
   open an empty form on GitHub. Your diagram is never put in the link, and guided intake and transcript sessions don't show it. The README
   and the troubleshooting page have the same two links.
+- **Each of the 16 Workbench examples has its own address**, such as `/examples/chocolate-chip-cookies`. In a chat or a post the link
+  shows the name and the diagram of that example. **Share** copies this address. Older links with `?example=` still work.
 
 ### Fixed on the site
 
