@@ -1,0 +1,26 @@
+process-map
+accTitle: Data, notes and groups
+accDescr: A claim is checked and paid. It shows a data input, a data object, a collection, a data store, a data output, a note and a group.
+
+start s1 "Claim received"
+group g1 "Done within a day" {
+  task:user t1 "Check the claim"
+  task:user t2 "Calculate the amount"
+}
+task:service t3 "Pay"
+end e1 "Claim paid"
+data:input d1 "Claim form"
+data d2 "Assessment"
+data:collection d3 "Photos"
+store d4 "Claims"
+data:output d5 "Payment notice"
+note n1 "Over 5,000, a manager looks too"
+
+s1 --> t1 --> t2 --> t3 --> e1
+d1 ..> t1
+d3 ..> t1
+t1 ..> d2
+d2 ..> t2
+t3 ..> d4
+t3 ..> d5
+n1 --- t2

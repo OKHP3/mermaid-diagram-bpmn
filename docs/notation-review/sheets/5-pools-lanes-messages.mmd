@@ -1,0 +1,30 @@
+process-map
+accTitle: Pools, lanes and message flows
+accDescr: A customer pool and a shop pool with two lanes, a closed pool for the carrier, and messages between them.
+
+pool customer "Customer" {
+  start s1 "Needs a part"
+  task:send t1 "Place the order"
+  intermediate:message i1 "Parcel arrives"
+  end e1 "Part received"
+  s1 --> t1 --> i1 --> e1
+}
+
+pool shop "Shop" {
+  lane sales "Sales" {
+    start:message s2 "Order arrives"
+    task:user t2 "Check the order"
+  }
+  lane ware "Warehouse" {
+    task:manual t3 "Pack the part"
+    task:send t4 "Book the carrier"
+    end e2 "Handed over"
+  }
+  s2 --> t2 --> t3 --> t4 --> e2
+}
+
+pool carrier "Carrier"
+
+t1 ~~> s2: "order"
+t4 ~~> carrier: "booking"
+carrier ~~> i1: "parcel"

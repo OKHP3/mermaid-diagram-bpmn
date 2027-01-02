@@ -136,9 +136,9 @@ scripts/                     root validation and packaging scripts package
 skills/                      15 core BP-SKILL packages plus supplemental ones
 context/                     nine source variable-layer templates
 evals/                       six evaluation suites; skill-outputs covers all 15 core skills
-benchmarks/                  how well language models write process-map, how well they follow a process in four
-                             forms, and a comparison of answers with and without the process skills
-docs/                        repository-level documentation
+benchmarks/                  how well language models write process-map, how well they follow a process and act in it
+                             in four forms, and a comparison of answers with and without the process skills
+docs/                        repository-level documentation; notation-review/ is the kit for BPMN practitioners
 lib/bpmn-plugin/             the npm package, built from app/src/lib/
 fixtures/plugin-smoke/       clean-install consumer of the packed plugin
 standards/                   pointer page to app/standards/
@@ -266,12 +266,14 @@ pnpm run eval:test
 pnpm run score:outputs <file or folder>
 pnpm run benchmark:score <answers folder>
 pnpm run benchmark:following <answers folder>
+pnpm run benchmark:acting <logs folder>
 pnpm run technology:check
 pnpm run technology:test
 pnpm run vendor:update
 pnpm run vendor:check
 pnpm run vendor:test
 pnpm run vendor:watch
+pnpm run vendor:bpmn-alarm
 pnpm run brand:check
 pnpm run brand:check:test
 pnpm run forge-tokens:test
@@ -313,6 +315,7 @@ Runtime, fixture, CDN, and compatibility migrations follow the maintenance plan.
 The hourly Mermaid release watcher reports fresh releases immediately and
   dispatches the coordinated updater after the same maturity window when a newer
   candidate is needed. The automation does not merge updates or publish new application versions.
+The same hourly workflow runs `vendor:bpmn-alarm`, which opens one issue when Mermaid ships a BPMN or process diagram of its own.
 The other commands may also require the installed dependency tree.
 
 CI runs the offline Roadmap response-classification tests. Rate limits, server

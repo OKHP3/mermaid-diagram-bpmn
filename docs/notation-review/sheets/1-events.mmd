@@ -1,0 +1,45 @@
+process-map
+accTitle: Start, intermediate and end events
+accDescr: Eight rows of events. Each name says the trigger, and whether the event starts, catches, throws or ends.
+
+start a1 "None"
+intermediate a2 "None"
+end a3 "None"
+a1 --> a2 --> a3
+
+start:message b1 "Message start"
+intermediate:message b2 "Message catch"
+throw:message b3 "Message throw"
+end:message b4 "Message end"
+b1 --> b2 --> b3 --> b4
+
+start:signal c1 "Signal start"
+intermediate:signal c2 "Signal catch"
+throw:signal c3 "Signal throw"
+end:signal c4 "Signal end"
+c1 --> c2 --> c3 --> c4
+
+start:timer d1 "Timer start"
+intermediate:timer d2 "Timer catch"
+throw:escalation d3 "Escalation throw"
+end:escalation d4 "Escalation end"
+d1 --> d2 --> d3 --> d4
+
+start:conditional e1 "Conditional start"
+intermediate:conditional e2 "Conditional catch"
+throw:compensation e3 "Compensation throw"
+end:compensation e4 "Compensation end"
+e1 --> e2 --> e3 --> e4
+
+start:multiple f1 "Multiple start"
+intermediate:parallel-multiple f2 "Parallel multiple catch"
+throw:multiple f3 "Multiple throw"
+end:error f4 "Error end"
+f1 --> f2 --> f3 --> f4
+
+start g1
+throw:link g2 "Part 2 (link throw)"
+g1 --> g2
+intermediate:link g3 "Part 2 (link catch)"
+end:terminate g4 "Terminate end"
+g3 --> g4

@@ -66,5 +66,5 @@ It is also one of three comparisons, and it depends on a change to the scorer (s
 
 ## Next
 
-A harder test would hide the facts behind tools, so that an agent has to ask for each one, and use roles to decide who may act.
-That is where a process with lanes says something that a list of steps doesn't.
+A harder test hides the facts behind a tool, so that an agent has to ask for each one, and uses roles to decide who may act.
+It ran on January 2, 2027: [the results](../process-acting/results.md).

@@ -15,13 +15,14 @@ jobs:
     permissions:
       contents: read
       actions: write
+      issues: write
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: .node-version
       - name: Test stable detection and maturity boundaries
-        run: node --test scripts/watch-mermaid-release.test.mjs
+        run: node --test scripts/watch-mermaid-release.test.mjs scripts/mermaid-bpmn-alarm.test.mjs
       - name: Read the existing candidate without replacing main
         run: |
           branch=automation/coordinated-dependency-updates
@@ -46,6 +47,11 @@ jobs:
             printf '%s\n' "$run_url"
             printf '\n[Coordinated compatibility run](%s)\n' "$run_url" >> "$GITHUB_STEP_SUMMARY"
           fi
+      - name: Open an issue when Mermaid has its own BPMN diagram
+        if: ${{ !cancelled() }}
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/mermaid-bpmn-alarm.mjs --issue
       - uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
