@@ -1,12 +1,12 @@
 ---
 name: okhp3-process-validation-scoring
-description: "Orchestrate the full V1–V9 validation suite across all BP-SKILL process artifacts and produce a 0-100 quality score with band classification. Use this skill when the user wants to validate a complete process documentation set before publication; when they ask \\\"is this ready to publish\\\", \\\"validate the process docs\\\", \\\"run the quality check\\\", or \\\"what is the quality score\\\". Do not use it to validate a single artifact in isolation — run that artifact's own validate script directly instead. Produces a validation report with per-artifact scores, rule-level findings, band classification (A–D), and a publication gate verdict."
+description: "Orchestrate the full V1–V9 validation suite across all BP-SKILL process artifacts and produce a 0-100 quality score with band classification. Use this skill when the user wants to validate a complete process documentation set before publication; when they ask \\\"is this ready to publish\\\", \\\"validate the process docs\\\", \\\"run the quality check\\\", or \\\"what is the quality score\\\". Also use it to check whether an agent skill still says what an approved process diagram says. Do not use it to validate a single artifact in isolation — run that artifact's own validate script directly instead. Produces a validation report with per-artifact scores, rule-level findings, band classification (A–D), and a publication gate verdict."
 license: "MIT"
 compatibility: "Interpreting the result needs no special runtime. scripts/run-validation-suite.mjs orchestrates five underlying .mjs validators and needs a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, run each artifact's own validate script individually and combine results by hand per references/validation-rules.md, and say so in your output rather than presenting a composite score as machine-computed."
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.7.2"
+  version: "0.8.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "V1 to V9 validation and quality scoring across a complete process documentation set."
@@ -19,7 +19,7 @@ metadata:
   consumes: pns.yaml, pir.yaml
   depends_on: "okhp3-process-narrative-authoring"
   tags: "validation, quality-scoring, V1-V9, publication-gate, process-quality, ISO9001, BPM-CBOK"
-  triggers: "validate the process; quality check; is this ready to publish; run the validation suite; quality score; publication gate; check the process docs; V1 through V9"
+  triggers: "validate the process; quality check; is this ready to publish; run the validation suite; quality score; publication gate; check the process docs; V1 through V9; does the skill match the diagram"
   homepage: "https://github.com/OKHP3/mermaid-diagram-bpmn/tree/main/skills/okhp3-process-validation-scoring"
   repository: "https://github.com/OKHP3/mermaid-diagram-bpmn"
 ---
@@ -41,6 +41,7 @@ Orchestrate the full validation suite across all BP-SKILL process artifacts and 
 - All process artifacts exist (pir.yaml + pns.yaml minimum) and user wants a publication readiness check
 - You need a single quality score before passing artifacts to `okhp3-publication-handoff-packaging`
 - User asks for a validation report or quality audit of a process documentation set
+- User has an agent skill and a diagram of the same process, and wants to know if they still agree. This needs no PIR or PNS: see [Compare an agent skill with the diagram](#compare-an-agent-skill-with-the-diagram)
 
 ## When NOT to use this skill
 
@@ -137,6 +138,39 @@ The report holds `input_hashes` for the PIR, PNS and diagram. The publication bu
 
 ---
 
+## Compare an agent skill with the diagram
+
+People approve the picture, and an agent follows the skill. When somebody changes only one of them, both still look right. This check needs no process record, so it also works on a skill and a diagram that came from elsewhere.
+
+```sh
+node scripts/compare-skill.mjs --skill SKILL.md --bpmn bpmn-beta.mmd
+```
+
+Both files have to carry the same ids. In the diagram that is a `%% pns:act-001` line above the shape. In the skill it is the end of a step's heading, as `okhp3-sop-work-instructions` writes it:
+
+```markdown
+### 2. Inspect the item (`act-002`)
+
+- **Who:** Warehouse
+- **Decide** (`gw-001`): Is the item as sold? Warehouse decides.
+  - Yes: go to step 3, Refund the customer.
+  - No: go to step 4, Mail the item back.
+```
+
+A shape without an id is matched by its name. A heading without an id is not read as a step, so a skill written another way needs the ids first. Ask before you add them.
+
+| Result | Meaning |
+|---|---|
+| ERROR | A step, a marked decision or an answer is on one side only, two answers were swapped, or the skill points to a step that it doesn't have |
+| WARN | Another role, name, first step or next step, another kind of choice, or an answer that leads somewhere else |
+| NOTE | It could not be compared, or only looks different. The note says why. Read both files there |
+
+It exits 0 when nothing contradicts, 1 with an error or a warning, and 2 for a file that it can't compare. Report the notes along with the result. An exit code of 0 with notes is not agreement.
+
+It compares steps, names, roles, order and answers. It doesn't compare rules, checks, exceptions, inputs, messages or the wording of instructions. What happens at a timer or another event on the edge of a step gets a note. It can't say which side is right. Ask the process owner, correct that side, and run it again.
+
+---
+
 ## Handoff Instruction
 
 When `ready_for_publication: true`, pass all artifacts to `okhp3-publication-handoff-packaging`.
@@ -169,6 +203,7 @@ The commands here write `scripts/` for the folder inside this skill. Run them fr
 - `scripts/run-validation-suite.mjs`: orchestrates V1–V9 checks and returns composite score, band, and publication gate verdict
 - `scripts/bpmn-beta-reader.mjs`: the dependency-free diagram reader V9 uses
 - `scripts/compare-answers.mjs`: the check of the answers in V9. Run it alone with `--pns pns.yaml --bpmn bpmn-beta.mmd` while you draw
+- `scripts/compare-skill.mjs`: compares the steps, roles, order and decisions of an agent skill with a diagram
 
 ## Assets
 
@@ -176,7 +211,7 @@ The commands here write `scripts/` for the folder inside this skill. Run them fr
 
 ## Evaluation and release status
 
-The repository evaluation suites exercise the PIR and PNS validators. The bundled `tests/validate-skill.test.mjs` covers report structure, V4 and V9 findings, recalculated intake scores, publication blocking and command-line failures, and `tests/compare-answers.test.mjs` covers the check of the answers. These tests do not establish task quality or skill uplift. Those evaluations remain `not-run`.
+The repository evaluation suites exercise the PIR and PNS validators. The bundled `tests/validate-skill.test.mjs` covers report structure, V4 and V9 findings, recalculated intake scores, publication blocking and command-line failures, `tests/compare-answers.test.mjs` covers the check of the answers, and `tests/compare-skill.test.mjs` covers the comparison with an agent skill. These tests do not establish task quality or skill uplift. Those evaluations remain `not-run`.
 
 Version 0.2.0 (this pass) added the `compatibility` declaration, the orchestrator fallback instruction, and a sharper discovery-time boundary against single-artifact validation. Classified minor per the versioning table, not patch. No regression suite exists to run before this bump; that limitation is disclosed, not implied away.
 
@@ -195,6 +230,8 @@ Version 0.7.0 holds back `ready_for_publication` while a decision is not fully c
 Version 0.7.1 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. A question marked `resolved: true` needs an `answer`; without one it still blocks publication. Before, `--mark-validated` only warned. Classified patch per the versioning table.
 
 Version 0.7.2 carries the corrected reader of process-map text. It no longer stops with an internal error at a group inside a block on a task, such as `task a "A" {`. It reports the line. Classified patch per the versioning table.
+
+Version 0.8.0 adds `compare-skill.mjs`, which compares an agent skill with a diagram without the process record. The validation suite and its scores are unchanged. Classified minor per the versioning table.
 
 ---
 

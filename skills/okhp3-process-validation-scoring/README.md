@@ -27,6 +27,14 @@ node scripts/compare-answers.mjs --pns <pns.yaml> --bpmn <bpmn.mmd>
 
 It exits 1 when there is an error or a warning, and names every decision that it could not compare.
 
+To check that an agent skill still says what the diagram says, without a process record:
+
+```bash
+node scripts/compare-skill.mjs --skill <SKILL.md> --bpmn <bpmn.mmd>
+```
+
+It lists steps, decisions and answers that only one side has, swapped answers, and other roles, names or next steps. A note names each part of the flow that it could not compare. Rules, checks and exceptions are not compared.
+
 ## Tests
 
 ```bash
