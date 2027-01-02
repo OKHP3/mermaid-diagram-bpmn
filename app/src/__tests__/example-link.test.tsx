@@ -28,7 +28,10 @@ afterEach(() => {
 
 describe("/examples/<slug>", () => {
   it("goes on to the workbench, and keeps the page and the levels but no source", () => {
+    const before = window.history.length;
     open("/examples/order-to-cash?page=credit&open=review+overdue&levels=1&src=abc");
+    // Back leaves the site's redirect out.
+    expect(window.history.length).toBe(before);
     expect(window.location.pathname).toBe("/playground");
     expect(Object.fromEntries(new URLSearchParams(window.location.search)))
       .toEqual({ page: "credit", open: "review overdue", levels: "1", example: "15-order-to-cash" });

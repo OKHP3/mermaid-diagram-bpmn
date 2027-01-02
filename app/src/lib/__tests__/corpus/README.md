@@ -28,7 +28,7 @@ regressions that a snapshot diff might obscure.
 ## One-step process for adding a new corpus fixture
 
 1. Drop a `.mmd` file into `examples/`
-2. Wire it into `bpmn-examples.ts` so the Playground can render it
+2. List it in `example-info.ts`, import its text in `bpmn-examples.ts` and draw its link preview (see `CONTRIBUTING.md`) so the Playground can render it
 3. Run:
    ```
    pnpm --filter @workspace/mermaid-diagram-bpmn run test -- -u

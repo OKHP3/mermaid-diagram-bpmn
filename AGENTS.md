@@ -328,6 +328,7 @@ A new fixed route in `App.tsx` needs an entry in `app/scripts/page-previews.mjs`
 The skill pages come from the skill registry.
 Each Workbench example has a page under `/examples/` too, from `app/src/lib/example-info.ts`, with its own picture in `app/public/previews/`.
 After changing an example, run `node scripts/draw-example-previews.mjs <id>` in `app/`. A test fails until then.
+It can't see a change to the layout or the shapes, so draw all of them again after one.
 The check after each deployment opens every one of them.
 
 `check:public-downloads` opens every file the site, the install commands and npm offer

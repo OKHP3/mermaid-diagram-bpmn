@@ -136,7 +136,7 @@ A process with sub-processes has a page and a level for each reader. Pick them u
 boxes you want in the drawing, then choose **Share**. Every link shows the same text, so there is nothing to keep in step.
 For one of the Workbench examples, **Share** gives the address of that example, such as
 [`/examples/order-to-cash`](https://okhp3.github.io/mermaid-diagram-bpmn/examples/order-to-cash). In a chat or a post it shows
-the diagram. A link copied from the address bar works too, but shows only the Workbench's name.
+the whole process, whichever page or level you share. A link from the address bar works too, but previews as the Workbench.
 Try it with [Order to cash](https://okhp3.github.io/mermaid-diagram-bpmn/playground?example=15-order-to-cash):
 
 | Reader | Sees | Link |

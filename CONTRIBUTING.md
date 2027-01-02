@@ -242,7 +242,7 @@ See [`app/standards/bpmn-spec-reference.md`](./app/standards/bpmn-spec-reference
 3. Add the keyword and checks in `app/src/lib/bpmn-parser.ts` (and `bpmn-validate.ts` for BPMN rules).
 4. Add sizes and placement in `app/src/lib/bpmn-layout.ts`.
 5. Draw it once in `app/src/lib/bpmn-scene.ts`, with its classes in `PAINT`. The plugin and the playground both use the scene.
-6. Add an example to `app/examples/` list it in `app/src/lib/example-info.ts`, and import its text in
+6. Add an example to `app/examples/`, list it in `app/src/lib/example-info.ts`, and import its text in
    `app/src/lib/bpmn-examples.ts`. Then draw its link preview: `node scripts/draw-example-previews.mjs <id>` in `app/`.
 7. Add tests in `app/src/lib/__tests__/`.
 8. Update `app/docs/conformance.md`, `app/src/data/capability-registry.ts` and the DSL Reference page.

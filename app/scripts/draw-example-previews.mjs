@@ -67,6 +67,7 @@ async function draw(only = "") {
       drawn[example.id] = exampleFingerprint(example);
       console.log(file);
     }
+    if (Object.keys(drawn).length === 0) throw new Error(`No example has "${only}" in its id.`);
     const before = only ? JSON.parse(readFileSync(record, "utf8")) : {};
     writeFileSync(record, `${JSON.stringify({ ...before, ...drawn }, null, 2)}\n`);
   } finally {

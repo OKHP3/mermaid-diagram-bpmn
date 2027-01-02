@@ -82,7 +82,7 @@ export const EXAMPLE_INFO = [
   {
     id: '15-order-to-cash',
     name: 'Order to cash, level by level',
-    description: 'Five stages that open into workflows with lanes, and one task that opens down to the system calls. Pick a page under Show.',
+    description: 'Five stages that open into workflows with lanes, and one task that opens down to the system calls.',
   },
   {
     id: '16-chocolate-chip-cookies',

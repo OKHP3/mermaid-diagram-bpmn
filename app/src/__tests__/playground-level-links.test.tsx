@@ -29,6 +29,7 @@ beforeEach(() => localStorage.clear());
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
   window.history.replaceState(null, "", "/");
 });
 
@@ -59,6 +60,7 @@ describe("Workbench links to a level", () => {
   });
 
   it("copies the level with Share, and leaves out a page that is gone", async () => {
+    vi.stubEnv("BASE_URL", "/site/");
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true, writable: true });
     open("example=15-order-to-cash&page=credit&levels=9");
@@ -67,7 +69,7 @@ describe("Workbench links to a level", () => {
     const link = new URL(writeText.mock.calls[0][0]);
     const shared = link.searchParams;
     // Three levels stand inside the credit check, so nine are the same as three.
-    expect([link.pathname, shared.get("page"), shared.get("levels")]).toEqual(["/examples/order-to-cash", "credit", "3"]);
+    expect([link.pathname, shared.get("page"), shared.get("levels")]).toEqual(["/site/examples/order-to-cash", "credit", "3"]);
     expect(shared.has("example")).toBe(false);
 
     cleanup();
