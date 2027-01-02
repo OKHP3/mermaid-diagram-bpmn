@@ -18,9 +18,10 @@
     "skill:plugin:check": "node scripts/build-skill-plugin.mjs --check",
     "skill:plugin:test": "node --test scripts/build-skill-plugin.test.mjs",
     "eval:run": "node scripts/run-eval-suite.mjs",
-    "eval:test": "node --test scripts/skill-output-evals.test.mjs scripts/generation-benchmark.test.mjs scripts/process-following-benchmark.test.mjs",
+    "eval:test": "node --test scripts/skill-output-evals.test.mjs scripts/generation-benchmark.test.mjs scripts/process-following-benchmark.test.mjs scripts/process-acting-benchmark.test.mjs",
     "score:outputs": "node scripts/score-output-completeness.mjs",
     "benchmark:score": "node scripts/score-generation-benchmark.mjs",
+    "benchmark:acting": "node scripts/process-acting-benchmark.mjs",
     "benchmark:following": "node scripts/process-following-benchmark.mjs",
     "technology:check": "node scripts/check-technology-versions.mjs",
     "technology:test": "node --test scripts/technology-inventory.test.mjs",
@@ -71,7 +72,8 @@
     "vendor:update": "node scripts/update-vendor-pins.mjs --write && node scripts/sync-mermaid-target.mjs && node scripts/generate-manifest.mjs",
     "vendor:check": "node scripts/check-vendor-policy.mjs && node scripts/sync-mermaid-target.mjs --check && node scripts/generate-manifest.mjs --check",
     "vendor:watch": "node scripts/watch-mermaid-release.mjs",
-    "vendor:test": "node --test scripts/update-vendor-pins.test.mjs scripts/sync-mermaid-target.test.mjs scripts/release-manifest-state.test.mjs scripts/watch-mermaid-release.test.mjs"
+    "vendor:bpmn-alarm": "node scripts/mermaid-bpmn-alarm.mjs",
+    "vendor:test": "node --test scripts/update-vendor-pins.test.mjs scripts/sync-mermaid-target.test.mjs scripts/release-manifest-state.test.mjs scripts/watch-mermaid-release.test.mjs scripts/mermaid-bpmn-alarm.test.mjs"
   },
   "private": true,
   "packageManager": "pnpm@12.31.0",

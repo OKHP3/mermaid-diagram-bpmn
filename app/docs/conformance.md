@@ -159,3 +159,4 @@ diagrams, and execution semantics. Pools are always horizontal.
 - `app/src/lib/__tests__/bpmn-layout-invariants.test.ts`: layout rules on examples and random diagrams.
 
 These tests do not replace a review of the notation by a BPMN practitioner. None is recorded.
+The [notation review](../../docs/notation-review/README.md) is the kit for one: eight drawings with every element, and ten questions.

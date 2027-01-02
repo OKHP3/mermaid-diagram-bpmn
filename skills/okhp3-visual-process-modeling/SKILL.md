@@ -6,7 +6,7 @@ compatibility: "The worksheets and manual review need no special runtime. Run th
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.7.10"
+  version: "0.7.11"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "Diagram readiness, view selection and Mermaid-native process-map models derived from a Process Narrative Specification. Conversion between process-map text and BPMN 2.0 XML files, with a report of what was left out."
@@ -139,7 +139,10 @@ Put the diagram in `SKILL.md` in a `mermaid` block, tell the agent to open the s
 run `node scripts/check-skill-map.mjs <skill-folder>`. It fails when a step has no file or a file has no step.
 
 A diagram tells an agent the order and the roles. It does not enforce them: a rule that must hold belongs in a
-script or in the runtime. Whether a diagram makes a given model follow a skill better has not been measured here.
+script or in the runtime. In this project's small test, no form was reliably better for a small model (24 agents, six for each form). As a hint, it got the
+order right in 12 of 12 cases with the numbered steps and the diagram together, and in 4 of 12 with the diagram alone. With both, it also did the most
+steps that belong to other roles. So don't give it the diagram alone. Put the steps next to it, and let a tool refuse what a role may not do:
+the playground's **Read as steps** button writes them from it, and so does the npm package's `/steps` entry. See <https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/benchmarks/process-acting/results.md>.
 
 ---
 
@@ -313,6 +316,8 @@ Version 0.7.8 says where to run the script commands from: your process folder, w
 Version 0.7.9 keeps more of a diagram in a BPMN file. A group keeps its steps when an input beside them has to move out of a sub-process, and when its frame is drawn over another step. The report names every default path that BPMN does not allow, a group that has nothing left, and notes and data that are drawn in another lane or group. A visible title stays visible. The reader no longer stops with an internal error at a group inside a block on a task, such as `task a "A" {`. It reports the line. Classified patch per the versioning table.
 
 Version 0.7.10 puts the title of an opened file in quotes, so a title that begins with an arrow or a colon stays a title. Classified patch per the versioning table.
+
+Version 0.7.11 says to give an agent the numbered steps next to the diagram, with the test behind it. The scripts are unchanged. Classified patch per the versioning table.
 
 ---
 

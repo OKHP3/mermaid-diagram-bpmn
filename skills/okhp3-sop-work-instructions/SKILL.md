@@ -2,11 +2,11 @@
 name: okhp3-sop-work-instructions
 description: "Generate Standard Operating Procedures (SOPs) and work instructions from a validated PNS. Use this skill when the user needs to produce a human-readable procedure document from a process narrative; when they ask to write an SOP, create work instructions, generate a procedure, or produce an ISO 9001-compliant process document. Use it too when a finished process should become an agent skill. The generated SOP follows ISO 9001 §4.4.2 documented information requirements and embeds its own RACI summary — use okhp3-raci-governance-matrix instead only when a standalone, wider-audience RACI document is needed. Produces sop.md, optional work-instructions.md for each role, and an optional agent skill."
 license: "MIT"
-compatibility: "Drafting and reviewing the SOP needs no special runtime. scripts/generate-sop.mjs, scripts/generate-story-page.mjs and scripts/generate-agent-skill.mjs need a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, assemble sop.md and work-instructions.md by hand from the PNS following the nine-section structure in references/sop-structure-rules.md and say so in your output rather than presenting the result as machine-generated."
+compatibility: "Drafting and reviewing the SOP needs no special runtime. scripts/generate-sop.mjs, scripts/generate-story-page.mjs, scripts/generate-agent-skill.mjs and scripts/check-agent-skill.mjs need a JavaScript runtime that executes ES modules (Node.js); no minimum version is pinned in this repository. If it cannot run, assemble sop.md and work-instructions.md by hand from the PNS following the nine-section structure in references/sop-structure-rules.md and say so in your output rather than presenting the result as machine-generated."
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.7.5"
+  version: "0.8.0"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "SOPs and role-specific work instructions derived from a validated process narrative."
@@ -170,7 +170,7 @@ An agent skill is a folder that an AI agent loads to help somebody carry out the
 - Text that a reader can't see is refused, even with `--draft`: control characters, characters that reverse the direction of a line, tag characters, and three or more zero-width or blank characters in a row. One or two in a row pass, because emoji and scripts such as Persian need them.
 - A section such as `business_rules` that is not a list of maps counts as an error, because its entries could be missing from the skill. `--draft` turns the error into a warning. Write `[]` or `none` when there is nothing to list.
 - A folder with files in it is never overwritten. `--name` sets another name.
-- The skill goes out of date when the record changes. Write it again to a new folder and compare the two `SKILL.md` files. `okhp3-process-version-comparison` helps to discuss a change, but it doesn't compare every field that the skill uses. Don't edit the steps by hand.
+- The skill goes out of date when the record changes. `node scripts/check-agent-skill.mjs pns.yaml skills/<process-name>` tells whether the two still match, and which sections and steps differ. It also finds steps that somebody edited by hand, which should be changed in the record. It changes no file, and its exit code is 1 when they differ, so a build can run it. To see the exact words, write the skill again to a new folder and compare. `okhp3-process-version-comparison` helps to discuss a change, but it doesn't compare every field that the skill uses.
 
 Read the result before anybody installs it. An agent acts on every line, including a line that somebody typed into the record. The copy of the record travels with the skill, with everything but the stories. The skill can't check who somebody is, so keep approvals in the system that can. See [an example](assets/fixtures/agent-skill-example.md).
 
@@ -224,6 +224,7 @@ The commands here write `scripts/` for the folder inside this skill. Run them fr
 - `scripts/check-work-instructions.mjs`: checks that work-instructions.md leads back to the SOP and the PNS
 - `scripts/generate-story-page.mjs`: generates process-story.md from PNS YAML
 - `scripts/generate-agent-skill.mjs`: generates an agent skill folder from PNS YAML. `flow-words.mjs` says where each path leads, and `validate-pns.mjs` checks the record
+- `scripts/check-agent-skill.mjs`: tells whether an agent skill still says what its record says
 
 ## Assets
 
@@ -258,6 +259,8 @@ Version 0.7.3 names the row with the status of the process record "Process recor
 Version 0.7.4 says where to run the script commands from: your process folder, with this skill's full path before `scripts/`. The shared record check now holds back a question marked `resolved: true` without an `answer`. Classified patch per the versioning table.
 
 Version 0.7.5 keeps a command between backticks as code in the agent skill and the story page. Before, backslashes were written into it, so a copied command could fail. The list of roles in the agent skill says which decisions and exceptions it names. This came out of the first real process, the release of this project's npm package. Classified patch per the versioning table.
+
+Version 0.8.0 adds `check-agent-skill.mjs`, which tells whether an agent skill still matches its process record. `tests/check-agent-skill.test.mjs` checks it. What the other scripts write is unchanged. Classified minor per the versioning table.
 
 ---
 

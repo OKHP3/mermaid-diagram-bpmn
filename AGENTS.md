@@ -136,16 +136,16 @@ scripts/                     root validation and packaging scripts package
 skills/                      15 core BP-SKILL packages plus supplemental ones
 context/                     nine source variable-layer templates
 evals/                       six evaluation suites; skill-outputs covers all 15 core skills
-benchmarks/                  how well language models write process-map, how well they follow a process in four
-                             forms, and a comparison of answers with and without the process skills
-docs/                        repository-level documentation
+benchmarks/                  how well language models write process-map, how well they follow a process and act in it
+                             in four forms, and a comparison of answers with and without the process skills
+docs/                        repository-level documentation; notation-review/ is the kit for BPMN practitioners
 lib/bpmn-plugin/             the npm package, built from app/src/lib/
 fixtures/plugin-smoke/       clean-install consumer of the packed plugin
 standards/                   pointer page to app/standards/
 brand-styles/                Forge style profiles that brand:check reads
 artifacts/mockup-sandbox/    design mockups; not built, tested or deployed
 .claude-plugin/              marketplace file that installs the process skills as one plugin
-.agents/skills/              47 skills for agents working in this repository
+.agents/skills/              48 skills for agents working in this repository
 .agents/memory/              dated lessons from earlier agent sessions
 .agents/prompts/             reusable audit prompts, run only when asked
 .github/workflows/           GitHub Pages deployment workflow
@@ -266,12 +266,14 @@ pnpm run eval:test
 pnpm run score:outputs <file or folder>
 pnpm run benchmark:score <answers folder>
 pnpm run benchmark:following <answers folder>
+pnpm run benchmark:acting <logs folder>
 pnpm run technology:check
 pnpm run technology:test
 pnpm run vendor:update
 pnpm run vendor:check
 pnpm run vendor:test
 pnpm run vendor:watch
+pnpm run vendor:bpmn-alarm
 pnpm run brand:check
 pnpm run brand:check:test
 pnpm run forge-tokens:test
@@ -313,6 +315,7 @@ Runtime, fixture, CDN, and compatibility migrations follow the maintenance plan.
 The hourly Mermaid release watcher reports fresh releases immediately and
   dispatches the coordinated updater after the same maturity window when a newer
   candidate is needed. The automation does not merge updates or publish new application versions.
+The same hourly workflow runs `vendor:bpmn-alarm`, which opens one issue when Mermaid ships a BPMN or process diagram of its own.
 The other commands may also require the installed dependency tree.
 
 CI runs the offline Roadmap response-classification tests. Rate limits, server
@@ -346,7 +349,7 @@ or agents. Require an explicit absolute artifact output and preserve existing
 files. Use observed fetch time, not conversion time. The UI and saved-session
 reader share `app/src/lib/session-bridge.ts` validation with this helper.
 
-CI also runs `check:public-downloads --only npm`. It fails when an install command, package link
+`public-downloads-check.yml` opens the site, GitHub and npm downloads every Monday. CI also runs `check:public-downloads --only npm`. It fails when an install command, package link
 or CDN address on a public page needs a version that npm does not have, or when any document
 outside `archive/` says such a version "is on npm". Only
 `lib/bpmn-plugin/README.md` may name the next version early, because it ships inside the package.
@@ -457,7 +460,11 @@ the check leaves them out.
 
 After adding or changing a package there, refresh its catalog with
 `python3 .agents/skills/okhp3-skill-cataloger/scripts/gen-skills-readme.py --skills-dir .agents/skills --mode project`.
-Its `--check` option does not notice an out-of-date version or description.
+Add `--check-current` to find out-of-date tables without writing. `--check` doesn't
+notice an out-of-date version or description.
+
+`bpmn-plugin-release` there is generated from `docs/release-process/pns.yaml`, so correct the record and write the skill again.
+`docs/release-process/README.md` has the commands. Use the skill when a release of the npm package is due.
 
 Text files are stored with LF line endings (`.gitattributes`). Do not commit
 CRLF: it changes file hashes and makes mirrored skills look different when

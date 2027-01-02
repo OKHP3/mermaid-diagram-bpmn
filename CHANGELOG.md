@@ -28,6 +28,9 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   marketplace. See [the install guide](docs/agent-skills-install.md#install-all-of-them-in-one-step).
 - **The skills say where to run their scripts from:** your process folder, with the skill's full path before `scripts/`. Some
   said the skill folder, where the example file names don't exist.
+- **The visual modeling skill says to give an agent the numbered steps next to the diagram.** In
+  [a small test](benchmarks/process-acting/results.md), a small model got the order of the steps right in 12 of 12 cases with both, and
+  in 4 of 12 with the diagram alone. That is a hint: path and roles together showed no reliable difference, and no form kept it in its role.
 - **A question can't be closed without its answer.** In a process record, `resolved: true` with no `answer` now blocks
   publication. Before, it gave a warning and the record could be marked as validated.
 
@@ -61,6 +64,9 @@ The npm package is unchanged. A new test sends random diagrams with every elemen
   failing test, such as the rules for two accountable roles, a missing diagram and a made-up approval.
 - **The status checker knows `deprecated`**, which the validator and the template already accept. Only a published process can be retired.
 - The strategy and market notes no longer say that the suite conforms to standards or that no other tool does this.
+- **A kit for a notation review by BPMN practitioners:** [eight drawings with every element, and ten questions](docs/notation-review/README.md).
+  No review is recorded yet.
+- **The hourly Mermaid check also looks for a BPMN diagram of Mermaid's own**, in releases and previews, and opens an issue when it finds one.
 - **Version 1.0 will be a stable plugin of its own**, with a frozen syntax and a stable npm release. The plan no longer includes a pull
   request for a BPMN diagram in Mermaid's core, which somebody else has proposed (DEC-041).
 - **The site now says where to change a diagram's colors.** The Workbench, the guide and the About page link to Mermaid Theme
@@ -68,6 +74,8 @@ The npm package is unchanged. A new test sends random diagrams with every elemen
 - **The starter pack holds the whole intake skill.** It had `SKILL.md` without the references, examples and scripts that file uses.
 - **The mouse wheel scrolls the Workbench page** until you click the drawing. After a click, or with Ctrl or Cmd, it zooms.
 - **The home page names all three starting paths on its first screen**: draw a process, use it in Mermaid, or start with an agent.
+- **Every public download is opened each Monday**, not only after a deployment or an npm release.
+- **The number of skills is checked.** CI compares it in the site, README and guides with the skill registry.
 - **A 20-minute script for first visit sessions** is in `docs/first-visit-session-kit.md`. Nobody has taken part yet.
 - **A test for the day Mermaid has a BPMN diagram of its own.** With a stand-in for it on the page, `bpmn-beta` goes to
   Mermaid's and `process-map` draws as before, whichever is registered first. The embedding guide says what to set where.
@@ -80,8 +88,11 @@ The npm package is unchanged. A new test sends random diagrams with every elemen
 
 ### Releasing the package
 
-- **The plugin release as a record and a draft agent skill**, in [`docs/release-process`](docs/release-process/README.md). It is the
-  first real process to go through `generate-agent-skill.mjs`. The maintainer has not confirmed it yet.
+- **The plugin release as a record and an agent skill**, in [`docs/release-process`](docs/release-process/README.md). It is the
+  first real process to go through `generate-agent-skill.mjs`. The maintainer has confirmed it, so agents in this repository can use it.
+- A merge that leaves the package alone no longer needs a new dry run. A release that a code fault keeps off npm gets the next number.
+- **A check that an agent skill still matches its record.** `check-agent-skill.mjs` in `okhp3-sop-work-instructions` 0.8.0 names the
+  sections and steps that differ, and finds steps that somebody edited by hand.
 - **Commands in a generated agent skill or story page can be copied.** `okhp3-sop-work-instructions` 0.7.5 keeps a command between
   backticks as code. Before, it wrote backslashes into it.
 - The release checklist named a check that doesn't open the new version when "Open the published package" fails. It now says
