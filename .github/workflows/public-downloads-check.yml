@@ -33,3 +33,25 @@ jobs:
       # correctly does not have the version in lib/bpmn-plugin/package.json.
       - name: Open the site, GitHub and npm downloads
         run: node scripts/check-public-downloads.mjs --only site,github,npm --attempts 5
+
+  # Runs the install commands from the guide against main on GitHub, as a new user would.
+  # No secrets here: it downloads the newest Claude Code and Copilot CLI from npm.
+  verify-plugin-install:
+    name: Install the process skills
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .node-version
+
+      - name: Install them in Claude Code and Copilot CLI
+        run: node scripts/check-plugin-install.mjs --attempts 3

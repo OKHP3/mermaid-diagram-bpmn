@@ -16,6 +16,8 @@
     "skill:package": "node scripts/package-skills.mjs",
     "skill:plugin": "node scripts/build-skill-plugin.mjs",
     "skill:plugin:check": "node scripts/build-skill-plugin.mjs --check",
+    "check:plugin-install": "node scripts/check-plugin-install.mjs",
+    "check:plugin-install:test": "node --test scripts/check-plugin-install.test.mjs",
     "skill:plugin:test": "node --test scripts/build-skill-plugin.test.mjs",
     "eval:run": "node scripts/run-eval-suite.mjs",
     "eval:test": "node --test scripts/skill-output-evals.test.mjs scripts/generation-benchmark.test.mjs scripts/process-following-benchmark.test.mjs scripts/process-acting-benchmark.test.mjs",

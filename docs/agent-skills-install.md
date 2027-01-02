@@ -39,7 +39,7 @@ Then start a new session and ask for what you need, such as "Help me document ho
 - **Remove:** `claude plugin marketplace remove bpmn-for-mermaid`, or `copilot plugin uninstall bp-skill`.
 - **Without a GitHub SSH key:** if the install stops at an SSH error, set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` and try again.
 
-Checked on January 1, 2027 from the shell, against a local copy of this repository: Claude Code 2.1.358 and Copilot CLI 1.0.129 both install the plugin and list its 18 skills. To see them yourself, run `claude plugin details bp-skill` or `copilot skill list`. Neither tool was signed in, so no skill was used in a conversation.
+Checked from the shell on January 2, 2027, with Claude Code 2.1.358 and Copilot CLI 1.0.129: both install the plugin from GitHub and list its 18 skills. `pnpm run check:plugin-install` repeats that test, and it runs after each deployment and once a week. To see them yourself, run `claude plugin details bp-skill` or `copilot skill list`. Neither tool was signed in, so no skill was used in a conversation.
 
 ---
 
