@@ -15,7 +15,8 @@
  *
  * An error is a step, a decision or an answer that only one side has, or two answers that were swapped.
  * A warning is another difference to look at. A note says what could not be compared, and why.
- * What looks like part of the flow and can't be read or matched has to end up in a note. Silence means "the same".
+ * What looks like part of the flow and can't be read or matched has to end up in a note.
+ * LEFT_OUT says what this never looks at.
  */
 
 import { readFileSync } from 'node:fs';
@@ -27,6 +28,8 @@ const SEQUENCE = ['sequence', 'conditional', 'default'];
 const ACTIVITY = ['task', 'subprocess', 'call'];
 /** Gateways where more than one way can be taken, so that no single step comes next. */
 const SIDE_BY_SIDE = ['and', 'or', 'complex'];
+/** Said after every run without an error or a warning. */
+export const LEFT_OUT = 'Not compared: rules, checks, exceptions, messages, which answer is the default, how the process ends, and lists such as who does what';
 /** A name that gains or loses one of these says the opposite. */
 const DENIALS = new Set(['not', 'no', 'never', 'without', 'cannot', 'don', 'doesn', 'won', 'can', 't', 'stop', 'skip']);
 
@@ -40,6 +43,10 @@ const GO = /^go to step (\d{1,4}(?:\.\d{1,4})*)(?:, (.*))?$/i;
 const ENDS = /^(?:the process|this side of the process) ends(?: \([^()]*\))?$/i;
 /** Words that send the reader somewhere. Where they stand in a line that isn't read, a note says so. */
 const LEADS = /\b(?:go(?:es)? (?:on |back )?to step|process ends|continue (?:with|at|to) step)\b/i;
+/** Any mention of a step by number, and labels that announce what comes next. */
+const POINTS = /\bsteps?\s+\d|^\s*(?:[-*+]\s+|\d+[.)]\s+)?\**(?:then|next|after(?:wards| that)?|continue|proceed)\b\s*:/i;
+/** Lines that the generator writes about other things, and that can name a step. */
+const OTHER = new Set(['only when', 'made up of', 'note', 'rule', 'check', 'before you start', 'needs', 'produces', 'where', 'uses', 'receives', 'sends', 'done when', 'part of', 'repeat', 'accountable', 'also responsible', 'consult', 'inform', 'basis']);
 /** Words that come before a place when more than one thing has to happen on the way. */
 const FIRST = /\b(?:side by side|is done|is stopped|stops|wait (?:for|until)|do this|send this|undo what was done|this path ends|otherwise|Then)\b/;
 
@@ -48,7 +55,7 @@ const unescape = (text) => text.replace(/\\([!-/:-@[-`{-~])/g, '$1').trim();
 const way = (text) => {
   const words = text.trim().replace(/\.$/, '');
   const go = words.match(GO);
-  if (go) return LEADS.test(go[2] ?? '') || /; /.test(go[2] ?? '') && FIRST.test(go[2]) ? undefined : { number: go[1], name: unescape(go[2] ?? '') };
+  if (go) return LEADS.test(go[2] ?? '') || /; /.test(go[2] ?? '') && FIRST.test(go[2]) ? undefined : { number: go[1], name: unescape((go[2] ?? '').replace(/ *\(`[^`]*`\)$/, '')) };
   return ENDS.test(words) ? { ends: true } : undefined;
 };
 
@@ -100,11 +107,13 @@ function question(text) {
   const first = words.indexOf('What happens first decides.');
   const nobody = words.indexOf('The record doesn\'t say who decides.');
   const kind = first >= 0 ? 'event' : words.includes('More than one answer can apply.') ? 'or' : 'xor';
-  if (first >= 0 || nobody >= 0) return { asks: words.slice(0, first >= 0 ? first : nobody), by: '', kind };
+  if (first >= 0 || nobody >= 0) return { asks: words.slice(0, first >= 0 ? first : nobody), by: nobody >= 0 ? 'not recorded' : '', kind };
   const at = words.indexOf(' decides.');
   if (at < 0) return { asks: words, by: '', kind };
   const before = words.slice(0, at);
-  const start = Math.max(...['? ', '. ', '! ', '… '].map((sign) => before.lastIndexOf(sign)));
+  const ends = ['? ', '. ', '! ', '… '].map((sign) => before.lastIndexOf(sign));
+  // A role can have a period in it, as in "Sr. Manager", so a question mark counts before anything else.
+  const start = ends[0] >= 0 ? ends[0] : Math.max(...ends);
   return start < 0 ? { asks: words, by: '', kind } : { asks: before.slice(0, start + 1), by: unescape(before.slice(start + 2)), kind };
 }
 
@@ -122,7 +131,13 @@ export function readSkill(markdown) {
   let step;
   let decision;
   let fence;
+  const lost = (line) => notes.push(`${where()}: this line may send the agent somewhere, and can't be read: "${line.trim().slice(0, 80)}"`);
+  const stepIds = new Set([...text.matchAll(/^#{2,6} .*\(`([^`\n]{1,200})`\)/gm)].map(([, id]) => id));
+  const mentions = (line, own) => [...line.matchAll(/`([^`]{1,200})`/g)].some(([, id]) => id !== own && stepIds.has(id));
   const where = () => (step ? step.id : 'the skill');
+  /** A heading without an id, until a line under it shows that it is a step. */
+  let bare;
+  const unnamed = () => { if (bare) notes.push(`"${bare}" looks like a step, and has no id that this can read, so it isn't compared. Write the id at the end of the heading, such as (\`act-001\`)`); bare = undefined; };
   for (const line of text.split('\n')) {
     const mark = line.match(/^ {0,3}(`{3,}|~{3,})/)?.[1];
     if (fence) { if (mark?.startsWith(fence) && !line.trim().slice(mark.length)) fence = undefined; continue; }
@@ -130,6 +145,8 @@ export function readSkill(markdown) {
     const head = heading(line);
     if (head) {
       decision = undefined;
+      bare = head.id && head.level > 1 ? undefined : line.trim().slice(0, 80);
+      if (bare && (/^#+\s+(?:step\s+)?\d/i.test(bare) || /\bact-\d/.test(bare))) unnamed();
       // A heading without an id inside a step belongs to the step.
       if (!head.id && step && head.level > step.level) continue;
       step = head.id && head.level > 1 ? { id: head.id, level: head.level, number: head.number, description: head.text, who: [], then: [], decisions: 0 } : undefined;
@@ -140,6 +157,7 @@ export function readSkill(markdown) {
     const name = field?.[1].trim().toLowerCase();
     // (`gw-001`): comes after a decision, a rule or an exception.
     const rest = field ? field[2].trim().replace(/^:\s*/, '') : '';
+    if (['who', 'then', 'decide'].includes(name)) unnamed();
     if (name === 'decide') {
       const id = rest.match(/^\(`([^`]+)`\)\s*:?\s*/);
       const { asks, by, kind } = question(id ? rest.slice(id[0].length) : rest);
@@ -162,7 +180,9 @@ export function readSkill(markdown) {
     } else if (!step && /^\s*\*\*Begin:?\*\*/i.test(line)) begin = begin ? { unread: true } : way(line.replace(/^\s*\*\*Begin:?\*\*:?/i, '')) ?? { unread: true };
     // What happens when something goes wrong is told in words, and is compared by nobody here.
     else if (step && name === 'if') step.exceptions = true;
-    else if (step && LEADS.test(line)) notes.push(`${where()}: this line sends the agent somewhere, and can't be read: "${line.trim().slice(0, 80)}"`);
+    else if (LEADS.test(line) && step) lost(line);
+    else if (step && !OTHER.has(name) && (POINTS.test(line) || mentions(line, step.id))) lost(line);
+    else if (!step && steps.length === 0 && /\b(?:begin|start)s?\b.*\bsteps?\s+\d/i.test(line)) lost(line);
   }
   const byNumber = new Map();
   for (const s of steps) {
@@ -189,6 +209,7 @@ export function readSkill(markdown) {
     steps: done,
     decisions: decisions.map((d) => ({ ...d, outcomes: d.outcomes.map(({ label, to }) => ({ label, next_activity: idOf(to, `${d.id || 'a decision'}, "${label}"`) ?? '' })) })),
     begin: begin ? idOf(begin, 'the beginning') ?? '' : done[0]?.id,
+    words: plain(unescape(text)),
     ids: new Set([...text.matchAll(/`([^`\n]{1,200})`/g)].map(([, id]) => id)),
     notes, errors,
   };
@@ -197,9 +218,9 @@ export function readSkill(markdown) {
 // ─── Reading the diagram ─────────────────────────────────────────────────────
 /**
  * The first steps that the arrows lead to from here, and the gateways and events on the way.
- * With a reason when that can't be said.
+ * With a reason when that can't be said. It goes up to the gateways in `stops`, and not past them.
  */
-function follow(starts, diagram, byId, stepOf) {
+function follow(starts, { arrows, byId, stepOf }, stops = new Set()) {
   const steps = new Set();
   const passed = new Set();
   const queue = [...starts];
@@ -212,17 +233,21 @@ function follow(starts, diagram, byId, stepOf) {
     if (stepOf.has(id)) { steps.add(stepOf.get(id)); continue; }
     if (ACTIVITY.includes(at.kind)) { reason ||= `it leads to "${at.label || at.id}", which the skill doesn't have`; continue; }
     passed.add(id);
+    if (stops.has(id)) continue;
+    if (at.subtype === 'link' && at.throwing) { reason ||= 'the diagram goes on at a link'; continue; }
     if (at.kind === 'gateway' && SIDE_BY_SIDE.includes(at.subtype)) reason ||= 'the diagram has work side by side there';
-    const next = arrows(diagram, id);
+    const next = arrows(id);
     if (next.length) queue.push(...next); else steps.add(END);
   }
   return { steps, passed, reason };
 }
-const arrows = (diagram, id) => diagram.flows.filter((f) => SEQUENCE.includes(f.kind) && f.source === id).map((f) => f.target);
 
-/** Equal, the short form of the other, or different. */
+/** The text as it reads, with case, spaces and a period at the end set aside. */
+const plain = (text) => String(text ?? '').normalize('NFKC').replace(/\s+/g, ' ').trim().replace(/\.$/, '').toLowerCase();
+/** Equal, equal but for small words and signs, the short form of the other, or different. */
 function likeness(a, b) {
-  if (nameKey(a) === nameKey(b)) return 'same';
+  if (plain(a) === plain(b)) return 'same';
+  if (nameKey(a) === nameKey(b)) return 'near';
   const [few, many] = [nameKey(a).split(' '), nameKey(b).split(' ')].sort((x, y) => x.length - y.length);
   const denials = (words) => words.filter((word) => DENIALS.has(word)).sort().join(' ');
   return few.every((word) => many.includes(word)) && denials(few) === denials(many) ? 'short' : 'different';
@@ -249,9 +274,14 @@ export function compareSkill(skill, drawing) {
   const some = (ids) => [...ids].map(nameOf).join(' or ');
   const byId = new Map(diagram.nodes.map((n) => [n.id, n]));
   const stepOf = matchSteps(steps, diagram.nodes);
+  const bySource = new Map();
+  for (const f of diagram.flows) if (SEQUENCE.includes(f.kind)) bySource.set(f.source, [...(bySource.get(f.source) ?? []), f.target]);
+  const arrows = (id) => bySource.get(id) ?? [];
+  const map = { arrows, byId, stepOf };
   const drawn = new Map();
   for (const node of diagram.nodes) if (stepOf.has(node.id)) drawn.set(stepOf.get(node.id), [...(drawn.get(stepOf.get(node.id)) ?? []), node]);
-  const nested = (node) => node.parentId !== undefined || diagram.nodes.some((n) => n.parentId === node.id && n.attachedTo === undefined);
+  const holds = new Set(diagram.nodes.filter((n) => n.attachedTo === undefined).map((n) => n.parentId));
+  const nested = (node) => node.parentId !== undefined || holds.has(node.id);
   const labels = new Map([...diagram.lanes, ...diagram.pools].map(({ id, label }) => [id, label || id]));
   /** The lane that a shape is in, or the pool where there are no lanes. */
   const placeOf = (node) => labels.get(node.laneId) ?? labels.get(node.poolId) ?? '';
@@ -265,7 +295,9 @@ export function compareSkill(skill, drawing) {
       else errors.push(`${called} is in the diagram and not in the skill`);
     }
     if (node.attachedTo !== undefined) notes.push(`${called} interrupts or accompanies "${byId.get(node.attachedTo)?.label || node.attachedTo}" in the diagram. What happens then isn't compared`);
-    else if (node.kind === 'event' && node.trace && !stepOf.has(node.id) && !skill.ids.has(node.trace)) notes.push(`${called} is an event in the diagram, and the skill doesn't name its id`);
+    else if (node.kind === 'event' && !stepOf.has(node.id) && !['start', 'end'].includes(node.position) || (node.kind === 'event' && node.trace && !stepOf.has(node.id))) {
+      if (!skill.ids.has(node.trace) && !(node.label && skill.words.includes(plain(node.label)))) notes.push(`${called} is an event in the diagram, and the skill names neither its id nor its words`);
+    }
   }
 
   // ── Where the work begins ──
@@ -273,7 +305,7 @@ export function compareSkill(skill, drawing) {
   if (!skill.begin) notes.push('where the work begins can\'t be compared, because the skill names no single first step');
   else if (starts.length !== 1) notes.push(`where the work begins can't be compared, because the diagram has ${starts.length || 'no'} start event${starts.length > 1 ? 's' : ''}`);
   else {
-    const first = follow(arrows(diagram, starts[0].id), diagram, byId, stepOf);
+    const first = follow(arrows(starts[0].id), map);
     if (first.reason) notes.push(`where the work begins can't be compared, because ${first.reason.replace(/^it /, 'the start ')}`);
     else if (first.steps.size !== 1 || !first.steps.has(skill.begin)) warnings.push(`line ${starts[0].line}: the skill begins with ${nameOf(skill.begin)}, and the diagram with ${some(first.steps)}`);
   }
@@ -288,19 +320,20 @@ export function compareSkill(skill, drawing) {
       else if (like !== 'same') notes.push(both);
       const place = placeOf(node);
       if (!place || !step.who || step.who === 'not recorded') notes.push(`${step.id}: who does it can't be compared, because ${place ? 'the skill' : 'the diagram'} doesn't say`);
-      else if (nameKey(place) !== nameKey(step.who)) warnings.push(`line ${node.line}: ${nameOf(step.id)} is done by ${step.who} in the skill, and by ${place} in the diagram`);
+      else if (plain(place) !== plain(step.who)) (nameKey(place) === nameKey(step.who) ? notes : warnings).push(`line ${node.line}: ${nameOf(step.id)} is done by ${step.who} in the skill, and by ${place} in the diagram`);
+      else if (node.laneId !== undefined && diagram.lanes.filter((lane) => plain(lane.label || lane.id) === plain(place)).length > 1) notes.push(`line ${node.line}: ${step.id} is done by ${place}, and the diagram has more than one lane with that name`);
     }
     if (!nodes.length) continue;
     const unread = (reason) => notes.push(`${step.id}: what comes next can't be compared, because ${reason}`);
+    if (nodes.length > 1) { unread('the diagram has the step more than once'); continue; }
     // Where its answers lead is compared below.
     if (step.decisions) { if (step.says) unread('the skill has both a decision and a next step there'); continue; }
     if (!step.next) { unread('the skill doesn\'t name one step there'); continue; }
-    if (nodes.length > 1) { unread('the diagram has the step more than once'); continue; }
     const [node] = nodes;
-    const out = arrows(diagram, node.id);
+    const out = arrows(node.id);
     if (nested(node)) { unread('it is part of a sub-process, or has steps inside'); continue; }
     if (out.length !== 1) { unread(`${out.length ? 'more than one arrow leaves' : 'no arrow leaves'} it in the diagram`); continue; }
-    const after = follow(out, diagram, byId, stepOf);
+    const after = follow(out, map);
     if (after.reason) unread(after.reason);
     else if (!after.steps.has(step.next)) warnings.push(`line ${node.line}: after ${nameOf(step.id)} the skill goes to ${nameOf(step.next)}, and the diagram to ${some(after.steps)}`);
     else if (after.steps.size > 1) warnings.push(`line ${node.line}: after ${nameOf(step.id)} the diagram has a choice, and the skill always goes to ${nameOf(step.next)}`);
@@ -317,7 +350,13 @@ export function compareSkill(skill, drawing) {
     if (node.kind !== 'gateway' || !node.trace || known.has(node.trace) || taken.has(node.id)) continue;
     errors.push(`line ${node.line}: decision "${node.label || node.id}" (${node.trace}) is in the diagram and not in the skill`);
   }
-  answers.checks.forEach(({ reason }, i) => { if (reason) notes.push(`${decisions[i].id || `"${decisions[i].description}"`}: ${reason}`); });
+  answers.checks.forEach(({ reason }, i) => {
+    const { id, description, outcomes } = decisions[i];
+    const called = id || `"${description}"`;
+    if (outcomes.length < 2) notes.push(`${called}: fewer than two answers can be read in the skill. Write each on a line of its own below the decision, such as "  - Yes: go to step 3, Ship the order."`);
+    else if (reason?.startsWith('the diagram has no choice')) errors.push(`decision ${called} is in the skill, and ${reason}`);
+    else if (reason) notes.push(`${called}: ${reason}`);
+  });
   /** Is one step inside the other? A way that comes to a stage also comes to what is in it. */
   const around = (id) => (drawn.get(id) ?? []).flatMap((n) => { const up = []; for (let at = byId.get(n.parentId); at; at = byId.get(at.parentId)) up.push(stepOf.get(at.id)); return up; });
   for (const { decision: index, node, spare, answers: found } of choices) {
@@ -327,20 +366,36 @@ export function compareSkill(skill, drawing) {
       const told = `line ${line}: decision ${id} has an answer in the diagram that ${spare.length + found.length > decision.outcomes.length ? 'the skill doesn\'t have' : 'can\'t be matched to one in the skill'}: ${answer ? `"${answer}"` : 'one without words'}, to "${byId.get(target)?.label || target}"`;
       (spare.length + found.length > decision.outcomes.length ? errors : notes).push(told);
     }
-    for (const { label, next, line, steps: reached, unknown } of found) {
+    if (spare.length + found.length < decision.outcomes.length) {
+      for (const o of decision.outcomes) if (!found.some((f) => f.label === o.label)) errors.push(`line ${node.line}: decision ${id} has an answer in the skill that the diagram doesn't have: "${o.label}"`);
+    }
+    for (const { label, next, answer, line, steps: reached, unknown } of found) {
+      if (plain(answer) !== plain(label) && !(label === 'otherwise' && !answer)) notes.push(`line ${line}: an answer of ${id} is "${label}" in the skill, and ${answer ? `"${answer}"` : 'has no words'} in the diagram`);
       const more = [...reached].filter((step) => step !== next && !around(step).includes(next) && !around(next).includes(step));
       if (next && reached.has(next) && (more.length || unknown.length)) warnings.push(`line ${line}: ${id}, "${label}" leads only to ${nameOf(next)} in the skill, and in the diagram also to ${[...more.map(nameOf), ...unknown.map((n) => `"${n.label || n.id}"`)].join(' and ')}`);
     }
     const kind = node.kind === 'gateway' ? node.subtype : 'xor';
     if (kind !== decision.kind) (kind === 'and' ? errors : warnings).push(`line ${node.line}: decision ${id} is ${{ xor: 'one answer out of several', or: 'one or more answers', event: 'whatever happens first' }[decision.kind]} in the skill, and ${{ and: 'all ways side by side', or: 'one or more ways', event: 'whatever happens first', 'event-gateway': 'whatever happens first', xor: 'one way out of several' }[kind] ?? `a ${kind} gateway`} in the diagram`);
-    if (node.kind === 'gateway' && nameKey(node.label) !== nameKey(decision.description)) notes.push(`line ${node.line}: ${id} asks "${decision.description}" in the skill, and "${node.label || 'nothing'}" in the diagram. See that the answers mean the same`);
+    if (node.kind === 'gateway' && plain(node.label) !== plain(decision.description)) notes.push(`line ${node.line}: ${id} asks "${decision.description}" in the skill, and "${node.label || 'nothing'}" in the diagram. See that the answers mean the same`);
     const place = placeOf(node);
-    if (decision.by && place && decision.by !== 'not recorded' && nameKey(place) !== nameKey(decision.by)) warnings.push(`line ${node.line}: ${decision.by} decides ${id} in the skill, and it stands with ${place} in the diagram`);
+    // "Sr. Manager decides." can be cut at its period. Then the rest of the role stands at the end of the question.
+    const whole = plain(`${decision.description} ${decision.by}`).endsWith(plain(place));
+    if (place && decision.by === 'not recorded') notes.push(`${id}: who decides can't be compared, because the skill says that nobody recorded it`);
+    else if (decision.by && place && plain(place) !== plain(decision.by) && !whole) (nameKey(place) === nameKey(decision.by) ? notes : warnings).push(`line ${node.line}: ${decision.by} decides ${id} in the skill, and it stands with ${place} in the diagram`);
     const from = (drawn.get(decision.activity_id) ?? [])[0];
     if (!from || from.id === node.id) continue;
-    if (follow(arrows(diagram, from.id), diagram, byId, stepOf).passed.has(node.id)) continue;
+    if (follow(arrows(from.id), map).passed.has(node.id)) continue;
     if (nested(from) || node.parentId !== undefined) notes.push(`${id}: whether it follows ${decision.activity_id} can't be compared, because one of them is inside a sub-process`);
     else warnings.push(`line ${node.line}: decision ${id} belongs to ${nameOf(decision.activity_id)} in the skill, and doesn't come right after it in the diagram`);
+  }
+  for (const step of steps) {
+    const own = new Set(choices.filter(({ decision }) => decisions[decision].activity_id === step.id).map(({ node }) => node.id));
+    const [node, twin] = drawn.get(step.id) ?? [];
+    if (!own.size || !node || twin || own.has(node.id)) continue;
+    const beside = follow(arrows(node.id), map, own);
+    if (nested(node)) continue;
+    if (beside.steps.size) warnings.push(`line ${node.line}: ${nameOf(step.id)} also leads to ${some(beside.steps)} in the diagram, without the decision that the skill has there`);
+    else if (beside.reason) notes.push(`${step.id}: what comes before its decision can't be compared, because ${beside.reason}`);
   }
   for (const { id, outcomes } of decisions) {
     const ends = outcomes.filter((o) => o.next_activity === END).map((o) => `"${o.label}"`);
@@ -378,7 +433,8 @@ function main(argv) {
   for (const warning of warnings) console.log('WARN:', warning);
   for (const error of errors) console.error('ERROR:', error);
   if (errors.length || warnings.length) process.exitCode = 1;
-  else console.log(notes.length ? 'No difference found in what could be compared. Read the notes before you call it a match.' : 'The steps, names, roles, order and answers are the same. Nothing else was compared.');
+  else console.log(notes.length ? 'No difference found in what could be compared. Read the notes before you call it a match.' : 'The steps, names, roles, order and answers are the same.');
+  console.log(`${LEFT_OUT}.`);
 }
 
 if (process.argv[1]?.endsWith('compare-skill.mjs')) main(process.argv.slice(2));

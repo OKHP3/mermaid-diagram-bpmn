@@ -6,7 +6,7 @@ compatibility: "Interpreting the result needs no special runtime. scripts/run-va
 metadata:
   bp_skill_version: 0.4.0
   status: "core"
-  version: "0.8.0"
+  version: "0.8.1"
   origin: "OKHP3/mermaid-diagram-bpmn"
   author-github: "https://github.com/OKHP3"
   in_scope: "V1 to V9 validation and quality scoring across a complete process documentation set."
@@ -157,17 +157,17 @@ Both files have to carry the same ids. In the diagram that is a `%% pns:act-001`
   - No: go to step 4, Mail the item back.
 ```
 
-A shape without an id is matched by its name. A heading without an id is not read as a step, so a skill written another way needs the ids first. Ask before you add them.
+A shape without an id is matched by its name. A heading without an id is not read as a step and gets a note, so a skill written another way needs the ids first. Ask before you add them.
 
 | Result | Meaning |
 |---|---|
-| ERROR | A step, a marked decision or an answer is on one side only, two answers were swapped, or the skill points to a step that it doesn't have |
-| WARN | Another role, name, first step or next step, another kind of choice, or an answer that leads somewhere else |
+| ERROR | A step, a decision or an answer is on one side only, two answers were swapped, or the skill points to a step that it doesn't have |
+| WARN | Another role, name, first step or next step, another kind of choice, an answer that leads somewhere else, or an arrow that goes around a decision |
 | NOTE | It could not be compared, or only looks different. The note says why. Read both files there |
 
 It exits 0 when nothing contradicts, 1 with an error or a warning, and 2 for a file that it can't compare. Report the notes along with the result. An exit code of 0 with notes is not agreement.
 
-It compares steps, names, roles, order and answers. It doesn't compare rules, checks, exceptions, inputs, messages or the wording of instructions. What happens at a timer or another event on the edge of a step gets a note. It can't say which side is right. Ask the process owner, correct that side, and run it again.
+It compares steps, names, roles, order, decisions and their answers. A wait, a timer or another event in the diagram gets a note when the skill doesn't name it. It never looks at rules, checks, exceptions, messages, which answer is the default, how the process ends, or lists such as "Who does what". The last line of every report says so. It can't say which side is right. Ask the process owner, correct that side, and run it again.
 
 ---
 
@@ -232,6 +232,8 @@ Version 0.7.1 says where to run the script commands from: your process folder, w
 Version 0.7.2 carries the corrected reader of process-map text. It no longer stops with an internal error at a group inside a block on a task, such as `task a "A" {`. It reports the line. Classified patch per the versioning table.
 
 Version 0.8.0 adds `compare-skill.mjs`, which compares an agent skill with a diagram without the process record. The validation suite and its scores are unchanged. Classified minor per the versioning table.
+
+Version 0.8.1 closes gaps in `compare-skill.mjs` that a second review found. It now reports arrows that go around a decision, events without an id, steps without an id, next steps in other words, and names or answers that differ only in a small word or a sign. An answer or a decision that only the skill has is an error. Each report ends with what was not compared. Classified patch per the versioning table.
 
 ---
 
