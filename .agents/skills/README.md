@@ -25,7 +25,7 @@ Skills installed in this project for use by Replit Agent, Claude Code, GitHub Co
 | [okhp3-equilibrium-review](okhp3-equilibrium-review/SKILL.md) | Evaluate a document, report, spreadsheet, hypothesis, decision memo, or Agent Skill with independ... | 1.0.0 | evaluation-and-governance |
 | [okhp3-evidence-standard](okhp3-evidence-standard/SKILL.md) | Classify consequential claims as confirmed, inferred, proposal, or unknown and keep those tiers v... | 0.1.0 | knowledge-operations |
 | [okhp3-future-state-change-strategy](okhp3-future-state-change-strategy/SKILL.md) | Design a target-state process and a structured change strategy from a gap analysis. Use this skil... | 0.4.1 | process-improvement |
-| [okhp3-gpt-skill-conversion-plan](okhp3-gpt-skill-conversion-plan/SKILL.md) | Plan conversion of an existing Custom GPT into a portable Agent Skill. Use when a GPT already has... | 1.2.0 | universal |
+| [okhp3-gpt-skill-conversion-plan](okhp3-gpt-skill-conversion-plan/SKILL.md) | Plan conversion of an existing Custom GPT into a portable Agent Skill. Use when a GPT already has... | 1.3.0 | universal |
 | [okhp3-graduation-gate](okhp3-graduation-gate/SKILL.md) | Decide whether an active exploratory effort is ready to become formal, should remain active, shou... | 0.1.0 | knowledge-operations |
 | [okhp3-notion-capture-router](okhp3-notion-capture-router/SKILL.md) | Use this skill whenever an agent needs to export, capture, ingest, summarize, route, deduplicate,... | 0.3.0 | notion |
 | [okhp3-outcome-modeling-core](okhp3-outcome-modeling-core/SKILL.md) | Design and operationalize outcome models that compress noisy event histories into calibrated fore... | 1.1.0 | universal |
@@ -40,7 +40,7 @@ Skills installed in this project for use by Replit Agent, Claude Code, GitHub Co
 | [okhp3-replit-canvas-board](okhp3-replit-canvas-board/SKILL.md) | Plan and build a structured multi-frame Replit canvas presentation board — hero rows, labeled zon... | 1.0.0 | developer-tooling |
 | [okhp3-replit-design-pipeline](okhp3-replit-design-pipeline/SKILL.md) | The complete Replit design iteration loop as a single coherent workflow — extract → sandbox → var... | 1.0.0 | developer-tooling |
 | [okhp3-replit-free-mode-autonomy](okhp3-replit-free-mode-autonomy/SKILL.md) | Keep Replit project work autonomous and Free Mode-first with bounded execution, checkpointed quot... | 1.1.0 | developer-tooling |
-| [okhp3-replit-github-sync](okhp3-replit-github-sync/SKILL.md) | Recover and maintain safe GitHub synchronization for a Replit project. Use when Replit reports PU... | 1.0.0 | developer-tooling |
+| [okhp3-replit-github-sync](okhp3-replit-github-sync/SKILL.md) | Recover and maintain safe GitHub synchronization for a Replit project. Use when Replit reports PU... | 1.1.0 | developer-tooling |
 | [okhp3-replit-multi-artifact](okhp3-replit-multi-artifact/SKILL.md) | Navigate and build in a Replit pnpm multi-artifact monorepo without silent failures. Covers the n... | 1.0.0 | developer-tooling |
 | [okhp3-replit-repl-janitor](okhp3-replit-repl-janitor/SKILL.md) | OverKill Hill P³ one-Repl repository cleanup workflow for safely auditing and tidying a single Re... | 1.0.1 | developer-tooling |
 | [okhp3-replit-task-executor](okhp3-replit-task-executor/SKILL.md) | Execute Replit-planned tasks with an external coding agent while Replit remains project manager a... | 1.2.0 | developer-tooling |

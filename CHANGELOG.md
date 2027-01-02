@@ -69,6 +69,11 @@ The npm package is unchanged. A new test sends random diagrams with every elemen
 
 ### Changed in this repository
 
+- **The rules that keep a faulty process record from being published are now tested one by one**, in
+  `scripts/process-record-rules.test.mjs`. Before, many could be removed without a failing test, such as the rules for two
+  accountable roles, a missing diagram, a made-up approval, and most of the checks on an intake record.
+- **The status checker knows `deprecated`**, which the validator and the template already accept. Only a published process can be retired.
+- The strategy no longer says that the suite conforms to standards, and the market notes name the other tools that write BPMN as text.
 - **A kit for a notation review by BPMN practitioners:** [eight drawings with every element, and ten questions](docs/notation-review/README.md).
   No review is recorded yet.
 - **The hourly Mermaid check also looks for a BPMN diagram of Mermaid's own**, in releases and previews, and opens an issue when it finds one.

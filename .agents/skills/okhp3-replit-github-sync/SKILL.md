@@ -10,7 +10,7 @@ description: >
 license: MIT
 metadata:
   author: Jamie Hill (OverKill Hill P³)
-  version: "1.0.0"
+  version: "1.1.0"
   category: developer-tooling
   origin: okhp3/skillz
   homepage: https://overkillhill.com
@@ -111,6 +111,26 @@ local Git remains authoritative for the Replit working tree.
    SHA, the verified target ref, and whether local `HEAD` matches the intended
    remote ref. Run the project's relevant validation before claiming an app
    change is ready.
+
+## Non-interactive execution
+
+An agent shell often can't answer a prompt, so a git command that waits for
+input looks like a hang.
+
+- Set the guards on the same line, because settings may not carry between
+  commands: `GIT_TERMINAL_PROMPT=0 GIT_EDITOR=true git ...`.
+  `GIT_TERMINAL_PROMPT=0` does not disable askpass programs or credential
+  helpers. A time limit is the backstop. Don't override them.
+- Put time limits on network commands only, such as
+  `timeout -k 10 60 git fetch origin`. Never kill a merge or rebase midway.
+  When a time limit applies, replace `git pull --ff-only` with a bounded fetch
+  followed by a local `git merge --ff-only origin/<base>`.
+- A timed-out fetch can be retried once. After a timed-out push, fetch and
+  compare first, because the push may have landed. A second timeout means stop
+  and report the command and elapsed time.
+- If a merge or rebase is already in progress, `.git/index.lock` exists, or
+  changes are staged that this run did not stage, stop and report. Don't delete
+  the lock without the owner's approval.
 
 ## GitHub capability adapter
 

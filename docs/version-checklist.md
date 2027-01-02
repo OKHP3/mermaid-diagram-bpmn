@@ -17,7 +17,7 @@ When `app/docs/roadmap.md`, `app/src/pages/About.tsx`, `README.md`, or any PRD s
 Version numbers follow `MAJOR.MINOR.PATCH`:
 
 - **0.x** — pre-release development. No stability guarantee. Breaking changes between minor versions are expected.
-- **1.0** — the first stable, contribution-ready release. Targets upstream Mermaid PR and BP-SKILL npm package.
+- **1.0** — the first stable release: a plugin of its own with a frozen syntax, and the BP-SKILL package on npm. It doesn't wait for a BPMN diagram in Mermaid (DEC-041).
 - **PATCH** — bug fixes and non-breaking content corrections within a minor version.
 
 A version is **complete** when every criterion in its checklist is checked.

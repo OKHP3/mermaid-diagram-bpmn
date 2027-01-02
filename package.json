@@ -30,7 +30,7 @@
     "brand:check:test": "node --test scripts/check-forge-profile.test.mjs",
     "forge-tokens:test": "node --test scripts/sync-forge-tokens.test.mjs",
     "check:generated:test": "node --test scripts/check-generated.test.mjs",
-    "skill:validate:test": "node --test scripts/validate-skills.test.mjs scripts/check-skill-mirror.test.mjs scripts/restricted-terms.test.mjs scripts/release-process.test.mjs scripts/compare-skill-roundtrip.test.mjs",
+    "skill:validate:test": "node --test scripts/validate-skills.test.mjs scripts/check-skill-mirror.test.mjs scripts/restricted-terms.test.mjs scripts/release-process.test.mjs scripts/compare-skill-roundtrip.test.mjs scripts/process-record-rules.test.mjs",
     "check:skill-mirror": "node scripts/check-skill-mirror.mjs",
     "check:agent-skill-copies": "node scripts/check-skill-mirror.mjs --mirror . --family .agents/skills --owned --strict",
     "deploy:playground": "pnpm --filter @workspace/mermaid-diagram-bpmn run build",

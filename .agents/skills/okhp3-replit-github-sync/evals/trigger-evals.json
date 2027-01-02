@@ -1,6 +1,7 @@
 {
   "skill_name": "okhp3-replit-github-sync",
-  "skill_version": "1.0.0",
+  "skill_version": "1.1.0",
+  "version_note": "Cases carried over from 1.0.0. No case has run against 1.1.0; any recorded result predates it.",
   "description_evaluated": "Recover and maintain safe GitHub synchronization for a Replit project.",
   "queries": [
     {"query": "Replit says PUSH_REJECTED when I commit", "should_trigger": true, "triggered": true},

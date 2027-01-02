@@ -371,6 +371,8 @@ loops and repeated work were missing, which led to DEC-030.
 which this project neither reads nor writes. Three models need event sub-processes, and one needs vertical
 pools. The fixtures say so, and those gaps stay open.
 
+_Update, 2027-01-02: since DEC-037 a skill script reads and writes BPMN XML. The plugin does not._
+
 ---
 
 ## DEC-032: Four repositories, one owner for everything in them
