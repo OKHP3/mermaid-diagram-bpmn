@@ -187,6 +187,7 @@ const REPORTED = {
   'nobody who decides': [['Warehouse decides.', "The record doesn't say who decides."], [], 'notes', /who decides can't be compared/],
   'a step drawn twice': [[], ['    end e2', '    %% pns:act-002\n    task:user t9 "Inspect the item"\n    t9 --> t4\n    end e2'], 'notes', /act-002: what comes next can't be compared, because the diagram has the step more than once/],
   'a decision without an id': [[], ['  t4 --> e2', '  xor g7 "Insured?"\n  end e7 "Lost"\n  t4 --> g7\n  g7 --> e2: "yes"\n  g7 --> e7: "no"'], 'notes', /"Insured\?" has more than one way out in the diagram/],
+  'a numbered step at another heading level': [['## For the whole', '#### 5. Tell finance\n\nSend a mail to finance.\n\n## For the whole'], [], 'notes', /"#### 5\. Tell finance" looks like a step/],
   'a step in plain text': [['## For the whole', '### Tell finance\n\nSend a mail to finance.\n\n## For the whole'], [], 'notes', /"### Tell finance" looks like a step/],
   'a beginning inside a step': [['- **Done when:** The parcel has a number.', '- **Begin:** go to step 1, Open the return.'], [], 'notes', /act-004: where the work inside it begins isn't compared/],
   'a step by its name': [['- **Done when:** The parcel has a number.', 'If it is lost, go back to Inspect the item.'], [], 'notes', /act-004: this line may send/],
