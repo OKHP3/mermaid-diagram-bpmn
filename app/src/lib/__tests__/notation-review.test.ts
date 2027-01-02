@@ -48,5 +48,11 @@ describe('notation review', () => {
       ...ACTIVITY_MARKERS.map(marker => `" ${marker}`), 'complex ', ' non-interrupting',
     ];
     expect(written.filter(part => !sheets.includes(part))).toEqual([]);
+    // The same trigger looks different when it doesn't stop its activity.
+    const boundary = syntax.filter(code => code.startsWith('boundary:'));
+    expect(boundary.length).toBeGreaterThan(8);
+    expect(boundary.filter(code => !new RegExp(`^\\s*${word(code)} .* on \\w+${code.endsWith('non-interrupting') ? ' non-interrupting' : ''}$`, 'm').test(sheets))).toEqual([]);
+    for (const arrow of ['-->', '==>', '~~>', '---', '..>']) expect(sheets).toContain(` ${arrow} `);
+    expect(SHEETS.filter(name => read(`docs/notation-review/sheets/${name}.svg`).includes('bpmn-condition"'))).not.toEqual([]);
   });
 });

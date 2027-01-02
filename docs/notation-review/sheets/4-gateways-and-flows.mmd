@@ -1,6 +1,6 @@
 process-map
 accTitle: Gateways and sequence flows
-accDescr: Four pools, one for each case: an exclusive gateway with a default path, a parallel split and join, an inclusive split and join, an event-based gateway, and a complex gateway.
+accDescr: Five pools, one for each case: an exclusive gateway with a default path, a parallel split and join, an inclusive split and join, an event-based gateway, a complex gateway, and a task with a conditional and a default flow.
 
 pool p1 "Exclusive and parallel" {
   start s1 "Order received"
@@ -31,6 +31,7 @@ pool p2 "Inclusive" {
   s2 --> g5
   g5 --> t4: "hotel"
   g5 --> t5: "car"
+  g5 ==> g6: "none"
   t4 --> g6
   t5 --> g6
   g6 --> e2
@@ -61,4 +62,18 @@ pool p4 "Complex" {
   g9 --> t7 --> g7
   g9 --> t8 --> g7
   g7 --> e5
+}
+
+pool p5 "Without a gateway" {
+  start s5 "Claim received"
+  task t9 "Check the claim"
+  task t10 "Ask a specialist"
+  task t11 "Settle the claim"
+  end e6 "Asked"
+  end e7 "Settled"
+  s5 --> t9
+  t9 --> t10: "unclear"
+  t9 ==> t11: "clear"
+  t10 --> e6
+  t11 --> e7
 }

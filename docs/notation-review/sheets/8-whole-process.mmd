@@ -7,7 +7,7 @@ pool support "Support" {
   lane agent "AI Agent" {
     start:message s1 "Refund Requested"
     call read "Read the Request"
-    note n1 "A call is a skill: its steps are in a file of their own"
+    note n1 "The steps of this call are in a diagram of their own"
     call:rule check "Check Item Against Policy" parallel
     xor g1 "Over 500?"
     xor g2

@@ -29,8 +29,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **The skills say where to run their scripts from:** your process folder, with the skill's full path before `scripts/`. Some
   said the skill folder, where the example file names don't exist.
 - **The visual modeling skill says to give an agent the numbered steps next to the diagram.** In
-  [a test with 36 agents](benchmarks/process-acting/results.md), a small model kept to the process in 12 of 12 cases with both, and
-  in 4 of 12 with the diagram alone.
+  [a small test](benchmarks/process-acting/results.md), a small model got the order of the steps right in 12 of 12 cases with both, and
+  in 4 of 12 with the diagram alone. That is a hint: path and roles together showed no reliable difference, and no form kept it in its role.
 - **A question can't be closed without its answer.** In a process record, `resolved: true` with no `answer` now blocks
   publication. Before, it gave a warning and the record could be marked as validated.
 

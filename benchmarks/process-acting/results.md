@@ -1,16 +1,19 @@
 # Results, January 2, 2027
 
-**Claude Haiku kept to the process most often with the numbered steps and the map together: 12 of 12 cases. With the map alone it was 4 of 12.**
-No form kept it in its role reliably. Claude Sonnet kept to the process in every case, with the steps and with the map.
+**No form was reliably better at keeping Claude Haiku to the process and to its role.** Both were right in 7 of 12 cases with the steps, 6 with
+the flowchart, 6 with the steps and the map together, and 4 with the map alone.
 
-So give a small model the steps next to the map, not the map alone. And where a role is a permission, let the tool refuse. An agent that
-has read the lanes still does work that belongs to somebody else.
+There are two hints below that. With the steps and the map together, Haiku did the right steps in the right order in all 12 cases, and with the map alone in
+4. But with both it also did the most work that belongs to other roles. Claude Sonnet had every path right, with the steps and with the map.
+
+So don't give a small model the map alone. And where a role is a permission, let the tool refuse: an agent that has read the lanes still
+does work that belongs to somebody else.
 
 The [method](README.md) was pushed before the round. Every action is in [`logs/`](logs).
 
 ## The numbers
 
-Twelve cases for each form, with 50 to 88 steps each.
+Twelve cases for each form, where the agents took 50 to 88 steps each.
 
 | Model | Form | Right path | Right path and roles | Cases with an act outside the role | Acts outside the role | Steps passed to a wrong role |
 |---|---|---|---|---|---|---|
@@ -33,16 +36,17 @@ Compared with `steps`, in points, with the 95% interval:
 ## What that says
 
 - **The main result shows no reliable difference.** Every interval for path and roles together includes zero.
-- **The path alone does show one.** With `both`, Haiku made no mistake in any of the six processes. With `map` alone it had a wrong path in
+- **The path alone shows a hint, not proof.** With `both`, Haiku made no mistake in the path of any of the six processes. With `map` alone it had a wrong path in
   eight cases, in five of the six processes. The first test points the same way for `both`: 24 of 24 there with short packets. For `map` it
-  doesn't: 23 of 24 there. The difference is that here the agent looks up the next step again after every action.
+  doesn't: 23 of 24 there. One difference is that here the agent has to find its place again after every action.
+  Each of these differences rests on three of the six processes. When three processes differ, chance puts all three on the same side one time in four.
 - **More text didn't hurt the path.** `both` is the longest handbook, about twice the others.
 - **A right path doesn't mean the right person.** In five of its twelve right paths with `both`, Haiku carried out steps of another role itself, up to
   seven in one case. The one case with a wrong role for Sonnet was three steps passed to the wrong role, one after the other.
 - **Agents didn't always notice.** Some named their mistakes in their last message. Others just said that they were finished.
 
-A likely reason for the trouble with `map`, and it is only a guess: the text lists the steps by lane and the arrows further down, so the next step is never the
-next line. Several first mistakes are a step that comes right after the correct one, or one on the other side of a decision.
+Why the map alone went wrong more often isn't known. The text lists the steps by lane and the arrows further down, so an agent has to look up each next step.
+In none of the eight cases was the first mistake the step that comes right after the correct one, so the agent didn't just skip one.
 
 ## What it doesn't say
 

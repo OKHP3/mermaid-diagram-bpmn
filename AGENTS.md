@@ -312,10 +312,10 @@ workflow retains reports as artifacts. The daily coordinated updater proposes
 exact stable dependency/runtime pins after the release-maturity window and full
 CI; Dependabot proposes GitHub Actions updates. See `docs/vendor-maintenance.md`.
 Runtime, fixture, CDN, and compatibility migrations follow the maintenance plan.
-The same hourly workflow runs `vendor:bpmn-alarm`, which opens one issue when Mermaid ships a BPMN or process diagram of its own.
 The hourly Mermaid release watcher reports fresh releases immediately and
   dispatches the coordinated updater after the same maturity window when a newer
   candidate is needed. The automation does not merge updates or publish new application versions.
+The same hourly workflow runs `vendor:bpmn-alarm`, which opens one issue when Mermaid ships a BPMN or process diagram of its own.
 The other commands may also require the installed dependency tree.
 
 CI runs the offline Roadmap response-classification tests. Rate limits, server

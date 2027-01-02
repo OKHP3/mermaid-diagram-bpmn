@@ -139,8 +139,9 @@ Put the diagram in `SKILL.md` in a `mermaid` block, tell the agent to open the s
 run `node scripts/check-skill-map.mjs <skill-folder>`. It fails when a step has no file or a file has no step.
 
 A diagram tells an agent the order and the roles. It does not enforce them: a rule that must hold belongs in a
-script or in the runtime. In this project's test with 36 agents, a small model kept to a process best when it had the numbered steps
-and the diagram together, and worst with the diagram alone. It did other roles' steps in every form. So put the steps next to the diagram:
+script or in the runtime. In this project's small test, no form was reliably better for a small model (24 agents, six for each form). As a hint, it got the
+order right in 12 of 12 cases with the numbered steps and the diagram together, and in 4 of 12 with the diagram alone. With both, it also did the most
+steps that belong to other roles. So don't give it the diagram alone. Put the steps next to it, and let a tool refuse what a role may not do:
 the playground's **Read as steps** button writes them from it, and so does the npm package's `/steps` entry. See <https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/benchmarks/process-acting/results.md>.
 
 ---

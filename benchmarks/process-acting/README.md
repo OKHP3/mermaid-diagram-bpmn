@@ -5,8 +5,8 @@ Here it has to act. It asks for each fact when it needs it, carries out the step
 
 **This method was written and pushed before the round ran.** The commit dates show that.
 
-**Result:** Haiku kept to the process best with the steps and the map together, and worst with the map alone. No form kept it in its role. See
-[results.md](results.md).
+**Result:** no reliable difference in the main result. As a hint, Haiku got the order of the steps right most often with the steps and the map together, and
+least often with the map alone. No form kept it in its role reliably. See [results.md](results.md).
 
 ## The question
 

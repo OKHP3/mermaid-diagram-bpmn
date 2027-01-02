@@ -1,32 +1,49 @@
 process-map
 accTitle: Events on the border of an activity
-accDescr: Two tasks. The events on the first one stop it. The events on the second one don't. A payment has a compensation event with its handler.
+accDescr: Four tasks with two or three events each on their border, and a payment with a compensation event and its handler.
 
 start s1
-task t1 "These stop the task"
+task t1 "Check the order"
 boundary:message b1 "Message" on t1
 boundary:timer b2 "Timer" on t1
 boundary:error b3 "Error" on t1
-task t2 "These let it go on"
-boundary:signal b4 "Signal" on t2 non-interrupting
-boundary:escalation b5 "Escalation" on t2 non-interrupting
-boundary:conditional b6 "Conditional" on t2 non-interrupting
-task:service t3 "Pay refund"
-boundary:compensation b7 on t3
-task:service t4 "Take refund back" compensation
+task t2 "Pack the order"
+boundary:message b4 "Message" on t2 non-interrupting
+boundary:timer b5 "Timer" on t2 non-interrupting
+boundary:escalation b6 "Escalation" on t2 non-interrupting
+task t3 "Ship the order"
+boundary:signal b7 "Signal" on t3
+boundary:conditional b8 "Conditional" on t3
+boundary:escalation b9 "Escalation" on t3
+task t4 "Wait for the receipt"
+boundary:signal b10 "Signal" on t4 non-interrupting
+boundary:conditional b11 "Conditional" on t4 non-interrupting
+task:service t5 "Collect the payment"
+boundary:compensation b12 on t5
+task:service t6 "Pay it back" compensation
 end e1
-end x1 "Message came"
-end x2 "Too late"
-end x3 "Failed"
-end x4 "Signal noted"
-end x5 "Manager told"
-end x6 "Limit noted"
 
-s1 --> t1 --> t2 --> t3 --> e1
+s1 --> t1 --> t2 --> t3 --> t4 --> t5 --> e1
+end x1 "Order changed"
 b1 --> x1
+end x2 "Too late"
 b2 --> x2
+end x3 "Check failed"
 b3 --> x3
+end x4 "Customer told"
 b4 --> x4
+end x5 "Reminder sent"
 b5 --> x5
+end x6 "Manager told"
 b6 --> x6
-b7 ..> t4
+end x7 "Recalled"
+b7 --> x7
+end x8 "Road closed"
+b8 --> x8
+end x9 "Sent elsewhere"
+b9 --> x9
+end x10 "Signal noted"
+b10 --> x10
+end x11 "Delay noted"
+b11 --> x11
+b12 ..> t6

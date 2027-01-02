@@ -5,7 +5,6 @@ import { findBpmn, issueText, nextAction } from './mermaid-bpmn-alarm.mjs';
 const plain = { '@mermaid-js/core': '1', '@mermaid-js/diagram-venn': '1', '@mermaid-js/diagram-flowchart': '1' };
 const npm = (versions) => ({
   versions: Object.fromEntries(Object.entries(versions).map(([version, extra]) => [version, { dependencies: { ...plain, ...extra } }])),
-  time: Object.fromEntries(Object.keys(versions).map((version, at) => [version, `2027-01-${String(at + 1).padStart(2, '0')}T00:00:00Z`])),
 });
 const bpmn = { '@mermaid-js/diagram-bpmn': '1' };
 
@@ -17,14 +16,32 @@ test('13.0.0 as it is raises no alarm', () => {
 
 test('a release, a preview and a package by itself each raise it', () => {
   const release = findBpmn(npm({ '13.0.0': {}, '13.1.0': bpmn, '13.2.0': bpmn }), true);
-  assert.deepEqual([release.stage, release.version], ['stable', '13.1.0']);
+  assert.deepEqual([release.stage, release.packages[0].version], ['stable', '13.1.0']);
   const preview = findBpmn(npm({ '13.0.0': {}, '13.1.0-rc.1': bpmn }), true);
-  assert.deepEqual([preview.stage, preview.version], ['preview', '13.1.0-rc.1']);
+  assert.deepEqual([preview.stage, preview.packages[0].version], ['preview', '13.1.0-rc.1']);
   assert.equal(findBpmn(npm({ '13.0.0': {} }), true).stage, 'package');
 });
 
 test('a preview from before the newest release is history', () => {
   assert.equal(findBpmn(npm({ '13.0.0-alpha.1': bpmn, '13.0.0': {} }), false).stage, 'none');
+});
+
+test('a patch release after a preview does not hide it', () => {
+  const found = findBpmn(npm({ '13.0.0': {}, '14.0.0-alpha.1': bpmn, '13.0.1': {} }), false);
+  assert.deepEqual([found.stage, found.packages[0].version], ['preview', '14.0.0-alpha.1']);
+  assert.equal(findBpmn(npm({ '13.0.0': {}, '13.0.1-rc.10': bpmn, '13.0.1-rc.2': bpmn }), false).packages[0].version, '13.0.1-rc.2');
+});
+
+test('a diagram that only looks alike does not silence the real one', () => {
+  const mining = { '@mermaid-js/diagram-process-mining': '1' };
+  const alike = findBpmn(npm({ '13.0.0': {}, '13.1.0': mining }), false);
+  assert.match(issueText(alike).title, /may have its own process diagram: 13\.1\.0/);
+  const real = findBpmn(npm({ '13.0.0': {}, '13.1.0': mining, '13.2.0': { ...mining, ...bpmn } }), true);
+  const action = nextAction(real, [{ number: 7, body: issueText(alike).body }]);
+  assert.equal(action.kind, 'update');
+  assert.match(action.title, /has its own BPMN diagram: 13\.2\.0/);
+  assert.match(action.comment, /diagram-bpmn/);
+  assert.doesNotMatch(action.comment, /mining/);
 });
 
 test('it fails when it can no longer see the diagrams', () => {

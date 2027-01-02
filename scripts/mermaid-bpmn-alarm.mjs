@@ -22,45 +22,48 @@ const STAGES = ['none', 'package', 'preview', 'stable'];
 
 const diagrams = (metadata, version) => Object.keys(metadata.versions[version].dependencies ?? {}).filter((name) => name.startsWith('@mermaid-js/diagram-')).sort();
 const isBpmn = (name) => /bpmn|process/i.test(name.slice('@mermaid-js/'.length));
-const publishedAt = (metadata, version) => Date.parse(metadata.time?.[version] ?? 0);
+/** Like compareVersions, and it also knows that 13.1.0-rc.1 comes before 13.1.0. */
+const byVersion = (a, b) => compareVersions(a.split('-')[0], b.split('-')[0]) || isStable(a) - isStable(b) || a.localeCompare(b, 'en', { numeric: true });
+const level = (stage) => STAGES.indexOf(stage);
 
 /** What npm says. `hasPackage` tells whether the diagram is published by itself, which can come before Mermaid includes it. */
 export function findBpmn(metadata, hasPackage) {
-  const versions = Object.keys(metadata.versions ?? {});
-  const stable = versions.filter(isStable).sort(compareVersions);
-  const newest = stable.at(-1);
+  const versions = Object.keys(metadata.versions ?? {}).sort(byVersion);
+  const newest = versions.filter(isStable).at(-1);
   if (!newest) throw new Error('npm returned no stable Mermaid version');
   // Mermaid could change how it is built. Then an empty list would look like good news for ever.
   if (!diagrams(metadata, newest).length) throw new Error(`mermaid ${newest} names no diagram packages, so this check can't see its diagrams any more. Find another way to look.`);
-  const withBpmn = (list) => list.find((version) => diagrams(metadata, version).some(isBpmn));
-  const inStable = withBpmn(stable);
-  // Only previews that came after the newest stable version. Alpha versions of 13 are history.
-  const inPreview = withBpmn(versions.filter((version) => !isStable(version) && publishedAt(metadata, version) > publishedAt(metadata, newest))
-    .sort((a, b) => publishedAt(metadata, a) - publishedAt(metadata, b)));
-  const version = inStable ?? inPreview ?? null;
-  return {
-    stage: inStable ? 'stable' : inPreview ? 'preview' : hasPackage ? 'package' : 'none',
-    version,
-    packages: version ? diagrams(metadata, version).filter(isBpmn) : hasPackage ? [PACKAGE] : [],
-    looked: { newest, diagrams: diagrams(metadata, newest).length },
-  };
+  const packages = new Map(hasPackage ? [[PACKAGE, { name: PACKAGE, stage: 'package', version: null }]] : []);
+  const note = (stage) => (version) => diagrams(metadata, version).filter(isBpmn).forEach((name) => {
+    if (level(stage) > level(packages.get(name)?.stage ?? 'none')) packages.set(name, { name, stage, version });
+  });
+  // The first release that has it. Of the previews, only those on the way to a later version: alpha versions of 13 are history.
+  versions.filter(isStable).forEach(note('stable'));
+  versions.filter((version) => !isStable(version) && byVersion(version, newest) > 0).forEach(note('preview'));
+  // A name with "bpmn" says more than one with "process", such as a diagram for process mining.
+  const list = [...packages.values()].sort((a, b) => /bpmn/i.test(b.name) - /bpmn/i.test(a.name) || level(b.stage) - level(a.stage));
+  return { stage: list[0]?.stage ?? 'none', packages: list, looked: { newest, diagrams: diagrams(metadata, newest).length } };
 }
 
-const TITLES = {
-  package: () => `Mermaid published a BPMN diagram package: ${PACKAGE}`,
-  preview: ({ version }) => `A Mermaid preview has its own BPMN diagram: ${version}`,
-  stable: ({ version }) => `Mermaid has its own BPMN diagram: ${version}`,
-};
 const NEWS = {
-  package: () => 'The package is on npm. No Mermaid version includes it yet.',
-  preview: ({ version }) => `\`mermaid@${version}\` includes it. That is a preview, so it can still change.`,
-  stable: ({ version }) => `\`mermaid@${version}\` includes it, and everybody who updates Mermaid gets it.`,
+  package: ({ name }) => `\`${name}\` is on npm. No Mermaid version that this check looks at includes it yet.`,
+  preview: ({ name, version }) => `\`mermaid@${version}\` includes \`${name}\`. That is a preview, so it can still change.`,
+  stable: ({ name, version }) => `\`mermaid@${version}\` includes \`${name}\`, and everybody who updates Mermaid gets it.`,
 };
+const news = (packages) => packages.map((found) => NEWS[found.stage](found)).join('\n');
+
+export function titleOf({ packages: [{ name, stage, version }] }) {
+  const kind = /bpmn/i.test(name) ? 'has its own BPMN diagram' : 'may have its own process diagram';
+  if (stage === 'package') return `Mermaid published a BPMN diagram package: ${name}`;
+  return `${stage === 'preview' ? 'A Mermaid preview' : 'Mermaid'} ${kind}: ${version}`;
+}
 
 export const issueText = (found) => ({
-  title: TITLES[found.stage](found),
-  body: `${MARKER}${found.stage} -->
-${NEWS[found.stage](found)} Found by name: ${found.packages.map((name) => `\`${name}\``).join(', ')}. Check first that it really is BPMN.
+  title: titleOf(found),
+  body: `${MARKER}${found.packages.map(({ name, stage }) => `${name}=${stage}`).join(',')} -->
+${news(found.packages)}
+
+The check goes by the name of the package. Look first if it really is BPMN.
 
 [docs/strategy.md](https://github.com/OKHP3/mermaid-diagram-bpmn/blob/main/docs/strategy.md) names this as the event that changes the plan. What to look at:
 
@@ -77,9 +80,10 @@ export function nextAction(found, issues) {
   if (found.stage === 'none') return { kind: 'nothing' };
   const before = issues.find(({ body, pull_request }) => !pull_request && body?.includes(MARKER));
   if (!before) return { kind: 'open', ...issueText(found) };
-  const stage = before.body.slice(before.body.indexOf(MARKER) + MARKER.length).split(' ')[0];
-  if (STAGES.indexOf(found.stage) <= STAGES.indexOf(stage)) return { kind: 'nothing', number: before.number };
-  return { kind: 'update', number: before.number, comment: NEWS[found.stage](found), ...issueText(found) };
+  const known = new Map(before.body.split(MARKER)[1].split(' ')[0].split(',').map((entry) => entry.split('=')));
+  const fresh = found.packages.filter(({ name, stage }) => level(stage) > level(known.get(name) ?? 'none'));
+  if (!fresh.length) return { kind: 'nothing', number: before.number };
+  return { kind: 'update', number: before.number, comment: news(fresh), ...issueText(found) };
 }
 
 async function get(url, allow = []) {
@@ -92,7 +96,7 @@ async function main(argv) {
   const metadata = await (await get('https://registry.npmjs.org/mermaid')).json();
   const hasPackage = (await get(`https://registry.npmjs.org/${PACKAGE.replace('/', '%2F')}`, [404])).ok;
   const found = findBpmn(metadata, hasPackage);
-  console.log(found.stage === 'none' ? `No BPMN diagram in Mermaid. Looked at the ${found.looked.diagrams} diagrams of ${found.looked.newest}, newer previews and ${PACKAGE}.` : TITLES[found.stage](found));
+  console.log(found.stage === 'none' ? `No BPMN diagram in Mermaid. Looked at the ${found.looked.diagrams} diagrams of ${found.looked.newest}, newer previews and ${PACKAGE}.` : titleOf(found));
   if (!argv.includes('--issue')) return;
 
   const { GITHUB_TOKEN: token, GITHUB_REPOSITORY: repository } = process.env;
@@ -106,7 +110,13 @@ async function main(argv) {
     return response.json();
   };
   if (found.stage === 'none') return;
-  const action = nextAction(found, await github(`?labels=${LABEL}&state=all&per_page=100`));
+  // By its author and its marker, not by its label: somebody can rename or remove a label.
+  const issues = [];
+  for (let page = 1, batch; page === 1 || batch.length === 100; page++) {
+    batch = await github(`?creator=github-actions%5Bbot%5D&state=all&per_page=100&page=${page}`);
+    issues.push(...batch);
+  }
+  const action = nextAction(found, issues);
   const { title, body } = action;
   if (action.kind === 'open') console.log(`Opened issue ${(await github('', 'POST', { title, body, labels: [LABEL] })).number}`);
   if (action.kind === 'update') {
