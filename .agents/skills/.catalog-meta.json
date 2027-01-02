@@ -1,9 +1,8 @@
 {
-  "last_indexed": "2027-01-01T16:10:09Z",
   "skill_count": 47,
   "mode": "project",
   "surface": "project-skills",
-  "indexed_by": "okhp3-skill-cataloger v1.7.1",
+  "indexed_by": "okhp3-skill-cataloger v1.9.0",
   "repo": "mermaid-diagram-bpmn",
   "homepage": "https://overkillhill.com",
   "github": "https://github.com/OKHP3"
