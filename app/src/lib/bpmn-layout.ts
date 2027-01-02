@@ -1507,7 +1507,32 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
   const pairRoom = poolPairs.map(link => Math.max(44 * k, (flowLabels.get(link.index)?.width ?? 0) + 24 * k));
   const beside = pairRoom.reduce((sum, room) => sum + room, 0);
   // Beside elements, they get a margin of their own.
-  const width = Math.max(cells.length ? x + beside : x, ...poolRows.map(row => (row.empty ? measure(row.pool.label, size, true) + 48 * k + 2 * beside : 0)));
+  let width = Math.max(cells.length ? x + beside : x, ...poolRows.map(row => (row.empty ? measure(row.pool.label, size, true) + 48 * k + 2 * beside : 0)));
+
+  // Messages that come around other pools end next to each other, also where they go to two pools at one gap.
+  // They stay clear of whatever else goes up or down there, and the pools are wide enough for all of them.
+  const comers = groupBy(poolLinks.flatMap(({ index }) => {
+    const segments = paths.get(index)?.segments ?? [];
+    const last = segments[segments.length - 1];
+    return last && !last.vertical && segments.some(segment => segment.vertical && segment.line === outer) ? [{ index, line: last.line }] : [];
+  }), ({ line }) => line);
+  const arrivals = new Map<number, number>();
+  for (const [line, all] of comers) {
+    const others = [...paths.values()].flatMap(({ segments }) => segments)
+      .filter(segment => segment.vertical && segment.line !== outer && segment.a <= line && segment.b >= line)
+      .map(segment => lineX[segment.line] + segment.offset);
+    // Counted from the right end of the room for them, which moves when the pools get wider.
+    for (let least = -Infinity; least < 14 * k;) {
+      let px = width - beside - 14 * k;
+      for (const { index } of all) {
+        while (others.some(other => Math.abs(other - px) < 8 * k)) px -= PORT * k;
+        arrivals.set(index, width - px);
+        least = px;
+        px -= PORT * k;
+      }
+      if (least < 14 * k) width += 14 * k - least;
+    }
+  }
 
   // Beside the pools: the messages that go around one, then those between two whole pools.
   const outerTracks = columnTracks.get(outer);
@@ -1583,8 +1608,6 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     return side === 'top' ? row.y : row.y + row.height;
   };
   const lengthOf = (points: Point[]) => points.reduce((sum, q, i) => (i ? sum + Math.abs(q.x - points[i - 1].x) + Math.abs(q.y - points[i - 1].y) : 0), 0);
-  // Messages that come around other pools end next to each other, also where they go to two pools at one gap.
-  const arrivals = new Map<number, number[]>();
   const connect = (link: Link | PoolLink) => {
     const path = paths.get(link.index);
     if (!path) return;
@@ -1602,15 +1625,8 @@ function arrange(db: BpmnDb, scopes: Map<string | undefined, Scope>, id: string 
     else {
       const pool = ('shape' in link.from ? link.to : link.from) as BpmnPool | Border;
       const last = segments[segments.length - 1];
-      let px = last.vertical ? at(last) : lineX[route.points[route.points.length - 1].x];
-      if (!last.vertical && segments.some(segment => segment.vertical && segment.line === outer)) {
-        // Clear of each other, and of whatever else goes up or down at this gap.
-        const taken = arrivals.get(last.line) ?? [...paths.values()].flatMap(other => other.segments)
-          .filter(other => other.vertical && other.line !== outer && other.a <= last.line && other.b >= last.line).map(at);
-        px = width - beside - 14 * k;
-        while (taken.some(x => Math.abs(x - px) < 8 * k)) px -= PORT * k;
-        arrivals.set(last.line, [...taken, px]);
-      }
+      const arrival = arrivals.get(link.index);
+      const px = last.vertical ? at(last) : arrival === undefined ? lineX[route.points[route.points.length - 1].x] : width - arrival;
       if (!last.vertical) points.push({ x: px, y: at(last) });
       points.push({ x: px, y: poolBorder(pool, route.entry === 'S' ? 'top' : 'bottom') });
     }

@@ -349,6 +349,17 @@ describe('layoutGraph: a message past another pool', () => {
   });
 });
 
+describe('layoutGraph: many messages from one step to a pool with another between them', () => {
+  it('ends all of them on the pool, apart from each other', () => {
+    const messages = Array.from({ length: 20 }, () => 't ~~> c');
+    const layout = layoutGraph(parse(['process-map', 'pool a "A" {', 'task t "T"', '}', 'pool b "B"', 'pool c "C"', ...messages].join('\n')));
+    const ends = layout.edges.map(edge => edge.points[edge.points.length - 1].x).sort((p, q) => p - q);
+    expect(ends[0]).toBeGreaterThanOrEqual(13.9);
+    expect(ends[19]).toBeLessThanOrEqual(layout.pools[2].width - 13.9);
+    for (let i = 1; i < 20; i++) expect(ends[i] - ends[i - 1]).toBeGreaterThanOrEqual(13.9);
+  });
+});
+
 describe('layoutGraph: many messages between whole pools with others between them', () => {
   it('keeps their ends apart, and lets none cross', () => {
     const pools = ['a', 'b', 'c', 'd'].map(id => `pool ${id} "Pool ${id}"`);

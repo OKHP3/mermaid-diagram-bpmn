@@ -8,8 +8,8 @@
  * One file, no dependency and no network. It reads and writes only the paths it is given.
  *
  * Generated from app/src/lib/exchange in https://github.com/OKHP3/mermaid-diagram-bpmn. Do not edit this copy.
- * sources: 008b71a00a01d5351732e8dafd83156bbdc3cc1a8ebd75b35a6e705596a9ca6e
- * code:    343422edd700e6490adcb5e933d074d8194731f3a970f25698942b06749276f2
+ * sources: e4c6dac1b5818f9815f26e8ace48cc07e41b82d3b5d2fc6551ff9f3de3f6ec0e
+ * code:    70bb45f5dad0631b22aa9055152f59a87c4baf7cd910fd3320f6bc8db2be4a63
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, extname, resolve } from "node:path";
@@ -2388,7 +2388,29 @@ function arrange(db, scopes, id, style, depth) {
 	x = Math.max(x, far);
 	const pairRoom = poolPairs.map((link) => Math.max(44 * k, (flowLabels.get(link.index)?.width ?? 0) + 24 * k));
 	const beside = pairRoom.reduce((sum, room) => sum + room, 0);
-	const width = Math.max(cells.length ? x + beside : x, ...poolRows.map((row) => row.empty ? measure(row.pool.label, size, true) + 48 * k + 2 * beside : 0));
+	let width = Math.max(cells.length ? x + beside : x, ...poolRows.map((row) => row.empty ? measure(row.pool.label, size, true) + 48 * k + 2 * beside : 0));
+	const comers = groupBy(poolLinks.flatMap(({ index }) => {
+		const segments = paths.get(index)?.segments ?? [];
+		const last = segments[segments.length - 1];
+		return last && !last.vertical && segments.some((segment) => segment.vertical && segment.line === outer) ? [{
+			index,
+			line: last.line
+		}] : [];
+	}), ({ line }) => line);
+	const arrivals = /* @__PURE__ */ new Map();
+	for (const [line, all] of comers) {
+		const others = [...paths.values()].flatMap(({ segments }) => segments).filter((segment) => segment.vertical && segment.line !== outer && segment.a <= line && segment.b >= line).map((segment) => lineX[segment.line] + segment.offset);
+		for (let least = -1e400; least < 14 * k;) {
+			let px = width - beside - 14 * k;
+			for (const { index } of all) {
+				while (others.some((other) => Math.abs(other - px) < 8 * k)) px -= PORT * k;
+				arrivals.set(index, width - px);
+				least = px;
+				px -= PORT * k;
+			}
+			if (least < 14 * k) width += 14 * k - least;
+		}
+	}
 	const outerTracks = columnTracks.get(outer);
 	const besidePools = width + (outerTracks === void 0 ? 0 : (outerTracks + 28) * k);
 	if (outerTracks !== void 0) lineX[outer] = (width + besidePools) / 2;
@@ -2552,7 +2574,6 @@ function arrange(db, scopes, id, style, depth) {
 		return side === "top" ? row.y : row.y + row.height;
 	};
 	const lengthOf = (points) => points.reduce((sum, q, i) => i ? sum + Math.abs(q.x - points[i - 1].x) + Math.abs(q.y - points[i - 1].y) : 0, 0);
-	const arrivals = /* @__PURE__ */ new Map();
 	const connect = (link) => {
 		const path = paths.get(link.index);
 		if (!path) return;
@@ -2576,13 +2597,8 @@ function arrange(db, scopes, id, style, depth) {
 		else {
 			const pool = "shape" in link.from ? link.to : link.from;
 			const last = segments[segments.length - 1];
-			let px = last.vertical ? at(last) : lineX[route.points[route.points.length - 1].x];
-			if (!last.vertical && segments.some((segment) => segment.vertical && segment.line === outer)) {
-				const taken = arrivals.get(last.line) ?? [...paths.values()].flatMap((other) => other.segments).filter((other) => other.vertical && other.line !== outer && other.a <= last.line && other.b >= last.line).map(at);
-				px = width - beside - 14 * k;
-				while (taken.some((x) => Math.abs(x - px) < 8 * k)) px -= PORT * k;
-				arrivals.set(last.line, [...taken, px]);
-			}
+			const arrival = arrivals.get(link.index);
+			const px = last.vertical ? at(last) : arrival === void 0 ? lineX[route.points[route.points.length - 1].x] : width - arrival;
 			if (!last.vertical) points.push({
 				x: px,
 				y: at(last)
