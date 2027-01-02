@@ -290,6 +290,8 @@ function observations({ record, source, flow, aliases }, issues, reviewed, owner
       wording: alias && text(d.description),
       criteria: given(d.criteria) || 'Criteria undocumented',
       outcomes: join(sorted(outcomes)),
+      // One way out, or several at once. Most hand-written records don't say.
+      'gateway type': given(d.gateway_type) && `Gateway type: ${given(d.gateway_type)}`,
     }, `decision_points [${id}]`, unclear ? 'unresolved' : 'documented');
   }
   for (const [index, rule] of record.business_rules.entries()) {

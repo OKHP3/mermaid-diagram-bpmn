@@ -52,6 +52,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 The npm package is unchanged. A new test sends random diagrams with every element of the language through each converter, and it found these.
 
+- **Comparing process records shows a decision that differs only in its gateway type.** It was reported as shared, so a choice of one
+  way out looked the same as several at once (`okhp3-process-version-comparison` 0.1.5). A record that doesn't say gets a question.
 - **Saving a BPMN file keeps a group whose first element is an input or output in a sub-process.** BPMN moves such data out to the
   whole process, and the group with its other steps was lost when the file was opened again. A group that has nothing left is named in the report.
 - **Opening a file that these skills wrote keeps a step out of a group whose frame is only drawn over it.** The steps in the file
