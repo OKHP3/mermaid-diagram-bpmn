@@ -52,10 +52,17 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **A question can't be closed without its answer.** In a process record, `resolved: true` with no `answer` now blocks
   publication. Before, it gave a warning and the record could be marked as validated.
 
+- **The SOP skill fits the Agent Skills format again.** Its `compatibility` line was longer than the 500 characters that the format
+  allows, so Skillz refused the package. Both validators now check that limit.
+- **Security scanners can now read three skills in full:** version comparison, validation scoring and the SOP skill. Skillz refuses a
+  package that its scanners can't read. What the scripts write is unchanged.
+
 ### Fixed in the process skills
 
 The npm package is unchanged. A new test sends random diagrams with every element of the language through each converter, and it found these.
 
+- **Comparing process records shows a decision that differs only in its gateway type.** It was reported as shared, so a choice of one
+  way out looked the same as several at once (`okhp3-process-version-comparison` 0.1.5). A record that doesn't say gets a question.
 - **Saving a BPMN file keeps a group whose first element is an input or output in a sub-process.** BPMN moves such data out to the
   whole process, and the group with its other steps was lost when the file was opened again. A group that has nothing left is named in the report.
 - **Opening a file that these skills wrote keeps a step out of a group whose frame is only drawn over it.** The steps in the file
@@ -78,6 +85,8 @@ The npm package is unchanged. A new test sends random diagrams with every elemen
 
 ### Changed in this repository
 
+- **Eleven working copies in `.agents/skills/` match their originals in Skillz again.** They held older text of the same
+  skills. Four other copies differ on purpose and stay as they are.
 - **The rules that keep a faulty process record from being published are now tested one by one**, in
   `scripts/process-record-rules.test.mjs`. Before, many could be removed without a failing test, such as the rules for two
   accountable roles, a missing diagram, a made-up approval, and most of the checks on an intake record.

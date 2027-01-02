@@ -52,6 +52,9 @@ for (const entry of readdirSync(skillsRoot, { withFileTypes: true })) {
   if (description.length < 50 || description.length > 1024) {
     fail(skillPathLabel, 'frontmatter.description', 'description must be 50-1024 characters');
   }
+  if (getSkillField(fm, 'compatibility').length > 500) {
+    fail(skillPathLabel, 'frontmatter.compatibility', 'compatibility must be 500 characters or fewer');
+  }
   if (content.split(/\r?\n/).length > 500) fail(skillPathLabel, 'SKILL.md', 'SKILL.md exceeds 500 lines');
 
   for (const [key, value] of Object.entries(fm.metadata)) {

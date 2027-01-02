@@ -37,15 +37,20 @@ function citationId(item, index) {
 }
 
 // What an analyst can confirm as one item under two names, and where its IDs are.
-const matchable = {
-  steps: { label: 'Step', items: (record) => record.activity_sequence.activities.map((a) => [a.id, a.description]) },
-  roles: { label: 'Role', items: (record) => record.roles_and_raci.roles.map((r) => [r.role_id, r.role_name]) },
-  decisions: { label: 'Decision', items: (record) => cited(record.decision_points, 'description') },
-  exceptions: { label: 'Exception', items: (record) => cited(record.exception_paths, 'trigger') },
-  controls: { label: 'Control', items: (record) => cited(record.controls_and_compliance, 'description') },
-  measures: { label: 'Measure', items: (record) => cited(record.kpis, 'name') },
+const matchable = { steps: 'Step', roles: 'Role', decisions: 'Decision', exceptions: 'Exception', controls: 'Control', measures: 'Measure' };
+const citedIn = {
+  decisions: ['decision_points', 'description'],
+  exceptions: ['exception_paths', 'trigger'],
+  controls: ['controls_and_compliance', 'description'],
+  measures: ['kpis', 'name'],
+  rules: ['business_rules', 'description'],
 };
-const cited = (items, field) => items.map((item, index) => [citationId(item, index), item[field] || item.description]);
+function itemsOf(kind, record) {
+  if (kind === 'steps') return record.activity_sequence.activities.map((a) => [a.id, a.description]);
+  if (kind === 'roles') return record.roles_and_raci.roles.map((r) => [r.role_id, r.role_name]);
+  const [section, field] = citedIn[kind];
+  return record[section].map((item, index) => [citationId(item, index), item[field] || item.description]);
+}
 
 // What the record says about the process as a whole. A row appears only where the records
 // differ. The first six also set the boundary, which needs confirming before a comparison.
@@ -119,16 +124,16 @@ function applyMatches(records, matches) {
     used.add(key);
     const items = records.filter((r) => Object.hasOwn(ids, r.source.label)).map((peer) => {
       const id = text(ids[peer.source.label]);
-      const item = matchable[kind].items(peer.record).find(([own]) => text(own) === id);
+      const item = itemsOf(kind, peer.record).find(([own]) => text(own) === id);
       if (!item || peer.aliases[kind].has(id)) {
-        throw new Error(`Unknown or reused ${matchable[kind].label.toLowerCase()} in match: ${peer.source.label} / ${id}`);
+        throw new Error(`Unknown or reused ${matchable[kind].toLowerCase()} in match: ${peer.source.label} / ${id}`);
       }
       peer.aliases[kind].set(id, name);
       return { source: peer.source.label, id, recorded_as: text(item[1]) };
     });
     const unknown = Object.keys(ids).find((label) => !items.some((item) => item.source === label));
     if (unknown) throw new Error(`Unknown source in match "${name}": ${unknown}`);
-    return { kind: matchable[kind].label, name, items };
+    return { kind: matchable[kind], name, items };
   });
 }
 
@@ -139,14 +144,16 @@ const stepName = ({ aliases }, activity) => aliases.steps.get(text(activity.id))
 // as in two revisions of one record. All kinds of items count, so that a revision which
 // rewords most of its steps is still known by its roles, rules and controls. Each source's
 // own words decide, because a pair that an analyst confirms says nothing about numbering.
-const numbered = { ...matchable, rules: { items: (record) => cited(record.business_rules, 'description') } };
+const numbered = [...Object.keys(matchable), 'rules'];
 function sharesNumbering(a, b) {
-  const [ours, theirs] = [a, b].map(({ record }) => new Map(Object.entries(numbered).flatMap(([kind, { items }]) =>
-    items(record).filter(([, wording]) => given(wording)).map(([id, wording]) => [`${kind} ${text(id)}`, text(wording)]))));
+  const [ours, theirs] = [a, b].map(({ record }) => new Map(numbered.flatMap((kind) =>
+    itemsOf(kind, record).filter(([, wording]) => given(wording)).map(([id, wording]) => [`${kind} ${text(id)}`, text(wording)]))));
   const common = [...ours.keys()].filter((key) => theirs.has(key));
   const same = common.filter((key) => ours.get(key) === theirs.get(key));
   return same.length > 0 && same.length * 2 >= common.length;
 }
+
+const unmatchedSteps = ({ flow, aliases }) => flow.activities.filter((step) => !aliases.steps.has(text(step.id)));
 
 // Matching text can still describe different inputs. A source that records none is
 // silent, which is no mismatch. Recycled IDs alone cannot justify a rename, and a
@@ -171,9 +178,8 @@ function uncertainSteps(peers) {
   }
   for (const [index, one] of peers.entries()) {
     for (const other of peers.slice(index + 1).filter((peer) => sharesNumbering(one, peer))) {
-      const open = (peer) => peer.flow.activities.filter((step) => !peer.aliases.steps.has(text(step.id)));
-      const previous = new Map(open(one).map((step) => [step.id, stepName(one, step)]));
-      const reused = open(other).filter((step) => previous.has(step.id));
+      const previous = new Map(unmatchedSteps(one).map((step) => [step.id, stepName(one, step)]));
+      const reused = unmatchedSteps(other).filter((step) => previous.has(step.id));
       // The same words in both records say more than an ID does.
       const both = [one, other].map((peer) => new Set(peer.flow.activities.map((step) => stepName(peer, step))));
       for (const name of reused.flatMap((step) => [previous.get(step.id), stepName(other, step)])) {
@@ -284,6 +290,8 @@ function observations({ record, source, flow, aliases }, issues, reviewed, owner
       wording: alias && text(d.description),
       criteria: given(d.criteria) || 'Criteria undocumented',
       outcomes: join(sorted(outcomes)),
+      // One way out, or several at once. Most hand-written records don't say.
+      'gateway type': given(d.gateway_type) && `Gateway type: ${given(d.gateway_type)}`,
     }, `decision_points [${id}]`, unclear ? 'unresolved' : 'documented');
   }
   for (const [index, rule] of record.business_rules.entries()) {

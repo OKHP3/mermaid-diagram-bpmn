@@ -4,7 +4,7 @@ description: "Compare two or more process records side by side across sites, tea
 license: MIT
 metadata:
   author: "Jamie Hill (OverKill Hill P³)"
-  version: "0.1.3"
+  version: "0.1.5"
   bp_skill_version: "0.3.0"
   compatibility: "Any Agent Skills client can follow the review procedure. The optional CLI requires Node.js with ES modules. It uses only bundled scripts and built-in modules."
   status: "recommended-extension"
@@ -55,7 +55,7 @@ in the record alone. Leave any adoption decision to the analyst.
 ## Compare
 
 Follow [the evidence rules](references/comparison.md). Compare the steps
-and paths, who acts and who is accountable, decision criteria and outcomes,
+and paths, who acts and who is accountable, decision criteria, outcomes and gateway types,
 exception triggers and handling, controls and waivers, and time measures.
 Keep targets apart from observations. Report the units each source uses.
 

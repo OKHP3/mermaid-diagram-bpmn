@@ -237,6 +237,8 @@ Version 0.8.2 warns about a lane inside a group, which is drawn outside it (`LAN
 
 Version 0.8.1 closes gaps in `compare-skill.mjs` that a second review found. It now reports arrows that go around a decision, events without an id, steps without an id, next steps in other words, and names or answers that differ only in a small word or a sign. An answer or a decision that only the skill has is an error. Each report ends with what was not compared. Classified patch per the versioning table.
 
+Version 0.8.2 makes `compare-skill.mjs` and its tests easier to read for security scanners. What it reports is unchanged. Classified patch per the versioning table.
+
 ---
 
 ## About
