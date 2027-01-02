@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T09:21:08.934Z",
+  "generatedAt": "2027-01-01T09:21:40.859Z",
   "complete": true,
   "errors": [],
   "inventory": {
@@ -153,8 +153,8 @@
         "path": "app/package.json",
         "field": "devDependencies",
         "declared": "catalog:",
-        "effective": "1.97.0",
-        "resolved": "1.97.0",
+        "effective": "1.98.0",
+        "resolved": "1.98.0",
         "kind": "workspace"
       },
       {
@@ -242,8 +242,8 @@
         "name": "@okhp3/mermaid-diagram-bpmn",
         "path": "fixtures/plugin-smoke/package.json",
         "field": "dependencies",
-        "declared": "file:okhp3-mermaid-diagram-bpmn-0.4.0.tgz",
-        "effective": "file:okhp3-mermaid-diagram-bpmn-0.4.0.tgz",
+        "declared": "file:okhp3-mermaid-diagram-bpmn-0.4.1.tgz",
+        "effective": "file:okhp3-mermaid-diagram-bpmn-0.4.1.tgz",
         "resolved": null,
         "kind": "local artifact"
       },
@@ -369,7 +369,12 @@
       {
         "path": "lib/bpmn-plugin/package.json",
         "name": "@okhp3/mermaid-diagram-bpmn",
-        "version": "0.4.0"
+        "version": "0.4.1"
+      },
+      {
+        "path": "lib/mermaid-steps/package.json",
+        "name": "@okhp3/mermaid-steps",
+        "version": "0.1.0"
       },
       {
         "path": "package.json",
@@ -439,7 +444,7 @@
       {
         "path": "skills/okhp3-process-version-comparison/package.json",
         "name": "@bp-skill/okhp3-process-version-comparison",
-        "version": "0.1.1"
+        "version": "0.1.2"
       },
       {
         "path": "skills/okhp3-publication-handoff-packaging/package.json",
@@ -873,7 +878,7 @@
         "3.1.3"
       ],
       "bare-stream": [
-        "2.13.4"
+        "2.13.5"
       ],
       "bare-url": [
         "2.7.0"
@@ -1008,7 +1013,7 @@
         "1.33.0"
       ],
       "lucide-react": [
-        "1.97.0"
+        "1.98.0"
       ],
       "lz-string": [
         "1.5.0"
@@ -1239,7 +1244,7 @@
       "@vitejs/plugin-react": "6.4.0",
       "clsx": "2.1.1",
       "fflate": "0.8.4",
-      "lucide-react": "1.97.0",
+      "lucide-react": "1.98.0",
       "react": "19.3.1",
       "react-dom": "19.3.1",
       "tailwind-merge": "3.7.3",
@@ -1302,15 +1307,27 @@
         },
         {
           "ref": "v7.0.1",
+          "path": ".github/workflows/mermaid-steps.yml"
+        },
+        {
+          "ref": "v7.0.1",
           "path": ".github/workflows/publish-npm.yml"
         },
         {
           "ref": "v7.0.1",
           "path": ".github/workflows/publish-npm.yml"
+        },
+        {
+          "ref": "v7.0.1",
+          "path": ".github/workflows/sync-forge-tokens.yml"
         },
         {
           "ref": "v7.0.1",
           "path": ".github/workflows/technology-version-audit.yml"
+        },
+        {
+          "ref": "v7.0.1",
+          "path": ".github/workflows/update-visual-baselines.yml"
         }
       ],
       "pnpm/action-setup": [
@@ -1336,7 +1353,15 @@
         },
         {
           "ref": "v6.1.1",
+          "path": ".github/workflows/mermaid-steps.yml"
+        },
+        {
+          "ref": "v6.1.1",
           "path": ".github/workflows/publish-npm.yml"
+        },
+        {
+          "ref": "v6.1.1",
+          "path": ".github/workflows/update-visual-baselines.yml"
         }
       ],
       "actions/setup-node": [
@@ -1374,15 +1399,27 @@
         },
         {
           "ref": "v7.2.0",
+          "path": ".github/workflows/mermaid-steps.yml"
+        },
+        {
+          "ref": "v7.2.0",
           "path": ".github/workflows/publish-npm.yml"
         },
         {
           "ref": "v7.2.0",
           "path": ".github/workflows/publish-npm.yml"
+        },
+        {
+          "ref": "v7.2.0",
+          "path": ".github/workflows/sync-forge-tokens.yml"
         },
         {
           "ref": "v7.2.0",
           "path": ".github/workflows/technology-version-audit.yml"
+        },
+        {
+          "ref": "v7.2.0",
+          "path": ".github/workflows/update-visual-baselines.yml"
         }
       ],
       "actions/upload-artifact": [
@@ -1438,6 +1475,12 @@
           "ref": "v5.0.1",
           "path": ".github/workflows/deploy-gh-pages.yml"
         }
+      ],
+      "peter-evans/create-pull-request": [
+        {
+          "ref": "v8.1.5",
+          "path": ".github/workflows/sync-forge-tokens.yml"
+        }
       ]
     },
     "nodeLines": [
@@ -1474,15 +1517,27 @@
         "version": "26.15.1"
       },
       {
+        "path": ".github/workflows/mermaid-steps.yml",
+        "version": "26.15.1"
+      },
+      {
         "path": ".github/workflows/publish-npm.yml",
         "version": "26.15.1"
       },
       {
         "path": ".github/workflows/publish-npm.yml",
+        "version": "26.15.1"
+      },
+      {
+        "path": ".github/workflows/sync-forge-tokens.yml",
         "version": "26.15.1"
       },
       {
         "path": ".github/workflows/technology-version-audit.yml",
+        "version": "26.15.1"
+      },
+      {
+        "path": ".github/workflows/update-visual-baselines.yml",
         "version": "26.15.1"
       }
     ],
@@ -1529,14 +1584,18 @@
       ".github/workflows/coordinated-dependency-updates.yml",
       ".github/workflows/deploy-gh-pages.yml",
       ".github/workflows/mermaid-release-watch.yml",
+      ".github/workflows/mermaid-steps.yml",
       ".github/workflows/publish-npm.yml",
+      ".github/workflows/sync-forge-tokens.yml",
       ".github/workflows/technology-version-audit.yml",
+      ".github/workflows/update-visual-baselines.yml",
       ".node-version",
       ".python-version",
       ".replit",
       "app/package.json",
       "fixtures/plugin-smoke/package.json",
       "lib/bpmn-plugin/package.json",
+      "lib/mermaid-steps/package.json",
       "package.json",
       "pnpm-lock.yaml",
       "pnpm-workspace.yaml",
@@ -1731,12 +1790,12 @@
       "source": "https://registry.npmjs.org/%40babel%2Ftypes"
     },
     "@isaacs/nonrecursive-glob-match": {
-      "latest": "1.1.14",
-      "latestTag": "1.1.14",
-      "published": "2026-12-28T22:05:14.095Z",
+      "latest": "1.1.15",
+      "latestTag": "1.1.15",
+      "published": "2026-12-31T18:57:41.605Z",
       "engines": {},
       "stableByMajor": {
-        "1": "1.1.14"
+        "1": "1.1.15"
       },
       "matureByMajor": {
         "1": "1.1.14"
@@ -4034,7 +4093,7 @@
       },
       "matureByMajor": {
         "1": "1.0.0",
-        "2": "2.13.4"
+        "2": "2.13.5"
       },
       "source": "https://registry.npmjs.org/bare-stream"
     },
@@ -4430,15 +4489,15 @@
       "source": "https://registry.npmjs.org/entities"
     },
     "es-module-lexer": {
-      "latest": "3.0.6",
-      "latestTag": "3.0.6",
-      "published": "2026-12-14T05:22:48.188Z",
+      "latest": "3.0.7",
+      "latestTag": "3.0.7",
+      "published": "2026-12-31T20:07:55.901Z",
       "engines": {},
       "stableByMajor": {
         "0": "0.10.5",
         "1": "1.7.0",
         "2": "2.3.2",
-        "3": "3.0.6"
+        "3": "3.0.7"
       },
       "matureByMajor": {
         "0": "0.10.5",
@@ -4927,7 +4986,7 @@
       },
       "matureByMajor": {
         "0": "0.577.0",
-        "1": "1.97.0"
+        "1": "1.98.0"
       },
       "source": "https://registry.npmjs.org/lucide-react"
     },
@@ -4991,9 +5050,9 @@
       "source": "https://registry.npmjs.org/mermaid"
     },
     "minimatch": {
-      "latest": "11.0.31",
-      "latestTag": "11.0.31",
-      "published": "2026-12-29T16:50:31.954Z",
+      "latest": "11.0.33",
+      "latestTag": "11.0.33",
+      "published": "2026-12-31T21:46:49.564Z",
       "engines": {
         "node": "20 || >=22"
       },
@@ -5006,7 +5065,7 @@
         "8": "8.0.7",
         "9": "9.0.9",
         "10": "10.2.6",
-        "11": "11.0.31"
+        "11": "11.0.33"
       },
       "matureByMajor": {
         "3": "3.1.5",
@@ -5234,8 +5293,8 @@
         "7": "7.33.7",
         "8": "8.15.9",
         "9": "9.15.9",
-        "10": "10.34.10",
-        "11": "11.29.1",
+        "10": "10.34.11",
+        "11": "11.29.2",
         "12": "12.31.0"
       },
       "source": "https://registry.npmjs.org/pnpm"
@@ -6111,6 +6170,11 @@
       "published": "2026-12-17T06:33:19Z",
       "source": "https://github.com/actions/upload-pages-artifact/releases/tag/v5.0.1"
     },
+    "peter-evans/create-pull-request": {
+      "latest": "v8.1.5",
+      "published": "2026-12-29T16:41:10Z",
+      "source": "https://github.com/peter-evans/create-pull-request/releases/tag/v8.1.5"
+    },
     "pnpm/action-setup": {
       "latest": "v6.1.1",
       "published": "2026-11-03T13:50:23Z",
@@ -6128,7 +6192,7 @@
     "selectedLine": "3.11.18",
     "source": "https://www.python.org/downloads/"
   },
-  "sourceCommit": "485fc3f70ac6d05bf32296479d9e429f2856c2d9",
+  "sourceCommit": "dabee4d9cfe0ddaccef112d5525d8915e40ef56a",
   "auditNode": "v26.15.1",
   "sourceDirty": true
 }
