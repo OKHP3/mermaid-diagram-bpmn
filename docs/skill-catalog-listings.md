@@ -53,7 +53,7 @@ Two of these catalogs want a person's own words. This page gives facts for them 
 
 Checked on December 31, 2026: `claude plugin validate --strict --profile directory` passes with Claude Code 2.1.358, and Awesome Copilot's linter, `vally` 0.20.0, passes all 18 skills. The Claude portal runs more checks than either, including whether the name `bp-skill` is free. The plugin hasn't been used in a signed-in Claude session.
 
-One file will be held. `bpmn-exchange.mjs` in the visual modeling skill is about 14 KB too big: the directory holds a text file of 256 KiB (262,144 bytes) or more until a person has read it. Expect a wait, and maybe again with each new version.
+One file will be held. `bpmn-exchange.mjs` in the visual modeling skill is over the limit: the directory holds a text file of 256 KiB (262,144 bytes) or more until a person has read it. Expect a wait, and maybe again with each new version.
 
 ## How to submit
 

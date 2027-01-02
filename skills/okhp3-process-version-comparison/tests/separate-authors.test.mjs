@@ -61,13 +61,13 @@ test('a reused ID still needs review where two records share a numbering', () =>
 
 test('a revision that rewords most of its steps still has them checked for renames', () => {
   const peer = parseYaml(source);
-  for (const [i, step] of peer.activity_sequence.activities.entries()) if (i) step.description = `Newly worded step ${i}`;
+  for (const [i, step] of peer.activity_sequence.activities.entries()) if (i) step.description = 'Newly worded step ' + i;
   const report = compareVersions([{ label: 'v1', pns: parseYaml(source) }, { label: 'v2', pns: peer }]);
-  for (const i of [1, 2]) assert.equal(row(report, 'Steps', `Newly worded step ${i}`).cells[1].state, 'unresolved');
+  for (const i of [1, 2]) assert.equal(row(report, 'Steps', 'Newly worded step ' + i).cells[1].state, 'unresolved');
 });
 
 test('pairs with equal IDs do not make the other IDs of separate records a clue', () => {
-  const matches = [1, 2].map((n) => ({ name: `Step ${n}`, steps: { One: `act-00${n}`, Two: `act-00${n}` } }));
+  const matches = [1, 2].map((n) => ({ name: 'Step ' + n, steps: { One: 'act-00' + n, Two: 'act-00' + n } }));
   const report = compareVersions(authors(), { scope, matches });
   assert.deepEqual(row(report, 'Steps', 'Tell the buyer the result').findings, ['undocumented']);
 });
@@ -123,7 +123,7 @@ test('a gap that both records mark is an open question, never a shared fact', ()
   assert.match(toMarkdown(report), /Shared rows: 1\. Rows that agree in part: 3\./);
   for (const cell of review.cells) assert.deepEqual(cell.not_recorded, ['accountable']);
   for (const label of ['One', 'Two']) {
-    const asked = report.questions.filter((q) => q.startsWith(`${label} (Roles)`) && q.includes('who is accountable'));
+    const asked = report.questions.filter((q) => q.startsWith(label + ' (Roles)') && q.includes('who is accountable'));
     assert.equal(asked.length, 1, 'one question for the gap, not one for each step');
     assert.match(asked[0], /Review/);
   }
@@ -162,7 +162,7 @@ test('a row names the parts that differ, so an extra step shows as a change of r
 });
 
 test('a system used at a step is part of the comparison', () => {
-  const records = [1, 2].map((n) => ({ label: `v${n}`, pns: parseYaml(source) }));
+  const records = [1, 2].map((n) => ({ label: 'v' + n, pns: parseYaml(source) }));
   records.forEach(({ pns }, i) => { pns.activity_sequence.activities[1].systems = [i ? 'Spreadsheet' : 'Request portal']; });
   assert.deepEqual(row(compareVersions(records), 'Steps', 'Review the purchase request').differs, ['systems']);
 });
@@ -176,7 +176,7 @@ test('a different trigger, resource or risk gets a row, and equal ones get none'
   assert.deepEqual(process.map((r) => [r.topic, ...r.findings]),
     [['Resources', 'different'], ['Risks', 'undocumented'], ['Trigger', 'different']]);
   assert.deepEqual(row(report, 'Process', 'Trigger').cells[1].evidence, ['process_box.trigger']);
-  const same = [1, 2].map((n) => ({ label: `v${n}`, pns: parseYaml(source) }));
+  const same = [1, 2].map((n) => ({ label: 'v' + n, pns: parseYaml(source) }));
   assert.ok(!compareVersions(same).rows.some((r) => r.dimension === 'Process'));
 });
 
@@ -239,7 +239,7 @@ test('one outcome with no known destination leaves the other steps comparable', 
 });
 
 test('an exception with no owner asks who handles it and is not a contradiction', () => {
-  const records = [1, 2].map((n) => ({ label: `v${n}`, pns: parseYaml(source) }));
+  const records = [1, 2].map((n) => ({ label: 'v' + n, pns: parseYaml(source) }));
   delete records[1].pns.exception_paths[0].owner_role_id;
   const report = compareVersions(records);
   assert.deepEqual(row(report, 'Exceptions', 'Quote missing').findings, ['undocumented']);

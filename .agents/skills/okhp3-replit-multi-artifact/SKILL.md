@@ -159,18 +159,18 @@ Only use `configureWorkflow` for long-running processes that are **not** represe
 
 ## Rule 4: pnpm catalog drift — off-catalog pins break plugin typechecks
 
-The workspace root `package.json` is an implicit pnpm workspace member. Off-catalog pins in any package's `package.json` — for packages like `vite` or `@types/node` — create duplicate store instances.
+The workspace root package.json is an implicit pnpm workspace member. Off-catalog pins in any package's package.json — for packages like `vite` or `@types/node` — create duplicate store instances.
 
 **Symptom:** Vite plugin typecheck passes in isolation but fails when the workspace resolves dependencies. TypeScript sees two copies of the same package with incompatible types.
 
 **Fix:**
 
-1. Check the root `pnpm-workspace.yaml` for a `catalog:` block.
+1. Check the root pnpm-workspace.yaml for a `catalog:` block.
 2. Any package pinned with an exact version (e.g. `"vite": "5.4.19"`) that also appears in the catalog must use `"vite": "catalog:"` instead.
 3. Run `pnpm install` from the workspace root after changing pins.
 4. If a specific version is required (e.g. a CVE override), document it explicitly — do not silently pin.
 
-**Why the root matters.** pnpm treats the root `package.json` as a workspace member. Off-catalog pins there affect every other member's dependency resolution.
+**Why the root matters.** pnpm treats the root package.json as a workspace member. Off-catalog pins there affect every other member's dependency resolution.
 
 ---
 
@@ -178,8 +178,8 @@ The workspace root `package.json` is an implicit pnpm workspace member. Off-cata
 
 To share code between artifacts (e.g. a shared utility library or API client):
 
-1. Create the library as a package in `lib/<name>/` or `artifacts/<name>/` with its own `package.json` declaring `"name": "@workspace/<name>"`.
-2. In the consuming artifact's `package.json`, add:
+1. Create the library as a package in `lib/<name>/` or `artifacts/<name>/` with its own package.json declaring `"name": "@workspace/<name>"`.
+2. In the consuming artifact's package.json, add:
    ```json
    { "dependencies": { "@workspace/<name>": "workspace:*" } }
    ```
@@ -203,7 +203,7 @@ When the preview pane is blank or shows a connection error, work through this li
 |---|---|
 | 1. Is the workflow running? | Check the workflow panel or `listWorkflows()` — state must be `running` |
 | 2. Did it open a port? | `getWorkflowStatus({ name: "..." })` — look for `openPorts` |
-| 3. Is `allowedHosts: true` in Vite config? | Read `vite.config.ts` — any host restriction causes 403 from proxy |
+| 3. Is `allowedHosts: true` in Vite config? | Read vite.config.ts — any host restriction causes 403 from proxy |
 | 4. Is the server reading `PORT`? | Read server startup code — hard-coded port = wrong port |
 | 5. Is `BASE_URL` prepended to every route/API call? | Grep `fetch(` for root-relative URLs starting with `/` |
 | 6. After code changes, was the workflow restarted? | Restart the workflow — hot-reload does not catch all changes |
@@ -217,7 +217,7 @@ If all seven are clean and the preview is still blank, read the `debug-workflow-
 
 When creating a new artifact, `createArtifact()` handles:
 - Creating `artifacts/<slug>/` with scaffold files
-- Writing `artifact.toml`
+- Writing artifact.toml
 - Allocating a service port
 - Registering the managed workflow
 

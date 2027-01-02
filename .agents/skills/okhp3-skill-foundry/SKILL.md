@@ -12,11 +12,11 @@ description: >
 license: MIT
 compatibility: >
   Any Agent Skills-compatible client with filesystem access. An isolated runner
-  is optional for live with/without-skill benchmarks. Node.js is needed only
-  when using this package's bundled validator.
+  is optional for live with/without-skill benchmarks. Node.js 20 or later is
+  needed only for the bundled validator and release test script.
 metadata:
   author: Jamie Hill (OverKill Hill P³)
-  version: "3.1.0"
+  version: 3.2.0
   category: meta-tooling
   origin: okhp3/skillz
   homepage: https://overkillhill.com
@@ -77,8 +77,14 @@ Run this before drafting and before release.
 
 - Confirm `name` matches the directory, is 1 to 64 characters, uses only
   lowercase ASCII letters, numbers, and hyphens, and neither starts, ends, nor
-  contains consecutive hyphens. These are portable-format rules. The remaining
-  limits in this phase are Foundry policy unless a host documents otherwise.
+  contains consecutive hyphens. Keep `description` at 1,024 characters or
+  fewer, `compatibility` at 500 or fewer when present, and `metadata` values as
+  strings. These are portable-format rules; the shorter path and body limits
+  below are Foundry policy unless a host documents otherwise.
+- Put each package directly under its catalog surface
+  (`.agents/skills/<name>/` or `<family>/<name>/`). Do not add a wrapper
+  directory that leaves a valid `SKILL.md` invisible to the cataloger. Check
+  recursive file discovery against the generated inventory before release.
 - Keep `description` concise, specific, and front-loaded with the job and
   trigger terms. State meaningful boundaries before secondary detail because
   hosts may shorten discovery text.
@@ -202,6 +208,10 @@ introduces an adversarial falsifier only after materially concordant reviews,
 and uses a negotiator only to resolve an evidenced disagreement. Agreement by
 correlated reviewers is not proof of correctness, and a contrarian claim is not
 accepted without a falsifiable failure hypothesis.
+
+To test a skill or a family as it ships, on requests that nobody tuned it for, read
+`references/release-test.md`. Its script prepares the runs, hides which reply had the
+skill, and adds up the grades. It calls no model, so the host's agents do the work.
 
 If an isolated runner is unavailable, keep the evaluation design and run
 structural, fixture, and manual review gates. Label the live benchmark as not
@@ -336,6 +346,7 @@ Before handoff:
 - `references/brand-standard.md` -- OKHP3 metadata, versioning, footer, and optional host-adapter guidance.
 - `references/eval-patterns.md` -- risk-based cases, evidence anchors, holdouts, and regression design.
 - `references/grading-schema.md` -- live, analytical, historical, and not-run evaluation records.
+- `references/release-test.md` -- unseen requests, blind grading, and skill-choice scoring, with `scripts/release-test.mjs`.
 - `references/equilibrium-review-protocol.md` -- conditional dissent, evidence negotiation, and release decisions.
 - `assets/skill-template.md` -- compact starter package for a new OKHP3 skill.
 
