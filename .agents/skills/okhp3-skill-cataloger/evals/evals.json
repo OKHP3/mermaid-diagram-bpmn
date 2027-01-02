@@ -1,8 +1,8 @@
 {
   "skill_name": "okhp3-skill-cataloger",
-  "skill_version": "1.7.1",
+  "skill_version": "1.9.0",
   "status": "designed_not_run",
-  "notes": "The three unchanged workflow cases remain designed, not run, for 1.7.1. The YAML block-description fix has deterministic regression coverage; no fresh live benchmark or unseen release holdout is claimed.",
+  "notes": "Four discriminating evals are defined; no live benchmark results are claimed.",
   "evals": [
     {
       "id": "cataloger-1",
@@ -32,6 +32,16 @@
         "Explains that --full scans root-level family/skill folders and excludes .agents/.",
         "States that --full can write root README.md, FAMILY.md files, and root catalog metadata.",
         "Calls out --no-absorb-readme or --dry-run when a distribution index is intentionally required."
+      ]
+    },
+    {
+      "id": "cataloger-4",
+      "prompt": "This app repo offers ten downloadable skills directly under skills/. Update the skills table in the root README, then tell me how CI can catch it going out of date.",
+      "expectations": [
+        "Treats skills/ as a flat catalog, not a family, and does not use --full.",
+        "Uses --skills-dir skills --mode project --output README.md, with a preview before the write.",
+        "Relies on the generated links starting from the root README rather than editing them by hand.",
+        "Uses --check-current with the same options in CI, and does not claim that --check proves freshness."
       ]
     }
   ]
