@@ -28,6 +28,9 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
   marketplace. See [the install guide](docs/agent-skills-install.md#install-all-of-them-in-one-step).
 - **The skills say where to run their scripts from:** your process folder, with the skill's full path before `scripts/`. Some
   said the skill folder, where the example file names don't exist.
+- **The visual modeling skill says to give an agent the numbered steps next to the diagram.** In
+  [a small test](benchmarks/process-acting/results.md), a small model got the order of the steps right in 12 of 12 cases with both, and
+  in 4 of 12 with the diagram alone. That is a hint: path and roles together showed no reliable difference, and no form kept it in its role.
 - **A question can't be closed without its answer.** In a process record, `resolved: true` with no `answer` now blocks
   publication. Before, it gave a warning and the record could be marked as validated.
 
@@ -57,6 +60,9 @@ The npm package is unchanged. A new test sends random diagrams with every elemen
 
 ### Changed in this repository
 
+- **A kit for a notation review by BPMN practitioners:** [eight drawings with every element, and ten questions](docs/notation-review/README.md).
+  No review is recorded yet.
+- **The hourly Mermaid check also looks for a BPMN diagram of Mermaid's own**, in releases and previews, and opens an issue when it finds one.
 - **Version 1.0 will be a stable plugin of its own**, with a frozen syntax and a stable npm release. The plan no longer includes a pull
   request for a BPMN diagram in Mermaid's core, which somebody else has proposed (DEC-041).
 - **The site now says where to change a diagram's colors.** The Workbench, the guide and the About page link to Mermaid Theme
