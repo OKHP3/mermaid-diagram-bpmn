@@ -1,0 +1,64 @@
+process-map
+accTitle: Gateways and sequence flows
+accDescr: Four pools, one for each case: an exclusive gateway with a default path, a parallel split and join, an inclusive split and join, an event-based gateway, and a complex gateway.
+
+pool p1 "Exclusive and parallel" {
+  start s1 "Order received"
+  xor g1 "Customer known?"
+  task t1 "Open an account"
+  xor g2
+  and g3
+  task t2 "Pack"
+  task t3 "Invoice"
+  and g4
+  end e1 "Shipped"
+  s1 --> g1
+  g1 --> t1: "no"
+  g1 ==> g2: "yes"
+  t1 --> g2 --> g3
+  g3 --> t2 --> g4
+  g3 --> t3 --> g4
+  g4 --> e1
+}
+
+pool p2 "Inclusive" {
+  start s2 "Trip booked"
+  or g5 "Extras?"
+  task t4 "Book a hotel"
+  task t5 "Book a car"
+  or g6
+  end e2 "Trip ready"
+  s2 --> g5
+  g5 --> t4: "hotel"
+  g5 --> t5: "car"
+  t4 --> g6
+  t5 --> g6
+  g6 --> e2
+}
+
+pool p3 "Event-based" {
+  start s3 "Offer sent"
+  event-gateway g8
+  intermediate:message i1 "Answer"
+  intermediate:timer i2 "5 days"
+  end e3 "Answered"
+  end:terminate e4 "Given up"
+  s3 --> g8
+  g8 --> i1 --> e3
+  g8 --> i2 --> e4
+}
+
+pool p4 "Complex" {
+  start s4 "Price asked"
+  and g9
+  task t6 "Ask supplier A"
+  task t7 "Ask supplier B"
+  task t8 "Ask supplier C"
+  complex g7 "Two of three"
+  end e5 "Price known"
+  s4 --> g9
+  g9 --> t6 --> g7
+  g9 --> t7 --> g7
+  g9 --> t8 --> g7
+  g7 --> e5
+}

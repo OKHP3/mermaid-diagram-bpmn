@@ -42,6 +42,10 @@ also be dispatched manually. It maintains one candidate branch and review PR.
 
 A blocked update names the selected Mermaid version and failing stage in the job summary. When GitHub CLI returns a dispatch URL, the watch summary links directly to the coordinated run.
 
+The same workflow runs `pnpm run vendor:bpmn-alarm`. It reads the diagram packages of Mermaid's releases and previews on npm, and looks for one
+whose name has "bpmn" or "process" in it. When there is one, it opens an issue labeled `mermaid-bpmn`, and updates it only when there is more to
+say. The plugin and Mermaid's own diagram may then answer to the same first words, so the issue says what to check.
+
 The **Mermaid release detection** workflow runs hourly at minute 23 and can be
 manually dispatched. It compares stable, dated, nondeprecated npm releases with
 matching official `mermaid@X.Y.Z` GitHub releases, excluding tiny-package tags.

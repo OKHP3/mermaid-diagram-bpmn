@@ -1,0 +1,26 @@
+process-map
+accTitle: Tasks, sub-processes, calls and their markers
+accDescr: One flow with every type of task, and one with sub-processes, calls and the markers for repeated work.
+
+start s1
+task a1 "Task"
+task:user a2 "User task"
+task:manual a3 "Manual task"
+task:service a4 "Service task"
+task:script a5 "Script task"
+task:rule a6 "Business rule task"
+task:send a7 "Send task"
+task:receive a8 "Receive task"
+end e1
+s1 --> a1 --> a2 --> a3 --> a4 --> a5 --> a6 --> a7 --> a8 --> e1
+
+start s2
+subprocess c1 "Collapsed sub-process"
+call c2 "Call activity: a process"
+call:user c3 "Call activity: a user task"
+task c4 "Loop" loop
+task c5 "Parallel instances" parallel
+task c6 "One after the other" sequential
+subprocess c7 "Sub-process in a loop" loop
+end e2
+s2 --> c1 --> c2 --> c3 --> c4 --> c5 --> c6 --> c7 --> e2
