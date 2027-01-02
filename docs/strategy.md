@@ -45,6 +45,7 @@ makes an agent work better. The case for it is that people can read it and corre
 **What nobody else in this list does:** start with the people who do the work, and end with a diagram and a document that can be checked against each other.
 
 **What would change this plan:** Mermaid ships its own BPMN diagram. This plugin gave up the `bpmn-beta` keyword for that in 0.4.0. The method and the skills stay.
+An hourly check looks for it on npm, in releases and in previews, and opens an issue that lists what to do. Run it by hand with `pnpm run vendor:bpmn-alarm`.
 
 ---
 
