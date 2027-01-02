@@ -318,6 +318,66 @@ describe('layoutGraph — messages between the same two ends', () => {
   });
 });
 
+describe('layoutGraph: a message past another pool', () => {
+  const draw = (...messages: string[]) => {
+    const db = parse(['process-map', 'pool a "Customer" {', 'task t "Order"', '}', 'pool b "Shop" {', 'task u "Pack"', '}', 'pool c "Bank" {', 'task v "Book"', '}', 'pool d "Carrier"', ...messages].join('\n'));
+    const layout = layoutGraph(db);
+    expect(inspect(db, layout)).toEqual({ defects: [], flaws: [] });
+    return { layout, side: layout.pools[0].width, far: layout.edges.map(edge => Math.max(...edge.points.map(point => point.x))) };
+  };
+
+  it.each([
+    ['a step to a step', 't ~~> v: "payment"'],
+    ['a step to a pool', 't ~~> d: "address"'],
+    ['a pool to a step', 'd ~~> t: "parcel"'],
+    ['a pool to a pool', 'a ~~> d: "complaint"'],
+  ])('goes around it to the right, from %s', (_, message) => {
+    const { layout, side, far } = draw(message);
+    expect(far[0]).toBeGreaterThan(side);
+    expect(layout.width).toBeGreaterThan(far[0]);
+  });
+
+  it('leaves the others straight, and adds no room without one', () => {
+    const { layout, side, far } = draw('t ~~> u: "order"', 'v ~~> d: "label"');
+    expect(layout.edges.map(edge => edge.points.length)).toEqual([2, 2]);
+    expect(Math.max(...far)).toBeLessThan(side);
+    expect(layout.width).toBe(side);
+  });
+
+  it('keeps several apart, in both directions', () => {
+    draw('t ~~> v: "payment"', 'v ~~> t: "receipt"', 't ~~> d: "address"', 'd ~~> t: "parcel"', 'a ~~> d: "complaint"', 'd ~~> a: "answer"', 't ~~> u: "order"');
+  });
+});
+
+describe('layoutGraph: many messages from one step to a pool with another between them', () => {
+  it('ends all of them on the pool, apart from each other', () => {
+    const messages = Array.from({ length: 20 }, () => 't ~~> c');
+    const layout = layoutGraph(parse(['process-map', 'pool a "A" {', 'task t "T"', '}', 'pool b "B"', 'pool c "C"', ...messages].join('\n')));
+    const ends = layout.edges.map(edge => edge.points[edge.points.length - 1].x).sort((p, q) => p - q);
+    expect(ends[0]).toBeGreaterThanOrEqual(13.9);
+    expect(ends[19]).toBeLessThanOrEqual(layout.pools[2].width - 13.9);
+    for (let i = 1; i < 20; i++) expect(ends[i] - ends[i - 1]).toBeGreaterThanOrEqual(13.9);
+  });
+});
+
+describe('layoutGraph: many messages between whole pools with others between them', () => {
+  it('keeps their ends apart, and lets none cross', () => {
+    const pools = ['a', 'b', 'c', 'd'].map(id => `pool ${id} "Pool ${id}"`);
+    const messages = Array.from({ length: 12 }, (_, i) => ['a ~~> c', 'c ~~> a', 'a ~~> d'][i % 3]);
+    const layout = layoutGraph(parse(['process-map', ...pools, ...messages].join('\n')));
+    const lines = layout.edges.map(({ points }) => ({ x: points[1].x, ends: [points[0].y, points[3].y].sort((p, q) => p - q) }));
+    for (const line of lines) {
+      for (const other of lines) {
+        if (line === other) continue;
+        for (const y of other.ends) {
+          for (const end of line.ends) expect(Math.abs(y - end)).toBeGreaterThanOrEqual(13.9);
+          if (other.x > line.x) expect(y < line.ends[0] || y > line.ends[1]).toBe(true);
+        }
+      }
+    }
+  });
+});
+
 describe('layoutGraph — a gateway with many branches', () => {
   const ids = ['a', 'b', 'c', 'd', 'e'];
   const db = parse(['process-map', 'xor g "Which?"', ...ids.map(id => `task ${id}`), ...ids.map(id => (id === 'e' ? 'g ==> e: "otherwise"' : `g --> ${id}: "${id}"`))].join('\n'));

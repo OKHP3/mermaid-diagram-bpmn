@@ -9,6 +9,11 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ## [Unreleased]
 
+### Changed in the drawing
+
+- **A message goes around the pools between its two ends.** It ran straight through them, which looked as if they took part. It now
+  passes them on the right, in the picture, in the text drawing and in a saved BPMN file. Diagrams without such a message don't change.
+
 ### Added on the site
 
 - **The Workbench says where to report a diagram that draws or reads wrong**, and where to ask how to draw a process. Both links

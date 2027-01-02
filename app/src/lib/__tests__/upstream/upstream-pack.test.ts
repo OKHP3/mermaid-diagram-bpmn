@@ -185,11 +185,10 @@ describe('random BPMN in the spelling of mermaid-js/mermaid#9252', () => {
 });
 
 describe('checks on plain geometry', () => {
-  it(`find nothing wrong in ${SEEDS} random drawings of this project, apart from what it does not promise`, () => {
+  it(`find nothing wrong in ${SEEDS} random drawings of this project`, () => {
     for (const seed of seeds) {
       const { drawing, expected } = draw(seed);
-      // This project draws a message between the outer two of three pools through the middle one.
-      expect(checkDrawing(drawing, { expected, skip: ['message-through-pool'] }), `seed ${seed}`).toEqual([]);
+      expect(checkDrawing(drawing, { expected }), `seed ${seed}`).toEqual([]);
     }
   });
 
