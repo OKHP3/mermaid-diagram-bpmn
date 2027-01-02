@@ -191,6 +191,24 @@ test('same-name role assignments and unspecified decision criteria need clarific
   assert.deepEqual(row(result, 'Decisions').findings, ['unresolved']);
 });
 
+test('a decision that differs only in its gateway type is a difference, and a missing type is a gap', () => {
+  const report = (...types) => {
+    const records = [peers()[0], peers()[0]].map((record, index) => ({ ...record, label: ['North', 'South'][index] }));
+    for (const [index, { pns }] of records.entries()) {
+      if (types[index]) pns.decision_points[0].gateway_type = types[index];
+    }
+    return row(compareVersions(records), 'Decisions');
+  };
+  assert.deepEqual(report().findings, ['shared']);
+  assert.deepEqual(report('exclusive', 'exclusive').findings, ['shared']);
+  const changed = report('exclusive', 'inclusive');
+  assert.deepEqual(changed.findings, ['different']);
+  assert.deepEqual(changed.differs, ['gateway type']);
+  const silent = report('exclusive');
+  assert.deepEqual(silent.findings, ['undocumented']);
+  assert.deepEqual(silent.cells[1].not_recorded, ['gateway type']);
+});
+
 test('timing preserves the stated basis and separates actuals, targets and reporting schedules', () => {
   const records = peers();
   const kpi = records[0].pns.kpis[0];

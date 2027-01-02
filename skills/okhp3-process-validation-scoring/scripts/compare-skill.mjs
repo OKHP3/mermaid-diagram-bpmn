@@ -236,7 +236,7 @@ export function readSkill(markdown) {
  * The first steps that the arrows lead to from here, and the gateways and events on the way.
  * With a reason when that can't be said. It goes up to the gateways in `stops`, and not past them.
  */
-function follow(starts, { arrows, byId, stepOf }, stops = new Set()) {
+function follow(starts, { bySource, byId, stepOf }, stops = new Set()) {
   const steps = new Set();
   const passed = new Set();
   const queue = [...starts];
@@ -252,7 +252,7 @@ function follow(starts, { arrows, byId, stepOf }, stops = new Set()) {
     if (stops.has(id)) continue;
     if (at.subtype === 'link' && at.throwing) { reason ||= 'the diagram goes on at a link'; continue; }
     if (at.kind === 'gateway' && SIDE_BY_SIDE.includes(at.subtype)) reason ||= 'the diagram has work side by side there';
-    const next = arrows(id);
+    const next = bySource.get(id) ?? [];
     if (next.length) queue.push(...next); else steps.add(END);
   }
   return { steps, passed, reason };
@@ -270,6 +270,9 @@ function likeness(a, b) {
   const denials = (words) => words.filter((word) => DENIALS.has(word)).sort().join(' ');
   return few.every((word) => many.includes(word)) && denials(few) === denials(many) ? 'short' : 'different';
 }
+
+/** A step inside a sub-process, or one with steps of its own. */
+const isNested = (node, holds) => node.parentId !== undefined || holds.has(node.id);
 
 // ─── Comparing ───────────────────────────────────────────────────────────────
 /**
@@ -295,11 +298,10 @@ export function compareSkill(skill, drawing) {
   const bySource = new Map();
   for (const f of diagram.flows) if (SEQUENCE.includes(f.kind)) bySource.set(f.source, [...(bySource.get(f.source) ?? []), f.target]);
   const arrows = (id) => bySource.get(id) ?? [];
-  const map = { arrows, byId, stepOf };
+  const map = { bySource, byId, stepOf };
   const drawn = new Map();
   for (const node of diagram.nodes) if (stepOf.has(node.id)) drawn.set(stepOf.get(node.id), [...(drawn.get(stepOf.get(node.id)) ?? []), node]);
   const holds = new Set(diagram.nodes.filter((n) => n.attachedTo === undefined).map((n) => n.parentId));
-  const nested = (node) => node.parentId !== undefined || holds.has(node.id);
   const labels = new Map([...diagram.lanes, ...diagram.pools].map(({ id, label }) => [id, label || id]));
   /** The lane that a shape is in, or the pool where there are no lanes. */
   const placeOf = (node) => labels.get(node.laneId) ?? labels.get(node.poolId) ?? '';
@@ -349,7 +351,7 @@ export function compareSkill(skill, drawing) {
     if (!step.next) { unread('the skill doesn\'t name one step there'); continue; }
     const [node] = nodes;
     const out = arrows(node.id);
-    if (nested(node)) { unread('it is part of a sub-process, or has steps inside'); continue; }
+    if (isNested(node, holds)) { unread('it is part of a sub-process, or has steps inside'); continue; }
     if (out.length !== 1) { unread(`${out.length ? 'more than one arrow leaves' : 'no arrow leaves'} it in the diagram`); continue; }
     const after = follow(out, map);
     if (after.reason) unread(after.reason);
@@ -406,7 +408,7 @@ export function compareSkill(skill, drawing) {
     const from = (drawn.get(decision.activity_id) ?? [])[0];
     if (!from || from.id === node.id) continue;
     if (follow(arrows(from.id), map).passed.has(node.id)) continue;
-    if (nested(from) || node.parentId !== undefined) notes.push(`${id}: whether it follows ${decision.activity_id} can't be compared, because one of them is inside a sub-process`);
+    if (isNested(from, holds) || node.parentId !== undefined) notes.push(`${id}: whether it follows ${decision.activity_id} can't be compared, because one of them is inside a sub-process`);
     else warnings.push(`line ${node.line}: decision ${id} belongs to ${nameOf(decision.activity_id)} in the skill, and doesn't come right after it in the diagram`);
   }
   for (const step of steps) {
@@ -414,7 +416,7 @@ export function compareSkill(skill, drawing) {
     const [node, twin] = drawn.get(step.id) ?? [];
     if (!own.size || !node || twin || own.has(node.id)) continue;
     const beside = follow(arrows(node.id), map, own);
-    if (nested(node)) continue;
+    if (isNested(node, holds)) continue;
     if (beside.steps.size) warnings.push(`line ${node.line}: ${nameOf(step.id)} also leads to ${some(beside.steps)} in the diagram, without the decision that the skill has there`);
     else if (beside.reason) notes.push(`${step.id}: what comes before its decision can't be compared, because ${beside.reason}`);
   }

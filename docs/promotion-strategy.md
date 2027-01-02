@@ -37,7 +37,8 @@ This section replaces every earlier draft, date and status in this file and in P
 ### LinkedIn post
 
 Attach the image of the 17 lines and their diagram. Post the comment right after the post goes live.
-Wednesday, January 6, 2027, at 8 AM Central, is the suggested time. The holiday week is a poor time to ask for replies.
+Thursday, January 28, 2027, at noon Central, is the suggested time, because Jamie has another article going out at 8 that morning.
+Check the version number and the other facts again that week.
 
 > People have been asking for BPMN in Mermaid since 2018. I saw the gap, and in May I started building it.
 >
@@ -70,7 +71,7 @@ The [guidelines](https://news.ycombinator.com/newsguidelines.html) say not to pu
 AI-edited comments. The earlier draft was written with an AI, so it has been removed. Jamie writes the title, the text and every reply.
 The [Show HN rules](https://news.ycombinator.com/showhn.html) also ask for something people can try without signing up, and forbid asking friends for votes.
 
-Suggested time: Thursday, January 7, 2027, 8 to 10 AM Pacific, the day after LinkedIn. Submit the playground or the repository, not the project page.
+Suggested time: Friday, January 29, 2027, 8 to 10 AM Pacific, the day after LinkedIn. Submit the playground or the repository, not the project page.
 
 Facts to write from:
 
@@ -103,7 +104,9 @@ and give each later post one useful page to link to. In order of value:
 | 1 | Link the two issue forms from the Workbench and the README | First visitors. The post asks for "the first thing that reads wrong", and the page gave no place to say it | Built with the change that carries this line | A visitor gets from a diagram to the right form in one click, with a reminder to change real names | January 5, before the post |
 | 2 | Give each Workbench example its own address, text and preview picture | Whoever gets a link to one example. It previews as "Workbench" today, and task 3 links to examples | Medium. One pull request | The 16 examples answer 200 and preview with their own diagram | January 18 |
 | 3 | Write two teaching posts from the backlog: cookies, and "sent is not signed" | People who document processes and won't install anything | Small. One sitting | Text, image and alt text are ready for Jamie | January 20 and 27 |
-| 4 | Decide from what happened, on one page | Jamie. A date makes it possible to stop | Small | Issues, questions, stars, and npm downloads since January 1, session findings if there are any, and one decision: continue, change or stop | February 2 |
+| 4 | Decide from what happened, on one page | Jamie. A date makes it possible to stop | Small | Issues, questions, stars, and npm downloads since January 1, session findings if there are any, and one decision: continue, change or stop | February 24 |
+
+The dates for task 3 are when the drafts are ready. The two posts go out after the launch.
 
 For task 4, GitHub and npm already show Jamie the counts. The January 1 values from GitHub are saved outside this repository. The npm one still has to be read. The site gets no counter.
 

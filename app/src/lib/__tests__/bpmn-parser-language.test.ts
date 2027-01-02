@@ -145,6 +145,17 @@ describe('a mistake is reported where it is, with a way to fix it', () => {
     }
   });
 
+  it('warns about a lane inside a group, which is drawn outside it', () => {
+    const inPool = parseSource(doc('pool p "P" {', 'group g "G" {', 'lane l "L" {', 'task a', '}', '}', '}'));
+    expect(inPool.issues).toMatchObject([{ severity: 'warning', code: 'LANE_IN_GROUP', line: 4 }]);
+    expect(inPool.db.getNodes()).toMatchObject([{ id: 'a', laneId: 'l', groupId: 'g' }]);
+    const inSubprocess = parseSource(doc('subprocess s "S" {', 'group g "G" {', 'lane l "L" {', 'task a', '}', '}', '}'));
+    expect(inSubprocess.issues).toMatchObject([{ severity: 'warning', code: 'LANE_IN_GROUP', line: 4 }]);
+    // The group inside the lane, and a sub-process with lanes inside a group, are drawn as they are written.
+    expect(parseSource(doc('pool p "P" {', 'lane l "L" {', 'group g "G" {', 'task a', '}', '}', '}')).issues).toEqual([]);
+    expect(parseSource(doc('group g "G" {', 'subprocess s "S" {', 'lane l "L" {', 'task a', '}', '}', '}')).issues).toEqual([]);
+  });
+
   it('warns about what it reads but does not draw as written', () => {
     expect(parseSource('process-map TB\ntask a').issues).toMatchObject([{ severity: 'warning', code: 'DIRECTION_IGNORED' }]);
     expect(parseSource(doc('start message "Order"')).issues).toMatchObject([{ severity: 'warning', code: 'TRIGGER_READ_AS_ID' }]);

@@ -49,7 +49,7 @@ test('an edit by hand is found, and told apart from a changed record', () => {
 
 test('a step that comes twice, or at another place, is found', () => {
   const [, a, b] = written.skill.match(/(### 1\.[^]*?)(### 2\.[^]*?)\n## /);
-  assert.match(check(pns(), { skill: written.skill.replace(a, `${a.replace('Keep', 'Burn')}${a}`) }).problems[0], /in: step `a`$/);
+  assert.match(check(pns(), { skill: written.skill.replace(a, a.replace('Keep', 'Burn') + a) }).problems[0], /in: step `a`$/);
   assert.match(check(pns(), { skill: written.skill.replace(a + b, b + a) }).problems[0], /in: /);
   assert.doesNotMatch(check(pns(), { skill: written.skill.replace(a + b, b + a) }).problems[0], /in: $/);
 });
@@ -69,7 +69,7 @@ test('the command line says so with its exit code, and changes nothing', { skip:
     assert.equal((await run(examplePns, skill)).status, 0);
     writeFileSync(join(skill, 'extra.sh'), 'x');
     assert.match((await run(examplePns, skill)).stderr, /^NOTE: .*extra\.sh/);
-    const edited = `${readFileSync(join(skill, 'SKILL.md'), 'utf8')}\nPay at once.\n`;
+    const edited = readFileSync(join(skill, 'SKILL.md'), 'utf8') + '\nPay at once.\n';
     writeFileSync(join(skill, 'SKILL.md'), edited);
     const { status, stderr } = await run(examplePns, skill);
     assert.equal(status, 1);

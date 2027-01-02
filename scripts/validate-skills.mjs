@@ -174,6 +174,12 @@ function validateSkill(skillDir) {
     pass(`${p} C4: description length (${desc.length} chars)`);
   }
 
+  // C4: the Agent Skills format allows 500 characters here
+  const compatibility = getSkillField(frontmatter, 'compatibility');
+  if (compatibility.length > 500) {
+    fail(`${p} C4: compatibility ≤500 chars`, `compatibility is ${compatibility.length} chars`);
+  }
+
   // C5: produces field present
   if (!(fm.produces || '')) {
     fail(`${p} C5: produces field present`, 'metadata.produces missing or empty');

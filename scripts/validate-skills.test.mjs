@@ -243,6 +243,19 @@ test('validate-skills leaves the outline of an extension alone', () => {
   assert.doesNotMatch(output, /C12/);
 });
 
+test('both validators hold compatibility to the 500 characters that the format allows', () => {
+  const withNote = (length) => VALID_FRONTMATTER.replace('\nproduces:', `\ncompatibility: "${'x'.repeat(length)}"\nproduces:`);
+  for (const [length, expected] of [[500, 0], [501, 1]]) {
+    const dir = makeSkillsDir('okhp3-my-test-skill', withNote(length));
+    const core = runValidateSkills(dir, makeEmptyContextDir());
+    const agent = runValidateAgentSkills(dir);
+    assert.deepEqual([core.exitCode, agent.exitCode], [expected, expected], `${length} characters`);
+    if (!expected) continue;
+    assert.match(core.output, /✖ .*C4: compatibility/);
+    assert.match(agent.output, /frontmatter\.compatibility/);
+  }
+});
+
 // ── validate-agent-skills.mjs tests ──────────────────────────────────────────
 
 test('validate-agent-skills exits 0 for a valid agent skill', () => {

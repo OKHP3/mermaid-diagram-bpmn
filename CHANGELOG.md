@@ -14,6 +14,11 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **A message goes around the pools between its two ends.** It ran straight through them, which looked as if they took part. It now
   passes them on the right, in the picture, in the text drawing and in a saved BPMN file. Diagrams without such a message don't change.
 
+### New warning
+
+- **A lane inside a group gets a warning, `LANE_IN_GROUP`.** Such a lane is drawn outside the group, not in it as the text says. The
+  diagram draws as before. Put the group inside the lane, or a group in each lane.
+
 ### Added on the site
 
 - **The Workbench says where to report a diagram that draws or reads wrong**, and where to ask how to draw a process. Both links
@@ -27,8 +32,12 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 
 ### Process skills
 
+- **BPMN files that these skills save were tried in two real editors**, and what that showed is fixed. Saved in bpmn.io's editor and
+  opened again, all 16 examples and 60 random diagrams are the same process. Before, the inside of a call and some inputs and outputs lost
+  parts there, and lines ran through the names of connectors. The Apache KIE editor keeps one process per file. See
+  [what was tried](skills/okhp3-visual-process-modeling/references/bpmn-file-exchange.md#editors-that-were-tried).
 - **A new command compares an agent skill with the process diagram.** `compare-skill.mjs`, in `okhp3-process-validation-scoring`
-  0.8.2, lists steps, decisions and answers that only one side has, swapped answers, and other roles, names or next steps. It needs no
+  0.8.3, lists steps, decisions and answers that only one side has, swapped answers, and other roles, names or next steps. It needs no
   process record, and a note names each part of the flow that it could not compare. The last line of a report says what it
   never compares, such as rules, checks and exceptions.
 - **The plugin release package loads in Codex CLI.** Its portable `plugin.json` now uses the 1.0.0 Agent Plugins schema and
@@ -43,10 +52,17 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (pre-1.0)
 - **A question can't be closed without its answer.** In a process record, `resolved: true` with no `answer` now blocks
   publication. Before, it gave a warning and the record could be marked as validated.
 
+- **The SOP skill fits the Agent Skills format again.** Its `compatibility` line was longer than the 500 characters that the format
+  allows, so Skillz refused the package. Both validators now check that limit.
+- **Security scanners can now read three skills in full:** version comparison, validation scoring and the SOP skill. Skillz refuses a
+  package that its scanners can't read. What the scripts write is unchanged.
+
 ### Fixed in the process skills
 
 The npm package is unchanged. A new test sends random diagrams with every element of the language through each converter, and it found these.
 
+- **Comparing process records shows a decision that differs only in its gateway type.** It was reported as shared, so a choice of one
+  way out looked the same as several at once (`okhp3-process-version-comparison` 0.1.5). A record that doesn't say gets a question.
 - **Saving a BPMN file keeps a group whose first element is an input or output in a sub-process.** BPMN moves such data out to the
   whole process, and the group with its other steps was lost when the file was opened again. A group that has nothing left is named in the report.
 - **Opening a file that these skills wrote keeps a step out of a group whose frame is only drawn over it.** The steps in the file
@@ -69,6 +85,8 @@ The npm package is unchanged. A new test sends random diagrams with every elemen
 
 ### Changed in this repository
 
+- **Eleven working copies in `.agents/skills/` match their originals in Skillz again.** They held older text of the same
+  skills. Four other copies differ on purpose and stay as they are.
 - **The rules that keep a faulty process record from being published are now tested one by one**, in
   `scripts/process-record-rules.test.mjs`. Before, many could be removed without a failing test, such as the rules for two
   accountable roles, a missing diagram, a made-up approval, and most of the checks on an intake record.

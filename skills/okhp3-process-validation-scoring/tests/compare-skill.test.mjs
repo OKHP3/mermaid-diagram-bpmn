@@ -136,7 +136,7 @@ test('a short name gets a note, and a name that says the opposite a warning', ()
   assert.deepEqual([...short.errors, ...short.warnings], []);
   assert.match(short.notes.join('\n'), /act-004 is called "Mail the item back" in the skill, and "Mail item" in the diagram/);
   for (const name of ['Do not mail the item back', 'Never mail the item back', 'Mail the item back without a number']) {
-    assert.match(compare(change(skill, ['### 4. Mail the item back', `### 4. ${name}`]), diagram).warnings.join('\n'), /act-004 is called/, name);
+    assert.match(compare(change(skill, ['### 4. Mail the item back', '### 4. ' + name]), diagram).warnings.join('\n'), /act-004 is called/, name);
   }
 });
 
@@ -148,7 +148,7 @@ const REPORTED = {
   'an indented next step': [[THEN, '  - **Then:** go to step 4, Mail the item back.'], [], 'warnings', /the skill goes to act-004/],
   'a next step under another word': [[THEN, '- **Next:** go to step 4, Mail the item back.'], [], 'notes', /act-003: this line may send the agent somewhere/],
   'a next step in plain words': [[THEN, 'When that is done, go back to step 1.'], [], 'notes', /act-003: this line may send the agent somewhere/],
-  'two next steps': [[THEN, `${THEN}\n- **Then:** go to step 4, Mail the item back.`], [], 'notes', /more than one \*\*Then/],
+  'two next steps': [[THEN, THEN + '\n- **Then:** go to step 4, Mail the item back.'], [], 'notes', /more than one \*\*Then/],
   'a step number that does not fit its name': [['  - No: go to step 4, Mail the item back.', '  - No: go to step 4, Refund the customer.'], [], 'errors', /goes to step 4 and calls it "Refund the customer"/],
   'a step number that no step has': [['  - No: go to step 4, Mail the item back.', '  - No: go to step 9.'], [], 'errors', /goes to step 9, which the skill doesn.t have/],
   'a step in a comment': [['### 4. Mail the item back (`act-004`)', '<!-- ### 4. Mail the item back (`act-004`) -->'], [], 'errors', /act-004\) is in the diagram and not in the skill/],
@@ -201,7 +201,7 @@ const REPORTED = {
   'an unknown step behind an answer': [[], ['g1 --> t4: "No"', 'g1 --> t4: "No"\n  and a1\n  task x "Weigh it"\n  a1 --> x'], 'errors', /"Weigh it" is in the diagram and not in the skill/],
 };
 for (const [name, [inSkill, inDiagram, kind, words]] of Object.entries(REPORTED)) {
-  test(`reported: ${name}`, () => {
+  test('reported: ' + name, () => {
     const result = compare(inSkill.length ? change(skill, inSkill) : skill, inDiagram.length ? change(diagram, inDiagram) : diagram);
     assert.match(result[kind].join('\n'), words);
   });
@@ -230,7 +230,7 @@ test('a gateway that only brings paths together is no decision, also with an id'
   assert.deepEqual(found(compare(skill, change(diagram, ['  t3 --> e1', '  %% pns:gw-002\n  xor m\n  t3 --> m --> e1']))), clean);
 });
 
-test('a diagram that goes on at a link gets a note, and no warning', () => {
+test('a diagram that goes on at a link gets only a note', () => {
   const linked = compare(skill, change(diagram, ['  s --> t1 --> t2', '  throw:link l1 "On"\n  intermediate:link l2 "On"\n  s --> t1 --> l1\n  l2 --> t2']));
   assert.deepEqual([...linked.errors, ...linked.warnings], []);
   assert.match(linked.notes.join('\n'), /act-001: what comes next can't be compared, because the diagram goes on at a link/);
@@ -242,7 +242,7 @@ test('steps inside a sub-process are compared by name, and their order gets a no
   assert.match(inside.notes.join('\n'), /act-003: what comes next can't be compared, because it is part of a sub-process, or has steps inside/);
 });
 
-test('a frame around steps of the skill gets notes, and no warning', () => {
+test('a frame around steps of the skill gets only notes', () => {
   const framed = change(diagram, ['    %% pns:act-002\n', '    subprocess desk "Return desk" {\n    start i1\n    %% pns:act-002\n'], ['    end e2\n', '    end e2\n    i1 --> t2\n    t2 --> g1\n    g1 --> t4: "No"\n    t4 --> e2\n    }\n'],
     ['  s --> t1 --> t2 --> g1\n  g1 --> t3: "Yes"\n  g1 --> t4: "No"', '  s --> t1 --> desk --> t3'], ['  t4 --> e2\n}', '}']);
   const result = compare(skill, change(framed, ['    g1 --> t4: "No"', '    end e3\n    g1 --> e3: "Yes"\n    g1 --> t4: "No"']));
@@ -252,20 +252,20 @@ test('a frame around steps of the skill gets notes, and no warning', () => {
 });
 
 test('a long chain of gateways takes no time', () => {
-  const chain = Array.from({ length: 1000 }, (_, i) => `  xor h${i}`).join('\n');
-  const links = `  t2 --> h0\n${Array.from({ length: 999 }, (_, i) => `  h${i} --> h${i + 1}`).join('\n')}\n  h999 --> g1`;
+  const chain = Array.from({ length: 1000 }, (_, i) => '  xor h' + i).join('\n');
+  const links = '  t2 --> h0\n' + Array.from({ length: 999 }, (_, i) => '  h' + i + ' --> h' + (i + 1)).join('\n') + '\n  h999 --> g1';
   const started = Date.now();
-  const result = compare(skill, change(diagram, ['  s --> t1 --> t2 --> g1', `${chain}\n  s --> t1 --> t2\n${links}`]));
+  const result = compare(skill, change(diagram, ['  s --> t1 --> t2 --> g1', chain + '\n  s --> t1 --> t2\n' + links]));
   assert.deepEqual([...result.errors, ...result.warnings], []);
-  assert.ok(Date.now() - started < 5000, `${Date.now() - started} ms`);
+  assert.ok(Date.now() - started < 5000, 'took ' + (Date.now() - started) + ' ms');
 });
 
 test('a long line is read in no time', () => {
   const started = Date.now();
-  for (const line of [`## a${' '.repeat(50_000)}b`, `## ${'#'.repeat(50_000)}x`, `- **${'a '.repeat(25_000)}`, `  - ${': '.repeat(25_000)}`, '<!--'.repeat(20_000), `- **Decide**: ${'a. '.repeat(20_000)}`, `### 1. ${'(`'.repeat(20_000)}`]) {
-    readSkill(`${change(skill, ['- **Who:** Clerk\n\n### 2.', `- **Decide**: Which?\n${line}\n\n### 2.`])}\n${line}\n`);
+  for (const line of ['## a' + ' '.repeat(50_000) + 'b', '## ' + '#'.repeat(50_000) + 'x', '- **' + 'a '.repeat(25_000), '  - ' + ': '.repeat(25_000), '<!--'.repeat(20_000), '- **Decide**: ' + 'a. '.repeat(20_000), '### 1. ' + '(`'.repeat(20_000)]) {
+    readSkill(change(skill, ['- **Who:** Clerk\n\n### 2.', '- **Decide**: Which?\n' + line + '\n\n### 2.']) + '\n' + line + '\n');
   }
-  assert.ok(Date.now() - started < 2000, `${Date.now() - started} ms`);
+  assert.ok(Date.now() - started < 2000, 'took ' + (Date.now() - started) + ' ms');
 });
 
 test('what it cannot compare becomes a note, not a pass', () => {
