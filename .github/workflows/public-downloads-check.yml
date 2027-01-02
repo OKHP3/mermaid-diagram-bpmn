@@ -1,0 +1,35 @@
+# Opens everything the site, the install commands and npm offer, once a week.
+#
+# The same check runs after each deployment and each npm release. This run finds what
+# breaks in between, such as a CDN, registry or GitHub address that stops working.
+# A red run is the alert: GitHub emails the person who last changed the schedule below.
+# The log names each broken address.
+
+name: Weekly public download check
+
+on:
+  schedule:
+    - cron: "0 11 * * 1" # Mondays 11:00 UTC, which is 5 or 6 AM in US Central time
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Open every public download
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .node-version
+
+      # Leaves out the "release" group: between a version bump and its release, npm
+      # correctly does not have the version in lib/bpmn-plugin/package.json.
+      - name: Open the site, GitHub and npm downloads
+        run: node scripts/check-public-downloads.mjs --only site,github,npm --attempts 5

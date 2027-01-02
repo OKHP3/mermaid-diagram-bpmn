@@ -2,9 +2,9 @@ pns_version: "0.3.0"
 process_id: proc-plugin-release
 process_name: BPMN Plugin Release
 process_owner: role-maintainer
-version: "0.1"
+version: "1.0"
 department: Project maintenance
-status: documented-as-is
+status: validated
 created_date: "2027-01-01"
 last_modified_date: "2027-01-01"
 pir_ref: none
@@ -46,7 +46,7 @@ activity_sequence:
         - Draft pull request with the new version
       systems:
         - GitHub
-      preconditions: "Main has plugin changes that are not on npm. `npm view @okhp3/mermaid-diagram-bpmn version` shows the number that is taken"
+      preconditions: "Main has plugin changes that are not on npm. `npm view @okhp3/mermaid-diagram-bpmn version` shows the number that is taken. The maintainer has picked the new number"
       postconditions: "CHANGELOG.md has a dated entry for the version, lib/bpmn-plugin/package.json has the new number, and so do fixtures/plugin-smoke/package.json, lib/bpmn-plugin/README.md, docs/capability-ledger.md, docs/version-checklist.md and the claim \"Mermaid 13 integration\" in scripts/generate-manifest.mjs. The claim there that a version is on npm stays as it is until step 10. `pnpm run manifest:generate` has been run and `pnpm run check:content` passes"
     - id: act-checklist
       description: Work through the release checklist
@@ -106,7 +106,7 @@ activity_sequence:
       systems:
         - GitHub
       preconditions: "The tag and the version number are the same, and the date in CHANGELOG.md is the day of the release"
-      postconditions: "The release is public and its tag is on the tested commit, or the maintainer has said not today"
+      postconditions: "The release is public and the package at its tag is the one that the dry run tested, or the maintainer has said not today"
     - id: act-publish
       description: "Build, test and publish the package to npm"
       actor_role_id: role-workflow
@@ -232,6 +232,11 @@ business_rules:
     applies_to:
       - act-version
       - act-release
+  - id: rule-number-pick
+    description: The maintainer picks the new number. Show what has changed in the package and ask
+    source: "The maintainer, 2027-01-01"
+    applies_to:
+      - act-version
   - id: rule-entries
     description: "Every change to the npm package that stands under \"Unreleased\" moves into the entry of this version, also one that a later merge adds. If one is missing there, go back to step 1. Changes to skills, scripts and the site are not in the package. They may stay under \"Unreleased\", and where they move too, the entry says so"
     source: "The 0.4.1 release, where a merge had left package fixes under \"Unreleased\" (pull request 268)"
@@ -240,17 +245,22 @@ business_rules:
       - act-dry-run
   - id: rule-date
     description: The date of the version in CHANGELOG.md is the day it is published
-    source: How 0.4.1 was prepared. For the maintainer to confirm
+    source: "How 0.4.1 was prepared, confirmed by the maintainer on 2027-01-01"
     applies_to:
       - act-version
       - act-release
   - id: rule-freeze
-    description: "Merge nothing else into main from the dry run until the release is out. When something is merged anyway, start a new dry run"
-    source: app/docs/release-checklist.md
+    description: "Merge nothing that changes the package from the dry run until the release is out. When such a change is merged anyway, start a new dry run. Another merge, such as one with only documents, needs no new dry run. To see which it is, run `git diff --name-only <tested commit> origin/main -- app/src/lib lib/bpmn-plugin app/package.json app/tsconfig.json LICENSE package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json tsconfig.base.json .node-version scripts/run-plugin-smoke.mjs .github/workflows/publish-npm.yml` after `git fetch origin`. If it prints nothing, the package is unchanged. If it prints anything, start a new dry run"
+    source: "app/docs/release-checklist.md, with the maintainer's answer of 2027-01-01"
     applies_to:
       - act-dry-run
       - act-form
       - act-release
+  - id: rule-dry-run-free
+    description: "An agent may start the dry run without asking, as long as \"Dry run\" is on"
+    source: "The maintainer, 2027-01-01"
+    applies_to:
+      - act-dry-run
   - id: rule-no-early-version
     description: "No page says that the new version is on npm before npm has it. Only lib/bpmn-plugin/README.md may name it early, because it ships inside the package"
     source: app/docs/release-checklist.md
@@ -275,11 +285,11 @@ decision_points:
   - id: gw-go
     description: "Publish this version now?"
     activity_id: act-release
-    criteria: Main is still at the commit that the dry run tested
+    criteria: "The package on main is the one that the dry run tested, and the checks on main have passed"
     outcomes:
       - label: Publish
         next_activity: act-publish
-      - label: "Publish, but main has changed since the dry run"
+      - label: The package on main has changed since the dry run
         next_activity: act-dry-run
       - label: "Not today. Stop here, and begin again at step 1 on the day, because the date in CHANGELOG.md changes"
         next_activity: end
@@ -287,7 +297,7 @@ decision_points:
     description: "Is there an old version that people should leave, and that npm shows no warning for?"
     activity_id: act-check
     owner_role_id: role-maintainer
-    criteria: "An old version needs a warning when it no longer works with a current Mermaid, as with 0.1.0 and 0.1.1, which got theirs on 2026-12-31"
+    criteria: "An old version needs a warning when it has a bad fault, or when it no longer works with a current Mermaid, as with 0.1.0 and 0.1.1, which got theirs on 2026-12-31"
     outcomes:
       - label: An old version needs a warning
         next_activity: act-deprecate
@@ -334,7 +344,7 @@ exception_paths:
   - id: exc-before-publish
     description: The run fails before it reaches the publish step
     trigger: "The install, the type check, a test or another step before the publish step fails"
-    handling: "For network trouble, run the failed job again. For a fault in the code, stop. The maintainer decides, because the tag is already public"
+    handling: "For network trouble, run the failed job again. For a fault in the code, do not run it again. The tag is public, and it keeps the fault. Correct the fault and take the next number, beginning at step 1. The public release and its tag stay as they are, unless the maintainer says otherwise. In CHANGELOG.md, the entry moves to the new number. If you cannot tell which of the two it is, show the maintainer the log"
     activity_id: act-publish
     owner_role_id: role-maintainer
   - id: exc-open-fails
@@ -343,6 +353,11 @@ exception_paths:
     handling: "Do not publish again. A few minutes later, run `pnpm run check:public-downloads --only release`. If it passes, go on with this step. If it does not, stop and show the maintainer what it says"
     activity_id: act-check
     owner_role_id: role-preparer
+  - id: exc-bad-version
+    description: A version on npm has a bad fault
+    trigger: Somebody finds a bad fault in a version that is already on npm
+    handling: "The maintainer puts a warning on that version, in the way step 9 describes, while the next version is prepared from step 1. The release preparer writes the command and the text of the warning. As long as no corrected version is out, the text names the last version without the fault. The number is not used again"
+    owner_role_id: role-maintainer
 kpis: []
 systems_and_integrations:
   - system_name: GitHub
@@ -374,7 +389,7 @@ controls_and_compliance:
   - id: ctrl-yes
     type: approval
     description: "Only the maintainer merges, publishes the release and deprecates a version"
-    standard_ref: How the releases up to 0.4.1 were done. For the maintainer to confirm
+    standard_ref: "How the releases up to 0.4.1 were done, confirmed by the maintainer on 2027-01-01"
     activities_covered:
       - act-merge
       - act-release
@@ -390,7 +405,7 @@ controls_and_compliance:
     waiver: none
   - id: ctrl-tested
     type: verification
-    description: The commit that goes out is the commit that the last dry run tested
+    description: The package that goes out is the package that the last dry run tested
     standard_ref: app/docs/release-checklist.md
     activities_covered:
       - act-release
@@ -404,30 +419,44 @@ controls_and_compliance:
     waiver: none
 open_questions:
   - id: oq-freeze
-    question: "Does a merge that leaves the package alone need a new dry run? The checklist says yes. For 0.4.1, a pull request with documents and site pages was merged after the dry run, and the release went out without a new one"
+    question: "Does a merge that leaves the package alone need a new dry run? For 0.4.1, a pull request with documents and site pages was merged after the dry run"
+    owner_role_id: role-maintainer
     must_resolve_before_publish: false
-    resolved: false
+    resolved: true
+    answer: "No (Maintainer)"
   - id: oq-prepare
-    question: "May an agent start the dry run without asking? With \"Dry run\" on it publishes nothing, and for 0.4.1 an agent started it under the maintainer's account"
+    question: "May an agent start the dry run without asking?"
+    owner_role_id: role-maintainer
     must_resolve_before_publish: false
-    resolved: false
+    resolved: true
+    answer: "Yes (Maintainer)"
   - id: oq-number
-    question: "Who picks the new number, and what makes it a small step (0.4.2) or a larger one (0.5.0)? No document says so"
+    question: "Who picks the new number?"
+    owner_role_id: role-maintainer
     must_resolve_before_publish: false
-    resolved: false
+    resolved: true
+    answer: "The maintainer (Maintainer)"
   - id: oq-stuck
-    question: "The release is public, but npm doesn't get the version because of a fault in the code. What happens to the release, its tag and the number?"
+    question: "The release is public, but npm doesn't get the version because of a fault in the code. What now?"
+    owner_role_id: role-maintainer
     must_resolve_before_publish: false
-    resolved: false
+    resolved: true
+    answer: "Correct the fault and use the next number (Maintainer)"
   - id: oq-bad-version
     question: "A published version turns out to have a bad fault. Does it get a warning on npm while the next one is prepared?"
+    owner_role_id: role-maintainer
     must_resolve_before_publish: false
-    resolved: false
+    resolved: true
+    answer: "Yes (Maintainer)"
 revision_history:
   - version: "0.1"
     date: "2027-01-01"
     author_role: Release Preparer
     summary: "First record, written from the release checklist, the publish workflow and the 0.4.1 release"
+  - version: "1.0"
+    date: "2027-01-01"
+    author_role: Release Preparer
+    summary: The maintainer confirmed the record and answered its five open questions
 validation:
   pns_quality_score: 0
   ready_for_publication: false

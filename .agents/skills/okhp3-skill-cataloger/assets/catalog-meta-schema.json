@@ -3,13 +3,8 @@
   "title": "catalog-meta",
   "description": "Machine-readable metadata written by okhp3-skill-cataloger alongside the output file on every successful run. Written to .agents/skills/.catalog-meta.json in catalog mode, or .catalog-meta.json at repo root in full index mode.",
   "type": "object",
-  "required": ["last_indexed", "skill_count", "mode", "surface", "indexed_by"],
+  "required": ["skill_count", "mode", "surface", "indexed_by"],
   "properties": {
-    "last_indexed": {
-      "type": "string",
-      "format": "date-time",
-      "description": "ISO 8601 UTC timestamp of the last successful run. Example: 2026-06-23T18:10:00Z"
-    },
     "skill_count": {
       "type": "integer",
       "minimum": 0,
@@ -27,7 +22,7 @@
     },
     "indexed_by": {
       "type": "string",
-      "description": "Name and version of the cataloger script. Example: okhp3-skill-cataloger v1.6.1"
+      "description": "Name and version of the cataloger script. Example: okhp3-skill-cataloger v1.9.0"
     },
     "repo": {
       "type": "string",
@@ -46,21 +41,19 @@
   },
   "examples": [
     {
-      "last_indexed": "2026-06-23T18:10:00Z",
       "skill_count": 5,
       "mode": "project",
       "surface": "project-skills",
-      "indexed_by": "okhp3-skill-cataloger v1.6.1",
+      "indexed_by": "okhp3-skill-cataloger v1.9.0",
       "repo": "kierans-lifetrkr",
       "homepage": "https://overkillhill.com",
       "github": "https://github.com/OKHP3"
     },
     {
-      "last_indexed": "2026-06-23T19:30:00Z",
       "skill_count": 14,
       "mode": "library",
       "surface": "distribution",
-      "indexed_by": "okhp3-skill-cataloger v1.6.1",
+      "indexed_by": "okhp3-skill-cataloger v1.9.0",
       "repo": "skillz",
       "homepage": "https://overkillhill.com",
       "github": "https://github.com/OKHP3"

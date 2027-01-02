@@ -1,15 +1,13 @@
 ---
 name: bpmn-plugin-release
-description: "Draft: do not rely on it yet. Follow the BPMN Plugin Release process step by step, for one role at a time. Use when: The maintainer wants the plugin changes on main to go out to npm as a new version. For: Release Preparer, Maintainer, Publish Workflow (GitHub Actions)."
+description: "Follow the BPMN Plugin Release process step by step, for one role at a time. Use when: The maintainer wants the plugin changes on main to go out to npm as a new version. For: Release Preparer, Maintainer, Publish Workflow (GitHub Actions)."
 metadata:
   process-id: "proc-plugin-release"
-  process-record-version: "0.1"
-  process-record-status: "documented-as-is"
+  process-record-version: "1.0"
+  process-record-status: "validated"
 ---
 
 # BPMN Plugin Release
-
-**Draft.** Nobody has confirmed the record behind this skill. Use it to try the wording, not to do the work.
 
 A version number on npm can be used only once, so a release has to be right the first time.
 
@@ -32,7 +30,7 @@ A version number on npm can be used only once, so a release has to be right the 
 A decision or an exception is listed here only when it comes up at the step of another role.
 
 - **Release Preparer:** steps 1, 2, 4, 5, 8, 10; exceptions `exc-timeout`, `exc-exists`
-- **Maintainer:** steps 3, 6, 9, 11; decision `gw-warning`; exceptions `exc-refused`, `exc-nothing-new`, `exc-before-publish`
+- **Maintainer:** steps 3, 6, 9, 11; decision `gw-warning`; exceptions `exc-refused`, `exc-nothing-new`, `exc-before-publish`, `exc-bad-version`
 - **Publish Workflow (GitHub Actions):** step 7
 
 ## Steps
@@ -41,11 +39,12 @@ A decision or an exception is listed here only when it comes up at the step of a
 
 - **Who:** Release Preparer
 - **Accountable:** Maintainer
-- **Before you start:** Main has plugin changes that are not on npm. `npm view @okhp3/mermaid-diagram-bpmn version` shows the number that is taken.
+- **Before you start:** Main has plugin changes that are not on npm. `npm view @okhp3/mermaid-diagram-bpmn version` shows the number that is taken. The maintainer has picked the new number.
 - **Needs:** Unreleased entries in CHANGELOG.md, Version number on npm
 - **Produces:** Draft pull request with the new version
 - **Where:** GitHub
 - **Rule** (`rule-number-once`): A number that was published on npm can never be used again, not even for a correction.
+- **Rule** (`rule-number-pick`): The maintainer picks the new number. Show what has changed in the package and ask.
 - **Rule** (`rule-entries`): Every change to the npm package that stands under "Unreleased" moves into the entry of this version, also one that a later merge adds. If one is missing there, go back to step 1. Changes to skills, scripts and the site are not in the package. They may stay under "Unreleased", and where they move too, the entry says so.
 - **Rule** (`rule-date`): The date of the version in CHANGELOG.md is the day it is published.
 - **Rule** (`rule-no-early-version`): No page says that the new version is on npm before npm has it. Only lib/bpmn-plugin/README.md may name it early, because it ships inside the package.
@@ -83,7 +82,8 @@ A decision or an exception is listed here only when it comes up at the step of a
   - Passed, and the log names the new version: go to step 5, Fill in the GitHub Release without publishing it.
   - Green, but it says there are no new packages: go to step 1, Give the new version its number and its date.
 - **Rule** (`rule-entries`): Every change to the npm package that stands under "Unreleased" moves into the entry of this version, also one that a later merge adds. If one is missing there, go back to step 1. Changes to skills, scripts and the site are not in the package. They may stay under "Unreleased", and where they move too, the entry says so.
-- **Rule** (`rule-freeze`): Merge nothing else into main from the dry run until the release is out. When something is merged anyway, start a new dry run.
+- **Rule** (`rule-freeze`): Merge nothing that changes the package from the dry run until the release is out. When such a change is merged anyway, start a new dry run. Another merge, such as one with only documents, needs no new dry run. To see which it is, run `git diff --name-only <tested commit> origin/main -- app/src/lib lib/bpmn-plugin app/package.json app/tsconfig.json LICENSE package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json tsconfig.base.json .node-version scripts/run-plugin-smoke.mjs .github/workflows/publish-npm.yml` after `git fetch origin`. If it prints nothing, the package is unchanged. If it prints anything, start a new dry run.
+- **Rule** (`rule-dry-run-free`): An agent may start the dry run without asking, as long as "Dry run" is on.
 - **Check** (`ctrl-dry`): Look that "Dry run" is on before you start the workflow by hand. With it off, the same workflow publishes to npm for real.
 - **If** (`exc-dry-run-fails`): The dry run is red. Find out why before you do anything else. For network trouble, start a new one. For a fault in the code or the package, fix it in a pull request and begin again at step 1. Nothing has been published, so the number is still free. Handled by: Release Preparer.
 - **Done when:** The run has finished, and the tested commit is written down.
@@ -96,7 +96,7 @@ A decision or an exception is listed here only when it comes up at the step of a
 - **Needs:** Commit that the dry run tested, Changelog entry of the version
 - **Produces:** Filled-in release form
 - **Where:** GitHub
-- **Rule** (`rule-freeze`): Merge nothing else into main from the dry run until the release is out. When something is merged anyway, start a new dry run.
+- **Rule** (`rule-freeze`): Merge nothing that changes the package from the dry run until the release is out. When such a change is merged anyway, start a new dry run. Another merge, such as one with only documents, needs no new dry run. To see which it is, run `git diff --name-only <tested commit> origin/main -- app/src/lib lib/bpmn-plugin app/package.json app/tsconfig.json LICENSE package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json tsconfig.base.json .node-version scripts/run-plugin-smoke.mjs .github/workflows/publish-npm.yml` after `git fetch origin`. If it prints nothing, the package is unchanged. If it prints anything, start a new dry run.
 - **Done when:** The maintainer has a release form with the tag `v0.X.Y` (the new number), the target main and the changelog entry as its text, or a short version that links to it. The tested commit and the log are beside it. A link that opens GitHub's new-release page with those fields filled in will do.
 
 ### 6. Publish the GitHub Release (`act-release`)
@@ -107,16 +107,16 @@ A decision or an exception is listed here only when it comes up at the step of a
 - **Needs:** Filled-in release form, Log of the dry run, Commit that the dry run tested
 - **Produces:** Published GitHub Release
 - **Where:** GitHub
-- **Decide** (`gw-go`): Publish this version now? Maintainer decides. Basis: Main is still at the commit that the dry run tested.
+- **Decide** (`gw-go`): Publish this version now? Maintainer decides. Basis: The package on main is the one that the dry run tested, and the checks on main have passed.
   - Publish: go to step 7, Build, test and publish the package to npm.
-  - Publish, but main has changed since the dry run: go to step 4, Start a new run of the workflow "Publish to npm" on main by hand, with "Dry run" on.
+  - The package on main has changed since the dry run: go to step 4, Start a new run of the workflow "Publish to npm" on main by hand, with "Dry run" on.
   - Not today. Stop here, and begin again at step 1 on the day, because the date in CHANGELOG.md changes: the process ends.
 - **Rule** (`rule-number-once`): A number that was published on npm can never be used again, not even for a correction.
 - **Rule** (`rule-date`): The date of the version in CHANGELOG.md is the day it is published.
-- **Rule** (`rule-freeze`): Merge nothing else into main from the dry run until the release is out. When something is merged anyway, start a new dry run.
+- **Rule** (`rule-freeze`): Merge nothing that changes the package from the dry run until the release is out. When such a change is merged anyway, start a new dry run. Another merge, such as one with only documents, needs no new dry run. To see which it is, run `git diff --name-only <tested commit> origin/main -- app/src/lib lib/bpmn-plugin app/package.json app/tsconfig.json LICENSE package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json tsconfig.base.json .node-version scripts/run-plugin-smoke.mjs .github/workflows/publish-npm.yml` after `git fetch origin`. If it prints nothing, the package is unchanged. If it prints anything, start a new dry run.
 - **Check** (`ctrl-yes`): Only the maintainer merges, publishes the release and deprecates a version.
-- **Check** (`ctrl-tested`): The commit that goes out is the commit that the last dry run tested.
-- **Done when:** The release is public and its tag is on the tested commit, or the maintainer has said not today.
+- **Check** (`ctrl-tested`): The package that goes out is the package that the last dry run tested.
+- **Done when:** The release is public and the package at its tag is the one that the dry run tested, or the maintainer has said not today.
 
 ### 7. Build, test and publish the package to npm (`act-publish`)
 
@@ -132,7 +132,7 @@ A decision or an exception is listed here only when it comes up at the step of a
 - **If** (`exc-timeout`): The publish step ends in a timeout or a server error. npm may have taken the package, and may not. Wait five minutes and run `npm view @okhp3/mermaid-diagram-bpmn version`. If it prints the new version, step 7 counts as done although the run is red. Go on with step 8. If it does not, get the maintainer's yes and run the failed job again, because that publishes. Handled by: Release Preparer.
 - **If** (`exc-nothing-new`): The publish step is green, but its log says "There are no new packages that should be published". The run is green, but it published nothing. npm already has the number in lib/bpmn-plugin/package.json. If an earlier attempt at this release put it there, go on with step 8. If it is an old number, nothing went out. Show the maintainer both numbers. The maintainer decides what comes next. Handled by: Maintainer.
 - **If** (`exc-exists`): The publish step says that the version already exists. npm says that the version is already there. Do not publish again. Wait five minutes and run `npm view @okhp3/mermaid-diagram-bpmn version`. If it prints the new version, step 7 counts as done although the run is red. Go on with step 8. If it does not, stop and write down the message. Handled by: Release Preparer.
-- **If** (`exc-before-publish`): The install, the type check, a test or another step before the publish step fails. The run fails before it reaches the publish step. For network trouble, run the failed job again. For a fault in the code, stop. The maintainer decides, because the tag is already public. Handled by: Maintainer.
+- **If** (`exc-before-publish`): The install, the type check, a test or another step before the publish step fails. The run fails before it reaches the publish step. For network trouble, run the failed job again. For a fault in the code, do not run it again. The tag is public, and it keeps the fault. Correct the fault and take the next number, beginning at step 1. The public release and its tag stay as they are, unless the maintainer says otherwise. In CHANGELOG.md, the entry moves to the new number. If you cannot tell which of the two it is, show the maintainer the log. Handled by: Maintainer.
 - **Done when:** The job that publishes is green, and its log names the new version.
 
 ### 8. Check the package that npm serves (`act-check`)
@@ -142,7 +142,7 @@ A decision or an exception is listed here only when it comes up at the step of a
 - **Needs:** New version on npm, Log of the publication
 - **Produces:** Result of the check, List of old versions that need a warning, with the text of the warning
 - **Where:** npm, GitHub Actions
-- **Decide** (`gw-warning`): Is there an old version that people should leave, and that npm shows no warning for? Maintainer decides. Basis: An old version needs a warning when it no longer works with a current Mermaid, as with 0.1.0 and 0.1.1, which got theirs on 2026-12-31.
+- **Decide** (`gw-warning`): Is there an old version that people should leave, and that npm shows no warning for? Maintainer decides. Basis: An old version needs a warning when it has a bad fault, or when it no longer works with a current Mermaid, as with 0.1.0 and 0.1.1, which got theirs on 2026-12-31.
   - An old version needs a warning: go to step 9, Put a warning on the old versions that people should leave.
   - No old version needs one: go to step 10, Correct the pages that name the version on npm.
 - **If** (`exc-open-fails`): The job "Open the published package" fails, and the publish step passed. npm has the version, but the check of the published files fails. Do not publish again. A few minutes later, run `pnpm run check:public-downloads --only release`. If it passes, go on with this step. If it does not, stop and show the maintainer what it says. Handled by: Release Preparer.
@@ -186,16 +186,7 @@ A decision or an exception is listed here only when it comes up at the step of a
 ## For the whole process
 
 - **Risk:** A published number cannot be used again. Something merged after the dry run goes out untested. A page can name a version that npm does not have.
-
-## Not settled yet
-
-Ask Maintainer before relying on a step that one of these touches.
-
-- Does a merge that leaves the package alone need a new dry run? The checklist says yes. For 0.4.1, a pull request with documents and site pages was merged after the dry run, and the release went out without a new one.
-- May an agent start the dry run without asking? With "Dry run" on it publishes nothing, and for 0.4.1 an agent started it under the maintainer's account.
-- Who picks the new number, and what makes it a small step (0.4.2) or a larger one (0.5.0)? No document says so.
-- The release is public, but npm doesn't get the version because of a fault in the code. What happens to the release, its tag and the number?
-- A published version turns out to have a bad fault. Does it get a warning on npm while the next one is prepared?
+- **If** (`exc-bad-version`): Somebody finds a bad fault in a version that is already on npm. A version on npm has a bad fault. The maintainer puts a warning on that version, in the way step 9 describes, while the next version is prepared from step 1. The release preparer writes the command and the text of the warning. As long as no corrected version is out, the text names the last version without the fault. The number is not used again. Handled by: Maintainer.
 
 ## Where this comes from
 

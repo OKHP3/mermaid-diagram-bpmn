@@ -5,29 +5,28 @@ This is the first real process that went from a record to an agent skill here: p
 | File | What it is |
 |---|---|
 | [`pns.yaml`](pns.yaml) | The record: steps, roles, decisions, rules and what to do when something fails |
-| [`bpmn-plugin-release/SKILL.md`](bpmn-plugin-release/SKILL.md) | The skill that was generated from it. An agent can follow it with you |
+| [`.agents/skills/bpmn-plugin-release/SKILL.md`](../../.agents/skills/bpmn-plugin-release/SKILL.md) | The skill that was generated from it. An agent in this repository loads it when a release is due |
 
-**Both are drafts.** The maintainer hasn't confirmed the record yet. Until then, the
-[release checklist](../../app/docs/release-checklist.md) decides, and the skill isn't installed for agents.
+The maintainer confirmed the record on January 1, 2027. No release has been done with the skill yet. Where it differs from the
+[release checklist](../../app/docs/release-checklist.md), the checklist decides.
 
-The record comes from that checklist, the [publish workflow](../../.github/workflows/publish-npm.yml) and the release of 0.4.1.
-Five questions in it are for the maintainer. They are at the end of the skill, under "Not settled yet".
+The record comes from that checklist, the [publish workflow](../../.github/workflows/publish-npm.yml), the release of 0.4.1 and
+the maintainer's answers.
 
 ## Change it
 
 Correct the record, never the skill. Then write the skill again from the repository root and read what changed:
 
 ```bash
-rm -r docs/release-process/bpmn-plugin-release
-node skills/okhp3-sop-work-instructions/scripts/generate-agent-skill.mjs docs/release-process/pns.yaml --out docs/release-process --draft
-git diff docs/release-process
+rm -r .agents/skills/bpmn-plugin-release
+node skills/okhp3-sop-work-instructions/scripts/generate-agent-skill.mjs docs/release-process/pns.yaml --out .agents/skills
+git diff .agents/skills/bpmn-plugin-release
 ```
 
-`pnpm run skill:validate:test` fails when the two don't match.
+Then refresh the catalog in `.agents/skills/`, as [`AGENTS.md`](../../AGENTS.md) describes. To see whether the record and the skill match:
 
-## When the maintainer has confirmed it
+```bash
+node skills/okhp3-sop-work-instructions/scripts/check-agent-skill.mjs docs/release-process/pns.yaml .agents/skills/bpmn-plugin-release
+```
 
-1. Answer the open questions in the record, and set its `status` to `validated`.
-2. Write the skill again with the commands above, but without `--draft`, and take `draft: true` out of `scripts/release-process.test.mjs`.
-3. Copy the folder `bpmn-plugin-release` to `.agents/skills/` and refresh the catalog there, as
-   [`AGENTS.md`](../../AGENTS.md) describes.
+`pnpm run skill:validate:test` runs the same check, also in CI. A change to who decides something needs the maintainer's yes first.

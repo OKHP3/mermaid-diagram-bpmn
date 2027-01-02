@@ -145,7 +145,7 @@ standards/                   pointer page to app/standards/
 brand-styles/                Forge style profiles that brand:check reads
 artifacts/mockup-sandbox/    design mockups; not built, tested or deployed
 .claude-plugin/              marketplace file that installs the process skills as one plugin
-.agents/skills/              47 skills for agents working in this repository
+.agents/skills/              48 skills for agents working in this repository
 .agents/memory/              dated lessons from earlier agent sessions
 .agents/prompts/             reusable audit prompts, run only when asked
 .github/workflows/           GitHub Pages deployment workflow
@@ -349,7 +349,7 @@ or agents. Require an explicit absolute artifact output and preserve existing
 files. Use observed fetch time, not conversion time. The UI and saved-session
 reader share `app/src/lib/session-bridge.ts` validation with this helper.
 
-CI also runs `check:public-downloads --only npm`. It fails when an install command, package link
+`public-downloads-check.yml` opens the site, GitHub and npm downloads every Monday. CI also runs `check:public-downloads --only npm`. It fails when an install command, package link
 or CDN address on a public page needs a version that npm does not have, or when any document
 outside `archive/` says such a version "is on npm". Only
 `lib/bpmn-plugin/README.md` may name the next version early, because it ships inside the package.
@@ -460,7 +460,11 @@ the check leaves them out.
 
 After adding or changing a package there, refresh its catalog with
 `python3 .agents/skills/okhp3-skill-cataloger/scripts/gen-skills-readme.py --skills-dir .agents/skills --mode project`.
-Its `--check` option does not notice an out-of-date version or description.
+Add `--check-current` to find out-of-date tables without writing. `--check` doesn't
+notice an out-of-date version or description.
+
+`bpmn-plugin-release` there is generated from `docs/release-process/pns.yaml`, so correct the record and write the skill again.
+`docs/release-process/README.md` has the commands. Use the skill when a release of the npm package is due.
 
 Text files are stored with LF line endings (`.gitattributes`). Do not commit
 CRLF: it changes file hashes and makes mirrored skills look different when

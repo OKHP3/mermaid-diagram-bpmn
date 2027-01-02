@@ -34,7 +34,17 @@ Catalog mode requires the output README to already contain:
 ```
 
 The script replaces only the content between these markers. A successful
-non-check, non-dry run also writes `.agents/skills/.catalog-meta.json`.
+non-check, non-dry run also writes `.agents/skills/.catalog-meta.json`. It
+skips any file whose content would change only in its tool version.
+
+`--output` writes the table to another file, which must contain the markers.
+Links start from the folder that holds that file. Metadata stays in the scanned
+folder. For one package named demo under `skills/`:
+
+```text
+Table in skills/README.md   ->  demo/SKILL.md
+Table in the root README    ->  skills/demo/SKILL.md
+```
 
 ## Full index mode
 
@@ -60,15 +70,20 @@ the root `skills/` publication mirror, and produces:
   `FAMILIES_TABLE_END` markers already exist.
 
 `--output custom.md` changes only the root catalog file. It does not relocate
-family files or metadata.
+family files or metadata. All links follow the new location.
+
+If the run finds no families but `skills/` holds packages, it stops
+with an error and names the catalog command to use. A flat layout needs
+`--skills-dir skills --mode project`.
 
 ## Safe inspection and mutation rules
 
 | Flag | Reads/discovers | Validates | Previews | Writes/deletes |
 |---|---:|---:|---:|---:|
 | `--check` | yes | yes | no | no |
+| `--check-current` | yes | yes, plus out-of-date files | no | no |
 | `--dry-run` | yes | yes | yes | no |
-| `--json` | yes | discovery only | JSON stdout | no |
+| `--json` (not with a check) | yes | discovery only | JSON stdout | no |
 | no safety flag | yes | yes | no | yes, after validation |
 
 In full mode, the normal write path may absorb a family `README.md` into a new
@@ -82,6 +97,7 @@ generation. Neither safety flag changes the discovered skill set.
 |---|---|---|
 | LifeTrkr or another application repo | catalog, `--mode project` | Skills live directly under `.agents/skills/` |
 | Categorized project skills | catalog, `--mode library` | Category folders are intentional |
+| Flat `skills/` folder of downloads | catalog, `--skills-dir skills --mode project` | The folder is a container, not a family |
 | Distribution library | `--full` | Root families are the installable surface |
 
 If a full index finds zero skills, it reports an empty distribution surface; it

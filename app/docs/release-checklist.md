@@ -26,7 +26,7 @@ Use this checklist before tagging and deploying any release.
 ## Pre-release: tests and typecheck
 
 - [ ] `pnpm --filter @workspace/mermaid-diagram-bpmn run check:browser` — confirm Chromium can launch before local E2E work; if native libraries are missing, check `.replit` `[nix]` and run `playwright install --with-deps chromium`
-- [ ] Run `pnpm --filter @workspace/mermaid-diagram-bpmn run test` and confirm all tests pass (2249 as of 2027-01-02).
+- [ ] Run `pnpm --filter @workspace/mermaid-diagram-bpmn run test` and confirm all tests pass (2250 as of 2027-01-02).
 - [ ] `pnpm --filter @workspace/mermaid-diagram-bpmn run typecheck` — zero errors
 - [ ] No `console.log` in any lib module (test files excepted)
 
@@ -115,15 +115,17 @@ because it ships inside the package.
 
 ## Release steps
 
-The same steps by role, as a draft that an agent can follow with you: [`docs/release-process`](../../docs/release-process/README.md).
+The same steps by role, as a skill that an agent can follow with you: [`docs/release-process`](../../docs/release-process/README.md).
 Where the two differ, this checklist decides.
 
 1. Give the version in `CHANGELOG.md` its date. The version number itself is in `lib/bpmn-plugin/package.json`.
 2. Run the checklist above.
 3. Merge to `main`, once the checks of the pull request have passed and its review comments are answered. GitHub Actions
    then deploys the site to GitHub Pages.
-4. Start "Publish to npm" by hand with "Dry run" on. It runs all checks and publishes nothing. Merge nothing else until
-   the release is out. When something is merged anyway, start the dry run again: what goes out has to be what was tested.
+4. Start "Publish to npm" by hand with "Dry run" on. It runs all checks and publishes nothing. Merge nothing that
+   changes the package until the release is out. When that happens anyway, start the dry run again: the package that goes out has
+   to be the one that was tested. A merge with only documents or site pages needs no new dry run.
+   [The release skill](../../.agents/skills/bpmn-plugin-release/SKILL.md) has a command that tells the two apart.
    Its log has to name the new version. "There are no new packages that should be published" means that npm already has
    the number in `lib/bpmn-plugin/package.json`, and the run stays green all the same.
 5. Create a GitHub Release with the tag `v0.X.Y` on `main` and the changelog entry as its text. Publishing the
@@ -132,6 +134,7 @@ Where the two differ, this checklist decides.
    The "Open the published package" job of the publish workflow must be green. By hand: `pnpm run check:public-downloads --only release`.
 7. Tell people on an older version what to do:
    `npm deprecate "@okhp3/mermaid-diagram-bpmn@<0.2.0" "For Mermaid 12.4.1 and earlier only. With Mermaid 13, use 0.2.0 or later."`
+   A version with a bad fault gets a warning too, while the next one is prepared.
 8. Correct the pages that name the version on npm: search the repository for the old version number, not only
    for "on npm". Dated records and lines such as "since 0.4.0" stay.
 
@@ -168,4 +171,4 @@ and the same run went through once the settings above were in place.
 | The publish step is green, but its log says "There are no new packages that should be published" | npm already has the version in `lib/bpmn-plugin/package.json`. If that is an old number, nothing went out, and the maintainer decides what comes next |
 | "Open the published package" fails, and the publish step passed | npm has the version. Don't publish again. Run `pnpm run check:public-downloads --only release` a few minutes later |
 | npm says that the version already exists | Don't publish again. Wait five minutes and run `npm view @okhp3/mermaid-diagram-bpmn version`. If it shows the new version, go on with step 6. If not, stop and write down the message |
-| Anything earlier fails, such as a test or the install | Network trouble: run it again. A fault in the code: the maintainer decides, because the tag is already public and a published number can't be used twice |
+| Anything earlier fails, such as a test or the install | Network trouble: run it again. A fault in the code: correct it and publish it under the next number, because the tag is already public and keeps the fault |

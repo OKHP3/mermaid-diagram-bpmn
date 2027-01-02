@@ -5,6 +5,6 @@ Steps:
 2. Find the generator script — prefer `scripts/gen-skills-readme.py`, fall back to `.agents/skills/okhp3-skill-cataloger/scripts/gen-skills-readme.py`.
 3. Run: `python3 {script} --skills-dir .agents/skills`
    Mode is auto-detected. No --mode flag needed unless auto-detection is wrong (see .agents/skills/okhp3-skill-cataloger/references/MODES.md).
-4. Report: number of skills cataloged, detected mode, whether README changed or was already current, any validation warnings, and the updated timestamp shown in the README.
+4. Report: number of skills cataloged, detected mode, whether README changed or was already current, and any validation warnings.
 
-For distribution repos: use /index-skills to catalog root-level family folders into SKILLS.md.
+For distribution repos: use /index-skills to catalog root-level family folders into the root README.md.
