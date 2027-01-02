@@ -6,7 +6,7 @@
  * alone can show it. The record says where each answer has to go.
  *
  * Usage: node compare-answers.mjs --pns <pns.yaml> --bpmn <bpmn.mmd>
- * Named exports: compareAnswers(pns, diagram) → { errors, warnings, checks }, nameKey(text)
+ * Named exports: compareAnswers(pns, diagram, { source, choices }) → { errors, warnings, checks }, matchSteps(activities, nodes), nameKey(text)
  *
  * Every decision gets an entry in `checks`, also one that could not be compared, with
  * the reason. Only what both files say is compared. Nothing is guessed from the words.
@@ -40,7 +40,7 @@ const push = (map, key, value) => { if (map.has(key)) map.get(key).push(value); 
  * Which activity of the record each drawn step is: by its `%% pns:` line, or else by its
  * name. Where several steps share a name, only one with the same id on both sides counts.
  */
-function matchSteps(activities, nodes) {
+export function matchSteps(activities, nodes) {
   const ids = new Set(activities.map((a) => a.id));
   const traced = new Map();
   const drawn = new Map();
@@ -82,8 +82,10 @@ function matchAnswers(outcomes, ways) {
 /**
  * @param {object} record  a PNS
  * @param {{ nodes: object[], flows: object[] }} diagram  what readBpmnBeta gives
+ * @param {{ source?: string, choices?: object[] }} [options]  what to call the record in a message, and a list that gets
+ *   each choice taken for a decision: the gateway, where its answers lead, and the ways that no answer fits
  */
-export function compareAnswers(record, diagram) {
+export function compareAnswers(record, diagram, { source = 'record', choices: choicesFound } = {}) {
   const pns = normalizePns(record) ?? {};
   const activities = list(pns.activity_sequence?.activities).filter((a) => word(a?.id)).map((a) => ({ ...a, id: word(a.id) }));
   const decisions = list(pns.decision_points).map((d) => ({ ...d, id: word(d?.id) || '(no id)', activity_id: word(d?.activity_id), description: word(d?.description) }));
@@ -225,12 +227,12 @@ export function compareAnswers(record, diagram) {
     return { sure: free.filter(asks), choices: free };
   };
 
-  for (const decision of decisions) {
+  for (const [index, decision] of decisions.entries()) {
     const { id } = decision;
     const skip = (reason) => checks.push({ decision_id: id, compared: false, reason });
     const outcomes = list(decision.outcomes).filter((o) => o && typeof o === 'object').map((o) => ({ label: word(o.label), next_activity: word(o.next_activity) }));
     const targets = outcomes.map((o) => o.next_activity || undefined);
-    if (targets.filter(Boolean).length < 2) { skip('the record says where fewer than two of its answers lead'); continue; }
+    if (targets.filter(Boolean).length < 2) { skip(`the ${source} says where fewer than two of its answers lead`); continue; }
     const { choices, sure, reason } = choicesOf(decision);
     if (reason) { skip(reason); continue; }
 
@@ -239,6 +241,11 @@ export function compareAnswers(record, diagram) {
     for (const choice of choices) {
       const { node, ways } = choice;
       const matched = matchAnswers(outcomes, ways);
+      choicesFound?.push({
+        decision: index, node,
+        spare: ways.filter((w) => !matched.includes(w)).map(({ line, answer, target }) => ({ line, answer, target })),
+        answers: outcomes.flatMap((o, i) => (matched[i] ? [{ label: o.label, next: o.next_activity, line: matched[i].line, ...firstSteps(matched[i].target) }] : [])),
+      });
       if (!matched.some(Boolean)) { open.add('its answers are worded differently in the diagram'); continue; }
       const reach = new Map(ways.map((w) => [w, firstSteps(w.target)]));
       const reaches = (way, target) => reach.get(way).steps.has(target) || reach.get(way).around.has(target);
@@ -248,7 +255,7 @@ export function compareAnswers(record, diagram) {
       outcomes.forEach((o, i) => {
         const way = matched[i];
         const target = targets[i];
-        if (!target) { open.add(`the record doesn't say where "${o.label}" leads`); return; }
+        if (!target) { open.add(`the ${source} doesn't say where "${o.label}" leads`); return; }
         if (!way) { open.add(`"${o.label}" can't be matched to one answer in the diagram`); return; }
         if (target !== END && !drawnSteps.has(target)) { open.add(`${target} is not drawn as a step in the diagram`); return; }
         const { steps, unknown } = reach.get(way);
@@ -260,17 +267,17 @@ export function compareAnswers(record, diagram) {
           else compared += 1;
           return;
         }
-        if (unknown.length) { open.add(`"${o.label}" leads to something that the record doesn't have, "${unknown[0].label || unknown[0].id}"`); return; }
+        if (unknown.length) { open.add(`"${o.label}" leads to something that the ${source} doesn't have, "${unknown[0].label || unknown[0].id}"`); return; }
         // Swapped means that the diagram gives this place to an answer that the record sends elsewhere.
         const other = matched.find((w, k) => w && k !== i && targets[k] && targets[k] !== target && reaches(w, target));
         const stages = nodes.filter((n) => stepOf.get(n.id) === target).flatMap((n) => { const up = []; for (let at = byId.get(n.parentId); at; at = byId.get(at.parentId)) up.push(stepOf.get(at.id)); return up; });
         if (!other && stages.some((stage) => steps.has(stage))) { open.add(`"${o.label}" leads into the stage that holds ${target}, and other steps come before it`); return; }
         compared += 1;
-        const message = `line ${way.line}: decision ${title}: "${o.label}" leads to ${nameOf(target)} in the record, and to ${[...steps].map(nameOf).join(' and ') || 'nothing'} in the diagram`;
+        const message = `line ${way.line}: decision ${title}: "${o.label}" leads to ${nameOf(target)} in the ${source}, and to ${[...steps].map(nameOf).join(' and ') || 'nothing'} in the diagram`;
         if (other && sure.includes(choice)) errors.push(`${message}. There ${other.answer ? `"${other.answer}"` : 'another answer'} leads to ${nameOf(target)}`);
         else {
           warnings.push(message);
-          open.add(`"${o.label}" leads somewhere else in the diagram than in the record`);
+          open.add(`"${o.label}" leads somewhere else in the diagram than in the ${source}`);
         }
       });
     }
